@@ -1,4 +1,174 @@
 -- FS25_Hofwirtschaft - Bank (Modul 4), Kuerzel "bank".
--- STUB des Kerns: Diese Datei steht fest in modDesc.xml. Die Modul-Sitzung fuellt sie und laedt weitere
--- eigene Dateien mit HW.include("bank", "Datei.lua") aus scripts/bank/ nach.
--- Regeln: MODULE-ANLEITUNG.md. Anmelden mit HW.registerModule({ id = "bank", ... }).
+-- Diese Datei steht fest in modDesc.xml und laedt die uebrigen Dateien aus scripts/bank/ nach.
+-- Regeln: MODULE-ANLEITUNG.md (Abschnitt 7 = Alex' Vorgaben fuer Dispo und Haushaltspruefung).
+--
+--   BankRegeln.lua    reine Rechenlogik (Score, Haushaltspruefung, Dispo-Antrag, Mahnleiter, Zinsen, Ampel)
+--   BankZustand.lua   Zustand je Hof (Server), Speichern/Laden, Abgleich zum Client
+--   BankHaken.lua     Haken in BankCredit (ueber HW.hooks.wrap, auf Server UND Client gleich)
+--   BankMonat.lua     Monatslauf nach BankCredits Rateneinzug (nur Server)
+--   BankAktionen.lua  Aktionen vom Client (Dispo-Antrag, Festgeld, Fahrzeugkredit, Tests), Kauf/Verkauf
+--   BankAnzeige.lua   Menue-Zeilen, Faelligkeiten (B12), Jahreszeilen (S10)
+--
+-- UNGETESTET im Spiel: alles. Offline getestet gegen Attrappen: tests/bank/.
+-- Nur ASCII, gueltig fuer Luau und Lua 5.1.
+
+HWBank = {
+    ID = "bank",
+    SAVE_VERSION = 1,
+    BC_INDEX_OFFSET = 10,   -- BankCredit zaehlt Perioden als Jahr*12+Periode (IncomeTracker.lua:118-121);
+                            -- HW.month() ist (Jahr-1)*12+Periode+2  ->  bcIndex = monat + 10
+    ZINS_MIN = 0.5,         -- kein Kreditzins unter 0,5 %, auch nicht mit bester Zahlungshistorie
+    MAX_FESTGELD = 20,
+    farms = {},             -- S: farmId -> Zustand (BankZustand.lua)
+    client = {},            -- C: farmId -> vom Server gelieferte Sicht
+}
+
+local B = HWBank
+
+HW.include("bank", "BankRegeln.lua")
+HW.include("bank", "BankZustand.lua")
+HW.include("bank", "BankHaken.lua")
+HW.include("bank", "BankMonat.lua")
+HW.include("bank", "BankAktionen.lua")
+HW.include("bank", "BankAnzeige.lua")
+
+-- ------------------------------------------------------------------ Geld-Arten (Skript-Ladezeit)
+
+-- Sollzins, Mahngebuehr und Erstattung laufen ueber BankCredits Statistik "bankLoanInterest":
+-- RedTape fuehrt sie als Ausgabe (TaxSystem.lua:384), BankCredit zaehlt sie nicht als Einkommen.
+HW.money.registerKind("bank_sollzins", { stat = "bankLoanInterest" })
+HW.money.registerKind("bank_mahngebuehr", { stat = "bankLoanInterest", leitplanke = "bussgeld" })
+HW.money.registerKind("bank_erstattung", { stat = "bankLoanInterest" })
+-- Guthaben- und Festgeldzins: steuerpflichtige Einnahme, zaehlt bei der Bank nicht als Betriebseinkommen
+HW.money.registerKind("bank_zinsertrag", { eigen = true, stat = "hwBankZinsertrag", tax = "einnahme", bonitaet = false,
+    textKey = "hw_bank_fin_zinsertrag" })
+-- Festgeld anlegen/auszahlen: reine Umbuchung
+HW.money.registerKind("bank_festgeld", { eigen = true, stat = "hwBankFestgeld", tax = "neutral", bonitaet = false,
+    textKey = "hw_bank_fin_festgeld" })
+
+-- ------------------------------------------------------------------ Anmeldung
+
+HW.registerModule({
+    id = B.ID,
+    bausteine = { "B1", "B3", "B4", "B6", "B7", "B9", "B12" },
+    needs = { redTape = false, bankCredit = true },
+    saveVersion = B.SAVE_VERSION,
+    settings = {
+        -- B1 Obergrenze je Hof: Anteil an der Bankkapazitaet in Prozent, harte Grenze wegen Float32
+        { "B1", "hofAnteil", 100, 25, 100 },
+        { "B1", "hofMax", 16000000, 0, 16000000 },
+        -- B3 geduldeter Ueberzug (Alex: ca. 10.000 Euro zu 25 %) und Dispo auf Antrag
+        { "B3", "ueberzugMax", 10000, 0, 100000 },
+        { "B3", "ueberzugZins", 25, 0, 60 },
+        { "B3", "dispoAufschlag", 5, 0, 20 },         -- Zins des bewilligten Dispos = Basiszins + Aufschlag
+        { "B3", "dispoFenster", 6, 3, 12 },           -- betrachtete Monate beim Antrag
+        { "B3", "dispoUmsatzMonate", 4, 1, 12 },      -- so viele davon brauchen Einnahmen
+        { "B3", "dispoFaktor", 1.5, 0.5, 6 },         -- Rahmen = durchschnittliche Monatseinnahmen mal Faktor
+        { "B3", "dispoMax", 250000, 10000, 2000000 },
+        { "B3", "dispoSchrumpf", 10, 0, 100 },        -- Rahmen sinkt hoechstens um so viel Prozent je Monat
+        { "B3", "dispoSperrfrist", 3, 0, 24 },        -- Monate bis zum naechsten Antrag nach einer Ablehnung
+        { "B3", "dispoMinScore", 40, 0, 100 },
+        -- B7 Mahnleiter
+        { "B7", "mahnGebuehr", 250, 0, 5000 },
+        { "B7", "verzugZins", 12, 0, 40 },
+        { "B7", "warnAb", 80, 50, 100 },
+        { "B7", "scoreStufe2", 10, 0, 50 },
+        { "B7", "scoreStufe3", 25, 0, 50 },
+        -- B6 Zahlungshistorie
+        { "B6", "gut", 70, 51, 99 },
+        { "B6", "sehrGut", 85, 52, 100 },
+        { "B6", "schwach", 30, 1, 49 },
+        { "B6", "rahmenGut", 15, 0, 100 },
+        { "B6", "rahmenSehrGut", 30, 0, 100 },
+        { "B6", "rahmenSchwach", 25, 0, 90 },
+        { "B6", "zinsGut", 0.5, 0, 3 },
+        { "B6", "zinsSehrGut", 1.0, 0, 3 },
+        { "B6", "zinsSchwach", 1.0, 0, 5 },
+        { "B6", "stufenlos", 1, 0, 1 },
+        { "B6", "ratenPlusJahr", 6, 0, 12 },
+        { "B6", "tilgKlein", 25000, 0, 1000000 },
+        { "B6", "tilgGross", 100000, 0, 5000000 },
+        { "B6", "tilgPlusKlein", 5, 0, 30 },
+        { "B6", "tilgPlusGross", 10, 0, 30 },
+        { "B6", "tilgMinRaten", 6, 0, 60 },
+        -- B9 Haushaltspruefung und Fahrzeugkredit (die Quote wird dem Spieler nie angezeigt)
+        { "B9", "quote", 40, 30, 60 },
+        { "B9", "minMonate", 3, 1, 12 },
+        { "B9", "fenster", 12, 3, 12 },
+        { "B9", "fzBeleihung", 45, 0, 80 },           -- das Fahrzeug sichert so viel Prozent seines Kredits selbst
+        { "B9", "fzMin", 5000, 0, 100000 },
+        { "B9", "fzMax", 1000000, 10000, 16000000 },
+        { "B9", "zusageMonate", 1, 1, 6 },
+        { "B9", "fzKaufAnteil", 50, 0, 100 },         -- Kaufpreis muss mindestens so viel Prozent des Kredits sein
+        -- B4 Guthabenzins und Festgeld
+        { "B4", "abschlag", 2.5, 0, 6 },
+        { "B4", "bonus3", 0.5, 0, 5 },
+        { "B4", "bonus6", 1.0, 0, 5 },
+        { "B4", "bonus12", 1.5, 0, 5 },
+        { "B4", "festgeldMin", 25000, 1000, 1000000 },
+        { "B4", "festgeldBeleihung", 80, 0, 100 },
+        -- B12 Ampel: so viel Prozent der Abfluesse sollen als Polster uebrig bleiben
+        { "B12", "puffer", 33, 0, 100 },
+    },
+    onRegister = function(ctx) B.onRegister(ctx) end,
+    onBankReady = function(ctx) end,
+    onStart = function(ctx) B.onStart(ctx) end,
+    onBankMonth = function(ctx, monat) B.onBankMonth(ctx, monat) end,
+    onSave = function(xmlFile, key) B.onSave(xmlFile, key) end,
+    onLoad = function(xmlFile, key, version) B.onLoad(xmlFile, key, version) end,
+    reconcile = function(ctx) B.reconcile(ctx) end,
+    encodeState = function(farmId) return B.encodeState(farmId) end,
+    applyState = function(farmId, text) B.applyState(farmId, text) end,
+    onAction = function(farmId, name, args, isAdmin) return B.onAction(farmId, name, args, isAdmin) end,
+    selfTest = function(ctx) return B.selfTest(ctx) end,
+    teardown = function(ctx) B.teardown(ctx) end,
+})
+
+-- ------------------------------------------------------------------ Phasen
+
+-- SC Phase 1: Klassen von BankCredit sind ab loadMap erreichbar (G0 Punkt 1) -> Haken setzen.
+function B.onRegister(ctx)
+    B.installHooks()
+    HW.plan.register(B.ID, { key = "bank_festgeld", optionen = { "verlaengern", "auslaufen" }, start = "verlaengern" })
+    if not B.zuhoererGesetzt then
+        B.zuhoererGesetzt = true
+        HW.vehicles.onBought(function(farmId, vehicle, preis) B.onGekauft(farmId, vehicle, preis) end)
+        HW.vehicles.onSold(function(farmId, vehicle, erloes) B.onVerkauft(farmId, vehicle, erloes) end)
+    end
+    B.registerAnzeige()
+end
+
+-- SC Phase 3: Haken, die in Phase 1 noch fehlten, nachziehen; Zustand aller Hoefe zum Client.
+function B.onStart(ctx)
+    B.installHooks()
+    if HW.isServer() then
+        for _, farmId in ipairs(B.hofIds()) do
+            B.hof(farmId)
+            B.sende(farmId)
+        end
+    end
+end
+
+-- S, hwTest bank selbst: Haken, Geld-Arten, Zugriff auf BankCredit.
+function B.selfTest(ctx)
+    local fehlt = {}
+    for _, h in ipairs(B.HAKEN) do
+        local klasse = HW.access.env(HW.access.BC, h[1])
+        if not HW.hooks.isWrapped(klasse, h[2]) then fehlt[#fehlt + 1] = h[1] .. "." .. h[2] end
+    end
+    for _, stat in ipairs({ "bankLoanInterest", "hwBankZinsertrag", "hwBankFestgeld" }) do
+        if HW.money.findType(stat) == nil then fehlt[#fehlt + 1] = "MoneyType " .. stat end
+    end
+    local mgr = B.manager()
+    if mgr == nil then
+        fehlt[#fehlt + 1] = "bankManager"
+    else
+        for _, name in ipairs({ "repository", "loanService", "creditService", "bankService", "rateModel", "incomeTracker" }) do
+            if mgr[name] == nil then fehlt[#fehlt + 1] = "bankManager." .. name end
+        end
+    end
+    if #fehlt > 0 then return false, "fehlt: " .. table.concat(fehlt, ", ") end
+    local hoefe = 0
+    for _ in pairs(B.farms) do hoefe = hoefe + 1 end
+    return true, string.format("%d Haken, 3 Statistiken, %d Hoefe, Basiszins %.2f", #B.HAKEN, hoefe, B.basisZins(mgr))
+end
