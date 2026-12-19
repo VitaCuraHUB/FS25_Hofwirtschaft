@@ -8,5 +8,56 @@
         <text name="hw_core_schutz" text="Hofwirtschaft läuft nur mit Schutzschicht: %s"/>
         <text name="hw_core_version_aus" text="aus: Version nicht freigegeben"/>
         <text name="hw_core_einfuehrung" text="Ab Monat %s gilt: %s"/>
+        <text name="hw_core_abgebaut" text="Hofwirtschaft ist abgebaut (%s)"/>
+        <text name="hw_core_monat" text="%s, Jahr %d"/>
+        <text name="hw_core_ja" text="ja"/>
+        <text name="hw_core_nein" text="nein"/>
+        <text name="hw_core_an" text="an"/>
+        <text name="hw_core_aus" text="aus"/>
+        <text name="hw_core_einfuehrung_kurz" text="Einführung: nur Hinweise"/>
+        <text name="hw_core_heute" text="Aktueller Monat"/>
+        <text name="hw_core_faellig" text="Demnächst fällig"/>
+        <text name="hw_core_nichts_faellig" text="Nichts fällig."/>
+        <text name="hw_core_meldungen" text="Letzte Meldungen"/>
+        <text name="hw_core_jahresplanung" text="Jahresplanung"/>
+        <text name="hw_core_plan_hinweis" text="Ausführen wechselt zur nächsten Wahl"/>
+        <text name="hw_core_laedt" text="Daten werden vom Server geholt …"/>
+        <text name="hw_core_leer" text="Hier gibt es noch nichts."/>
+        <text name="hw_core_rueckfrage" text="Wirklich ausführen? %s"/>
+        <text name="hw_core_tab_uebersicht" text="Übersicht"/>
+        <text name="hw_core_tab_hof" text="Mein Hof"/>
+        <text name="hw_core_tab_bank" text="Bank und Verträge"/>
+        <text name="hw_core_tab_jahr" text="Jahr"/>
+        <text name="hw_core_tab_admin" text="Verwaltung (nur Admin)"/>
+        <text name="hw_core_btn_ausfuehren" text="Ausführen"/>
+        <text name="hw_core_btn_reiter" text="Nächster Reiter"/>
+        <text name="hw_core_btn_aktualisieren" text="Aktualisieren"/>
+        <text name="hw_core_admin_titel" text="Hofwirtschaft"/>
+        <text name="hw_core_admin_status" text="Status abrufen"/>
+        <text name="hw_core_admin_zeitraffer" text="Zeitraffer bis zum nächsten Monatswechsel"/>
+        <text name="hw_core_admin_zeitraffer_stop" text="Zeitraffer stoppen"/>
+        <text name="hw_core_admin_neuladen" text="Menü-Daten neu vom Server holen"/>
+        <text name="hw_core_admin_bausteine" text="Bausteine (Ausführen schaltet um)"/>
+        <text name="hw_core_admin_tests" text="Tests"/>
+        <text name="hw_core_admin_selbsttest" text="Selbsttest %s"/>
+        <text name="hw_core_admin_test" text="Test %s: %s"/>
+        <text name="hw_core_admin_abbau_titel" text="Abschalten"/>
+        <text name="hw_core_admin_abbau" text="Abbau: alle Einträge der Hofwirtschaft entfernen (vorher Backup!)"/>
+        <text name="hw_core_admin_antwort" text="Antwort des Servers"/>
+        <text name="hw_core_probe_titel" text="Probe-Modul (nur Testversion)"/>
+        <text name="hw_core_probe_monate" text="Monatsläufe"/>
+        <text name="hw_core_probe_kosten" text="Probe-Kosten"/>
+        <text name="hw_core_probe_gutschrift" text="Probe-Gutschrift"/>
+        <text name="hw_core_probe_fahrzeuge" text="Fahrzeuge"/>
+        <text name="hw_core_probe_kv" text="%d gekauft, %d verkauft"/>
+        <text name="hw_core_probe_pruefungen" text="Prüfungen der Probe-Richtlinie / Einführung"/>
+        <text name="hw_core_probe_btn_buchen" text="Probe-Buchung jetzt auslösen"/>
+        <text name="hw_core_probe_wichtig" text="Probe: wichtige Meldung im Monat %d"/>
+        <text name="hw_core_probe_richtlinie" text="Probe-Richtlinie (Hofwirtschaft)"/>
+        <text name="hw_core_probe_richtlinie_text" text="Test-Eintrag der Hofwirtschaft. Keine Auflagen, keine Strafen."/>
+        <text name="hw_core_probe_richtlinie_bericht" text="Jeder Monat zählt eine Prüfung."/>
+        <text name="hw_core_probe_programm" text="Probe-Programm (Hofwirtschaft)"/>
+        <text name="hw_core_probe_programm_text" text="Test-Eintrag der Hofwirtschaft. Keine Prämie, keine Fahrzeuge."/>
+        <text name="hw_core_probe_programm_bericht" text="Nur eine Berichtszeile je Monat."/>
     </texts>
 </l10n>

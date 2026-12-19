@@ -8,5 +8,56 @@
         <text name="hw_core_schutz" text="Farm Economy runs with its safety layer only: %s"/>
         <text name="hw_core_version_aus" text="off: version not approved"/>
         <text name="hw_core_einfuehrung" text="From month %s on: %s"/>
+        <text name="hw_core_abgebaut" text="Farm Economy has been dismantled (%s)"/>
+        <text name="hw_core_monat" text="%s, year %d"/>
+        <text name="hw_core_ja" text="yes"/>
+        <text name="hw_core_nein" text="no"/>
+        <text name="hw_core_an" text="on"/>
+        <text name="hw_core_aus" text="off"/>
+        <text name="hw_core_einfuehrung_kurz" text="introduction: hints only"/>
+        <text name="hw_core_heute" text="Current month"/>
+        <text name="hw_core_faellig" text="Due soon"/>
+        <text name="hw_core_nichts_faellig" text="Nothing due."/>
+        <text name="hw_core_meldungen" text="Latest messages"/>
+        <text name="hw_core_jahresplanung" text="Annual planning"/>
+        <text name="hw_core_plan_hinweis" text="Run switches to the next choice"/>
+        <text name="hw_core_laedt" text="Fetching data from the server …"/>
+        <text name="hw_core_leer" text="Nothing here yet."/>
+        <text name="hw_core_rueckfrage" text="Really run this? %s"/>
+        <text name="hw_core_tab_uebersicht" text="Overview"/>
+        <text name="hw_core_tab_hof" text="My farm"/>
+        <text name="hw_core_tab_bank" text="Bank and contracts"/>
+        <text name="hw_core_tab_jahr" text="Year"/>
+        <text name="hw_core_tab_admin" text="Administration (admin only)"/>
+        <text name="hw_core_btn_ausfuehren" text="Run"/>
+        <text name="hw_core_btn_reiter" text="Next tab"/>
+        <text name="hw_core_btn_aktualisieren" text="Refresh"/>
+        <text name="hw_core_admin_titel" text="Farm Economy"/>
+        <text name="hw_core_admin_status" text="Show status"/>
+        <text name="hw_core_admin_zeitraffer" text="Fast forward to the next month change"/>
+        <text name="hw_core_admin_zeitraffer_stop" text="Stop fast forward"/>
+        <text name="hw_core_admin_neuladen" text="Fetch menu data from the server again"/>
+        <text name="hw_core_admin_bausteine" text="Building blocks (Run toggles)"/>
+        <text name="hw_core_admin_tests" text="Tests"/>
+        <text name="hw_core_admin_selbsttest" text="Self test %s"/>
+        <text name="hw_core_admin_test" text="Test %s: %s"/>
+        <text name="hw_core_admin_abbau_titel" text="Shut down"/>
+        <text name="hw_core_admin_abbau" text="Dismantle: remove all Farm Economy entries (backup first!)"/>
+        <text name="hw_core_admin_antwort" text="Server reply"/>
+        <text name="hw_core_probe_titel" text="Probe module (test version only)"/>
+        <text name="hw_core_probe_monate" text="Month runs"/>
+        <text name="hw_core_probe_kosten" text="Probe cost"/>
+        <text name="hw_core_probe_gutschrift" text="Probe credit"/>
+        <text name="hw_core_probe_fahrzeuge" text="Vehicles"/>
+        <text name="hw_core_probe_kv" text="%d bought, %d sold"/>
+        <text name="hw_core_probe_pruefungen" text="Checks of the probe policy / introduction"/>
+        <text name="hw_core_probe_btn_buchen" text="Trigger a probe booking now"/>
+        <text name="hw_core_probe_wichtig" text="Probe: important message in month %d"/>
+        <text name="hw_core_probe_richtlinie" text="Probe policy (Farm Economy)"/>
+        <text name="hw_core_probe_richtlinie_text" text="Test entry of Farm Economy. No requirements, no fines."/>
+        <text name="hw_core_probe_richtlinie_bericht" text="Every month counts one check."/>
+        <text name="hw_core_probe_programm" text="Probe scheme (Farm Economy)"/>
+        <text name="hw_core_probe_programm_text" text="Test entry of Farm Economy. No bonus, no vehicles."/>
+        <text name="hw_core_probe_programm_bericht" text="Just one report line per month."/>
     </texts>
 </l10n>

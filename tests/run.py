@@ -61,6 +61,8 @@ def reload_mod(opts=None):
     for src in sources:
         if o["skipModules"] and "/core/" not in src:
             continue
+        if src.endswith("HWProbeModul.lua") and not o["probeModul"]:
+            continue             # Tests melden meist ihr eigenes Probe-Modul an (Stub.probeModule)
         run_file(os.path.join(root, src.replace("/", os.sep)))
         if src.endswith("HWConsole.lua") and o["afterCore"] is not None:
             o["afterCore"]()     # Stelle, an der Module sich anmelden (vor HWMain)

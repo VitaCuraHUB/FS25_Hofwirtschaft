@@ -1,12 +1,13 @@
--- FS25_Hofwirtschaft - Vertrag v1 (Bauplan 4.2). Module programmieren NUR hiergegen.
+-- FS25_Hofwirtschaft - Vertrag v2 (Bauplan 4.2; v2 = v1 plus Ergaenzungen, nichts entfernt oder umbenannt,
+-- siehe MODULE-ANLEITUNG.md Abschnitt 8). Module programmieren NUR hiergegen.
 -- Diese Datei gehoert dem Kern. Kein Modul aendert sie; Wuensche: scripts/<modul>/KERN-WUNSCH.md
 -- Sprache: gueltig fuer Luau (Spiel) und Lua 5.1 (Offline-Tests). Nur ASCII.
 --
 -- S = nur Server, C = nur Client, SC = beide. Jeder Aufruf eines Moduls durch den Kern laeuft in pcall.
 
 HW = {
-    VERSION = "0.1.0",
-    API = 1,
+    VERSION = "0.1.90",
+    API = 2,
     modules = {},       -- id -> Definition
     moduleOrder = {},   -- Reihenfolge der Anmeldung
     moduleStatus = {},  -- id -> "an" | "aus: <Grund>"
@@ -84,6 +85,12 @@ end
 
 local CALLBACKS = { "onRegister", "onBankReady", "onStart", "onMonth", "onBankMonth", "onHour", "onSave", "onLoad",
     "reconcile", "encodeState", "applyState", "onAction", "selfTest", "teardown" }
+
+-- Testversion? Schema 0.x.9y (dritte Stelle ab 90). Nur dann meldet sich das Probe-Modul des Kerns an.
+function HW.isTestVersion()
+    local third = tonumber(string.match(HW.VERSION, "^%d+%.%d+%.(%d+)")) or 0
+    return third >= 90
+end
 
 -- Meldet ein Modul an (zur Skript-Ladezeit). Liefert true oder false, Grund.
 function HW.registerModule(def)

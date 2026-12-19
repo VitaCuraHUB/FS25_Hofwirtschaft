@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<GUI name="hwMenuFrame">
+    <GuiElement profile="baseReference">
+        <GuiElement profile="fs25_menuContainer">
+            <GuiElement profile="fs25_menuHeaderPanel">
+                <Text profile="fs25_menuHeaderTitle" id="hwHeaderText" text="Hofwirtschaft"/>
+            </GuiElement>
+            <GuiElement profile="fs25_subCategorySelectorTabbedContainer">
+                <Text profile="hwTabTitle" id="hwTabText" position="0px 0px" width="1200px" text=""/>
+                <SmoothList id="hwList" profile="hwTable" position="0px -50px" size="1480px 670px">
+                    <ListItem profile="hwTableListItem">
+                        <Text profile="hwCellLeft" position="20px 0px" size="560px 32px" name="cell1"/>
+                        <Text profile="hwCellLeft" position="600px 0px" size="560px 32px" name="cell2"/>
+                        <Text profile="hwCellRight" position="1180px 0px" size="270px 32px" name="cell3"/>
+                    </ListItem>
+                </SmoothList>
+                <ThreePartBitmap profile="hwSliderBox" position="0px -50px" size="6px 670px">
+                    <Slider profile="fs25_listSlider" dataElementId="hwList" />
+                </ThreePartBitmap>
+            </GuiElement>
+        </GuiElement>
+    </GuiElement>
+</GUI>

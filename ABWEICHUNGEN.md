@@ -52,15 +52,28 @@ Nichts aus 4.2 fehlt oder heißt anders. Dazugekommen:
 | 2.1 Ordner | je Modul genau eine Stub-Datei in `modDesc.xml` (`HWRichtlinien.lua`, `HWProgramme.lua`, `HWAmt.lua`, `HWBank.lua`, `HWBetrieb.lua`), weitere per `HW.include` | Dateinamen der Module stehen vorab nicht fest |
 | 4.2 `HW.settings.isOn("B3")` – Kommentar „false auch in Einführungsphase? nein" | so umgesetzt: `isOn` = Schalter, `HW.intro` getrennt | – |
 
-## D. Noch nicht gebaut (trotz Nennung in 2.2 / 4.2)
+## D. Nach dem G0-Lauf gebaut (Kern 0.1.90, Vertrag v2) und was noch fehlt
 
-| Teil | Stand | wartet auf |
+Gebaut (offline getestet, im Spiel ungetestet): `HWVehicles` (Kauf abgeschlossen, Verkauf, Leihfahrzeug-Schutz),
+Menüseite mit Verwaltung statt Konsole, Zeitraffer, Abbau mit Sicherheitsnetz und `tools/pruef-abbau.ps1`,
+Probe-Modul. Einzelheiten und Begründungen: `G0-ERGEBNIS.md`.
+
+| Bauplan | Kern | Grund |
 |---|---|---|
-| `HWVehicles`: Andockstelle Kauf/Verkauf, `onSpawnedVehicle`-Hülle, Leihfahrzeug-`selected` | Gerüst: Anmeldung und `checkLoanList` da, es feuert nichts | G0 Punkte 8, 9 (AP6) |
-| `HWMenu`: Seite, vier Reiter, Jahresplanung, Admin-Knöpfe | Gerüst: Anmeldung und Datenweg Server → Client da, keine Seite, kein `gui/` | G0 Punkt 7 (AP5) |
-| `HWConsole`: `hwMonat` | meldet „nicht umgesetzt" | Zeitraffer-Funktion des Spiels ungeprüft |
-| Abbau: Client trennen, RT-Werte `OPEN_SCHEMES_PER_TIER`/Kulturförderung, `tools/pruef-abbau.ps1` | Rahmen da (`teardown` je Modul, `DESIRED_POLICY_COUNT` zurück, Zustand „abgebaut" gespeichert) | AP8 |
-| Haken `RTGrantApplicationEvent.run` (geteilt, für A1) | fehlt | Modul 3 meldet den Bedarf per `KERN-WUNSCH.md` |
-| Probe-Modul in der Mod selbst (AP7) | nur als Test-Attrappe `Stub.probeModule()` | AP5 |
-| `tools/check-installer.ps1`, `install.ps1`, README für Spieler | fehlen | kein Release, kein GitHub-Repo in diesem Auftrag (AP30) |
-| Einblendung „Hofwirtschaft läuft nur mit Schutzschicht" im Menü | Zustand reist zum Client, Anzeige fehlt | AP5 |
+| 2.2 HWMenu: vier Reiter, Admin als Unterpunkt | fünf Reiter, der fünfte „Verwaltung" nur für Admins; eine Liste mit drei Spalten und Knopfleiste statt eigener Knöpfe je Zeile | kleinste Seite, die sich ohne Spieltest verantworten lässt; die Einhänge-Schritte sind die aus dem G0-Lauf |
+| 2.2 HWConsole / 5 Zeitraffer: `hwMonat n` „treibt die Spielzeit" | Zeitraffer über das Spieltempo bis zum n-ten Monatswechsel, Sicherung nach 15 Minuten | keine Uhr stellen: alle Mods erleben echte Stunden- und Monatswechsel |
+| 2.2 HWVehicles: `onSpawnedVehicle`-Hülle für alle Programme | nur für eigene Programme (IDs ab 1001) | RedTapes eigene Programme sollen sich nicht anders verhalten als ohne Hofwirtschaft |
+| 7 Abbau: „der Client wird getrennt" | kein Zwangstrennen; die Antwort fordert zum Speichern und Neuverbinden auf | eine sichere Funktion zum Trennen ist ungeprüft |
+| 7 Abbau: Kern setzt `OPEN_SCHEMES_PER_TIER` und Kulturförderung zurück | allgemein: alles, was über `HW.rt.override` geändert wurde, plus `DESIRED_POLICY_COUNT` | der Kern ändert selbst nur die Sollzahl; den Rest ändern Module über `override` |
+| 4.2 `HW.API = 1` | `HW.API = 2` | Ergänzungen nach G0, siehe `MODULE-ANLEITUNG.md` Abschnitt 8 |
+| Kern-Sitzung: „Probe-Modul" | `scripts/core/HWProbeModul.lua`, meldet sich nur in Testversionen (0.x.9y) an | in normalen Versionen bleiben 1099/1199 Platzhalter |
+
+Noch nicht gebaut:
+
+| Teil | wartet auf |
+|---|---|
+| Haken `RTGrantApplicationEvent.run` (geteilt, für A1) | `KERN-WUNSCH.md` von Modul 3 |
+| Jahresplanung als eigene Januar-Seite mit Steuerprognose und Wirtschaftsnachricht | Module 3 und 5; bisher Zeilen im Reiter „Jahr" |
+| Ampel „Kontostand reicht für 3 Monate", „Diesen Monat fällig / Nächste 3 Monate" getrennt | Modul 4 (B12); bisher eine Fälligkeitsliste in der Übersicht |
+| `install.ps1` für Spieler, `tools/check-installer.ps1` für die Mod selbst | erstes echtes Release (AP30) |
+| eigenes Icon | Platzhalter ist das Auftragsketten-Icon |

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<GUIProfiles>
+    <Profile name="hwTabTitle" extends="fs25_statisticsHeaderText" with="anchorTopLeft">
+        <textSize value="20px" />
+    </Profile>
+    <Profile name="hwTable" extends="emptyPanel" with="anchorStretchingYLeft pivotTopLeft" />
+    <Profile name="hwTableListItem" extends="baseReference" with="anchorTopStretchingX alternating">
+        <height value="32px"/>
+        <imageColor value="$preset_fs25_colorGrey" />
+        <imageSelectedColor value="$preset_fs25_colorMainHighlight" />
+        <alternateBackgroundColor value="$preset_fs25_colorGreyDark_50" />
+    </Profile>
+    <Profile name="hwCellLeft" extends="baseReference" with="anchorStretchingYLeft">
+        <textBold value="false" />
+        <textSize value="15px" />
+        <textAlignment value="left" />
+        <textColor value="$preset_fs25_colorMainLight" />
+        <textSelectedColor value="$preset_fs25_colorMainDark" />
+        <textDisabledColor value="$preset_colorDisabled" />
+    </Profile>
+    <Profile name="hwCellRight" extends="hwCellLeft">
+        <textAlignment value="right" />
+    </Profile>
+    <Profile name="hwSliderBox" extends="fs25_listSliderBox" with="anchorTopRight" />
+</GUIProfiles>
