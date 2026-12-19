@@ -67,7 +67,7 @@ local cell = { getAttribute = function(_, name) return { setText = function(_, t
 local policy = Stub.RT.RTPolicy.new(3)
 local inst = setmetatable({ data = { policy } }, { __index = renderer })
 renderer.populateCellForItemInSection(inst, nil, 1, 1, cell)
-T.ok(setTo ~= nil and string.find(setTo, "[gilt f", 1, true) ~= nil, "Liste: Name mit Status: " .. tostring(setTo))
+T.eq(setTo, "(+) RT-Name 3", "Liste: kurze Marke VOR dem Namen (der lange Status wurde im Spiel abgeschnitten)")
 local pol1002 = Stub.RT.RTPolicy.new(1002)
 inst = setmetatable({ data = { pol1002 } }, { __index = renderer })
 setTo = nil

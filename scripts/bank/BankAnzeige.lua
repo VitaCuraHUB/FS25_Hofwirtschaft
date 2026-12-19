@@ -265,15 +265,15 @@ function B.registerAnzeige()
     HW.menu.registerSection(B.ID, { key = "bank:konto", reiter = "bank", titel = "hw_bank_titel_konto",
         rows = B.zeilenKonto,
         actions = {
-            { name = "dispo_antrag", titel = "hw_bank_btn_dispo_antrag" },
-            { name = "festgeld_3", titel = "hw_bank_btn_festgeld_3" },
-            { name = "festgeld_6", titel = "hw_bank_btn_festgeld_6" },
-            { name = "festgeld_12", titel = "hw_bank_btn_festgeld_12" },
-            { name = "festgeld_aufloesen", titel = "hw_bank_btn_festgeld_aufloesen" },
-            { name = "festgeld_neu", titel = "hw_bank_btn_festgeld_neu", wahl = {
+            { name = "dispo_antrag", titel = "hw_bank_btn_dispo_antrag", confirm = true },
+            { name = "festgeld_3", titel = "hw_bank_btn_festgeld_3", confirm = true },
+            { name = "festgeld_6", titel = "hw_bank_btn_festgeld_6", confirm = true },
+            { name = "festgeld_12", titel = "hw_bank_btn_festgeld_12", confirm = true },
+            { name = "festgeld_aufloesen", titel = "hw_bank_btn_festgeld_aufloesen", confirm = true },
+            { name = "festgeld_neu", titel = "hw_bank_btn_festgeld_neu", confirm = true, wahl = {
                 { name = "betrag", titel = "hw_bank_wahl_betrag", werte = { 25000, 50000, 100000, 250000, 500000 }, geld = true },
                 { name = "laufzeit", titel = "hw_bank_wahl_laufzeit", werte = { 3, 6, 12 }, einheit = "hw_bank_wahl_monate" } } },
-            { name = "fahrzeugkredit", titel = "hw_bank_btn_fahrzeugkredit", wahl = {
+            { name = "fahrzeugkredit", titel = "hw_bank_btn_fahrzeugkredit", confirm = true, wahl = {
                 { name = "betrag", titel = "hw_bank_wahl_betrag", werte = { 25000, 50000, 100000, 150000, 250000, 400000 }, geld = true },
                 { name = "jahre", titel = "hw_bank_wahl_jahre", werte = { 3, 5, 8 }, einheit = "hw_bank_wahl_jahre_n" } } },
         } })

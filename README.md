@@ -51,3 +51,9 @@ irm https://raw.githubusercontent.com/VitaCuraHUB/FS25_Hofwirtschaft/main/uninst
 Der Installer holt die Vorab-Version mit dem Tag `test-<version>` und prüft die Datei gegen den fest eingetragenen
 Hash. `tools\build.ps1` trägt Tag und Hash bei jeder Testversion (0.x.9y) selbst in `install-test.ps1` ein;
 Prüfung ohne Netz: `tools\check-installer-test.ps1`, nach dem Anlegen des Release: `-Online`.
+
+Log-Zeilen der Hofwirtschaft vom Spieler-PC in die Zwischenablage legen (zum Einfügen in den Chat, nichts wird hochgeladen):
+
+```powershell
+irm https://raw.githubusercontent.com/VitaCuraHUB/FS25_Hofwirtschaft/main/test-log.ps1 | iex
+```

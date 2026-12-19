@@ -24,6 +24,8 @@ function RL.t(key, ...)
     if key == nil then return "" end
     local ok, raw = pcall(function()
         if string.sub(key, 1, 3) == "hw_" then return g_i18n:getText(key, HW.modName) end
+        -- RedTapes eigene Texte (Namen seiner zehn Richtlinien) liegen in RedTapes Mod-Umgebung (Lauf 0.2.92: "Missing ...")
+        if string.sub(key, 1, 3) == "rt_" then return g_i18n:getText(key, HW.access.RT) end
         return g_i18n:getText(key)
     end)
     if not ok or type(raw) ~= "string" then return tostring(key) end

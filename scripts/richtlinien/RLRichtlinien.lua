@@ -611,9 +611,12 @@ function RL.zelleMarkieren(renderer, index, cell)
     if z == nil then return end
     local element = cell:getAttribute("name")
     if element == nil then return end
-    local marke = RL.statusText(z.status)
-    if z.hinweis then marke = marke .. ", " .. RL.t("hw_rl_mark_hinweis") end
-    element:setText(string.format("%s  [%s]", policy:getName(), marke))
+    -- kurze Marke VOR dem Namen (Lauf 0.2.92: der lange Status hinter dem Namen wurde abgeschnitten).
+    -- Der volle Status steht im Detailfeld rechts (RL.detailErgaenzen) und in der Hofwirtschaft-Seite.
+    local kurz = ({ achtung = "(!)", nicht = "(-)", aktiv = "(+)" })[z.status]
+    if kurz == nil then return end
+    if z.hinweis and z.status ~= "achtung" then kurz = "(i)" end
+    element:setText(kurz .. " " .. tostring(policy:getName()))
 end
 
 -- RedTapes Detailfeld: darunter die sechs Spalten der Tabelle R1
@@ -880,6 +883,20 @@ function RL.onAction(farmId, name, args, isAdmin)
             local zeilen = RL.zeilenFuer(farmId)
             for _, z in ipairs(zeilen) do
                 HW.log("rl", string.format("%d %s | %s", z.nr, RL.t(z.name), string.gsub(RL.zeileBlock(z), "\n", " | ")))
+            end
+            return true
+        elseif fall == "messung" then
+            -- schreibt die Acker-Messung und die Zeile der Fruchtfolge-Richtlinie ins Log (Lauf 0.2.92, Punkt 3c)
+            RL.daten.diag = {}
+            local rows, m = RL.zeilenFuer(farmId)
+            HW.log("rl", string.format("Messung Hof %s: Acker %.2f ha, Felder %d, Tiere %d, Staelle %d, Zeilen %d", tostring(farmId),
+                m and m.ackerHa or -1, m and #m.felder or -1, m and m.tiere or -1, m and m.staelle or -1, #rows))
+            for _, farmland in pairs((g_farmlandManager and g_farmlandManager.farmlands) or {}) do
+                if farmland.farmId == farmId then
+                    local f = farmland.field
+                    HW.log("rl", string.format("  Farmland %s: field=%s getAreaHa=%s areaHa=%s fieldArea=%s", tostring(farmland.id), type(f),
+                        tostring(f ~= nil and type(f.getAreaHa)), tostring(f ~= nil and f.areaHa), tostring(f ~= nil and f.fieldArea)))
+                end
             end
             return true
         elseif fall == "zweige" then

@@ -1,25 +1,24 @@
-# Hofwirtschaft testen – Anleitung für Alex (Testversion 0.2.92)
+# Hofwirtschaft testen – Anleitung für Alex (Testversion 0.3.90)
 
-Du testest auf einer **Kopie** deiner Welt. Dort darf alles schiefgehen. Die Testversion bucht zur Kontrolle jeden
-Monat 100 € ab und 40 € zu („Probe-Kosten", „Probe-Gutschrift") – das gehört nur zum Test.
+Du testest wieder auf der **Kopie** deiner Welt. Neu ist vor allem die Seite: oben Reiter mit Pfeilen, rechts oben dein
+Kontostand, links eine Liste, rechts die Einzelheiten zum markierten Eintrag. Was du mit dem Eintrag tun kannst,
+steht als Knopf unten in der Fußleiste (bei vielen Möglichkeiten: „Weitere Aktionen").
 
-Bedienung der neuen Seite: Im Spielmenü ganz rechts steht **Hofwirtschaft**. Unten gibt es drei Knöpfe:
-**Nächster Reiter**, **Ausführen** (für die markierte Zeile, wenn sie mit „>" beginnt) und **Aktualisieren**.
+Wichtig für den Reiter **Verwaltung**: Du musst im Spiel als **Admin angemeldet** sein, sonst steht dort nur ein Hinweis.
 
 | # | Was du tust | Worauf du achtest |
 |---|---|---|
-| 1 | Verbinden, Spielmenü öffnen, Seite **Hofwirtschaft** suchen. | Gibt es die Seite? Steht etwas in der Liste? |
-| 2 | Mit **Nächster Reiter** einmal durch alle Reiter: Übersicht, Mein Hof, Bank und Verträge, Jahr, Verwaltung. | Sind es fünf Reiter? Kannst du die Zeilen lesen (nichts abgeschnitten, keine Zeile „Missing …")? |
-| 3 | Reiter **Verwaltung**: Zeile „Status abrufen" markieren, **Ausführen**. Danach nacheinander die Zeilen „Selbsttest rl", „pg", „amt", „bank", „btr". | Unten erscheint „Antwort des Servers". Bei jedem Selbsttest steht „ok". |
-| 4 | Verwaltung: „Einführungsphase abschalten (nur für Tests)" → Ausführen. | Die Zeile zeigt danach „0 Monate". |
-| 5 | Verwaltung: „Test bank: g10" → Ausführen. | In der Antwort steht, ob das Konto ins Minus gehen **kann**. Dein Kontostand ist danach wie vorher. |
-| 6 | Verwaltung: „Zeitraffer bis zum nächsten Monatswechsel" → Ausführen, Menü schließen, warten. | Die Zeit rast und wird am Monatswechsel von selbst wieder normal. Es kommt **eine** Zeile „Monatsabrechnung: …". |
-| 7 | Reiter **Übersicht** und **Mein Hof** lesen. | Verstehst du, was fällig ist und welche Richtlinien für deinen Hof gelten? Stimmt es mit deinem Hof überein (Tiere, Äcker)? |
-| 8 | Reiter **Bank und Verträge**: „Festgeld anlegen (Betrag und Laufzeit wählen)" → Ausführen, 25.000 € und 3 Monate wählen. Dann „Dispo beantragen". | Kommt eine Auswahl zum Anklicken? Steht das Festgeld danach in der Liste? Die Bank lehnt den Dispo ab (zu kurze Vorgeschichte) – ist der Text verständlich? |
-| 9 | Reiter **Jahr**: Zeile „Versicherung" markieren → Ausführen (wechselt auf „Basis"). Zeitraffer bis zum Monatswechsel. Dann Verwaltung: „Test btr: schaden". | Unter **Bank und Verträge** steht der Vertrag mit Laufzeit und Kündigungstermin. Beim Test bekommt ein Fahrzeug einen Schaden, es kommt eine Meldung, und du bekommst Geld erstattet (minus Selbstbehalt). |
-| 10 | Ein billiges Gerät im Laden kaufen und wieder verkaufen. Danach in **Mein Hof** nachsehen. | In der Übersicht zählt „Fahrzeuge: 1 gekauft, 1 verkauft". Je nach Preis steht der Kauf in „Mein Hof" unter den Programmen mit „Zuschuss beantragen". |
-| 11 | Speichern. Zum Hauptmenü, **neu verbinden** (Spiel nicht beenden). Wieder Zeitraffer bis zum Monatswechsel. | Wieder genau **eine** Monatsabrechnung, keine doppelten Abbuchungen. Festgeld und Versicherung sind noch da. |
-| 12 | Papierkram-Menü (RedTape) öffnen: Richtlinien und Programme ansehen. Zum Schluss Verwaltung: „Modul btr" → Ausführen (schaltet aus), noch ein Monatswechsel, wieder einschalten. | Stehen die neuen Richtlinien (z. B. „Mindest-Fruchtvielfalt") mit lesbarem Namen in der Liste? Ohne Modul btr kommt kein Helferlohn-Aufschlag. |
+| 1 | Verbinden, Spielmenü öffnen. | Steht **Hofwirtschaft** jetzt **vor** den Einstellungen (die Einstellungen ganz am Ende)? |
+| 2 | Seite öffnen, oben die fünf Reiter anklicken, auch einmal mit den Pfeilen wechseln. | Sieht es aus wie bei Papierkram: Reiterleiste, Kontostand rechts oben, Liste links, Einzelheiten rechts? Ist etwas abgeschnitten oder überlappt? |
+| 3 | Reiter **Mein Hof**: ein paar Richtlinien links anklicken. | Stehen die Namen richtig da (kein „Missing …")? Steht bei deinem Hof jetzt, dass du Äcker hast? |
+| 4 | Reiter **Verwaltung** → Eintrag „Status abrufen" → Knopf unten. Danach Eintrag „Modul rl" → „Weitere Aktionen" → „Test rl: messung". | Rechts erscheinen Zeilen vom Server. (Der Messung-Test schreibt nur ins Server-Log.) |
+| 5 | Verwaltung → „Einführungsphase" → Knopf „abschalten". Dann „Zeitraffer" → Knopf „bis zum nächsten Monatswechsel", Menü schließen, warten. | Die Zeit rast und wird von selbst wieder normal. Es kommt **eine** Zeile „Monatsabrechnung". |
+| 6 | Reiter **Übersicht**: „Was steht an?" und „Letzte Meldungen" ansehen. | Stehen bei den Kreditraten richtige Zahlen (kein „%s")? |
+| 7 | Reiter **Bank und Verträge** → „Konto, Dispo und Festgeld" → „Weitere Aktionen" → Festgeld anlegen. | Es kommt erst eine Rückfrage, dann die Auswahl, danach eine kurze Meldung der Bank. Das Festgeld steht **einmal** in der Liste. |
+| 8 | Reiter **Jahr** → „Versicherung" → Knopf „Auswahl ändern" → „Basis". | Die Wahl steht sofort rechts als „gewählt". |
+| 9 | Papierkram öffnen → Förderprogramme. | Stehen dort unsere Programme (z. B. Maschinentest) mit Beschreibung und **Bild der Maschine**? In der Richtlinienliste steht vor jedem Namen ein kurzes Zeichen: (+) gilt, (-) nicht betroffen, (!) Achtung. |
+| 10 | Im Laden ein Fahrzeug aussuchen, das **mehr kostet, als du auf dem Konto hast**, und auf Kaufen gehen. Danach ein billiges Gerät wirklich kaufen und wieder verkaufen. | Beim teuren kommt „nicht genug Geld" – das ist richtig so, wir messen dabei nur etwas für die spätere Fahrzeugfinanzierung. |
+| 11 | Speichern. Zum Hauptmenü, **neu verbinden** (Spiel nicht beenden). Verwaltung → Zeitraffer bis zum Monatswechsel. | Wieder genau **eine** Monatsabrechnung, nichts doppelt. |
+| 12 | Spiel beenden. In PowerShell den Log-Einzeiler ausführen (bekommst du von mir) und den Inhalt in den Chat einfügen. | – |
 
-Wenn etwas komisch aussieht: Bildschirmfoto machen oder kurz aufschreiben, bei welchem Schritt. Fehler sind hier
-erwünscht – dafür ist der Test da.
+Wenn etwas komisch aussieht: Bildschirmfoto. Fehler sind hier erwünscht.

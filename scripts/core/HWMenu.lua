@@ -125,6 +125,11 @@ function U.cell(v)
     if v == nil then return "" end
     if t == "string" then
         if string.sub(v, 1, 3) == "hw_" then return T(v) end
+        if string.sub(v, 1, 3) == "rt_" then      -- Texte von RedTape liegen in RedTapes Mod-Umgebung
+            local text = v
+            pcall(function() text = g_i18n:getText(v, HW.access.RT) end)
+            return text
+        end
         if string.sub(v, 1, 9) == "fillType_" then
             local name = v
             pcall(function()
@@ -159,6 +164,20 @@ function U.cell(v)
         end
     end
     return tostring(v)
+end
+
+-- Text einer Faelligkeit: Textschluessel, Zelle oder Schluessel mit Platzhaltern a, b, c (Zahl = Geld)
+function U.dueText(d)
+    if type(d.text) == "string" and (d.a ~= nil or d.b ~= nil or d.c ~= nil) then
+        local args = {}
+        for i, a in ipairs({ d.a, d.b, d.c }) do
+            if type(a) == "number" then args[i] = U.cell({ geld = a }) else args[i] = U.cell(a) end
+        end
+        for i = #args + 1, 3 do args[i] = "" end
+        local ok, res = pcall(string.format, T(d.text), unpackFn(args))
+        if ok then return res end
+    end
+    return U.cell(d.text)
 end
 
 -- ------------------------------------------------------------------ Zeilen je Reiter (Client)
@@ -280,7 +299,7 @@ local function overviewRows(rows, data)
         rows[#rows + 1] = { c1 = T("hw_core_nichts_faellig"), c2 = "", c3 = "" }
     end
     for _, d in ipairs(due) do
-        rows[#rows + 1] = { c1 = U.monthText(d.monat or 0), c2 = U.cell(d.text), c3 = U.cell({ geld = d.betrag or 0 }) }
+        rows[#rows + 1] = { c1 = U.monthText(d.monat or 0), c2 = U.dueText(d), c3 = U.cell({ geld = d.betrag or 0 }) }
     end
     local shown = 0
     for i = #HW.net.notices, 1, -1 do
@@ -474,7 +493,7 @@ local function overviewEntries(list, data)
     end
     local due = data.due or {}
     for _, d in ipairs(due) do
-        e.rows[#e.rows + 1] = { c1 = U.monthText(d.monat or 0), c2 = U.cell(d.text), c3 = U.cell({ geld = d.betrag or 0 }) }
+        e.rows[#e.rows + 1] = { c1 = U.monthText(d.monat or 0), c2 = U.dueText(d), c3 = U.cell({ geld = d.betrag or 0 }) }
     end
     if #due == 0 then e.rows[1] = { c1 = T("hw_core_nichts_faellig"), c2 = "", c3 = "" } end
     list[#list + 1] = e

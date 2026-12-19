@@ -72,9 +72,27 @@ function D.felder(farmId, rt, winter)
     local ackerHa = 0
     local fg = gatherer(rt, "farmlands")
     local manager = g_farmlandManager
+    local diag = { farmlands = 0, eigene = 0, mitFeld = 0, wegA = 0, wegB = 0, wegC = 0 }
     for _, farmland in pairs((manager and manager.farmlands) or {}) do
+        diag.farmlands = diag.farmlands + 1
+        if farmland.farmId == farmId then diag.eigene = diag.eigene + 1 end
         if farmland.farmId == farmId and farmland.field ~= nil then
-            local ha = try(farmland.field.getAreaHa, farmland.field) or 0
+            diag.mitFeld = diag.mitFeld + 1
+            -- Flaeche des Felds: drei Wege, der erste mit einem Wert > 0 gilt (Lauf 0.2.92: Hof mit Aeckern galt als "ohne Acker")
+            local field = farmland.field
+            local ha = try(field.getAreaHa, field)
+            if type(ha) == "number" and ha > 0 then
+                diag.wegA = diag.wegA + 1
+            else
+                ha = tonumber(field.areaHa) or tonumber(field.fieldArea)
+                if type(ha) == "number" and ha > 0 then
+                    diag.wegB = diag.wegB + 1
+                else
+                    local d = fg ~= nil and try(fg.getFarmlandData, fg, farmland.id) or nil
+                    ha = d ~= nil and tonumber(d.areaHa) or 0      -- RedTapes eigene Messung (ganze Hektar)
+                    if ha > 0 then diag.wegC = diag.wegC + 1 end
+                end
+            end
             local data = fg ~= nil and try(fg.getFarmlandData, fg, farmland.id) or {}
             local f = {
                 id = farmland.id,
@@ -98,6 +116,12 @@ function D.felder(farmId, rt, winter)
         end
     end
     table.sort(felder, function(a, b) return tostring(a.nr) < tostring(b.nr) end)
+    -- Diagnose: einmal je Hof und Sitzung ins Log (und bei jedem "Test rl: messung")
+    D.diag = D.diag or {}
+    local zeile = string.format("Messung Acker Hof %s: Farmlands gesamt %d, eigene %d, davon mit Feld %d, Flaeche %.2f ha (getAreaHa %d, Feldwert %d, RedTape %d)",
+        tostring(farmId), diag.farmlands, diag.eigene, diag.mitFeld, ackerHa, diag.wegA, diag.wegB, diag.wegC)
+    if D.diag[farmId] ~= zeile and (D.diagLaut or D.diag[farmId] == nil) then HW.log("rl", zeile) end
+    D.diag[farmId] = zeile
     return felder, ackerHa
 end
 
@@ -215,7 +239,7 @@ function D.hoefe()
     if g_farmManager == nil then return ids end
     for id, farm in pairs(g_farmManager.farmIdToFarm or {}) do
         local fid = farm.farmId or id
-        if type(fid) == "number" and fid > 0 then ids[#ids + 1] = fid end
+        if type(fid) == "number" and fid > 0 and HW.vehicles.isRealFarm(fid) then ids[#ids + 1] = fid end
     end
     table.sort(ids)
     return ids

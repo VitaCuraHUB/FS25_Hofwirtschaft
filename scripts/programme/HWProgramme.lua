@@ -20,7 +20,7 @@ local function hofIds()
     local ids = {}
     pcall(function()
         for _, farm in pairs(g_farmManager.farms) do
-            if farm.farmId ~= nil and farm.farmId ~= 0 then ids[#ids + 1] = farm.farmId end
+            if farm.farmId ~= nil and farm.farmId ~= 0 and HW.vehicles.isRealFarm(farm.farmId) then ids[#ids + 1] = farm.farmId end
         end
     end)
     return ids

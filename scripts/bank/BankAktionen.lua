@@ -284,5 +284,7 @@ function B.onAction(farmId, name, args, isAdmin)
         return false
     end
     B.sende(farmId)
+    -- Antwort der Bank sofort als ruhige Einblendung (Lauf 0.2.92: ohne Rueckmeldung wurde Festgeld doppelt angelegt)
+    if st.antwort ~= nil then HW.notify(farmId, "hinweis", st.antwort) end
     return ergebnis
 end

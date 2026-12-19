@@ -15,7 +15,7 @@ local RL = HW.rl
 
 HW.registerModule({
     id = "rl",
-    tests = { "status", "zweige", "fahrzeuge" },    -- schreiben ins Server-Log; Zeilen im Reiter Verwaltung
+    tests = { "status", "messung", "zweige", "fahrzeuge" },    -- schreiben ins Server-Log; Zeilen im Reiter Verwaltung
     bausteine = { "R1", "R2", "R3", "R4", "R6" },
     -- Entscheidung Alex (19.12.2026): "Duengegrenze weglassen". R2 startet ausgeschaltet; die ID 1002 bleibt
     -- registriert (Wahrscheinlichkeit 0), der Code bleibt. Einschalten: Verwaltung oder hofwirtschaft.xml.

@@ -57,7 +57,7 @@ function B.hofIds()
     end
     for _, farm in pairs(farms or {}) do
         local id = type(farm) == "table" and farm.farmId or nil
-        if type(id) == "number" and id > 0 then ids[#ids + 1] = id end
+        if type(id) == "number" and id > 0 and HW.vehicles.isRealFarm(id) then ids[#ids + 1] = id end
     end
     table.sort(ids)
     return ids

@@ -33,7 +33,6 @@
         <text name="hw_rl_naechste_jetzt" text="this month (%s)"/>
         <text name="hw_rl_naechste_eins" text="next month (%s)"/>
         <text name="hw_rl_naechste_n" text="in %s months (%s)"/>
-        <text name="hw_rl_mark_hinweis" text="grace period"/>
         <text name="hw_rl_w_aus" text="This regulation is switched off."/>
         <text name="hw_rl_w_tiere" text="applies because you keep %s animals in %s buildings"/>
         <text name="hw_rl_w_tiere_nicht" text="not affected: no animals on the farm"/>

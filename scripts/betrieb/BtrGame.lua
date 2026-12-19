@@ -27,7 +27,7 @@ function G.farmIds()
         if list == nil then list = g_farmManager.farms end
     end
     for _, farm in pairs(list or {}) do
-        if type(farm) == "table" and type(farm.farmId) == "number" and farm.farmId > 0 and not farm.isSpectator then
+        if type(farm) == "table" and type(farm.farmId) == "number" and farm.farmId > 0 and not farm.isSpectator and HW.vehicles.isRealFarm(farm.farmId) then
             ids[#ids + 1] = farm.farmId
         end
     end

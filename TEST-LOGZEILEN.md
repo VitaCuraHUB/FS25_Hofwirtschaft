@@ -1,11 +1,11 @@
-# Testversion 0.2.92 – erwartete Logzeilen je Schritt (für die Hauptsitzung)
+# Testversion 0.3.90 – erwartete Logzeilen je Schritt (für die Hauptsitzung)
 
 Gehört zu `TESTANLEITUNG-ALEX.md`. Server-Log nach `[Hofwirtschaft]` filtern. **Alles im Spiel ungetestet**; die
 Zeilen stammen aus dem Offline-Lauf mit Attrappen. Jede Zeile `WARNUNG` ist ein Befund – bitte ganz melden.
 
 ## Einspielen (macht die Hauptsitzung mit Alex)
 
-- Zip: `C:\AlexMods\FS25_Hofwirtschaft\dist\FS25_Hofwirtschaft.zip` (Version 0.2.92.0), Server **und** Client dieselbe Datei.
+- Zip: `C:\AlexMods\FS25_Hofwirtschaft\dist\FS25_Hofwirtschaft.zip` (Version 0.3.90.0), Server **und** Client dieselbe Datei.
 - Nur auf einer Spielstand-Kopie. `FS25_HWProbe` nicht mit ins Testpaket.
 - **Leihliste** (nur Server): `C:\GameServer\hub\pakete\paket-6-leihliste.xml` unverändert kopieren nach
   `<Profilordner des Servers>\modSettings\FS25_Hofwirtschaft\leihliste.xml` (derselbe `modSettings`-Ordner, in dem
@@ -21,7 +21,7 @@ Zeilen stammen aus dem Offline-Lauf mit Attrappen. Jede Zeile `WARNUNG` ist ein 
 | `[core] Schutzschicht aktiv: 5 Richtlinien-IDs, 64 Programm-IDs eingetragen (Server)` | IDs stehen in RedTapes Tabellen |
 | `[rl] Richtlinie 1002/1003/1004/1006 registriert (Server)` | Modul 1 |
 | `[pg] 15 Programme registriert (Server)` und `[pg] Gueltige Leihlisten-Eintraege je Programm: p1_schlepper=…` | Modul 2; mit Leihliste Zahlen > 0, sonst `[pg] Leihliste: keine Leihliste unter …` |
-| `[core] Hofwirtschaft 0.2.92 geladen (Server), Module: 6, RedTape: an (1.0.3.0, …), BankCredit: an (1.1.0.1, …)` | Kern |
+| `[core] Hofwirtschaft 0.3.90 geladen (Server), Module: 6, RedTape: an (1.0.3.0, …), BankCredit: an (1.1.0.1, …)` | Kern |
 | `[core] MoneyType registriert: hwBankFestgeld / hwBankZinsertrag / hwBtrDamage / hwBtrPayout / hwProbeGutschrift id=…` | IDs auf Server und Client vergleichen (Client-Log) |
 | `[core] Start abgeschlossen, Zustand: normal` | – |
 | Client: `[core] Menueseite Hofwirtschaft eingehaengt` | Schritt 1; sonst `WARNUNG Menueseite nicht eingehaengt, Schritt '…'` |
@@ -30,7 +30,7 @@ Zeilen stammen aus dem Offline-Lauf mit Attrappen. Jede Zeile `WARNUNG` ist ein 
 
 | Schritt | Erwartet im Server-Log |
 |---|---|
-| 3 Status | `[core] Hofwirtschaft 0.2.92 (API 3) Zustand=normal …`, je Modul `Modul <id>: an [..]`, `Haken: …`, `Monatslauf: RT-Haken=true BC-Haken=true Laeufe=n` |
+| 3 Status | `[core] Hofwirtschaft 0.3.90 (API 3) Zustand=normal …`, je Modul `Modul <id>: an [..]`, `Haken: …`, `Monatslauf: RT-Haken=true BC-Haken=true Laeufe=n` |
 | 3 Selbsttests | `Selbsttest rl: ok`, `Selbsttest pg: ok …` (ohne Leihliste: „keine Leihliste - P1/P2 ruhen"), `Selbsttest amt: ok`, `Selbsttest bank: ok 4 Haken, 3 Statistiken, n Hoefe, Basiszins …`, `Selbsttest btr: ok`, `Selbsttest probe: ok alles da` |
 | 4 Einführung aus | `[core] Einstellung core.introMonate = 0` |
 | 5 G10 | `[bank] G10: vorher X, nach Abbuchung von X+500: … (Konto KANN negativ werden \| …), zurueckgebucht: X` – **das ist die Antwort auf G10** |
@@ -50,3 +50,17 @@ Weitere Testzeilen in der Verwaltung (bei Bedarf): `Test rl: status` (schreibt d
 - **ServerRules-Sperre**: einmal einen gesperrten Kauf versuchen – es darf keine Zeile „Kauf gemeldet" kommen.
 - **Neuverbinden ohne Spielneustart** (Schritt 11).
 - **Reihenfolge am Monatswechsel**: `onMonth` muss vor `onBankMonth` stehen.
+
+## Nachtrag 0.3.90 (neue Oberfläche, Fehler aus dem Lauf 0.2.92)
+
+Die Schrittnummern oben gehören zur Anleitung 0.2.92. Für die Anleitung 0.3.90 gilt:
+
+| Schritt | Erwartet |
+|---|---|
+| 1 | Client: `[core] Menueseite Hofwirtschaft eingehaengt (vor den Einstellungen)`; sonst `… (am Ende - Einstellungen nicht gefunden)` oder `WARNUNG Menueseite nicht eingehaengt, Schritt '…'`; `WARNUNG Reiterleiste der Menueseite: …` wäre ein Befund |
+| 3/4 | Server: `[rl] Messung Acker Hof 1: Farmlands gesamt N, eigene 3, davon mit Feld n, Flaeche x ha (getAreaHa a, Feldwert b, RedTape c)`; nach „Test rl: messung" zusätzlich je eigenem Farmland `  Farmland 42: field=… getAreaHa=… areaHa=… fieldArea=…` – **das klärt Punkt 3c** |
+| 4 | `Hofwirtschaft 0.3.90 (API 3) Zustand=normal …` |
+| 5 | `Einstellung core.introMonate = 0`, `Zeitraffer an (Tempo 6000, vorher …)`, `Zeitraffer aus (Monatswechsel erreicht) …`; je Monat **nur noch für Hof 1** `[probe] onMonth N: Hof 1 gebucht -100 (Lauf k)` – eine Zeile für Hof 14 wäre ein Befund |
+| 7 | `[bank] Hof 1: Festgeld n angelegt (…)` genau einmal je Bestätigung |
+| 10 | Client: `[laden] Laden-Probe liest mit: ShopController(…) …`, beim Kaufversuch ohne Geld `[laden] InfoDialog: '…' Weg: …` und davor die `[laden] <Klasse>.<Funktion>(…) -> …`-Zeilen – **daraus ergibt sich die Stelle für die Fahrzeugfinanzierung** |
+| 12 | Log-Einzeiler: `irm https://raw.githubusercontent.com/VitaCuraHUB/FS25_Hofwirtschaft/main/test-log.ps1 | iex` |

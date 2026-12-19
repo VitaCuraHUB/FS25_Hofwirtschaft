@@ -35,7 +35,6 @@
         <text name="hw_rl_naechste_jetzt" text="in diesem Monat (%s)"/>
         <text name="hw_rl_naechste_eins" text="nächsten Monat (%s)"/>
         <text name="hw_rl_naechste_n" text="in %s Monaten (%s)"/>
-        <text name="hw_rl_mark_hinweis" text="Schonfrist"/>
         <!-- Warum -->
         <text name="hw_rl_w_aus" text="Diese Richtlinie ist abgeschaltet."/>
         <text name="hw_rl_w_tiere" text="gilt, weil du %s Tiere in %s Ställen hältst"/>

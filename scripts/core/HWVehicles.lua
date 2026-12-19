@@ -57,9 +57,16 @@ function V.fireSold(farmId, vehicle, erloes)
 end
 
 -- echter Hof: nicht 0 (Vorschau, niemand) und nicht der Zuschauer-Hof
+-- Im Testlauf 0.2.92 gab es einen Hof 14 (nicht in farms.xml, Kontostand 0), der mitgebucht wurde. Deshalb zaehlen
+-- nur Hoefe 1 bis FarmManager.MAX_NUM_FARMS (Spiel: 8), die nicht als Zuschauer markiert sind.
 function V.isRealFarm(farmId)
     if type(farmId) ~= "number" or farmId <= 0 then return false end
+    local max = (FarmManager ~= nil and tonumber(FarmManager.MAX_NUM_FARMS)) or 8
+    if farmId > max then return false end
     if FarmManager ~= nil and farmId == FarmManager.SPECTATOR_FARM_ID then return false end
+    local farm = nil
+    pcall(function() farm = g_farmManager:getFarmById(farmId) end)
+    if type(farm) == "table" and farm.isSpectator == true then return false end
     return true
 end
 
