@@ -1,0 +1,134 @@
+-- FS25_Hofwirtschaft - Bank: Haken in BankCredit 1.1.0.1. Nur ueber HW.hooks.wrap, nie zurueckgebaut.
+-- Alle Haken sitzen auf Server UND Client und rechnen nur mit Werten, die auf beiden Seiten gleich sind:
+--   Einstellungen (HW.settings.get, kommen als Zustand "core"), die Sicht des Hofs (B.sicht, kommt als
+--   Zustand "bank") und BankCredits eigener, von BankCredit selbst abgeglichener Bestand.
+-- Grund: Der Kreditassistent rechnet Rahmen, Zins und Zusage auf dem Client (TakeLoanWizard.lua:212, 375),
+-- der Server rechnet beim Auszahlen neu und lehnt bei Abweichung stumm ab (LoanRequestEvent.lua:74).
+--
+-- Haken:
+--   BankService.getConcentrationLimit   B1  Obergrenze je Hof (BankService.lua:125-127)
+--   CreditService.getBorrowerLimit      B6  Kreditrahmen nach Zahlungshistorie (CreditService.lua:224-229)
+--   CreditService.evaluateLoan          B6  Zins nach Zahlungshistorie (CreditService.lua:259-276)
+--   LoanService.canDisburse             B7  Kreditsperre, B9 Haushaltspruefung (LoanService.lua:85-133)
+-- Sicherheiten (CreditService.getLiquidatedAssets) gehoeren dem Kern: HW.collateral.addAdjuster.
+
+local B = HWBank
+local R = HWBankRegeln
+
+B.HAKEN = {
+    { "BankService", "getConcentrationLimit" },
+    { "CreditService", "getBorrowerLimit" },
+    { "CreditService", "evaluateLoan" },
+    { "LoanService", "canDisburse" },
+}
+
+-- B6 wirkt auf Rahmen und Zins erst nach der Einfuehrungsphase
+function B.b6Wirkt()
+    return B.an("B6") and not HW.intro("B6")
+end
+
+-- ------------------------------------------------------------------ die vier Haken
+
+local function hakenHofGrenze(orig, self, ...)
+    if not B.an("B1") then return orig(self, ...) end
+    local kapazitaet = self:getTotalCapacity()
+    if type(kapazitaet) ~= "number" then return orig(self, ...) end
+    return R.hofGrenze(kapazitaet, B.cfg("B1", "hofAnteil"), B.cfg("B1", "hofMax"))
+end
+
+local function hakenRahmen(orig, self, farmId, ...)
+    local limit = orig(self, farmId, ...)
+    if type(limit) ~= "number" or not B.b6Wirkt() then return limit end
+    local s = B.sicht(farmId)
+    if s == nil then return limit end
+    return limit * R.scoreRahmenFaktor(s.score, B.scoreP())
+end
+
+local function hakenZins(orig, self, farmId, ...)
+    local ev = orig(self, farmId, ...)
+    if type(ev) ~= "table" or type(ev.effectiveRate) ~= "number" or not B.b6Wirkt() then return ev end
+    local s = B.sicht(farmId)
+    if s == nil then return ev end
+    local delta = R.scoreZinsDelta(s.score, B.scoreP())
+    if delta ~= 0 then
+        ev.effectiveRate = math.max(B.ZINS_MIN, ev.effectiveRate + delta)
+        ev.hwZinsDelta = delta
+    end
+    return ev
+end
+
+-- Ablehnung in BankCredits eigener Form. "risk_refused" zeigt im Assistenten den allgemeinen Text
+-- "abgelehnt" (TakeLoanWizard.lua:463-464) - ohne Zahl. Das Feld hw nennt den Grund nur fuer eigene Aktionen.
+local function abgelehnt(res, grund)
+    return { ok = false, reason = "risk_refused", evaluation = res.evaluation, hw = grund }
+end
+
+local function hakenZusage(orig, self, farmId, requestedAmount, loanType, durationMonths, ...)
+    local res = orig(self, farmId, requestedAmount, loanType, durationMonths, ...)
+    if type(res) ~= "table" or res.ok ~= true then return res end
+    local s = B.sicht(farmId)
+    if s == nil then return res end
+    -- B7: Kreditsperre (Mahnstufe 3)
+    if B.an("B7") and s.sperre then return abgelehnt(res, "sperre") end
+    -- B9: Haushaltspruefung des ganzen Hofs, fuer ALLE Kredite
+    if B.an("B9") and not HW.intro("B9") then
+        local ev = res.evaluation or {}
+        local betrag = ev.effectiveAmount or requestedAmount
+        local zins = ev.effectiveRate or B.basisZins()
+        local rateNeu = self:getMonthlyPayment(betrag, zins, durationMonths, loanType)
+        local ok = R.haushalt({
+            schnitt = s.schnitt, monate = s.monate, minMonate = B.cfg("B9", "minMonate"),
+            raten = B.ratenBestand(farmId, self.repository), rateNeu = rateNeu, quote = B.cfg("B9", "quote"),
+        })
+        if not ok then return abgelehnt(res, "haushalt") end
+    end
+    return res
+end
+
+-- ------------------------------------------------------------------ Sicherheiten
+
+-- SC. BankCredit zaehlt Bargeld nur, wenn es positiv ist (CreditService.lua:94-105):
+--   - ein negativer Kontostand wird hier von den Sicherheiten abgezogen (B3),
+--   - Festgeld zaehlt als Sicherheit (B4),
+--   - waehrend der Server einen Fahrzeugkredit prueft, sichert das Fahrzeug einen Teil seines Kredits (B9).
+local function sicherheiten(farmId, wert)
+    local s = B.sicht(farmId)
+    if s ~= nil and (s.festgeld or 0) > 0 then
+        -- auch bei abgeschaltetem B4: laufende Festgelder bleiben bis zur Faelligkeit Sicherheit
+        wert = wert + s.festgeld * (B.cfg("B4", "festgeldBeleihung") or 0) / 100
+    end
+    if B.an("B3") then
+        local geld = B.kontostand(farmId)
+        if geld < 0 then wert = wert + geld end
+    end
+    local antrag = B.fzAntrag
+    if antrag ~= nil and antrag.farmId == farmId then
+        wert = wert + antrag.betrag * (B.cfg("B9", "fzBeleihung") or 0) / 100
+    end
+    return math.max(0, wert)
+end
+
+-- ------------------------------------------------------------------ Einbau
+
+local HAKEN_FN = {
+    ["BankService.getConcentrationLimit"] = hakenHofGrenze,
+    ["CreditService.getBorrowerLimit"] = hakenRahmen,
+    ["CreditService.evaluateLoan"] = hakenZins,
+    ["LoanService.canDisburse"] = hakenZusage,
+}
+
+-- SC, mehrfach aufrufbar (derselbe Besitzer ersetzt seinen Eintrag). Liefert die Zahl gesetzter Haken.
+function B.installHooks()
+    local gesetzt = 0
+    for _, h in ipairs(B.HAKEN) do
+        local klasse = HW.access.env(HW.access.BC, h[1])
+        local label = h[1] .. "." .. h[2]
+        if type(klasse) == "table" and type(klasse[h[2]]) == "function" then
+            if HW.hooks.wrap(klasse, h[2], B.ID, HAKEN_FN[label], { label = label }) then gesetzt = gesetzt + 1 end
+        else
+            HW.warnOnce("bankhaken:" .. label, "Bank: Zielfunktion nicht erreichbar: " .. label)
+        end
+    end
+    HW.collateral.addAdjuster(B.ID, sicherheiten)
+    return gesetzt
+end
