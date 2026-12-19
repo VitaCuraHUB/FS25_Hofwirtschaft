@@ -16,16 +16,16 @@
         <text name="hw_btr_titel_wirtschaft" text="Wirtschaftslage"/>
         <text name="hw_btr_row_lohn" text="Helferlohn diesen Monat: %s Euro (ca. %s Stunden, Stundensatz ca. %s Euro)"/>
         <text name="hw_btr_row_lohn_einfuehrung" text="Helferlohn diesen Monat: %s Euro. Noch zum Normalpreis – ab Monat %s gilt der höhere Lohn."/>
-        <text name="hw_btr_row_vers_keine" text="Keine Versicherung. Wähle in der Jahresplanung Basis oder Voll – der Schutz beginnt zum nächsten Monatswechsel."/>
+        <text name="hw_btr_row_vers_keine" text="Keine Versicherung. Wähle in der Jahresplanung Basis oder Voll – der Schutz beginnt zum nächsten Monatswechsel und läuft immer ein Jahr."/>
         <text name="hw_btr_row_vers_start_basis" text="Versicherung Basis beginnt zum nächsten Monatswechsel."/>
         <text name="hw_btr_row_vers_start_voll" text="Versicherung Voll beginnt zum nächsten Monatswechsel."/>
         <text name="hw_btr_row_vers_basis_monatlich" text="Versicherung Basis (Maschinenbruch): Prämie %s Euro für den Zeitraum, monatlich gezahlt, Schadenfreiheit Klasse %s"/>
         <text name="hw_btr_row_vers_basis_jaehrlich" text="Versicherung Basis (Maschinenbruch): Prämie %s Euro für den Zeitraum, im Voraus bezahlt, Schadenfreiheit Klasse %s"/>
         <text name="hw_btr_row_vers_voll_monatlich" text="Versicherung Voll (Maschinen, Hagel, Tiere): Prämie %s Euro für den Zeitraum, monatlich gezahlt, Schadenfreiheit Klasse %s"/>
         <text name="hw_btr_row_vers_voll_jaehrlich" text="Versicherung Voll (Maschinen, Hagel, Tiere): Prämie %s Euro für den Zeitraum, im Voraus bezahlt, Schadenfreiheit Klasse %s"/>
-        <text name="hw_btr_row_vers_wechsel_keine" text="Kündigung vorgemerkt: Die Versicherung endet zum Jahresende."/>
-        <text name="hw_btr_row_vers_wechsel_basis" text="Wechsel auf Basis vorgemerkt, gilt ab dem nächsten Januar."/>
-        <text name="hw_btr_row_vers_wechsel_voll" text="Wechsel auf Voll vorgemerkt, gilt ab dem nächsten Januar."/>
+        <text name="hw_btr_row_vers_wechsel_keine" text="Kündigung vorgemerkt: Die Versicherung endet zum Ende der Laufzeit. Bis dahin wird weiter gezahlt."/>
+        <text name="hw_btr_row_vers_wechsel_basis" text="Wechsel auf Basis vorgemerkt, gilt ab dem Ende der Laufzeit."/>
+        <text name="hw_btr_row_vers_wechsel_voll" text="Wechsel auf Voll vorgemerkt, gilt ab dem Ende der Laufzeit."/>
         <text name="hw_btr_row_skonto" text="Skonto dieses Jahr gespart: %s Euro"/>
         <text name="hw_btr_row_pacht" text="Pacht: %s Felder, ca. %s Euro im Monat"/>
         <text name="hw_btr_row_pacht_vorab" text="Pacht: %s Felder, im Voraus bezahlt (ca. %s Euro im Monat gedeckt)"/>
@@ -54,5 +54,7 @@
         <text name="hw_btr_schaden_tier_ohne" text="Tierarztkosten: %s Euro. Du hast keine Tierversicherung – das Paket Voll in der Jahresplanung deckt Tierarztkosten."/>
         <text name="hw_btr_nachricht_inflation" text="Wirtschaftsnachricht: Die Preise steigen um %s %%. Löhne, Versicherungsprämien und Gebühren ziehen mit. Leitzins der Bank: %s %%."/>
         <text name="hw_btr_nachricht_inflation_ohne" text="Wirtschaftsnachricht: Die Preise steigen um %s %%. Löhne, Versicherungsprämien und Gebühren ziehen mit."/>
+        <text name="hw_btr_row_vers_laufzeit" text="Der Vertrag läuft bis Ende %s. Kündigen oder wechseln: bis Ende %s in der Jahresplanung eintragen, sonst verlängert er sich um ein Jahr."/>
+        <text name="hw_btr_vertrag_verlaengert_frist" text="Versicherung %s: Die Kündigung kam zu spät. Der Vertrag hat sich um ein Jahr verlängert, bis %s."/>
     </texts>
 </l10n>

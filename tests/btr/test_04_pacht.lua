@@ -6,6 +6,7 @@ local function neu(o)
     o.beforeMod = function() mgr = Stub.loadFL(flopts) end
     if o.ohneFL then o.beforeMod = nil end
     o.fl = nil; o.ohneFL = nil
+    o.bausteineAn = "V3"     -- Feldpacht startet ausgeschaltet (Entscheidung Alex), die Tests schalten sie ein
     reloadMod(o)
     if flopts ~= nil and flopts.spaet then
         Stub.flSpaetAbonnieren()      -- FieldLeasing abonniert erst nach RedTape (Reihenfolge G3 ungemessen)
@@ -45,7 +46,7 @@ T.eq(credit:getLiquidatedAssets(1), 110000, "V3 wieder an")
 Stub.bcLiquiditaet(0.9)
 T.eq(credit:getLiquidatedAssets(1), 38000 + 0, "Sicherheit nie unter 0 (0,9 x 180.000 uebersteigt 200.000 nicht, ergibt 38.000)")
 -- Einfuehrungsphase: keine Wirkung
-reloadMod{ beforeMod = function() mgr = Stub.loadFL() end }
+reloadMod{ bausteineAn = "V3", beforeMod = function() mgr = Stub.loadFL() end }
 Stub.start(); Stub.bcLiquiditaet(0.5)
 pachte(10, 120000)
 T.eq(g_currentMission.bankManager.creditService:getLiquidatedAssets(1), 200000, "Einfuehrung: Pachtland zaehlt noch")
@@ -56,7 +57,7 @@ T.eq(g_currentMission.bankManager.creditService:getLiquidatedAssets(1), 200000, 
 Stub.flVersion = nil
 T.eq(g_currentMission.bankManager.creditService:getLiquidatedAssets(1), 140000, "bekannte Version: wirkt")
 -- Client rechnet gleich
-reloadMod{ server = false, beforeMod = function() mgr = Stub.loadFL() end }
+reloadMod{ server = false, bausteineAn = "V3", beforeMod = function() mgr = Stub.loadFL() end }
 Stub.start(); Stub.einfuehrungAus(); Stub.bcLiquiditaet(0.5)
 mgr:lease(10, 1, 120000)
 T.eq(g_currentMission.bankManager.creditService:getLiquidatedAssets(1), 140000, "Client: gleiche Sicherheiten wie der Server")
@@ -81,7 +82,7 @@ neu({ fl = { minDuration = 24 } })
 T.eq(mgr.minDuration, 24, "laengere Mindestlaufzeit bleibt")
 neu({ fl = { minDuration = 6 } })
 -- V3 aus: nichts anfassen
-reloadMod{ beforeMod = function() mgr = Stub.loadFL({ minDuration = 6 }) end }
+reloadMod{ bausteineAn = "V3", beforeMod = function() mgr = Stub.loadFL({ minDuration = 6 }) end }
 HW.settings.setOn("V3", false)
 Stub.start()
 T.eq(mgr.minDuration, 6, "V3 aus: FieldLeasing bleibt, wie es ist")
@@ -178,3 +179,10 @@ zumJanuar(); Stub.nextMonth(1)
 T.ok(not T.logHas("wirft"), "ohne FieldLeasing kein Fehler im Monatslauf")
 T.eq(#HWBtr.Menu.bankRows(1), 1, "ohne FieldLeasing nur der Versicherungs-Hinweis, keine Pacht-Zeilen")
 T.eq(summeStat("statisticFieldLease"), 0, "ohne FieldLeasing keine Pacht")
+
+-- Vorgabe ohne Schalter: V3 ist aus, FieldLeasing wird nicht angefasst, nichts haengt davon ab
+reloadMod{ beforeMod = function() mgr = Stub.loadFL() end }
+Stub.start()
+T.ok(not HW.settings.isOn("V3"), "Feldpacht (V3) startet ausgeschaltet")
+T.ok(not HWBtr.Pacht.aktiv(), "ohne V3 ist die Pacht-Anbindung nicht aktiv")
+T.eq(HW.moduleStatus.btr, "an", "das Modul laeuft ohne FieldLeasing und ohne V3")

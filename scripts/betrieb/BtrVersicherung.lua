@@ -88,34 +88,65 @@ end
 
 -- ------------------------------------------------------------------ Monatslauf
 
-local function neuesJahr(farmId, f, monat)
-    f.sf = BtrCalc.sfNeu(f.sf, f.paket ~= "keine", f.schadenImJahr, s("sfMax"))
+-- Vertragsmodell (Entscheidung Alex, 19.12.2026): Ein Vertrag laeuft IMMER ein Jahr ab seinem Beginn.
+-- Kuendigen oder Wechseln geht nur zum Laufzeitende und nur, wenn die neue Wahl spaetestens "kuendigungsfrist"
+-- Monate vorher in der Jahresplanung stand - sonst verlaengert sich der Vertrag um ein weiteres Jahr.
+-- Mitten im Jahr gibt es keine Kuendigung und keine Erstattung. Die Zahlweise gilt je Vertragsjahr.
+-- f.vertragBis = fortlaufender Monat, an dessen Monatswechsel das Vertragsjahr endet.
+local function beginn(farmId, f, monat, paket, verlaengert)
+    if f.paket ~= "keine" then
+        f.sf = BtrCalc.sfNeu(f.sf, true, f.schadenImJahr, s("sfMax"))     -- Schadenfreiheit je abgelaufenem Vertragsjahr
+    end
     f.schadenImJahr = false
-    f.paket = V.planPaket(farmId)
+    f.paket = paket
     f.zahlweise = V.planZahlweise(farmId)
     f.bezahlt = 0
-    if f.paket == "keine" then
-        f.jahrespraemie, f.praemieMasch, f.restMonate = 0, 0, 0
+    f.wunsch, f.wunschSeit = nil, 0
+    if paket == "keine" then
+        f.jahrespraemie, f.praemieMasch, f.restMonate, f.vertragBis = 0, 0, 0, 0
+        HW.log("btr", string.format("Hof %d: Versicherung zum Laufzeitende beendet (Monat %d)", farmId, monat))
         return
     end
-    local gesamt, masch = V.praemie(farmId, f.paket)
+    local gesamt, masch = V.praemie(farmId, paket)
     f.jahrespraemie, f.praemieMasch, f.restMonate = gesamt, masch, 12
-    HW.log("btr", string.format("Hof %d: Versicherung %s fuer das Jahr, Praemie %s Euro (%s), Schadenfreiheit Klasse %d",
-        farmId, f.paket, BtrCalc.eur(gesamt), f.zahlweise, f.sf))
+    f.vertragBis = monat + 12
+    HW.log("btr", string.format("Hof %d: Versicherung %s %s in Monat %d, laeuft bis Monat %d, Praemie %s Euro (%s), Schadenfreiheit Klasse %d",
+        farmId, paket, verlaengert and "verlaengert" or "beginnt", monat, f.vertragBis, BtrCalc.eur(gesamt), f.zahlweise, f.sf))
 end
 
-local function einstieg(farmId, f, monat, wunsch)
-    local moy = HW.monthOfYear(monat)
-    local rest = BtrCalc.restMonate(moy)
-    f.paket = wunsch
-    f.zahlweise = V.planZahlweise(farmId)
-    f.bezahlt = 0
-    local gesamt, masch = V.praemie(farmId, wunsch)
-    local anteilig = BtrCalc.anteilig(gesamt, rest)
-    local anteilMasch = gesamt > 0 and BtrCalc.rund(anteilig * masch / gesamt) or 0
-    f.jahrespraemie, f.praemieMasch, f.restMonate = anteilig, anteilMasch, rest
-    HW.log("btr", string.format("Hof %d: Versicherung %s beginnt in Monat %d, %d Monate anteilig, Praemie %s Euro",
-        farmId, wunsch, monat, rest, BtrCalc.eur(anteilig)))
+-- letzter Monat, in dem eine Kuendigung/ein Wechsel fuer das laufende Vertragsjahr noch zaehlt (0 = kein Vertrag)
+function V.kuendbarBis(f)
+    if f.paket == "keine" or (f.vertragBis or 0) <= 0 then return 0 end
+    return f.vertragBis - (s("kuendigungsfrist") or 1) - 1
+end
+
+local function vertragslauf(farmId, f, monat)
+    local wunsch = V.planPaket(farmId)
+    if f.paket == "keine" then
+        if wunsch ~= "keine" then beginn(farmId, f, monat, wunsch, false) end
+        return
+    end
+    if (f.vertragBis or 0) <= 0 then
+        -- Altbestand ohne Laufzeit (Spielstand aus einer frueheren Testversion): laeuft bis zum Ende der offenen Raten
+        f.vertragBis = monat + math.max(f.restMonate or 0, 1)
+    end
+    -- merken, seit wann eine abweichende Wahl in der Jahresplanung steht
+    if wunsch ~= f.paket then
+        if f.wunsch ~= wunsch then f.wunsch, f.wunschSeit = wunsch, monat end
+    else
+        f.wunsch, f.wunschSeit = nil, 0
+    end
+    if monat >= f.vertragBis then
+        local frist = s("kuendigungsfrist") or 1
+        if f.wunsch ~= nil and (f.vertragBis - (f.wunschSeit or monat)) >= frist then
+            beginn(farmId, f, monat, f.wunsch, false)
+        else
+            if f.wunsch ~= nil then
+                HW.notify(farmId, "hinweis", "hw_btr_vertrag_verlaengert_frist", "hw_btr_opt_" .. f.paket, { monat = monat + 12 })
+            end
+            beginn(farmId, f, monat, f.paket, true)
+        end
+    end
 end
 
 local function zahle(farmId, f)
@@ -148,13 +179,7 @@ end
 function V.monatslauf(farmId, monat)
     if not HW.settings.isOn("V1") then return end
     local f = HWBtr.Z.farm(farmId)
-    local moy = HW.monthOfYear(monat)
-    if moy == 1 then
-        neuesJahr(farmId, f, monat)
-    else
-        local wunsch = V.planPaket(farmId)
-        if f.paket == "keine" and wunsch ~= "keine" then einstieg(farmId, f, monat, wunsch) end
-    end
+    vertragslauf(farmId, f, monat)
     zahle(farmId, f)
     V.ereignisLauf(farmId, monat)
     -- abgelaufene HU-Freistellungen aufraeumen

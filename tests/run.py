@@ -79,6 +79,10 @@ def reload_mod(opts=None):
             o["afterCore"]()     # Stelle, an der Module sich anmelden (vor HWMain)
     if rt and not rt_first:
         g.Stub.loadRT()
+    # Bausteine, die mit "aus" starten (z. B. V3), fuer einen Test einschalten: reloadMod{ bausteineAn = "V3" }
+    for b in str(o["bausteineAn"] or "").replace(" ", "").split(","):
+        if b:
+            g.HW.settings.on[b] = True
     return g.HW
 
 g.reloadMod = reload_mod

@@ -24,6 +24,8 @@ function Z.neuerHof()
         praemieMasch = 0,         -- davon Maschinenteil (Rest = Sachteil)
         bezahlt = 0,
         restMonate = 0,           -- noch zu berechnende Monatsraten
+        vertragBis = 0,           -- Monat, an dessen Wechsel das Vertragsjahr endet (0 = kein Vertrag)
+        wunschSeit = 0,           -- seit diesem Monat steht eine abweichende Wahl in der Jahresplanung (wunsch = nil: keine)
         letztesEreignis = -1,     -- fortlaufender Monat des letzten Schadensereignisses
         letzteHuFrei = 0,         -- nur fuer die Anzeige
         huFrei = {},              -- uniqueId -> fortlaufender Monat, bis zu dem HU-frei
@@ -102,6 +104,9 @@ function Z.save(xmlFile, key)
         setXMLInt(xmlFile, k .. "#praemieMasch", f.praemieMasch)
         setXMLInt(xmlFile, k .. "#bezahlt", f.bezahlt)
         setXMLInt(xmlFile, k .. "#restMonate", f.restMonate)
+        setXMLInt(xmlFile, k .. "#vertragBis", f.vertragBis or 0)
+        setXMLInt(xmlFile, k .. "#wunschSeit", f.wunschSeit or 0)
+        if f.wunsch ~= nil then setXMLString(xmlFile, k .. "#wunsch", f.wunsch) end
         setXMLInt(xmlFile, k .. "#letztesEreignis", f.letztesEreignis)
         setXMLString(xmlFile, k .. "#huFrei", huText(f.huFrei))
         setXMLInt(xmlFile, k .. "#lohnBasis", HWBtr.Calc.rund(f.lohn.basis))
@@ -150,6 +155,9 @@ function Z.load(xmlFile, key, version)
             f.praemieMasch = get(getXMLInt, xmlFile, k .. "#praemieMasch", 0)
             f.bezahlt = get(getXMLInt, xmlFile, k .. "#bezahlt", 0)
             f.restMonate = get(getXMLInt, xmlFile, k .. "#restMonate", 0)
+            f.vertragBis = get(getXMLInt, xmlFile, k .. "#vertragBis", 0)
+            f.wunschSeit = get(getXMLInt, xmlFile, k .. "#wunschSeit", 0)
+            f.wunsch = getXMLString(xmlFile, k .. "#wunsch")
             f.letztesEreignis = get(getXMLInt, xmlFile, k .. "#letztesEreignis", -1)
             local hu = getXMLString(xmlFile, k .. "#huFrei") or ""
             for uid, bis in string.gmatch(hu, "([^,=]+)=([%-%d]+)") do
@@ -189,6 +197,7 @@ function Z.encode(farmId)
     for _ in pairs(f.pachtGedeckt) do ged = ged + 1 end
     return HW.codec.encode({
         paket = f.paket, sf = f.sf, praemie = f.jahrespraemie, rest = f.restMonate, zahlweise = f.zahlweise,
+        vertragBis = f.vertragBis or 0,
         huFrei = hu, pachtGedeckt = ged, pachtStart = f.pachtStart, pachtEnde = f.pachtEnde,
     })
 end

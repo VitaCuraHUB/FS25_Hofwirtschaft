@@ -42,6 +42,9 @@ function M.bankRows(farmId)
         else
             rows[#rows + 1] = { textKey = "hw_btr_row_vers_" .. paket .. "_" .. f.zahlweise,
                 args = { eur(f.jahrespraemie), tostring(f.sf) }, ampel = "gruen" }
+            -- Laufzeit und letzter Termin fuer Kuendigung oder Wechsel (Vertrag laeuft immer ein Jahr)
+            rows[#rows + 1] = { textKey = "hw_btr_row_vers_laufzeit",
+                args = { { monat = math.max((f.vertragBis or 0) - 1, 0) }, { monat = math.max(HWBtr.Vers.kuendbarBis(f), 0) } }, ampel = "gruen" }
             if wunsch ~= paket then
                 rows[#rows + 1] = { textKey = "hw_btr_row_vers_wechsel_" .. wunsch, args = {}, ampel = "gelb" }
             end

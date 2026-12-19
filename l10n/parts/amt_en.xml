@@ -126,5 +126,10 @@
         <text name="hw_amt_opt_nein" text="no adviser"/>
         <text name="hw_amt_opt_ja" text="with adviser"/>
         <text name="hw_amt_vz_abbau_erstattet" text="Farm Economy is being dismantled: your tax prepayments of %s have been refunded."/>
+        <text name="hw_amt_opt_kanzlei" text="with tax firm"/>
+        <text name="hw_amt_btn_berater_kanzlei" text="Hire a tax firm (costs more, saves more)"/>
+        <text name="hw_amt_kanzlei_an" text="Tax firm hired, fee %s."/>
+        <text name="hw_amt_r_kanzlei_an" text="Tax firm: hired - %s %% less tax in the assessment"/>
+        <text name="hw_amt_r_kanzlei_info" text="Tax firm: %s per year, for %s %% less tax and a tax forecast. Only pays off with a high tax bill."/>
     </texts>
 </l10n>

@@ -6,7 +6,7 @@
 -- S = nur Server, C = nur Client, SC = beide. Jeder Aufruf eines Moduls durch den Kern laeuft in pcall.
 
 HW = {
-    VERSION = "0.2.90",
+    VERSION = "0.2.91",
     API = 3,
     modules = {},       -- id -> Definition
     moduleOrder = {},   -- Reihenfolge der Anmeldung
@@ -120,8 +120,10 @@ function HW.registerModule(def)
     HW.modules[id] = def
     HW.moduleOrder[#HW.moduleOrder + 1] = id
     HW.moduleStatus[id] = "an"
+    local aus = {}
+    for _, b in ipairs(def.bausteineAus or {}) do aus[b] = true end     -- Bausteine, die mit "aus" starten
     for _, b in ipairs(def.bausteine) do
-        HW.settings.declareBaustein(b, id)
+        HW.settings.declareBaustein(b, id, aus[b])
     end
     for _, s in ipairs(def.settings or {}) do
         HW.settings.declare(s[1], s[2], s[3], s[4], s[5], id)

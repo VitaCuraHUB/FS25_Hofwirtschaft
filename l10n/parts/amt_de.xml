@@ -126,5 +126,10 @@
         <text name="hw_amt_opt_nein" text="ohne Berater"/>
         <text name="hw_amt_opt_ja" text="mit Berater"/>
         <text name="hw_amt_vz_abbau_erstattet" text="Hofwirtschaft wird abgebaut: Deine Steuer-Vorauszahlungen von %s wurden erstattet."/>
+        <text name="hw_amt_opt_kanzlei" text="mit Steuerkanzlei"/>
+        <text name="hw_amt_btn_berater_kanzlei" text="Steuerkanzlei beauftragen (teurer, mehr Ersparnis)"/>
+        <text name="hw_amt_kanzlei_an" text="Steuerkanzlei beauftragt, Honorar %s."/>
+        <text name="hw_amt_r_kanzlei_an" text="Steuerkanzlei: beauftragt - %s %% weniger Steuer im Bescheid"/>
+        <text name="hw_amt_r_kanzlei_info" text="Steuerkanzlei: %s im Jahr, dafür %s %% weniger Steuer und eine Steuerprognose. Lohnt sich erst bei hoher Steuer."/>
     </texts>
 </l10n>

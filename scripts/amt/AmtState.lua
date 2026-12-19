@@ -141,6 +141,31 @@ function A.beraterAktiv(farmId)
     return b ~= nil and b.aktiv == true
 end
 
+-- Berater-Stufen (Idee Alex, 19.12.2026: "mehr Ersparnis an Steuer, je besser der ausgewaehlte Berater").
+-- Jede Stufe ist eine Wahl der Jahresplanung "steuerberater". Weitere Stufen: hier eintragen, Einstellungen
+-- und Texte ergaenzen - sonst nichts.
+A.BERATER = {
+    ja = { honorar = "honorar", rabatt = "rabattProzent", honorarVorgabe = 2500, rabattVorgabe = 5 },
+    kanzlei = { honorar = "kanzleiHonorar", rabatt = "kanzleiRabatt", honorarVorgabe = 6000, rabattVorgabe = 10 },
+}
+A.BERATER_ORDER = { "ja", "kanzlei" }
+
+-- beauftragte Stufe ("ja" | "kanzlei") oder nil
+function A.beraterStufe(farmId)
+    local b = S.berater[farmId]
+    if b == nil or b.aktiv ~= true then return nil end
+    if A.BERATER[b.stufe] ~= nil then return b.stufe end
+    return "ja"
+end
+
+-- Nachlass in Prozent der beauftragten Stufe (0 ohne Berater)
+function A.beraterRabatt(farmId)
+    local stufe = A.beraterStufe(farmId)
+    if stufe == nil then return 0 end
+    local d = A.BERATER[stufe]
+    return A.cfg("S9", d.rabatt, d.rabattVorgabe)
+end
+
 -- ------------------------------------------------------------------ Speichern und Laden (Server)
 
 local function csvInts(map)
@@ -214,6 +239,7 @@ function A.onSave(xmlFile, key)
         local k = string.format("%s.berater(%d)", key, i)
         setXMLInt(xmlFile, k .. "#farm", farm)
         setXMLBool(xmlFile, k .. "#aktiv", b.aktiv == true)
+        setXMLString(xmlFile, k .. "#stufe", tostring(b.stufe or "ja"))
         setXMLInt(xmlFile, k .. "#jahr", b.jahr or 0)
         setXMLInt(xmlFile, k .. "#gezahlt", b.gezahlt or 0)
         i = i + 1
@@ -276,6 +302,7 @@ function A.onLoad(xmlFile, key, version)
         if farm ~= nil then
             S.berater[farm] = {
                 aktiv = getXMLBool(xmlFile, k .. "#aktiv") == true,
+                stufe = getXMLString(xmlFile, k .. "#stufe") or "ja",
                 jahr = getXMLInt(xmlFile, k .. "#jahr") or 0,
                 gezahlt = getXMLInt(xmlFile, k .. "#gezahlt") or 0,
             }
@@ -299,7 +326,7 @@ end
 
 function A.encodeState(farmId)
     local b = S.berater[farmId]
-    return HW.codec.encode({ farm = farmId, berater = (b ~= nil and b.aktiv) and 1 or 0 })
+    return HW.codec.encode({ farm = farmId, berater = (b ~= nil and b.aktiv) and 1 or 0, stufe = (b ~= nil and b.stufe) or "ja" })
 end
 
 function A.applyState(farmId, text)
@@ -308,6 +335,7 @@ function A.applyState(farmId, text)
     local fid = tonumber(data.farm) or farmId
     S.berater[fid] = S.berater[fid] or {}
     S.berater[fid].aktiv = (tonumber(data.berater) or 0) == 1
+    S.berater[fid].stufe = type(data.stufe) == "string" and data.stufe or "ja"
 end
 
 -- ------------------------------------------------------------------ Vorauszahlungen lesen

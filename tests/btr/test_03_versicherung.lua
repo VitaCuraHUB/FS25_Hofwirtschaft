@@ -23,69 +23,108 @@ Stub.nextMonth(2)
 T.eq(HWBtr.Z.farms[1].paket, "keine", "ohne Wahl bleibt es bei keiner Versicherung")
 T.eq(summeStat("vehicleRunningCost"), 0, "ohne Wahl keine Praemie")
 
--- Einstieg mitten im Jahr (Maerz -> April): 9 Restmonate, 3.000 x 9/12 = 2.250 in neun Raten zu 250
+-- Vertragsmodell (Entscheidung Alex): Der Vertrag laeuft IMMER ein Jahr ab Beginn. Einstieg im April (Monat 4):
+-- volle Jahrespraemie 3.000 in zwoelf Raten zu 250, Laufzeit bis Monat 16.
 neu()
 HW.settings.set("V1", "ereignisChance", 0)
 HW.plan.set(1, "btr_versicherung", "basis")
 Stub.nextMonth(1)    -- April
 local f = HWBtr.Z.farms[1]
 T.eq(f.paket, "basis", "Versicherung beginnt zum Monatswechsel")
-T.eq(f.jahrespraemie, 2250, "anteilige Jahrespraemie (9 von 12 Monaten)")
-T.eq(f.restMonate, 8, "eine von neun Raten gezahlt")
+T.eq(f.jahrespraemie, 3000, "volle Jahrespraemie, auch beim Einstieg mitten im Kalenderjahr")
+T.eq(f.vertragBis, 16, "Vertrag laeuft zwoelf Monate (Monat 4 bis vor Monat 16)")
+T.eq(f.restMonate, 11, "eine von zwoelf Raten gezahlt")
 T.eq(summeStat("vehicleRunningCost"), -250, "erste Rate 250 als vehicleRunningCost (Betriebsausgabe)")
-Stub.nextMonth(8)    -- bis Dezember
+Stub.nextMonth(11)    -- bis zum letzten Vertragsmonat (Monat 15)
 f = HWBtr.Z.farms[1]
-T.eq(f.restMonate, 0, "alle Raten bis Dezember gezahlt"); T.eq(f.bezahlt, 2250, "gezahlt = Jahrespraemie")
-T.eq(summeStat("vehicleRunningCost"), -2250, "Summe der Raten")
--- Januar: neues Jahr, schadenfreies Jahr -> Klasse 1 -> 8 % Rabatt auf 3.000
+T.eq(f.restMonate, 0, "alle zwoelf Raten gezahlt"); T.eq(f.bezahlt, 3000, "gezahlt = Jahrespraemie")
+T.eq(summeStat("vehicleRunningCost"), -3000, "Summe der Raten")
+-- Laufzeitende ohne Kuendigung: verlaengert sich um ein Jahr; schadenfreies Jahr -> Klasse 1 -> 8 % Rabatt auf 3.000
 Stub.nextMonth(1)
 f = HWBtr.Z.farms[1]
+T.eq(f.paket, "basis", "ohne Kuendigung verlaengert sich der Vertrag"); T.eq(f.vertragBis, 28, "um genau ein Jahr")
 T.eq(f.sf, 1, "schadenfreies Jahr: Klasse 1"); T.eq(f.jahrespraemie, 2760, "neue Jahrespraemie mit 8 % Rabatt"); T.eq(f.restMonate, 11, "Rate 1 von 12 gezahlt")
-T.eq(summeStat("vehicleRunningCost"), -2250 - 230, "Januar-Rate 2760/12 = 230")
+T.eq(summeStat("vehicleRunningCost"), -3000 - 230, "erste Rate des zweiten Jahres 2760/12 = 230")
 
--- Paket wechselt erst im Januar
+-- Paket wechselt erst zum Laufzeitende
 neu()
 HW.settings.set("V1", "ereignisChance", 0)
 HW.plan.set(1, "btr_versicherung", "basis"); Stub.nextMonth(1)
 HW.plan.set(1, "btr_versicherung", "voll"); Stub.nextMonth(3)
-T.eq(HWBtr.Z.farms[1].paket, "basis", "Wechsel auf Voll mitten im Jahr gilt noch nicht")
+T.eq(HWBtr.Z.farms[1].paket, "basis", "Wechsel auf Voll mitten im Vertragsjahr gilt noch nicht")
 local rows = HWBtr.Menu.bankRows(1)
-local gefunden = false
-for _, r in ipairs(rows) do if r.textKey == "hw_btr_row_vers_wechsel_voll" then gefunden = true end end
-T.ok(gefunden, "Menue zeigt den vorgemerkten Wechsel")
-Stub.nextMonth(7)    -- bis Januar
-T.eq(HWBtr.Z.farms[1].paket, "voll", "im Januar gilt Voll")
+local gefunden, laufzeit = false, false
+for _, r in ipairs(rows) do
+    if r.textKey == "hw_btr_row_vers_wechsel_voll" then gefunden = true end
+    if r.textKey == "hw_btr_row_vers_laufzeit" then laufzeit = true end
+end
+T.ok(gefunden, "Menue zeigt den vorgemerkten Wechsel"); T.ok(laufzeit, "Menue zeigt Laufzeit und Kuendigungstermin")
+Stub.nextMonth(8)    -- Monat 15: noch im alten Vertragsjahr
+T.eq(HWBtr.Z.farms[1].paket, "basis", "bis zum Laufzeitende gilt Basis")
+Stub.nextMonth(1)    -- Monat 16: Laufzeitende
+T.eq(HWBtr.Z.farms[1].paket, "voll", "zum Laufzeitende gilt Voll"); T.eq(HWBtr.Z.farms[1].vertragBis, 28, "neues Vertragsjahr")
 
--- Kuendigung nur zum Jahresende
+-- Kuendigung nur zum Laufzeitende, keine Erstattung mitten im Jahr
 neu()
 HW.settings.set("V1", "ereignisChance", 0)
 HW.plan.set(1, "btr_versicherung", "basis"); Stub.nextMonth(1)
 HW.plan.set(1, "btr_versicherung", "keine"); Stub.nextMonth(2)
-T.eq(HWBtr.Z.farms[1].paket, "basis", "Kuendigung wirkt erst im Januar")
-Stub.nextMonth(8)
-T.eq(HWBtr.Z.farms[1].paket, "keine", "nach dem Januar keine Versicherung mehr")
+T.eq(HWBtr.Z.farms[1].paket, "basis", "Kuendigung wirkt nicht mitten im Vertragsjahr")
+Stub.nextMonth(9)    -- Monat 15
+T.eq(HWBtr.Z.farms[1].paket, "basis", "bis zum Laufzeitende versichert")
+T.eq(summeStat("vehicleRunningCost"), -3000, "das ganze Jahr wird bezahlt, keine Erstattung")
+Stub.nextMonth(1)    -- Monat 16
+T.eq(HWBtr.Z.farms[1].paket, "keine", "zum Laufzeitende endet die Versicherung")
 T.eq(HWBtr.Z.farms[1].restMonate, 0, "keine Raten mehr")
 local vor = summeStat("vehicleRunningCost")
 Stub.nextMonth(3)
 T.eq(summeStat("vehicleRunningCost"), vor, "nach der Kuendigung wird nichts mehr berechnet")
 
--- Jahreszahlung mit Skonto (V5): 2.250 minus 3 % = 2.183 (2.182,5 aufgerundet), einmal
+-- Kuendigungsfrist: zu spaet gekuendigt -> der Vertrag verlaengert sich um ein Jahr (Frist 1 Monat)
+neu()
+HW.settings.set("V1", "ereignisChance", 0)
+HW.plan.set(1, "btr_versicherung", "basis"); Stub.nextMonth(1)      -- Beginn Monat 4, laeuft bis 16
+T.eq(HWBtr.Vers.kuendbarBis(HWBtr.Z.farms[1]), 14, "Kuendigung muss bis Ende Monat 14 in der Jahresplanung stehen")
+Stub.nextMonth(11)                                                   -- Monat 15 (letzter Vertragsmonat)
+HW.plan.set(1, "btr_versicherung", "keine")                          -- zu spaet
+local conn = Stub.newConnection(1, false)
+Stub.nextMonth(1)                                                    -- Monat 16
+T.eq(HWBtr.Z.farms[1].paket, "basis", "zu spaet gekuendigt: Vertrag verlaengert sich"); T.eq(HWBtr.Z.farms[1].vertragBis, 28, "um ein Jahr")
+local hinweis = false
+for _, p in ipairs(conn.sent) do if p.className == "HWNoticeEvent" and p.event.textKey == "hw_btr_vertrag_verlaengert_frist" then hinweis = true end end
+T.ok(hinweis, "der Hof erfaehrt, dass die Kuendigung zu spaet kam")
+Stub.nextMonth(12)                                                   -- Monat 28: jetzt stand die Kuendigung rechtzeitig
+T.eq(HWBtr.Z.farms[1].paket, "keine", "ein Jahr spaeter endet der Vertrag")
+-- rechtzeitig: Wahl im vorletzten Monat gesetzt, beim Monatswechsel in den letzten Monat gesehen
+neu()
+HW.settings.set("V1", "ereignisChance", 0)
+HW.plan.set(1, "btr_versicherung", "basis"); Stub.nextMonth(1)
+Stub.nextMonth(10)                                                   -- Monat 14
+HW.plan.set(1, "btr_versicherung", "keine")
+Stub.nextMonth(2)                                                    -- Monat 16
+T.eq(HWBtr.Z.farms[1].paket, "keine", "rechtzeitig gekuendigt (ein Monat vor Ablauf): Vertrag endet")
+
+-- Jahreszahlung mit Skonto (V5): 3.000 minus 3 % = 2.910, einmal je Vertragsjahr
 neu()
 HW.settings.set("V1", "ereignisChance", 0)
 HW.plan.set(1, "btr_versicherung", "basis"); HW.plan.set(1, "btr_zahlweise", "jaehrlich")
 Stub.nextMonth(1)
-T.eq(summeStat("vehicleRunningCost"), -2183, "Jahresvorauszahlung mit 3 % Skonto")
+T.eq(summeStat("vehicleRunningCost"), -2910, "Jahresvorauszahlung mit 3 % Skonto")
 T.eq(HWBtr.Z.farms[1].restMonate, 0, "keine weiteren Raten")
-T.eq(HWBtr.Z.farms[1].ersparnis, 67, "Skonto-Ersparnis gemerkt")
+T.eq(HWBtr.Z.farms[1].ersparnis, 90, "Skonto-Ersparnis gemerkt")
 Stub.nextMonth(3)
-T.eq(summeStat("vehicleRunningCost"), -2183, "in den Folgemonaten nichts")
+T.eq(summeStat("vehicleRunningCost"), -2910, "in den Folgemonaten nichts")
+-- wer fuers Jahr gezahlt hat, kann nicht mitten drin kuendigen: kein Geld zurueck, Schutz bleibt
+HW.plan.set(1, "btr_versicherung", "keine"); Stub.nextMonth(2)
+T.eq(HWBtr.Z.farms[1].paket, "basis", "Jahreszahler bleibt bis zum Laufzeitende versichert")
+T.eq(summeStat("vehicleRunningCost"), -2910, "keine Erstattung")
 -- Skonto aus
 neu()
 HW.settings.set("V1", "ereignisChance", 0)
 HW.settings.setOn("V5", false)
 HW.plan.set(1, "btr_versicherung", "basis"); HW.plan.set(1, "btr_zahlweise", "jaehrlich")
 Stub.nextMonth(1)
-T.eq(summeStat("vehicleRunningCost"), -2250, "V5 aus: Jahreszahlung ohne Skonto")
+T.eq(summeStat("vehicleRunningCost"), -3000, "V5 aus: Jahreszahlung ohne Skonto")
 
 -- Voll: Hagel- und Tierzuschlag als propertyMaintenance
 neu()
@@ -95,18 +134,18 @@ Stub.addHusbandry(1, 20)
 HW.plan.set(1, "btr_versicherung", "voll"); HW.plan.set(1, "btr_zahlweise", "jaehrlich")
 Stub.nextMonth(1)     -- April: Frucht steht
 f = HWBtr.Z.farms[1]
--- Maschinen 3.000 + Hagel 40 ha x 15 + Tiere 20 x 5 = 3.700, 9/12 = 2.775, minus 3 % = 2.692
-T.eq(f.jahrespraemie, 2775, "Voll: Jahrespraemie anteilig")
-T.eq(summeStat("vehicleRunningCost"), -2183, "Maschinenteil als vehicleRunningCost (nach Skonto)")
-T.eq(summeStat("propertyMaintenance"), -509, "Sachteil als propertyMaintenance (nach Skonto)")
-T.eq(summeStat("vehicleRunningCost") + summeStat("propertyMaintenance"), -2692, "Summe mit Skonto")
+-- Maschinen 3.000 + Hagel 40 ha x 15 + Tiere 20 x 5 = 3.700, minus 3 % = 3.589
+T.eq(f.jahrespraemie, 3700, "Voll: Jahrespraemie")
+T.eq(summeStat("vehicleRunningCost"), -2910, "Maschinenteil als vehicleRunningCost (nach Skonto)")
+T.eq(summeStat("propertyMaintenance"), -679, "Sachteil als propertyMaintenance (nach Skonto)")
+T.eq(summeStat("vehicleRunningCost") + summeStat("propertyMaintenance"), -3589, "Summe mit Skonto")
 
 -- Praemie wird vom Preisniveau mitgenommen
 neu()
 HW.settings.set("V1", "ereignisChance", 0)
 HW.setIndex("btr", 1.1)
 HW.plan.set(1, "btr_versicherung", "basis"); Stub.nextMonth(1)
-T.eq(HWBtr.Z.farms[1].jahrespraemie, 2475, "Praemie 3.000 x 1,1 x 9/12")
+T.eq(HWBtr.Z.farms[1].jahrespraemie, 3300, "Praemie 3.000 x 1,1")
 
 -- ------------------------------------------------------------------ Schadensereignisse
 
@@ -282,7 +321,7 @@ HW.tuev = { freistellen = function(farmId, uid, bis) freigestellt[#freigestellt 
 HW.plan.set(1, "btr_versicherung", "basis")
 HWBtr.Vers.rng = Stub.rngFolge({ 0.5, 0.0, 0.0, 0.5 })
 Stub.nextMonth(1)
-T.eq(HWBtr.Z.farms[1].jahrespraemie, 2025, "HU bestanden: 10 % Rabatt (3.000 x 0,9 x 9/12)")
+T.eq(HWBtr.Z.farms[1].jahrespraemie, 2700, "HU bestanden: 10 % Rabatt (3.000 x 0,9)")
 T.eq(#freigestellt, 1, "Modul 1 wird ueber die Freistellung benachrichtigt"); T.eq(freigestellt[1][2], "v1", "richtiges Fahrzeug")
 HW.tuev = { freistellen = function() error("kaputt") end, bestanden = function() error("kaputt") end }
 HWBtr.Vers.rng = Stub.rngFolge({ 0.5, 0.0, 0.0, 0.5 })
@@ -297,7 +336,7 @@ HW.settings.set("V1", "ereignisChance", 100)
 HW.plan.set(1, "btr_versicherung", "basis")
 Stub.nextMonth(3)
 T.eq(summeStat("hwBtrPayout"), 0, "ohne Fahrzeuge nichts zu erstatten")
-T.eq(HWBtr.Z.farms[1].jahrespraemie, 450, "Mindestpraemie 600 x 9/12 = 450")
+T.eq(HWBtr.Z.farms[1].jahrespraemie, 600, "Mindestpraemie 600")
 
 -- Baustein aus: nichts
 neu()

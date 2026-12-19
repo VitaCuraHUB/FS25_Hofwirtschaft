@@ -16,16 +16,16 @@
         <text name="hw_btr_titel_wirtschaft" text="Economy"/>
         <text name="hw_btr_row_lohn" text="Helper wages this month: %s euros (about %s hours, hourly rate about %s euros)"/>
         <text name="hw_btr_row_lohn_einfuehrung" text="Helper wages this month: %s euros. Still at the normal rate – from month %s the higher wage applies."/>
-        <text name="hw_btr_row_vers_keine" text="No insurance. Choose Basic or Full in the yearly plan – cover starts at the next month change."/>
+        <text name="hw_btr_row_vers_keine" text="No insurance. Choose Basic or Full in the annual planning - cover starts at the next month change and always runs for one year."/>
         <text name="hw_btr_row_vers_start_basis" text="Basic insurance starts at the next month change."/>
         <text name="hw_btr_row_vers_start_voll" text="Full insurance starts at the next month change."/>
         <text name="hw_btr_row_vers_basis_monatlich" text="Basic insurance (machine breakdown): premium %s euros for the period, paid monthly, claim-free class %s"/>
         <text name="hw_btr_row_vers_basis_jaehrlich" text="Basic insurance (machine breakdown): premium %s euros for the period, paid in advance, claim-free class %s"/>
         <text name="hw_btr_row_vers_voll_monatlich" text="Full insurance (machines, hail, animals): premium %s euros for the period, paid monthly, claim-free class %s"/>
         <text name="hw_btr_row_vers_voll_jaehrlich" text="Full insurance (machines, hail, animals): premium %s euros for the period, paid in advance, claim-free class %s"/>
-        <text name="hw_btr_row_vers_wechsel_keine" text="Cancellation noted: the insurance ends at the end of the year."/>
-        <text name="hw_btr_row_vers_wechsel_basis" text="Switch to Basic noted, applies from next January."/>
-        <text name="hw_btr_row_vers_wechsel_voll" text="Switch to Full noted, applies from next January."/>
+        <text name="hw_btr_row_vers_wechsel_keine" text="Cancellation noted: the insurance ends at the end of the term. Payments continue until then."/>
+        <text name="hw_btr_row_vers_wechsel_basis" text="Switch to Basic noted, applies from the end of the term."/>
+        <text name="hw_btr_row_vers_wechsel_voll" text="Switch to Full noted, applies from the end of the term."/>
         <text name="hw_btr_row_skonto" text="Discount saved this year: %s euros"/>
         <text name="hw_btr_row_pacht" text="Leases: %s fields, about %s euros per month"/>
         <text name="hw_btr_row_pacht_vorab" text="Leases: %s fields, paid in advance (about %s euros per month covered)"/>
@@ -54,5 +54,7 @@
         <text name="hw_btr_schaden_tier_ohne" text="Veterinary costs: %s euros. You have no animal insurance – the Full package in the yearly plan covers vet costs."/>
         <text name="hw_btr_nachricht_inflation" text="Economy news: prices rise by %s %%. Wages, insurance premiums and fees follow. Bank base rate: %s %%."/>
         <text name="hw_btr_nachricht_inflation_ohne" text="Economy news: prices rise by %s %%. Wages, insurance premiums and fees follow."/>
+        <text name="hw_btr_row_vers_laufzeit" text="The contract runs until the end of %s. To cancel or switch, enter it in the annual planning by the end of %s, otherwise it renews for one year."/>
+        <text name="hw_btr_vertrag_verlaengert_frist" text="Insurance %s: the cancellation came too late. The contract has renewed for one year, until %s."/>
     </texts>
 </l10n>

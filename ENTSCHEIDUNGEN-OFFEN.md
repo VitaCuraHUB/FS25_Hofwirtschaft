@@ -1,10 +1,22 @@
 # Offene Entscheidungen für Alex (Hofwirtschaft)
 
-Stand 19.12.2026, Testversion 0.2.90. Alles hier ist **schon nach Empfehlung gebaut**. Du musst nichts sofort
+Stand 19.12.2026, Testversion 0.2.91. Alles hier ist **schon nach Empfehlung gebaut**. Du musst nichts sofort
 entscheiden – lies die Liste, wenn du getestet hast, und sag nur, was anders werden soll. Fast alles sind
 Einstellungen (`hofwirtschaft.xml` auf dem Server) und ohne Umbau änderbar.
 
-Schon entschieden und umgesetzt: Abbau erstattet offene Steuer-Vorauszahlungen (dein Ja vom 19.12.2026).
+## Von dir schon entschieden (19.12.2026) und eingebaut
+
+| Thema | Deine Entscheidung | Umsetzung |
+|---|---|---|
+| Abbau | Offene Steuer-Vorauszahlungen werden erstattet. | eingebaut |
+| Schäden | Schadensereignisse treffen alle Höfe, auch ohne Versicherung. | wie gebaut |
+| Bau-Zuschuss | Nachweise „mittel": 50 % Eigenanteil, 5 ha, keine offene Verwarnung oder Mahnung. | wie gebaut |
+| Antragsgebühr | Verfällt bei Ablehnung. | wie gebaut |
+| Aufstieg | Zügig: Stufe C in 1–2 Spieljahren. | Fruchtvielfalt und TÜV geben je 50 Punkte im Jahr; ob das reicht, zeigt der Test (siehe R-3) |
+| Feldpacht | Vorerst ohne; FieldLeasing kommt nicht ins Paket. | Baustein V3 ist ausgeschaltet, nichts hängt davon ab |
+| Steuerberater | Werte passen; er muss ausdrücklich bestellt werden. Idee: bessere Berater sparen mehr. | Ohne Bestellung gibt es keinen Berater. Zwei Stufen zum Bestellen: **Steuerberater** 2.500 €/Jahr für 5 % weniger Steuer, **Steuerkanzlei** 6.000 €/Jahr für 10 % (siehe A-2) |
+| Verträge | Laufzeit immer ein Jahr, Kündigung nur zum Ende mit Frist, sonst Verlängerung; keine Erstattung. | Versicherung läuft ab Beginn zwölf Monate. Kündigung oder Wechsel muss spätestens einen Monat vor Ablauf in der Jahresplanung stehen, sonst ein weiteres Jahr. Zahlweise jährlich mit Skonto oder monatlich, je Vertragsjahr (siehe V-3) |
+| Düngeobergrenze | Noch offen, du willst erst ein Spielbeispiel. | bleibt Punkte-Richtlinie ohne Bußgeld (R-1) |
 
 ## Bank
 
@@ -28,7 +40,7 @@ Schon entschieden und umgesetzt: Abbau erstattet offene Steuer-Vorauszahlungen (
 |---|---|---|
 | R-1 | Düngeobergrenze (R2): Bußgeld oder nur Punkte? | Nur Punkte (Bußgeld 0 €, einstellbar). Erst nach dem Eichen des Literwerts scharf stellen. |
 | R-2 | Winterbedeckung (R4): Höhe des Bußgelds | 100 € je Hektar kahler Fläche, ab dem zweiten Verstoßjahr. |
-| R-3 | Pluspunkte | R2 20, R3 **50**, R4 20, R6 **50** im Jahr (Empfehlung der Modul-Sitzung statt 30/20; ob ein Hof ohne Tiere damit in 1–2 Jahren Stufe C erreicht, zeigt erst der Test). |
+| R-3 | Reichen die Pluspunkte für „Stufe C in 1–2 Jahren"? | R2 20, R3 50, R4 20, R6 50 im Jahr – zusammen höchstens 140. Stufe C beginnt laut Modul-Sitzung bei 300 Punkten; dazu kommen RedTapes eigene Punkte. Rechnerisch knapp: Nach dem Test entscheiden, ob die Werte höher müssen (einstellbar bis 100 je Richtlinie). |
 | R-4 | TÜV-Monat (R6) | Februar, Vorwarnung im Januar. |
 | R-5 | Fruchtvielfalt (R3) zählt die letzten 12 Monate | Nicht „ab Januar". |
 | R-6 | Schonfrist beim Einstieg | Je Richtlinie eigener Hinweis. Wer länger als 6 Monate keine Tiere/Äcker hatte, bekommt beim Wiedereinstieg eine neue Schonfrist; kürzer nicht (sonst hilft Verkaufen und Zurückkaufen). |
@@ -47,19 +59,16 @@ Schon entschieden und umgesetzt: Abbau erstattet offene Steuer-Vorauszahlungen (
 
 | # | Frage | So ist es gebaut |
 |---|---|---|
-| A-1 | Nachweise für einen Bau-Zuschuss | 5 ha eigenes Land, 50 % Eigenanteil (Konto plus freier Kredit), keine offene Verwarnung oder Mahnung. |
-| A-2 | Steuerberater | 2.500 € im Jahr, dafür 5 % weniger Steuer und eine Prognose. |
-| A-3 | Antragsgebühr (500 €) bei Ablehnung | Wird nicht erstattet. |
+| A-2 | Preise der zwei Berater-Stufen | Steuerberater 2.500 €/Jahr für 5 %; Steuerkanzlei 6.000 €/Jahr für 10 %. Die Kanzlei lohnt sich damit erst ab rund 70.000 € Jahressteuer. Die Werte der Kanzlei sind mein Vorschlag – passt das Verhältnis? Weitere Stufen sind ohne Umbau möglich. |
 | A-4 | Steuer in der Fälligkeitsliste | Steht einmal, schon nach Abzug der Vorauszahlungen. |
 
 ## Betrieb
 
 | # | Frage | So ist es gebaut |
 |---|---|---|
-| V-1 | Treffen Schäden auch Höfe ohne Versicherung? | Ja – sonst wäre die Versicherung sinnlos. Abschaltbar. |
 | V-2 | Januar-Wirtschaftsnachricht | Kommt als ruhige Einblendung, nicht rot. |
-| V-3 | Kündigung mitten im Jahr | Kein Geld zurück (Versicherung und Pacht-Vorauszahlung). |
-| V-4 | Pacht und Inflation brauchen zwei weitere Mods | FieldLeasing und EconomyScale sind nicht in Paket 6. Ohne sie läuft die Pacht-Anbindung nicht und die Inflation nur über den eigenen Jahresfaktor. Aufnehmen heißt: Paketänderung mit Prüfung. |
+| V-3 | Kündigungsfrist der Versicherung | 1 Monat vor Ablauf (einstellbar 0 bis 6). Wer zu spät kündigt, bekommt eine Meldung und ist ein weiteres Jahr gebunden. Beim Einstieg zahlst du immer die volle Jahresprämie, auch mitten im Kalenderjahr. |
+| V-4 | Inflation ohne EconomyScale | EconomyScale ist nicht in Paket 6. Die Inflation läuft dann nur über den eigenen Jahresfaktor der Hofwirtschaft (eigene Beträge wachsen mit, die Preise im Spiel nicht). Aufnehmen hieße: Paketänderung mit Prüfung. |
 
 ## Bedienung
 

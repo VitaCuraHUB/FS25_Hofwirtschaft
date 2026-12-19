@@ -86,7 +86,7 @@ local btrPaket = nil
 for _, p in ipairs(pakete) do if p.event.modulId == "btr" then btrPaket = p end end
 T.ok(btrPaket ~= nil, "Zustand btr geht an den Client")
 local data = HW.codec.decode(btrPaket.event.text)
-T.eq(data.paket, "basis", "Client erfaehrt das Paket"); T.eq(data.praemie, 2250, "Client erfaehrt die Praemie")
+T.eq(data.paket, "basis", "Client erfaehrt das Paket"); T.eq(data.praemie, 3000, "Client erfaehrt die Praemie")
 T.ok(not string.find(btrPaket.event.text, "huFrei=", 1, true), "keine internen Tabellen im Client-Zustand")
 HW.modules.btr.applyState(1, btrPaket.event.text)
 T.eq(HWBtr.Z.client[1].paket, "basis", "applyState merkt den Stand")
@@ -110,7 +110,7 @@ T.ok(HW.codec.decode(text) ~= nil, "Menue-Zeilen sind kodierbar")
 local zeile = reiter.bank.rows[1]
 T.eq(zeile.textKey, "hw_btr_row_vers_basis_monatlich", "Versicherungszeile")
 local satz = string.format(g_i18n:getText(zeile.textKey, "FS25_Hofwirtschaft"), unpack(zeile.args))
-T.ok(string.find(satz, "2.250", 1, true) ~= nil, "Zeile nennt die Praemie: " .. satz)
+T.ok(string.find(satz, "3.000", 1, true) ~= nil, "Zeile nennt die Praemie: " .. satz)
 local due = HW.due.collect(1)
 local praemie, erneuerung = false, false
 for _, r in ipairs(due) do

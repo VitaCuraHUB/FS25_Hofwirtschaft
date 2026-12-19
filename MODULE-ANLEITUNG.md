@@ -1,6 +1,6 @@
 # Anleitung für Modul-Sitzungen (FS25_Hofwirtschaft)
 
-Stand 19.12.2026 (alle fünf Module zusammengeführt), Vertrag **v3** (`HW.API = 3`), Version 0.2.90 (Testversion).
+Stand 19.12.2026 (alle fünf Module zusammengeführt), Vertrag **v3** (`HW.API = 3`), Version 0.2.91 (Testversion).
 Was seit v1 dazukam, steht in den Abschnitten 8 und 9 – nichts wurde entfernt oder umbenannt. **Nichts davon ist im Spiel getestet** – alles,
 was einen Lauf im Spiel braucht, heißt „ungetestet" und geht an die Hauptsitzung.
 
@@ -269,3 +269,5 @@ Tests: `tests\run.py` lädt je Testordner nur den Kern und das eigene Modul samt
 `reloadMod{ mit = "rl,bank" }`, alles mit `reloadMod{ alle = true, rl = true, pg = true }` (Beispiel:
 `tests/core/test_12_alle_module.lua`).
 
+Nachtrag 0.2.91: `bausteineAus = { "V3" }` in `HW.registerModule` – diese Bausteine starten ausgeschaltet. In Tests
+einschalten mit `reloadMod{ bausteineAn = "V3" }`.

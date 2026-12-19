@@ -25,8 +25,8 @@ local function onRegister(ctx)
     A.grants.install()
     A.tax.install()
 
-    HW.plan.register("amt", { key = "steuerberater", titel = "hw_amt_plan_steuerberater", optionen = { "nein", "ja" },
-        optionTexte = { nein = "hw_amt_opt_nein", ja = "hw_amt_opt_ja" }, start = "nein", vorgabe = "wie_vorjahr" })
+    HW.plan.register("amt", { key = "steuerberater", titel = "hw_amt_plan_steuerberater", optionen = { "nein", "ja", "kanzlei" },
+        optionTexte = { nein = "hw_amt_opt_nein", ja = "hw_amt_opt_ja", kanzlei = "hw_amt_opt_kanzlei" }, start = "nein", vorgabe = "wie_vorjahr" })
 
     HW.due.add("amt", function(farmId)
         local list = A.grants.due(farmId)
@@ -38,6 +38,7 @@ local function onRegister(ctx)
     HW.menu.registerSection("amt", { key = "amt:antraege", reiter = "hof", titel = "hw_amt_sec_antraege", rows = A.grants.rows })
     HW.menu.registerSection("amt", { key = "amt:steuer", reiter = "hof", titel = "hw_amt_sec_steuer", rows = A.tax.rows,
         actions = { { name = "berater_ja", titel = "hw_amt_btn_berater_ja", confirm = true },
+            { name = "berater_kanzlei", titel = "hw_amt_btn_berater_kanzlei", confirm = true },
             { name = "berater_nein", titel = "hw_amt_btn_berater_nein" } } })
     HW.menu.registerSection("amt", { key = "amt:prognose", reiter = "jahr", titel = "hw_amt_sec_prognose", rows = A.report.prognoseRows })
     HW.menu.registerSection("amt", { key = "amt:abschluss", reiter = "jahr", titel = "hw_amt_sec_abschluss", rows = A.report.rows })
@@ -80,9 +81,9 @@ local function onMonth(ctx, monat)
 end
 
 local function onAction(farmId, name, args, isAdmin)
-    if name == "berater_ja" or name == "berater_nein" then
+    if name == "berater_ja" or name == "berater_nein" or name == "berater_kanzlei" then
         if not HW.settings.isOn("S9") then return false end
-        HW.plan.set(farmId, "steuerberater", name == "berater_ja" and "ja" or "nein")
+        HW.plan.set(farmId, "steuerberater", (name == "berater_ja" and "ja") or (name == "berater_kanzlei" and "kanzlei") or "nein")
         A.tax.beraterSync(farmId, HW.month())
         if HW.monthOfYear() ~= 1 then
             HW.notify(farmId, "sammel", "hw_amt_berater_ab_januar")
@@ -132,6 +133,8 @@ HW.registerModule({
         { "S7", "freibetrag", 10000, 0, 1000000 },
         { "S9", "honorar", 2500, 0, 100000 },
         { "S9", "rabattProzent", 5, 0, 30 },
+        { "S9", "kanzleiHonorar", 6000, 0, 200000 },      -- zweite, teurere Stufe (Idee Alex): mehr Nachlass
+        { "S9", "kanzleiRabatt", 10, 0, 30 },
     },
     onRegister = onRegister,
     onStart = function(ctx) end,

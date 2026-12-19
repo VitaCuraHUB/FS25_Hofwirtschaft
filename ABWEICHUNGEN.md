@@ -94,3 +94,11 @@ Nicht erfüllte Kern-Wünsche: Knopf „Finanzieren" im Laden und Kaufen im Disp
 RedTapes Ereignisprotokoll (Amt), zentrale Einblendung „Ab Monat X gilt …" (rl), Prüfung des ServerRules-Kaufverbots
 beim Leihmaschinen-Kauf (pg). Alle stehen in `ENTSCHEIDUNGEN-OFFEN.md` oder in den `KERN-WUNSCH.md` der Module.
 
+## F. Alex' Antworten vom 19.12.2026 (0.2.91)
+
+| Bauplan | Umsetzung |
+|---|---|
+| 3 Modul 5, V1: Versicherung je Kalenderjahr, Einstieg anteilig | Vertrag läuft immer zwölf Monate ab Beginn (volle Jahresprämie), Kündigung oder Wechsel nur zum Laufzeitende mit Frist (`V1|kuendigungsfrist`, 1 Monat), sonst Verlängerung um ein Jahr; keine Erstattung |
+| 3 Modul 5, V3 Feldpacht | Baustein V3 startet ausgeschaltet (`bausteineAus` in der Moduldefinition, neu im Kern); FieldLeasing kommt nicht ins Paket |
+| 3 Modul 3, S9: zwei Stufen (ohne / mit) | drei Wahlmöglichkeiten: ohne, Steuerberater (2.500 €, 5 %), Steuerkanzlei (6.000 €, 10 %); Bestellung nur ausdrücklich |
+

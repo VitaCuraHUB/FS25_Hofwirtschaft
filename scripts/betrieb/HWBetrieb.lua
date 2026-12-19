@@ -56,6 +56,7 @@ local SETTINGS = {
     { "V1", "schadenMinPct", 15, 1, 90 },         -- Schadenssprung am Fahrzeug in Prozentpunkten
     { "V1", "schadenMaxPct", 35, 1, 90 },
     { "V1", "huFreiMonate", 2, 0, 12 },           -- HU-frei nach regulierter Auszahlung
+    { "V1", "kuendigungsfrist", 1, 0, 6 },        -- Monate vor Laufzeitende, bis zu denen Kuendigung/Wechsel in der Jahresplanung stehen muss
     -- V2 Helferlohn
     { "V2", "lohnFaktor", 2.0, 1.5, 3.0 },
     { "V2", "lohnNeben", 20, 0, 50 },             -- Nebenkosten in Prozent des Monatslohns
@@ -234,6 +235,9 @@ HW.registerModule({
     id = "btr",
     tests = { "schaden", "hagel", "tier", "lohn", "januar", "status" },
     bausteine = { "V1", "V2", "V3", "V4", "V5" },
+    -- Entscheidung Alex (19.12.2026): Feldpacht vorerst OHNE - FieldLeasing kommt nicht ins Paket. V3 startet "aus";
+    -- der Code bleibt, es gibt keine Abhaengigkeit. Einschalten: Verwaltung oder hofwirtschaft.xml.
+    bausteineAus = { "V3" },
     needs = { redTape = false, bankCredit = false },
     saveVersion = 1,
     settings = SETTINGS,

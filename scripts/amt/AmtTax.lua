@@ -44,10 +44,10 @@ function T.hookGenerate(orig, self, farmId, startMonth, endMonth, finalizeRollov
     if type(st.notes) ~= "table" then return st end
 
     if HW.settings.isOn("S9") and A.beraterAktiv(farmId) and (st.totalTax or 0) > 0 then
-        local neu, nachlass = R.beraterSteuer(st.totalTax, A.cfg("S9", "rabattProzent", 5))
+        local neu, nachlass = R.beraterSteuer(st.totalTax, A.beraterRabatt(farmId))
         if nachlass > 0 then
             st.totalTax = neu
-            table.insert(st.notes, A.text("hw_amt_note_berater", A.cfg("S9", "rabattProzent", 5), A.money(nachlass)))
+            table.insert(st.notes, A.text("hw_amt_note_berater", A.beraterRabatt(farmId), A.money(nachlass)))
         end
     end
 
@@ -162,28 +162,34 @@ function T.vorauszahlungen(monat)
 end
 
 -- Steuerberater: nur im Januar wechseln (Jahresplanung). Gebucht wird das Honorar fuer das Kalenderjahr.
+-- Er muss ausdruecklich bestellt werden (Jahresplanung oder Knopf); ohne Wahl gibt es keinen Berater.
+-- Wahl "ja" = Steuerberater, "kanzlei" = Steuerkanzlei (teurer, mehr Nachlass), siehe A.BERATER.
 function T.beraterSync(farmId, monat)
     if not HW.isServer() or HW.state() ~= "normal" or not HW.settings.isOn("S9") then return end
     if R.moyOf(monat) ~= 1 then return end
     local jahr = R.yearOf(monat)
     local wahl = HW.plan.get(farmId, "steuerberater")
     local b = S.berater[farmId]
-    if wahl == "ja" then
-        if b == nil or not b.aktiv or b.jahr ~= jahr then
-            local fee = math.floor(A.cfg("S9", "honorar", 2500) * A.index() + 0.5)
+    local function zurueck()
+        if b ~= nil and b.aktiv and b.jahr == jahr and (b.gezahlt or 0) > 0 then
+            HW.money.book(farmId, b.gezahlt, "amt_berater")      -- im Januar noch umentschieden: Honorar zurueck
+            HW.notify(farmId, "sammel", "hw_amt_berater_zurueck", A.money(b.gezahlt))
+        end
+    end
+    if A.BERATER[wahl] ~= nil then
+        if b == nil or not b.aktiv or b.jahr ~= jahr or (b.stufe or "ja") ~= wahl then
+            zurueck()
+            local fee = T.honorar(wahl)
             local booked = HW.money.book(farmId, -fee, "amt_berater")
             if booked ~= 0 then
-                S.berater[farmId] = { aktiv = true, jahr = jahr, gezahlt = -booked }
-                HW.notify(farmId, "sammel", "hw_amt_berater_an", A.money(-booked))
-                HW.log("amt", string.format("Steuerberater Hof %s fuer Jahr %d beauftragt (Honorar %d)", tostring(farmId), jahr, -booked))
+                S.berater[farmId] = { aktiv = true, jahr = jahr, gezahlt = -booked, stufe = wahl }
+                HW.notify(farmId, "sammel", wahl == "kanzlei" and "hw_amt_kanzlei_an" or "hw_amt_berater_an", A.money(-booked))
+                HW.log("amt", string.format("Steuerberater Hof %s fuer Jahr %d beauftragt (Stufe %s, Honorar %d)", tostring(farmId), jahr, wahl, -booked))
                 A.push(farmId)
             end
         end
     elseif b ~= nil and b.aktiv then
-        if b.jahr == jahr and (b.gezahlt or 0) > 0 then
-            HW.money.book(farmId, b.gezahlt, "amt_berater")      -- im Januar noch umentschieden: Honorar zurueck
-            HW.notify(farmId, "sammel", "hw_amt_berater_zurueck", A.money(b.gezahlt))
-        end
+        zurueck()
         b.aktiv, b.gezahlt = false, 0
         HW.log("amt", string.format("Steuerberater Hof %s beendet", tostring(farmId)))
         A.push(farmId)
@@ -235,8 +241,9 @@ function T.prognose(farmId)
     return R.prognose(bisher, R.monateSeitApril(R.moyOf(monat)), gezahlt)
 end
 
-function T.honorar()
-    return math.floor(A.cfg("S9", "honorar", 2500) * A.index() + 0.5)
+function T.honorar(stufe)
+    local d = A.BERATER[stufe] or A.BERATER.ja
+    return math.floor(A.cfg("S9", d.honorar, d.honorarVorgabe) * A.index() + 0.5)
 end
 
 function T.rows(farmId)
@@ -248,9 +255,13 @@ function T.rows(farmId)
     if HW.settings.isOn("S9") then
         local b = S.berater[farmId]
         if b ~= nil and b.aktiv then
-            rows[#rows + 1] = row("hw_amt_r_berater_an", { A.cfg("S9", "rabattProzent", 5) }, { geld = -(b.gezahlt or 0) })
+            rows[#rows + 1] = row(A.beraterStufe(farmId) == "kanzlei" and "hw_amt_r_kanzlei_an" or "hw_amt_r_berater_an",
+                { A.beraterRabatt(farmId) }, { geld = -(b.gezahlt or 0) })
         else
-            rows[#rows + 1] = row("hw_amt_r_berater_aus", { { geld = T.honorar() }, A.cfg("S9", "rabattProzent", 5) })
+            rows[#rows + 1] = row("hw_amt_r_berater_aus", { { geld = T.honorar("ja") }, A.cfg("S9", "rabattProzent", 5) })
+        end
+        if A.beraterStufe(farmId) ~= "kanzlei" then
+            rows[#rows + 1] = row("hw_amt_r_kanzlei_info", { { geld = T.honorar("kanzlei") }, A.cfg("S9", "kanzleiRabatt", 10) })
         end
         rows[#rows + 1] = row("hw_amt_r_berater_info")
     end
@@ -313,11 +324,12 @@ function T.due(farmId)
             end
         end
     end
-    if HW.settings.isOn("S9") and HW.plan.get(farmId, "steuerberater") == "ja" then
+    local beraterWahl = HW.plan.get(farmId, "steuerberater")
+    if HW.settings.isOn("S9") and A.BERATER[beraterWahl] ~= nil then
         local nm = R.nextMonthWith(monat - 1, 1)
         local b = S.berater[farmId]
-        if not (b ~= nil and b.aktiv and b.jahr == R.yearOf(nm)) then
-            list[#list + 1] = { monat = nm, text = "hw_amt_due_berater", betrag = -T.honorar() }
+        if not (b ~= nil and b.aktiv and b.jahr == R.yearOf(nm) and (b.stufe or "ja") == beraterWahl) then
+            list[#list + 1] = { monat = nm, text = "hw_amt_due_berater", betrag = -T.honorar(beraterWahl) }
         end
     end
     return list

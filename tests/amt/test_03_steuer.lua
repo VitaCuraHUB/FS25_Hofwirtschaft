@@ -224,3 +224,33 @@ HW.settings.on["S9"] = false
 goto(48); HW.plan.set(1, "steuerberater", "ja"); goto(49)
 T.ok(not HW.amt.beraterAktiv(1), "S9 aus: kein Berater")
 T.ok(not HW.net.runAction("amt", "berater_ja", {}, 1, false, nil), "S9 aus: Aktion abgelehnt")
+
+-- ------------------------------------------------------------------ S9 zweite Stufe: Steuerkanzlei (Idee Alex)
+setup()
+goto(48)
+HW.plan.set(1, "steuerberater", "kanzlei")
+local k48 = farmMoney()
+goto(49)                                            -- Januar: Honorar der Kanzlei
+T.eq(k48 - farmMoney(), 6000, "Januar: Honorar der Kanzlei 6.000")
+T.eq(HW.amt.beraterStufe(1), "kanzlei", "Stufe Kanzlei beauftragt"); T.eq(HW.amt.beraterRabatt(1), 10, "10 % Nachlass")
+Stub.amt.item(1, 45, "harvestIncome", 200000); Stub.amt.item(1, 46, "vehicleRunningCost", -50000)
+goto(52)
+T.eq(statement().totalTax, 27000, "Bescheid 30.000 minus 10 % Kanzlei")
+T.eq(HW.codec.decode(HW.amt.encodeState(1)).stufe, "kanzlei", "Stufe reist zum Client")
+-- im Januar noch auf den einfachen Berater umentschieden: altes Honorar zurueck, neues gebucht
+setup()
+goto(48)
+HW.plan.set(1, "steuerberater", "kanzlei")
+local u48 = farmMoney()
+goto(49)
+HW.net.runAction("amt", "berater_ja", {}, 1, false, nil)
+T.eq(u48 - farmMoney(), 2500, "Wechsel im Januar: am Ende ist nur das Honorar des Beraters bezahlt")
+T.eq(HW.amt.beraterStufe(1), "ja", "Stufe Berater"); T.eq(HW.amt.beraterRabatt(1), 5, "5 % Nachlass")
+T.eq(HW.amt.beraterRabatt(2), 0, "ohne Bestellung kein Berater und kein Nachlass")
+-- Speichern und Laden behaelt die Stufe
+HW.net.runAction("amt", "berater_kanzlei", {}, 1, false, nil)
+T.eq(HW.amt.beraterStufe(1), "kanzlei", "wieder Kanzlei")
+Stub.save()
+reloadMod{ keepFiles = true }
+Stub.start()
+T.eq(HW.amt.beraterStufe(1), "kanzlei", "Stufe nach dem Laden")

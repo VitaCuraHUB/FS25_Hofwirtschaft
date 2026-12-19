@@ -42,9 +42,12 @@ function S.declare(baustein, name, vorgabe, min, max, modul)
     return true
 end
 
-function S.declareBaustein(baustein, modul)
+-- vorgabeAus = true: der Baustein ist ausgeschaltet, bis ihn jemand einschaltet (Moduldefinition bausteineAus)
+S.vorgabeAus = {}
+function S.declareBaustein(baustein, modul, vorgabeAus)
     if S.bausteine[baustein] == nil then S.bausteinOrder[#S.bausteinOrder + 1] = baustein end
     S.bausteine[baustein] = modul
+    S.vorgabeAus[baustein] = vorgabeAus == true or nil
 end
 
 local function clamp(d, v)
@@ -65,7 +68,7 @@ end
 -- Baustein eingeschaltet? (Einfuehrungsphase ist davon getrennt: HW.intro)
 function S.isOn(baustein)
     local v = S.on[baustein]
-    if v == nil then return S.bausteine[baustein] ~= nil end
+    if v == nil then return S.bausteine[baustein] ~= nil and not S.vorgabeAus[baustein] end
     return v == true
 end
 
@@ -244,7 +247,7 @@ function S.load()
             if S.values[dk] == nil then S.values[dk] = S.declared[dk].vorgabe end
         end
         for _, b in ipairs(S.bausteinOrder) do
-            if S.on[b] == nil then S.on[b] = true end
+            if S.on[b] == nil then S.on[b] = not S.vorgabeAus[b] end
         end
         S.write()
         S.revision = S.revision + 1
