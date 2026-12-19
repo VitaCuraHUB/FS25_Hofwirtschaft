@@ -1,0 +1,308 @@
+-- FS25_Hofwirtschaft - Amt (Modul 3): Zustand, Speichern/Laden, Hilfen fuer Texte und Hoefe.
+-- Server: voller Zustand (wird unter hofwirtschaft.amt gespeichert). Client: nur, was seine Haken brauchen
+-- (Steuerberater ja/nein fuer die Steuerschaetzung) - kommt ueber encodeState/applyState.
+-- Nur ASCII, gueltig fuer Lua 5.1 und Luau.
+
+HW.amt = HW.amt or {}
+local A = HW.amt
+
+A.S = { grants = {}, vz = {}, berater = {}, hinweis = {} }
+local S = A.S
+
+-- grants[grantId]  = { farm, nachfristBis (0 = keine), offen = {ids}, zusage (0 = keine), verfall, warnt = bool }
+-- vz[farm][steuerjahr] = { basis, rate, befreit, gezahlt = { [kalendermonat] = Euro }, summe, abgerechnet }
+-- berater[farm]    = { aktiv = bool, jahr = Kalenderjahr der Zahlung, gezahlt = Euro }
+-- hinweis[farm]    = { [schluessel] = Monat }  (merkt, welche Einblendung schon kam)
+
+function S.reset()
+    S.grants, S.vz, S.berater, S.hinweis = {}, {}, {}, {}
+end
+
+-- ------------------------------------------------------------------ Hilfen
+
+local unpackFn = unpack or table.unpack
+
+-- Text aus der eigenen Mod-Umgebung, mit string.format. Fehlt der Text, kommt der Schluessel zurueck.
+function A.text(key, ...)
+    local raw = nil
+    pcall(function() raw = g_i18n:getText(key, HW.modName) end)
+    if raw == nil then return key end
+    if select("#", ...) == 0 then return raw end
+    local ok, res = pcall(string.format, raw, ...)
+    if ok then return res end
+    return raw
+end
+
+function A.money(v)
+    local text = nil
+    pcall(function() text = g_i18n:formatMoney(v, 0, true, true) end)
+    return text or tostring(v)
+end
+
+-- Kalendermonat 1..12 als Name
+function A.monthName(moy)
+    return A.text("hw_amt_monat_" .. tostring(moy))
+end
+
+-- Namen eines Gebaeudes aus dem Shop (xmlFilename), sonst ein neutraler Text
+function A.storeName(xmlFilename)
+    local name = nil
+    pcall(function()
+        local item = g_storeManager:getItemByXMLFilename(xmlFilename)
+        if item ~= nil then name = item.name end
+    end)
+    if name == nil or name == "" then return A.text("hw_amt_gebaeude_unbekannt") end
+    return name
+end
+
+-- alle echten Hoefe (ohne Zuschauer-Hof 0)
+function A.farmIds()
+    local ids = {}
+    pcall(function()
+        local list = g_farmManager.farms
+        if type(list) == "table" then
+            for _, f in ipairs(list) do
+                if f.farmId ~= nil and f.farmId > 0 then ids[#ids + 1] = f.farmId end
+            end
+        end
+    end)
+    table.sort(ids)
+    return ids
+end
+
+function A.balance(farmId)
+    local v = 0
+    pcall(function()
+        local farm = g_farmManager:getFarmById(farmId)
+        if farm ~= nil then v = farm.money or 0 end
+    end)
+    return v
+end
+
+-- Preisniveau (V4), 1.0 ohne V4
+function A.index()
+    local ok, v = pcall(HW.index)
+    if ok and type(v) == "number" and v > 0 then return v end
+    return 1.0
+end
+
+-- Einstellung eines Bausteins als Zahl
+function A.cfg(baustein, name, fallback)
+    local v = HW.settings.get(baustein, name)
+    if type(v) ~= "number" then return fallback end
+    return v
+end
+
+-- Baustein laeuft und es ist keine Einfuehrungsphase (Strafen/Zwang erlaubt)
+function A.scharf(baustein)
+    return HW.state() == "normal" and HW.settings.isOn(baustein) and not HW.intro(baustein)
+end
+
+-- einmal je Hof und Schluessel melden (z. B. "fenster:12345"); true, wenn es neu ist
+function A.einmal(farmId, key, monat)
+    S.hinweis[farmId] = S.hinweis[farmId] or {}
+    if S.hinweis[farmId][key] ~= nil then return false end
+    S.hinweis[farmId][key] = monat or 0
+    return true
+end
+
+-- alte Merker wegraeumen (aelter als 14 Monate)
+function A.hinweisAufraeumen(monat)
+    for _, keys in pairs(S.hinweis) do
+        for k, m in pairs(keys) do
+            if monat - m > 14 then keys[k] = nil end
+        end
+    end
+end
+
+-- ------------------------------------------------------------------ Steuerberater (auch Client)
+
+function A.beraterAktiv(farmId)
+    local b = S.berater[farmId]
+    return b ~= nil and b.aktiv == true
+end
+
+-- ------------------------------------------------------------------ Speichern und Laden (Server)
+
+local function csvInts(map)
+    local keys = {}
+    for k in pairs(map or {}) do keys[#keys + 1] = k end
+    table.sort(keys)
+    local parts = {}
+    for _, k in ipairs(keys) do parts[#parts + 1] = tostring(k) .. ":" .. tostring(map[k]) end
+    return table.concat(parts, ",")
+end
+
+local function parseInts(text)
+    local map = {}
+    for k, v in string.gmatch(text or "", "(%-?%d+):(%-?%d+)") do map[tonumber(k)] = tonumber(v) end
+    return map
+end
+
+local function csvList(list)
+    return table.concat(list or {}, ",")
+end
+
+local function parseList(text)
+    local list = {}
+    for item in string.gmatch(text or "", "[^,]+") do list[#list + 1] = item end
+    return list
+end
+
+local function sortedKeys(t)
+    local keys = {}
+    for k in pairs(t) do keys[#keys + 1] = k end
+    table.sort(keys, function(a, b)
+        if type(a) == type(b) then return a < b end
+        return type(a) == "number"
+    end)
+    return keys
+end
+
+function A.onSave(xmlFile, key)
+    local i = 0
+    for _, id in ipairs(sortedKeys(S.grants)) do
+        local g = S.grants[id]
+        local k = string.format("%s.grant(%d)", key, i)
+        setXMLString(xmlFile, k .. "#id", tostring(id))
+        setXMLInt(xmlFile, k .. "#farm", g.farm or 0)
+        setXMLInt(xmlFile, k .. "#nachfristBis", g.nachfristBis or 0)
+        setXMLString(xmlFile, k .. "#offen", csvList(g.offen))
+        setXMLInt(xmlFile, k .. "#zusage", g.zusage or 0)
+        setXMLInt(xmlFile, k .. "#verfall", g.verfall or 0)
+        setXMLBool(xmlFile, k .. "#warnt", g.warnt == true)
+        i = i + 1
+    end
+    i = 0
+    for _, farm in ipairs(sortedKeys(S.vz)) do
+        for _, jahr in ipairs(sortedKeys(S.vz[farm])) do
+            local v = S.vz[farm][jahr]
+            local k = string.format("%s.vz(%d)", key, i)
+            setXMLInt(xmlFile, k .. "#farm", farm)
+            setXMLInt(xmlFile, k .. "#jahr", jahr)
+            setXMLInt(xmlFile, k .. "#basis", v.basis or 0)
+            setXMLInt(xmlFile, k .. "#rate", v.rate or 0)
+            setXMLBool(xmlFile, k .. "#befreit", v.befreit == true)
+            setXMLInt(xmlFile, k .. "#summe", v.summe or 0)
+            setXMLString(xmlFile, k .. "#gezahlt", csvInts(v.gezahlt))
+            setXMLBool(xmlFile, k .. "#abgerechnet", v.abgerechnet == true)
+            i = i + 1
+        end
+    end
+    i = 0
+    for _, farm in ipairs(sortedKeys(S.berater)) do
+        local b = S.berater[farm]
+        local k = string.format("%s.berater(%d)", key, i)
+        setXMLInt(xmlFile, k .. "#farm", farm)
+        setXMLBool(xmlFile, k .. "#aktiv", b.aktiv == true)
+        setXMLInt(xmlFile, k .. "#jahr", b.jahr or 0)
+        setXMLInt(xmlFile, k .. "#gezahlt", b.gezahlt or 0)
+        i = i + 1
+    end
+    i = 0
+    for _, farm in ipairs(sortedKeys(S.hinweis)) do
+        for _, hk in ipairs(sortedKeys(S.hinweis[farm])) do
+            local k = string.format("%s.hinweis(%d)", key, i)
+            setXMLInt(xmlFile, k .. "#farm", farm)
+            setXMLString(xmlFile, k .. "#key", tostring(hk))
+            setXMLInt(xmlFile, k .. "#monat", S.hinweis[farm][hk])
+            i = i + 1
+        end
+    end
+end
+
+-- Defensiv lesen: fehlende Felder bekommen Vorgaben, ein kaputter Eintrag wird uebersprungen (nie werfen).
+function A.onLoad(xmlFile, key, version)
+    S.reset()
+    local i = 0
+    while true do
+        local k = string.format("%s.grant(%d)", key, i)
+        if not hasXMLProperty(xmlFile, k) then break end
+        local id = getXMLString(xmlFile, k .. "#id")
+        if id ~= nil and id ~= "" then
+            S.grants[id] = {
+                farm = getXMLInt(xmlFile, k .. "#farm") or 0,
+                nachfristBis = getXMLInt(xmlFile, k .. "#nachfristBis") or 0,
+                offen = parseList(getXMLString(xmlFile, k .. "#offen")),
+                zusage = getXMLInt(xmlFile, k .. "#zusage") or 0,
+                verfall = getXMLInt(xmlFile, k .. "#verfall") or 0,
+                warnt = getXMLBool(xmlFile, k .. "#warnt") == true,
+            }
+        end
+        i = i + 1
+    end
+    i = 0
+    while true do
+        local k = string.format("%s.vz(%d)", key, i)
+        if not hasXMLProperty(xmlFile, k) then break end
+        local farm, jahr = getXMLInt(xmlFile, k .. "#farm"), getXMLInt(xmlFile, k .. "#jahr")
+        if farm ~= nil and jahr ~= nil then
+            S.vz[farm] = S.vz[farm] or {}
+            S.vz[farm][jahr] = {
+                basis = getXMLInt(xmlFile, k .. "#basis") or 0,
+                rate = getXMLInt(xmlFile, k .. "#rate") or 0,
+                befreit = getXMLBool(xmlFile, k .. "#befreit") == true,
+                summe = getXMLInt(xmlFile, k .. "#summe") or 0,
+                gezahlt = parseInts(getXMLString(xmlFile, k .. "#gezahlt")),
+                abgerechnet = getXMLBool(xmlFile, k .. "#abgerechnet") == true,
+            }
+        end
+        i = i + 1
+    end
+    i = 0
+    while true do
+        local k = string.format("%s.berater(%d)", key, i)
+        if not hasXMLProperty(xmlFile, k) then break end
+        local farm = getXMLInt(xmlFile, k .. "#farm")
+        if farm ~= nil then
+            S.berater[farm] = {
+                aktiv = getXMLBool(xmlFile, k .. "#aktiv") == true,
+                jahr = getXMLInt(xmlFile, k .. "#jahr") or 0,
+                gezahlt = getXMLInt(xmlFile, k .. "#gezahlt") or 0,
+            }
+        end
+        i = i + 1
+    end
+    i = 0
+    while true do
+        local k = string.format("%s.hinweis(%d)", key, i)
+        if not hasXMLProperty(xmlFile, k) then break end
+        local farm, hk = getXMLInt(xmlFile, k .. "#farm"), getXMLString(xmlFile, k .. "#key")
+        if farm ~= nil and hk ~= nil then
+            S.hinweis[farm] = S.hinweis[farm] or {}
+            S.hinweis[farm][hk] = getXMLInt(xmlFile, k .. "#monat") or 0
+        end
+        i = i + 1
+    end
+end
+
+-- ------------------------------------------------------------------ Zustand zum Client
+
+function A.encodeState(farmId)
+    local b = S.berater[farmId]
+    return HW.codec.encode({ farm = farmId, berater = (b ~= nil and b.aktiv) and 1 or 0 })
+end
+
+function A.applyState(farmId, text)
+    local data = HW.codec.decode(text)
+    if type(data) ~= "table" then return end
+    local fid = tonumber(data.farm) or farmId
+    S.berater[fid] = S.berater[fid] or {}
+    S.berater[fid].aktiv = (tonumber(data.berater) or 0) == 1
+end
+
+-- ------------------------------------------------------------------ Vorauszahlungen lesen
+
+-- Summe der Vorauszahlungen eines Steuerjahres (nur gebuchte; in der Einfuehrung ist es 0)
+function A.vzGezahlt(farmId, jahr)
+    local v = (S.vz[farmId] or {})[jahr]
+    if v == nil or v.abgerechnet then return 0, v end
+    return v.summe or 0, v
+end
+
+function A.push(farmId)
+    if HW.net ~= nil then
+        HW.net.setState("amt", farmId)
+        HW.menu.push(farmId)
+    end
+end

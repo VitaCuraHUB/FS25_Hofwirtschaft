@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<l10n>
+    <texts>
+        <!-- Monate -->
+        <text name="hw_amt_monat_1" text="Januar"/>
+        <text name="hw_amt_monat_2" text="Februar"/>
+        <text name="hw_amt_monat_3" text="März"/>
+        <text name="hw_amt_monat_4" text="April"/>
+        <text name="hw_amt_monat_5" text="Mai"/>
+        <text name="hw_amt_monat_6" text="Juni"/>
+        <text name="hw_amt_monat_7" text="Juli"/>
+        <text name="hw_amt_monat_8" text="August"/>
+        <text name="hw_amt_monat_9" text="September"/>
+        <text name="hw_amt_monat_10" text="Oktober"/>
+        <text name="hw_amt_monat_11" text="November"/>
+        <text name="hw_amt_monat_12" text="Dezember"/>
+        <text name="hw_amt_gebaeude_unbekannt" text="Gebäude"/>
+
+        <!-- Abschnitte und Knöpfe -->
+        <text name="hw_amt_sec_antraege" text="Amt: Zuschuss-Anträge"/>
+        <text name="hw_amt_sec_steuer" text="Amt: Steuern"/>
+        <text name="hw_amt_sec_prognose" text="Amt: Steuerprognose"/>
+        <text name="hw_amt_sec_abschluss" text="Amt: Jahresabschluss"/>
+        <text name="hw_amt_btn_berater_ja" text="Steuerberater beauftragen"/>
+        <text name="hw_amt_btn_berater_nein" text="Steuerberater kündigen"/>
+
+        <!-- Nachweise -->
+        <text name="hw_amt_nw_verwarnung" text="keine offenen Verwarnungen oder Mahnungen"/>
+        <text name="hw_amt_nw_eigenanteil" text="Eigenanteil gedeckt"/>
+        <text name="hw_amt_nw_flaeche" text="Mindestfläche"/>
+        <text name="hw_amt_grund_verwarnung" text="Es liegen %s offene Verwarnungen im Papierkram vor. Beseitige die Verstöße (Papierkram, Richtlinien) und beantrage im nächsten Fenster neu."/>
+        <text name="hw_amt_grund_mahnung" text="Die Bank mahnt dich (Stufe %s). Gleiche das Konto aus, dann kannst du neu beantragen."/>
+        <text name="hw_amt_grund_verwarnung_mahnung" text="Es liegen %s offene Verwarnungen vor und die Bank mahnt dich (Stufe %s). Beseitige die Verstöße und gleiche das Konto aus."/>
+        <text name="hw_amt_grund_eigenanteil" text="Eigenanteil nicht gedeckt: Konto und freier Kreditrahmen zusammen %s, nötig wären %s. Spare Geld an, verkaufe Ware oder wähle ein günstigeres Gebäude."/>
+        <text name="hw_amt_grund_flaeche" text="Zu wenig eigenes Land: %s ha vorhanden, nötig sind %s ha. Kaufe Land dazu."/>
+
+        <!-- Meldungen -->
+        <text name="hw_amt_antrag_zu" text="Antrag nicht angenommen: Zuschüsse gibt es nur in den Antragsfenstern (Februar bis März und August bis September). Das nächste Fenster öffnet im %s. Es wurde nichts abgebucht."/>
+        <text name="hw_amt_fenster_offen" text="Das Antragsfenster für Bau-Zuschüsse ist offen, bis Ende %s."/>
+        <text name="hw_amt_fenster_zu" text="Das Antragsfenster für Bau-Zuschüsse schließt Ende %s. Wer jetzt noch beantragen will: jetzt tun."/>
+        <text name="hw_amt_intro_a1" text="Bau-Zuschüsse gibt es nur noch in den Antragsfenstern (Februar bis März, August bis September). Zusagen verfallen nach 6 Monaten, und das Amt prüft drei Nachweise."/>
+        <text name="hw_amt_zusage" text="Zuschuss für %s zugesagt: %s. Gültig bis Ende %s - bis dahin bauen, sonst verfällt die Zusage."/>
+        <text name="hw_amt_zusage_warnung" text="Deine Zuschuss-Zusage für %s verfällt, wenn du nicht bis Ende %s baust."/>
+        <text name="hw_amt_zusage_verfallen" text="Die Zuschuss-Zusage für %s ist verfallen, weil nicht rechtzeitig gebaut wurde. Du kannst im nächsten Antragsfenster neu beantragen."/>
+        <text name="hw_amt_nachfrist" text="Zuschuss für %s: Es fehlen noch Nachweise (%s). Du hast bis Ende %s Zeit, sie nachzureichen. %s"/>
+        <text name="hw_amt_abgelehnt" text="Zuschuss für %s abgelehnt. %s Die Antragsgebühr wird nicht erstattet."/>
+        <text name="hw_amt_berater_an" text="Steuerberater beauftragt: Honorar %s für dieses Jahr. Der Steuerbescheid im April fällt niedriger aus, und die Steuerprognose ist freigeschaltet."/>
+        <text name="hw_amt_berater_zurueck" text="Steuerberater storniert: Honorar %s zurückgebucht."/>
+        <text name="hw_amt_berater_ab_januar" text="Der Steuerberater wird nur im Januar gewechselt. Deine Wahl gilt ab dem nächsten Januar."/>
+        <text name="hw_amt_vz_befreit" text="Keine Steuer-Vorauszahlungen: Deine letzte Steuer liegt unter %s."/>
+        <text name="hw_amt_vz_gebucht" text="Steuer-Vorauszahlung %s von 4 abgebucht: %s. Sie wird im September mit dem Bescheid verrechnet."/>
+        <text name="hw_amt_vz_verrechnet" text="Steuer: Vorauszahlungen von %s wurden verrechnet. Abgebucht wurde der Rest: %s."/>
+        <text name="hw_amt_vz_erstattet" text="Steuer: Du hast %s vorausgezahlt, der Bescheid lautet nur auf %s. Erstattet wurden %s."/>
+        <text name="hw_amt_intro_s7" text="Steuer-Vorauszahlungen: vier Raten im Jahr zu je %s, im September mit dem Bescheid verrechnet."/>
+        <text name="hw_amt_note_berater" text="Steuerberater: %s %% weniger Steuer (-%s)"/>
+        <text name="hw_amt_note_vz_rest" text="Vorauszahlungen %s, Rest %s (Abbuchung im September)"/>
+        <text name="hw_amt_note_vz_erstattung" text="Vorauszahlungen %s, Erstattung %s (im September)"/>
+        <text name="hw_amt_report_berater" text="Steuerberater-Honorar"/>
+
+        <!-- Fälligkeiten -->
+        <text name="hw_amt_due_verfall" text="Zuschuss-Zusage verfällt: bauen!"/>
+        <text name="hw_amt_due_nachfrist" text="Zuschuss: Nachweise nachreichen"/>
+        <text name="hw_amt_due_steuer" text="Steuer (Bescheid minus Vorauszahlungen)"/>
+        <text name="hw_amt_due_erstattung" text="Steuer-Erstattung"/>
+        <text name="hw_amt_due_vz" text="Steuer-Vorauszahlung"/>
+        <text name="hw_amt_due_berater" text="Steuerberater (Jahreshonorar)"/>
+
+        <!-- Menü-Zeilen -->
+        <text name="hw_amt_r_antraege" text="Zuschuss-Anträge"/>
+        <text name="hw_amt_r_aus" text="Dieser Baustein ist abgeschaltet."/>
+        <text name="hw_amt_r_intro" text="Einführung: Die neuen Regeln gelten ab %s, bis dahin nur Hinweise."/>
+        <text name="hw_amt_r_fenster_offen" text="Antragsfenster: offen bis Ende %s"/>
+        <text name="hw_amt_r_fenster_zu" text="Antragsfenster: geschlossen, das nächste öffnet im %s"/>
+        <text name="hw_amt_r_fenster_info" text="Fenster: Februar bis März und August bis September. Zusagen gelten 6 Monate."/>
+        <text name="hw_amt_r_nachweise" text="Das prüft das Amt vor einer Zusage"/>
+        <text name="hw_amt_r_nw_verwarnung_ok" text="Keine offenen Verwarnungen oder Mahnungen: erfüllt"/>
+        <text name="hw_amt_r_nw_verwarnung_offen" text="Offen: %s Verwarnung(en), Mahnstufe der Bank: %s"/>
+        <text name="hw_amt_r_nw_eigenanteil" text="Eigenanteil: Konto plus freier Kreditrahmen %s - bei %s %% Eigenanteil reicht das für Bauten bis %s"/>
+        <text name="hw_amt_r_nw_flaeche_ok" text="Mindestfläche: %s ha eigenes Land (nötig: %s ha) - erfüllt"/>
+        <text name="hw_amt_r_nw_flaeche_offen" text="Mindestfläche: %s ha eigenes Land, nötig sind %s ha"/>
+        <text name="hw_amt_r_laufend" text="Laufende Anträge"/>
+        <text name="hw_amt_r_zusage" text="%s: Zusage über %s, gültig bis Ende %s - bis dahin bauen"/>
+        <text name="hw_amt_r_nachfrist" text="%s: Nachfrist bis Ende %s - es fehlt: %s"/>
+        <text name="hw_amt_r_pruefung" text="%s: wird im %s geprüft"/>
+        <text name="hw_amt_r_steuer" text="Steuern"/>
+        <text name="hw_amt_r_berater_an" text="Steuerberater: beauftragt - %s %% weniger Steuer im Bescheid"/>
+        <text name="hw_amt_r_berater_aus" text="Kein Steuerberater (ohne Nachteil). Mit Berater: %s im Jahr, dafür %s %% weniger Steuer und eine Steuerprognose."/>
+        <text name="hw_amt_r_berater_info" text="Der Steuerberater wird nur im Januar gewechselt (Jahresplanung)."/>
+        <text name="hw_amt_r_vz_befreit" text="Vorauszahlungen: befreit (letzte Steuer unter %s)"/>
+        <text name="hw_amt_r_vz_rate" text="Vorauszahlung: %s je Quartal (%s %% der letzten Steuer)"/>
+        <text name="hw_amt_r_vz_bisher" text="In diesem Steuerjahr schon vorausgezahlt: %s"/>
+        <text name="hw_amt_r_vz_noch_nicht" text="Vorauszahlungen beginnen nach dem ersten Steuerbescheid im April."/>
+        <text name="hw_amt_r_vz_naechstes_jahr" text="Die erste Vorauszahlung wird beim nächsten Termin berechnet."/>
+        <text name="hw_amt_r_vz_info" text="Termine: Mai, August, November, Februar. Verrechnung mit dem Bescheid im September."/>
+        <text name="hw_amt_r_sept_zahlen" text="Nach Abzug der Vorauszahlungen noch zu zahlen: %s (Abbuchung im %s)"/>
+        <text name="hw_amt_r_sept_erstattung" text="Du bekommst %s zurück (Abrechnung im %s)"/>
+        <text name="hw_amt_r_prognose" text="Steuerprognose"/>
+        <text name="hw_amt_r_prognose_ohne" text="Mit einem Steuerberater siehst du hier eine Prognose deiner Steuer. Beauftragen im Januar unter Steuern."/>
+        <text name="hw_amt_r_prognose_keine" text="Noch keine Zahlen für eine Prognose."/>
+        <text name="hw_amt_r_prognose_bisher" text="Steuer bisher: %s (seit April, %s Monate)"/>
+        <text name="hw_amt_r_prognose_jahr" text="Hochgerechnet aufs Steuerjahr: %s"/>
+        <text name="hw_amt_r_prognose_rest" text="Noch zu zahlen nach Vorauszahlungen: %s (Abbuchung im %s)"/>
+        <text name="hw_amt_r_prognose_info" text="Grobe Schätzung: Die Ernte verteilt sich nicht gleichmäßig über das Jahr."/>
+        <text name="hw_amt_r_ab_kopf" text="Jahresabschluss %s"/>
+        <text name="hw_amt_r_ab_kopf_laufend" text="Jahresabschluss %s (bisher)"/>
+        <text name="hw_amt_r_ab_leer" text="Noch keine Buchungen in diesem Jahr."/>
+        <text name="hw_amt_r_ab_umsatz" text="Umsatz: %s"/>
+        <text name="hw_amt_r_ab_kosten" text="Kosten: %s"/>
+        <text name="hw_amt_r_ab_praemien" text="Prämien und Zuschüsse: %s"/>
+        <text name="hw_amt_r_ab_bussgeld" text="Bußgelder: %s"/>
+        <text name="hw_amt_r_ab_ergebnis" text="Ergebnis vor Steuern: %s"/>
+        <text name="hw_amt_r_ab_steuern" text="Steuern (gezahlt): %s"/>
+        <text name="hw_amt_r_ab_gewinn" text="Gewinn nach Steuern: %s"/>
+        <text name="hw_amt_r_ab_bank" text="Bank und Schulden"/>
+        <text name="hw_amt_r_ab_zinsen" text="Kreditzinsen: %s"/>
+        <text name="hw_amt_r_ab_schulden" text="Schulden bei der Bank: %s"/>
+        <text name="hw_amt_r_ab_quote" text="Schulden im Verhältnis zum Umsatz: %s %%"/>
+        <text name="hw_amt_r_ab_rahmen" text="Freier Kreditrahmen: %s"/>
+        <text name="hw_amt_r_ab_keine_bank" text="Keine Bankdaten vorhanden."/>
+        <text name="hw_amt_r_ab_konto" text="Kontostand heute: %s"/>
+        <text name="hw_amt_r_ab_verlust" text="Verlustvortrag: %s"/>
+        <text name="hw_amt_r_ab_hw" text="Durch Hofwirtschaft"/>
+        <text name="hw_amt_r_ab_hw_kosten" text="Kosten durch Hofwirtschaft: %s"/>
+        <text name="hw_amt_r_ab_hw_einnahmen" text="Einnahmen durch Hofwirtschaft: %s"/>
+    </texts>
+</l10n>
