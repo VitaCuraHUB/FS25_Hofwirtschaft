@@ -568,7 +568,11 @@ function RL.menueAnmelden()
     HW.menu.registerSection("rl", {
         reiter = "hof", titel = "hw_rl_menu_titel",
         rows = function(farmId)
-            local rows = RL.zeilenFuer(farmId)
+            -- abgeschaltete Richtlinien (z. B. R2 Duengeobergrenze, Entscheidung Alex) stehen nicht in der Tabelle
+            local rows = {}
+            for _, z in ipairs(RL.zeilenFuer(farmId)) do
+                if z.status ~= "aus" then rows[#rows + 1] = z end
+            end
             return rows
         end,
         actions = {},

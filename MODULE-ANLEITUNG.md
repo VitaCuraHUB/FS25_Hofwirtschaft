@@ -1,6 +1,6 @@
 # Anleitung für Modul-Sitzungen (FS25_Hofwirtschaft)
 
-Stand 19.12.2026 (alle fünf Module zusammengeführt), Vertrag **v3** (`HW.API = 3`), Version 0.2.91 (Testversion).
+Stand 19.12.2026 (alle fünf Module zusammengeführt), Vertrag **v3** (`HW.API = 3`), Version 0.2.92 (Testversion).
 Was seit v1 dazukam, steht in den Abschnitten 8 und 9 – nichts wurde entfernt oder umbenannt. **Nichts davon ist im Spiel getestet** – alles,
 was einen Lauf im Spiel braucht, heißt „ungetestet" und geht an die Hauptsitzung.
 

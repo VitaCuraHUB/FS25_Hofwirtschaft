@@ -8,6 +8,9 @@
 -- Die Attrappen bilden nur nach, was das Modul beruehrt.
 
 local opts = STUB_OPTS or {}
+-- R2 (Duengeobergrenze) startet seit Alex' Entscheidung ausgeschaltet. Die rl-Tests pruefen den Baustein weiter
+-- und schalten ihn dafuer ein; mit reloadMod{ r2Aus = true } bleibt die Vorgabe.
+if STUB_OPTS ~= nil and not opts.r2Aus and opts.bausteineAn == nil then STUB_OPTS.bausteineAn = "R2" end
 -- (die fruehere Marke HW_RL_TEST_LEER ist entfallen: der Testlaeufer laedt Module nur fuer ihre eigenen Tests)
 
 Stub.rl = { }

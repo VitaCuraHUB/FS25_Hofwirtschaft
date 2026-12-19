@@ -139,3 +139,27 @@ Stub.rl.farm(1).sprayHistory[5] = { FERTILIZER = 30000 }
 Stub.rl.events = {}
 Stub.nextMonth(7)
 T.eq(#Stub.rl.events, 0, "Schutzzustand: keine Ereignisse an RedTape")
+
+-- Vorgabe seit Alex' Entscheidung "Duengegrenze weglassen": R2 ist aus, ID 1002 bleibt registriert, keine Zeile im Menue
+reloadMod{ rl = true, r2Aus = true }
+Stub.start()
+T.ok(not HW.settings.isOn("R2"), "R2 startet ausgeschaltet")
+local e1002 = rawget(Stub.RT.RTPolicies, 1002)
+T.ok(e1002 ~= nil and not e1002.hwPlaceholder, "ID 1002 bleibt registriert")
+T.eq(e1002.probability, 0, "Wahrscheinlichkeit 0: RedTape zieht die Richtlinie nie")
+local hatR2, anzahl = false, 0
+for _, sec in ipairs(HW.menu.collect(1)) do
+    if sec.modul == "rl" then
+        for _, z in ipairs(sec.rows) do
+            anzahl = anzahl + 1
+            if z.id == 1002 or z.status == "aus" then hatR2 = true end
+        end
+    end
+end
+T.ok(not hatR2, "abgeschaltete Richtlinie steht nicht in der Tabelle 'Mein Hof'")
+T.eq(anzahl, 13, "13 Zeilen: 10 von RedTape und 3 eigene")
+Stub.nextMonth(13)
+local aktiv1002 = false
+for _, p in ipairs(g_currentMission.RedTape.PolicySystem.policies) do if p.policyIndex == 1002 then aktiv1002 = true end end
+T.ok(not aktiv1002, "nach 13 Monaten ist 1002 nie aktiv geworden")
+for _, d in ipairs(HW.due.collect(1)) do T.ok(not (type(d.text) == "string" and string.find(d.text, "r2", 1, true)), "keine Faelligkeit zu R2") end

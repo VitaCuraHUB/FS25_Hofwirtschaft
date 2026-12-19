@@ -1,6 +1,6 @@
 # Offene Entscheidungen für Alex (Hofwirtschaft)
 
-Stand 19.12.2026, Testversion 0.2.91. Alles hier ist **schon nach Empfehlung gebaut**. Du musst nichts sofort
+Stand 19.12.2026, Testversion 0.2.92. Alles hier ist **schon nach Empfehlung gebaut**. Du musst nichts sofort
 entscheiden – lies die Liste, wenn du getestet hast, und sag nur, was anders werden soll. Fast alles sind
 Einstellungen (`hofwirtschaft.xml` auf dem Server) und ohne Umbau änderbar.
 
@@ -16,7 +16,7 @@ Einstellungen (`hofwirtschaft.xml` auf dem Server) und ohne Umbau änderbar.
 | Feldpacht | Vorerst ohne; FieldLeasing kommt nicht ins Paket. | Baustein V3 ist ausgeschaltet, nichts hängt davon ab |
 | Steuerberater | Werte passen; er muss ausdrücklich bestellt werden. Idee: bessere Berater sparen mehr. | Ohne Bestellung gibt es keinen Berater. Zwei Stufen zum Bestellen: **Steuerberater** 2.500 €/Jahr für 5 % weniger Steuer, **Steuerkanzlei** 6.000 €/Jahr für 10 % (siehe A-2) |
 | Verträge | Laufzeit immer ein Jahr, Kündigung nur zum Ende mit Frist, sonst Verlängerung; keine Erstattung. | Versicherung läuft ab Beginn zwölf Monate. Kündigung oder Wechsel muss spätestens einen Monat vor Ablauf in der Jahresplanung stehen, sonst ein weiteres Jahr. Zahlweise jährlich mit Skonto oder monatlich, je Vertragsjahr (siehe V-3) |
-| Düngeobergrenze | Noch offen, du willst erst ein Spielbeispiel. | bleibt Punkte-Richtlinie ohne Bußgeld (R-1) |
+| Düngeobergrenze | „Düngegrenze weglassen". | Der Baustein R2 ist ausgeschaltet: Die Richtlinie wird nie gezogen, steht nicht in „Mein Hof" und erzeugt keine Meldung. Der Code bleibt; einschalten ginge über die Verwaltung. |
 
 ## Bank
 
@@ -38,9 +38,8 @@ Einstellungen (`hofwirtschaft.xml` auf dem Server) und ohne Umbau änderbar.
 
 | # | Frage | So ist es gebaut |
 |---|---|---|
-| R-1 | Düngeobergrenze (R2): Bußgeld oder nur Punkte? | Nur Punkte (Bußgeld 0 €, einstellbar). Erst nach dem Eichen des Literwerts scharf stellen. |
 | R-2 | Winterbedeckung (R4): Höhe des Bußgelds | 100 € je Hektar kahler Fläche, ab dem zweiten Verstoßjahr. |
-| R-3 | Reichen die Pluspunkte für „Stufe C in 1–2 Jahren"? | R2 20, R3 50, R4 20, R6 50 im Jahr – zusammen höchstens 140. Stufe C beginnt laut Modul-Sitzung bei 300 Punkten; dazu kommen RedTapes eigene Punkte. Rechnerisch knapp: Nach dem Test entscheiden, ob die Werte höher müssen (einstellbar bis 100 je Richtlinie). |
+| R-3 | Reichen die Pluspunkte für „Stufe C in 1–2 Jahren"? | R3 50, R4 20, R6 50 im Jahr – zusammen höchstens 120 (die Düngeobergrenze ist weggefallen). Stufe C beginnt laut Modul-Sitzung bei 300 Punkten; dazu kommen RedTapes eigene Punkte. Rechnerisch knapp: Nach dem Test entscheiden, ob die Werte höher müssen (einstellbar bis 100 je Richtlinie). |
 | R-4 | TÜV-Monat (R6) | Februar, Vorwarnung im Januar. |
 | R-5 | Fruchtvielfalt (R3) zählt die letzten 12 Monate | Nicht „ab Januar". |
 | R-6 | Schonfrist beim Einstieg | Je Richtlinie eigener Hinweis. Wer länger als 6 Monate keine Tiere/Äcker hatte, bekommt beim Wiedereinstieg eine neue Schonfrist; kürzer nicht (sonst hilft Verkaufen und Zurückkaufen). |
@@ -83,4 +82,4 @@ Einstellungen (`hofwirtschaft.xml` auf dem Server) und ohne Umbau änderbar.
 
 Belastungsgrenze beim Fahrzeugkredit · Dispo-Faktor · Überzugszins 25 %, Mahngebühr 250 €, Verzugszins 12 % ·
 Guthabenzins und Festgeld-Boni · Punkte und Schwellen der Zahlungshistorie · Helferlohn-Faktor 2,0 ·
-Versicherungsprämien · Literwert der Düngeobergrenze · RedTapes Grasprämie (rund 12.000 € je ha – nachmessen).
+Versicherungsprämien · RedTapes Grasprämie (rund 12.000 € je ha – nachmessen).

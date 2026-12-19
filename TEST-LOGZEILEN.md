@@ -1,11 +1,11 @@
-# Testversion 0.2.91 – erwartete Logzeilen je Schritt (für die Hauptsitzung)
+# Testversion 0.2.92 – erwartete Logzeilen je Schritt (für die Hauptsitzung)
 
 Gehört zu `TESTANLEITUNG-ALEX.md`. Server-Log nach `[Hofwirtschaft]` filtern. **Alles im Spiel ungetestet**; die
 Zeilen stammen aus dem Offline-Lauf mit Attrappen. Jede Zeile `WARNUNG` ist ein Befund – bitte ganz melden.
 
 ## Einspielen (macht die Hauptsitzung mit Alex)
 
-- Zip: `C:\AlexMods\FS25_Hofwirtschaft\dist\FS25_Hofwirtschaft.zip` (Version 0.2.91.0), Server **und** Client dieselbe Datei.
+- Zip: `C:\AlexMods\FS25_Hofwirtschaft\dist\FS25_Hofwirtschaft.zip` (Version 0.2.92.0), Server **und** Client dieselbe Datei.
 - Nur auf einer Spielstand-Kopie. `FS25_HWProbe` nicht mit ins Testpaket.
 - **Leihliste** (nur Server): `C:\GameServer\hub\pakete\paket-6-leihliste.xml` unverändert kopieren nach
   `<Profilordner des Servers>\modSettings\FS25_Hofwirtschaft\leihliste.xml` (derselbe `modSettings`-Ordner, in dem
@@ -21,7 +21,7 @@ Zeilen stammen aus dem Offline-Lauf mit Attrappen. Jede Zeile `WARNUNG` ist ein 
 | `[core] Schutzschicht aktiv: 5 Richtlinien-IDs, 64 Programm-IDs eingetragen (Server)` | IDs stehen in RedTapes Tabellen |
 | `[rl] Richtlinie 1002/1003/1004/1006 registriert (Server)` | Modul 1 |
 | `[pg] 15 Programme registriert (Server)` und `[pg] Gueltige Leihlisten-Eintraege je Programm: p1_schlepper=…` | Modul 2; mit Leihliste Zahlen > 0, sonst `[pg] Leihliste: keine Leihliste unter …` |
-| `[core] Hofwirtschaft 0.2.91 geladen (Server), Module: 6, RedTape: an (1.0.3.0, …), BankCredit: an (1.1.0.1, …)` | Kern |
+| `[core] Hofwirtschaft 0.2.92 geladen (Server), Module: 6, RedTape: an (1.0.3.0, …), BankCredit: an (1.1.0.1, …)` | Kern |
 | `[core] MoneyType registriert: hwBankFestgeld / hwBankZinsertrag / hwBtrDamage / hwBtrPayout / hwProbeGutschrift id=…` | IDs auf Server und Client vergleichen (Client-Log) |
 | `[core] Start abgeschlossen, Zustand: normal` | – |
 | Client: `[core] Menueseite Hofwirtschaft eingehaengt` | Schritt 1; sonst `WARNUNG Menueseite nicht eingehaengt, Schritt '…'` |
@@ -30,7 +30,7 @@ Zeilen stammen aus dem Offline-Lauf mit Attrappen. Jede Zeile `WARNUNG` ist ein 
 
 | Schritt | Erwartet im Server-Log |
 |---|---|
-| 3 Status | `[core] Hofwirtschaft 0.2.91 (API 3) Zustand=normal …`, je Modul `Modul <id>: an [..]`, `Haken: …`, `Monatslauf: RT-Haken=true BC-Haken=true Laeufe=n` |
+| 3 Status | `[core] Hofwirtschaft 0.2.92 (API 3) Zustand=normal …`, je Modul `Modul <id>: an [..]`, `Haken: …`, `Monatslauf: RT-Haken=true BC-Haken=true Laeufe=n` |
 | 3 Selbsttests | `Selbsttest rl: ok`, `Selbsttest pg: ok …` (ohne Leihliste: „keine Leihliste - P1/P2 ruhen"), `Selbsttest amt: ok`, `Selbsttest bank: ok 4 Haken, 3 Statistiken, n Hoefe, Basiszins …`, `Selbsttest btr: ok`, `Selbsttest probe: ok alles da` |
 | 4 Einführung aus | `[core] Einstellung core.introMonate = 0` |
 | 5 G10 | `[bank] G10: vorher X, nach Abbuchung von X+500: … (Konto KANN negativ werden \| …), zurueckgebucht: X` – **das ist die Antwort auf G10** |

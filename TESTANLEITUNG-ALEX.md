@@ -1,4 +1,4 @@
-# Hofwirtschaft testen – Anleitung für Alex (Testversion 0.2.91)
+# Hofwirtschaft testen – Anleitung für Alex (Testversion 0.2.92)
 
 Du testest auf einer **Kopie** deiner Welt. Dort darf alles schiefgehen. Die Testversion bucht zur Kontrolle jeden
 Monat 100 € ab und 40 € zu („Probe-Kosten", „Probe-Gutschrift") – das gehört nur zum Test.
@@ -19,7 +19,7 @@ Bedienung der neuen Seite: Im Spielmenü ganz rechts steht **Hofwirtschaft**. Un
 | 9 | Reiter **Jahr**: Zeile „Versicherung" markieren → Ausführen (wechselt auf „Basis"). Zeitraffer bis zum Monatswechsel. Dann Verwaltung: „Test btr: schaden". | Unter **Bank und Verträge** steht der Vertrag mit Laufzeit und Kündigungstermin. Beim Test bekommt ein Fahrzeug einen Schaden, es kommt eine Meldung, und du bekommst Geld erstattet (minus Selbstbehalt). |
 | 10 | Ein billiges Gerät im Laden kaufen und wieder verkaufen. Danach in **Mein Hof** nachsehen. | In der Übersicht zählt „Fahrzeuge: 1 gekauft, 1 verkauft". Je nach Preis steht der Kauf in „Mein Hof" unter den Programmen mit „Zuschuss beantragen". |
 | 11 | Speichern. Zum Hauptmenü, **neu verbinden** (Spiel nicht beenden). Wieder Zeitraffer bis zum Monatswechsel. | Wieder genau **eine** Monatsabrechnung, keine doppelten Abbuchungen. Festgeld und Versicherung sind noch da. |
-| 12 | Papierkram-Menü (RedTape) öffnen: Richtlinien und Programme ansehen. Zum Schluss Verwaltung: „Modul btr" → Ausführen (schaltet aus), noch ein Monatswechsel, wieder einschalten. | Stehen die neuen Richtlinien (z. B. „Düngeobergrenze") mit lesbarem Namen in der Liste? Ohne Modul btr kommt kein Helferlohn-Aufschlag. |
+| 12 | Papierkram-Menü (RedTape) öffnen: Richtlinien und Programme ansehen. Zum Schluss Verwaltung: „Modul btr" → Ausführen (schaltet aus), noch ein Monatswechsel, wieder einschalten. | Stehen die neuen Richtlinien (z. B. „Mindest-Fruchtvielfalt") mit lesbarem Namen in der Liste? Ohne Modul btr kommt kein Helferlohn-Aufschlag. |
 
 Wenn etwas komisch aussieht: Bildschirmfoto machen oder kurz aufschreiben, bei welchem Schritt. Fehler sind hier
 erwünscht – dafür ist der Test da.

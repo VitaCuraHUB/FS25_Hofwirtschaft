@@ -101,4 +101,4 @@ beim Leihmaschinen-Kauf (pg). Alle stehen in `ENTSCHEIDUNGEN-OFFEN.md` oder in d
 | 3 Modul 5, V1: Versicherung je Kalenderjahr, Einstieg anteilig | Vertrag läuft immer zwölf Monate ab Beginn (volle Jahresprämie), Kündigung oder Wechsel nur zum Laufzeitende mit Frist (`V1|kuendigungsfrist`, 1 Monat), sonst Verlängerung um ein Jahr; keine Erstattung |
 | 3 Modul 5, V3 Feldpacht | Baustein V3 startet ausgeschaltet (`bausteineAus` in der Moduldefinition, neu im Kern); FieldLeasing kommt nicht ins Paket |
 | 3 Modul 3, S9: zwei Stufen (ohne / mit) | drei Wahlmöglichkeiten: ohne, Steuerberater (2.500 €, 5 %), Steuerkanzlei (6.000 €, 10 %); Bestellung nur ausdrücklich |
-
+| 3 Modul 1, R2 Düngeobergrenze | Alex: „Düngegrenze weglassen" – Baustein R2 startet ausgeschaltet (0.2.92); ID 1002 bleibt registriert mit Wahrscheinlichkeit 0, keine Zeile in „Mein Hof" |
