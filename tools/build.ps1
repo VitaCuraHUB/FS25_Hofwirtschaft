@@ -134,3 +134,17 @@ try {
 $hash = (Get-FileHash $zipPath -Algorithm SHA256).Hash
 Write-Host ("{0}  {1} Dateien  {2:N0} Bytes" -f $zipPath, $files.Count, (Get-Item $zipPath).Length)
 Write-Host ("SHA-256: " + $hash)
+
+# Testversion (0.x.9y): Tag und Hash in install-test.ps1 eintragen - nur diese zwei Zeilen aendern sich je Testversion
+$third = [int](($hwVersion -split '\.')[2])
+$inst = Join-Path $root 'install-test.ps1'
+if ($third -ge 90 -and (Test-Path $inst)) {
+    $text = [IO.File]::ReadAllText($inst)
+    $neu = [regex]::Replace($text, "\`$tag = 'test-[0-9.]+'", "`$tag = 'test-$hwVersion'")
+    $neu = [regex]::Replace($neu, "\`$soll = '[0-9A-Fa-f]{64}'", "`$soll = '$hash'")
+    if ($neu -ne $text) {
+        [IO.File]::WriteAllText($inst, $neu, (New-Object Text.ASCIIEncoding))
+        Write-Host "install-test.ps1: Tag test-$hwVersion und Hash eingetragen (bitte committen)"
+    }
+    Write-Host "Release-Tag fuer diese Testversion: test-$hwVersion"
+}
