@@ -228,3 +228,45 @@ f1 = Bank.farm(1)
 f1.money = 300000
 HW.net.runAction("core", "abbau", { "ja" }, 1, true, Stub.newConnection(1, true))
 T.eq(#st.fz, 0, "Abbau: keine Finanzierung mehr"); T.eq(f1.money, 300000 - restGespeichert, "Restsumme abgebucht")
+
+-- ------------------------------------------------------------------ Fenster vor dem Verkauf (Client, Vorgabe Alex)
+-- Beispiel von Alex: Finanzierung 35.000 offen, das Geraet bringt 25.000 -> 10.000 Differenz vom Konto
+setup()
+f1.money = 100000
+aktion(1, "fz_antrag", { xml = XML, anzahlung = 50, monate = 60 })
+st.fz[1].rest = 35000
+local conn3 = Stub.newConnection(1, false)
+B.sende(1)
+local paket
+for _, pk in ipairs(conn3.sent) do if pk.className == "HWStateEvent" and pk.event.modulId == "bank" then paket = pk end end
+local uidFz = st.fz[1].uid
+WIRE = { bank = paket }
+reloadMod{ server = false, dedicated = false }
+Stub.start()
+Bank.ohneEinfuehrung()
+Stub.deliver(WIRE.bank, Stub.serverConnection)
+T.eq(HWBank.client[1].fz[uidFz].rest, 35000, "der Spieler-PC kennt die Restsumme seiner Finanzierungen")
+local fzc = Stub.vehicle(1, XML, 100000); fzc.uniqueId = uidFz; fzc.sellPrice = 25000
+local kasse = g_farmManager:getFarmById(1)
+kasse.money = 12000
+local info = HWBank.finanz.verkaufFenster(fzc)
+T.ok(info.erlaubt, "Konto deckt die Differenz: Verkauf moeglich")
+for _, teil in ipairs({ "35000 EUR", "25000 EUR", "10000 EUR", "12000 EUR" }) do
+    T.ok(string.find(info.text, teil, 1, true) ~= nil, "Fenster nennt " .. teil .. " (Restsumme, Erloes, Differenz, Kontostand)")
+end
+T.ok(string.find(info.text, "von deinem Konto", 1, true) ~= nil, "und dass die Differenz vom Konto kommt")
+kasse.money = 4000
+info = HWBank.finanz.verkaufFenster(fzc)
+T.ok(not info.erlaubt, "Konto deckt die Differenz nicht: kein Verkauf")
+T.ok(string.find(info.text, "fehlen dir 6000 EUR", 1, true) ~= nil, "das Fenster sagt, wie viel fehlt: " .. info.text)
+fzc.sellPrice = 50000
+info = HWBank.finanz.verkaufFenster(fzc)
+T.ok(info.erlaubt and string.find(info.text, "15000 EUR ausgezahlt", 1, true) ~= nil, "Erloes hoeher als die Restsumme: du bekommst den Rest")
+T.eq(HWBank.finanz.verkaufFenster(Stub.vehicle(1, XML, 5)), nil, "nicht finanziertes Fahrzeug: kein Fenster")
+-- der ganze Weg auf dem Spieler-PC: Verkauf -> Fenster -> Ja -> Ereignis geht zum Server
+fzc.sellPrice = 25000; kasse.money = 12000
+Stub.toServer = {}; Stub.dialog = nil
+g_client:getServerConnection():sendEvent(SellVehicleEvent.new(fzc, 25000))
+T.eq(#Stub.toServer, 0, "Verkauf wartet auf die Bestaetigung"); T.ok(Stub.dialog ~= nil, "Fenster ist offen")
+Stub.dialog.cb(true)
+T.eq(#Stub.toServer, 1, "nach dem Ja geht der Verkauf zum Server (der prueft und bucht)")

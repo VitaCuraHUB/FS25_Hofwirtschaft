@@ -154,5 +154,11 @@
         <text name="hw_bank_fin_verkauf_ok" text="Finanziertes Fahrzeug verkauft: Erlös %s, davon %s an die Bank. Dir bleiben %s."/>
         <text name="hw_bank_fin_verkauf_diff" text="Finanziertes Fahrzeug verkauft: Erlös %s, Restsumme %s an die Bank. Die Differenz von %s wurde vom Konto abgebucht."/>
         <text name="hw_bank_fin_abbau" text="Hofwirtschaft wird abgebaut: Die Restsumme der Finanzierung für %s (%s) wurde abgebucht."/>
+        <text name="hw_bank_fin_vf_kopf" text="Dieses Fahrzeug ist finanziert.&#10;Offene Finanzierung: %s&#10;Verkaufserlös: %s"/>
+        <text name="hw_bank_fin_vf_plus" text="Die Bank bekommt ihre Restsumme, du bekommst %s ausgezahlt."/>
+        <text name="hw_bank_fin_vf_minus" text="Der Erlös reicht nicht: Du zahlst %s Differenz von deinem Konto."/>
+        <text name="hw_bank_fin_vf_konto" text="Dein Kontostand: %s"/>
+        <text name="hw_bank_fin_vf_frage" text="Jetzt verkaufen und die Finanzierung ablösen?"/>
+        <text name="hw_bank_fin_vf_fehlt" text="Dafür fehlen dir %s. Der Verkauf ist jetzt nicht möglich – erst Geld beschaffen oder die Finanzierung weiter abzahlen."/>
     </texts>
 </l10n>

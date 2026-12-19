@@ -165,6 +165,7 @@ end
 SellVehicleEvent = {}
 local SellVehicleEvent_mt = Class(SellVehicleEvent)
 function SellVehicleEvent.new(vehicle, price) return setmetatable({ vehicle = vehicle, sellPrice = price }, SellVehicleEvent_mt) end
+function SellVehicleEvent:writeStream() end
 function SellVehicleEvent:run(connection)
     if Stub.sellThrows then error("Verkauf wirft") end
     if self.sellPrice ~= nil and self.sellPrice ~= 0 then
@@ -202,8 +203,26 @@ function g_messageCenter:unsubscribeAll(target)
 end
 g_gui = { profiles = {}, loaded = {} }
 function g_gui:loadProfiles(path) self.profiles[#self.profiles + 1] = path end
+MessageDialog = {}
+function MessageDialog.new(target, mt) return setmetatable({}, mt) end
+function MessageDialog:onLoad() end
+function MessageDialog:onOpen() end
+function MessageDialog:close() self.closed = (self.closed or 0) + 1 end
+function g_gui:showDialog(name)
+    if Stub.dialogShowFails then error("Dialog nicht anzeigbar") end
+    self.shown = name
+    self.loaded[name]:onOpen()
+end
 function g_gui:loadGui(path, name, frame)
     self.loaded[name] = frame
+    if name == "HWFinanzDialog" then
+        if Stub.dialogLoadFails then error("XML kaputt") end
+        local function option() return { state = 1, setTexts = function(o, t) o.texts = t end, setState = function(o, i) o.state = i end, getState = function(o) return o.state end } end
+        for _, id in ipairs({ "hwfTitle", "hwfPrice", "hwfLabelAnz", "hwfLabelLz", "hwfLine1", "hwfLine2", "hwfLine3", "hwfLine4", "hwfLine5", "hwfOk", "hwfBack" }) do frame[id] = fakeText() end
+        frame.hwfAnz, frame.hwfLz = option(), option()
+        frame:onLoad()
+        return
+    end
     for _, id in ipairs({ "hwHeaderText", "hwDetailTitle", "hwDetailStatus", "hwDetailText", "hwDetailActions", "currentBalanceText" }) do frame[id] = fakeText() end
     frame.hwList, frame.hwDetailList = fakeList(), fakeList()
     frame.hwDetailImage = { setVisible = function(self, v) self.visible = v end, setImageFilename = function(self, f) self.file = f end }
@@ -385,8 +404,9 @@ function Stub.newConnection(farmId, isAdmin)
 end
 
 -- Verbindung, wie ein CLIENT sie zum Server haelt
-Stub.serverConnection = { getIsServer = function() return true end }
-function Stub.serverConnection:sendEvent(event)
+Connection = {}
+Stub.serverConnection = setmetatable({ getIsServer = function() return true end }, { __index = Connection })
+function Connection:sendEvent(event)
     local stream = { items = {}, pos = 1 }
     event:writeStream(stream, self)
     local mt = getmetatable(event)

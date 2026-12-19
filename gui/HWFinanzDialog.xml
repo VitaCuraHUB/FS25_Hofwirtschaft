@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<!-- Fenster "Fahrzeug finanzieren": Anzahlung und Laufzeit als Auswahlfelder, darunter Zins, Rate und Gesamtzahlung.
+     Aufbau wie die Dialoge des Grundspiels (Hintergrund, Inhalt, Knopfleiste); eigene Profile leiten von Spielprofilen ab. -->
+<GUI onOpen="onOpen" onClose="onClose">
+    <GuiElement profile="newLayer"/>
+    <Bitmap profile="dialogFullscreenBg" id="dialogBg"/>
+
+    <GuiElement profile="hwfDialogBg" id="dialogElement">
+        <ThreePartBitmap profile="fs25_dialogBgMiddleSmall"/>
+        <ThreePartBitmap profile="fs25_dialogBgTopSmall"/>
+        <ThreePartBitmap profile="fs25_dialogBgBottom"/>
+
+        <GuiElement profile="fs25_dialogContentContainer">
+            <Text profile="hwfTitle" id="hwfTitle" position="0px -10px" text=""/>
+            <Text profile="hwfLine" id="hwfPrice" position="0px -50px" text=""/>
+
+            <Text profile="hwfLabel" id="hwfLabelAnz" position="0px -92px" text=""/>
+            <MultiTextOption profile="hwfOption" id="hwfAnz" position="0px -118px" wrap="false" onClick="onChangeAnz"/>
+
+            <Text profile="hwfLabel" id="hwfLabelLz" position="0px -168px" text=""/>
+            <MultiTextOption profile="hwfOption" id="hwfLz" position="0px -194px" wrap="false" onClick="onChangeLz"/>
+
+            <Text profile="hwfLine" id="hwfLine1" position="0px -250px" text=""/>
+            <Text profile="hwfLine" id="hwfLine2" position="0px -278px" text=""/>
+            <Text profile="hwfLine" id="hwfLine3" position="0px -306px" text=""/>
+            <Text profile="hwfBig" id="hwfLine4" position="0px -340px" text=""/>
+            <Text profile="hwfLine" id="hwfLine5" position="0px -374px" text=""/>
+        </GuiElement>
+
+        <BoxLayout profile="fs25_dialogButtonBox">
+            <Button profile="buttonOK" id="hwfOk" text="$l10n_button_ok" onClick="onClickOk"/>
+            <Bitmap profile="fs25_dialogButtonBoxSeparator"/>
+            <Button profile="buttonBack" id="hwfBack" text="$l10n_button_back" onClick="onClickBack"/>
+        </BoxLayout>
+    </GuiElement>
+
+    <GUIProfiles>
+        <Profile name="hwfDialogBg" extends="fs25_dialogBg">
+            <size value="640px 520px"/>
+        </Profile>
+        <Profile name="hwfLine" extends="baseReference" with="anchorTopCenter">
+            <size value="560px 26px"/>
+            <textSize value="16px"/>
+            <textBold value="false"/>
+            <textColor value="$preset_fs25_colorMainLight"/>
+            <textAlignment value="center"/>
+            <textVerticalAlignment value="middle"/>
+        </Profile>
+        <Profile name="hwfTitle" extends="hwfLine">
+            <textSize value="20px"/>
+            <textBold value="true"/>
+        </Profile>
+        <Profile name="hwfBig" extends="hwfLine">
+            <textSize value="20px"/>
+            <textBold value="true"/>
+            <textColor value="$preset_fs25_colorMainHighlight"/>
+        </Profile>
+        <Profile name="hwfLabel" extends="hwfLine">
+            <textSize value="14px"/>
+            <textColor value="$preset_colorWhite_50"/>
+        </Profile>
+        <Profile name="hwfOption" extends="fs25_multiTextOption" with="anchorTopCenter">
+            <size value="500px 36px"/>
+        </Profile>
+    </GUIProfiles>
+</GUI>

@@ -52,7 +52,123 @@ function S.screenConfig(screen)
     return cfg
 end
 
--- C: der Dialog in drei Schritten. ask = Auswahldialog, confirm = Ja/Nein-Dialog (austauschbar fuer Tests)
+-- ------------------------------------------------------------------ das Fenster "Fahrzeug finanzieren" (ab 0.3.92)
+-- EIN Fenster, wie Alex es beschrieben hat: Anzahlung und Laufzeit als Auswahlfelder; Zins, Monatsrate und
+-- Gesamtzahlung aendern sich sichtbar mit; Bestaetigen schickt die Anfrage an die Bank.
+-- Bauart wie die Dialoge des Spiels (MessageDialog + XML). Laesst sich das Fenster nicht laden oder zeigen,
+-- greift der Rueckfall S.startListen (zwei Auswahllisten) und im Client-Log steht eine WARNUNG.
+-- UNGETESTET im Spiel.
+
+S.dialog = nil
+
+-- reine Anzeige-Logik (offline getestet): Zeilen des Fensters fuer eine Wahl
+function S.dialogTexte(preis, pct, monate, a)
+    return {
+        preis = T("hw_core_fin_d_preis", HW.menu.cell({ geld = preis })),
+        zeile1 = T("hw_core_fin_d_anzahlung", HW.menu.cell({ geld = a.anzahlung })),
+        zeile2 = T("hw_core_fin_d_bank", HW.menu.cell({ geld = a.betrag })),
+        zeile3 = T("hw_core_fin_d_zins", string.format("%.2f", a.zins), monate),
+        zeile4 = T("hw_core_fin_d_rate", HW.menu.cell({ geld = a.rate })),
+        zeile5 = T("hw_core_fin_d_gesamt", HW.menu.cell({ geld = a.gesamt }), HW.menu.cell({ geld = a.gesamt - preis })),
+    }
+end
+
+local function createDialog()
+    local cls = {}
+    local mt = Class(cls, MessageDialog)
+    local dlg = MessageDialog.new(nil, mt)
+    local IDS = { "hwfTitle", "hwfPrice", "hwfLabelAnz", "hwfAnz", "hwfLabelLz", "hwfLz", "hwfLine1", "hwfLine2", "hwfLine3", "hwfLine4", "hwfLine5", "hwfOk", "hwfBack" }
+
+    function cls:onLoad()
+        MessageDialog.onLoad(self)
+        if self.registerControls ~= nil then self:registerControls(IDS) end
+    end
+
+    local function set(el, text)
+        if el ~= nil and el.setText ~= nil then el:setText(tostring(text or "")) end
+    end
+
+    function cls:hwAngebot()
+        local ctx = self.hwCtx
+        local pct = ctx.stufen.anzahlungen[self.hwAnzIndex] or ctx.stufen.anzahlungen[1]
+        local monate = ctx.stufen.laufzeiten[self.hwLzIndex] or ctx.stufen.laufzeiten[1]
+        return pct, monate, ctx.provider.rechne(ctx.farmId, ctx.preis, pct, monate)
+    end
+
+    function cls:hwRefresh()
+        local pct, monate, a = self:hwAngebot()
+        local t = S.dialogTexte(self.hwCtx.preis, pct, monate, a)
+        set(self.hwfPrice, t.preis)
+        set(self.hwfLine1, t.zeile1); set(self.hwfLine2, t.zeile2); set(self.hwfLine3, t.zeile3)
+        set(self.hwfLine4, t.zeile4); set(self.hwfLine5, t.zeile5)
+    end
+
+    function cls:onOpen()
+        MessageDialog.onOpen(self)
+        local ctx = self.hwCtx
+        if ctx == nil then return end
+        set(self.hwfTitle, T("hw_core_fin_titel") .. ": " .. tostring(ctx.name or ""))
+        set(self.hwfLabelAnz, T("hw_core_fin_d_label_anz"))
+        set(self.hwfLabelLz, T("hw_core_fin_d_label_lz"))
+        set(self.hwfOk, T("hw_core_fin_d_ok"))
+        local anz, lz = {}, {}
+        for i, pct in ipairs(ctx.stufen.anzahlungen) do anz[i] = T("hw_core_fin_d_anz_wahl", pct, HW.menu.cell({ geld = math.floor(ctx.preis * pct / 100 + 0.5) })) end
+        for i, m in ipairs(ctx.stufen.laufzeiten) do lz[i] = T("hw_core_fin_d_lz_wahl", m) end
+        self.hwAnzIndex = ctx.startAnz or 1
+        self.hwLzIndex = ctx.startLz or math.min(3, #lz)
+        if self.hwfAnz ~= nil then
+            self.hwfAnz:setTexts(anz)
+            self.hwfAnz:setState(self.hwAnzIndex, false)
+        end
+        if self.hwfLz ~= nil then
+            self.hwfLz:setTexts(lz)
+            self.hwfLz:setState(self.hwLzIndex, false)
+        end
+        self:hwRefresh()
+    end
+
+    function cls:onChangeAnz(state)
+        self.hwAnzIndex = tonumber(state) or (self.hwfAnz ~= nil and self.hwfAnz:getState()) or 1
+        self:hwRefresh()
+    end
+
+    function cls:onChangeLz(state)
+        self.hwLzIndex = tonumber(state) or (self.hwfLz ~= nil and self.hwfLz:getState()) or 1
+        self:hwRefresh()
+    end
+
+    function cls:onClickOk()
+        local ctx = self.hwCtx
+        local pct, monate = self:hwAngebot()
+        self:close()
+        if ctx ~= nil then
+            HW.net.sendAction(ctx.provider.modul, ctx.provider.aktion, { xml = ctx.xml, anzahlung = pct, monate = monate, cfg = ctx.cfg or {} })
+        end
+    end
+
+    function cls:onClickBack()
+        self:close()      -- abgebrochen: nichts senden
+    end
+
+    return dlg
+end
+
+-- C: Fenster laden (einmal). Liefert true, wenn es bereitsteht.
+function S.loadDialog()
+    if S.dialog ~= nil then return true end
+    local ok, err = pcall(function()
+        local dlg = createDialog()
+        g_gui:loadGui(HW.dir .. "gui/HWFinanzDialog.xml", "HWFinanzDialog", dlg)
+        S.dialog = dlg
+    end)
+    if not ok then
+        HW.warnOnce("findialog", "Finanzierungsfenster nicht ladbar, Rueckfall auf Auswahllisten: " .. tostring(err))
+        S.dialog = nil
+    end
+    return S.dialog ~= nil
+end
+
+-- C: Finanzierung fuer ein Fahrzeug anbieten. Erst das eine Fenster; scheitert es, die zwei Auswahllisten.
 function S.start(storeItem, preis, cfg)
     local p = S.provider
     if not providerOn() or storeItem == nil or preis == nil or preis <= 0 then return false end
@@ -62,6 +178,20 @@ function S.start(storeItem, preis, cfg)
         InfoDialog.show(T("hw_core_fin_nicht"))
         return false
     end
+    if S.loadDialog() then
+        S.dialog.hwCtx = { provider = p, farmId = farmId, preis = preis, stufen = stufen, xml = storeItem.xmlFilename,
+            name = storeItem.name, cfg = cfg }
+        local ok, err = pcall(function() g_gui:showDialog("HWFinanzDialog") end)
+        if ok then return true end
+        HW.warnOnce("findialogshow", "Finanzierungsfenster nicht anzeigbar, Rueckfall auf Auswahllisten: " .. tostring(err))
+    end
+    return S.startListen(storeItem, preis, cfg, stufen)
+end
+
+-- C: Rueckfall - der Dialog in drei Schritten mit den Auswahllisten des Spiels
+function S.startListen(storeItem, preis, cfg, stufen)
+    local p = S.provider
+    local farmId = HW.net.ownFarmId()
     local anzTexte = {}
     for i, pct in ipairs(stufen.anzahlungen) do
         anzTexte[i] = T("hw_core_fin_anz_zeile", pct, HW.menu.cell({ geld = math.floor(preis * pct / 100 + 0.5) }))

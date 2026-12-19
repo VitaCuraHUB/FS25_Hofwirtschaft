@@ -154,5 +154,11 @@
         <text name="hw_bank_fin_verkauf_ok" text="Financed vehicle sold: proceeds %s, of which %s went to the bank. %s remain for you."/>
         <text name="hw_bank_fin_verkauf_diff" text="Financed vehicle sold: proceeds %s, remaining amount %s to the bank. The difference of %s was taken from your account."/>
         <text name="hw_bank_fin_abbau" text="Farm Economy is being dismantled: the remaining amount of the financing for %s (%s) has been charged."/>
+        <text name="hw_bank_fin_vf_kopf" text="This vehicle is financed.&#10;Open financing: %s&#10;Sale proceeds: %s"/>
+        <text name="hw_bank_fin_vf_plus" text="The bank gets its remaining amount, you are paid %s."/>
+        <text name="hw_bank_fin_vf_minus" text="The proceeds are not enough: you pay the difference of %s from your account."/>
+        <text name="hw_bank_fin_vf_konto" text="Your balance: %s"/>
+        <text name="hw_bank_fin_vf_frage" text="Sell now and settle the financing?"/>
+        <text name="hw_bank_fin_vf_fehlt" text="You are %s short. The sale is not possible right now - raise the money first or keep paying off the financing."/>
     </texts>
 </l10n>

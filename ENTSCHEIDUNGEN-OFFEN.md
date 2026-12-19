@@ -1,6 +1,6 @@
 # Offene Entscheidungen für Alex (Hofwirtschaft)
 
-Stand 19.12.2026, Testversion 0.3.91. Alles hier ist **schon nach Empfehlung gebaut**. Du musst nichts sofort
+Stand 19.12.2026, Testversion 0.3.92. Alles hier ist **schon nach Empfehlung gebaut**. Du musst nichts sofort
 entscheiden – lies die Liste, wenn du getestet hast, und sag nur, was anders werden soll. Fast alles sind
 Einstellungen (`hofwirtschaft.xml` auf dem Server) und ohne Umbau änderbar.
 
@@ -32,7 +32,7 @@ Einstellungen (`hofwirtschaft.xml` auf dem Server) und ohne Umbau änderbar.
 | B-8 | Fahrzeugfinanzierung: Zinsformel | Zins = Bankzins + 2 Punkte; je 10 % Anzahlung 0,5 Punkte weniger (höchstens 1,5); je Jahr Laufzeit über zwei Jahre 0,25 Punkte mehr; gute Zahlungshistorie bis 1 Punkt weniger, schwache 1 Punkt mehr. Anzahlung 0/10/20/30/50 %, Laufzeit 12 bis 84 Monate. Alles einstellbar. |
 | B-8a | Nach einer Sondertilgung | Die Rate bleibt gleich, die Laufzeit wird kürzer (so steht es auch im Menü). |
 | B-8b | Rate nicht abbuchbar | Wenn das Konto die Rate nicht deckt, wird sie nicht gebucht: Der Zins schlägt auf die Restsumme auf, die Zahlungshistorie verliert 10 Punkte, es kommt eine Meldung. Keine Zwangsversteigerung. Eine sauber beendete Finanzierung gibt 5 Punkte. |
-| B-8c | Verkauf eines finanzierten Fahrzeugs | Erlös plus Konto müssen die Restsumme decken, sonst lehnt die Bank ab und nennt den fehlenden Betrag. Was ein Verkauf gerade bedeuten würde, steht vorab bei der Finanzierung im Menü. Ein eigenes Fenster im Verkaufsdialog gibt es nicht. |
+| B-8c | Verkauf eines finanzierten Fahrzeugs | Vor dem Verkauf kommt ein Fenster mit offener Finanzierung, Erlös, Differenz und Kontostand. Ja = Verkauf und Ablösung, Nein = nichts passiert. Reicht das Geld nicht, sagt das Fenster, wie viel fehlt, und es wird nicht verkauft. Der Server prüft danach noch einmal selbst. |
 | B-8d | Ausstattung und Kennzeichen beim finanzierten Kauf | Die Bank lässt das Fahrzeug selbst beim Händler bereitstellen. Die gewählte Ausstattung wird übernommen, soweit das Kauffenster sie hergibt; ein Wunschkennzeichen nicht. Gebrauchtmarkt-Angebote und Leasing lassen sich nicht finanzieren. |
 | B-8e | ServerRules-Kaufsperre | Ein finanzierter Kauf läuft nicht durch die Kaufsperre von ServerRules (Rollen). Soll das gelten, muss ServerRules eine Abfrage dafür anbieten. |
 | B-8f | Abbau der Mod | Offene Finanzierungen werden beim Abbau mit ihrer Restsumme abgebucht (das Konto kann dabei ins Minus gehen). |

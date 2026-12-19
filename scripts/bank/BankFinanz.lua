@@ -297,6 +297,38 @@ function F.verkaufErlaubt(farmId, vehicle, erloes)
     return true
 end
 
+-- C: Inhalt des Bestaetigungsfensters vor dem Verkauf. nil = Fahrzeug ist nicht finanziert.
+function F.verkaufFenster(vehicle)
+    if vehicle == nil or not B.an("B9") then return nil end
+    local farmId = HW.net.ownFarmId()
+    local uid = HW.vehicles.identify(vehicle)
+    local rest = nil
+    if HW.isServer() then
+        local f = zuFahrzeug(farmId, vehicle)       -- Einzelspieler / Host
+        rest = f ~= nil and f.rest or nil
+    else
+        local sicht = B.client[farmId]
+        local e = sicht ~= nil and uid ~= nil and sicht.fz ~= nil and sicht.fz[uid] or nil
+        rest = e ~= nil and tonumber(e.rest) or nil
+    end
+    if rest == nil or rest <= 0 then return nil end
+    local erloes = 0
+    pcall(function() erloes = math.floor(tonumber(vehicle:getSellPrice()) or 0) end)
+    local konto = math.floor(B.kontostand(farmId) or 0)
+    local diff = erloes - rest
+    local geld = function(n) return HW.menu.cell({ geld = n }) end
+    local t = HW.menu.text
+    local kopf = t("hw_bank_fin_vf_kopf", geld(rest), geld(erloes))
+    if diff >= 0 then
+        return { erlaubt = true, text = kopf .. "\n" .. t("hw_bank_fin_vf_plus", geld(diff)) .. "\n" .. t("hw_bank_fin_vf_konto", geld(konto)) .. "\n\n" .. t("hw_bank_fin_vf_frage") }
+    end
+    local fehlt = -diff - math.max(0, konto)
+    if fehlt > 0 then
+        return { erlaubt = false, text = kopf .. "\n" .. t("hw_bank_fin_vf_minus", geld(-diff)) .. "\n" .. t("hw_bank_fin_vf_konto", geld(konto)) .. "\n\n" .. t("hw_bank_fin_vf_fehlt", geld(fehlt)) }
+    end
+    return { erlaubt = true, text = kopf .. "\n" .. t("hw_bank_fin_vf_minus", geld(-diff)) .. "\n" .. t("hw_bank_fin_vf_konto", geld(konto)) .. "\n\n" .. t("hw_bank_fin_vf_frage") }
+end
+
 -- nach dem Verkauf: die Restsumme geht an die Bank (der Erloes steht schon auf dem Konto)
 function F.verkauft(farmId, vehicle, erloes)
     local f, index = zuFahrzeug(farmId, vehicle)
@@ -416,5 +448,6 @@ function F.register()
         rechne = function(farmId, preis, pct, monate) return F.angebot(preis, pct, monate, (F.parameter(farmId))) end,
     })
     HW.vehicles.setSellCheck(B.ID, F.verkaufErlaubt)
+    HW.vehicles.setSellConfirm(B.ID, F.verkaufFenster)
     HW.menu.registerSection(B.ID, { key = "bank:finanzierungen", reiter = "bank", titel = "hw_bank_fin_titel", rows = F.zeilen })
 end

@@ -205,9 +205,13 @@ function B.encodeState(farmId)
     if farmId == nil or farmId == 0 then return HW.codec.encode({ v = 1 }) end
     local st = B.farms[farmId]
     if st == nil then return HW.codec.encode({ v = 1 }) end
+    local fz = {}
+    for _, f in ipairs(st.fz or {}) do
+        if f.uid ~= nil and f.uid ~= "" then fz[f.uid] = { rest = f.rest, name = f.name } end
+    end
     return HW.codec.encode({
         v = 1, score = st.score, sperre = st.sperre, festgeld = B.festgeldSumme(st),
-        schnitt = st.schnitt, monate = st.monate,
+        schnitt = st.schnitt, monate = st.monate, fz = fz,
     })
 end
 
@@ -221,6 +225,7 @@ function B.applyState(farmId, text)
     B.client[farmId] = {
         score = data.score, sperre = data.sperre == true, festgeld = tonumber(data.festgeld) or 0,
         schnitt = tonumber(data.schnitt) or 0, monate = tonumber(data.monate) or 0,
+        fz = type(data.fz) == "table" and data.fz or {},      -- uid -> { rest, name }: fuer das Fenster vor dem Verkauf
     }
 end
 

@@ -53,7 +53,7 @@ def reload_mod(opts=None):
     texts = lua.table()
     for part in sorted(glob.glob(os.path.join(root, "l10n", "parts", "*_de.xml"))):
         for name, text in re.findall(r'<text name="([^"]+)" text="([^"]*)"', open(part, encoding="utf-8").read()):
-            texts[name] = text.replace("&quot;", '"').replace("&amp;", "&")
+            texts[name] = text.replace("&quot;", '"').replace("&#10;", "\n").replace("&amp;", "&")
     g.g_i18n.texts["FS25_Hofwirtschaft"] = texts
     rt = o["rt"] is None or o["rt"]
     bc = o["bc"] is None or o["bc"]

@@ -35,29 +35,91 @@ T.eq(btn.disabled, true, "Gebrauchtmarkt-Angebot: keine Finanzierung")
 screen:setStoreItem({ xmlFilename = "x", price = 5, species = "handTool" })
 T.eq(btn.disabled, true, "kein Fahrzeug: keine Finanzierung")
 
--- Dialog: Anzahlung -> Laufzeit (mit Zins, Rate, Gesamtzahlung je Zeile) -> Zusammenfassung -> Aktion
+-- EIN Fenster (Vorgabe Alex): Anzahlung und Laufzeit als Auswahlfelder, Zins, Rate und Gesamtzahlung aendern sich mit
 screen.configurations = { motor = 2, farbe = "rot", objekt = {} }
 screen:setStoreItem(item)
-local fragen = {}
-OptionDialog = { show = function(cb, title, text, options) fragen[#fragen + 1] = { cb = cb, text = text, options = options } end }
 Stub.toServer = {}
 btn.onClickCallback()
-T.eq(#fragen, 1, "erste Frage: Anzahlung"); T.eq(fragen[1].options[2], "20 % Anzahlung (20000 EUR)", "Anzahlung in Prozent und Euro")
-fragen[1].cb(2)
-T.eq(#fragen, 2, "zweite Frage: Laufzeit")
-T.eq(fragen[2].options[1], "24 Monate: Zins 4.00 %, Rate 3333 EUR, gesamt 100240 EUR", "jede Laufzeit zeigt Zins, Rate und Gesamtzahlung fuer die gewaehlte Anzahlung")
-T.ok(fragen[2].options[2] ~= fragen[2].options[1], "andere Laufzeit, andere Zahlen")
-fragen[2].cb(2)
-T.ok(string.find(Stub.dialog.text, "Testtraktor", 1, true) ~= nil and string.find(Stub.dialog.text, "80000 EUR", 1, true) ~= nil, "Zusammenfassung nennt Fahrzeug und den Betrag, den die Bank zahlt")
-T.eq(#Stub.toServer, 0, "vor der Bestaetigung geht nichts zum Server")
-Stub.dialog.cb(true)
+T.eq(g_gui.shown, "HWFinanzDialog", "Knopf oeffnet das Finanzierungsfenster")
+local dlg = HW.shop.dialog
+T.eq(dlg.hwfTitle.text, "Fahrzeug finanzieren: Testtraktor", "Titel nennt das Fahrzeug"); T.eq(dlg.hwfPrice.text, "Kaufpreis 100000 EUR", "Kaufpreis")
+T.eq(#dlg.hwfAnz.texts, 2, "Auswahlfeld Anzahlung"); T.eq(dlg.hwfAnz.texts[2], "20 % (20000 EUR)", "in Prozent und Euro")
+T.eq(#dlg.hwfLz.texts, 2, "Auswahlfeld Laufzeit"); T.eq(dlg.hwfLz.texts[2], "48 Monate", "in Monaten")
+T.eq(dlg.hwfLine1.text, "Jetzt von deinem Konto: 0 EUR", "Start: 0 % Anzahlung")
+T.eq(dlg.hwfLine2.text, "Die Bank bezahlt den Händler: 100000 EUR", "die Bank zahlt alles")
+local zinsVor, rateVor, gesamtVor = dlg.hwfLine3.text, dlg.hwfLine4.text, dlg.hwfLine5.text
+dlg:onChangeAnz(2)
+T.eq(dlg.hwfLine1.text, "Jetzt von deinem Konto: 20000 EUR", "Anzahlung geaendert: Betrag vom Konto aendert sich")
+T.ok(dlg.hwfLine3.text ~= zinsVor, "der Zins aendert sich mit: " .. dlg.hwfLine3.text)
+T.ok(dlg.hwfLine4.text ~= rateVor, "die Monatsrate aendert sich mit: " .. dlg.hwfLine4.text)
+local rateMitte = dlg.hwfLine4.text
+dlg:onChangeLz(1)
+T.ok(dlg.hwfLine4.text ~= rateMitte and dlg.hwfLine5.text ~= gesamtVor, "Laufzeit geaendert: Rate und Gesamtzahlung aendern sich")
+T.eq(dlg.hwfLine4.text, "Monatsrate 3333 EUR", "Rate fuer 20 % Anzahlung und 24 Monate")
+T.eq(#Stub.toServer, 0, "vor dem Bestaetigen geht nichts zum Server")
+dlg:onClickOk()
 local sent = HW.codec.decode(Stub.toServer[1].event.argText)
-T.ok(sent.xml == XML and sent.anzahlung == 20 and sent.monate == 48, "Antrag mit Fahrzeug, Anzahlung und Laufzeit")
+T.ok(sent.xml == XML and sent.anzahlung == 20 and sent.monate == 24, "Bestaetigen: Antrag mit Fahrzeug, Anzahlung und Laufzeit")
 T.ok(sent.cfg.motor == 2 and sent.cfg.farbe == "rot" and sent.cfg.objekt == nil, "gewaehlte Ausstattung reist mit (nur einfache Werte)")
 T.eq(sent.preis, nil, "kein Preis vom Spieler-PC - den rechnet der Server")
+T.eq(dlg.closed, 1, "Fenster schliesst sich")
+Stub.toServer = {}
+btn.onClickCallback(); dlg:onClickBack()
+T.eq(#Stub.toServer, 0, "Abbrechen: nichts gesendet"); T.eq(dlg.closed, 2, "Fenster zu")
+
+-- Rueckfall, falls das Fenster im Spiel nicht traegt: zwei Auswahllisten, mit WARNUNG im Log
+Stub.dialogShowFails = true
+local fragen = {}
+OptionDialog = { show = function(cb, title, text, options) fragen[#fragen + 1] = { cb = cb, text = text, options = options } end }
+btn.onClickCallback()
+T.ok(T.logHas("Finanzierungsfenster nicht anzeigbar, Rueckfall auf Auswahllisten"), "Rueckfall steht im Log")
+T.eq(#fragen, 1, "erste Frage: Anzahlung"); T.eq(fragen[1].options[2], "20 % Anzahlung (20000 EUR)", "Anzahlung in Prozent und Euro")
+fragen[1].cb(2)
+T.eq(fragen[2].options[1], "24 Monate: Zins 4.00 %, Rate 3333 EUR, gesamt 100240 EUR", "jede Laufzeit zeigt Zins, Rate und Gesamtzahlung")
+fragen[2].cb(2)
+Stub.dialog.cb(true)
+sent = HW.codec.decode(Stub.toServer[1].event.argText)
+T.ok(sent.anzahlung == 20 and sent.monate == 48, "auch der Rueckfall schickt den Antrag")
 fragen = {}; Stub.toServer = {}
 btn.onClickCallback(); fragen[1].cb(0)
 T.eq(#fragen, 1, "Abbruch bei der Anzahlung: keine weitere Frage"); T.eq(#Stub.toServer, 0, "nichts gesendet")
+Stub.dialogShowFails = false
+-- Bestaetigungsfenster VOR dem Verkauf (alle Verkaufswege schicken auf dem Spieler-PC ein SellVehicleEvent)
+T.ok(HW.vehicles.confirmHooked, "Client: Huelle am Senden zum Server gesetzt")
+local sc = g_client:getServerConnection()
+local fz = Stub.vehicle(1, XML, 100000)
+local function verkaufe(v) Stub.toServer = {}; Stub.dialog = nil; Stub.info = nil; sc:sendEvent(SellVehicleEvent.new(v, 25000)) end
+verkaufe(fz)
+T.eq(#Stub.toServer, 1, "ohne Anbieter (kein finanziertes Fahrzeug): Verkauf geht wie immer sofort zum Server")
+local gefragtFz
+HW.vehicles.setSellConfirm("probe", function(vehicle)
+    gefragtFz = vehicle
+    if vehicle.frei then return nil end
+    if vehicle.zuTeuer then return { erlaubt = false, text = "es fehlen 5000" } end
+    return { erlaubt = true, text = "Finanzierung 35000, Erloes 25000, du zahlst 10000" }
+end)
+verkaufe(fz)
+T.eq(gefragtFz, fz, "der Anbieter bekommt das Fahrzeug")
+T.eq(#Stub.toServer, 0, "finanziert: der Verkauf wird angehalten, bis bestaetigt ist")
+T.eq(Stub.dialog.text, "Finanzierung 35000, Erloes 25000, du zahlst 10000", "Fenster zeigt Restsumme, Erloes und Differenz")
+Stub.dialog.cb(false)
+T.eq(#Stub.toServer, 0, "Abbrechen: nichts passiert")
+verkaufe(fz)
+Stub.dialog.cb(true)
+T.eq(#Stub.toServer, 1, "Bestaetigen: der Verkauf geht zum Server"); T.eq(Stub.toServer[1].event.vehicle, fz, "als unveraendertes Verkaufsereignis des Spiels")
+fz.zuTeuer = true
+verkaufe(fz)
+T.eq(#Stub.toServer, 0, "Geld reicht nicht: kein Verkauf"); T.eq(Stub.info, "es fehlen 5000", "das Fenster sagt, wie viel fehlt"); T.eq(Stub.dialog, nil, "und fragt nicht erst")
+fz.zuTeuer = nil; fz.frei = true
+verkaufe(fz)
+T.eq(#Stub.toServer, 1, "nicht finanziertes Fahrzeug: kein Fenster")
+Stub.toServer = {}
+sc:sendEvent(HWActionEvent.new("probe", "x", ""))
+T.eq(#Stub.toServer, 1, "andere Ereignisse laufen unberuehrt durch")
+HW.vehicles.setSellConfirm("probe", function() error("wirft") end)
+verkaufe(fz)
+T.eq(#Stub.toServer, 1, "werfender Anbieter blockiert keinen Verkauf")
+
 -- Kauffenster ohne Kaufen-Knopf: Warnung statt Fehler
 local kaputt = ShopConfigScreen.new(); kaputt.buyButton = nil
 T.ok(pcall(kaputt.setStoreItem, kaputt, item), "fehlt der Kaufen-Knopf, laeuft das Fenster trotzdem")

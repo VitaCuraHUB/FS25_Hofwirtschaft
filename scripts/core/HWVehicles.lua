@@ -233,6 +233,70 @@ function V.setSellCheck(modulId, fn)
     return true
 end
 
+-- ------------------------------------------------------------------ Bestaetigungsfenster VOR dem Verkauf (Client)
+-- Vorgabe Alex (20.12.2026): Beim Verkauf eines finanzierten Fahrzeugs - egal ob ueber den Laden, die Karte oder
+-- die Fahrzeuguebersicht - kommt VOR dem Verkauf ein Fenster mit Restsumme, Erloes, Differenz und Kontostand.
+-- Bestaetigen -> der Verkauf laeuft; Abbrechen -> nichts passiert; reicht das Geld nicht -> das Fenster sagt, wie
+-- viel fehlt, und es wird nicht verkauft.
+-- Alle Verkaufswege enden auf dem Spieler-PC darin, dass ein SellVehicleEvent zum Server geschickt wird. Genau dort
+-- haengt die Huelle: Sie haelt das Ereignis an, fragt, und schickt es erst nach dem Ja weiter. Der Server prueft
+-- danach noch einmal selbst (V.setSellCheck) und bucht.
+--   HW.vehicles.setSellConfirm("bank", function(vehicle) return nil | { erlaubt = true|false, text = "..." } end)   -- C
+--   nil = kein Fenster noetig (Fahrzeug nicht finanziert)
+-- UNGETESTET im Spiel: die Huelle an Connection.sendEvent; ob ein Verkaufsfenster des Spiels nach einem Abbruch
+-- auf eine Antwort wartet.
+function V.setSellConfirm(modulId, fn)
+    if type(fn) ~= "function" then return false end
+    V.sellConfirm = function(vehicle)
+        if HW.state() ~= "normal" or (HW.modules[modulId] ~= nil and not HW.isModuleOn(modulId)) then return nil end
+        return fn(vehicle)
+    end
+    return true
+end
+
+local function isSellEvent(event)
+    if type(event) ~= "table" or type(SellVehicleEvent) ~= "table" then return false end
+    local ok, res = pcall(function()
+        if type(event.isa) == "function" then return event:isa(SellVehicleEvent) end
+        local mt = getmetatable(event)
+        return mt ~= nil and mt.__index == SellVehicleEvent
+    end)
+    return ok and res == true
+end
+
+-- Phase 3, nur Client (auch Einzelspieler). Mehrfach aufrufbar.
+function V.installSellConfirm()
+    if V.confirmHooked or g_dedicatedServer ~= nil then return V.confirmHooked == true end
+    if type(Connection) ~= "table" or type(Connection.sendEvent) ~= "function" then
+        HW.warnOnce("sellconfirm", "Verkaufs-Bestaetigung: Connection.sendEvent nicht gefunden - kein Fenster vor dem Verkauf (der Server prueft trotzdem)")
+        return false
+    end
+    V.confirmHooked = HW.hooks.wrap(Connection, "sendEvent", "vehicles", function(orig, conn, event, ...)
+        if V.sellConfirm == nil or not isSellEvent(event) or rawget(event, "hwBestaetigt") then return orig(conn, event, ...) end
+        local toServer = false
+        pcall(function() toServer = g_client ~= nil and conn == g_client:getServerConnection() end)
+        if not toServer then return orig(conn, event, ...) end
+        local vehicle = findVehicle(event)
+        local okI, info = pcall(V.sellConfirm, vehicle)
+        if not okI or type(info) ~= "table" then return orig(conn, event, ...) end      -- nicht finanziert: wie immer
+        local rest = { ... }
+        if info.erlaubt == false then
+            HW.log("core", "Verkauf angehalten: Geld reicht nicht fuer die Restsumme")
+            InfoDialog.show(tostring(info.text))
+            return
+        end
+        YesNoDialog.show(function(yes)
+            if not yes then
+                HW.log("core", "Verkauf abgebrochen (Bestaetigungsfenster)")
+                return
+            end
+            rawset(event, "hwBestaetigt", true)
+            orig(conn, event, unpackFn(rest))
+        end, nil, tostring(info.text))
+    end, { label = "Connection.sendEvent" }) == true
+    return V.confirmHooked
+end
+
 -- Kennung und Name eines Fahrzeugs (fuer Zuordnungen ueber Speichern und Laden hinweg)
 function V.identify(vehicle)
     local uid, name = nil, nil

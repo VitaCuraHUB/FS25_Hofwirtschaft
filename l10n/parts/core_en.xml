@@ -99,5 +99,16 @@
         <text name="hw_core_fin_lz_frage" text="Down payment %d %%. Over which term? Shorter is cheaper overall, longer lowers the instalment."/>
         <text name="hw_core_fin_lz_zeile" text="%d months: interest %s %%, instalment %s, total %s"/>
         <text name="hw_core_fin_zusammen" text="%s&#10;Price %s&#10;Down payment from your account now: %s&#10;The bank pays the dealer: %s&#10;Term %d months, interest %s %%&#10;Monthly instalment %s, total payment %s&#10;&#10;Send a binding request to the bank now?"/>
+        <text name="hw_core_fin_d_preis" text="Price %s"/>
+        <text name="hw_core_fin_d_label_anz" text="Down payment (more down payment = less interest)"/>
+        <text name="hw_core_fin_d_label_lz" text="Term (longer = smaller instalment, but more interest)"/>
+        <text name="hw_core_fin_d_anz_wahl" text="%d %% (%s)"/>
+        <text name="hw_core_fin_d_lz_wahl" text="%d months"/>
+        <text name="hw_core_fin_d_anzahlung" text="From your account now: %s"/>
+        <text name="hw_core_fin_d_bank" text="The bank pays the dealer: %s"/>
+        <text name="hw_core_fin_d_zins" text="Interest %s %% per year, %d months"/>
+        <text name="hw_core_fin_d_rate" text="Monthly instalment %s"/>
+        <text name="hw_core_fin_d_gesamt" text="Total payment %s (of which interest %s)"/>
+        <text name="hw_core_fin_d_ok" text="Ask the bank"/>
     </texts>
 </l10n>
