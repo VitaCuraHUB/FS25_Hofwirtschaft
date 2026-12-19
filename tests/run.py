@@ -3,6 +3,7 @@
 #   ohne Ordner: alle Tests (tests\core und tests\<modul>);  mit Ordner: nur dieser (z. B. core, bank)
 #   -v: Logzeilen der Mod mit ausgeben
 # Jede Testdatei heisst test_*.lua und beginnt mit  reloadMod{ ... }  (frisches Spiel, frische Mod).
+# Geladen werden der Kern und das Modul des Testordners (tests\core: nur der Kern); mehr mit mit = "rl,bank" oder alle = true.
 # Module: eigene Attrappen in tests\<modul>\stubs.lua (werden nach tests\core\stubs.lua geladen).
 import os, re, sys, glob
 import lupa.lua51 as lupa
@@ -35,6 +36,9 @@ mod_desc = open(os.path.join(root, "modDesc.xml"), encoding="utf-8").read()
 sources = re.findall(r'<sourceFile filename="([^"]+)"', mod_desc)
 g.MOD_VERSION = re.search(r"<version>([0-9.]+)</version>", mod_desc).group(1)
 
+MODUL_ORDNER = {"richtlinien": "rl", "programme": "pg", "amt": "amt", "bank": "bank", "betrieb": "btr"}
+current_dir = ["core"]
+
 def reload_mod(opts=None):
     del log[:]
     g.STUB_OPTS = opts if opts is not None else lua.table()
@@ -59,8 +63,13 @@ def reload_mod(opts=None):
     if o["beforeMod"] is not None:
         o["beforeMod"]()
     for src in sources:
-        if o["skipModules"] and "/core/" not in src:
-            continue
+        if "/core/" not in src:
+            # Jeder Testordner laedt nur den Kern und SEIN Modul. Weitere Module: reloadMod{ mit = "rl,bank" },
+            # alle: reloadMod{ alle = true }. So stoeren sich Module in ihren Tests nicht gegenseitig.
+            kuerzel = MODUL_ORDNER.get(src.split("/")[1], "")
+            wanted = {current_dir[0]} | set(str(o["mit"] or "").replace(" ", "").split(","))
+            if o["skipModules"] or not (o["alle"] or kuerzel in wanted):
+                continue
         if src.endswith("HWProbeModul.lua") and not o["probeModul"]:
             continue             # Tests melden meist ihr eigenes Probe-Modul an (Stub.probeModule)
         run_file(os.path.join(root, src.replace("/", os.sep)))
@@ -79,6 +88,7 @@ for d in sorted(glob.glob(os.path.join(root, "tests", "*"))):
     if os.path.isdir(d) and (not only or os.path.basename(d) in only):
         files += sorted(glob.glob(os.path.join(d, "test_*.lua")))
 for f in files:
+    current_dir[0] = os.path.basename(os.path.dirname(f))
     g.T.file(os.path.relpath(f, root).replace(os.sep, "/"))
     try:
         run_file(f)
