@@ -9,6 +9,7 @@
                 <Text profile="hwTabTitle" id="hwTabText" position="0px 0px" width="1200px" text=""/>
                 <SmoothList id="hwList" profile="hwTable" position="0px -50px" size="1480px 670px">
                     <ListItem profile="hwTableListItem">
+                        <Text profile="hwCellLeft" position="20px 0px" size="1430px 32px" name="wide"/>
                         <Text profile="hwCellLeft" position="20px 0px" size="560px 32px" name="cell1"/>
                         <Text profile="hwCellLeft" position="600px 0px" size="560px 32px" name="cell2"/>
                         <Text profile="hwCellRight" position="1180px 0px" size="270px 32px" name="cell3"/>

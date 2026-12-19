@@ -39,9 +39,9 @@ function I.nachricht(jahr)
     g.nachrichtJahr = jahr
     for _, farmId in ipairs(BtrGame.farmIds()) do
         if g.leitzins > 0 then
-            HW.notify(farmId, "wichtig", "hw_btr_nachricht_inflation", BtrCalc.dezimal(g.rate), BtrCalc.zinsText(g.leitzins))
+            HW.notify(farmId, "hinweis", "hw_btr_nachricht_inflation", BtrCalc.dezimal(g.rate), BtrCalc.zinsText(g.leitzins))
         else
-            HW.notify(farmId, "wichtig", "hw_btr_nachricht_inflation_ohne", BtrCalc.dezimal(g.rate))
+            HW.notify(farmId, "hinweis", "hw_btr_nachricht_inflation_ohne", BtrCalc.dezimal(g.rate))
         end
     end
 end

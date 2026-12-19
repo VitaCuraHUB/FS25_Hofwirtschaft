@@ -1,7 +1,7 @@
 # Anleitung für Modul-Sitzungen (FS25_Hofwirtschaft)
 
-Stand 19.12.2026 (nach dem G0-Lauf), Vertrag **v2** (`HW.API = 2`), Kern 0.1.90 (Testversion). Was seit v1
-dazukam, steht in Abschnitt 8 – nichts wurde entfernt oder umbenannt. **Nichts davon ist im Spiel getestet** – alles,
+Stand 19.12.2026 (alle fünf Module zusammengeführt), Vertrag **v3** (`HW.API = 3`), Version 0.2.90 (Testversion).
+Was seit v1 dazukam, steht in den Abschnitten 8 und 9 – nichts wurde entfernt oder umbenannt. **Nichts davon ist im Spiel getestet** – alles,
 was einen Lauf im Spiel braucht, heißt „ungetestet" und geht an die Hauptsitzung.
 
 Grundlage: `C:\AlexGameserver\docs\HOFWIRTSCHAFT-BAUPLAN.md` (Abschnitt 3 = dein Modul). Abweichungen des
@@ -245,4 +245,27 @@ Nichts aus v1 wurde entfernt oder umbenannt. Wer gegen v1 gebaut hat, muss nicht
 
 Vorlage für ein ganzes Modul gegen den Vertrag: `scripts/core/HWProbeModul.lua` (Richtlinie, Programm, Buchungen,
 Speichern, State, Menü, Kauf/Verkauf, Tests, Abbau) mit `tests/core/test_11_abbau_probemodul.lua`.
+
+## 9. Vertrag v3 – Dienste zwischen Modulen und Menü-Ergänzungen (19.12.2026, nach dem Zusammenführen)
+
+Module rufen sich nie direkt (`HW.rl.…`, `HWBtr.…` aus einem anderen Modul ist verboten). Dafür gibt es:
+
+| Dienst | Wozu |
+|---|---|
+| `HW.facts.register("<id>", "mahnstufe", function(farmId) return 0 end)` / `HW.facts.get(name, farmId, vorgabe)` | Tatsachen zwischen Modulen (S). Vorhanden: `mahnstufe`, `kreditsperre` (Bank). Fehlt oder ruht der Lieferant, gilt die Vorgabe. |
+| `HW.dunning.level(farmId)` | Mahnstufe 0..3 (Amt: A3-Nachweis; Betrieb: V1-Takt) |
+| `HW.tuev.freistellen(farmId, uniqueId, bisMonat)`, `HW.tuev.bestanden(farmId)`, `HW.tuev.freiBis(farmId, uniqueId)` | HU zwischen Richtlinien (R6) und Betrieb (V1) |
+| `HW.money.fineRest(farmId)` / `HW.money.fineBooked(farmId, betrag)` | gemeinsamer Bußgeld-Jahresdeckel für Strafen, die nicht über `HW.money.book` laufen (RedTapes `WarnAndFine`) |
+| `HW.money.onCharge("<id>", "wagePayment", function(farmId, betrag, moneyType) return neuerBetrag end)` | fremde Belastungen einer Statistik anpassen (S); kein eigener Haken auf `addMoney` |
+| `HW.vehicles.buyLoan(scheme, preis)` | Leihmaschine eines Programms kaufen (S); liefert `true` oder `false, "geld" \| "keine_fahrzeuge" \| "fehler"` |
+| `HW.notify(farmId, stufe, key, …)` mit Stufen `sammel` (stille Zeile unter „Letzte Meldungen"), `hinweis` (ruhige Einblendung), `wichtig` | Argumente werden beim Client übersetzt: `"hw_…"`, `"fillType_…"`, `{ geld = n }`, `{ monat = n }`, `{ key = … }`. **Keine fertig formatierten Beträge oder Monatsnamen mehr schicken.** |
+| `HW.due`: `monat` = Monat, an dessen Wechsel gebucht wird; `betrag` negativ = Abfluss; `ersetzt = "<textschlüssel>"` | eine genauere Zeile ersetzt eine andere (Steuer: Amt statt Bank) |
+| Menü-Zeilen: vier Formen (`HWMenu.lua`, `U.rowTexts`) | Zellenliste (v2), `{ text, a, b, c, stil }` (Bank), `{ textKey, args, betrag, ampel }` (Betrieb), Richtlinien-Zeile (rl). Für Neues bitte die Zellenliste. |
+| Auswahl statt Zahleneingabe: `wahl = { { name = "betrag", titel = "hw_…", werte = { … }, geld = true }, { name = "jahre", werte = { 3, 5, 8 }, einheit = "hw_…" } }` an einer Aktion oder Zeile | Die Seite fragt der Reihe nach und schickt `args = { betrag = …, jahre = … }`. |
+| Abschnitte ohne Zeilen und ohne Aktionen | liefert der Kern nicht mehr aus – einfach immer anmelden |
+| Modul-Schalter | Verwaltung → „Modul <id>" bzw. `<module>` in `hofwirtschaft.xml`. Ruht ein Modul, gilt jeder Monat als erledigt (kein Nachbuchen beim Einschalten). |
+
+Tests: `tests\run.py` lädt je Testordner nur den Kern und das eigene Modul samt eigener Attrappen. Mehr mit
+`reloadMod{ mit = "rl,bank" }`, alles mit `reloadMod{ alle = true, rl = true, pg = true }` (Beispiel:
+`tests/core/test_12_alle_module.lua`).
 

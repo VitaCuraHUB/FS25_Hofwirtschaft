@@ -141,7 +141,7 @@ Stub.start()
 Stub.rl.keineEinfuehrung()
 Stub.nextMonth(4)
 pts = events("points", 1, "R3")
-T.eq(pts[1].a[2], 30, "R3 erfuellt: +30 Punkte")
+T.eq(pts[1].a[2], 50, "R3 erfuellt: +50 Punkte")
 -- unter 30 ha: nichts
 setup()
 Stub.rl.addAcker(1, 3, 20, { [5] = "WHEAT" }, {})
@@ -250,7 +250,7 @@ T.eq(#events("warning", 1, "R6"), 1, "R6: nach der Reparatur keine neue Verwarnu
 Stub.nextMonth(1)
 T.eq(sumFines(1, "R6"), 2500, "R6: kein weiteres Bussgeld")
 T.eq(#events("points", 1, "R6"), 1, "R6: Hauptuntersuchung bestanden -> Punkte")
-T.eq(events("points", 1, "R6")[1].a[2], 20, "R6: +20 Punkte")
+T.eq(events("points", 1, "R6")[1].a[2], 50, "R6: +50 Punkte")
 T.ok(HW.rl.huBestanden(1, "uid-a"), "R6: Traktor hat die HU gueltig")
 T.ok(not HW.rl.huBestanden(1, "uid-zzz"), "R6: unbekanntes Fahrzeug hat keine HU")
 

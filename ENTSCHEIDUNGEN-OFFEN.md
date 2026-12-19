@@ -1,0 +1,77 @@
+# Offene Entscheidungen für Alex (Hofwirtschaft)
+
+Stand 19.12.2026, Testversion 0.2.90. Alles hier ist **schon nach Empfehlung gebaut**. Du musst nichts sofort
+entscheiden – lies die Liste, wenn du getestet hast, und sag nur, was anders werden soll. Fast alles sind
+Einstellungen (`hofwirtschaft.xml` auf dem Server) und ohne Umbau änderbar.
+
+Schon entschieden und umgesetzt: Abbau erstattet offene Steuer-Vorauszahlungen (dein Ja vom 19.12.2026).
+
+## Bank
+
+| # | Frage | So ist es gebaut (Empfehlung) |
+|---|---|---|
+| B-1 | Wann bewilligt die Bank einen Dispo? | Sie schaut 6 Monate zurück: in mindestens 4 davon kam Geld herein; der Hof steht heute nicht schlechter da als vor 6 Monaten (oder die Einnahmen sind gestiegen); keine offene Mahnung, keine Sperre, Zahlungshistorie mindestens 40 Punkte. |
+| B-2 | Wie groß ist der Dispo und wie wächst er? | Durchschnittliche Monatseinnahmen × 1,5, mindestens 10.000, höchstens 250.000; jeden Monat neu berechnet; schrumpft höchstens um 10 % je Monat; wird bei Mahnstufe 3 entzogen. |
+| B-3 | Was kostet der Dispo, was der geduldete Überzug? | Dispo: Bankzins + 5 Punkte (zurzeit 8,5 %). Geduldeter Überzug ohne Dispo: bis 10.000 € zu 25 % – deine Vorgabe. |
+| B-4 | Sperrfrist nach einer Ablehnung | 3 Monate. |
+| B-5 | Zeigt die Bank zu viel? | Die Dispo-Zeile nennt Rahmen und Zins, aber nicht, woraus sie berechnet werden. Bei einer Mahnung steht der Betrag, um den das Konto ausgeglichen werden muss. Die Regel der Haushaltsprüfung steht nirgends. |
+| B-6 | Zahlungshistorie wirkt stufenlos auf den Kreditrahmen | Abweichung vom Plan (dort: drei Klassen). Grund: Sonst sieht man nach einem sauber getilgten 50.000-€-Kredit keine Wirkung. Der Zins bleibt in Klassen. |
+| B-7 | Haushaltsprüfung rechnet mit dem Stand des letzten Monatswechsels | Nur so rechnen Server und Spieler-PC dasselbe. Ein Hof ohne jede Einnahme bisher wird nur an seinen Sicherheiten gemessen. |
+| B-8 | Fahrzeugkredit: Die Bank zahlt bei Zusage sofort aus, du kaufst danach | Der Laden lässt ohne Geld nicht kaufen. Betrag und Laufzeit wählst du aus festen Werten (25.000 bis 400.000 €; 3, 5 oder 8 Jahre). Ein Knopf „Finanzieren" direkt im Laden wäre bequemer, ist aber nicht gebaut. |
+| B-9 | Guthabenzins ohne Obergrenze | Bei 1 Mio. € Guthaben sind es rund 830 € im Monat. Deckel einbauen? |
+| B-10 | Mahngebühren zählen in den Bußgeld-Jahresdeckel (25.000 €) | Ein Topf für alle Strafen der Hofwirtschaft. |
+| B-11 | Im Dispo-Rahmen einkaufen | Nicht möglich: Der Laden prüft das Guthaben selbst. Der Dispo hilft nur gegen Zinsen und Mahnung. |
+
+## Richtlinien
+
+| # | Frage | So ist es gebaut |
+|---|---|---|
+| R-1 | Düngeobergrenze (R2): Bußgeld oder nur Punkte? | Nur Punkte (Bußgeld 0 €, einstellbar). Erst nach dem Eichen des Literwerts scharf stellen. |
+| R-2 | Winterbedeckung (R4): Höhe des Bußgelds | 100 € je Hektar kahler Fläche, ab dem zweiten Verstoßjahr. |
+| R-3 | Pluspunkte | R2 20, R3 **50**, R4 20, R6 **50** im Jahr (Empfehlung der Modul-Sitzung statt 30/20; ob ein Hof ohne Tiere damit in 1–2 Jahren Stufe C erreicht, zeigt erst der Test). |
+| R-4 | TÜV-Monat (R6) | Februar, Vorwarnung im Januar. |
+| R-5 | Fruchtvielfalt (R3) zählt die letzten 12 Monate | Nicht „ab Januar". |
+| R-6 | Schonfrist beim Einstieg | Je Richtlinie eigener Hinweis. Wer länger als 6 Monate keine Tiere/Äcker hatte, bekommt beim Wiedereinstieg eine neue Schonfrist; kürzer nicht (sonst hilft Verkaufen und Zurückkaufen). |
+
+## Programme
+
+| # | Frage | So ist es gebaut |
+|---|---|---|
+| P-1 | Tierwohl-Prämie (P9) | 6 € je Tier und Monat ohne Mangel, höchstens 6.000 € im Jahr. |
+| P-2 | Gebühr beim Test mit Auflage (P2) | Höchstens 5.000 € **insgesamt**, nicht je Monat. |
+| P-3 | Kultur des Jahres mit Leihmaschine (P3) | „Mit oder ohne Maschine" wählst du in der Jahresplanung; das Programm selbst nimmst du einmal in der Papierkram-Liste an. |
+| P-4 | Tierwohl und Agrardiesel (P9, P11) | Einmal annehmen, danach laufen sie jedes Jahr von selbst. |
+| P-5 | Kauf einer Leihmaschine bei ServerRules-Kaufverbot | Das Verbot wird dabei nicht geprüft (Schnittstelle unbekannt). Bitte sagen, ob das stört. |
+
+## Amt
+
+| # | Frage | So ist es gebaut |
+|---|---|---|
+| A-1 | Nachweise für einen Bau-Zuschuss | 5 ha eigenes Land, 50 % Eigenanteil (Konto plus freier Kredit), keine offene Verwarnung oder Mahnung. |
+| A-2 | Steuerberater | 2.500 € im Jahr, dafür 5 % weniger Steuer und eine Prognose. |
+| A-3 | Antragsgebühr (500 €) bei Ablehnung | Wird nicht erstattet. |
+| A-4 | Steuer in der Fälligkeitsliste | Steht einmal, schon nach Abzug der Vorauszahlungen. |
+
+## Betrieb
+
+| # | Frage | So ist es gebaut |
+|---|---|---|
+| V-1 | Treffen Schäden auch Höfe ohne Versicherung? | Ja – sonst wäre die Versicherung sinnlos. Abschaltbar. |
+| V-2 | Januar-Wirtschaftsnachricht | Kommt als ruhige Einblendung, nicht rot. |
+| V-3 | Kündigung mitten im Jahr | Kein Geld zurück (Versicherung und Pacht-Vorauszahlung). |
+| V-4 | Pacht und Inflation brauchen zwei weitere Mods | FieldLeasing und EconomyScale sind nicht in Paket 6. Ohne sie läuft die Pacht-Anbindung nicht und die Inflation nur über den eigenen Jahresfaktor. Aufnehmen heißt: Paketänderung mit Prüfung. |
+
+## Bedienung
+
+| # | Frage | So ist es gebaut |
+|---|---|---|
+| U-1 | Zahlen eingeben | Statt Tippen eine Auswahl fester Werte (z. B. 25.000 / 50.000 / 100.000 €). Einfacher, aber nicht jeder Betrag möglich. |
+| U-2 | Menüseite | Eine Liste mit drei Spalten und drei Knöpfen unten. Bewusst schlicht; schöner geht nach dem ersten Test. |
+| U-3 | Verwaltung statt Konsole | Die Konsole geht auf deinem PC nicht auf. Alle Admin- und Testaktionen stehen im fünften Reiter. |
+| U-4 | Icon | Die Mod trägt noch das Symbol der Auftragsketten. |
+
+## Zahlen, die erst der Test auf der Kopie zeigt (bitte beim Spielen im Kopf behalten)
+
+Belastungsgrenze beim Fahrzeugkredit · Dispo-Faktor · Überzugszins 25 %, Mahngebühr 250 €, Verzugszins 12 % ·
+Guthabenzins und Festgeld-Boni · Punkte und Schwellen der Zahlungshistorie · Helferlohn-Faktor 2,0 ·
+Versicherungsprämien · Literwert der Düngeobergrenze · RedTapes Grasprämie (rund 12.000 € je ha – nachmessen).

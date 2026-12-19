@@ -30,9 +30,14 @@ local function createFrame()
     function cls:getTitleForSectionHeader(list, section) return "" end
     function cls:populateCellForItemInSection(list, section, index, cell)
         local row = self.hwRows[index] or {}
-        cell:getAttribute("cell1"):setText(tostring(row.c1 or ""))
-        cell:getAttribute("cell2"):setText(tostring(row.c2 or ""))
-        cell:getAttribute("cell3"):setText(tostring(row.c3 or ""))
+        local c1, c2, c3 = tostring(row.c1 or ""), tostring(row.c2 or ""), tostring(row.c3 or "")
+        -- Zeilen ohne zweite und dritte Spalte duerfen die ganze Breite nutzen (lange Saetze der Module)
+        local wide = cell:getAttribute("wide")
+        local breit = wide ~= nil and c2 == "" and c3 == ""
+        if wide ~= nil then wide:setText(breit and c1 or "") end
+        cell:getAttribute("cell1"):setText(breit and "" or c1)
+        cell:getAttribute("cell2"):setText(c2)
+        cell:getAttribute("cell3"):setText(c3)
     end
     function cls:onListSelectionChanged(list, section, index)
         self.hwSelected = index

@@ -77,3 +77,20 @@ Noch nicht gebaut:
 | Ampel „Kontostand reicht für 3 Monate", „Diesen Monat fällig / Nächste 3 Monate" getrennt | Modul 4 (B12); bisher eine Fälligkeitsliste in der Übersicht |
 | `install.ps1` für Spieler, `tools/check-installer.ps1` für die Mod selbst | erstes echtes Release (AP30) |
 | eigenes Icon | Platzhalter ist das Auftragsketten-Icon |
+
+## E. Zusammenführen der Module (0.2.90, Vertrag v3)
+
+| Bauplan | Umsetzung | Grund |
+|---|---|---|
+| 4.4 „je Modul einzeln nach main, danach Testlauf im Spiel mit nur diesem Modul" | alle fünf Module einzeln zusammengeführt, nach jedem alle Offline-Tests; **ein** gemeinsamer Spieltest mit Modul-Schaltern | Auftrag der Hauptsitzung; jedes Modul ist per Einstellung einzeln abschaltbar |
+| 4.2 Querabhängigkeiten „nur über Kern-Dienste (`HW.report`/State)" | eigene Dienste `HW.facts`, `HW.dunning`, `HW.tuev`, gemeinsamer Bußgeld-Deckel, `HW.money.onCharge`, `HW.vehicles.buyLoan` | Kern-Wünsche aller fünf Module; State reist nur zum Client, nicht zwischen Modulen |
+| 2.2 Meldungen: zwei Stufen | drei Stufen (`sammel` still, `hinweis` ruhig, `wichtig`) | Antworten und die Januar-Nachricht sollen nicht rot erscheinen |
+| 3 Modul 4: „Was kann ich mir leisten?" / Zahleneingabe | Auswahl fester Werte über den Auswahldialog des Spiels | einfacher für Nicht-Techniker, Dialog ist auf diesem Server erprobt (ServerRules) |
+| 3 Modul 1: Pluspunkte 20–50 | R3 und R6 auf 50 gesetzt | Empfehlung der Modul-Sitzung |
+| 3 Modul 3 / 7 Abbau | `teardown` des Amts erstattet offene Vorauszahlungen | Entscheidung Alex 19.12.2026 |
+| – | `tests/run.py` lädt je Testordner nur Kern + eigenes Modul | Module störten sich in den Tests gegenseitig (Buchungen, Menü-Abschnitte, Attrappen) |
+
+Nicht erfüllte Kern-Wünsche: Knopf „Finanzieren" im Laden und Kaufen im Dispo-Rahmen (Bank), Grund einer Ablehnung in
+RedTapes Ereignisprotokoll (Amt), zentrale Einblendung „Ab Monat X gilt …" (rl), Prüfung des ServerRules-Kaufverbots
+beim Leihmaschinen-Kauf (pg). Alle stehen in `ENTSCHEIDUNGEN-OFFEN.md` oder in den `KERN-WUNSCH.md` der Module.
+

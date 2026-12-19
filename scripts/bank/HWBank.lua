@@ -130,7 +130,8 @@ HW.registerModule({
 -- SC Phase 1: Klassen von BankCredit sind ab loadMap erreichbar (G0 Punkt 1) -> Haken setzen.
 function B.onRegister(ctx)
     B.installHooks()
-    HW.plan.register(B.ID, { key = "bank_festgeld", optionen = { "verlaengern", "auslaufen" }, start = "verlaengern" })
+    HW.plan.register(B.ID, { key = "bank_festgeld", titel = "hw_bank_plan_festgeld", optionen = { "verlaengern", "auslaufen" },
+        optionTexte = { verlaengern = "hw_bank_plan_verlaengern", auslaufen = "hw_bank_plan_auslaufen" }, start = "verlaengern" })
     if not B.zuhoererGesetzt then
         B.zuhoererGesetzt = true
         HW.vehicles.onBought(function(farmId, vehicle, preis) B.onGekauft(farmId, vehicle, preis) end)

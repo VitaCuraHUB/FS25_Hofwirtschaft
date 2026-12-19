@@ -206,7 +206,7 @@ function U.rowTexts(r, monat)
     elseif type(r.name) == "string" and r.status ~= nil and HW.rl ~= nil and type(HW.rl.zeileText) == "function" then
         local ok, t = pcall(HW.rl.zeileText, r, monat or HW.month())
         if ok and type(t) == "table" then
-            local out = { { c1 = tostring(t.name), c2 = tostring(t.status) .. ": " .. tostring(t.warum), c3 = tostring(t.droht) } }
+            local out = { { c1 = tostring(t.name), c2 = tostring(t.warum), c3 = tostring(t.droht) } }
             local zweite = tostring(t.stand)
             if t.schonfrist ~= nil then zweite = zweite .. " - " .. tostring(t.schonfrist) end
             out[2] = { c1 = "     " .. tostring(t.ausloeser), c2 = zweite, c3 = tostring(t.naechste) }

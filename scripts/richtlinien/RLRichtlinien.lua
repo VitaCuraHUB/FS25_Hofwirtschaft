@@ -30,7 +30,7 @@ RL.SETTINGS = {
     { "R3", "minArten", 3, 1, 10 },
     { "R3", "maxAnteilProzent", 75, 30, 100 },
     { "R3", "pruefmonat", 7, 1, 12 },
-    { "R3", "punkteBelohnung", 30, 0, 100 },
+    { "R3", "punkteBelohnung", 50, 0, 100 },
     { "R3", "punkteAbzug", 30, 0, 200 },
     { "R3", "bussgeld", 2000, 0, 5000 },
     { "R3", "bussgeldAb", 2, 1, 5 },
@@ -49,7 +49,7 @@ RL.SETTINGS = {
     { "R6", "bussgeldMax", 2500, 0, 20000 },
     { "R6", "jahresDeckel", 10000, 0, 100000 },
     { "R6", "huFreiMonate", 2, 0, 12 },
-    { "R6", "punkteBelohnung", 20, 0, 100 },
+    { "R6", "punkteBelohnung", 50, 0, 100 },
 }
 
 -- Einstellungen als Tabelle s.R2.gabenProHa usw. (Server und Client: der Client bekommt die Werte vom Server)
