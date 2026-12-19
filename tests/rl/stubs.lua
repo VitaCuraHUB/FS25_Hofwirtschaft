@@ -8,7 +8,7 @@
 -- Die Attrappen bilden nur nach, was das Modul beruehrt.
 
 local opts = STUB_OPTS or {}
-HW_RL_TEST_LEER = not (opts.rl == true)
+-- (die fruehere Marke HW_RL_TEST_LEER ist entfallen: der Testlaeufer laedt Module nur fuer ihre eigenen Tests)
 
 Stub.rl = { }
 

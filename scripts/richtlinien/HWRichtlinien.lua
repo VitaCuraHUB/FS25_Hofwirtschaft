@@ -4,9 +4,6 @@
 -- RLDaten (Messung aus Spiel und RedTape), RLRichtlinien (Wirkung auf RedTape, Zustand, Menue).
 -- Regeln: MODULE-ANLEITUNG.md. Bauplan: docs/HOFWIRTSCHAFT-BAUPLAN.md Abschnitt 3 "Modul 1".
 
--- Marke der Offline-Tests: tests/rl/stubs.lua setzt sie fuer Testdateien, die das Modul NICHT laden sollen
--- (Kern-Tests rechnen mit leeren Modulen).
-if HW_RL_TEST_LEER == true then return end
 
 HW.include("rl", "RLRechnen.lua")
 HW.include("rl", "RLStatus.lua")

@@ -43,10 +43,12 @@ def reload_mod(opts=None):
     del log[:]
     g.STUB_OPTS = opts if opts is not None else lua.table()
     run_file(os.path.join(root, "tests", "core", "stubs.lua"))
-    for extra in sorted(glob.glob(os.path.join(root, "tests", "*", "stubs.lua"))):
-        if os.path.basename(os.path.dirname(extra)) != "core":
-            run_file(extra)
     o = g.STUB_OPTS
+    wanted_stubs = {current_dir[0]} | set(str(o["mit"] or "").replace(" ", "").split(","))
+    for extra in sorted(glob.glob(os.path.join(root, "tests", "*", "stubs.lua"))):
+        name = os.path.basename(os.path.dirname(extra))
+        if name != "core" and (o["alle"] or name in wanted_stubs):
+            run_file(extra)          # Attrappen eines Moduls nur fuer seine eigenen Tests (oder mit=/alle=)
     # deutsche Texte der Mod (aus den Teilen, wie build.ps1 sie zusammenfuegt)
     texts = lua.table()
     for part in sorted(glob.glob(os.path.join(root, "l10n", "parts", "*_de.xml"))):
