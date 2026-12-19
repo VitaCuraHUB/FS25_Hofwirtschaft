@@ -81,6 +81,7 @@
         <text name="hw_pg_p11_diesel_auflage" text="Condition: none - just fill up."/>
         <text name="hw_pg_p11_diesel_folge" text="15 percent of your fuel costs of the last twelve months, at most 5,000 a year."/>
         <text name="hw_pg_p11_diesel_bericht" text="Agricultural diesel refund"/>
+        <text name="hw_pg_plan_p3" text="Crop of the year: loan machine at harvest"/>
         <text name="hw_pg_zeile_maschine" text="Offer: %s for %s month(s). List price %s, purchase discount %s percent."/>
         <text name="hw_pg_zeile_kultur" text="Crop of the year: %s"/>
         <text name="hw_pg_zeile_kultur_maschine" text="Optionally a loan machine at harvest: %s"/>
@@ -150,11 +151,9 @@
         <text name="hw_pg_menu_kultur" text="Crop of the year"/>
         <text name="hw_pg_menu_kultur_info" text="Accept under Programmes; with or without machine in the yearly planning"/>
         <text name="hw_pg_menu_bis" text="%s month(s) left"/>
-        <text name="hw_pg_menu_p8_antrag" text="Apply for grant"/>
         <text name="hw_pg_menu_p8_antrag_info" text="Grant possible: %s, application %s more month(s)"/>
         <text name="hw_pg_menu_halt" text="Machine holding period"/>
         <text name="hw_pg_menu_halt_info" text="%s month(s) left; repay if sold today: %s"/>
-        <text name="hw_pg_p8_name" text="Machinery grant"/>
         <text name="hw_pg_due_abholung" text="Loan machine %s is collected at the turn of the month, purchase price %s"/>
         <text name="hw_pg_due_bluehstreifen" text="Flower strips: evaluation and premium"/>
         <text name="hw_pg_due_haltefrist" text="Holding period for %s ends"/>

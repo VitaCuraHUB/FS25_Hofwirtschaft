@@ -14,6 +14,7 @@ local notices = {}
 local function neu(opts)
     opts = opts or {}
     opts.afterCore = Stub.pgAfterCore
+    opts.pg = true
     reloadMod(opts)
     Stub.pgLeihliste(GRUND)
     Stub.pgShop(SHOP)
@@ -98,12 +99,20 @@ T.ok(string.find(meldungen(), "sammel:hw_pg_msg_abgeholt", 1, true) ~= nil, "Mel
 neu()
 offer = Stub.pgAngebot(1101, 3); sch = Stub.pgAnnehmen(offer, 1)
 local due = HW.due.collect(1)
-T.eq(#due, 1, "eine Faelligkeit"); T.ok(string.find(due[1].text, "32.800", 1, true) ~= nil or string.find(due[1].text, "32800", 1, true) ~= nil, "Faelligkeit nennt den Kaufpreis: " .. due[1].text)
+T.eq(#due, 1, "eine Faelligkeit")
+T.eq(due[1].text.key, "hw_pg_due_abholung", "Faelligkeit ist ein Textschluessel (Sprache des Clients)")
+T.eq(due[1].text[2].geld, 32800, "Faelligkeit nennt den Kaufpreis")
 T.eq(due[1].monat, tonumber(sch.props.endMonth), "Faelligkeit im Endmonat")
 local zeilen = HW.menu.collect(1)
 local gefunden = false
-for _, sec in ipairs(zeilen) do if sec.modul == "pg" then gefunden = #sec.rows >= 1 end end
-T.ok(gefunden, "Menue-Abschnitt Programme zeigt die Leihmaschine")
+for _, sec in ipairs(zeilen) do
+    if sec.modul == "pg" and #sec.rows >= 1 then
+        gefunden = sec.rows[1][1] == "hw_pg_p1_schlepper_name" and sec.rows[1][2] == "FENDT Kleiner" and sec.rows[1][3].key == "hw_pg_menu_bis"
+    end
+end
+T.ok(gefunden, "Menue-Abschnitt Programme zeigt die Leihmaschine (Schluessel und Daten, keine fertigen Saetze)")
+local menuText = HW.menu.rows(1, "hof", false)
+T.ok(menuText ~= nil, "Menue-Zeilen werden gebaut")
 
 -- ------------------------------------------------------------------ Grenzen
 neu()

@@ -19,7 +19,7 @@ PG.PROGRAMME = {
     { prog = "p2_schlepper",   key = "PG_P2_AUFLAGE_01", baustein = "P2", art = "auflage", gruppe = "SCHLEPPER", kategorien = { "schlepper" },                               offer = { 1, 2, 3, 9, 10 },    minMonate = 1 },
     { prog = "p2_ernte",       key = "PG_P2_AUFLAGE_02", baustein = "P2", art = "auflage", gruppe = "ERNTE",   kategorien = { "drescher", "ruebenroder", "kartoffelroder", "haecksler" }, offer = { 5, 6, 7, 8, 9 }, minMonate = 2 },
     { prog = "p2_boden",       key = "PG_P2_AUFLAGE_03", baustein = "P2", art = "auflage", gruppe = "BODEN",   kategorien = { "boden" },                                      offer = { 2, 3, 4, 8, 9 },     minMonate = 1 },
-    { prog = "p3_kultur",      key = "PG_P3_KULTURPRAEMIE", baustein = "P3", art = "kultur", gruppe = "KULTUR", kategorien = {},                                           offer = { 1, 2, 3 },           minMonate = 1 },
+    { prog = "p3_kultur",      key = "PG_P3_KULTURPRAEMIE", baustein = "P3", art = "kultur", gruppe = "KULTUR", kategorien = {},                                           offer = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 }, minMonate = 1 },
     { prog = "p4_bluehstreifen", key = "PG_P4_BLUEHSTREIFEN", baustein = "P4", art = "bluehstreifen", gruppe = "BLUEHSTREIFEN", kategorien = {},                              offer = { 3, 4 },              minMonate = 1 },
     { prog = "p9_tierwohl",    key = "PG_P9_TIERWOHL", baustein = "P9", art = "tierwohl", gruppe = "TIERWOHL", kategorien = {},                                              offer = nil,                   minMonate = 1 },
     { prog = "p11_diesel",     key = "PG_P11_AGRARDIESEL", baustein = "P11", art = "diesel", gruppe = "DIESEL", kategorien = {},                                              offer = nil,                   minMonate = 1 },
@@ -92,6 +92,13 @@ local function tiersFuer(p)
     return tiers
 end
 
+-- Angebotsfenster der Kultur des Jahres: von Januar bis zum Ende des Saatfensters der gezogenen Frucht
+local function kulturFensterOffen()
+    local cur = PG.s ~= nil and PG.s.p3 ~= nil and PG.s.p3.cur or nil
+    if cur == nil or PG.s.p3.jahr ~= HW.yearOf() then return HW.monthOfYear() == 1 end
+    return HW.monthOfYear() <= PGR.kulturInfo(cur).saatEnde
+end
+
 local function wahrscheinlichkeit(p)
     -- Leere Leihliste -> Programm wird nie angeboten (Bauplan: "Leere Liste -> selectionProbability = 0")
     if p.art == "test" or p.art == "auflage" then
@@ -111,7 +118,7 @@ function PG.baueDef(p)
         autoTierTransition = false,
         tiers = tiersFuer(p),
         selectionProbability = wahrscheinlichkeit(p),
-        availabilityProbability = 1,
+        availabilityProbability = (p.art == "kultur" and not kulturFensterOffen()) and 0 or 1,
         offerMonths = p.offer,
         descriptionFunction = function(info, scheme) return beschreibung(p, scheme) end,
         getNextEvaluationMonth = function(info, scheme)

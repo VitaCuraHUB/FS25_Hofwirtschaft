@@ -8,6 +8,7 @@ local notices
 local function neu(opts)
     opts = opts or {}
     opts.afterCore = Stub.pgAfterCore
+    opts.pg = true
     reloadMod(opts)
     if not opts.keepFiles then Stub.pgLeihliste(GRUND) end
     Stub.pgShop(SHOP)
@@ -85,8 +86,9 @@ HW.vehicles.fireBought(1, fahrzeug("vx", "Traktor X"), 100000)
 T.eq(#PG.hof(1).p8.kaeufe, 1, "Kauf wird vorgemerkt"); T.ok(hat("sammel:hw_pg_msg_p8_moeglich"), "Hinweis: Zuschuss moeglich")
 local rows = HW.menu.collect(1)
 local zeile = false
-for _, sec in ipairs(rows) do if sec.modul == "pg" then for _, r in ipairs(sec.rows) do if r[2] == "Traktor X" then zeile = true end end end end
-T.ok(zeile, "Menue zeigt den moeglichen Zuschuss")
+local aktion = nil
+for _, sec in ipairs(rows) do if sec.modul == "pg" then for _, r in ipairs(sec.rows) do if r[2] == "Traktor X" then zeile = true; aktion = r.aktion; end end end end
+T.ok(zeile, "Menue zeigt den moeglichen Zuschuss"); T.eq(aktion, "p8_beantragen", "die Zeile traegt den Antrag als Aktion")
 T.eq(#HW.due.collect(1), 1, "B12: Antragsfrist steht in den Faelligkeiten")
 local ok = HW.modules.pg.onAction(1, "p8_beantragen", { uid = "unbekannt" }, false)
 T.ok(not ok, "unbekannte Maschine: kein Zuschuss")
@@ -98,7 +100,7 @@ ok = HW.modules.pg.onAction(1, "p8_beantragen", { uid = "vy" }, false)
 T.ok(not ok, "ein Zuschuss je Jahr"); T.ok(hat("hw_pg_msg_p8_jahr"), "Meldung: ein Zuschuss je Jahr")
 local due = HW.due.collect(1)
 local halt = false
-for _, d in ipairs(due) do if string.find(d.text, "Traktor X", 1, true) ~= nil then halt = true end end
+for _, d in ipairs(due) do if type(d.text) == "table" and d.text.key == "hw_pg_due_haltefrist" and d.text[1] == "Traktor X" then halt = true end end
 T.ok(halt, "Haltefrist steht dauerhaft in den Faelligkeiten")
 -- Verkauf nach 12 Monaten: anteilig die Haelfte zurueck
 for _ = 1, 12 do Stub.nextMonth() end

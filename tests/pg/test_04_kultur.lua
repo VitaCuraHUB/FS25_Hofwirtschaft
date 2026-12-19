@@ -20,7 +20,7 @@ local SHOP = { "mods/FS25_testmod/vehicles/a/dr.xml", "mods/FS25_testmod/vehicle
 
 local notices
 local function neu(klein)
-    reloadMod{ afterCore = Stub.pgAfterCore }
+    reloadMod{ pg = true, afterCore = Stub.pgAfterCore }
     Stub.pgLeihliste(liste(klein))
     Stub.pgShop(SHOP)
     Stub.pgFruechte(FRUECHTE)
@@ -71,6 +71,17 @@ T.ok(T.logHas("Kultur des Jahres"), "Log nennt die Kultur")
 local cur = PG.s.p3.cur
 local kultur2, neu2 = PG.p3Jahresziehung(HW.yearOf())
 T.eq(kultur2, cur, "im selben Jahr bleibt die Kultur"); T.ok(not neu2, "keine neue Ziehung")
+
+-- Angebotsfenster: Januar bis Ende des Saatfensters der Kultur, danach wird die Kultur nicht mehr angeboten
+neu()
+bisMonatImJahr(1)
+PG.s.p3.cur, PG.s.p3.jahr = "OAT", HW.yearOf()
+PG.registriereAlle(); HW.rt.refresh()
+T.eq(FS25_RedTape.RTSchemes[P3].availabilityProbability, 1, "Hafer: im Januar wird die Kultur angeboten")
+bisMonatImJahr(6)
+T.eq(FS25_RedTape.RTSchemes[P3].availabilityProbability, 0, "Hafer: nach dem Saatfenster (Mai) nicht mehr")
+bisMonatImJahr(12); bisMonatImJahr(1)
+T.eq(FS25_RedTape.RTSchemes[P3].availabilityProbability, 1, "im naechsten Januar wieder")
 
 -- ------------------------------------------------------------------ Ankuendigung an alle Hoefe
 neu()

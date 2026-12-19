@@ -81,6 +81,7 @@
         <text name="hw_pg_p11_diesel_auflage" text="Auflage: keine – du musst nur tanken."/>
         <text name="hw_pg_p11_diesel_folge" text="15 Prozent deiner Kraftstoffkosten der letzten zwölf Monate, höchstens 5.000 € im Jahr."/>
         <text name="hw_pg_p11_diesel_bericht" text="Agrardiesel-Erstattung"/>
+        <text name="hw_pg_plan_p3" text="Kultur des Jahres: Leihmaschine zur Ernte"/>
         <text name="hw_pg_zeile_maschine" text="Angebot: %s für %s Monat(e). Listenpreis %s, Kaufrabatt %s Prozent."/>
         <text name="hw_pg_zeile_kultur" text="Kultur des Jahres: %s"/>
         <text name="hw_pg_zeile_kultur_maschine" text="Dazu wahlweise zur Ernte die Leihmaschine: %s"/>
@@ -150,11 +151,9 @@
         <text name="hw_pg_menu_kultur" text="Kultur des Jahres"/>
         <text name="hw_pg_menu_kultur_info" text="Unter Programme annehmen; mit oder ohne Maschine in der Jahresplanung"/>
         <text name="hw_pg_menu_bis" text="noch %s Monat(e)"/>
-        <text name="hw_pg_menu_p8_antrag" text="Zuschuss beantragen"/>
         <text name="hw_pg_menu_p8_antrag_info" text="Zuschuss möglich: %s, Antrag noch %s Monat(e)"/>
         <text name="hw_pg_menu_halt" text="Haltefrist Maschine"/>
         <text name="hw_pg_menu_halt_info" text="noch %s Monat(e); bei Verkauf heute zurückzahlen: %s"/>
-        <text name="hw_pg_p8_name" text="Maschinen-Zuschuss"/>
         <text name="hw_pg_due_abholung" text="Leihmaschine %s wird beim Monatswechsel abgeholt, Kaufpreis %s"/>
         <text name="hw_pg_due_bluehstreifen" text="Blühstreifen: Auswertung und Prämie"/>
         <text name="hw_pg_due_haltefrist" text="Haltefrist für %s endet"/>

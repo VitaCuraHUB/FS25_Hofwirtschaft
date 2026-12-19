@@ -152,6 +152,7 @@ end
 function PG.lauf(scheme, art)
     local run = PG.s.run[scheme.id]
     if run == nil then
+        if PG.menueAnmelden ~= nil then PG.menueAnmelden() end
         run = { art = art or "test", stunden = 0, base = {}, start = HW.month() }
         PG.s.run[scheme.id] = run
     end
@@ -256,9 +257,8 @@ function PG.angebotTest(prog, scheme)
     while #zl > 4 do table.remove(zl, 1) end
     local monate = PGR.dauer(stufe, prog.minMonate, PG.rnd)
     scheme:setProp("leihId", e.id)
-    scheme:setProp("titel", e.marke ~= "" and (e.marke .. " " .. e.name) or e.name)
-    local titel = e.marke ~= "" and (e.marke .. " " .. e.name) or e.name
-    namen[1] = titel
+    local titel = namen[1] or e.name
+    scheme:setProp("titel", titel)
     scheme:setProp("namen", table.concat(namen, " + "))
     scheme:setProp("listenpreis", PGL.preis(e, vorsatz))
     scheme:setProp("monate", monate)
@@ -307,7 +307,7 @@ function PG.annehmenTest(prog, scheme)
     scheme:setProp("monate", monate)
     scheme:setProp("rabatt", PGR.RABATT[stufe] or 15)
     if prog.art == "auflage" then scheme:setProp("stunden", PGR.p2Stunden(monate, PG.cfg("P2", "stundenJeMonat"))) end
-    scheme:setProp("titel", e.marke ~= "" and (e.marke .. " " .. e.name) or e.name)
+    scheme:setProp("titel", namen[1] or e.name)
     scheme:setProp("listenpreis", PGL.preis(e, vorsatz))
     scheme:setProp("endMonth", HW.month() + monate)
     local run = PG.lauf(scheme, prog.art)
@@ -454,6 +454,7 @@ function PG.p3Jahresziehung(jahr, pool)
     local kultur, drawn, neu = PGR.ziehung(pool, p3.drawn, p3.letzte, PG.rnd)
     if kultur == nil then return nil, false end
     p3.drawn, p3.cur, p3.jahr, p3.letzte = drawn, kultur, jahr, kultur
+    if PG.menueAnmelden ~= nil then PG.menueAnmelden() end
     if neu then p3.durchgang = (p3.durchgang or 1) + 1 end
     HW.log("pg", string.format("Kultur des Jahres %d: %s (Durchgang %d, %d von %d gezogen)", jahr, kultur, p3.durchgang or 1, #drawn, #pool))
     return kultur, true
@@ -491,8 +492,9 @@ function PG.angebotKultur(prog, scheme)
         local e = PGR.waehle(PGL.eintraege, { info.maschine }, stufe, PG.s.zuletzt[prog.prog], PG.rnd, nurMitVorsatz)
         if e ~= nil then
             scheme:setProp("maschine", "1")
+            local _, namenK = PGL.pfade(e, info.vorsatz)
             scheme:setProp("leihId", e.id)
-            scheme:setProp("titel", e.marke ~= "" and (e.marke .. " " .. e.name) or e.name)
+            scheme:setProp("titel", namenK[1] or e.name)
             scheme:setProp("listenpreis", PGL.preis(e, info.vorsatz))
             scheme:setProp("rabatt", PGR.RABATT[stufe] or 15)
             local zl = PG.s.zuletzt[prog.prog]
@@ -783,6 +785,7 @@ function PG.p8Gekauft(farmId, vehicle, preis)
     local name = "?"
     pcall(function() name = vehicle:getFullName() end)
     local liste = PG.hof(farmId).p8.kaeufe
+    if PG.menueAnmelden ~= nil then PG.menueAnmelden() end
     liste[#liste + 1] = { uid = uid, name = name, preis = preis, monat = HW.month() }
     while #liste > 6 do table.remove(liste, 1) end
     PG.melde(farmId, "sammel", "hw_pg_msg_p8_moeglich", name, PG.geld(PGR.p8Zuschuss(preis, PG.cfg("P8", "prozent"), PG.cfg("P8", "max"), HW.index())))

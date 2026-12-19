@@ -26,8 +26,10 @@ local function neuesFahrzeug(pfad, farmId)
 end
 Stub.pg.neuesFahrzeug = neuesFahrzeug
 
+-- Die Erweiterungen gelten nur, wenn der Test reloadMod{ pg = true, ... } ruft - Kern-Tests bleiben unberuehrt.
 function Stub.loadRT()
     origLoadRT()
+    if not (STUB_OPTS ~= nil and STUB_OPTS.pg) then return end
     local E = Stub.RT
     E.RTPolicySystem.TIER = { A = 1, B = 2, C = 3, D = 4 }
     E.RTSchemeIds = { CROP_PROMOTION = 5 }
@@ -202,9 +204,11 @@ function Stub.pgAfterCore()
 end
 
 -- MoneyType schemePayout (RedTape registriert ihn selbst: SchemeSystem.lua:20)
-MoneyType.SCHEME_PAYOUT = MoneyType.register("schemePayout", "rt_ui_schemePayout")
-table.insert(FinanceStats.statNames, "schemePayout")
-FinanceStats.statNameToIndex["schemePayout"] = #FinanceStats.statNames
+if STUB_OPTS ~= nil and STUB_OPTS.pg then
+    MoneyType.SCHEME_PAYOUT = MoneyType.register("schemePayout", "rt_ui_schemePayout")
+    table.insert(FinanceStats.statNames, "schemePayout")
+    FinanceStats.statNameToIndex["schemePayout"] = #FinanceStats.statNames
+end
 
 -- ein Angebot erzeugen und von einem Hof annehmen (wie RedTape: initialise auf dem Server, dann createFarmScheme + selected)
 function Stub.pgAngebot(index, tier)

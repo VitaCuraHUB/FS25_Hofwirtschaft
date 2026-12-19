@@ -12,7 +12,7 @@ local SHOP = { "mods/FS25_testmod/vehicles/a/a.xml", "mods/FS25_testmod/vehicles
     "mods/FS25_testmod/vehicles/a/cutter.xml", "mods/FS25_testmod/vehicles/a/mais.xml", "mods/FS25_testmod/vehicles/a/dr2.xml" }
 
 -- ohne Leihliste: Programme sind angemeldet, die mit Leihe ruhen
-reloadMod{ afterCore = Stub.pgAfterCore }
+reloadMod{ pg = true, afterCore = Stub.pgAfterCore }
 Stub.start()
 T.eq(HW.moduleStatus.pg, "an", "Modul pg ist an")
 local anzahl = 0
@@ -33,7 +33,7 @@ T.ok(ok, "Selbsttest ohne Leihliste ist ok (Hinweis): " .. tostring(text))
 T.ok(string.find(text, "keine Leihliste", 1, true) ~= nil, "Selbsttest nennt die fehlende Leihliste")
 
 -- mit Leihliste
-reloadMod{ afterCore = Stub.pgAfterCore }
+reloadMod{ pg = true, afterCore = Stub.pgAfterCore }
 Stub.pgLeihliste(GRUND)
 Stub.pgShop(SHOP)
 Stub.start()
@@ -65,7 +65,7 @@ g_storeManager.items["data/vehicles/x.xml"] = {}
 T.eq(PGL.aufloesen("", "data/vehicles/x.xml"), "data/vehicles/x.xml", "Grundspiel-Pfad im Shop")
 
 -- kaputte Leihliste: Programme ruhen, kein Fehler
-reloadMod{ afterCore = Stub.pgAfterCore }
+reloadMod{ pg = true, afterCore = Stub.pgAfterCore }
 VFS[getUserProfileAppPath() .. "modSettings/FS25_Hofwirtschaft/leihliste.xml"] = "KAPUTT"
 local okStart, err = pcall(Stub.start)
 T.ok(okStart, "kaputte Leihliste: Start ohne Fehler " .. tostring(err))

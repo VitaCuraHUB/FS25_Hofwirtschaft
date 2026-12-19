@@ -113,20 +113,40 @@ function PGL.aufloesen(mod, datei)
     return nil
 end
 
+-- Anzeigename aus dem Shop (Name in der Spielsprache des Servers, Marke aus dem Markenverzeichnis); sonst die Daten der Liste.
+-- Die Katalogdaten enthalten manchmal mehrere Sprachen hintereinander - im Spiel steht der echte Name.
+function PGL.anzeigeName(pfad, fallbackName, fallbackMarke)
+    local name, marke = nil, nil
+    pcall(function()
+        local item = g_storeManager:getItemByXMLFilename(pfad)
+        if item ~= nil then
+            if type(item.name) == "string" and item.name ~= "" then name = item.name end
+            local b = g_brandManager ~= nil and g_brandManager.indexToBrand ~= nil and g_brandManager.indexToBrand[item.brandIndex] or nil
+            if b ~= nil and type(b.title) == "string" then marke = b.title end
+        end
+    end)
+    name = name or fallbackName or "?"
+    marke = marke or fallbackMarke
+    if marke ~= nil and marke ~= "" and string.find(string.lower(name), string.lower(marke), 1, true) == nil then
+        return marke .. " " .. name
+    end
+    return name
+end
+
 -- Pfade eines Eintrags fuer einen Vorsatz ("getreide" | "mais" | nil): Hauptfahrzeug zuerst, dann Partner.
 -- Liefert pfade, namen, fehlt (true, wenn etwas Noetiges nicht aufloesbar ist)
 function PGL.pfade(e, vorsatz)
     local pfade, namen = {}, {}
     local haupt = PGL.aufloesen(e.mod, e.datei)
     if haupt == nil then return {}, {}, true end
-    pfade[1], namen[1] = haupt, e.name
+    pfade[1], namen[1] = haupt, PGL.anzeigeName(haupt, e.name, e.marke)
     local passend = false
     for _, p in ipairs(e.partner or {}) do
         local f = p.fuer or "alle"
         if f == "alle" or vorsatz == nil and f == "getreide" or f == vorsatz then
             local pfad = PGL.aufloesen(p.mod, p.datei)
             if pfad ~= nil then
-                pfade[#pfade + 1], namen[#namen + 1] = pfad, p.name
+                pfade[#pfade + 1], namen[#namen + 1] = pfad, PGL.anzeigeName(pfad, p.name, "")
                 passend = true
             end
         end
