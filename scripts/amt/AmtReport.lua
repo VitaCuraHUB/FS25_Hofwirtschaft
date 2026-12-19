@@ -1,0 +1,144 @@
+-- FS25_Hofwirtschaft - Amt (Modul 3): Jahresabschluss (S10) - nur lesen.
+-- Quellen: RedTapes Steuerposten (taxSystem.lineItems, 24 Monate Historie), taxStatements, lossRollover,
+-- BankCredit (Schulden, Kreditrahmen, Durchschnittseinnahme) und HW.money.total / HW.report.collect fuer die
+-- Posten "durch Hofwirtschaft". Zeigt Kalenderjahre (Januar bis Dezember, wie RedTape sie zaehlt).
+-- Zeilenformat des Kerns (Vertrag v2): { Zelle1, Zelle2, Zelle3 }.
+-- UNGETESTET im Spiel: alle Zugriffe auf RedTape-Posten und BankCredit, die Darstellung auf der Seite.
+
+HW.amt = HW.amt or {}
+local A = HW.amt
+local R = A.rules
+local S = A.S
+
+A.report = {}
+local P = A.report
+
+-- Buchungsarten, die nur Steuer zeitlich verschieben: gehoeren nicht in "Kosten/Einnahmen durch Hofwirtschaft"
+P.AUSGESCHLOSSEN = { amt_vorauszahlung = true, amt_erstattung = true }
+
+local row = A.row
+
+-- Jahreszahl wie RedTape sie anzeigt (getActualYear)
+function P.label(jahr) return jahr + 1 end
+
+-- Zahlen aus RT-Steuerposten fuer ein Kalenderjahr (jahr = HW.yearOf)
+function P.zahlen(farmId, jahr)
+    local rt = HW.access.rt()
+    if rt == nil or rt.TaxSystem == nil then return nil end
+    local items = (rt.TaxSystem.lineItems or {})[farmId] or {}
+    return R.abschluss(items, jahr * 12 + 1, jahr * 12 + 12)
+end
+
+function P.bank(farmId)
+    local info = { schulden = nil, rahmen = nil, einnahmen = nil }
+    pcall(function()
+        local bc = HW.access.bc()
+        if bc ~= nil then
+            info.schulden = bc.creditService:getCurrentOutstanding(farmId, bc.repository)
+            info.rahmen = bc.creditService:getBorrowerLimit(farmId, bc.repository)
+            info.einnahmen = bc.incomeTracker:getSafeAvgIncome(farmId)
+        end
+    end)
+    return info
+end
+
+-- Zeilen des Abschlusses fuer ein Jahr
+function P.block(farmId, jahr, laufend)
+    local rows = {}
+    local z = P.zahlen(farmId, jahr)
+    rows[#rows + 1] = row(laufend and "hw_amt_r_ab_kopf_laufend" or "hw_amt_r_ab_kopf", { P.label(jahr) })
+    if z == nil or z.monate == 0 then
+        rows[#rows + 1] = row("hw_amt_r_ab_leer")
+        return rows
+    end
+    rows[#rows + 1] = row("hw_amt_r_ab_umsatz", {}, { geld = z.umsatz })
+    rows[#rows + 1] = row("hw_amt_r_ab_kosten", {}, { geld = -z.kosten })
+    if z.praemien ~= 0 then rows[#rows + 1] = row("hw_amt_r_ab_praemien", {}, { geld = z.praemien }) end
+    if z.bussgeld ~= 0 then rows[#rows + 1] = row("hw_amt_r_ab_bussgeld", {}, { geld = -z.bussgeld }) end
+    rows[#rows + 1] = row("hw_amt_r_ab_ergebnis", {}, { geld = z.ergebnis })
+    rows[#rows + 1] = row("hw_amt_r_ab_steuern", {}, { geld = -z.steuern })
+    rows[#rows + 1] = row("hw_amt_r_ab_gewinn", {}, { geld = z.gewinn })
+
+    -- Bankkennzahlen (Stand heute, nicht je Jahr: BankCredit fuehrt keine Jahresstaende)
+    if laufend then
+        local b = P.bank(farmId)
+        rows[#rows + 1] = row("hw_amt_r_ab_bank")
+        rows[#rows + 1] = row("hw_amt_r_ab_zinsen", {}, { geld = -z.zinsen })
+        if b.schulden ~= nil then
+            rows[#rows + 1] = row("hw_amt_r_ab_schulden", {}, { geld = -b.schulden })
+            if z.umsatz > 0 then
+                rows[#rows + 1] = row("hw_amt_r_ab_quote", { string.format("%.0f", b.schulden * 100 / z.umsatz) })
+            end
+            rows[#rows + 1] = row("hw_amt_r_ab_rahmen", {}, { geld = b.rahmen or 0 })
+        else
+            rows[#rows + 1] = row("hw_amt_r_ab_keine_bank")
+        end
+        rows[#rows + 1] = row("hw_amt_r_ab_konto", {}, { geld = A.balance(farmId) })
+        local rt = HW.access.rt()
+        local verlust = rt ~= nil and rt.TaxSystem ~= nil and (rt.TaxSystem.lossRollover or {})[farmId] or 0
+        if (verlust or 0) > 0 then
+            rows[#rows + 1] = row("hw_amt_r_ab_verlust", {}, { geld = verlust })
+        end
+    end
+
+    -- zwei Summen "durch Hofwirtschaft"
+    local _, _, arten = HW.money.total(farmId, jahr)
+    local kosten, einnahmen = R.hwSummen(arten, P.AUSGESCHLOSSEN)
+    rows[#rows + 1] = row("hw_amt_r_ab_hw")
+    rows[#rows + 1] = row("hw_amt_r_ab_hw_kosten", {}, { geld = -kosten })
+    rows[#rows + 1] = row("hw_amt_r_ab_hw_einnahmen", {}, { geld = einnahmen })
+    for _, r in ipairs(HW.report.collect(farmId, jahr)) do
+        if r.text ~= nil and type(r.betrag) == "number" then
+            rows[#rows + 1] = { r.text, { geld = r.betrag }, "" }
+        end
+    end
+    return rows
+end
+
+-- Reiter "jahr": letztes Jahr (falls Daten) und das laufende
+function P.rows(farmId)
+    local rows = {}
+    if not HW.settings.isOn("S10") then
+        rows[#rows + 1] = row("hw_amt_r_aus")
+        return rows
+    end
+    local jahr = R.yearOf(HW.month())
+    local alt = P.block(farmId, jahr - 1, false)
+    if #alt > 2 then
+        for _, r in ipairs(alt) do rows[#rows + 1] = r end
+    end
+    for _, r in ipairs(P.block(farmId, jahr, true)) do rows[#rows + 1] = r end
+    return rows
+end
+
+-- Steuerprognose (nur mit Steuerberater) - eigener Abschnitt im Reiter "jahr"
+function P.prognoseRows(farmId)
+    local rows = {}
+    if not HW.settings.isOn("S9") then return rows end
+    if not A.beraterAktiv(farmId) then
+        rows[#rows + 1] = row("hw_amt_r_prognose_ohne")
+        return rows
+    end
+    local p = A.tax.prognose(farmId)
+    if p == nil then
+        rows[#rows + 1] = row("hw_amt_r_prognose_keine")
+        return rows
+    end
+    rows[#rows + 1] = row("hw_amt_r_prognose_bisher", { p.monate }, { geld = -p.bisher })
+    rows[#rows + 1] = row("hw_amt_r_prognose_jahr", {}, { geld = -p.hochgerechnet })
+    rows[#rows + 1] = row("hw_amt_r_prognose_rest", { A.monthCell(9) }, { geld = -math.max(0, p.rest) })
+    rows[#rows + 1] = row("hw_amt_r_prognose_info")
+    return rows
+end
+
+-- Posten, die dieses Modul zu S10 beisteuert (Berater-Honorar). Die zwei Summen kommen aus HW.money.total.
+-- text ist ein Schluessel (der Client uebersetzt).
+function P.provider(farmId, jahr)
+    local list = {}
+    local _, _, arten = HW.money.total(farmId, jahr)
+    local v = (arten or {}).amt_berater
+    if v ~= nil and v ~= 0 then
+        list[#list + 1] = { text = "hw_amt_report_berater", betrag = v, hw = true }
+    end
+    return list
+end

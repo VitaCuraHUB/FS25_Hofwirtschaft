@@ -1,0 +1,241 @@
+-- FS25_Hofwirtschaft - Amt (Modul 3): Rechenlogik als reine Funktionen. Kein Spielzugriff, kein HW-Zugriff.
+-- Alles hier ist offline testbar (tests/amt/test_01_regeln.lua). Nur ASCII, gueltig fuer Lua 5.1 und Luau.
+-- Monate sind fortlaufende Monate wie RedTape.getCumulativeMonth(): Monat = Jahr*12 + Kalendermonat (1..12).
+
+HW.amt = HW.amt or {}
+HW.amt.rules = {}
+local R = HW.amt.rules
+
+local floor = math.floor
+
+local function moyOf(m) return ((m - 1) % 12) + 1 end
+local function yearOf(m) return floor((m - 1) / 12) end
+
+R.moyOf = moyOf
+R.yearOf = yearOf
+
+-- ------------------------------------------------------------------ Zeit
+
+-- Steuerjahr laut RedTape: April bis Maerz. Gezaehlt wird nach dem Kalenderjahr, in dem es beginnt.
+function R.taxYear(m)
+    if moyOf(m) >= 4 then return yearOf(m) end
+    return yearOf(m) - 1
+end
+
+-- RedTape erstellt den Bescheid im April ueber die zwoelf Monate davor: statement.month ist der April.
+function R.statementTaxYear(statementMonth)
+    return R.taxYear(statementMonth - 1)
+end
+
+-- kleinster Monat NACH "monat", dessen Kalendermonat "moy" ist
+function R.nextMonthWith(monat, moy)
+    local delta = (moy - moyOf(monat)) % 12
+    if delta == 0 then delta = 12 end
+    return monat + delta
+end
+
+-- ------------------------------------------------------------------ A1: Antragsfenster
+
+-- Feb-Mrz und Aug-Sep (Bauplan 3, A1)
+R.FENSTER = { [2] = true, [3] = true, [8] = true, [9] = true }
+R.FENSTER_OEFFNET = { [2] = true, [8] = true }
+R.FENSTER_LETZTER = { [3] = true, [9] = true }
+
+function R.fensterOffen(moy)
+    return R.FENSTER[moy] == true
+end
+
+-- Monat (Kalendermonat), in dem das naechste Fenster oeffnet (offen = schon jetzt)
+function R.naechsteOeffnung(moy)
+    if R.fensterOffen(moy) then return moy end
+    if moy < 2 then return 2 end
+    if moy < 8 then return 8 end
+    return 2
+end
+
+-- ------------------------------------------------------------------ A3: Nachweise
+
+-- in: { verwarnungen = n, mahnstufe = n (0 = keine Mahnung), konto = Euro, rahmen = freier Kreditrahmen,
+--       bausumme = Euro, flaecheHa = Hektar eigenes Land }
+-- cfg: { anteilProzent = 50, mindestHa = 5 }
+-- Ergebnis: Liste { {id=, ok=, ist=, soll=, ...} } in fester Reihenfolge
+function R.nachweise(inp, cfg)
+    local list = {}
+    local verw = inp.verwarnungen or 0
+    local mahn = inp.mahnstufe or 0
+    list[#list + 1] = { id = "verwarnung", ok = (verw == 0 and mahn == 0), verwarnungen = verw, mahnstufe = mahn }
+
+    local soll = math.ceil((inp.bausumme or 0) * (cfg.anteilProzent or 50) / 100)
+    local ist = math.max(0, floor(inp.konto or 0)) + math.max(0, floor(inp.rahmen or 0))
+    list[#list + 1] = { id = "eigenanteil", ok = ist >= soll, ist = ist, soll = soll }
+
+    local ha = floor((inp.flaecheHa or 0) * 10 + 0.5) / 10
+    local minHa = cfg.mindestHa or 0
+    list[#list + 1] = { id = "flaeche", ok = ha >= minHa, ist = ha, soll = minHa }
+    return list
+end
+
+function R.offene(checks)
+    local ids = {}
+    for _, c in ipairs(checks) do
+        if not c.ok then ids[#ids + 1] = c.id end
+    end
+    return ids
+end
+
+-- Entscheidung ueber einen Antrag.
+-- st: { nachfristBis = nil | Monat }, grant: { assessmentMonth = Monat }, cfg: { nachfristMonate = 1 }
+-- Ergebnis: { typ = "warten" | "zusage" | "nachfrist" | "ablehnung", bis = Monat (nur nachfrist), offen = {ids} }
+function R.entscheide(st, grant, checks, monat, cfg)
+    local faellig = st.nachfristBis or grant.assessmentMonth or 0
+    if monat < faellig then return { typ = "warten", offen = {} } end
+    local offen = R.offene(checks)
+    if #offen == 0 then return { typ = "zusage", offen = offen } end
+    local frist = cfg.nachfristMonate or 1
+    if st.nachfristBis == nil and frist > 0 then
+        return { typ = "nachfrist", bis = monat + frist, offen = offen }
+    end
+    return { typ = "ablehnung", offen = offen }
+end
+
+-- Prozentsatz der Zusage (RedTape: 30 bis 40 Prozent je Stufe). Rueckfall, falls RT keinen Wert liefert.
+R.ZUSAGE_PROZENT = { [1] = 0.375, [2] = 0.355, [3] = 0.335, [4] = 0.325 }
+function R.zusageBetrag(preis, prozent)
+    return floor((preis or 0) * (prozent or 0.33))
+end
+
+-- Verfall einer Zusage. verfall = letzter Monat MIT Gueltigkeit + 1 (ab diesem Monat ist sie weg).
+function R.verfallMonat(zusageMonat, gueltigMonate)
+    return zusageMonat + gueltigMonate
+end
+
+-- "ok" | "warnung" (ein Monat vor Verfall) | "verfallen"
+function R.verfallStatus(verfall, monat)
+    if monat >= verfall then return "verfallen" end
+    if monat >= verfall - 1 then return "warnung" end
+    return "ok"
+end
+
+-- ------------------------------------------------------------------ S7: Vorauszahlungen
+
+-- Mai, August, November, Februar: innerhalb des Steuerjahres, nie im April (Bescheid) oder September (Abbuchung)
+R.VZ_TERMINE = { [5] = true, [8] = true, [11] = true, [2] = true }
+R.VZ_RAETEN = 4
+
+function R.vzTermin(moy)
+    return R.VZ_TERMINE[moy] == true
+end
+
+-- Rate je Termin. Null = befreit. freibetrag ist schon mit dem Preisniveau multipliziert.
+function R.vzRate(basis, prozent, freibetrag)
+    basis = basis or 0
+    if basis <= 0 or basis < (freibetrag or 0) then return 0 end
+    return floor(basis * (prozent or 20) / 100)
+end
+
+-- Abrechnung im September: totalTax = Bescheid, gezahlt = Summe der Vorauszahlungen dieses Steuerjahres.
+-- zahlen = was RedTape noch abbuchen soll, erstattung = was HW zurueckbucht, rest = Bescheid minus Vorauszahlungen.
+function R.vzAbrechnung(totalTax, gezahlt)
+    totalTax = totalTax or 0
+    gezahlt = gezahlt or 0
+    local rest = totalTax - gezahlt
+    return { zahlen = math.max(0, rest), erstattung = math.max(0, -rest), rest = rest }
+end
+
+-- naechster Vorauszahlungstermin nach "monat" (fortlaufender Monat)
+function R.naechsterVzTermin(monat)
+    local best
+    for moy in pairs(R.VZ_TERMINE) do
+        local m = R.nextMonthWith(monat, moy)
+        if best == nil or m < best then best = m end
+    end
+    return best
+end
+
+-- ------------------------------------------------------------------ S9: Steuerberater
+
+-- Bescheid mit Berater: rabattProzent weniger. Liefert neue Steuer und den Nachlass.
+function R.beraterSteuer(totalTax, rabattProzent)
+    totalTax = totalTax or 0
+    if totalTax <= 0 then return totalTax, 0 end
+    local neu = floor(totalTax * (100 - (rabattProzent or 5)) / 100)
+    return neu, totalTax - neu
+end
+
+-- Hochrechnung der Steuer des laufenden Steuerjahres.
+-- steuerBisher = Steuer auf den Gewinn seit April (RedTape-Schaetzung), monate = Monate seit April inkl. aktuellem.
+-- Grobe, gerade Hochrechnung; die Ernte ist ungleich verteilt, deshalb steht "Schaetzung" daneben.
+function R.prognose(steuerBisher, monate, vorausGezahlt)
+    steuerBisher = steuerBisher or 0
+    monate = math.max(1, math.min(12, monate or 1))
+    local jahr = floor(steuerBisher * 12 / monate)
+    if jahr < 0 then jahr = 0 end
+    local rest = jahr - (vorausGezahlt or 0)
+    return { bisher = steuerBisher, hochgerechnet = jahr, rest = rest, monate = monate }
+end
+
+-- Monate seit April (April = 1) fuer einen Kalendermonat
+function R.monateSeitApril(moy)
+    return ((moy - 4) % 12) + 1
+end
+
+-- ------------------------------------------------------------------ S10: Jahresabschluss
+
+-- Kategorien wie in RedTapes TaxSystem.lua:357-410 (Stand 1.0.3.0). Hier nur zur Anzeige, nie fuer die Steuer.
+R.EXPENSE = {}
+R.INCOME = {}
+R.IGNORE = { policyFine = "bussgeld", schemePayout = "praemie", grantReceived = "praemie", taxCost = "steuer" }
+for _, n in ipairs({ "newVehiclesCost", "constructionCost", "newHandtoolsCost", "wagePayment", "newAnimalsCost",
+    "animalUpkeep", "purchaseSeeds", "purchaseFertilizer", "purchaseFuel", "purchaseSaplings", "purchaseWater",
+    "purchaseBales", "purchasePallets", "purchaseConsumable", "fieldPurchase", "vehicleLeasingCost", "loanInterest",
+    "vehicleRunningCost", "propertyMaintenance", "productionCosts", "grantApplicationCost", "invoiceExpense",
+    "bankLoanInterest" }) do R.EXPENSE[n] = true end
+for _, n in ipairs({ "soldVehicles", "soldBuildings", "soldHandtools", "soldMilk", "soldAnimals", "harvestIncome",
+    "missionIncome", "fieldSelling", "propertyIncome", "soldProducts", "incomeBga", "soldWood", "soldBales",
+    "expenses", "invoiceIncome" }) do R.INCOME[n] = true end
+R.INTEREST = { bankLoanInterest = true, loanInterest = true }
+
+-- lineItems = { [monat] = { {statistic=, amount=}, ... } } eines Hofs, von/bis = fortlaufende Monate (einschliesslich)
+-- Ergebnis: { umsatz, kosten, praemien, bussgeld, steuern (gezahlt, netto), zinsen, monate = Anzahl Monate mit Daten }
+function R.abschluss(lineItems, von, bis)
+    local s = { umsatz = 0, kosten = 0, praemien = 0, bussgeld = 0, steuern = 0, zinsen = 0, monate = 0 }
+    for month, items in pairs(lineItems or {}) do
+        if type(month) == "number" and month >= von and month <= bis and type(items) == "table" then
+            local any = false
+            for _, item in ipairs(items) do
+                local stat, amount = item.statistic, item.amount or 0
+                any = true
+                if stat == "other" then
+                    if amount >= 0 then s.umsatz = s.umsatz + amount else s.kosten = s.kosten - amount end
+                elseif R.EXPENSE[stat] then
+                    s.kosten = s.kosten - amount
+                    if R.INTEREST[stat] then s.zinsen = s.zinsen - amount end
+                elseif R.INCOME[stat] then
+                    s.umsatz = s.umsatz + amount
+                elseif R.IGNORE[stat] == "bussgeld" then
+                    s.bussgeld = s.bussgeld - amount
+                elseif R.IGNORE[stat] == "praemie" then
+                    s.praemien = s.praemien + amount
+                elseif R.IGNORE[stat] == "steuer" then
+                    s.steuern = s.steuern - amount
+                end
+            end
+            if any then s.monate = s.monate + 1 end
+        end
+    end
+    for k, v in pairs(s) do s[k] = floor(v + 0.5) end
+    s.ergebnis = s.umsatz - s.kosten + s.praemien - s.bussgeld      -- vor Steuern
+    s.gewinn = s.ergebnis - s.steuern                                -- nach Steuern
+    return s
+end
+
+-- Zwei Summen "durch Hofwirtschaft": arten = { art -> Summe }, ausgeschlossen = { art = true } (reine Steuer-Zeitverschiebung)
+function R.hwSummen(arten, ausgeschlossen)
+    local kosten, einnahmen = 0, 0
+    for art, v in pairs(arten or {}) do
+        if not (ausgeschlossen or {})[art] then
+            if v < 0 then kosten = kosten - v else einnahmen = einnahmen + v end
+        end
+    end
+    return kosten, einnahmen
+end

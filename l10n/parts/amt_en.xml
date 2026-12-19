@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<l10n>
+    <texts>
+        <!-- Months -->
+        <text name="hw_amt_monat_1" text="January"/>
+        <text name="hw_amt_monat_2" text="February"/>
+        <text name="hw_amt_monat_3" text="March"/>
+        <text name="hw_amt_monat_4" text="April"/>
+        <text name="hw_amt_monat_5" text="May"/>
+        <text name="hw_amt_monat_6" text="June"/>
+        <text name="hw_amt_monat_7" text="July"/>
+        <text name="hw_amt_monat_8" text="August"/>
+        <text name="hw_amt_monat_9" text="September"/>
+        <text name="hw_amt_monat_10" text="October"/>
+        <text name="hw_amt_monat_11" text="November"/>
+        <text name="hw_amt_monat_12" text="December"/>
+        <text name="hw_amt_gebaeude_unbekannt" text="building"/>
+
+        <!-- Sections and buttons -->
+        <text name="hw_amt_sec_antraege" text="Office: grant applications"/>
+        <text name="hw_amt_sec_steuer" text="Office: taxes"/>
+        <text name="hw_amt_sec_prognose" text="Office: tax forecast"/>
+        <text name="hw_amt_sec_abschluss" text="Office: annual statement"/>
+        <text name="hw_amt_btn_berater_ja" text="Hire tax adviser"/>
+        <text name="hw_amt_btn_berater_nein" text="Cancel tax adviser"/>
+
+        <!-- Proofs -->
+        <text name="hw_amt_nw_verwarnung" text="no open warnings or dunning notices"/>
+        <text name="hw_amt_nw_eigenanteil" text="own share covered"/>
+        <text name="hw_amt_nw_flaeche" text="minimum land"/>
+        <text name="hw_amt_grund_verwarnung" text="There are %s open warnings in the paperwork. Fix the violations (paperwork, policies) and apply again in the next window."/>
+        <text name="hw_amt_grund_mahnung" text="The bank is dunning you (level %s). Bring the account back into the black, then apply again."/>
+        <text name="hw_amt_grund_verwarnung_mahnung" text="There are %s open warnings and the bank is dunning you (level %s). Fix the violations and bring the account back into the black."/>
+        <text name="hw_amt_grund_eigenanteil" text="Own share not covered: account and free credit line together %s, %s needed. Save up, sell goods or pick a cheaper building."/>
+        <text name="hw_amt_grund_flaeche" text="Not enough own land: %s ha owned, %s ha needed. Buy more land."/>
+
+        <!-- Messages -->
+        <text name="hw_amt_antrag_zu" text="Application not accepted: grants are only available in the application windows (February to March and August to September). The next window opens in %s. Nothing was charged."/>
+        <text name="hw_amt_fenster_offen" text="The application window for building grants is open until the end of %s."/>
+        <text name="hw_amt_fenster_zu" text="The application window for building grants closes at the end of %s. If you want to apply, do it now."/>
+        <text name="hw_amt_intro_a1" text="Building grants will only be available in the application windows (February to March, August to September). Approvals expire after 6 months, and the office checks three proofs."/>
+        <text name="hw_amt_zusage" text="Grant for %s approved: %s. Valid until the end of %s - build by then or the approval expires."/>
+        <text name="hw_amt_zusage_warnung" text="Your grant approval for %s expires unless you build by the end of %s."/>
+        <text name="hw_amt_zusage_verfallen" text="The grant approval for %s has expired because it was not built in time. You can apply again in the next application window."/>
+        <text name="hw_amt_nachfrist" text="Grant for %s: proofs are still missing (%s). You have until the end of %s to hand them in. %s"/>
+        <text name="hw_amt_abgelehnt" text="Grant for %s rejected. %s The application fee is not refunded."/>
+        <text name="hw_amt_berater_an" text="Tax adviser hired: fee %s for this year. Your April tax statement will be lower, and the tax forecast is unlocked."/>
+        <text name="hw_amt_berater_zurueck" text="Tax adviser cancelled: fee %s refunded."/>
+        <text name="hw_amt_berater_ab_januar" text="The tax adviser can only be changed in January. Your choice applies from next January."/>
+        <text name="hw_amt_vz_befreit" text="No advance tax payments: your last tax was below %s."/>
+        <text name="hw_amt_vz_gebucht" text="Advance tax payment %s of 4 charged: %s. It will be offset against the statement in September."/>
+        <text name="hw_amt_vz_verrechnet" text="Tax: advance payments of %s were offset. The remainder was charged: %s."/>
+        <text name="hw_amt_vz_erstattet" text="Tax: you prepaid %s, the statement is only %s. Refunded: %s."/>
+        <text name="hw_amt_intro_s7" text="Advance tax payments: four instalments a year of %s each, offset against the statement in September."/>
+        <text name="hw_amt_note_berater" text="Tax adviser: %s %% less tax (-%s)"/>
+        <text name="hw_amt_note_vz_rest" text="Advance payments %s, remainder %s (charged in September)"/>
+        <text name="hw_amt_note_vz_erstattung" text="Advance payments %s, refund %s (in September)"/>
+        <text name="hw_amt_report_berater" text="Tax adviser fee"/>
+
+        <!-- Due items -->
+        <text name="hw_amt_due_verfall" text="Grant approval for %s expires: build!"/>
+        <text name="hw_amt_due_nachfrist" text="Grant for %s: hand in missing proofs"/>
+        <text name="hw_amt_due_steuer" text="Tax (statement minus advance payments)"/>
+        <text name="hw_amt_due_erstattung" text="Tax refund"/>
+        <text name="hw_amt_due_vz" text="Advance tax payment"/>
+        <text name="hw_amt_due_berater" text="Tax adviser (annual fee)"/>
+
+        <!-- Menu rows -->
+        <text name="hw_amt_r_antraege" text="Grant applications"/>
+        <text name="hw_amt_r_aus" text="This feature is switched off."/>
+        <text name="hw_amt_r_intro" text="Introduction: the new rules apply from %s, until then hints only."/>
+        <text name="hw_amt_r_fenster_offen" text="Application window: open until the end of %s"/>
+        <text name="hw_amt_r_fenster_zu" text="Application window: closed, the next one opens in %s"/>
+        <text name="hw_amt_r_fenster_info" text="Windows: February to March and August to September. Approvals last 6 months."/>
+        <text name="hw_amt_r_nachweise" text="What the office checks before approving"/>
+        <text name="hw_amt_r_nw_verwarnung_ok" text="No open warnings or dunning notices"/>
+        <text name="hw_amt_r_nw_verwarnung_offen" text="Open warnings: %s, bank dunning level: %s"/>
+        <text name="hw_amt_r_nw_eigenanteil" text="Own share: account plus free credit line %s - at %s %% own share that covers buildings up to %s"/>
+        <text name="hw_amt_r_nw_flaeche_ok" text="Minimum land: %s ha owned (needed: %s ha)"/>
+        <text name="hw_amt_r_nw_flaeche_offen" text="Minimum land: %s ha owned (needed: %s ha)"/>
+        <text name="hw_amt_r_laufend" text="Current applications"/>
+        <text name="hw_amt_r_zusage" text="%s: approved for %s, valid until the end of %s - build by then"/>
+        <text name="hw_amt_r_nachfrist" text="%s: grace period until the end of %s - missing"/>
+        <text name="hw_amt_r_pruefung" text="%s: will be assessed in %s"/>
+        <text name="hw_amt_r_steuer" text="Taxes"/>
+        <text name="hw_amt_r_berater_an" text="Tax adviser: hired - %s %% less tax in the statement"/>
+        <text name="hw_amt_r_berater_aus" text="No tax adviser (no disadvantage). With adviser: %s a year, in return %s %% less tax and a tax forecast."/>
+        <text name="hw_amt_r_berater_info" text="The tax adviser can only be changed in January (yearly planning)."/>
+        <text name="hw_amt_r_vz_befreit" text="Advance payments: exempt (last tax below %s)"/>
+        <text name="hw_amt_r_vz_rate" text="Advance payment per quarter (%s %% of the last tax)"/>
+        <text name="hw_amt_r_vz_bisher" text="Already prepaid this tax year"/>
+        <text name="hw_amt_r_vz_noch_nicht" text="Advance payments start after the first tax statement in April."/>
+        <text name="hw_amt_r_vz_naechstes_jahr" text="The first advance payment is calculated at the next due date."/>
+        <text name="hw_amt_r_vz_info" text="Due dates: May, August, November, February. Offset against the statement in September."/>
+        <text name="hw_amt_r_sept_zahlen" text="Still to pay after advance payments (charged in %s)"/>
+        <text name="hw_amt_r_sept_erstattung" text="Refund when settled in %s"/>
+        <text name="hw_amt_r_prognose" text="Tax forecast"/>
+        <text name="hw_amt_r_prognose_ohne" text="With a tax adviser you see a forecast of your tax here. Hire one in January under Taxes."/>
+        <text name="hw_amt_r_prognose_keine" text="No figures for a forecast yet."/>
+        <text name="hw_amt_r_prognose_bisher" text="Tax so far (since April, %s months)"/>
+        <text name="hw_amt_r_prognose_jahr" text="Projected for the tax year"/>
+        <text name="hw_amt_r_prognose_rest" text="Still to pay after advance payments (charged in %s)"/>
+        <text name="hw_amt_r_prognose_info" text="Rough estimate: the harvest is not spread evenly over the year."/>
+        <text name="hw_amt_r_ab_kopf" text="Annual statement %s"/>
+        <text name="hw_amt_r_ab_kopf_laufend" text="Annual statement %s (so far)"/>
+        <text name="hw_amt_r_ab_leer" text="No bookings yet this year."/>
+        <text name="hw_amt_r_ab_umsatz" text="Revenue"/>
+        <text name="hw_amt_r_ab_kosten" text="Costs"/>
+        <text name="hw_amt_r_ab_praemien" text="Premiums and grants"/>
+        <text name="hw_amt_r_ab_bussgeld" text="Fines"/>
+        <text name="hw_amt_r_ab_ergebnis" text="Result before tax"/>
+        <text name="hw_amt_r_ab_steuern" text="Taxes (paid)"/>
+        <text name="hw_amt_r_ab_gewinn" text="Profit after tax"/>
+        <text name="hw_amt_r_ab_bank" text="Bank and debts"/>
+        <text name="hw_amt_r_ab_zinsen" text="Loan interest"/>
+        <text name="hw_amt_r_ab_schulden" text="Debts to the bank"/>
+        <text name="hw_amt_r_ab_quote" text="Debts relative to revenue: %s %%"/>
+        <text name="hw_amt_r_ab_rahmen" text="Free credit line"/>
+        <text name="hw_amt_r_ab_keine_bank" text="No bank data available."/>
+        <text name="hw_amt_r_ab_konto" text="Account balance today"/>
+        <text name="hw_amt_r_ab_verlust" text="Loss carried forward"/>
+        <text name="hw_amt_r_ab_hw" text="Caused by Farm Economy"/>
+        <text name="hw_amt_r_ab_hw_kosten" text="Costs caused by Farm Economy"/>
+        <text name="hw_amt_r_ab_hw_einnahmen" text="Income caused by Farm Economy"/>
+        <text name="hw_amt_plan_steuerberater" text="Tax adviser (fee in January)"/>
+        <text name="hw_amt_opt_nein" text="no adviser"/>
+        <text name="hw_amt_opt_ja" text="with adviser"/>
+    </texts>
+</l10n>
