@@ -25,7 +25,8 @@ local function onRegister(ctx)
     A.grants.install()
     A.tax.install()
 
-    HW.plan.register("amt", { key = "steuerberater", optionen = { "nein", "ja" }, start = "nein", vorgabe = "wie_vorjahr" })
+    HW.plan.register("amt", { key = "steuerberater", titel = "hw_amt_plan_steuerberater", optionen = { "nein", "ja" },
+        optionTexte = { nein = "hw_amt_opt_nein", ja = "hw_amt_opt_ja" }, start = "nein", vorgabe = "wie_vorjahr" })
 
     HW.due.add("amt", function(farmId)
         local list = A.grants.due(farmId)
@@ -36,7 +37,8 @@ local function onRegister(ctx)
 
     HW.menu.registerSection("amt", { key = "amt:antraege", reiter = "hof", titel = "hw_amt_sec_antraege", rows = A.grants.rows })
     HW.menu.registerSection("amt", { key = "amt:steuer", reiter = "hof", titel = "hw_amt_sec_steuer", rows = A.tax.rows,
-        actions = { { name = "berater_ja", titel = "hw_amt_btn_berater_ja" }, { name = "berater_nein", titel = "hw_amt_btn_berater_nein" } } })
+        actions = { { name = "berater_ja", titel = "hw_amt_btn_berater_ja", confirm = true },
+            { name = "berater_nein", titel = "hw_amt_btn_berater_nein" } } })
     HW.menu.registerSection("amt", { key = "amt:prognose", reiter = "jahr", titel = "hw_amt_sec_prognose", rows = A.report.prognoseRows })
     HW.menu.registerSection("amt", { key = "amt:abschluss", reiter = "jahr", titel = "hw_amt_sec_abschluss", rows = A.report.rows })
 end
@@ -96,7 +98,7 @@ end
 -- hwTest amt <fall>: nur Anzeige und Rechenprobe, bucht nichts
 function A.selfAction(farmId, args)
     local fall = type(args) == "table" and (args[1] or args.fall) or nil
-    if fall == "rows" then
+    if fall == "zeilen" then
         local n = 0
         for _, sec in ipairs(HW.menu.collect(farmId)) do
             if sec.modul == "amt" then n = n + #sec.rows end
@@ -111,7 +113,7 @@ local function selfTest(ctx)
     local R = A.rules
     local ab = R.vzAbrechnung(10000, 8000)
     if ab.zahlen ~= 2000 or ab.erstattung ~= 0 then return false, "Abrechnung falsch" end
-    if R.taxYear(16) ~= 0 then return false, "Steuerjahr falsch" end
+    if R.taxYear(16) ~= 1 or R.taxYear(15) ~= 0 then return false, "Steuerjahr falsch" end
     return true, ""
 end
 
@@ -120,6 +122,7 @@ HW.registerModule({
     bausteine = { "A1", "A3", "S7", "S9", "S10" },
     needs = { redTape = true, bankCredit = false },
     saveVersion = 1,
+    tests = { "zeilen" },
     settings = {
         { "A1", "zusageMonate", 6, 1, 24 },
         { "A3", "eigenanteilProzent", 50, 0, 100 },

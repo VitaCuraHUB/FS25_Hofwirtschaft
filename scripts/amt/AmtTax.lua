@@ -205,6 +205,9 @@ function T.onHour()
 end
 
 -- ------------------------------------------------------------------ Anzeige (Server)
+-- Zeilenformat des Kerns (Vertrag v2): { Zelle1, Zelle2, Zelle3 }.
+
+local row = A.row
 
 function T.statementOf(farmId)
     local ts = T.system()
@@ -232,11 +235,12 @@ function T.prognose(farmId)
     return R.prognose(bisher, R.monateSeitApril(R.moyOf(monat)), gezahlt)
 end
 
-local row = function(...) return A.row(...) end
+function T.honorar()
+    return math.floor(A.cfg("S9", "honorar", 2500) * A.index() + 0.5)
+end
 
 function T.rows(farmId)
     local rows = {}
-    rows[#rows + 1] = row("kopf", "hw_amt_r_steuer")
     local monat = HW.month()
     local jahr = R.taxYear(monat)
 
@@ -244,47 +248,46 @@ function T.rows(farmId)
     if HW.settings.isOn("S9") then
         local b = S.berater[farmId]
         if b ~= nil and b.aktiv then
-            rows[#rows + 1] = row("zeile", "hw_amt_r_berater_an", { A.cfg("S9", "rabattProzent", 5) }, b.gezahlt, true)
+            rows[#rows + 1] = row("hw_amt_r_berater_an", { A.cfg("S9", "rabattProzent", 5) }, { geld = -(b.gezahlt or 0) })
         else
-            local fee = math.floor(A.cfg("S9", "honorar", 2500) * A.index() + 0.5)
-            rows[#rows + 1] = row("zeile", "hw_amt_r_berater_aus", { A.money(fee), A.cfg("S9", "rabattProzent", 5) }, fee, false)
+            rows[#rows + 1] = row("hw_amt_r_berater_aus", { { geld = T.honorar() }, A.cfg("S9", "rabattProzent", 5) })
         end
-        rows[#rows + 1] = row("hinweis", "hw_amt_r_berater_info")
+        rows[#rows + 1] = row("hw_amt_r_berater_info")
     end
 
     -- Vorauszahlungen
     if HW.settings.isOn("S7") then
         if HW.intro("S7") then
-            rows[#rows + 1] = row("hinweis", "hw_amt_r_intro", { A.monthName(R.moyOf(HW.settings.introEnd("S7"))) })
+            rows[#rows + 1] = row("hw_amt_r_intro", { { monat = HW.settings.introEnd("S7") } })
         end
         local v = (S.vz[farmId] or {})[jahr]
         local st = T.statementOf(farmId)
         if v ~= nil then
             if v.befreit then
-                rows[#rows + 1] = row("zeile", "hw_amt_r_vz_befreit", { A.money(A.cfg("S7", "freibetrag", 10000) * A.index()) })
+                rows[#rows + 1] = row("hw_amt_r_vz_befreit", { { geld = A.cfg("S7", "freibetrag", 10000) * A.index() } })
             else
-                rows[#rows + 1] = row("zeile", "hw_amt_r_vz_rate", { A.money(v.rate), A.cfg("S7", "quartalProzent", 20) }, v.rate)
-                rows[#rows + 1] = row("zeile", "hw_amt_r_vz_bisher", { A.money(v.summe or 0) }, v.summe or 0)
+                rows[#rows + 1] = row("hw_amt_r_vz_rate", { A.cfg("S7", "quartalProzent", 20) }, { geld = v.rate })
+                rows[#rows + 1] = row("hw_amt_r_vz_bisher", {}, { geld = v.summe or 0 })
             end
         elseif st == nil then
-            rows[#rows + 1] = row("hinweis", "hw_amt_r_vz_noch_nicht")
+            rows[#rows + 1] = row("hw_amt_r_vz_noch_nicht")
         else
-            rows[#rows + 1] = row("hinweis", "hw_amt_r_vz_naechstes_jahr")
+            rows[#rows + 1] = row("hw_amt_r_vz_naechstes_jahr")
         end
-        rows[#rows + 1] = row("hinweis", "hw_amt_r_vz_info")
+        rows[#rows + 1] = row("hw_amt_r_vz_info")
         if st ~= nil and not st.paid then
             local ab = R.vzAbrechnung(st.totalTax or 0, A.vzGezahlt(farmId, R.statementTaxYear(st.month or 0)))
             if ab.rest >= 0 then
-                rows[#rows + 1] = row("warn", "hw_amt_r_sept_zahlen", { A.money(ab.zahlen), A.monthName(9) }, -ab.zahlen)
+                rows[#rows + 1] = row("hw_amt_r_sept_zahlen", { A.monthCell(9) }, { geld = -ab.zahlen })
             else
-                rows[#rows + 1] = row("zeile", "hw_amt_r_sept_erstattung", { A.money(ab.erstattung), A.monthName(9) }, ab.erstattung)
+                rows[#rows + 1] = row("hw_amt_r_sept_erstattung", { A.monthCell(9) }, { geld = ab.erstattung })
             end
         end
     end
     return rows
 end
 
--- Faelligkeiten (B12). Abfluesse negativ.
+-- Faelligkeiten (B12). Abfluesse negativ. text = Schluessel (der Client uebersetzt).
 function T.due(farmId)
     local list = {}
     local monat = HW.month()
@@ -293,9 +296,9 @@ function T.due(farmId)
         if st ~= nil and not st.paid then
             local ab = R.vzAbrechnung(st.totalTax or 0, A.vzGezahlt(farmId, R.statementTaxYear(st.month or 0)))
             list[#list + 1] = { monat = R.nextMonthWith(monat - 1, 9),
-                text = A.text(ab.rest >= 0 and "hw_amt_due_steuer" or "hw_amt_due_erstattung"), betrag = -ab.rest }
+                text = ab.rest >= 0 and "hw_amt_due_steuer" or "hw_amt_due_erstattung", betrag = -ab.rest }
         end
-        if st ~= nil then
+        if st ~= nil and not HW.intro("S7") then
             local nm = R.naechsterVzTermin(monat - 1)       -- einschliesslich des laufenden Monats
             local v = (S.vz[farmId] or {})[R.taxYear(nm)]
             local rate = v ~= nil and v.rate or nil
@@ -304,8 +307,8 @@ function T.due(farmId)
                 rate = R.vzRate(st.totalTax or 0, A.cfg("S7", "quartalProzent", 20), A.cfg("S7", "freibetrag", 10000) * A.index())
                 befreit = rate == 0
             end
-            if rate ~= nil and rate > 0 and not befreit and not HW.intro("S7") then
-                list[#list + 1] = { monat = nm, text = A.text("hw_amt_due_vz"), betrag = -rate }
+            if rate ~= nil and rate > 0 and not befreit and not (v ~= nil and v.gezahlt[R.moyOf(nm)] ~= nil) then
+                list[#list + 1] = { monat = nm, text = "hw_amt_due_vz", betrag = -rate }
             end
         end
     end
@@ -313,8 +316,7 @@ function T.due(farmId)
         local nm = R.nextMonthWith(monat - 1, 1)
         local b = S.berater[farmId]
         if not (b ~= nil and b.aktiv and b.jahr == R.yearOf(nm)) then
-            list[#list + 1] = { monat = nm, text = A.text("hw_amt_due_berater"),
-                betrag = -math.floor(A.cfg("S9", "honorar", 2500) * A.index() + 0.5) }
+            list[#list + 1] = { monat = nm, text = "hw_amt_due_berater", betrag = -T.honorar() }
         end
     end
     return list

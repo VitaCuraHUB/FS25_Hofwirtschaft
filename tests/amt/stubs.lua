@@ -59,6 +59,17 @@ function Stub.loadRT()
     g_storeManager.items["buildings/halle.xml"] = { name = "Maschinenhalle" }
     g_storeManager.items["buildings/silo.xml"] = { name = "Getreidesilo" }
 
+    -- "Spielstand" von RedTape: Tests koennen AMT_SAVED_GRANTS (Tabelle id -> Antrag) setzen; sie liegt nach loadMap im GrantSystem
+    local origLoadMap = E.RedTape.loadMap
+    function E.RedTape:loadMap()
+        origLoadMap(self)
+        for id, g in pairs(AMT_SAVED_GRANTS or {}) do
+            local copy = {}
+            for k, v in pairs(g) do copy[k] = v end
+            self.GrantSystem.grants[id] = copy
+        end
+    end
+
     -- Zugriff auf die einzige TaxSystem-Instanz (nach loadMap)
     function E.TaxSystemInstance() return g_currentMission.RedTape.TaxSystem end
 

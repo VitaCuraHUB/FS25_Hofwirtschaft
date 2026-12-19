@@ -44,6 +44,23 @@ function A.monthName(moy)
     return A.text("hw_amt_monat_" .. tostring(moy))
 end
 
+-- Menue-Zeile im Zellformat des Kerns (Vertrag v2): { Zelle1, Zelle2, Zelle3 }. Zelle 1 ist ein Textschluessel
+-- mit Platzhaltern { key = "hw_amt_...", arg1, arg2 }; Argumente duerfen selbst Zellen sein ({ geld = 5 }, { monat = 27 }).
+-- Der Client uebersetzt - der Server kennt seine Sprache nicht.
+function A.row(key, args, c2, c3)
+    local cell = { key = key }
+    for i, a in ipairs(args or {}) do cell[i] = a end
+    local r = { cell, "", "" }
+    if c2 ~= nil then r[2] = c2 end
+    if c3 ~= nil then r[3] = c3 end
+    return r
+end
+
+-- Kalendermonat (ohne Jahr) als Zelle: der Textschluessel wird beim Client uebersetzt
+function A.monthCell(moy)
+    return { key = "hw_amt_monat_" .. tostring(moy) }
+end
+
 -- Namen eines Gebaeudes aus dem Shop (xmlFilename), sonst ein neutraler Text
 function A.storeName(xmlFilename)
     local name = nil
@@ -62,7 +79,9 @@ function A.farmIds()
         local list = g_farmManager.farms
         if type(list) == "table" then
             for _, f in ipairs(list) do
-                if f.farmId ~= nil and f.farmId > 0 then ids[#ids + 1] = f.farmId end
+                if f.farmId ~= nil and f.farmId > 0 and (HW.vehicles == nil or HW.vehicles.isRealFarm == nil or HW.vehicles.isRealFarm(f.farmId)) then
+                    ids[#ids + 1] = f.farmId
+                end
             end
         end
     end)

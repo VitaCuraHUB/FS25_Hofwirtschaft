@@ -353,46 +353,40 @@ function G.fensterHinweise(monat)
 end
 
 -- ------------------------------------------------------------------ Menue-Zeilen (Server)
+-- Zeilenformat des Kerns (Vertrag v2): { Zelle1, Zelle2, Zelle3 }. Schluessel und Zahlen, keine fertigen Saetze.
 
-local function row(t, key, args, v, ok)
-    local r = { t = t, key = key, a = args or {}, text = A.text(key, unpackFn(args or {})) }
-    if v ~= nil then r.v = v end
-    if ok ~= nil then r.ok = ok end
-    return r
-end
-A.row = row
+local row = A.row
 
 function G.rows(farmId)
     local rows = {}
-    rows[#rows + 1] = row("kopf", "hw_amt_r_antraege")
     if not HW.settings.isOn("A1") then
-        rows[#rows + 1] = row("hinweis", "hw_amt_r_aus")
+        rows[#rows + 1] = row("hw_amt_r_aus")
         return rows
     end
     local moy = HW.monthOfYear()
     if HW.intro("A1") then
-        rows[#rows + 1] = row("hinweis", "hw_amt_r_intro", { A.monthName(R.moyOf(HW.settings.introEnd("A1"))) })
+        rows[#rows + 1] = row("hw_amt_r_intro", { { monat = HW.settings.introEnd("A1") } })
     end
     if R.fensterOffen(moy) then
         local letzter = (moy <= 3) and 3 or 9
-        rows[#rows + 1] = row("zeile", "hw_amt_r_fenster_offen", { A.monthName(letzter) }, nil, true)
+        rows[#rows + 1] = row("hw_amt_r_fenster_offen", { A.monthCell(letzter) })
     else
-        rows[#rows + 1] = row("zeile", "hw_amt_r_fenster_zu", { A.monthName(R.naechsteOeffnung(moy)) }, nil, false)
+        rows[#rows + 1] = row("hw_amt_r_fenster_zu", { A.monthCell(R.naechsteOeffnung(moy)) })
     end
-    rows[#rows + 1] = row("hinweis", "hw_amt_r_fenster_info")
+    rows[#rows + 1] = row("hw_amt_r_fenster_info")
 
-    -- Nachweise vorab (ohne Bausumme): was das Amt vor einer Zusage prueft
+    -- Nachweise vorab (ohne Bausumme): was das Amt vor einer Zusage prueft; Zelle 2 = erfuellt ja/nein
     local inp = G.gather(farmId, 0)
     local cfg = G.cfgNachweise()
     local checks = R.nachweise(inp, cfg)
-    rows[#rows + 1] = row("kopf", "hw_amt_r_nachweise")
+    rows[#rows + 1] = row("hw_amt_r_nachweise")
     local c1, c2, c3 = checks[1], checks[2], checks[3]
-    rows[#rows + 1] = row("nachweis", c1.ok and "hw_amt_r_nw_verwarnung_ok" or "hw_amt_r_nw_verwarnung_offen",
-        c1.ok and {} or { c1.verwarnungen, c1.mahnstufe }, nil, c1.ok)
+    rows[#rows + 1] = row(c1.ok and "hw_amt_r_nw_verwarnung_ok" or "hw_amt_r_nw_verwarnung_offen",
+        c1.ok and {} or { c1.verwarnungen, c1.mahnstufe }, c1.ok)
     local maxBau = cfg.anteilProzent > 0 and math.floor(c2.ist * 100 / cfg.anteilProzent) or c2.ist
-    rows[#rows + 1] = row("nachweis", "hw_amt_r_nw_eigenanteil", { A.money(c2.ist), cfg.anteilProzent, A.money(maxBau) }, c2.ist, c2.ok or c2.ist > 0)
-    rows[#rows + 1] = row("nachweis", c3.ok and "hw_amt_r_nw_flaeche_ok" or "hw_amt_r_nw_flaeche_offen",
-        { string.format("%.1f", c3.ist), string.format("%.1f", c3.soll) }, nil, c3.ok)
+    rows[#rows + 1] = row("hw_amt_r_nw_eigenanteil", { { geld = c2.ist }, cfg.anteilProzent, { geld = maxBau } })
+    rows[#rows + 1] = row(c3.ok and "hw_amt_r_nw_flaeche_ok" or "hw_amt_r_nw_flaeche_offen",
+        { string.format("%.1f", c3.ist), string.format("%.1f", c3.soll) }, c3.ok)
 
     -- laufende Antraege des Hofs
     local gs = G.system()
@@ -403,38 +397,43 @@ function G.rows(farmId)
             if grant.farmId == farmId and (grant.status == st.PENDING or grant.status == st.APPROVED) then ids[#ids + 1] = id end
         end
         table.sort(ids)
-        if #ids > 0 then rows[#rows + 1] = row("kopf", "hw_amt_r_laufend") end
+        if #ids > 0 then rows[#rows + 1] = row("hw_amt_r_laufend") end
         for _, id in ipairs(ids) do
             local grant, s = gs.grants[id], S.grants[id] or {}
             local name = A.storeName(grant.xmlFile)
             if grant.status == st.APPROVED then
-                local bis = (s.verfall or 0) > 0 and A.monthName(R.moyOf(s.verfall - 1)) or "-"
-                rows[#rows + 1] = row("zeile", "hw_amt_r_zusage", { name, A.money(grant.amount or 0), bis }, grant.amount or 0)
+                local bis = (s.verfall or 0) > 0 and A.monthCell(R.moyOf(s.verfall - 1)) or "-"
+                rows[#rows + 1] = row("hw_amt_r_zusage", { name, { geld = grant.amount or 0 }, bis })
             elseif (s.nachfristBis or 0) > 0 then
                 local offen = {}
-                for _, oid in ipairs(s.offen or {}) do offen[#offen + 1] = G.nachweisName(oid) end
-                rows[#rows + 1] = row("warn", "hw_amt_r_nachfrist", { name, A.monthName(R.moyOf(s.nachfristBis - 1)), joinTexts(offen, ", ") })
+                for _, oid in ipairs(s.offen or {}) do offen[#offen + 1] = "hw_amt_nw_" .. oid end
+                -- die Namen der offenen Nachweise stehen als Schluessel dahinter (Zelle 2 und 3)
+                rows[#rows + 1] = row("hw_amt_r_nachfrist", { name, A.monthCell(R.moyOf(s.nachfristBis - 1)) }, offen[1] or "", offen[2] or "")
             else
-                rows[#rows + 1] = row("zeile", "hw_amt_r_pruefung", { name, A.monthName(R.moyOf(grant.assessmentMonth or HW.month())) })
+                rows[#rows + 1] = row("hw_amt_r_pruefung", { name, A.monthCell(R.moyOf(grant.assessmentMonth or HW.month())) })
             end
         end
     end
     return rows
 end
 
--- Faelligkeiten fuer die Uebersicht (B12): { {monat=, text=, betrag=} }
+-- Faelligkeiten fuer die Uebersicht (B12): { {monat=, text=, betrag=} }; text ist ein Schluessel oder { key = ... }
 function G.due(farmId)
     local list = {}
     local gs = G.system()
     if gs == nil then return list end
     local st = G.statusIds()
-    for id, grant in pairs(gs.grants or {}) do
+    local ids = {}
+    for id in pairs(gs.grants or {}) do ids[#ids + 1] = id end
+    table.sort(ids)
+    for _, id in ipairs(ids) do
+        local grant = gs.grants[id]
         local s = S.grants[id]
         if grant.farmId == farmId and s ~= nil then
             if grant.status == st.APPROVED and (s.verfall or 0) > 0 then
-                list[#list + 1] = { monat = s.verfall - 1, text = A.text("hw_amt_due_verfall", A.storeName(grant.xmlFile)), betrag = 0 }
+                list[#list + 1] = { monat = s.verfall - 1, text = { key = "hw_amt_due_verfall", A.storeName(grant.xmlFile) }, betrag = 0 }
             elseif grant.status == st.PENDING and (s.nachfristBis or 0) > 0 then
-                list[#list + 1] = { monat = s.nachfristBis - 1, text = A.text("hw_amt_due_nachfrist", A.storeName(grant.xmlFile)), betrag = 0 }
+                list[#list + 1] = { monat = s.nachfristBis - 1, text = { key = "hw_amt_due_nachfrist", A.storeName(grant.xmlFile) }, betrag = 0 }
             end
         end
     end
