@@ -1,0 +1,4 @@
+-- FS25_Hofwirtschaft - Bank (Modul 4), Kuerzel "bank".
+-- STUB des Kerns: Diese Datei steht fest in modDesc.xml. Die Modul-Sitzung fuellt sie und laedt weitere
+-- eigene Dateien mit HW.include("bank", "Datei.lua") aus scripts/bank/ nach.
+-- Regeln: MODULE-ANLEITUNG.md. Anmelden mit HW.registerModule({ id = "bank", ... }).

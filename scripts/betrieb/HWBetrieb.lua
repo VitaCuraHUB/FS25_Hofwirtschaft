@@ -1,0 +1,4 @@
+-- FS25_Hofwirtschaft - Betrieb (Modul 5), Kuerzel "btr".
+-- STUB des Kerns: Diese Datei steht fest in modDesc.xml. Die Modul-Sitzung fuellt sie und laedt weitere
+-- eigene Dateien mit HW.include("btr", "Datei.lua") aus scripts/betrieb/ nach.
+-- Regeln: MODULE-ANLEITUNG.md. Anmelden mit HW.registerModule({ id = "btr", ... }).

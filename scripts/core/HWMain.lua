@@ -1,0 +1,204 @@
+-- FS25_Hofwirtschaft - Ablauf (Bauplan 2.2). Gehoert dem Kern. Wird als LETZTE Datei geladen.
+-- Phase 1  loadMap                 Einstellungen (Server), Schutzschicht, Monats-Haken, onRegister
+-- Phase 2  loadMission00Finished   nach BankCredit: MoneyTypes, Bonitaet, Spielstand laden, onBankReady
+--                                  (liegt BC noch nicht vor, wandert Phase 2 vor RTs onStartMission)
+-- Phase 3  onStartMission          Instanzen, reconcile, onStart, Konsole
+-- G0-ABHAENGIG: Punkt 2 (Reihenfolge). Beide Faelle sind vorbereitet: Schutzschicht wird zur Skript-Ladezeit,
+--   in loadMap, in Phase 2 und vor onStartMission versucht; Phase 2 wird verschoben, wenn BC noch fehlt.
+-- UNGETESTET im Spiel: alle Haken dieser Datei.
+
+HW.main = { phase1Done = false, phase2Done = false, phase3Done = false, preStartHooked = false, registered = {} }
+
+local A = HW.main
+
+-- Modul an/aus nach Betriebszustand, vorhandenen Fremd-Mods und freigegebenen Versionen
+function A.updateModuleStatus()
+    for _, id in ipairs(HW.moduleOrder) do
+        local def = HW.modules[id]
+        local old = HW.moduleStatus[id]
+        local status = "an"
+        if string.sub(old or "", 1, 14) == "aus: reconcile" then
+            status = old
+        else
+            local needs = { { def.needs.redTape, HW.access.RT, "RedTape" }, { def.needs.bankCredit, HW.access.BC, "BankCredit" } }
+            for _, n in ipairs(needs) do
+                if n[1] then
+                    if not HW.access.present(n[2]) then
+                        status = "aus: " .. n[3] .. " fehlt"
+                    elseif HW.isServer() and not HW.access.released(n[2]) then
+                        status = "aus: Version von " .. n[3] .. " nicht freigegeben"
+                    elseif not HW.isServer() and HW.settings.clientUsable ~= nil and HW.settings.clientUsable[n[2]] == false then
+                        status = "aus: Version von " .. n[3] .. " nicht freigegeben"
+                    end
+                end
+            end
+        end
+        if status == "an" and A.phase1Done and not A.registered[id] then
+            status = "aus: Neustart noetig"     -- onRegister lief in dieser Sitzung nicht
+        end
+        if status ~= old then
+            HW.moduleStatus[id] = status
+            HW.log(id, "Modul " .. status)
+        end
+        -- fachliche Haken des Moduls ruhen, die Schutzschicht bleibt
+        HW.hooks.setEnabled(id, status == "an")
+    end
+end
+
+local function installGuards()
+    HW.money.installTextHook()
+    HW.rt.install()
+    HW.money.installTaxHook()
+    HW.monthRun.install()
+end
+
+-- ------------------------------------------------------------------ Phase 1
+
+function A:loadMap()
+    HW.access.phase = 1
+    if HW.isServer() then HW.settings.load() end
+    A.updateModuleStatus()
+    installGuards()
+    for _, id in ipairs(HW.moduleOrder) do
+        if HW.isModuleOn(id) then
+            A.registered[id] = true
+            HW.call(id, "onRegister", HW.ctx(id))
+        end
+    end
+    A.phase1Done = true
+    HW.rt.install()
+    -- spaet vorangestellt: laeuft VOR RedTapes onStartMission (dort kann sofort periodChanged laufen)
+    if not A.preStartHooked and FSBaseMission ~= nil then
+        FSBaseMission.onStartMission = Utils.prependedFunction(FSBaseMission.onStartMission, A.preStart)
+        A.preStartHooked = true
+    end
+    HW.log("core", string.format("Hofwirtschaft %s geladen (%s), Module: %d, RedTape: %s, BankCredit: %s", HW.VERSION,
+        HW.isServer() and "Server" or "Client", #HW.moduleOrder, HW.access.status(HW.access.RT), HW.access.status(HW.access.BC)))
+end
+
+-- ------------------------------------------------------------------ Phase 2
+
+local function bcReady()
+    if not HW.access.present(HW.access.BC) then return true end
+    return g_currentMission ~= nil and g_currentMission.bankManager ~= nil
+end
+
+function A.phase2(force)
+    if A.phase2Done then return end
+    if not force and not bcReady() then
+        HW.log("core", "Phase 2 verschoben: BankCredit ist noch nicht bereit")
+        return
+    end
+    A.phase2Done = true
+    HW.access.phase = 2
+    installGuards()
+    HW.money.installCollateralHook()
+    HW.money.setupTypes()
+    if HW.isServer() then
+        HW.save.load()
+        A.updateModuleStatus()
+        if HW.state() == "normal" then HW.settings.markIntro(HW.month()) end
+    end
+    HW.rt.refresh()
+    for _, id in ipairs(HW.moduleOrder) do
+        if HW.isModuleOn(id) then HW.call(id, "onBankReady", HW.ctx(id)) end
+    end
+end
+
+function A.onLoadMission00Finished()
+    A.phase2(false)
+end
+
+-- laeuft vor RedTapes onStartMission
+function A.preStart()
+    HW.rt.install()
+    A.phase2(true)
+end
+
+-- ------------------------------------------------------------------ Phase 3
+
+function A.onStartMission()
+    if A.phase3Done then return end
+    A.phase2(true)
+    A.phase3Done = true
+    HW.access.phase = 3
+    HW.money.setupBonitaet()
+    HW.vehicles.install()
+    if HW.isServer() then
+        HW.save.reconcile()
+        HW.net.setState("core", 0)
+    end
+    for _, id in ipairs(HW.moduleOrder) do
+        if HW.isModuleOn(id) then HW.call(id, "onStart", HW.ctx(id)) end
+    end
+    HW.console.register()
+    if g_messageCenter ~= nil and MessageType ~= nil and MessageType.PLAYER_FARM_CHANGED ~= nil then
+        g_messageCenter:subscribe(MessageType.PLAYER_FARM_CHANGED, HW.net.onFarmChanged, HW.net)
+    end
+    HW.log("core", "Start abgeschlossen, Zustand: " .. HW.state())
+end
+
+function A:update(dt)
+    HW.settings.update(dt)
+    HW.net.update(dt)
+end
+
+-- ------------------------------------------------------------------ Speichern, Beitritt
+
+function A.onSave()
+    if HW.isServer() and A.phase2Done then
+        local ok, err = pcall(HW.save.save)
+        if not ok then HW.warnOnce("savefail", "Speichern gescheitert: " .. tostring(err)) end
+    end
+end
+
+function A.onConnectionFinishedLoading(mission, connection)
+    if HW.isServer() and connection ~= nil then
+        pcall(HW.net.onJoin, connection)
+    end
+end
+
+-- ------------------------------------------------------------------ Abbau (Stufe 2 des Abschaltwegs, AP8: Rahmen)
+
+-- S: jedes Modul raeumt in teardown auf, der Kern setzt RT-Werte zurueck, Zustand "abgebaut" wird gespeichert.
+-- Das Trennen des Clients und tools/pruef-abbau.ps1 fehlen noch (AP8).
+function A.teardown()
+    local lines = {}
+    if not HW.isServer() then return { "Abbau nur auf dem Server." } end
+    if HW.state() == "schutz" then
+        return { "Abbau nicht moeglich: Hofwirtschaft laeuft nur mit Schutzschicht (" .. HW.stateReason() .. ")." }
+    end
+    for _, id in ipairs(HW.moduleOrder) do
+        if type(HW.modules[id].teardown) == "function" then
+            local ok, err = HW.call(id, "teardown", HW.ctx(id))
+            lines[#lines + 1] = string.format("Abbau %s: %s", id, ok and "ok" or ("FEHLER " .. tostring(err)))
+        end
+    end
+    HW.rt.resetForeignValues()
+    HW.setState("abgebaut", "hwAbbau")
+    HW.rt.resetForeignValues()
+    local ok = HW.save.save()
+    lines[#lines + 1] = ok and "Zustand 'abgebaut' gespeichert. Jetzt den Server speichern und neu verbinden."
+        or "ACHTUNG: Zustand konnte nicht gespeichert werden."
+    return lines
+end
+
+-- ------------------------------------------------------------------ Haken zur Skript-Ladezeit
+
+installGuards()     -- falls RedTape vor Hofwirtschaft geladen wurde, greift die Schutzschicht schon jetzt
+
+if Mission00 ~= nil then
+    Mission00.loadMission00Finished = Utils.appendedFunction(Mission00.loadMission00Finished, A.onLoadMission00Finished)
+end
+if FSBaseMission ~= nil then
+    FSBaseMission.onStartMission = Utils.appendedFunction(FSBaseMission.onStartMission, A.onStartMission)
+    if FSBaseMission.onConnectionFinishedLoading ~= nil then
+        FSBaseMission.onConnectionFinishedLoading = Utils.appendedFunction(FSBaseMission.onConnectionFinishedLoading,
+            A.onConnectionFinishedLoading)
+    end
+end
+if FSCareerMissionInfo ~= nil and FSCareerMissionInfo.saveToXMLFile ~= nil then
+    FSCareerMissionInfo.saveToXMLFile = Utils.appendedFunction(FSCareerMissionInfo.saveToXMLFile, A.onSave)
+end
+
+addModEventListener(A)

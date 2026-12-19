@@ -1,0 +1,4 @@
+-- FS25_Hofwirtschaft - Programme (Modul 2), Kuerzel "pg".
+-- STUB des Kerns: Diese Datei steht fest in modDesc.xml. Die Modul-Sitzung fuellt sie und laedt weitere
+-- eigene Dateien mit HW.include("pg", "Datei.lua") aus scripts/programme/ nach.
+-- Regeln: MODULE-ANLEITUNG.md. Anmelden mit HW.registerModule({ id = "pg", ... }).

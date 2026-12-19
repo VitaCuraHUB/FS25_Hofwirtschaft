@@ -1,0 +1,4 @@
+-- FS25_Hofwirtschaft - Amt - Antraege und Steuern (Modul 3), Kuerzel "amt".
+-- STUB des Kerns: Diese Datei steht fest in modDesc.xml. Die Modul-Sitzung fuellt sie und laedt weitere
+-- eigene Dateien mit HW.include("amt", "Datei.lua") aus scripts/amt/ nach.
+-- Regeln: MODULE-ANLEITUNG.md. Anmelden mit HW.registerModule({ id = "amt", ... }).

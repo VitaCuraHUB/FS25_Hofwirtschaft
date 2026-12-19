@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<l10n>
+    <texts>
+        <text name="hw_core_titel" text="Hofwirtschaft"/>
+        <text name="hw_core_platzhalter" text="Hofwirtschaft (nicht aktiv)"/>
+        <text name="hw_core_sammelzeile" text="Monatsabrechnung: %s (%d Posten), Details unter Hofwirtschaft"/>
+        <text name="hw_core_konsole" text="%s"/>
+        <text name="hw_core_schutz" text="Hofwirtschaft läuft nur mit Schutzschicht: %s"/>
+        <text name="hw_core_version_aus" text="aus: Version nicht freigegeben"/>
+        <text name="hw_core_einfuehrung" text="Ab Monat %s gilt: %s"/>
+    </texts>
+</l10n>

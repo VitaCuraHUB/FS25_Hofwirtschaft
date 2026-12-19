@@ -1,0 +1,4 @@
+-- FS25_Hofwirtschaft - Richtlinien (Modul 1), Kuerzel "rl".
+-- STUB des Kerns: Diese Datei steht fest in modDesc.xml. Die Modul-Sitzung fuellt sie und laedt weitere
+-- eigene Dateien mit HW.include("rl", "Datei.lua") aus scripts/richtlinien/ nach.
+-- Regeln: MODULE-ANLEITUNG.md. Anmelden mit HW.registerModule({ id = "rl", ... }).

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<l10n>
+    <texts>
+        <text name="hw_core_titel" text="Farm Economy"/>
+        <text name="hw_core_platzhalter" text="Farm Economy (not active)"/>
+        <text name="hw_core_sammelzeile" text="Monthly statement: %s (%d items), details under Farm Economy"/>
+        <text name="hw_core_konsole" text="%s"/>
+        <text name="hw_core_schutz" text="Farm Economy runs with its safety layer only: %s"/>
+        <text name="hw_core_version_aus" text="off: version not approved"/>
+        <text name="hw_core_einfuehrung" text="From month %s on: %s"/>
+    </texts>
+</l10n>

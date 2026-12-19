@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<modDesc descVersion="114">
+    <author>FS25_Hofwirtschaft contributors</author>
+    <version>0.1.0.0</version>
+    <title>
+        <en>Farm Economy Pack</en>
+        <de>Hofwirtschaft</de>
+    </title>
+    <description>
+        <en><![CDATA[Economy pack on top of Red Tape and Bank Credit: own policies, schemes, grant rules, bank rules, taxes, insurance, wages. Under construction - core framework only.
+
+All values come from the server (modSettings/FS25_Hofwirtschaft/hofwirtschaft.xml). Multiplayer and dedicated server.]]></en>
+        <de><![CDATA[Wirtschaftspaket auf Basis von Papierkram (Red Tape) und Bank Credit: eigene Richtlinien, Programme, Antragsregeln, Bankregeln, Steuern, Versicherung, Loehne. Im Aufbau - bisher nur das Kern-Geruest.
+
+Alle Werte kommen vom Server (modSettings/FS25_Hofwirtschaft/hofwirtschaft.xml). Mehrspieler und Dedicated Server.]]></de>
+    </description>
+    <iconFilename>icon_hofwirtschaft.dds</iconFilename>
+    <multiplayer supported="true"/>
+    <l10n filenamePrefix="l10n/translation"/>
+    <extraSourceFiles>
+        <!-- KERN. Reihenfolge nicht aendern. -->
+        <sourceFile filename="scripts/core/HW.lua"/>
+        <sourceFile filename="scripts/core/HWIds.lua"/>
+        <sourceFile filename="scripts/core/HWHooks.lua"/>
+        <sourceFile filename="scripts/core/HWAccess.lua"/>
+        <sourceFile filename="scripts/core/HWSettings.lua"/>
+        <sourceFile filename="scripts/core/HWSave.lua"/>
+        <sourceFile filename="scripts/core/HWMoney.lua"/>
+        <sourceFile filename="scripts/core/HWMonth.lua"/>
+        <sourceFile filename="scripts/core/HWGuard.lua"/>
+        <sourceFile filename="scripts/core/HWNet.lua"/>
+        <sourceFile filename="scripts/core/HWVehicles.lua"/>
+        <sourceFile filename="scripts/core/HWMenu.lua"/>
+        <sourceFile filename="scripts/core/HWConsole.lua"/>
+        <!-- MODULE: je Modul genau diese eine Datei; weitere laedt das Modul mit HW.include nach. -->
+        <sourceFile filename="scripts/richtlinien/HWRichtlinien.lua"/>
+        <sourceFile filename="scripts/programme/HWProgramme.lua"/>
+        <sourceFile filename="scripts/amt/HWAmt.lua"/>
+        <sourceFile filename="scripts/bank/HWBank.lua"/>
+        <sourceFile filename="scripts/betrieb/HWBetrieb.lua"/>
+        <!-- KERN: Ablauf, immer zuletzt -->
+        <sourceFile filename="scripts/core/HWMain.lua"/>
+    </extraSourceFiles>
+</modDesc>

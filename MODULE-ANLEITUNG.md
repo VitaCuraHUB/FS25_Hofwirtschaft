@@ -1,0 +1,221 @@
+# Anleitung für Modul-Sitzungen (FS25_Hofwirtschaft)
+
+Stand 19.12.2026, Vertrag **v1** (`HW.API = 1`), Kern 0.1.0. **Nichts davon ist im Spiel getestet** – alles,
+was einen Lauf im Spiel braucht, heißt „ungetestet" und geht an die Hauptsitzung.
+
+Grundlage: `C:\AlexGameserver\docs\HOFWIRTSCHAFT-BAUPLAN.md` (Abschnitt 3 = dein Modul). Abweichungen des
+Kerns vom Bauplan stehen in `ABWEICHUNGEN.md`. Alex' Entscheidungen nach dem Bauplan gehen vor (unten).
+
+## 1. Dein Bereich
+
+| Modul | Kürzel (`id`) | Ordner | Stub-Datei (fest in `modDesc.xml`) | Texte | Tests |
+|---|---|---|---|---|---|
+| 1 Richtlinien | `rl` | `scripts/richtlinien/` | `HWRichtlinien.lua` | `l10n/parts/rl_de.xml`, `rl_en.xml` | `tests/rl/` |
+| 2 Programme | `pg` | `scripts/programme/` | `HWProgramme.lua` | `pg_*.xml` | `tests/pg/` |
+| 3 Amt | `amt` | `scripts/amt/` | `HWAmt.lua` | `amt_*.xml` | `tests/amt/` |
+| 4 Bank | `bank` | `scripts/bank/` | `HWBank.lua` | `bank_*.xml` | `tests/bank/` |
+| 5 Betrieb | `btr` | `scripts/betrieb/` | `HWBetrieb.lua` | `btr_*.xml` | `tests/btr/` |
+
+- Arbeite auf dem Zweig `modul/<kürzel>` und **nur** in deinen vier Orten (Skript-Ordner, zwei Textdateien,
+  Test-Ordner). Zusammengeführt wird nur durch die Kern-Sitzung.
+- Weitere Lua-Dateien lädst du aus deiner Stub-Datei nach: `HW.include("bank", "BankScore.lua")`
+  → `scripts/bank/BankScore.lua`. Die Stub-Datei bleibt der einzige Eintrag in `modDesc.xml`.
+- Wünsche an den Kern (neuer Dienst, neue ID, neuer Haken): `scripts/<ordner>/KERN-WUNSCH.md`. Nicht selbst bauen.
+
+## 2. Verboten
+
+- `modDesc.xml`, `scripts/core/`, `scripts/core/HWIds.lua`, `tools/`, `tests/core/`, `tests/ids-erwartet.txt`,
+  `gui/` und fremde Modul-Ordner anfassen.
+- Fremde Mod-Dateien verändern (E-032). RedTape und BankCredit werden nur zur Laufzeit umhüllt.
+- Selbst `Utils.appendedFunction/overwrittenFunction` auf Spiel- oder Fremd-Klassen setzen. Immer
+  `HW.hooks.wrap(...)` – Haken werden nie zurückgebaut, derselbe Besitzer ersetzt seinen Eintrag.
+- An geteilte Stellen hängen. Die gehören dem Kern: `RTTaxSystem.categoriseLineItem`,
+  `CreditService.getLiquidatedAssets` (→ `HW.collateral.addAdjuster`), Kauf/Verkauf (→ `HW.vehicles`),
+  `RTPolicies[i].evaluate` (→ `HW.rt.wrapEvaluate`), die vier `periodChanged` von RedTape,
+  `LoanService.collectAll`, `I18N.getText`, `BuyVehicleEvent.run`.
+- Geld anders buchen als über `HW.money.book`. Kein `farm:changeBalance`, kein `addMoney` im Modul.
+- Eigene IDs für Richtlinien/Programme erfinden. Nur IDs aus `HWIds` (`HWIds.get("RL_R2_DUENGEOBERGRENZE")`).
+- Eigene Netzwerk-Events, eigene Spielstand-Dateien, eigene Einstellungsdateien, eigene Abos auf
+  `PERIOD_CHANGED`.
+- Nicht-ASCII-Zeichen in Lua (Umlaute nur in den Textdateien). Luau-Sonderformen (`continue`, `+=`,
+  Typangaben) – die Offline-Tests laufen mit Lua 5.1, der Code muss in beiden gelten.
+- Dem Client trauen: Hof und Admin-Recht kommen in `onAction` vom Kern (von der Verbindung geprüft).
+- Server stoppen/starten, Welt wechseln, etwas installieren, etwas veröffentlichen, die Mod einspielen.
+
+## 3. Der Vertrag in Kürze
+
+Vollständig und kommentiert: `scripts/core/HW.lua` (Kopf) und die Dienst-Dateien daneben. S = nur Server,
+C = nur Client, SC = beide. Jeder Aufruf deines Moduls durch den Kern läuft in `pcall`.
+
+```lua
+HW.registerModule({
+    id          = "bank",
+    bausteine   = { "B1", "B3", "B4", "B6", "B7", "B9", "B12" },   -- je Baustein ein An/Aus-Schalter
+    needs       = { redTape = false, bankCredit = true },           -- fehlt die Mod oder ist ihre Version
+                                                                    -- nicht freigegeben, ruht das Modul
+    saveVersion = 1,                                                -- Version deines Spielstand-Abschnitts
+    settings    = { { "B3", "ueberzugMax", 10000, 0, 100000 } },    -- {baustein, name, vorgabe, min, max}
+    onRegister  = function(ctx) end,        -- SC Phase 1: nur Klassen/Tabellen, IDs aus HWIds
+    onBankReady = function(ctx) end,        -- SC Phase 2: nach BankCredit (MoneyTypes, TRACKED_STATS)
+    onStart     = function(ctx) end,        -- SC Phase 3: Instanzen (HW.access.rt()/bc()), Menü
+    onMonth     = function(ctx, monat) end, -- S  aus RedTapes Monatslauf (ohne RT: eigenes Abo des Kerns)
+    onBankMonth = function(ctx, monat) end, -- S  nach BankCredits Rateneinzug
+    onHour      = function(ctx) end,        -- S  optional
+    onSave      = function(xmlFile, key) end,           -- S  schreibe unter key (z. B. "hofwirtschaft.bank")
+    onLoad      = function(xmlFile, key, version) end,  -- S  inkl. Migration alter Versionen
+    reconcile   = function(ctx) end,        -- S  PFLICHT: Waisen auflösen und loggen
+    encodeState = function(farmId) return "" end,       -- S  farmId 0 = global
+    applyState  = function(farmId, text) end,           -- C
+    onAction    = function(farmId, name, args, isAdmin) end,  -- S, Hof/Admin vom Kern geprüft
+    selfTest    = function(ctx) return true, "" end,
+    teardown    = function(ctx) end,        -- S  hwAbbau: eigenen Zustand aus RT/BC entfernen
+})
+```
+
+`ctx` = `{ modul, isServer, isClient, state, monat, phase }`; im Monatslauf zusätzlich `nachgeholt = true`
+für ausgelassene Monate.
+
+| Dienst | Kurz |
+|---|---|
+| `HW.state()` | `"normal"`, `"schutz"` (nur Schutzschicht, es wird nichts gebucht), `"abgebaut"` |
+| `HW.settings.get(baustein, name)` / `HW.settings.isOn("B3")` | SC; der Client bekommt die Werte vom Server |
+| `HW.intro("B3")` / `HW.settings.introEnd("B3")` | Einführungsphase: nur Hinweise, keine Strafen; Monat, ab dem es gilt |
+| `HW.access.env("FS25_RedTape", "RTSchemes")` | Klasse/Tabelle einer Fremd-Mod, sonst `nil` – **immer auf nil prüfen** |
+| `HW.access.rt()` / `HW.access.bc()` | Instanzen, erst ab Phase 3 |
+| `HW.hooks.wrap(klasse, "methode", "<deine id>", function(orig, self, ...) end)` | nie rückgebaut, Fehler → Original läuft genau einmal |
+| `HW.rt.registerPolicy(id, def)` / `registerScheme(id, def)` | in `onRegister`; Pflichtfelder siehe `HWGuard.lua` |
+| `HW.rt.wrapEvaluate(policyIndex, "<id>", fn)` | Hülle um `evaluate`, liefert immer eine Tabelle |
+| `HW.money.registerKind(art, def)` / `HW.money.book(farmId, betrag, art)` | einzige Buchungsstelle, S; liefert den wirklich gebuchten Betrag |
+| `HW.collateral.addAdjuster("<id>", function(farmId, wert) return wert end)` | BC-Sicherheiten anpassen, SC |
+| `HW.vehicles.onBought/onSold/checkLoanList` | Kauf/Verkauf – **feuert noch nicht** (wartet auf G0 Punkt 9) |
+| `HW.index()` / `HW.month()` / `HW.monthOfYear()` / `HW.yearOf()` | Preisniveau; fortlaufender Monat wie RedTape; Kalendermonat; Jahr |
+| `HW.net.setState("<id>", farmId)` / `HW.net.sendAction("<id>", name, args)` | Zustand zum Client; Aktion zum Server |
+| `HW.due.add` / `HW.report.add` | Fälligkeiten (B12) und Jahreszeilen (S10) liefern |
+| `HW.menu.registerSection("<id>", { reiter, titel, rows, actions })` / `HW.menu.push(farmId)` | Zeilen werden auf dem Server berechnet; Reiter `uebersicht`, `hof`, `bank`, `jahr` |
+| `HW.plan.register` / `HW.plan.get(farmId, key)` | Jahresplanung; ohne neue Wahl bleibt der Vorjahresstand |
+| `HW.notify(farmId, "sammel" \| "wichtig", textKey, ...)` | „wichtig" nur für die Fälle aus Bauplan 2.2 „Meldungen" |
+| `HW.codec.encode(tabelle)` / `decode(text)` | für `encodeState`/`applyState` und `args` |
+| `HW.log("<id>", text)` | `[Hofwirtschaft][bank] ...` |
+
+Wichtige Regeln dahinter:
+
+- **Abschalten heißt Leerlauf, nicht Abmelden.** Registriere Richtlinien und Programme immer vollständig, auf
+  Server und Client gleich. Der Kern setzt bei „aus" die Wahrscheinlichkeit auf 0 und ruft dein `evaluate`
+  nicht. Prüfe in eigenen Haken selbst `HW.settings.isOn(...)` und `HW.intro(...)`.
+- **Monatslauf:** Der Kern merkt je Modul den zuletzt verarbeiteten Monat (kein Doppel-Lauf, ausgelassene
+  Monate werden einzeln nachgeholt, höchstens 12). Ein Fehler in `onMonth` gilt trotzdem als „verarbeitet".
+- **Geld:** Beträge sind Ganzzahlen. Vorhandene Statistik (`{ stat = "vehicleRunningCost" }`): Steuer- und
+  Bonitätswirkung geben RedTape und BankCredit vor. Eigene Statistik braucht `eigen = true`, `tax`
+  (`"einnahme"`, `"ausgabe"`, `"neutral"`), `bonitaet`, `textKey`. Mit `leitplanke = "bussgeld"` bzw.
+  `"praemie"` kürzt der Kern auf die Jahresdeckel (einzelnes Bußgeld 5.000; Bußgelder 25.000/Jahr; Prämien
+  60.000/Jahr) – `book` liefert dann weniger oder 0. Alle Euro-Werte mit `HW.index()` multiplizieren.
+  `registerKind` gehört in die Skript-Ladezeit oder `onRegister` (eigene Statistiken müssen vor Phase 2
+  bekannt sein).
+- **Client rechnet mit:** BankCredit rechnet Limit, Zins und Zusage auf dem Client. Alles, was diese Werte
+  ändert, muss auf beiden Seiten gleich wirken – also Werte über `HW.settings.get` bzw. `encodeState` /
+  `applyState` zum Client bringen und Haken mit `HW.hooks.wrap` auf beiden Seiten setzen.
+- **Speichern:** Nur unter deinem `key`, mit den Spiel-Funktionen `setXMLInt/String/Bool/Float` und
+  `getXML…`. Listen als `key .. string.format(".eintrag(%d)", i)`. Wirft dein `onLoad`, geht die ganze Mod
+  in „nur Schutzschicht" und die Datei wird nicht überschrieben – also defensiv lesen.
+- **reconcile:** RedTape, BankCredit und Hofwirtschaft speichern in drei Dateien. Nach einem Backup-Mischmasch
+  musst du Waisen in beide Richtungen auflösen (Markierung ohne Kredit, Programm ohne Zustand, `uniqueId`
+  ohne Fahrzeug) und jede Auflösung loggen.
+
+## 4. Texte
+
+- Schlüssel tragen dein Kürzel: `hw_rl_…`, `hw_pg_…`, `hw_amt_…`, `hw_bank_…`, `hw_btr_…`. `build.ps1`
+  bricht ab bei falschem Kürzel, doppeltem Schlüssel oder wenn de und en nicht dieselben Schlüssel haben.
+- Format wie `l10n/parts/core_de.xml`. `l10n/translation_*.xml` wird erzeugt und ist nicht im Git.
+- Namen von Richtlinien/Programmen sind Textschlüssel (`name = "hw_rl_r2_name"`); der Kern löst sie in der
+  eigenen Mod-Umgebung auf. Den Text der Finanzseite für eine eigene Statistik liefert dein `textKey`.
+- Jede Strafe, Mahnung oder Ablehnung nennt die Lösung in Alltagssprache. Die meisten Mitspieler sind keine
+  Technik-Leute.
+
+## 5. Tests
+
+```powershell
+C:\GameServer\tools\venv-lua\Scripts\python.exe -I tests\run.py bank
+```
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\build.ps1 -NurPruefen
+```
+
+- Testdateien heißen `tests/<kürzel>/test_*.lua` und beginnen mit `reloadMod{ ... }` (frisches Spiel,
+  frische Mod; Optionen im Kopf von `tests/core/stubs.lua`). Danach `Stub.start()`, `Stub.nextMonth(n)`,
+  `Stub.save()`, `Stub.newConnection(farmId, istAdmin)`, `Stub.join(conn)`, `Stub.update(ms)`.
+- Prüfen mit `T.eq(ist, soll, text)`, `T.ok(bedingung, text)`, `T.logHas(text)`.
+- Attrappen für RedTape und BankCredit liegen in `tests/core/stubs.lua` (`Stub.RT.<Name>`, `Stub.BC.<Name>`).
+  Sie bilden nur nach, was der Kern berührt. Was dein Modul zusätzlich braucht (z. B. `fruitHistory`,
+  `repository:getByFarm`, `evaluateLoan`), ergänzt du in `tests/<kürzel>/stubs.lua` – diese Datei wird nach
+  den Kern-Attrappen geladen und darf `Stub.RT`/`Stub.BC` erweitern. Baue die Attrappe nach dem echten Code
+  (zum Lesen entpacken aus `D:\AlexHub\archiv\FS25_RedTape\1.0.3.0\` bzw. `FS25_BankCredit\1.1.0.1\` in einen
+  Temp-Ordner) und nenne im Kommentar Datei und Zeile.
+- Im Spiel später: `hwTest <modul> selbst` ruft dein `selfTest`, `hwTest <modul> <fall>` kommt als
+  `onAction(farmId, "test", { fall }, true)` bei dir an (nur Admin).
+- Rechenlogik zuerst als reine Funktionen (ohne Spielzugriff), dann die Anbindung. Ein Beispiel für ein
+  ganzes Modul gegen den Vertrag ist `Stub.probeModule()` in `tests/core/stubs.lua`.
+- Abgabe heißt: deine Tests grün, **alle** Tests grün (`tests\run.py` ohne Ordner), `build.ps1` grün, dazu
+  eine Liste „offline getestet / im Spiel ungetestet" und eine Liste deiner Annahmen über RT/BC.
+
+## 6. Was vom G0-Lauf abhängt (Stand jetzt: offen)
+
+Die Probe-Mod `C:\AlexMods\FS25_HWProbe` klärt elf Fragen (Bauplan 4.1). Bis die Antworten da sind:
+
+| Frage | Folge für Module |
+|---|---|
+| G1 Zugriff auf `FS25_RedTape.<Name>` / `FS25_BankCredit.<Name>` | **Abbruchkriterium für Modul 1 und 2.** Bis dahin nur Rechenlogik offline. |
+| G3 Reihenfolge der `PERIOD_CHANGED`-Abonnenten | Verlass dich nicht darauf, ob `onMonth` vor oder nach `onBankMonth` kommt. |
+| G5 Läuft `Farm.changeBalance` auf Clients? | Keine Logik darauf bauen, dass ein Client Buchungen sieht. |
+| G9 Kauf/Verkauf | `HW.vehicles.onBought/onSold` anmelden geht, es feuert aber noch nicht. |
+| G10 Kann das Konto negativ werden? | Entscheidet über den Überzug im Bank-Modul (unten). |
+| G7 Menüseite, G11 Konsole | Menü-Abschnitte anmelden geht; die Seite selbst baut der Kern später. |
+
+## 7. Vorgaben von Alex für das Bank-Modul (gehen vor Bauplan Abschnitt 3, Modul 4)
+
+Entschieden am 19.12.2026, nach dem Bauplan. Der Bauplan-Text zu „B3 + B7 als eine Leiter" und zur „sichtbaren
+Regel" bei B9 ist damit an diesen Stellen überholt.
+
+### 7.1 Dispo (B3/B7)
+
+- **Kein automatischer Dispo.** Der Bauplan-Rahmen „der größere Wert aus 50.000 und 10 % der Sicherheiten"
+  gilt **nicht** von selbst.
+- **Geduldeter Überzug:** Gerät das Konto ins Minus, wird das bis höchstens ca. **10.000 Euro** geduldet,
+  zu **25 % Zins** (p. a., monatlich auf den negativen Stand gebucht). Beides als Einstellung anmelden
+  (Vorschlag: `{"B3", "ueberzugMax", 10000, 0, 100000}`, `{"B3", "ueberzugZins", 25, 0, 60}`), Betrag über
+  `HW.index()`.
+- **Echter Dispo nur auf Antrag** bei der Bank (Aktion im Menü → `onAction`). Bewilligt wird nur bei
+  **regelmäßigen Umsätzen und positiver Entwicklung über mehrere Monate**; der Antrag **kann abgelehnt
+  werden**. Nach der Bewilligung **wächst der Rahmen automatisch mit der Wirtschaft des Hofs** (monatlich
+  in `onBankMonth` neu bemessen).
+- Die Mahnleiter aus dem Bauplan (Erinnerung → Mahngebühr → Kreditsperre, Rückstufung bei Konto ≥ 0,
+  Lösungstext in jeder Stufe, keine Zwangsversteigerung) bleibt und setzt **oberhalb** der jeweils geltenden
+  Grenze an (geduldeter Überzug bzw. bewilligter Dispo).
+- Offen und vor dem Bau als Vorschlag an die Hauptsitzung zu geben (Alex entscheidet): Zahl der Monate und
+  Kennzahl für „regelmäßig" und „positive Entwicklung", Startgröße und Wachstumsformel des Rahmens, Zins des
+  bewilligten Dispos, Sperrfrist nach einer Ablehnung, ob ein bewilligter Dispo wieder schrumpfen oder
+  entzogen werden kann.
+- Technisch offen: G10 (ob BankCredits Einzug, RedTapes Steuer und der Shop das Konto überhaupt ins Minus
+  buchen). Fällt G10 negativ aus, braucht der Überzug einen anderen Weg – dann zuerst `KERN-WUNSCH.md`.
+
+### 7.2 Haushaltsprüfung beim Fahrzeugkredit (B9): Regel NICHT anzeigen
+
+- Die Prüfung selbst nach Empfehlung des Bauplans (Belastungsgrenze: Summe aller Monatsraten gegen die
+  durchschnittlichen Monatseinnahmen, Start 40 %, einstellbar 30–60 %; ohne Historie nur die
+  Sicherheiten-Grenze).
+- **Die genaue Regel wird dem Spieler nicht gezeigt** – Alex will sie selbst herausfinden. Das heißt:
+  - keine Prozentzahl, keine Formel, kein „Einnahmen laut Bank", keine „freie Rate" in Menü, Meldung,
+    Ablehnungstext, Hilfetext oder l10n;
+  - die im Bauplan vorgesehene Pflichtanzeige „Was kann ich mir leisten?" mit Einnahmen, laufenden Raten
+    und Höchstkredit **entfällt in dieser Form**;
+  - eine Ablehnung sagt in Alltagssprache nur, **dass** die Bank ablehnt und was man tun kann (z. B. „kleinerer
+    Betrag", „längere Laufzeit", „später noch einmal") – ohne Zahl, aus der sich die Grenze ablesen lässt;
+  - der Schwellenwert reist nicht als lesbarer Text im Menü-Zustand; `hwStatus`/`hwDump` dürfen ihn zeigen
+    (nur Admin), Einstellungsdatei ebenso (liegt nur auf dem Server);
+  - auch der bewilligte/abgelehnte Dispo aus 7.1 nennt seine Kriterien nicht in Zahlen.
+- Im Zweifel, ob eine Anzeige zu viel verrät: weglassen und in der Abgabe als Frage an Alex melden.
+
+### 7.3 Übrige Punkte
+
+- Verschleiß: zum Start nur Grundspiel plus eigener TÜV (R6); keine Zusatz-Mod.
+- Alle anderen offenen Punkte aus Bauplan Abschnitt 8 gelten nach der dortigen Empfehlung.
