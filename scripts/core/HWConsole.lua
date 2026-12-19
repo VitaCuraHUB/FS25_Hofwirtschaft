@@ -44,7 +44,7 @@ function C.run(name, args, farmId, isAdmin, connection)
     args = args or {}
     if name == "plan" then
         -- Jahresplanung: darf jeder Hof fuer sich selbst
-        local ok = farmId ~= 0 and HW.plan.set(farmId, tostring(args[1]), tostring(args[2]))
+        local ok = farmId ~= 0 and HW.plan.set(farmId, tostring(args.key or args[1]), tostring(args.wert or args[2]))
         if ok then HW.net.setState("core", 0) end
         return reply(connection, farmId, { ok and "Jahresplanung gespeichert" or "Jahresplanung: unbekannte Wahl" })
     end
@@ -64,6 +64,13 @@ function C.run(name, args, farmId, isAdmin, connection)
         if wert ~= "an" and wert ~= "aus" then return reply(connection, farmId, { "Aufruf: hwSet <baustein> an|aus" }) end
         local ok = HW.settings.setOn(baustein, wert == "an")
         return reply(connection, farmId, { ok and ("Baustein " .. baustein .. " ist jetzt " .. wert) or ("Unbekannter Baustein: " .. baustein) })
+    elseif name == "umschalten" then
+        -- Baustein umschalten (Auswahl in der Verwaltung): an -> aus, aus -> an
+        local baustein = tostring(args.wert or args[1])
+        if HW.settings.bausteine[baustein] == nil then return reply(connection, farmId, { "Unbekannter Baustein: " .. baustein }) end
+        local an = not HW.settings.isOn(baustein)
+        HW.settings.setOn(baustein, an)
+        return reply(connection, farmId, { "Baustein " .. baustein .. " ist jetzt " .. (an and "an" or "aus") })
     elseif name == "modul" then
         local id, wert = tostring(args[1]), tostring(args[2])
         if wert ~= "an" and wert ~= "aus" then return reply(connection, farmId, { "Aufruf: hwModul <modul> an|aus" }) end

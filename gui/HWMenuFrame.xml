@@ -1,23 +1,69 @@
 <?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<!-- Seite "Hofwirtschaft" im Spielmenue. Aufbau wie die Seiten des Grundspiels mit Unterkategorien:
+     Kopf mit Titel und Kontostand, Reiterleiste mit Pfeilen, links eine Liste, rechts das Detailfeld. -->
 <GUI name="hwMenuFrame">
     <GuiElement profile="baseReference">
         <GuiElement profile="fs25_menuContainer">
             <GuiElement profile="fs25_menuHeaderPanel">
                 <Text profile="fs25_menuHeaderTitle" id="hwHeaderText" text="Hofwirtschaft"/>
+                <RoundCorner profile="fs25_shopMoneyBoxBg" id="shopMoneyBoxBg"/>
+                <BoxLayout profile="fs25_shopMoneyBox" id="shopMoneyBox">
+                    <Text profile="fs25_shopBalance" text="$l10n_ui_balance:"/>
+                    <Text profile="fs25_shopMoney" id="currentBalanceText"/>
+                </BoxLayout>
             </GuiElement>
-            <GuiElement profile="fs25_subCategorySelectorTabbedContainer">
-                <Text profile="hwTabTitle" id="hwTabText" position="0px 0px" width="1200px" text=""/>
-                <SmoothList id="hwList" profile="hwTable" position="0px -50px" size="1480px 670px">
+
+            <BoxLayout profile="fs25_subCategorySelectorTabbedBox" id="subCategoryBox">
+                <Button profile="fs25_subCategorySelectorTabbedTab" id="subCategoryTabs[1]" text="1" onClick="onClickTab1">
+                    <ThreePartBitmap profile="fs25_subCategorySelectorTabbedTabBg" name="background"/>
+                </Button>
+                <Button profile="fs25_subCategorySelectorTabbedTab" id="subCategoryTabs[2]" text="2" onClick="onClickTab2">
+                    <ThreePartBitmap profile="fs25_subCategorySelectorTabbedTabBg" name="background"/>
+                </Button>
+                <Button profile="fs25_subCategorySelectorTabbedTab" id="subCategoryTabs[3]" text="3" onClick="onClickTab3">
+                    <ThreePartBitmap profile="fs25_subCategorySelectorTabbedTabBg" name="background"/>
+                </Button>
+                <Button profile="fs25_subCategorySelectorTabbedTab" id="subCategoryTabs[4]" text="4" onClick="onClickTab4">
+                    <ThreePartBitmap profile="fs25_subCategorySelectorTabbedTabBg" name="background"/>
+                </Button>
+                <Button profile="fs25_subCategorySelectorTabbedTab" id="subCategoryTabs[5]" text="5" onClick="onClickTab5">
+                    <ThreePartBitmap profile="fs25_subCategorySelectorTabbedTabBg" name="background"/>
+                </Button>
+            </BoxLayout>
+            <ThreePartBitmap profile="fs25_lineSeparatorTopHighlighted" position="0px -57px"/>
+            <MultiTextOption profile="fs25_subCategorySelectorTabbed" id="subCategoryPaging" position="0px -10px" onClick="updateSubCategoryPages"/>
+
+            <GuiElement profile="fs25_subCategorySelectorTabbedContainer" id="hwPage">
+                <!-- links: Eintraege -->
+                <SmoothList id="hwList" profile="hwTable" position="20px -20px" size="430px 700px">
                     <ListItem profile="hwTableListItem">
-                        <Text profile="hwCellLeft" position="20px 0px" size="1430px 32px" name="wide"/>
-                        <Text profile="hwCellLeft" position="20px 0px" size="560px 32px" name="cell1"/>
-                        <Text profile="hwCellLeft" position="600px 0px" size="560px 32px" name="cell2"/>
-                        <Text profile="hwCellRight" position="1180px 0px" size="270px 32px" name="cell3"/>
+                        <Text profile="hwCellLeft" position="15px 0px" size="270px 32px" name="title"/>
+                        <Text profile="hwCellRight" position="290px 0px" size="130px 32px" name="status"/>
                     </ListItem>
                 </SmoothList>
-                <ThreePartBitmap profile="hwSliderBox" position="0px -50px" size="6px 670px">
+                <ThreePartBitmap profile="hwSliderBoxLeft" position="460px -20px" size="6px 700px">
                     <Slider profile="fs25_listSlider" dataElementId="hwList" />
                 </ThreePartBitmap>
+
+                <!-- rechts: Detailfeld -->
+                <GuiElement id="hwDetail" position="490px -20px">
+                    <Text profile="hwHeading" id="hwDetailTitle" position="0px 0px" width="760px" text=""/>
+                    <Text profile="hwSubHeading" id="hwDetailStatus" position="0px -32px" width="760px" text=""/>
+                    <Text profile="hwInfoText" id="hwDetailText" position="0px -64px" size="760px 110px" text=""/>
+                    <Bitmap profile="fs25_contractsVehiclesItem" id="hwDetailImage" position="790px 0px"/>
+                    <Text profile="hwSubHeading" id="hwDetailActions" position="0px -180px" width="960px" text=""/>
+                    <SmoothList id="hwDetailList" profile="hwTable" position="0px -215px" size="960px 505px">
+                        <ListItem profile="hwTableListItem">
+                            <Text profile="hwCellLeft" position="15px 0px" size="930px 32px" name="wide"/>
+                            <Text profile="hwCellLeft" position="15px 0px" size="420px 32px" name="cell1"/>
+                            <Text profile="hwCellLeft" position="445px 0px" size="340px 32px" name="cell2"/>
+                            <Text profile="hwCellRight" position="795px 0px" size="150px 32px" name="cell3"/>
+                        </ListItem>
+                    </SmoothList>
+                    <ThreePartBitmap profile="hwSliderBoxLeft" position="970px -215px" size="6px 505px">
+                        <Slider profile="fs25_listSlider" dataElementId="hwDetailList" />
+                    </ThreePartBitmap>
+                </GuiElement>
             </GuiElement>
         </GuiElement>
     </GuiElement>

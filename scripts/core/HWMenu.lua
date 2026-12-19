@@ -58,7 +58,7 @@ function U.collect(farmId)
             rows = type(rows) == "table" and rows or {}
             if #rows > 0 or #actions > 0 then     -- Abschnitte ohne Zeilen und ohne Aktionen reisen nicht mit
                 result[#result + 1] = { key = key, modul = def.modul, reiter = def.reiter, titel = def.titel,
-                    rows = rows, actions = actions }
+                    rows = rows, actions = actions, beschreibung = def.beschreibung, bild = def.bild }
             end
         end
     end
@@ -244,7 +244,9 @@ end
 function U.choiceTexts(frage)
     local texts = {}
     for i, w in ipairs(frage.werte or {}) do
-        if frage.geld then
+        if type(frage.texte) == "table" and frage.texte[i] ~= nil then
+            texts[i] = U.cell(frage.texte[i])
+        elseif frage.geld then
             texts[i] = U.cell({ geld = w })
         elseif frage.einheit ~= nil then
             texts[i] = T(frage.einheit, w)
@@ -383,4 +385,232 @@ function U.run(row, args)
     if type(row) ~= "table" or type(row.action) ~= "table" then return false end
     local a = row.action
     return HW.net.sendAction(a.modul, a.name, args or a.args) ~= false
+end
+
+-- ====================================================================================================
+-- Eintraege fuer die Seite mit Liste (links) und Detailfeld (rechts), ab 0.3.90.
+-- Vorbild im Aufbau ist RedTapes Menue: je Reiter eine Liste von Eintraegen; der gewaehlte Eintrag zeigt rechts
+-- Ueberschrift, Beschreibung, eine Tabelle und - wenn vorhanden - ein Bild; seine Aktionen stehen als Knoepfe
+-- in der Fussleiste. Module muessen dafuer nichts aendern:
+--   * jeder angemeldete Abschnitt (registerSection) wird EIN Eintrag, seine Zeilen die Tabelle, seine Aktionen
+--     und die Aktionen seiner Zeilen die Knoepfe
+--   * Richtlinien-Zeilen (Modul rl) werden je Richtlinie ein eigener Eintrag
+--   * optional am Abschnitt: beschreibung = "hw_x_text" (Text ueber der Tabelle), bild = "<xml des Fahrzeugs>"
+--   * optional an einer Zeile: eintrag = true  -> die Zeile wird ein eigener Eintrag (c1 = Titel, c2 = Stand)
+-- Ein Eintrag: { titel, status, text, rows = { {c1,c2,c3} }, actions = { { titel, action } }, bild }
+
+local function trimAction(text)
+    text = tostring(text or "")
+    if string.sub(text, 1, 2) == "> " then text = string.sub(text, 3) end
+    return text
+end
+
+local function entry(titel, status)
+    return { titel = tostring(titel or ""), status = tostring(status or ""), text = "", rows = {}, actions = {} }
+end
+
+local function addAction(e, titel, modul, name, args, confirm, wahl)
+    e.actions[#e.actions + 1] = { titel = trimAction(titel),
+        action = { modul = modul, name = name, args = args or {}, confirm = confirm == true, wahl = wahl } }
+end
+
+local function ruleEntry(list, r, monat)
+    local ok, t = pcall(HW.rl.zeileText, r, monat or HW.month())
+    if not ok or type(t) ~= "table" then return false end
+    local e = entry(t.name, t.status)
+    e.text = tostring(t.warum or "")
+    e.rows[#e.rows + 1] = { c1 = T("hw_core_rl_ausloeser"), c2 = tostring(t.ausloeser or ""), c3 = "" }
+    e.rows[#e.rows + 1] = { c1 = T("hw_core_rl_stand"), c2 = tostring(t.stand or ""), c3 = "" }
+    e.rows[#e.rows + 1] = { c1 = T("hw_core_rl_naechste"), c2 = tostring(t.naechste or ""), c3 = "" }
+    e.rows[#e.rows + 1] = { c1 = T("hw_core_rl_droht"), c2 = tostring(t.droht or ""), c3 = "" }
+    if t.schonfrist ~= nil then e.rows[#e.rows + 1] = { c1 = T("hw_core_rl_schonfrist"), c2 = tostring(t.schonfrist), c3 = "" } end
+    list[#list + 1] = e
+    return true
+end
+
+local function sectionEntries(list, data, tab, isAdmin)
+    for _, sec in ipairs(data.sections or {}) do
+        if sec.reiter == tab then
+            local e = entry(T(sec.titel), "")
+            if type(sec.beschreibung) == "string" then e.text = U.cell(sec.beschreibung) end
+            e.bild = sec.bild
+            local einzeln = {}
+            for _, r in ipairs(sec.rows or {}) do
+                if type(r.name) == "string" and r.status ~= nil and HW.rl ~= nil and type(HW.rl.zeileText) == "function" then
+                    ruleEntry(einzeln, r, data.monat)
+                else
+                    local texts = U.rowTexts(r, data.monat)
+                    if r.eintrag == true then
+                        local own = entry(texts[1].c1, texts[1].c2)
+                        own.text = texts[1].c3
+                        own.bild = r.bild
+                        if type(r.aktion) == "string" then
+                            addAction(own, T(r.aktionTitel or "hw_core_btn_ausfuehren"), sec.modul, r.aktion, r.args, r.confirm, r.wahl)
+                        end
+                        einzeln[#einzeln + 1] = own
+                    else
+                        for _, row in ipairs(texts) do e.rows[#e.rows + 1] = row end
+                        if type(r.aktion) == "string" then
+                            addAction(e, r.aktionTitel ~= nil and T(r.aktionTitel) or texts[1].c1, sec.modul, r.aktion, r.args, r.confirm, r.wahl)
+                        end
+                    end
+                end
+            end
+            for _, a in ipairs(sec.actions or {}) do
+                if isAdmin or not a.admin then addAction(e, T(a.titel), sec.modul, a.name, {}, a.confirm, a.wahl) end
+            end
+            if #e.rows > 0 or #e.actions > 0 then list[#list + 1] = e end
+            for _, own in ipairs(einzeln) do list[#list + 1] = own end
+        end
+    end
+end
+
+local function overviewEntries(list, data)
+    local e = entry(T("hw_core_e_stand"), U.monthText(data.monat or HW.month()))
+    if HW.state() ~= "normal" then
+        e.text = T(HW.state() == "abgebaut" and "hw_core_abgebaut" or "hw_core_schutz", HW.stateReason())
+    else
+        e.text = T("hw_core_e_stand_text")
+    end
+    local due = data.due or {}
+    for _, d in ipairs(due) do
+        e.rows[#e.rows + 1] = { c1 = U.monthText(d.monat or 0), c2 = U.cell(d.text), c3 = U.cell({ geld = d.betrag or 0 }) }
+    end
+    if #due == 0 then e.rows[1] = { c1 = T("hw_core_nichts_faellig"), c2 = "", c3 = "" } end
+    list[#list + 1] = e
+
+    local m = entry(T("hw_core_meldungen"), "")
+    for i = #HW.net.notices, 1, -1 do
+        local n = HW.net.notices[i]
+        if n.stufe ~= "konsole" then
+            m.rows[#m.rows + 1] = { c1 = n.text, c2 = "", c3 = n.monat ~= nil and U.monthText(n.monat) or "" }
+            if #m.rows >= 30 then break end
+        end
+    end
+    if #m.rows == 0 then m.rows[1] = { c1 = T("hw_core_keine_meldungen"), c2 = "", c3 = "" } end
+    m.status = tostring(#m.rows)
+    list[#list + 1] = m
+end
+
+local function planEntries(list, farmId)
+    for _, key in ipairs(HW.plan.order) do
+        local def = HW.plan.entries[key]
+        if HW.modules[def.modul] == nil or HW.isModuleOn(def.modul) then
+            local function optText(o)
+                if type(def.optionTexte) == "table" and def.optionTexte[o] ~= nil then return U.cell(def.optionTexte[o]) end
+                return tostring(o)
+            end
+            local current = HW.plan.get(farmId, key)
+            local e = entry(def.titel ~= nil and T(def.titel) or key, optText(current))
+            e.text = type(def.beschreibung) == "string" and U.cell(def.beschreibung) or T("hw_core_plan_text")
+            local texte = {}
+            for i, o in ipairs(def.optionen) do
+                texte[i] = optText(o)
+                e.rows[#e.rows + 1] = { c1 = texte[i], c2 = o == current and T("hw_core_plan_gewaehlt") or "", c3 = "" }
+            end
+            addAction(e, T("hw_core_btn_waehlen"), "core", "plan", { key = key }, false,
+                { { name = "wert", titel = def.titel or "hw_core_wahl", werte = def.optionen, texte = texte } })
+            list[#list + 1] = e
+        end
+    end
+end
+
+local function adminEntries(list, isAdmin)
+    if not isAdmin then
+        local e = entry(T("hw_core_admin_nur"), "")
+        e.text = T("hw_core_admin_nur_text")
+        list[#list + 1] = e
+        return
+    end
+    local s = entry(T("hw_core_admin_status"), HW.state())
+    s.text = string.format("Hofwirtschaft %s (API %d)", HW.VERSION, HW.API)
+    for i = #HW.net.notices, 1, -1 do
+        local n = HW.net.notices[i]
+        if n.stufe == "konsole" then
+            table.insert(s.rows, 1, { c1 = n.text, c2 = "", c3 = "" })
+            if #s.rows >= 40 then break end
+        end
+    end
+    addAction(s, T("hw_core_admin_status"), "core", "status")
+    addAction(s, T("hw_core_admin_neuladen"), "core", "menu")
+    list[#list + 1] = s
+
+    local z = entry(T("hw_core_e_zeit"), "")
+    z.text = T("hw_core_e_zeit_text")
+    addAction(z, T("hw_core_admin_zeitraffer"), "core", "zeitraffer", { 1 })
+    addAction(z, T("hw_core_admin_zeitraffer_stop"), "core", "zeitraffer", { 0 })
+    list[#list + 1] = z
+
+    local intro = HW.settings.get("core", "introMonate") or 3
+    local i = entry(T("hw_core_e_intro"), T("hw_core_admin_intro_stand", intro))
+    i.text = T("hw_core_e_intro_text")
+    addAction(i, T(intro > 0 and "hw_core_admin_intro_aus" or "hw_core_admin_intro_an"), "core", "wert", { "core", "introMonate", intro > 0 and 0 or 3 })
+    list[#list + 1] = i
+
+    for _, id in ipairs(HW.moduleOrder) do
+        local on = HW.settings.isModuleEnabled(id)
+        local e = entry(T("hw_core_admin_modul", id), tostring(HW.moduleStatus[id]))
+        e.text = T("hw_core_e_modul_text")
+        local bausteine, texte = {}, {}
+        for _, b in ipairs(HW.settings.bausteinOrder) do
+            if HW.settings.bausteine[b] == id then
+                local an = HW.settings.isOn(b)
+                local stand = T(an and "hw_core_an" or "hw_core_aus")
+                if an and HW.intro(b) then stand = stand .. " (" .. T("hw_core_einfuehrung_kurz") .. ")" end
+                e.rows[#e.rows + 1] = { c1 = b, c2 = stand, c3 = "" }
+                bausteine[#bausteine + 1] = b
+                texte[#texte + 1] = b .. ": " .. stand
+            end
+        end
+        addAction(e, T(on and "hw_core_e_modul_aus" or "hw_core_e_modul_an"), "core", "modul", { id, on and "aus" or "an" })
+        if #bausteine > 0 then
+            addAction(e, T("hw_core_e_baustein"), "core", "umschalten", {}, false,
+                { { name = "wert", titel = "hw_core_e_baustein", werte = bausteine, texte = texte } })
+        end
+        addAction(e, T("hw_core_admin_selbsttest", id), "core", "test", { id, "selbst" })
+        for _, fall in ipairs(HW.modules[id].tests or {}) do
+            addAction(e, T("hw_core_admin_test", id, tostring(fall)), "core", "test", { id, fall })
+        end
+        list[#list + 1] = e
+    end
+
+    local a = entry(T("hw_core_admin_abbau_titel"), "")
+    a.text = T("hw_core_e_abbau_text")
+    addAction(a, T("hw_core_admin_abbau"), "core", "abbau", { "ja" }, true)
+    list[#list + 1] = a
+end
+
+-- C: Eintraege eines Reiters
+function U.entries(farmId, tab, isAdmin)
+    local list = {}
+    local data = U.get(farmId) or {}
+    if tab == "admin" then
+        adminEntries(list, isAdmin)
+        return list
+    end
+    if tab == "uebersicht" then overviewEntries(list, data) end
+    if tab == "jahr" then planEntries(list, farmId) end
+    sectionEntries(list, data, tab, isAdmin)
+    if #list == 0 then
+        local e = entry(T(U.get(farmId) == nil and "hw_core_laedt" or "hw_core_leer"), "")
+        list[1] = e
+    end
+    return list
+end
+
+-- C: Bilddatei zu einem Fahrzeug-XML (Shop-Bild) oder nil
+function U.imageOf(xmlFilename)
+    if type(xmlFilename) ~= "string" or xmlFilename == "" then return nil end
+    local image = nil
+    pcall(function()
+        local item = g_storeManager:getItemByXMLFilename(xmlFilename)
+        if item ~= nil then image = item.imageFilename end
+    end)
+    return image
+end
+
+-- C: Aktion eines Eintrags ausfuehren. args ersetzt die Argumente (nach einer Auswahl).
+function U.runAction(a, args)
+    if type(a) ~= "table" or type(a.action) ~= "table" then return false end
+    return HW.net.sendAction(a.action.modul, a.action.name, args or a.action.args) ~= false
 end

@@ -32,7 +32,7 @@ local status = {}
 for _, p in ipairs(c1.sent) do if p.className == "HWNoticeEvent" then status[#status + 1] = p end end
 WIRE = { menu = packets[1], status = status }
 
-setup({ server = false, dedicated = false })
+setup({ server = false, dedicated = false, extra = { tests = { "eins", "zwei" } } })
 HW.plan.register("probe", { key = "paket", titel = "hw_core_tab_bank", optionen = { "keine", "basis", "voll" }, optionTexte = { basis = "hw_core_ja" } })
 T.eq(HW.menu.rows(1, "bank", false)[1].c1, "Daten werden vom Server geholt …", "ohne Daten: Hinweis")
 local changes = 0
@@ -82,39 +82,99 @@ T.ok(find(ad, "Abbau:").action.confirm, "Abbau nur mit Rueckfrage")
 T.ok(find(ad, "Hofwirtschaft 0.") ~= nil, "Antwort auf 'Status abrufen' steht in der Verwaltung")
 T.ok(find(ad, "RedTape: an (1.0.3.0") ~= nil, "Status nennt die Fremd-Version")
 
--- Seite einhaengen (Client), Knopfleiste, Rueckfrage
+-- Eintraege fuer Liste und Detailfeld (ab 0.3.90): je Abschnitt ein Eintrag, Aktionen als Knoepfe
+local eb = HW.menu.entries(1, "bank", false)
+T.eq(#eb, 1, "ein Abschnitt = ein Eintrag in der Liste")
+T.eq(eb[1].titel, "Hofwirtschaft", "Titel des Eintrags"); T.eq(#eb[1].rows, 4, "seine Zeilen als Tabelle im Detailfeld")
+T.eq(#eb[1].actions, 2, "Aktion der Zeile und Aktion des Abschnitts als Knoepfe (Admin-Aktion fehlt)")
+T.eq(eb[1].actions[1].titel, "Vertrag 3", "Knopf der Zeile traegt ihren Text"); T.ok(eb[1].actions[1].action.confirm, "mit Rueckfrage")
+T.eq(eb[1].actions[2].titel, "Bank und Verträge", "Knopf des Abschnitts ohne das Zeichen >")
+T.eq(#HW.menu.entries(1, "bank", true)[1].actions, 3, "Admin sieht die Admin-Aktion")
+T.eq(HW.menu.entries(1, "hof", false)[1].titel, "Hier gibt es noch nichts.", "leerer Reiter")
+local eu = HW.menu.entries(1, "uebersicht", false)
+T.eq(eu[1].titel, "Was steht an?", "Uebersicht: Faelligkeiten als Eintrag"); T.eq(eu[1].rows[1].c3, "-100 EUR", "mit Betrag")
+T.eq(eu[2].titel, "Letzte Meldungen", "Uebersicht: Meldungen als Eintrag")
+local ej = HW.menu.entries(1, "jahr", false)
+T.eq(ej[1].titel, "Bank und Verträge", "Jahresplanung: je Wahl ein Eintrag"); T.eq(ej[1].status, "keine", "aktuelle Wahl als Stand")
+T.eq(#ej[1].rows, 3, "alle Moeglichkeiten in der Tabelle"); T.eq(ej[1].rows[1].c2, "gewählt", "die geltende ist markiert")
+T.eq(ej[1].actions[1].titel, "Auswahl ändern", "ein Knopf oeffnet die Auswahl (kein Durchklicken mehr)")
+T.eq(HW.menu.choiceTexts(ej[1].actions[1].action.wahl[1])[2], "ja", "Auswahl zeigt die Texte der Moeglichkeiten")
+local planArgs = HW.menu.choiceArgs(ej[1].actions[1].action, { 3 })
+T.ok(planArgs.key == "paket" and planArgs.wert == "voll", "gewaehlte Moeglichkeit reist als key/wert")
+local ea = HW.menu.entries(1, "admin", false)
+T.eq(#ea, 1, "Nicht-Admin: ein Hinweis-Eintrag"); T.eq(ea[1].titel, "Nur für Admins", "mit Erklaerung statt leerer Seite")
+ea = HW.menu.entries(1, "admin", true)
+local function entryOf(list, text) for _, e in ipairs(list) do if string.find(e.titel, text, 1, true) then return e end end end
+T.ok(entryOf(ea, "Status abrufen") ~= nil and entryOf(ea, "Zeitraffer") ~= nil and entryOf(ea, "Einführungsphase") ~= nil and entryOf(ea, "Abschalten") ~= nil, "Verwaltung: Status, Zeitraffer, Einfuehrung, Abbau")
+local em = entryOf(ea, "Modul probe")
+T.eq(em.status, "an", "Modul-Eintrag mit Stand"); T.eq(em.rows[1].c1, "K0", "Bausteine des Moduls in der Tabelle")
+T.eq(em.actions[1].titel, "Modul abschalten", "Modul-Schalter als Knopf"); T.eq(em.actions[2].action.name, "umschalten", "Baustein per Auswahl umschalten")
+T.ok(string.find(entryOf(ea, "Status abrufen").rows[1].c1, "Hofwirtschaft 0.", 1, true) ~= nil, "Antwort des Servers steht beim Status-Eintrag")
+
+-- Seite einhaengen (Client): vor den Einstellungen, Reiterleiste, Kontostand, Liste und Detailfeld, Fussleiste
 g_currentMission.isMasterUser = true
 T.ok(HWMenuFrame.installed, "Seite beim Start eingehaengt")
 local frame = g_inGameMenu.hwMenuFrame
-T.ok(frame ~= nil and g_inGameMenu.pages[1] == frame and g_inGameMenu.rebuilt, "Seite registriert, Reiterleiste neu gebaut")
-T.eq(frame.hwList.source, frame, "Liste haengt an der Seite")
+local els = g_inGameMenu.pagingElement.elements
+T.eq(els[#els], g_inGameMenu.pageSettings, "die Einstellungen bleiben der letzte Eintrag")
+T.eq(els[#els - 1], frame, "die Hofwirtschaft steht direkt davor")
+T.eq(g_inGameMenu.pagingElement.pages[#els - 1].element, frame, "auch in der Seitenliste")
+T.eq(g_inGameMenu.pageFrames[#g_inGameMenu.pageFrames], g_inGameMenu.pageSettings, "und in der Reiterleiste des Spielmenues")
+T.ok(g_inGameMenu.rebuilt, "Reiterleiste neu gebaut")
+T.ok(frame.hwList.source == frame and frame.hwDetailList.source == frame, "beide Listen haengen an der Seite")
 Stub.toServer = {}
 frame:onFrameOpen()
 T.eq(Stub.toServer[1].className, "HWActionEvent", "Oeffnen fordert frische Daten an")
-T.eq(frame.hwTabText.text, "Übersicht  (1/5)", "Reiter-Titel")
-T.eq(frame:getNumberOfItemsInSection(), #HW.menu.rows(1, "uebersicht", true), "Liste hat die Zeilen des Reiters")
-local cell = { a = {}, getAttribute = function(self, n) self.a[n] = self.a[n] or { setText = function(c, t) c.text = t end }; return self.a[n] end }
-frame:populateCellForItemInSection(nil, 1, 1, cell)
-T.eq(cell.a.cell1.text, "Aktueller Monat", "Zelle wird gefuellt")
-for _ = 1, 4 do frame:hwNextTab() end
-T.eq(frame.hwTabText.text, "Verwaltung (nur Admin)  (5/5)", "fuenfter Reiter fuer Admins")
-local _, idx = find(frame.hwRows, "Abbau:")
-frame:onListSelectionChanged(nil, 1, idx)
-T.eq(frame.hwBtnRun.disabled, false, "Ausfuehren ist bei einer Aktionszeile aktiv")
+T.eq(frame.subCategoryTabs[1].text, "Übersicht", "Reiter 1 beschriftet"); T.eq(frame.subCategoryTabs[5].text, "Verwaltung (nur Admin)", "Reiter 5 beschriftet")
+T.eq(#frame.subCategoryPaging.texts, 5, "Umschalter mit Pfeilen kennt fuenf Reiter")
+T.ok(frame.subCategoryTabs[1].getIsSelected() and not frame.subCategoryTabs[2].getIsSelected(), "der aktive Reiter ist markiert")
+T.eq(frame.currentBalanceText.text, "100000 EUR", "Kontostand rechts oben"); T.eq(frame.currentBalanceText.profile, "money", "normaler Stand")
+g_farmManager:getFarmById(1).money = -50
+g_messageCenter:publish(MessageType.MONEY_CHANGED)
+T.eq(frame.currentBalanceText.profile, "moneyNegative", "Minus wird rot gezeigt")
+T.eq(frame:getNumberOfItemsInSection(frame.hwList), #HW.menu.entries(1, "uebersicht", true), "linke Liste = Eintraege des Reiters")
+T.eq(frame.hwDetailTitle.text, "Was steht an?", "Detailfeld zeigt den ersten Eintrag")
+local function cellFake() return { a = {}, getAttribute = function(self, n) self.a[n] = self.a[n] or { setText = function(c, t) c.text = t end }; return self.a[n] end } end
+local cell = cellFake()
+frame:populateCellForItemInSection(frame.hwList, 1, 2, cell)
+T.eq(cell.a.title.text, "Letzte Meldungen", "Listenzeile: Titel")
+cell = cellFake()
+frame:populateCellForItemInSection(frame.hwDetailList, 1, 1, cell)
+T.eq(cell.a.cell3.text, "-100 EUR", "Detail-Tabelle: Betrag in der dritten Spalte")
+frame:onListSelectionChanged(frame.hwList, 1, 2)
+T.eq(frame.hwDetailTitle.text, "Letzte Meldungen", "Auswahl links wechselt das Detailfeld")
+T.eq(#frame:getMenuButtonInfo(), 1, "Eintrag ohne Aktion: nur 'Zurueck' in der Fussleiste")
+-- Reiter per Klick und per Pfeil
+frame:onClickTab3()
+T.eq(frame.hwDetailTitle.text, "Hofwirtschaft", "Klick auf Reiter 3: Bank und Vertraege")
+local knoepfe = frame:getMenuButtonInfo()
+T.eq(#knoepfe, 4, "drei Aktionen = drei Knoepfe plus 'Zurueck'"); T.eq(knoepfe[2].text, "Vertrag 3", "Knopf traegt den Namen der Aktion")
+T.eq(frame.hwDetailActions.text, "Möglich: Vertrag 3  |  Bank und Verträge  |  Verwaltung (nur Admin)", "die Aktionen stehen auch im Detailfeld")
 Stub.toServer = {}
-frame:hwRun()
-T.eq(#Stub.toServer, 0, "Abbau: erst die Rueckfrage, nichts gesendet")
+knoepfe[2].callback()
+T.eq(#Stub.toServer, 0, "Aktion mit Rueckfrage: erst fragen")
 T.ok(string.find(Stub.dialog.text, "Wirklich ausführen?", 1, true) ~= nil, "Rueckfrage mit Text")
-Stub.dialog.cb(false)
-T.eq(#Stub.toServer, 0, "Nein: nichts gesendet")
+Stub.dialog.cb(false); T.eq(#Stub.toServer, 0, "Nein: nichts gesendet")
 Stub.dialog.cb(true)
-T.eq(HW.codec.decode(Stub.toServer[1].event.argText)[1], "ja", "Ja: Abbau geht mit Bestaetigung zum Server")
-frame:onListSelectionChanged(nil, 1, 1)
-T.eq(frame.hwBtnRun.disabled, true, "Ausfuehren ist bei einer Kopfzeile aus")
-frame:hwNextTab()
-T.eq(frame.hwTabText.text, "Übersicht  (1/5)", "nach dem letzten Reiter wieder der erste")
+T.eq(HW.codec.decode(Stub.toServer[1].event.argText)[1], 3, "Ja: Aktion geht mit ihren Argumenten zum Server")
+frame.subCategoryPaging:setState(5, true)
+T.eq(frame.hwDetailTitle.text, "Status abrufen", "Pfeil/Umschalter auf Reiter 5: Verwaltung")
+-- mehr als drei Aktionen: zwei direkt, der Rest ueber 'Weitere Aktionen'
+local _, modIdx = find((function() local l = {} for i, e in ipairs(frame.hwEntries) do l[i] = { c1 = e.titel } end return l end)(), "Modul probe")
+frame:onListSelectionChanged(frame.hwList, 1, modIdx)
+knoepfe = frame:getMenuButtonInfo()
+T.eq(#knoepfe, 4, "viele Aktionen: zwei direkt und 'Weitere Aktionen'"); T.eq(knoepfe[4].text, "Weitere Aktionen", "dritter Knopf oeffnet die Liste")
+OptionDialog = { show = function(cb, title, text, options) Stub.option = { cb = cb, text = text, options = options } end }
+knoepfe[4].callback()
+T.ok(#Stub.option.options >= 3, "Liste nennt alle Aktionen des Eintrags")
+Stub.toServer = {}
+Stub.option.cb(3)
+T.eq(HW.codec.decode(Stub.toServer[1].event.argText)[2], "selbst", "gewaehlte Aktion (Selbsttest) geht zum Server")
 frame:onFrameClose()
 T.eq(HW.menu.onChanged, nil, "geschlossene Seite haengt nicht mehr an den Daten")
+frame.currentBalanceText.profile = nil
+g_messageCenter:publish(MessageType.MONEY_CHANGED)
+T.eq(frame.currentBalanceText.profile, nil, "und nicht mehr am Kontostand")
 
 -- Dedicated Server: keine Seite
 setup()

@@ -67,5 +67,29 @@
         <text name="hw_core_admin_intro_stand" text="%d months"/>
         <text name="hw_core_admin_module" text="Modules (Run toggles)"/>
         <text name="hw_core_admin_modul" text="Module %s"/>
+        <text name="hw_core_rl_ausloeser" text="Becomes active"/>
+        <text name="hw_core_rl_stand" text="Current state"/>
+        <text name="hw_core_rl_naechste" text="Next check"/>
+        <text name="hw_core_rl_droht" text="At stake"/>
+        <text name="hw_core_rl_schonfrist" text="Grace period"/>
+        <text name="hw_core_e_stand" text="What is coming up?"/>
+        <text name="hw_core_e_stand_text" text="This shows what will be booked in the coming months. Bookings always happen at the month change."/>
+        <text name="hw_core_keine_meldungen" text="No messages yet."/>
+        <text name="hw_core_plan_text" text="Your choice stays until you change it. Without a change everything stays as last year."/>
+        <text name="hw_core_plan_gewaehlt" text="selected"/>
+        <text name="hw_core_btn_waehlen" text="Change choice"/>
+        <text name="hw_core_btn_weitere" text="More actions"/>
+        <text name="hw_core_e_moeglich" text="Possible: %s"/>
+        <text name="hw_core_admin_nur" text="Admins only"/>
+        <text name="hw_core_admin_nur_text" text="This page is for the server admin. Log in as admin in the game (game menu, multiplayer, admin login) and the switches and tests appear here."/>
+        <text name="hw_core_e_zeit" text="Fast forward"/>
+        <text name="hw_core_e_zeit_text" text="Runs time quickly to the next month change and then restores the old speed. Nothing is skipped."/>
+        <text name="hw_core_e_intro" text="Introduction phase"/>
+        <text name="hw_core_e_intro_text" text="During the introduction phase there are only hints, no fines and no damage. Can be switched off for tests."/>
+        <text name="hw_core_e_modul_text" text="A switched-off module books nothing and shows nothing. Building blocks can be switched individually."/>
+        <text name="hw_core_e_modul_aus" text="Switch module off"/>
+        <text name="hw_core_e_modul_an" text="Switch module on"/>
+        <text name="hw_core_e_baustein" text="Toggle a building block"/>
+        <text name="hw_core_e_abbau_text" text="Removes all Farm Economy entries from Red Tape and the bank. Only before removing the mod; make a backup first."/>
     </texts>
 </l10n>

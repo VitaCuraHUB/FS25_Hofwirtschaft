@@ -1,18 +1,23 @@
--- FS25_Hofwirtschaft - Menue: die Seite im Spielmenue (Bauplan 2.2, AP5). Gehoert dem Kern. Nur Client.
--- Einhaengen nach dem Muster RedTape/Courseplay; genau diese Schritte hat die Probe im G0-Lauf auf Alex'
--- Client ohne Fehler ausgefuehrt (G0 Punkt 7). Die Seite ist bewusst schlicht: eine Liste mit drei Spalten.
--- Bedienung ueber die Knopfleiste unten:
---   "Naechster Reiter"   wechselt Uebersicht -> Mein Hof -> Bank & Vertraege -> Jahr (-> Verwaltung fuer Admins)
---   "Ausfuehren"         fuehrt die markierte Zeile aus, wenn sie mit ">" beginnt (bei heiklen Aktionen mit Rueckfrage)
---   "Aktualisieren"      holt die Daten neu vom Server
--- Die Zeilen selbst kommen aus HWMenu.lua (dort offline getestet).
--- UNGETESTET im Spiel: alles in dieser Datei ausser den Einhaenge-Schritten (Liste, Knopfleiste, Dialoge).
+-- FS25_Hofwirtschaft - Menue: die Seite im Spielmenue (ab 0.3.90 neu). Gehoert dem Kern. Nur Client.
+-- Aufbau wie RedTapes und BankCredits Seiten, gebaut aus den Bausteinen und Profilen des Grundspiels:
+--   Kopfzeile mit Titel und Kontostand
+--   Reiterleiste mit Pfeilen: Uebersicht | Mein Hof | Bank und Vertraege | Jahr | Verwaltung
+--   links die Liste der Eintraege, rechts das Detailfeld (Ueberschrift, Stand, Beschreibung, Bild, Tabelle)
+--   Aktionen des gewaehlten Eintrags als Knoepfe in der Fussleiste; mehr als drei -> "Weitere Aktionen"
+-- Die Eintraege selbst kommen aus HWMenu.lua (U.entries, offline getestet).
+-- Im Spiel gelaufen (Lauf 0.2.92): Einhaengen, Liste, Fussleiste, Auswahldialog. UNGETESTET: Reiterleiste,
+-- Kontostand, zweite Liste, Bild, Einsortieren vor den Einstellungen.
 
 HWMenuFrame = { installed = false }
 
 local F = HWMenuFrame
+local TAB_KEYS = { "uebersicht", "hof", "bank", "jahr", "admin" }
 
 local function T(key, ...) return HW.menu.text(key, ...) end
+
+local function setText(element, text)
+    if element ~= nil and element.setText ~= nil then element:setText(tostring(text or "")) end
+end
 
 -- Klasse erst auf dem Client anlegen (auf dem Dedicated Server wird sie nie gebraucht)
 local function createFrame()
@@ -21,109 +26,236 @@ local function createFrame()
     local frame = TabbedMenuFrameElement.new(nil, mt)
     frame.name = "hwMenuFrame"
     frame.hwTab = 1
-    frame.hwRows = {}
+    frame.hwEntries = {}
     frame.hwSelected = 1
+    frame.hwButtons = { { inputAction = InputAction.MENU_BACK } }
 
-    -- Datenquelle der Liste
-    function cls:getNumberOfSections() return 1 end
-    function cls:getNumberOfItemsInSection(list, section) return #self.hwRows end
-    function cls:getTitleForSectionHeader(list, section) return "" end
-    function cls:populateCellForItemInSection(list, section, index, cell)
-        local row = self.hwRows[index] or {}
-        local c1, c2, c3 = tostring(row.c1 or ""), tostring(row.c2 or ""), tostring(row.c3 or "")
-        -- Zeilen ohne zweite und dritte Spalte duerfen die ganze Breite nutzen (lange Saetze der Module)
-        local wide = cell:getAttribute("wide")
-        local breit = wide ~= nil and c2 == "" and c3 == ""
-        if wide ~= nil then wide:setText(breit and c1 or "") end
-        cell:getAttribute("cell1"):setText(breit and "" or c1)
-        cell:getAttribute("cell2"):setText(c2)
-        cell:getAttribute("cell3"):setText(c3)
-    end
-    function cls:onListSelectionChanged(list, section, index)
-        self.hwSelected = index
-        self:hwUpdateButtons()
-    end
+    -- ---------------------------------------------------------------- Daten
 
     function cls:hwFarmId() return HW.net.ownFarmId() end
 
-    function cls:hwTabs() return HW.menu.tabs(HW.menu.isAdminClient()) end
+    function cls:hwEntry() return self.hwEntries[self.hwSelected] end
+
+    function cls:hwTabKey()
+        return TAB_KEYS[self.hwTab] or TAB_KEYS[1]
+    end
+
+    -- beide Listen haengen an der Seite; welche gefragt ist, sagt das Listen-Element
+    function cls:getNumberOfSections() return 1 end
+    function cls:getTitleForSectionHeader() return "" end
+    function cls:getNumberOfItemsInSection(list)
+        if list == self.hwDetailList then
+            local e = self:hwEntry()
+            return e ~= nil and #e.rows or 0
+        end
+        return #self.hwEntries
+    end
+    function cls:populateCellForItemInSection(list, section, index, cell)
+        if list == self.hwDetailList then
+            local e = self:hwEntry()
+            local row = (e ~= nil and e.rows[index]) or {}
+            local c1, c2, c3 = tostring(row.c1 or ""), tostring(row.c2 or ""), tostring(row.c3 or "")
+            local breit = c2 == "" and c3 == ""       -- ganze Saetze duerfen die volle Breite nutzen
+            setText(cell:getAttribute("wide"), breit and c1 or "")
+            setText(cell:getAttribute("cell1"), breit and "" or c1)
+            setText(cell:getAttribute("cell2"), c2)
+            setText(cell:getAttribute("cell3"), c3)
+        else
+            local e = self.hwEntries[index] or {}
+            setText(cell:getAttribute("title"), e.titel)
+            setText(cell:getAttribute("status"), e.status)
+        end
+    end
+    function cls:onListSelectionChanged(list, section, index)
+        if list == self.hwDetailList then return end
+        if index ~= self.hwSelected then
+            self.hwSelected = index
+            self:hwShowDetail()
+        end
+    end
+
+    -- ---------------------------------------------------------------- Anzeige
 
     function cls:hwReload()
-        local tabs = self:hwTabs()
-        if self.hwTab > #tabs then self.hwTab = 1 end
-        local tab = tabs[self.hwTab]
-        self.hwRows = HW.menu.rows(self:hwFarmId(), tab, HW.menu.isAdminClient())
-        if self.hwSelected > #self.hwRows then self.hwSelected = 1 end
-        if self.hwTabText ~= nil then self.hwTabText:setText(string.format("%s  (%d/%d)", T("hw_core_tab_" .. tab), self.hwTab, #tabs)) end
-        if self.hwHeaderText ~= nil then self.hwHeaderText:setText(T("hw_core_titel")) end
-        if self.hwList ~= nil then self.hwList:reloadData() end
+        local isAdmin = HW.menu.isAdminClient()
+        self.hwEntries = HW.menu.entries(self:hwFarmId(), self:hwTabKey(), isAdmin)
+        if self.hwSelected > #self.hwEntries then self.hwSelected = 1 end
+        setText(self.hwHeaderText, T("hw_core_titel"))
+        if self.hwList ~= nil then
+            self.hwList:reloadData()
+            pcall(function() self.hwList:setSelectedIndex(self.hwSelected) end)
+        end
+        self:hwShowDetail()
+    end
+
+    function cls:hwShowDetail()
+        local e = self:hwEntry() or { titel = "", status = "", text = "", rows = {}, actions = {} }
+        setText(self.hwDetailTitle, e.titel)
+        setText(self.hwDetailStatus, e.status)
+        setText(self.hwDetailText, e.text)
+        local image = HW.menu.imageOf(e.bild)
+        if self.hwDetailImage ~= nil then
+            pcall(function()
+                self.hwDetailImage:setVisible(image ~= nil)
+                if image ~= nil then self.hwDetailImage:setImageFilename(image) end
+            end)
+        end
+        local namen = {}
+        for _, a in ipairs(e.actions) do namen[#namen + 1] = a.titel end
+        setText(self.hwDetailActions, #namen > 0 and T("hw_core_e_moeglich", table.concat(namen, "  |  ")) or "")
+        if self.hwDetailList ~= nil then self.hwDetailList:reloadData() end
         self:hwUpdateButtons()
     end
 
+    -- Fussleiste: bis zu drei Aktionen direkt; sind es mehr, zwei direkt und "Weitere Aktionen" als Auswahl
     function cls:hwUpdateButtons()
-        local row = self.hwRows[self.hwSelected]
-        if self.hwBtnRun ~= nil then self.hwBtnRun.disabled = not (row ~= nil and row.action ~= nil) end
+        local e = self:hwEntry()
+        local actions = (e ~= nil and e.actions) or {}
+        local inputs = { InputAction.MENU_ACTIVATE, InputAction.MENU_EXTRA_1, InputAction.MENU_EXTRA_2 }
+        local buttons = { { inputAction = InputAction.MENU_BACK } }
+        local direkt = #actions <= 3 and #actions or 2
+        for i = 1, direkt do
+            local a = actions[i]
+            buttons[#buttons + 1] = { inputAction = inputs[i], text = a.titel, callback = function() self:hwRun(a) end }
+        end
+        if #actions > 3 then
+            buttons[#buttons + 1] = { inputAction = inputs[3], text = T("hw_core_btn_weitere"), callback = function() self:hwMore() end }
+        end
+        self.hwButtons = buttons
         self:setMenuButtonInfoDirty()
     end
 
-    function cls:hwNextTab()
-        self.hwTab = self.hwTab + 1
-        self.hwSelected = 1
-        self:hwReload()
-    end
+    function cls:getMenuButtonInfo() return self.hwButtons end
 
-    function cls:hwRefresh()
-        HW.net.sendAction("core", "menu", {})
-        self:hwReload()
-    end
+    -- ---------------------------------------------------------------- Aktionen
 
-    -- Fragen einer Aktion der Reihe nach stellen (Auswahldialog des Spiels, wie in ServerRules), dann senden
-    function cls:hwAsk(row, i, antworten)
-        local fragen = row.action.wahl or {}
+    -- Fragen einer Aktion der Reihe nach stellen (Auswahldialog des Spiels), dann senden
+    function cls:hwAsk(a, i, antworten)
+        local fragen = a.action.wahl or {}
         if i > #fragen then
-            local args = HW.menu.choiceArgs(row.action, antworten)
-            if args ~= nil then HW.menu.run(row, args) end
+            local args = HW.menu.choiceArgs(a.action, antworten)
+            if args ~= nil then HW.menu.runAction(a, args) end
             return
         end
         local frage = fragen[i]
         OptionDialog.show(function(index)
             if index == nil or index < 1 then return end      -- abgebrochen: nichts senden
             antworten[i] = index
-            self:hwAsk(row, i + 1, antworten)
+            self:hwAsk(a, i + 1, antworten)
         end, T("hw_core_titel"), T(frage.titel or "hw_core_wahl"), HW.menu.choiceTexts(frage))
     end
 
-    function cls:hwRun()
-        local row = self.hwRows[self.hwSelected]
-        if row == nil or row.action == nil then return end
+    function cls:hwRun(a)
+        if a == nil or a.action == nil then return end
         local function go()
-            if type(row.action.wahl) == "table" and #row.action.wahl > 0 then
-                self:hwAsk(row, 1, {})
+            if type(a.action.wahl) == "table" and #a.action.wahl > 0 then
+                self:hwAsk(a, 1, {})
             else
-                HW.menu.run(row)
+                HW.menu.runAction(a)
             end
         end
-        if row.action.confirm then
+        if a.action.confirm then
             YesNoDialog.show(function(yes)
                 if yes then go() end
-            end, nil, T("hw_core_rueckfrage", tostring(row.c1)))
+            end, nil, T("hw_core_rueckfrage", tostring(a.titel)))
         else
             go()
         end
     end
 
-    function cls:getMenuButtonInfo() return self.hwButtons end
+    function cls:hwMore()
+        local e = self:hwEntry()
+        if e == nil or #e.actions == 0 then return end
+        local namen = {}
+        for i, a in ipairs(e.actions) do namen[i] = a.titel end
+        OptionDialog.show(function(index)
+            if index == nil or index < 1 or e.actions[index] == nil then return end
+            self:hwRun(e.actions[index])
+        end, T("hw_core_titel"), T("hw_core_btn_weitere"), namen)
+    end
+
+    -- ---------------------------------------------------------------- Reiter
+
+    function cls:hwSetTab(i)
+        if self.subCategoryPaging ~= nil then
+            pcall(function() self.subCategoryPaging:setState(i, true) end)
+        end
+        if self.hwTab ~= i then
+            self.hwTab = i
+            self.hwSelected = 1
+            self:hwReload()
+        end
+    end
+    function cls:onClickTab1() self:hwSetTab(1) end
+    function cls:onClickTab2() self:hwSetTab(2) end
+    function cls:onClickTab3() self:hwSetTab(3) end
+    function cls:onClickTab4() self:hwSetTab(4) end
+    function cls:onClickTab5() self:hwSetTab(5) end
+
+    -- vom Umschalter mit den Pfeilen (und von setState) gerufen
+    function cls:updateSubCategoryPages(state)
+        local i = tonumber(state) or 1
+        if self.subCategoryPaging ~= nil and self.subCategoryPaging.getState ~= nil then
+            i = self.subCategoryPaging:getState() or i
+        end
+        if i ~= self.hwTab then
+            self.hwTab = i
+            self.hwSelected = 1
+            self:hwReload()
+        end
+    end
+
+    function cls:hwSetupTabs()
+        if self.subCategoryTabs == nil or self.subCategoryPaging == nil then return end
+        local texts = {}
+        for i, tab in pairs(self.subCategoryTabs) do
+            setText(tab, T("hw_core_tab_" .. (TAB_KEYS[i] or "uebersicht")))
+            tab:setVisible(true)
+            local function selected() return i == self.subCategoryPaging:getState() end
+            local bg = tab:getDescendantByName("background")
+            if bg ~= nil then bg.getIsSelected = selected end
+            tab.getIsSelected = selected
+            texts[#texts + 1] = tostring(i)
+        end
+        self.subCategoryBox:invalidateLayout()
+        self.subCategoryPaging:setTexts(texts)
+        self.subCategoryPaging:setSize(self.subCategoryBox.maxFlowSize + 140 * g_pixelSizeScaledX)
+    end
+
+    -- ---------------------------------------------------------------- Kontostand
+
+    function cls:hwMoney()
+        local farm = g_farmManager:getFarmById(self:hwFarmId())
+        if farm == nil or self.currentBalanceText == nil then return end
+        pcall(function()
+            local profile = farm.money <= -1 and ShopMenu.GUI_PROFILE.SHOP_MONEY_NEGATIVE or ShopMenu.GUI_PROFILE.SHOP_MONEY
+            self.currentBalanceText:applyProfile(profile, nil, true)
+        end)
+        setText(self.currentBalanceText, g_i18n:formatMoney(farm.money, 0, true, false))
+        pcall(function()
+            self.shopMoneyBox:invalidateLayout()
+            self.shopMoneyBoxBg:setSize(self.shopMoneyBox.flowSizes[1] + 60 * g_pixelSizeScaledX)
+        end)
+    end
+
+    -- ---------------------------------------------------------------- Lebenslauf der Seite
 
     function cls:onGuiSetupFinished()
         TabbedMenuFrameElement.onGuiSetupFinished(self)
-        if self.hwList ~= nil then
-            self.hwList:setDataSource(self)
-            self.hwList:setDelegate(self)
+        for _, list in ipairs({ self.hwList, self.hwDetailList }) do
+            list:setDataSource(self)
+            list:setDelegate(self)
         end
     end
 
     function cls:onFrameOpen()
         TabbedMenuFrameElement.onFrameOpen(self)
+        local ok, err = pcall(function() self:hwSetupTabs() end)
+        if not ok then HW.warnOnce("menutabs", "Reiterleiste der Menueseite: " .. tostring(err)) end
+        pcall(function() self:hwMoney() end)
+        if g_messageCenter ~= nil and MessageType ~= nil and MessageType.MONEY_CHANGED ~= nil then
+            g_messageCenter:subscribe(MessageType.MONEY_CHANGED, self.hwMoney, self)
+        end
         HW.menu.onChanged = function() self:hwReload() end
         HW.net.sendAction("core", "menu", {})
         self:hwReload()
@@ -132,17 +264,32 @@ local function createFrame()
     function cls:onFrameClose()
         TabbedMenuFrameElement.onFrameClose(self)
         HW.menu.onChanged = nil
+        if g_messageCenter ~= nil and g_messageCenter.unsubscribeAll ~= nil then g_messageCenter:unsubscribeAll(self) end
     end
 
-    frame.hwBtnRun = { inputAction = InputAction.MENU_ACTIVATE, text = T("hw_core_btn_ausfuehren"),
-        callback = function() frame:hwRun() end, disabled = true }
-    frame.hwButtons = {
-        { inputAction = InputAction.MENU_BACK },
-        frame.hwBtnRun,
-        { inputAction = InputAction.MENU_EXTRA_1, text = T("hw_core_btn_reiter"), callback = function() frame:hwNextTab() end },
-        { inputAction = InputAction.MENU_EXTRA_2, text = T("hw_core_btn_aktualisieren"), callback = function() frame:hwRefresh() end },
-    }
     return frame
+end
+
+-- Seite an die Stelle VOR den Einstellungen ruecken (die Einstellungen bleiben der letzte Eintrag).
+-- Drei Listen des Spielmenues fuehren die Reihenfolge; gleiche Umsortierung wie beim Einhaengen der Fremd-Mods.
+local function moveBefore(menu, frame, anchor)
+    if anchor == nil then return false end
+    local function move(list, pick)
+        local from, to = nil, nil
+        for i, item in ipairs(list) do
+            local el = pick(item)
+            if el == frame then from = i end
+            if el == anchor then to = i end
+        end
+        if from == nil or to == nil or from == to then return end
+        local item = table.remove(list, from)
+        if from < to then to = to - 1 end
+        table.insert(list, to, item)
+    end
+    move(menu.pagingElement.elements, function(x) return x end)
+    move(menu.pagingElement.pages, function(x) return x.element end)
+    if menu.pageFrames ~= nil then move(menu.pageFrames, function(x) return x end) end
+    return true
 end
 
 -- Phase 3, nur Client. Jeder Schritt wird geloggt, wenn er scheitert; das Spiel laeuft dann ohne Seite weiter.
@@ -168,6 +315,9 @@ function F.install()
         menu.pagingElement:addElement(frame)
         step = "exposeControlsAsFields"
         menu:exposeControlsAsFields("hwMenuFrame")
+        step = "einsortieren"
+        local sorted = false
+        pcall(function() sorted = moveBefore(menu, frame, menu.pageSettings) end)
         step = "updatePageMapping"
         menu.pagingElement:updateAbsolutePosition()
         menu.pagingElement:updatePageMapping()
@@ -175,11 +325,13 @@ function F.install()
         menu:registerPage(frame, nil, function() return true end)
         step = "addPageTab"
         menu:addPageTab(frame, Utils.getFilename("icon_hofwirtschaft.dds", HW.dir), GuiUtils.getUVs({ 0, 0, 1024, 1024 }))
+        step = "einsortieren2"
+        pcall(function() sorted = moveBefore(menu, frame, menu.pageSettings) or sorted end)
         step = "rebuildTabList"
         menu:rebuildTabList()
         F.frame = frame
         F.installed = true
-        HW.log("core", "Menueseite Hofwirtschaft eingehaengt")
+        HW.log("core", "Menueseite Hofwirtschaft eingehaengt" .. (sorted and " (vor den Einstellungen)" or " (am Ende - Einstellungen nicht gefunden)"))
     end)
     if not ok then
         HW.warnOnce("menupage", "Menueseite nicht eingehaengt, Schritt '" .. step .. "': " .. tostring(err))

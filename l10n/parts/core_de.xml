@@ -67,5 +67,29 @@
         <text name="hw_core_admin_intro_stand" text="%d Monate"/>
         <text name="hw_core_admin_module" text="Module (Ausführen schaltet um)"/>
         <text name="hw_core_admin_modul" text="Modul %s"/>
+        <text name="hw_core_rl_ausloeser" text="Wird aktiv"/>
+        <text name="hw_core_rl_stand" text="Stand"/>
+        <text name="hw_core_rl_naechste" text="Nächste Prüfung"/>
+        <text name="hw_core_rl_droht" text="Es droht"/>
+        <text name="hw_core_rl_schonfrist" text="Schonfrist"/>
+        <text name="hw_core_e_stand" text="Was steht an?"/>
+        <text name="hw_core_e_stand_text" text="Hier siehst du, was in den nächsten Monaten gebucht wird. Gebucht wird immer am Monatswechsel."/>
+        <text name="hw_core_keine_meldungen" text="Noch keine Meldungen."/>
+        <text name="hw_core_plan_text" text="Deine Wahl gilt, bis du sie änderst. Ohne Änderung bleibt alles wie im Vorjahr."/>
+        <text name="hw_core_plan_gewaehlt" text="gewählt"/>
+        <text name="hw_core_btn_waehlen" text="Auswahl ändern"/>
+        <text name="hw_core_btn_weitere" text="Weitere Aktionen"/>
+        <text name="hw_core_e_moeglich" text="Möglich: %s"/>
+        <text name="hw_core_admin_nur" text="Nur für Admins"/>
+        <text name="hw_core_admin_nur_text" text="Diese Seite ist für den Admin des Servers. Melde dich im Spiel als Admin an (Spielmenü, Mehrspieler, Admin-Anmeldung), dann erscheinen hier die Schalter und Tests."/>
+        <text name="hw_core_e_zeit" text="Zeitraffer"/>
+        <text name="hw_core_e_zeit_text" text="Lässt die Zeit schnell bis zum nächsten Monatswechsel laufen und stellt danach das alte Tempo wieder ein. Nichts wird übersprungen."/>
+        <text name="hw_core_e_intro" text="Einführungsphase"/>
+        <text name="hw_core_e_intro_text" text="In der Einführungsphase gibt es nur Hinweise, keine Strafen und keine Schäden. Für Tests abschaltbar."/>
+        <text name="hw_core_e_modul_text" text="Ein abgeschaltetes Modul bucht nichts und zeigt nichts. Bausteine lassen sich einzeln schalten."/>
+        <text name="hw_core_e_modul_aus" text="Modul abschalten"/>
+        <text name="hw_core_e_modul_an" text="Modul einschalten"/>
+        <text name="hw_core_e_baustein" text="Baustein umschalten"/>
+        <text name="hw_core_e_abbau_text" text="Entfernt alle Einträge der Hofwirtschaft aus Papierkram und Bank. Nur vor dem Ausbau der Mod, vorher Backup."/>
     </texts>
 </l10n>

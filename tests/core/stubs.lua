@@ -188,20 +188,45 @@ function TabbedMenuFrameElement:onGuiSetupFinished() end
 function TabbedMenuFrameElement:onFrameOpen() end
 function TabbedMenuFrameElement:onFrameClose() end
 function TabbedMenuFrameElement:setMenuButtonInfoDirty() self.dirty = (self.dirty or 0) + 1 end
-local function fakeText() return { setText = function(self, t) self.text = t end } end
+local function fakeText() return { setText = function(self, t) self.text = t end, setVisible = function(self, v) self.visible = v end,
+    applyProfile = function(self, p) self.profile = p end, getDescendantByName = function(self, n) self[n] = self[n] or {}; return self[n] end } end
+local function fakeList() return { reloads = 0, setDataSource = function(l, d) l.source = d end, setDelegate = function(l, d) l.delegate = d end,
+    reloadData = function(l) l.reloads = l.reloads + 1 end, setSelectedIndex = function(l, i) l.selected = i end } end
+g_pixelSizeScaledX = 1
+ShopMenu = { GUI_PROFILE = { SHOP_MONEY = "money", SHOP_MONEY_NEGATIVE = "moneyNegative" } }
+MessageType.MONEY_CHANGED = 4
+function g_messageCenter:unsubscribeAll(target)
+    for _, subs in pairs(self.subs) do
+        for i = #subs, 1, -1 do if subs[i][2] == target then table.remove(subs, i) end end
+    end
+end
 g_gui = { profiles = {}, loaded = {} }
 function g_gui:loadProfiles(path) self.profiles[#self.profiles + 1] = path end
 function g_gui:loadGui(path, name, frame)
     self.loaded[name] = frame
-    frame.hwHeaderText, frame.hwTabText = fakeText(), fakeText()
-    frame.hwList = { reloads = 0, setDataSource = function(l, d) l.source = d end, setDelegate = function(l, d) l.delegate = d end,
-        reloadData = function(l) l.reloads = l.reloads + 1 end }
+    for _, id in ipairs({ "hwHeaderText", "hwDetailTitle", "hwDetailStatus", "hwDetailText", "hwDetailActions", "currentBalanceText" }) do frame[id] = fakeText() end
+    frame.hwList, frame.hwDetailList = fakeList(), fakeList()
+    frame.hwDetailImage = { setVisible = function(self, v) self.visible = v end, setImageFilename = function(self, f) self.file = f end }
+    frame.subCategoryTabs = { fakeText(), fakeText(), fakeText(), fakeText(), fakeText() }
+    frame.subCategoryBox = { maxFlowSize = 500, invalidateLayout = function() end }
+    frame.subCategoryPaging = { state = 1, setTexts = function(self, t) self.texts = t end, setSize = function(self, w) self.width = w end,
+        getState = function(self) return self.state end,
+        setState = function(self, i, force) self.state = i; if force then frame:updateSubCategoryPages(i) end end }
+    frame.shopMoneyBox = { flowSizes = { 100 }, invalidateLayout = function() end }
+    frame.shopMoneyBoxBg = { setSize = function(self, w) self.width = w end }
     frame:onGuiSetupFinished()
 end
-g_inGameMenu = { controlIDs = {}, pages = {}, pagingElement = { addElement = function() end, updateAbsolutePosition = function() end, updatePageMapping = function() end } }
+-- Spielmenue mit vier Seiten des Spiels; die Einstellungen stehen am Ende
+local function seite(name) return { name = name } end
+g_inGameMenu = { controlIDs = {}, pages = {}, pageSettings = seite("settings"), pageStatistics = seite("statistics") }
+g_inGameMenu.pagingElement = { elements = { seite("map"), g_inGameMenu.pageStatistics, g_inGameMenu.pageSettings }, pages = {},
+    updateAbsolutePosition = function() end, updatePageMapping = function() end }
+for i, el in ipairs(g_inGameMenu.pagingElement.elements) do g_inGameMenu.pagingElement.pages[i] = { element = el } end
+g_inGameMenu.pageFrames = { g_inGameMenu.pagingElement.elements[1], g_inGameMenu.pageStatistics, g_inGameMenu.pageSettings }
+function g_inGameMenu.pagingElement:addElement(el) table.insert(self.elements, el); table.insert(self.pages, { element = el }) end
 function g_inGameMenu:exposeControlsAsFields() end
 function g_inGameMenu:registerPage(frame) self.pages[#self.pages + 1] = frame end
-function g_inGameMenu:addPageTab(frame, icon) self.icon = icon end
+function g_inGameMenu:addPageTab(frame, icon) self.icon = icon; table.insert(self.pageFrames, frame) end
 function g_inGameMenu:rebuildTabList() self.rebuilt = true end
 YesNoDialog = { show = function(cb, target, text) Stub.dialog = { cb = cb, text = text } end }
 

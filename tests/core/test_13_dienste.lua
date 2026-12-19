@@ -131,12 +131,10 @@ T.ok(args.betrag == 50000 and args.jahre == 3 and args.uid == "v7", "gewaehlte W
 T.eq(HW.menu.choiceArgs(action, { 2 }), nil, "unvollstaendige Auswahl: nichts senden")
 -- die Seite fragt der Reihe nach
 OptionDialog = { show = function(cb, title, text, options) Stub.option = { cb = cb, text = text, options = options } end }
-g_currentMission.isMasterUser = false
 local frame = g_inGameMenu.hwMenuFrame
-frame.hwRows = { { c1 = "> Kredit", action = { modul = "bank", name = "fahrzeugkredit", args = {}, wahl = action.wahl } } }
-frame.hwSelected = 1
+local kredit = { titel = "Kredit", action = { modul = "bank", name = "fahrzeugkredit", args = {}, wahl = action.wahl } }
 Stub.toServer = {}
-frame:hwRun()
+frame:hwRun(kredit)
 T.eq(#Stub.option.options, 2, "erste Frage: zwei Betraege")
 Stub.option.cb(2)
 T.eq(#Stub.option.options, 3, "zweite Frage: drei Laufzeiten")
@@ -145,7 +143,7 @@ Stub.option.cb(3)
 local sent = HW.codec.decode(Stub.toServer[1].event.argText)
 T.ok(sent.betrag == 50000 and sent.jahre == 8, "nach der letzten Antwort geht die Aktion mit beiden Werten zum Server")
 Stub.toServer = {}
-frame:hwRun(); Stub.option.cb(0)
+frame:hwRun(kredit); Stub.option.cb(0)
 T.eq(#Stub.toServer, 0, "abgebrochene Auswahl: nichts gesendet")
 
 -- Leihmaschine kaufen (pg): Geld, Eigentum, RedTape laesst die Fahrzeuge in Ruhe
