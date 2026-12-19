@@ -75,6 +75,26 @@ local function connectionsOfFarm(farmId)
     return list
 end
 
+-- S: Hoefe, fuer die gerade jemand verbunden ist (ohne 0 und Zuschauer)
+function N.connectedFarms()
+    local seen, list = {}, {}
+    pcall(function()
+        for _, player in pairs(g_currentMission.connectionsToPlayer or {}) do
+            local f = player ~= nil and player.farmId or nil
+            if HW.vehicles.isRealFarm(f) and not seen[f] then
+                seen[f] = true
+                list[#list + 1] = f
+            end
+        end
+    end)
+    if HW.isClient() then
+        local f = N.ownFarmId()
+        if HW.vehicles.isRealFarm(f) and not seen[f] then list[#list + 1] = f end
+    end
+    table.sort(list)
+    return list
+end
+
 local function encode(modulId, farmId)
     if modulId == "core" then return HW.settings.encodeCore() end
     if modulId == "menu" then return HW.menu.encode(farmId) end
@@ -149,6 +169,7 @@ function N.receiveState(modulId, farmId, rev, text)
         N.synced = true
         return
     end
+    if modulId == "core" then HW.menu.changed() end
     N.client[modulId] = N.client[modulId] or {}
     N.client[modulId][farmId] = { rev = rev, text = text }
     apply(modulId, farmId, text)
@@ -249,6 +270,7 @@ function N.receiveNotice(farmId, stufe, textKey, argText)
     end)
     N.notices[#N.notices + 1] = { farmId = farmId, stufe = stufe, textKey = textKey, text = text }
     if #N.notices > 50 then table.remove(N.notices, 1) end
+    HW.menu.changed()
     if stufe == "konsole" then
         print("[Hofwirtschaft] " .. tostring(text))
         return text

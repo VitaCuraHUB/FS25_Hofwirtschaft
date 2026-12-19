@@ -328,10 +328,85 @@ function G.wrapEvaluate(policyIndex, modulId, fn)
     return HW.hooks.wrap(info, "evaluate", modulId, fn, { ensureTable = true, label = "RTPolicies[" .. tostring(policyIndex) .. "].evaluate" })
 end
 
+-- ------------------------------------------------------------------ fremde Werte aendern (mit Rueckweg)
+
+-- SC: Einen Wert in einer RT-Tabelle aendern, z. B. RedTapes eigene Kulturfoerderung stilllegen:
+--   HW.rt.override("pg", "RTSchemes", 5, "availabilityProbability", 0)
+-- Der Kern merkt sich den alten Wert und stellt ihn beim Abbau wieder her. Liefert true/false.
+G.overrides = {}
+function G.override(modulId, tableName, id, field, value)
+    local tbl = HW.access.env(HW.access.RT, tableName)
+    local target = tbl
+    if id ~= nil and type(tbl) == "table" then target = rawget(tbl, id) end
+    if type(target) ~= "table" then
+        HW.log(modulId, string.format("override: %s[%s] nicht gefunden", tostring(tableName), tostring(id)))
+        return false
+    end
+    local key = string.format("%s|%s|%s", tableName, tostring(id), tostring(field))
+    if G.overrides[key] == nil then
+        G.overrides[key] = { target = target, field = field, old = target[field], hadValue = target[field] ~= nil, modul = modulId }
+    end
+    target[field] = value
+    return true
+end
+
 -- Abbau: veraenderte RT-Werte zuruecksetzen (Kern-Teil von hwAbbau)
 function G.resetForeignValues()
     local ps = HW.access.env(HW.access.RT, "RTPolicySystem")
     if type(ps) == "table" and G.origDesired ~= nil then
         ps.DESIRED_POLICY_COUNT = G.origDesired
     end
+    local n = 0
+    for key, o in pairs(G.overrides) do
+        o.target[o.field] = o.old
+        G.overrides[key] = nil
+        n = n + 1
+    end
+    G.refresh()     -- Sollzahl passend zum aktuellen Zustand (im Zustand "abgebaut": RTs eigener Wert)
+    return n
+end
+
+-- Abbau, Sicherheitsnetz des Kerns (S): alles mit HW-IDs aus RedTapes Zustand nehmen, auch wenn ein Modul in
+-- teardown etwas uebersehen hat. Aktive UND offene Eintraege, alle Stufen. Leihfahrzeuge gibt RedTapes eigenes
+-- removeVehicles zurueck. Liefert Anzahl Richtlinien, offene Programme, aktive Programme.
+-- UNGETESTET im Spiel. Der verbundene Client behaelt seine Eintraege bis zum Neuverbinden (RT hat kein Ereignis dafuer).
+function G.purgeState()
+    local rt = g_currentMission ~= nil and g_currentMission.RedTape or nil
+    local np, no, na = 0, 0, 0
+    if type(rt) ~= "table" then return np, no, na end
+    pcall(function()
+        local list = rt.PolicySystem.policies
+        for i = #list, 1, -1 do
+            if HWIds.isOurs(list[i].policyIndex) then
+                table.remove(list, i)
+                np = np + 1
+            end
+        end
+    end)
+    pcall(function()
+        for _, schemes in pairs(rt.SchemeSystem.availableSchemes) do
+            for i = #schemes, 1, -1 do
+                if HWIds.isOurs(schemes[i].schemeIndex) then
+                    table.remove(schemes, i)
+                    no = no + 1
+                end
+            end
+        end
+    end)
+    pcall(function()
+        for _, schemes in pairs(rt.SchemeSystem.activeSchemesByFarm) do
+            local keys = {}
+            for key, scheme in pairs(schemes) do
+                if HWIds.isOurs(scheme.schemeIndex) then keys[#keys + 1] = key end
+            end
+            table.sort(keys, function(a, b) return tostring(a) > tostring(b) end)
+            for _, key in ipairs(keys) do
+                local scheme = schemes[key]
+                pcall(function() if scheme.removeVehicles ~= nil then scheme:removeVehicles() end end)
+                if type(key) == "number" then table.remove(schemes, key) else schemes[key] = nil end
+                na = na + 1
+            end
+        end
+    end)
+    return np, no, na
 end

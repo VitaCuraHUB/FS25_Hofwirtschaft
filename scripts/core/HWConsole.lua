@@ -2,8 +2,9 @@
 -- Eingabe auf dem Client, Ausfuehrung per HWActionEvent ("core") auf dem Server, nur Admin.
 -- hwStatus, hwDump <modul>, hwSet <baustein> an|aus, hwTest <modul> <fall>, hwAbbau stehen.
 -- hwTest <modul> selbst ruft selfTest des Moduls; jeder andere Fall geht als onAction(farmId, "test", {fall}, true) ans Modul.
--- hwMonat [n] ist NICHT umgesetzt: welche Spiel-Funktion die Zeit setzt, ist ungeprueft.
--- G0-ABHAENGIG: Punkt 11 (ist die Konsole auf Alex' Client an). Jede Aktion gibt es spaeter auch als Knopf.
+-- hwMonat [n] = Zeitraffer bis zum n-ten Monatswechsel (HWMonth.startFastForward), hwMonat 0 stoppt ihn.
+-- G0 Punkt 11: Auf Alex' Client oeffnet sich die Konsole NICHT. Deshalb gibt es jede dieser Aktionen als
+-- Zeile im Reiter "Verwaltung" der Menueseite (HWMenu.lua); die Konsolenbefehle bleiben als Zweitweg.
 
 HW.console = { registered = false }
 
@@ -47,6 +48,12 @@ function C.run(name, args, farmId, isAdmin, connection)
         if ok then HW.net.setState("core", 0) end
         return reply(connection, farmId, { ok and "Jahresplanung gespeichert" or "Jahresplanung: unbekannte Wahl" })
     end
+    if name == "menu" then
+        -- Menue-Daten des eigenen Hofs neu senden (jeder Spieler fuer seinen Hof)
+        HW.net.setState("core", 0)
+        if farmId ~= 0 then HW.menu.push(farmId) end
+        return {}
+    end
     if not isAdmin then
         return reply(connection, farmId, { "Nur fuer Admins." })
     end
@@ -71,8 +78,10 @@ function C.run(name, args, farmId, isAdmin, connection)
         end
         local ok, res = HW.call(id, "onAction", farmId, "test", { args[2], args[3] }, true)
         return reply(connection, farmId, { string.format("hwTest %s %s: %s", id, tostring(args[2]), ok and tostring(res) or "Fehler (siehe Log)") })
-    elseif name == "monat" then
-        return reply(connection, farmId, { "hwMonat ist noch nicht umgesetzt (Zeitraffer-Funktion ungeprueft). Rueckfall: Tage je Monat = 1 und hoechster Zeitraffer." })
+    elseif name == "monat" or name == "zeitraffer" then
+        local n = tonumber(args[1]) or 1
+        if n <= 0 then return reply(connection, farmId, { HW.monthRun.stopFastForward("von Hand") }) end
+        return reply(connection, farmId, { HW.monthRun.startFastForward(n) })
     elseif name == "abbau" then
         if tostring(args[1]) ~= "ja" then
             return reply(connection, farmId, { "Abbau entfernt alle Hofwirtschaft-Eintraege aus RedTape und BankCredit. Vorher Backup! Bestaetigen mit: hwAbbau ja" })
@@ -101,7 +110,7 @@ function C.register()
     addConsoleCommand("hwDump", "Hofwirtschaft: Zustand eines Moduls. Aufruf: hwDump <modul>", "cmdDump", C)
     addConsoleCommand("hwSet", "Hofwirtschaft: Baustein schalten. Aufruf: hwSet <baustein> an|aus", "cmdSet", C)
     addConsoleCommand("hwTest", "Hofwirtschaft: Testfall ausloesen. Aufruf: hwTest <modul> <fall>", "cmdTest", C)
-    addConsoleCommand("hwMonat", "Hofwirtschaft: Zeitraffer (noch nicht umgesetzt)", "cmdMonat", C)
+    addConsoleCommand("hwMonat", "Hofwirtschaft: Zeitraffer bis zum n-ten Monatswechsel, 0 = stoppen. Aufruf: hwMonat [n]", "cmdMonat", C)
     addConsoleCommand("hwAbbau", "Hofwirtschaft: Abbau vor dem Entfernen der Mod. Aufruf: hwAbbau ja", "cmdAbbau", C)
     C.registered = true
     return true

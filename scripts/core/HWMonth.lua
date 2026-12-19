@@ -74,6 +74,7 @@ function R.finish(kind, monat)
             HW.settings.markIntro(monat)
             HW.money.flushSammel()
             HW.net.setState("core", 0)
+            for _, farmId in ipairs(HW.net.connectedFarms()) do HW.menu.push(farmId) end
         end
     end
 end
@@ -105,9 +106,57 @@ function R.install()
     end
 end
 
+-- ------------------------------------------------------------------ Zeitraffer (Ersatz fuer "hwMonat")
+-- Die Uhr wird NICHT gestellt. Der Server laesst die Spielzeit nur schneller laufen, bis n Monatswechsel
+-- vorbei sind; alle Mods erleben echte Stunden- und Monatswechsel. Danach gilt wieder das alte Tempo.
+-- Sicherung: spaetestens nach MAX_MS echter Zeit wird zurueckgestellt.
+-- UNGETESTET im Spiel: g_currentMission:setTimeScale und das hoechste zulaessige Tempo.
+R.ff = nil
+R.FF_SCALE = 6000
+R.FF_MAX_MS = 15 * 60 * 1000
+
+local function currentScale()
+    local scale = nil
+    pcall(function() scale = g_currentMission.missionInfo.timeScale end)
+    return tonumber(scale) or 1
+end
+
+function R.startFastForward(months)
+    if not HW.isServer() then return "Zeitraffer nur auf dem Server." end
+    if R.ff ~= nil then
+        R.ff.left = months
+        return string.format("Zeitraffer laeuft schon, jetzt noch %d Monatswechsel.", months)
+    end
+    local old = currentScale()
+    local ok, err = pcall(function() g_currentMission:setTimeScale(R.FF_SCALE) end)
+    if not ok then return "Zeitraffer nicht moeglich: " .. tostring(err) end
+    R.ff = { left = months, old = old, elapsed = 0 }
+    HW.log("core", string.format("Zeitraffer an (Tempo %d, vorher %s) fuer %d Monatswechsel", R.FF_SCALE, tostring(old), months))
+    return string.format("Zeitraffer laeuft bis zum %d. Monatswechsel (hoechstens %d Minuten).", months, R.FF_MAX_MS / 60000)
+end
+
+function R.stopFastForward(reason)
+    if R.ff == nil then return "Es laeuft kein Zeitraffer." end
+    local old = R.ff.old
+    R.ff = nil
+    pcall(function() g_currentMission:setTimeScale(old) end)
+    HW.log("core", string.format("Zeitraffer aus (%s), Tempo wieder %s", tostring(reason), tostring(old)))
+    return "Zeitraffer beendet (" .. tostring(reason) .. ")."
+end
+
+function R.update(dt)
+    if R.ff == nil then return end
+    R.ff.elapsed = R.ff.elapsed + dt
+    if R.ff.elapsed >= R.FF_MAX_MS then R.stopFastForward("Zeitgrenze") end
+end
+
 -- Rueckfall ohne RT bzw. ohne BC
 function R.onPeriodChanged()
     if not HW.isServer() then return end
+    if R.ff ~= nil then
+        R.ff.left = R.ff.left - 1
+        if R.ff.left <= 0 then R.stopFastForward("Monatswechsel erreicht") end
+    end
     if not R.rtHooked then R.runMonth() end
     if not R.bcHooked then R.runBankMonth() end
 end

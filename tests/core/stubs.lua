@@ -134,6 +134,77 @@ g_modManager = { getModByName = function(_, name)
     return { version = modVersions[name], modName = name }
 end }
 
+-- Fahrzeugkauf und -verkauf, nachgebaut nach dem G0-Lauf (Server-Log 19.12.2026):
+--   Kauf:    BuyVehicleData.buy -> ... -> Geld gebucht -> BuyVehicleData.onBought(data, fahrzeuge, 1, ...)
+--   Verkauf: SellVehicleEvent.run bucht soldVehicles, danach wird das Fahrzeug entfernt
+FarmManager = { SPECTATOR_FARM_ID = 14 }
+VehicleLoadingState = { OK = 1, ERROR = 2 }
+MoneyType.SHOP_VEHICLE_SELL = MoneyType.register("soldVehicles", "finance_soldVehicles")
+table.insert(FinanceStats.statNames, "soldVehicles"); FinanceStats.statNameToIndex.soldVehicles = #FinanceStats.statNames
+BuyVehicleData = {}
+local BuyVehicleData_mt = Class(BuyVehicleData)
+function BuyVehicleData.new() return setmetatable({ price = 0, ownerFarmId = 0 }, BuyVehicleData_mt) end
+function BuyVehicleData:onBought(vehicles, state, args)
+    Stub.note("onBought orig")
+    return "fertig"
+end
+-- Stub.buy(farmId, preis [, opts]) spielt einen Kauf durch und liefert das Fahrzeug
+function Stub.buy(farmId, preis, o)
+    o = o or {}
+    local data = BuyVehicleData.new()
+    data.price, data.ownerFarmId, data.leaseVehicle = preis, farmId, o.lease
+    local vehicles = {}
+    for i = 1, (o.count or 1) do
+        vehicles[i] = { configFileName = "data/vehicles/test" .. i .. ".xml", ownerFarmId = farmId, price = preis, uniqueId = "veh" .. i }
+        Stub.vehicles[#Stub.vehicles + 1] = vehicles[i]
+    end
+    if not o.failed and not o.lease and g_farmManager:getFarmById(farmId) ~= nil then g_currentMission:addMoney(-preis, farmId, MoneyType.SHOP_VEHICLE_BUY, true, false) end
+    data:onBought(o.failed and {} or vehicles, o.failed and VehicleLoadingState.ERROR or VehicleLoadingState.OK, {})
+    return vehicles[1], vehicles
+end
+SellVehicleEvent = {}
+local SellVehicleEvent_mt = Class(SellVehicleEvent)
+function SellVehicleEvent.new(vehicle, price) return setmetatable({ vehicle = vehicle, sellPrice = price }, SellVehicleEvent_mt) end
+function SellVehicleEvent:run(connection)
+    if Stub.sellThrows then error("Verkauf wirft") end
+    if self.sellPrice ~= nil and self.sellPrice ~= 0 then
+        g_currentMission:addMoney(self.sellPrice, self.vehicle.ownerFarmId, MoneyType.SHOP_VEHICLE_SELL, true, false)
+    end
+    Stub.note("sell orig")
+end
+Stub.vehicles = {}
+function g_currentMission:setTimeScale(scale)
+    if Stub.noTimeScale then error("setTimeScale fehlt") end
+    self.missionInfo.timeScale = scale
+end
+g_currentMission.missionInfo.timeScale = 5
+
+-- Menue (nur was HWMenuFrame.install beruehrt)
+InputAction = { MENU_BACK = "MENU_BACK", MENU_ACTIVATE = "MENU_ACTIVATE", MENU_EXTRA_1 = "MENU_EXTRA_1", MENU_EXTRA_2 = "MENU_EXTRA_2" }
+GuiUtils = { getUVs = function(u) return u end }
+TabbedMenuFrameElement = {}
+function TabbedMenuFrameElement.new(_, mt) return setmetatable({}, mt) end
+function TabbedMenuFrameElement:onGuiSetupFinished() end
+function TabbedMenuFrameElement:onFrameOpen() end
+function TabbedMenuFrameElement:onFrameClose() end
+function TabbedMenuFrameElement:setMenuButtonInfoDirty() self.dirty = (self.dirty or 0) + 1 end
+local function fakeText() return { setText = function(self, t) self.text = t end } end
+g_gui = { profiles = {}, loaded = {} }
+function g_gui:loadProfiles(path) self.profiles[#self.profiles + 1] = path end
+function g_gui:loadGui(path, name, frame)
+    self.loaded[name] = frame
+    frame.hwHeaderText, frame.hwTabText = fakeText(), fakeText()
+    frame.hwList = { reloads = 0, setDataSource = function(l, d) l.source = d end, setDelegate = function(l, d) l.delegate = d end,
+        reloadData = function(l) l.reloads = l.reloads + 1 end }
+    frame:onGuiSetupFinished()
+end
+g_inGameMenu = { controlIDs = {}, pages = {}, pagingElement = { addElement = function() end, updateAbsolutePosition = function() end, updatePageMapping = function() end } }
+function g_inGameMenu:exposeControlsAsFields() end
+function g_inGameMenu:registerPage(frame) self.pages[#self.pages + 1] = frame end
+function g_inGameMenu:addPageTab(frame, icon) self.icon = icon end
+function g_inGameMenu:rebuildTabList() self.rebuilt = true end
+YesNoDialog = { show = function(cb, target, text) Stub.dialog = { cb = cb, text = text } end }
+
 g_storeManager = { items = {} }
 function g_storeManager:getItemByXMLFilename(path) return self.items[path] end
 
@@ -148,7 +219,7 @@ function I18N:getText(text, modEnv)
     return v
 end
 function I18N:formatMoney(v) return string.format("%d EUR", v) end
-g_i18n = setmetatable({ texts = { _global = { finance_other = "Sonstiges" } } }, I18N_mt)
+g_i18n = setmetatable({ texts = { _global = { finance_other = "Sonstiges", ui_month3 = "Maerz", ui_month9 = "September" } } }, I18N_mt)
 
 -- ------------------------------------------------------------------ XML-Dateien (virtuell)
 
@@ -324,7 +395,7 @@ function Stub.loadRT()
     E.RTScheme = {}
     local RTScheme_mt = Class(E.RTScheme)
     function E.RTScheme.new(index, farmId)
-        return setmetatable({ id = "s" .. tostring(index), schemeIndex = index or -1, farmId = farmId, tier = 1, props = {} }, RTScheme_mt)
+        return setmetatable({ id = "s" .. tostring(index), schemeIndex = index or -1, farmId = farmId, tier = 1, props = {}, vehicles = {} }, RTScheme_mt)
     end
     function E.RTScheme:getName() return g_i18n:getText(E.RTSchemes[self.schemeIndex].name) end
     function E.RTScheme:getDescription()
@@ -338,10 +409,27 @@ function Stub.loadRT()
         info.evaluate(info, self, self.tier)
     end
 
+    function E.RTScheme:onSpawnedVehicle(vehicles, state, loadingInfo)
+        if state == VehicleLoadingState.OK then
+            for _, v in pairs(vehicles) do table.insert(self.vehicles, v) end
+        else
+            self.failedToLoadVehicles = true
+            for _, v in pairs(vehicles) do v.deleted = true end
+            if self.vehiclesToLoad == nil then error("invalid argument #1 to 'clear' (table expected, got nil)") end   -- G0 Punkt 8
+            self.spawnedVehicles = false
+            for _, v in pairs(self.vehicles) do v.deleted = true end
+            self.vehicles = {}
+        end
+    end
+    function E.RTScheme:removeVehicles()
+        for _, v in pairs(self.vehicles or {}) do v.deleted = true end
+        self.vehicles = {}
+    end
+
     E.RTSchemeEndedEvent = {}
     function E.RTSchemeEndedEvent.new(id, farmId) return { rtEnded = id, farmId = farmId, writeStream = function() end } end
 
-    E.RTPolicySystem = { DESIRED_POLICY_COUNT = 1 }
+    E.RTPolicySystem = { DESIRED_POLICY_COUNT = 1, TIER = { A = 1, B = 2, C = 3, D = 4 } }
     local PS_mt = Class(E.RTPolicySystem)
     function E.RTPolicySystem.new() return setmetatable({ policies = {} }, PS_mt) end
     function E.RTPolicySystem:periodChanged()

@@ -1,12 +1,22 @@
 -- FS25_Hofwirtschaft - Fahrzeug-Dienst (Bauplan 2.2, AP6). Gehoert dem Kern.
--- GERUEST: Die Anmeldung der Zuhoerer und die Leihlisten-Pruefung stehen. Die Andockstelle fuer
--- "Kauf abgeschlossen" und "Verkauf" ist G0-ABHAENGIG (Punkt 9) und fehlt noch: HW.vehicles.fireBought /
--- fireSold werden erst nach dem G0-Lauf an die richtige Spiel-Funktion gehaengt.
--- Module haengen sich NICHT selbst an BuyVehicleEvent.run.
+-- Module haengen sich NICHT selbst an BuyVehicleEvent.run; sie melden Zuhoerer an:
+--   HW.vehicles.onBought(function(farmId, vehicle, preis) end)   -- S
+--   HW.vehicles.onSold(function(farmId, vehicle, erloes) end)    -- S
+--
+-- Andockstellen laut G0-Lauf vom 19.12.2026 (Server-Log, siehe G0-ERGEBNIS.md Punkt 9):
+--   Kauf:    BuyVehicleData.buy -> BuyVehicleEvent.run -> Fahrzeug laedt -> Geld wird gebucht ->
+--            BuyVehicleData.onBought(data, fahrzeuge, ladeZustand, ...)  = "Kauf abgeschlossen".
+--            Ein Kauf ohne genug Geld kommt gar nicht bis zum Server (Dialog nur auf dem Client).
+--   Verkauf: SellVehicleEvent.run bucht den Erloes (Statistik soldVehicles) und entfernt das Fahrzeug danach.
+--            Der Erloes wird waehrend run an Farm.changeBalance mitgelesen (laeuft nur auf dem Server, G0 Punkt 5).
+-- Vorschau-Fahrzeuge im Shop gehoeren Hof 0 und werden nie gemeldet.
+-- NICHT gemeldet werden: Leasing, Kaeufe ueber RedTape-Programme (die buchen direkt, ohne BuyVehicleData).
+-- UNGETESTET im Spiel: diese Haken selbst (die Probe hat nur mitgelesen); ein von ServerRules gesperrter Kauf.
 
-HW.vehicles = { bought = {}, sold = {}, hooked = false }
+HW.vehicles = { bought = {}, sold = {}, hooked = false, sell = nil, fired = { bought = 0, sold = 0 } }
 
 local V = HW.vehicles
+local unpackFn = unpack or table.unpack
 
 -- S: fn(farmId, vehicle, preis)
 function V.onBought(fn)
@@ -36,9 +46,111 @@ local function fire(list, what, farmId, vehicle, betrag)
     return n
 end
 
--- vom Kern-Haken gerufen, sobald die Andockstelle feststeht (G0 Punkt 9)
-function V.fireBought(farmId, vehicle, preis) return fire(V.bought, "Kauf", farmId, vehicle, preis) end
-function V.fireSold(farmId, vehicle, erloes) return fire(V.sold, "Verkauf", farmId, vehicle, erloes) end
+function V.fireBought(farmId, vehicle, preis)
+    V.fired.bought = V.fired.bought + 1
+    return fire(V.bought, "Kauf", farmId, vehicle, preis)
+end
+
+function V.fireSold(farmId, vehicle, erloes)
+    V.fired.sold = V.fired.sold + 1
+    return fire(V.sold, "Verkauf", farmId, vehicle, erloes)
+end
+
+-- echter Hof: nicht 0 (Vorschau, niemand) und nicht der Zuschauer-Hof
+function V.isRealFarm(farmId)
+    if type(farmId) ~= "number" or farmId <= 0 then return false end
+    if FarmManager ~= nil and farmId == FarmManager.SPECTATOR_FARM_ID then return false end
+    return true
+end
+
+local function loadedOk(state)
+    if VehicleLoadingState ~= nil and VehicleLoadingState.OK ~= nil then return state == VehicleLoadingState.OK end
+    return state == 1      -- G0: beim gelungenen Kauf war der Wert 1
+end
+
+local function ownerOf(vehicle)
+    local farmId = nil
+    pcall(function()
+        if vehicle.getOwnerFarmId ~= nil then farmId = vehicle:getOwnerFarmId() else farmId = vehicle.ownerFarmId end
+    end)
+    return farmId
+end
+
+-- Kern-Haken an "Kauf abgeschlossen"
+local function onBoughtHook(orig, data, vehicles, state, ...)
+    local res = { orig(data, vehicles, state, ...) }
+    if HW.isServer() and type(data) == "table" and type(vehicles) == "table" and loadedOk(state) then
+        local farmId = data.ownerFarmId
+        local leased = data.leaseVehicle == true
+        if V.isRealFarm(farmId) and not leased then
+            local list = {}
+            for _, vehicle in pairs(vehicles) do
+                if type(vehicle) == "table" then list[#list + 1] = vehicle end
+            end
+            local preis = tonumber(data.price) or 0
+            for _, vehicle in ipairs(list) do
+                -- mehrere Fahrzeuge in einem Kauf: Preis gleichmaessig aufteilen
+                V.fireBought(farmId, vehicle, preis / #list)
+            end
+        end
+    end
+    return unpackFn(res)
+end
+
+local function findVehicle(event)
+    if type(event) ~= "table" then return nil end
+    if type(event.vehicle) == "table" then return event.vehicle end
+    for _, v in pairs(event) do
+        if type(v) == "table" and v.configFileName ~= nil then return v end
+    end
+    return nil
+end
+
+-- Kern-Haken am Verkauf: Erloes = Buchungen mit Statistik soldVehicles waehrend SellVehicleEvent.run
+local function sellHook(orig, event, connection, ...)
+    if not HW.isServer() then return orig(event, connection, ...) end
+    local vehicle = findVehicle(event)
+    local ctx = { erloes = 0, booked = false, farmId = vehicle ~= nil and ownerOf(vehicle) or nil }
+    local outer = V.sell
+    V.sell = ctx
+    local res = { pcall(orig, event, connection, ...) }
+    V.sell = outer
+    if not res[1] then error(res[2], 0) end
+    if ctx.booked and vehicle ~= nil and V.isRealFarm(ctx.farmId) then
+        V.fireSold(ctx.farmId, vehicle, ctx.erloes)
+    end
+    return unpackFn(res, 2)
+end
+
+local function balanceHook(orig, farm, amount, moneyType, ...)
+    local ctx = V.sell
+    if ctx ~= nil and moneyType ~= nil and moneyType.statistic == "soldVehicles" and type(amount) == "number" then
+        if ctx.farmId == nil or (farm ~= nil and farm.farmId == ctx.farmId) then
+            ctx.erloes = ctx.erloes + amount
+            ctx.booked = true
+            if ctx.farmId == nil and farm ~= nil then ctx.farmId = farm.farmId end
+        end
+    end
+    return orig(farm, amount, moneyType, ...)
+end
+
+-- Phase 3. Mehrfach aufrufbar. Nur auf dem Server noetig (G0 Punkt 5 und 9), auf Clients wird nichts gesetzt.
+function V.install()
+    if V.hooked then return true end
+    if not HW.isServer() then return false end
+    local okB = type(BuyVehicleData) == "table" and HW.hooks.wrap(BuyVehicleData, "onBought", "vehicles", onBoughtHook,
+        { label = "BuyVehicleData.onBought" })
+    local okS = type(SellVehicleEvent) == "table" and HW.hooks.wrap(SellVehicleEvent, "run", "vehicles", sellHook,
+        { label = "SellVehicleEvent.run" })
+    local okF = type(Farm) == "table" and HW.hooks.wrap(Farm, "changeBalance", "vehicles", balanceHook,
+        { label = "Farm.changeBalance" })
+    V.hooked = (okB and okS and okF) == true
+    if not V.hooked then
+        HW.warnOnce("vehicleshook", string.format("HW.vehicles: Andockstellen unvollstaendig (Kauf=%s Verkauf=%s Konto=%s)",
+            tostring(okB), tostring(okS), tostring(okF)))
+    end
+    return V.hooked
+end
 
 -- S, vor der Annahme eines Leihprogramms: alle Pfade muessen im Shop bekannt sein.
 -- Liefert ok, fehlendeListe. UNGETESTET im Spiel (Pfadbildung fuer Mod-Fahrzeuge).
@@ -53,12 +165,16 @@ function V.checkLoanList(pfade)
     return #fehlend == 0, fehlend
 end
 
--- Platz fuer den Haken nach G0 (Punkt 9). Bis dahin: nichts tun, einmal melden.
-function V.install()
-    if V.hooked then return true end
-    if not V.noted then
-        V.noted = true
-        HW.log("core", "Hinweis: HW.vehicles hat noch keine Andockstelle fuer Kauf/Verkauf (G0 Punkt 9) - onBought/onSold feuern noch nicht")
-    end
-    return false
+-- Leihfahrzeuge: RedTape ruft im Fehlerzweig table.clear(self.vehiclesToLoad) auf ein Feld, das es nicht gibt
+-- (Scheme.lua:423). table.clear(nil) WIRFT (G0 Punkt 8) - dann bleiben schon erzeugte Fahrzeuge stehen.
+-- Die Huelle legt das Feld an, nur fuer eigene Programme (IDs ab 1001); RedTapes eigene bleiben unberuehrt.
+function V.installSpawnGuard()
+    local scheme = HW.access.env(HW.access.RT, "RTScheme")
+    if type(scheme) ~= "table" then return false end
+    return HW.hooks.wrap(scheme, "onSpawnedVehicle", "guard", function(orig, self, ...)
+        if type(self) == "table" and HWIds.isOurs(self.schemeIndex) and self.vehiclesToLoad == nil then
+            self.vehiclesToLoad = {}
+        end
+        return orig(self, ...)
+    end, { label = "RTScheme.onSpawnedVehicle" })
 end

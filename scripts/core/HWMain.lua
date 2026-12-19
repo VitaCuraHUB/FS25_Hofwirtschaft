@@ -3,9 +3,12 @@
 -- Phase 2  loadMission00Finished   nach BankCredit: MoneyTypes, Bonitaet, Spielstand laden, onBankReady
 --                                  (liegt BC noch nicht vor, wandert Phase 2 vor RTs onStartMission)
 -- Phase 3  onStartMission          Instanzen, reconcile, onStart, Konsole
--- G0-ABHAENGIG: Punkt 2 (Reihenfolge). Beide Faelle sind vorbereitet: Schutzschicht wird zur Skript-Ladezeit,
---   in loadMap, in Phase 2 und vor onStartMission versucht; Phase 2 wird verschoben, wenn BC noch fehlt.
--- UNGETESTET im Spiel: alle Haken dieser Datei.
+-- G0-Lauf 19.12.2026 (Paket 6, Server und Client gleich): BankCredit ist schon zur Skript-Ladezeit erreichbar,
+--   RedTapes Tabellen ab loadMap; loadMap von Hofwirtschaft laeuft VOR RedTapes loadMap (Listener 11 gegen 16),
+--   also bevor RedTape seinen Spielstand liest. In loadMission00Finished sind mission.RedTape, mission.bankManager,
+--   RTs MoneyTypes und IncomeTracker.TRACKED_STATS da. Die Rueckfaelle (Schutzschicht zu vier Zeitpunkten,
+--   Phase 2 verschieben) bleiben fuer andere Pakete/Reihenfolgen stehen.
+-- UNGETESTET im Spiel: alle Haken dieser Datei (die Probe hat dieselben Stellen nur mitgelesen).
 
 HW.main = { phase1Done = false, phase2Done = false, phase3Done = false, preStartHooked = false, registered = {} }
 
@@ -49,6 +52,7 @@ local function installGuards()
     HW.money.installTextHook()
     HW.rt.install()
     HW.money.installTaxHook()
+    HW.vehicles.installSpawnGuard()
     HW.monthRun.install()
 end
 
@@ -132,6 +136,7 @@ function A.onStartMission()
         if HW.isModuleOn(id) then HW.call(id, "onStart", HW.ctx(id)) end
     end
     HW.console.register()
+    HWMenuFrame.install()
     if g_messageCenter ~= nil and MessageType ~= nil and MessageType.PLAYER_FARM_CHANGED ~= nil then
         g_messageCenter:subscribe(MessageType.PLAYER_FARM_CHANGED, HW.net.onFarmChanged, HW.net)
     end
@@ -141,6 +146,7 @@ end
 function A:update(dt)
     HW.settings.update(dt)
     HW.net.update(dt)
+    HW.monthRun.update(dt)
 end
 
 -- ------------------------------------------------------------------ Speichern, Beitritt
@@ -161,7 +167,8 @@ end
 -- ------------------------------------------------------------------ Abbau (Stufe 2 des Abschaltwegs, AP8: Rahmen)
 
 -- S: jedes Modul raeumt in teardown auf, der Kern setzt RT-Werte zurueck, Zustand "abgebaut" wird gespeichert.
--- Das Trennen des Clients und tools/pruef-abbau.ps1 fehlen noch (AP8).
+-- Sicherheitsnetz: der Kern nimmt danach selbst alle HW-IDs aus RedTapes Zustand (HW.rt.purgeState).
+-- Der Client wird nicht zwangsweise getrennt; die Antwort sagt dem Admin, dass er speichern und neu verbinden soll.
 function A.teardown()
     local lines = {}
     if not HW.isServer() then return { "Abbau nur auf dem Server." } end
@@ -174,12 +181,17 @@ function A.teardown()
             lines[#lines + 1] = string.format("Abbau %s: %s", id, ok and "ok" or ("FEHLER " .. tostring(err)))
         end
     end
-    HW.rt.resetForeignValues()
+    HW.monthRun.stopFastForward("Abbau")
+    local np, no, na = HW.rt.purgeState()
+    lines[#lines + 1] = string.format("Aus RedTape entfernt: %d Richtlinien, %d offene Programme, %d aktive Programme", np, no, na)
+    local nv = HW.rt.resetForeignValues()
     HW.setState("abgebaut", "hwAbbau")
     HW.rt.resetForeignValues()
+    lines[#lines + 1] = string.format("RedTape-Werte zurueckgesetzt: %d", nv)
     local ok = HW.save.save()
-    lines[#lines + 1] = ok and "Zustand 'abgebaut' gespeichert. Jetzt den Server speichern und neu verbinden."
+    lines[#lines + 1] = ok and "Zustand 'abgebaut' gespeichert. JETZT: Spiel speichern (damit auch RedTape und BankCredit den Stand schreiben), dann trennen und neu verbinden."
         or "ACHTUNG: Zustand konnte nicht gespeichert werden."
+    lines[#lines + 1] = "Vor dem Entfernen der Mod: tools\\pruef-abbau.ps1 auf den Spielstandordner."
     return lines
 end
 

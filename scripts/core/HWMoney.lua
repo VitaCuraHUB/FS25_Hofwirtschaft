@@ -5,8 +5,10 @@
 --   eigene Statistik:     HW.money.registerKind("btr_auszahlung", { eigen = true, stat = "hwInsurancePayout",
 --                             tax = "einnahme"|"ausgabe"|"neutral", bonitaet = false, textKey = "hw_btr_fin_auszahlung" })
 -- Optional: leitplanke = "bussgeld" | "praemie" (Jahresdeckel aus den Einstellungen, Kern kuerzt).
--- G0-ABHAENGIG: Punkt 4 (MoneyType-IDs Server = Client bei spaeter Registrierung, LAST_ID),
---               Punkt 5 (Farm.changeBalance auf Clients), Punkt 10 (negatives Konto).
+-- G0-Lauf 19.12.2026: MoneyType.register vergibt selbst eine fortlaufende ID und zaehlt LAST_ID nicht hoch
+--   (RT zaehlt von Hand, BC nicht; BCs IDs 45/46 liegen ueber LAST_ID 44, eine spaete Registrierung bekam auf
+--   Server und Client die 47). HW zaehlt LAST_ID deshalb NICHT hoch. Farm.changeBalance laeuft nur auf dem Server.
+-- OFFEN: Punkt 10 (negatives Konto).
 -- UNGETESTET im Spiel: g_currentMission:addMoney als Buchungsweg, Anzeige auf der Finanzseite.
 
 HW.money = {
@@ -18,7 +20,6 @@ HW.money = {
     sammel = {},         -- farmId -> { summe, posten }   (laufender Monat, fuer die Sammelzeile)
     jahr = {},           -- farmId -> jahr -> art -> summe  (S10: Kosten/Einnahmen durch Hofwirtschaft)
     deckel = {},         -- farmId -> jahr -> leitplanke -> verbrauchte Summe
-    BUMP_LAST_ID = false,  -- G0 Punkt 4: RT zaehlt MoneyType.LAST_ID nach register selbst hoch, BC nicht
 }
 
 local M = HW.money
@@ -74,7 +75,6 @@ function M.setupTypes()
                 local ok, mt = pcall(MoneyType.register, stat, def.textKey, HW.modName)
                 if ok and mt ~= nil then
                     M.types[stat] = mt
-                    if M.BUMP_LAST_ID and MoneyType.LAST_ID ~= nil then MoneyType.LAST_ID = MoneyType.LAST_ID + 1 end
                     HW.log("core", string.format("MoneyType registriert: %s id=%s", stat, tostring(mt.id)))
                 else
                     HW.warnOnce("moneytype:" .. stat, "MoneyType laesst sich nicht registrieren: " .. stat)

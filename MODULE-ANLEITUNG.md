@@ -1,6 +1,7 @@
 # Anleitung für Modul-Sitzungen (FS25_Hofwirtschaft)
 
-Stand 19.12.2026, Vertrag **v1** (`HW.API = 1`), Kern 0.1.0. **Nichts davon ist im Spiel getestet** – alles,
+Stand 19.12.2026 (nach dem G0-Lauf), Vertrag **v2** (`HW.API = 2`), Kern 0.1.90 (Testversion). Was seit v1
+dazukam, steht in Abschnitt 8 – nichts wurde entfernt oder umbenannt. **Nichts davon ist im Spiel getestet** – alles,
 was einen Lauf im Spiel braucht, heißt „ungetestet" und geht an die Hauptsitzung.
 
 Grundlage: `C:\AlexGameserver\docs\HOFWIRTSCHAFT-BAUPLAN.md` (Abschnitt 3 = dein Modul). Abweichungen des
@@ -87,11 +88,12 @@ für ausgelassene Monate.
 | `HW.rt.wrapEvaluate(policyIndex, "<id>", fn)` | Hülle um `evaluate`, liefert immer eine Tabelle |
 | `HW.money.registerKind(art, def)` / `HW.money.book(farmId, betrag, art)` | einzige Buchungsstelle, S; liefert den wirklich gebuchten Betrag |
 | `HW.collateral.addAdjuster("<id>", function(farmId, wert) return wert end)` | BC-Sicherheiten anpassen, SC |
-| `HW.vehicles.onBought/onSold/checkLoanList` | Kauf/Verkauf – **feuert noch nicht** (wartet auf G0 Punkt 9) |
+| `HW.vehicles.onBought/onSold/checkLoanList` | Kauf abgeschlossen / Verkauf (nur Server), Leihlisten-Prüfung |
 | `HW.index()` / `HW.month()` / `HW.monthOfYear()` / `HW.yearOf()` | Preisniveau; fortlaufender Monat wie RedTape; Kalendermonat; Jahr |
 | `HW.net.setState("<id>", farmId)` / `HW.net.sendAction("<id>", name, args)` | Zustand zum Client; Aktion zum Server |
 | `HW.due.add` / `HW.report.add` | Fälligkeiten (B12) und Jahreszeilen (S10) liefern |
-| `HW.menu.registerSection("<id>", { reiter, titel, rows, actions })` / `HW.menu.push(farmId)` | Zeilen werden auf dem Server berechnet; Reiter `uebersicht`, `hof`, `bank`, `jahr` |
+| `HW.menu.registerSection("<id>", { reiter, titel, rows, actions })` / `HW.menu.push(farmId)` | Zeilen werden auf dem Server berechnet; Reiter `uebersicht`, `hof`, `bank`, `jahr`. Zellen- und Aktionsformat: Abschnitt 8 |
+| `HW.rt.override("<id>", "RTSchemes", 5, "availabilityProbability", 0)` | einen RedTape-Wert ändern; der Kern stellt ihn beim Abbau wieder her |
 | `HW.plan.register` / `HW.plan.get(farmId, key)` | Jahresplanung; ohne neue Wahl bleibt der Vorjahresstand |
 | `HW.notify(farmId, "sammel" \| "wichtig", textKey, ...)` | „wichtig" nur für die Fälle aus Bauplan 2.2 „Meldungen" |
 | `HW.codec.encode(tabelle)` / `decode(text)` | für `encodeState`/`applyState` und `args` |
@@ -158,18 +160,21 @@ powershell -ExecutionPolicy Bypass -File tools\build.ps1 -NurPruefen
 - Abgabe heißt: deine Tests grün, **alle** Tests grün (`tests\run.py` ohne Ordner), `build.ps1` grün, dazu
   eine Liste „offline getestet / im Spiel ungetestet" und eine Liste deiner Annahmen über RT/BC.
 
-## 6. Was vom G0-Lauf abhängt (Stand jetzt: offen)
+## 6. Ergebnis des G0-Laufs (19.12.2026) – was jetzt gilt
 
-Die Probe-Mod `C:\AlexMods\FS25_HWProbe` klärt elf Fragen (Bauplan 4.1). Bis die Antworten da sind:
+Vollständig: `G0-ERGEBNIS.md`. Kurz, für Module:
 
-| Frage | Folge für Module |
+| Befund | Folge für dich |
 |---|---|
-| G1 Zugriff auf `FS25_RedTape.<Name>` / `FS25_BankCredit.<Name>` | **Abbruchkriterium für Modul 1 und 2.** Bis dahin nur Rechenlogik offline. |
-| G3 Reihenfolge der `PERIOD_CHANGED`-Abonnenten | Verlass dich nicht darauf, ob `onMonth` vor oder nach `onBankMonth` kommt. |
-| G5 Läuft `Farm.changeBalance` auf Clients? | Keine Logik darauf bauen, dass ein Client Buchungen sieht. |
-| G9 Kauf/Verkauf | `HW.vehicles.onBought/onSold` anmelden geht, es feuert aber noch nicht. |
-| G10 Kann das Konto negativ werden? | Entscheidet über den Überzug im Bank-Modul (unten). |
-| G7 Menüseite, G11 Konsole | Menü-Abschnitte anmelden geht; die Seite selbst baut der Kern später. |
+| G1 positiv: `FS25_RedTape.<Name>` ab `loadMap`, `FS25_BankCredit.<Name>` immer erreichbar | **Kein Abbruch für Modul 1 und 2.** RT-Klassen frühestens in `onRegister` anfassen, nie zur Skript-Ladezeit. |
+| G3: RedTape läuft im Monatswechsel vor BankCredit | `onMonth` kommt vor `onBankMonth` (Paket 6). |
+| G3/G5: Auf Clients läuft **kein** Monatslauf und **kein** `Farm.changeBalance` | Alles, was der Spieler sehen soll, per `encodeState`/`applyState` oder Menü-Zeilen schicken. Nichts auf dem Client aus Buchungen ableiten. |
+| G4: `MoneyType.register` vergibt selbst IDs | MoneyTypes nie über feste IDs oder Feldnamen suchen (`MoneyType.LOAN_INTEREST` wird von BC überschrieben), nur über die Statistik – der Kern macht das für dich. |
+| G7: Menüseite funktioniert | Zeilen und Aktionen über `HW.menu.registerSection`, keine eigenen GUI-Dateien, keine Dialoge aus dem Modul. |
+| G9: Kauf/Verkauf | `HW.vehicles.onBought/onSold` **feuern jetzt** (nur Server). Nicht gemeldet: Leasing, Käufe über RedTape-Programme, Hof 0. `preis` ist der gezahlte Preis, nicht der Listenpreis. Beim Kauf bucht eine noch unbekannte Mod rund 2,5 % zusätzlich (`other`). |
+| G11: Konsole geht bei Alex nicht auf | Testfälle in `tests = { … }` anmelden; sie stehen dann im Reiter „Verwaltung". |
+| G10 offen: Kann das Konto negativ werden? | Bank: Überzug bleibt bis zur Klärung Rechenlogik offline. |
+| Offen: von ServerRules gesperrter Kauf | Erwartet wird „keine Meldung"; erst T1 zeigt es. |
 
 ## 7. Vorgaben von Alex für das Bank-Modul (gehen vor Bauplan Abschnitt 3, Modul 4)
 
@@ -219,3 +224,25 @@ Regel" bei B9 ist damit an diesen Stellen überholt.
 
 - Verschleiß: zum Start nur Grundspiel plus eigener TÜV (R6); keine Zusatz-Mod.
 - Alle anderen offenen Punkte aus Bauplan Abschnitt 8 gelten nach der dortigen Empfehlung.
+
+## 8. Vertrag v2 – was seit v1 dazukam (19.12.2026)
+
+Nichts aus v1 wurde entfernt oder umbenannt. Wer gegen v1 gebaut hat, muss nichts ändern.
+
+| Neu | Wozu |
+|---|---|
+| `tests = { "schaden", "hagel" }` in `HW.registerModule` | Je Testfall eine Zeile im Reiter „Verwaltung" (nur Admin). Kommt als `onAction(farmId, "test", { fall }, true)` an. „Selbsttest" ruft `selfTest(ctx)`. |
+| Menü-Zellen | Eine Zeile aus `rows` ist eine Liste von bis zu drei Zellen: Text, Textschlüssel (`"hw_bank_x"`, wird beim Client übersetzt), Zahl, Wahrheitswert, `{ geld = 1234 }`, `{ monat = 27 }` (fortlaufender Monat als „März, Jahr 3"), `{ key = "hw_bank_x", 3, "abc" }` (Text mit Platzhaltern). **Schick Schlüssel und Zahlen, keine fertigen Sätze** – der Server kennt die Sprache des Clients nicht. |
+| Zeile mit eigener Aktion | `{ "Vertrag 3", { geld = 500 }, "", aktion = "kuendigen", args = { 3 }, confirm = true }` → der Spieler markiert die Zeile und drückt „Ausführen"; bei dir kommt `onAction(farmId, "kuendigen", { 3 }, isAdmin)` an. |
+| `actions = { { name, titel, admin = false, confirm = false } }` | Aktion ohne Zeilenbezug (z. B. „Dispo beantragen"); `admin = true` zeigt sie nur Admins, `confirm = true` fragt vorher nach. |
+| `HW.plan.register(id, { key, titel = "hw_btr_plan_versicherung", optionen = {…}, optionTexte = { basis = "hw_btr_basis" }, start = "keine" })` | Die Jahresplanung steht im Reiter „Jahr"; „Ausführen" wechselt zur nächsten Wahl. Lesen mit `HW.plan.get(farmId, key)` (S und C). |
+| `HW.rt.override(id, tabelle, eintrag, feld, wert)` | fremden RedTape-Wert ändern, mit Rückweg beim Abbau (z. B. RedTapes eigene Kulturförderung stilllegen). Nicht direkt in RT-Tabellen schreiben. |
+| `HW.vehicles.isRealFarm(farmId)` | echter Hof (nicht 0, nicht Zuschauer) – für Schleifen über Höfe |
+| `HW.net.connectedFarms()` | S: Höfe mit verbundenem Spieler |
+| `HW.isTestVersion()` | true in Testversionen 0.x.9y |
+| Abbau | Nach deinem `teardown` nimmt der Kern selbst alle Einträge mit HW-IDs aus RedTapes Zustand und gibt Leihfahrzeuge über RedTapes `removeVehicles` zurück. `teardown` bleibt Pflicht für alles, was nur du kennst (Festgeld auszahlen, Markierungen verwerfen, Sollzins abrechnen). |
+| Zeitraffer | Verwaltung → „Zeitraffer bis zum nächsten Monatswechsel": Die Zeit läuft nur schneller, nichts wird übersprungen – dein `onHour`/`onMonth` läuft ganz normal. |
+
+Vorlage für ein ganzes Modul gegen den Vertrag: `scripts/core/HWProbeModul.lua` (Richtlinie, Programm, Buchungen,
+Speichern, State, Menü, Kauf/Verkauf, Tests, Abbau) mit `tests/core/test_11_abbau_probemodul.lua`.
+
