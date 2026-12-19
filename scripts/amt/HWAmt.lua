@@ -146,8 +146,24 @@ HW.registerModule({
     selfTest = selfTest,
     teardown = function(ctx)
         -- Der Amt-Teil legt nichts in RedTapes Zustand ab (kein eigener Eintrag, keine eigenen IDs). Die Huellen
-        -- reichen durch, sobald der Zustand "abgebaut" ist. Vorauszahlungen bleiben im Spielstand von
-        -- hofwirtschaft.xml; Alex entscheidet vor dem Abbau, ob sie erstattet werden (siehe Abgabe).
-        HW.log("amt", "Abbau: keine Eintraege in RedTape/BankCredit zu entfernen")
+        -- reichen durch, sobald der Zustand "abgebaut" ist.
+        -- Entscheidung Alex (19.12.2026): Beim Abbau werden offene Vorauszahlungen erstattet - ohne Hofwirtschaft
+        -- kuerzt niemand mehr den Septemberbescheid, der Hof wuerde sonst doppelt zahlen.
+        local n, summe = 0, 0
+        for farmId, jahre in pairs(A.S.vz or {}) do
+            for _, v in pairs(jahre) do
+                local offen = (not v.abgerechnet) and (tonumber(v.summe) or 0) or 0
+                if offen > 0 then
+                    local booked = HW.money.book(farmId, offen, "amt_erstattung")
+                    if booked > 0 then
+                        v.abgerechnet = true
+                        n = n + 1
+                        summe = summe + booked
+                        HW.notify(farmId, "hinweis", "hw_amt_vz_abbau_erstattet", { geld = booked })
+                    end
+                end
+            end
+        end
+        HW.log("amt", string.format("Abbau: %d offene Vorauszahlungen erstattet (%d Euro); keine Eintraege in RedTape/BankCredit zu entfernen", n, summe))
     end,
 })

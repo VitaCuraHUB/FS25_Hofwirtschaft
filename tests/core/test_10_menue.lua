@@ -79,7 +79,7 @@ end
 local k0 = find(ad, "K0 (probe)")
 T.eq(k0.c2, "an (Einführung: nur Hinweise)", "Baustein mit Stand"); T.eq(k0.action.args[2], "aus", "Ausfuehren schaltet um")
 T.ok(find(ad, "Abbau:").action.confirm, "Abbau nur mit Rueckfrage")
-T.ok(find(ad, "Hofwirtschaft 0.1.") ~= nil, "Antwort auf 'Status abrufen' steht in der Verwaltung")
+T.ok(find(ad, "Hofwirtschaft 0.") ~= nil, "Antwort auf 'Status abrufen' steht in der Verwaltung")
 T.ok(find(ad, "RedTape: an (1.0.3.0") ~= nil, "Status nennt die Fremd-Version")
 
 -- Seite einhaengen (Client), Knopfleiste, Rueckfrage

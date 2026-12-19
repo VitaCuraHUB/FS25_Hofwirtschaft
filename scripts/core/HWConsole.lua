@@ -64,6 +64,15 @@ function C.run(name, args, farmId, isAdmin, connection)
         if wert ~= "an" and wert ~= "aus" then return reply(connection, farmId, { "Aufruf: hwSet <baustein> an|aus" }) end
         local ok = HW.settings.setOn(baustein, wert == "an")
         return reply(connection, farmId, { ok and ("Baustein " .. baustein .. " ist jetzt " .. wert) or ("Unbekannter Baustein: " .. baustein) })
+    elseif name == "modul" then
+        local id, wert = tostring(args[1]), tostring(args[2])
+        if wert ~= "an" and wert ~= "aus" then return reply(connection, farmId, { "Aufruf: hwModul <modul> an|aus" }) end
+        local ok = HW.settings.setModule(id, wert == "an")
+        return reply(connection, farmId, { ok and string.format("Modul %s: %s", id, tostring(HW.moduleStatus[id])) or ("Unbekanntes Modul: " .. id) })
+    elseif name == "wert" then
+        local ok = HW.settings.set(tostring(args[1]), tostring(args[2]), args[3])
+        return reply(connection, farmId, { ok and string.format("Einstellung %s.%s = %s", tostring(args[1]), tostring(args[2]),
+            tostring(HW.settings.get(tostring(args[1]), tostring(args[2])))) or "Unbekannte Einstellung oder kein Zahlenwert" })
     elseif name == "dump" then
         local id = tostring(args[1])
         if HW.modules[id] == nil then return reply(connection, farmId, { "Unbekanntes Modul: " .. id }) end

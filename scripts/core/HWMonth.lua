@@ -23,6 +23,11 @@ local function runKind(kind, fnName, monat)
     local count = 0
     for _, id in ipairs(HW.moduleOrder) do
         local def = HW.modules[id]
+        if not HW.isModuleOn(id) and type(def[fnName]) == "function" then
+            -- ruhendes Modul: der Monat gilt als erledigt, damit beim Wiedereinschalten nichts nachgebucht wird
+            local key = kind .. ":" .. id
+            if (HW.save.lastMonth[key] or 0) < monat then HW.save.lastMonth[key] = monat end
+        end
         if HW.isModuleOn(id) and type(def[fnName]) == "function" then
             local key = kind .. ":" .. id
             local last = HW.save.lastMonth[key]

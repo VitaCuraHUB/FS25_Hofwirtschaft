@@ -232,6 +232,7 @@ end
 
 HW.registerModule({
     id = "btr",
+    tests = { "schaden", "hagel", "tier", "lohn", "januar", "status" },
     bausteine = { "V1", "V2", "V3", "V4", "V5" },
     needs = { redTape = false, bankCredit = false },
     saveVersion = 1,

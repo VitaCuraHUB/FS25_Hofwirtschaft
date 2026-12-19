@@ -296,7 +296,8 @@ function T.due(farmId)
         if st ~= nil and not st.paid then
             local ab = R.vzAbrechnung(st.totalTax or 0, A.vzGezahlt(farmId, R.statementTaxYear(st.month or 0)))
             list[#list + 1] = { monat = R.nextMonthWith(monat - 1, 9),
-                text = ab.rest >= 0 and "hw_amt_due_steuer" or "hw_amt_due_erstattung", betrag = -ab.rest }
+                text = ab.rest >= 0 and "hw_amt_due_steuer" or "hw_amt_due_erstattung", betrag = -ab.rest,
+                ersetzt = "hw_bank_due_steuer" }     -- die Bank liefert dieselbe Steuer ohne Abzug der Vorauszahlungen
         end
         if st ~= nil and not HW.intro("S7") then
             local nm = R.naechsterVzTermin(monat - 1)       -- einschliesslich des laufenden Monats

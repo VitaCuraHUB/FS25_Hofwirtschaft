@@ -125,5 +125,6 @@
         <text name="hw_amt_plan_steuerberater" text="Tax adviser (fee in January)"/>
         <text name="hw_amt_opt_nein" text="no adviser"/>
         <text name="hw_amt_opt_ja" text="with adviser"/>
+        <text name="hw_amt_vz_abbau_erstattet" text="Farm Economy is being dismantled: your tax prepayments of %s have been refunded."/>
     </texts>
 </l10n>

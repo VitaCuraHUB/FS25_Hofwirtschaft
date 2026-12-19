@@ -265,16 +265,27 @@ function N.receiveNotice(farmId, stufe, textKey, argText)
         elseif stufe == "konsole" then
             text = tostring(args[1] or "")
         else
-            text = string.format(raw, unpackFn(args))
+            -- Argumente in der Sprache des Clients (Textschluessel, Geld, Monat); Zahlen bleiben Zahlen fuer %d
+            local shown = {}
+            local n = 0
+            for i, a in pairs(args) do
+                if type(i) == "number" then
+                    if i > n then n = i end
+                    if type(a) == "number" then shown[i] = a else shown[i] = HW.menu.cell(a) end
+                end
+            end
+            for i = 1, n do if shown[i] == nil then shown[i] = "" end end
+            text = string.format(raw, unpackFn(shown, 1, n))
         end
     end)
-    N.notices[#N.notices + 1] = { farmId = farmId, stufe = stufe, textKey = textKey, text = text }
-    if #N.notices > 50 then table.remove(N.notices, 1) end
+    N.notices[#N.notices + 1] = { farmId = farmId, stufe = stufe, textKey = textKey, text = text, monat = HW.month() }
+    if #N.notices > 80 then table.remove(N.notices, 1) end
     HW.menu.changed()
     if stufe == "konsole" then
         print("[Hofwirtschaft] " .. tostring(text))
         return text
     end
+    if stufe == "info" then return text end      -- stille Zeile fuer die Uebersicht
     pcall(function()
         local kind = FSBaseMission.INGAME_NOTIFICATION_INFO
         if stufe == "wichtig" then kind = FSBaseMission.INGAME_NOTIFICATION_CRITICAL end
@@ -283,7 +294,54 @@ function N.receiveNotice(farmId, stufe, textKey, argText)
     return text
 end
 
+-- ------------------------------------------------------------------ gekaufte Leihmaschinen (Eigentum beim Client)
+-- RedTape setzt propertyState bei seinem eigenen Testkauf auf jedem Rechner selbst. Fuer HW.vehicles.buyLoan
+-- (laeuft nur auf dem Server) reicht dieses Ereignis den Besitzwechsel an die Clients weiter. UNGETESTET im Spiel.
+function N.sendOwned(vehicles, farmId)
+    if not HW.isServer() or g_server == nil or HWOwnedEvent == nil then return false end
+    g_server:broadcastEvent(HWOwnedEvent.new(vehicles, farmId))
+    return true
+end
+
 -- ------------------------------------------------------------------ Event-Klassen
+
+HWOwnedEvent = {}
+local HWOwnedEvent_mt = Class(HWOwnedEvent, Event)
+InitEventClass(HWOwnedEvent, "HWOwnedEvent")
+
+function HWOwnedEvent.emptyNew()
+    return Event.new(HWOwnedEvent_mt)
+end
+
+function HWOwnedEvent.new(vehicles, farmId)
+    local self = HWOwnedEvent.emptyNew()
+    self.vehicles, self.farmId = vehicles or {}, farmId
+    return self
+end
+
+function HWOwnedEvent:writeStream(streamId, connection)
+    streamWriteInt32(streamId, self.farmId)
+    streamWriteInt32(streamId, #self.vehicles)
+    for _, vehicle in ipairs(self.vehicles) do NetworkUtil.writeNodeObject(streamId, vehicle) end
+end
+
+function HWOwnedEvent:readStream(streamId, connection)
+    self.farmId = streamReadInt32(streamId)
+    local n = math.min(streamReadInt32(streamId), 20)
+    self.vehicles = {}
+    for i = 1, n do self.vehicles[i] = NetworkUtil.readNodeObject(streamId) end
+    self:run(connection)
+end
+
+function HWOwnedEvent:run(connection)
+    if connection ~= nil and connection.getIsServer ~= nil and not connection:getIsServer() then return end
+    local owned = VehiclePropertyState ~= nil and VehiclePropertyState.OWNED or nil
+    for _, vehicle in pairs(self.vehicles) do
+        pcall(function()
+            if type(vehicle) == "table" and owned ~= nil then vehicle.propertyState = owned end
+        end)
+    end
+end
 
 HWStateEvent = {}
 local HWStateEvent_mt = Class(HWStateEvent, Event)

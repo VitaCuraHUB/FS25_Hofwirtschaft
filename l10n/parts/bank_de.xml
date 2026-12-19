@@ -113,5 +113,11 @@
         <text name="hw_bank_antwort_fzk_laufzeit" text="Die Bank lehnt ab: Die Raten wären für deinen Hof im Moment zu hoch. Mit einer längeren Laufzeit könnte es klappen."/>
         <text name="hw_bank_antwort_fzk_betrag" text="Die Bank lehnt ab: Dein Hof trägt gerade nicht noch mehr Raten. Versuch es mit einem kleineren Betrag oder später, wenn der Hof mehr einnimmt oder ein Kredit abbezahlt ist."/>
         <text name="hw_bank_antwort_fzk_sicherheit" text="Die Bank lehnt ab: Die Sicherheiten deines Hofs reichen dafür nicht. Versuch es mit einem kleineren Betrag."/>
+        <text name="hw_bank_btn_festgeld_neu" text="Festgeld anlegen (Betrag und Laufzeit wählen)"/>
+        <text name="hw_bank_wahl_betrag" text="Welcher Betrag?"/>
+        <text name="hw_bank_wahl_laufzeit" text="Welche Laufzeit?"/>
+        <text name="hw_bank_wahl_monate" text="%d Monate"/>
+        <text name="hw_bank_wahl_jahre" text="Über wie viele Jahre?"/>
+        <text name="hw_bank_wahl_jahre_n" text="%d Jahre"/>
     </texts>
 </l10n>

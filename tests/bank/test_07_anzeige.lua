@@ -120,7 +120,7 @@ for _, s in ipairs(m.sections) do
     if s.key == "bank:liquiditaet" then liq = s end
 end
 T.eq(konto.reiter, "bank", "Abschnitt Konto im Reiter Bank"); T.eq(liq.reiter, "uebersicht", "Abschnitt Liquiditaet in der Uebersicht")
-T.eq(konto.actions[1].name, "dispo_antrag", "Knopf: Dispo beantragen"); T.eq(#konto.actions, 6, "sechs Knoepfe")
+T.eq(konto.actions[1].name, "dispo_antrag", "Knopf: Dispo beantragen"); T.eq(#konto.actions, 7, "sieben Knoepfe (mit Festgeld per Auswahl)")
 T.eq(Bank.zeile(konto.rows, "hw_bank_row_score").a, "51", "Zeile Score kommt an (eine puenktliche Rate)")
 T.eq(Bank.zeile(konto.rows, "hw_bank_row_hofkredite").b, 59000, "Zeile Hofkredite kommt an")
 T.ok(Bank.zeile(liq.rows, "hw_bank_row_ampel_gruen") ~= nil, "Ampel kommt an")

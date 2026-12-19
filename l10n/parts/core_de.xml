@@ -59,5 +59,13 @@
         <text name="hw_core_probe_programm" text="Probe-Programm (Hofwirtschaft)"/>
         <text name="hw_core_probe_programm_text" text="Test-Eintrag der Hofwirtschaft. Keine Prämie, keine Fahrzeuge."/>
         <text name="hw_core_probe_programm_bericht" text="Nur eine Berichtszeile je Monat."/>
+        <text name="hw_core_stil_achtung" text="Achtung"/>
+        <text name="hw_core_stil_dringend" text="Dringend"/>
+        <text name="hw_core_wahl" text="Bitte wählen"/>
+        <text name="hw_core_admin_intro_aus" text="Einführungsphase abschalten (nur für Tests)"/>
+        <text name="hw_core_admin_intro_an" text="Einführungsphase wieder einschalten (3 Monate)"/>
+        <text name="hw_core_admin_intro_stand" text="%d Monate"/>
+        <text name="hw_core_admin_module" text="Module (Ausführen schaltet um)"/>
+        <text name="hw_core_admin_modul" text="Modul %s"/>
     </texts>
 </l10n>

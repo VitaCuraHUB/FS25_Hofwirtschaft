@@ -15,6 +15,7 @@ local RL = HW.rl
 
 HW.registerModule({
     id = "rl",
+    tests = { "status", "zweige", "fahrzeuge" },    -- schreiben ins Server-Log; Zeilen im Reiter Verwaltung
     bausteine = { "R1", "R2", "R3", "R4", "R6" },
     needs = { redTape = true, bankCredit = false },
     saveVersion = 1,

@@ -1,4 +1,4 @@
--- FS25_Hofwirtschaft - Betrieb (btr): Haken auf g_currentMission:addMoney (Besitzer "btr", HW.hooks.wrap).
+-- FS25_Hofwirtschaft - Betrieb (btr): Filter auf Belastungen ueber den Kern-Dienst HW.money.onCharge.
 -- Zwei Zwecke, beide NUR auf dem Server und nie bei Buchungen von HW selbst (Sperrflag HW.money.isBooking):
 --   V2  Helferlohn: Belastungen mit MoneyType.AI (Statistik wagePayment) werden mit dem Lohnfaktor multipliziert.
 --   V5  Pacht:      Belastungen von FieldLeasing (Statistik statisticFieldLease) entfallen in einem
@@ -27,23 +27,18 @@ function B.filter(amount, farmId, moneyType)
     return amount
 end
 
--- S: Haken setzen (einmal; derselbe Besitzer ersetzt nur seinen Eintrag)
+-- S: Filter beim Kern anmelden (Dienst HW.money.onCharge, Vertrag v3). Der Kern haelt den einen Haken auf
+-- g_currentMission:addMoney, prueft Server, Sperrflag und Betrag und reicht nur Belastungen dieser Statistik herein.
 function B.install()
     if not HW.isServer() then return false end
-    local mission = g_currentMission
-    if mission == nil or type(mission.addMoney) ~= "function" then
-        HW.warnOnce("btr:addMoney", "btr: g_currentMission.addMoney fehlt - Helferlohn-Faktor und Pacht-Vorauszahlung ruhen")
-        return false
+    local function filter(farmId, betrag, moneyType)
+        return B.filter(betrag, farmId, moneyType)
     end
-    local ok = HW.hooks.wrap(mission, "addMoney", "btr", function(orig, self, amount, farmId, moneyType, ...)
-        local a = amount
-        if HW.state() == "normal" and not HW.money.isBooking() and type(amount) == "number" and amount < 0
-            and type(farmId) == "number" and farmId > 0 and type(moneyType) == "table" then
-            a = B.filter(amount, farmId, moneyType)
-            if a == 0 then return end        -- ganz erlassen: nichts ans Spiel geben
-        end
-        return orig(self, a, farmId, moneyType, ...)
-    end, { label = "g_currentMission.addMoney" })
-    B.installed = ok == true
+    local ok1 = HW.money.onCharge("btr", "wagePayment", filter)
+    local ok2 = HW.money.onCharge("btr", "statisticFieldLease", filter)
+    B.installed = ok1 and ok2 and HW.money.installChargeHook() == true
+    if not B.installed then
+        HW.warnOnce("btr:addMoney", "btr: Belastungs-Filter nicht gesetzt - Helferlohn-Faktor und Pacht-Vorauszahlung ruhen")
+    end
     return B.installed
 end

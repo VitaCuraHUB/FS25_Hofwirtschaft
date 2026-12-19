@@ -50,6 +50,7 @@ HW.money.registerKind("bank_festgeld", { eigen = true, stat = "hwBankFestgeld", 
 
 HW.registerModule({
     id = B.ID,
+    tests = { "g10", "status" },       -- Zeilen im Reiter Verwaltung (nur Admin); g10 NUR auf einer Spielstand-Kopie
     bausteine = { "B1", "B3", "B4", "B6", "B7", "B9", "B12" },
     needs = { redTape = false, bankCredit = true },
     saveVersion = B.SAVE_VERSION,
@@ -136,6 +137,9 @@ function B.onRegister(ctx)
         HW.vehicles.onSold(function(farmId, vehicle, erloes) B.onVerkauft(farmId, vehicle, erloes) end)
     end
     B.registerAnzeige()
+    -- Tatsachen fuer andere Module (Kern-Dienst HW.facts / HW.dunning): Amt (A3-Nachweis), Betrieb (V1-Takt)
+    HW.facts.register(B.ID, "mahnstufe", function(farmId) return B.hof(farmId).mahn.stufe end)
+    HW.facts.register(B.ID, "kreditsperre", function(farmId) return B.hof(farmId).sperre == true end)
 end
 
 -- SC Phase 3: Haken, die in Phase 1 noch fehlten, nachziehen; Zustand aller Hoefe zum Client.

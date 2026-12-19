@@ -152,6 +152,48 @@ function V.install()
     return V.hooked
 end
 
+-- S: Leihmaschine(n) eines aktiven RedTape-Programms kaufen (Modul pg: P1, P2, P3). preis = vom SERVER berechneter
+-- Gesamtpreis, 0 = Geschenk. Liefert true oder false, grund ("geld" | "keine_fahrzeuge" | "fehler").
+-- Ablauf wie RedTapes eigener Testkauf (SchemeList.lua:602-617): Kauf buchen (Statistik newVehiclesCost),
+-- Fahrzeuge auf den Hof umschreiben, RedTapes Ausnahme aufheben, scheme.vehicles leeren - damit RedTape die
+-- gekauften Fahrzeuge am Programmende nicht loescht. Das Programm beendet das Modul danach selbst.
+-- Meldet KEINEN Kauf an HW.vehicles.onBought (Programm-Kaeufe geben keinen P8-Zuschuss).
+-- UNGETESTET im Spiel. Bekannte Luecke: ein ServerRules-Kaufverbot wird hier nicht geprueft (Schnittstelle unbekannt).
+function V.buyLoan(scheme, preis)
+    if not HW.isServer() or HW.state() ~= "normal" then return false, "fehler" end
+    preis = math.floor((tonumber(preis) or -1) + 0.5)
+    if type(scheme) ~= "table" or preis < 0 then return false, "fehler" end
+    local farmId = scheme.farmId
+    local list = {}
+    for _, vehicle in pairs(scheme.vehicles or {}) do list[#list + 1] = vehicle end
+    if #list == 0 then return false, "keine_fahrzeuge" end
+    local farm = g_farmManager ~= nil and g_farmManager:getFarmById(farmId) or nil
+    if farm == nil or not V.isRealFarm(farmId) then return false, "fehler" end
+    if preis > 0 and (tonumber(farm.money) or 0) < preis then return false, "geld" end
+    if preis > 0 then
+        local moneyType = HW.money.findType("newVehiclesCost")
+        if moneyType == nil then return false, "fehler" end
+        HW.money.locked = true
+        local ok = pcall(function() g_currentMission:addMoney(-preis, farmId, moneyType, true, true) end)
+        HW.money.locked = false
+        if not ok then return false, "fehler" end
+    end
+    local owned = VehiclePropertyState ~= nil and VehiclePropertyState.OWNED or nil
+    local rtClass = HW.access.env(HW.access.RT, "RedTape")
+    for _, vehicle in ipairs(list) do
+        pcall(function()
+            if owned ~= nil then vehicle.propertyState = owned end
+            if vehicle.setOwnerFarmId ~= nil then vehicle:setOwnerFarmId(farmId) else vehicle.ownerFarmId = farmId end
+            if type(rtClass) == "table" and type(rtClass.setADSExcluded) == "function" then rtClass.setADSExcluded(vehicle, false) end
+        end)
+    end
+    scheme.vehicles = {}
+    scheme.spawnedVehicles = false
+    if HW.net ~= nil and HW.net.sendOwned ~= nil then pcall(HW.net.sendOwned, list, farmId) end
+    HW.log("core", string.format("Leihmaschine gekauft: Hof %s, %d Fahrzeug(e), Preis %d", tostring(farmId), #list, preis))
+    return true
+end
+
 -- S, vor der Annahme eines Leihprogramms: alle Pfade muessen im Shop bekannt sein.
 -- Liefert ok, fehlendeListe. UNGETESTET im Spiel (Pfadbildung fuer Mod-Fahrzeuge).
 function V.checkLoanList(pfade)

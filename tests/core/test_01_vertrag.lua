@@ -1,7 +1,7 @@
 -- Vertrag v1: Anmeldung, Dienste vorhanden, Kodierer, IDs, Faelligkeiten, Bericht, Jahresplanung
 local P
 reloadMod{ afterCore = function() P = Stub.probeModule(); T.ok(HW.registerModule(P), "Probe-Modul wird angenommen") end }
-T.eq(HW.API, 2, "API-Version")
+T.eq(HW.API, 3, "API-Version")
 T.eq(HW.VERSION .. ".0", MOD_VERSION, "HW.VERSION passt zu modDesc")
 
 T.ok(not HW.registerModule({ id = "bank" }), "Modul ohne reconcile wird abgelehnt")

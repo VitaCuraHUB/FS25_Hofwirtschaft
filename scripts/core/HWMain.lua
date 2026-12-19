@@ -22,6 +22,8 @@ function A.updateModuleStatus()
         local status = "an"
         if string.sub(old or "", 1, 14) == "aus: reconcile" then
             status = old
+        elseif not HW.settings.isModuleEnabled(id) then
+            status = "aus: abgeschaltet"
         else
             local needs = { { def.needs.redTape, HW.access.RT, "RedTape" }, { def.needs.bankCredit, HW.access.BC, "BankCredit" } }
             for _, n in ipairs(needs) do
@@ -127,6 +129,7 @@ function A.onStartMission()
     A.phase3Done = true
     HW.access.phase = 3
     HW.money.setupBonitaet()
+    HW.money.installChargeHook()
     HW.vehicles.install()
     if HW.isServer() then
         HW.save.reconcile()

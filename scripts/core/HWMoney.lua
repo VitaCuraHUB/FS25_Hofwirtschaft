@@ -181,9 +181,82 @@ function M.book(farmId, betrag, art)
     return betrag
 end
 
+-- ------------------------------------------------------------------ gemeinsamer Bussgeld-Jahresdeckel
+-- Fuer Bussgelder, die NICHT ueber HW.money.book laufen (RedTapes WarnAndFine in Modul rl):
+--   rest = HW.money.fineRest(farmId)          Euro, die dieses Jahr noch als Bussgeld moeglich sind
+--   HW.money.fineBooked(farmId, betrag)       danach eintragen
+-- Bussgelder ueber book(..., art mit leitplanke = "bussgeld") zaehlen in denselben Topf.
+function M.fineRest(farmId)
+    return capRemaining(farmId, HW.yearOf(), "bussgeld")
+end
+
+function M.fineBooked(farmId, betrag)
+    betrag = math.abs(tonumber(betrag) or 0)
+    if betrag <= 0 or farmId == nil then return false end
+    local jahr = HW.yearOf()
+    M.deckel[farmId] = M.deckel[farmId] or {}
+    M.deckel[farmId][jahr] = M.deckel[farmId][jahr] or {}
+    M.deckel[farmId][jahr].bussgeld = (M.deckel[farmId][jahr].bussgeld or 0) + betrag
+    return true
+end
+
+-- ------------------------------------------------------------------ Filter auf Belastungen fremder Herkunft
+-- HW.money.onCharge("<id>", "wagePayment", function(farmId, betrag, moneyType) return neuerBetrag end)    S
+-- Wirkt auf g_currentMission:addMoney mit negativem Betrag und dieser Statistik - NICHT auf Buchungen von
+-- HW.money.book. betrag und neuerBetrag sind negativ (Belastung); 0 = ganz erlassen. Mehrere Filter laufen in der
+-- Reihenfolge der Anmeldung; ein werfender Filter wird uebergangen.
+-- UNGETESTET im Spiel: ob Helferlohn und FieldLeasing-Pacht ueber addMoney laufen.
+M.charge = { filters = {}, installed = false }
+
+function M.onCharge(modulId, stat, fn)
+    if type(stat) ~= "string" or type(fn) ~= "function" then return false end
+    M.charge.filters[stat] = M.charge.filters[stat] or {}
+    for _, f in ipairs(M.charge.filters[stat]) do
+        if f.modul == modulId then
+            f.fn = fn
+            return true
+        end
+    end
+    table.insert(M.charge.filters[stat], { modul = modulId, fn = fn })
+    M.installChargeHook()
+    return true
+end
+
+function M.installChargeHook()
+    if M.charge.installed or not HW.isServer() then return M.charge.installed end
+    local mission = g_currentMission
+    if mission == nil or type(mission.addMoney) ~= "function" then return false end
+    local ok = HW.hooks.wrap(mission, "addMoney", "charge", function(orig, self, amount, farmId, moneyType, ...)
+        local a = amount
+        if not M.locked and type(amount) == "number" and amount < 0 and type(farmId) == "number" and farmId > 0
+            and type(moneyType) == "table" then
+            for _, f in ipairs(M.charge.filters[moneyType.statistic] or {}) do
+                if HW.modules[f.modul] == nil or HW.isModuleOn(f.modul) then
+                    local okF, res = pcall(f.fn, farmId, a, moneyType)
+                    if okF and type(res) == "number" and res <= 0 then
+                        a = res
+                    elseif not okF then
+                        HW.warnOnce("charge:" .. f.modul .. ":" .. tostring(moneyType.statistic), "Belastungs-Filter von " .. f.modul .. " wirft: " .. tostring(res))
+                    end
+                end
+            end
+            if a == 0 then return end        -- ganz erlassen: nichts ans Spiel geben
+        end
+        return orig(self, a, farmId, moneyType, ...)
+    end, { label = "g_currentMission.addMoney" })
+    M.charge.installed = ok == true
+    return M.charge.installed
+end
+
 -- S: Sammelzeile je Hof ausgeben und Monatszaehler leeren (HWMonth ruft das am Ende des Monatslaufs)
 function M.flushSammel()
     local done = {}
+    -- die Einzel-Hinweise der Module ("sammel") gehen als stille Zeilen in die Uebersicht, ohne Einblendung
+    for farmId, list in pairs(HW.notices.sammel) do
+        for _, n in ipairs(list) do
+            if HW.net ~= nil then HW.net.sendNotice(farmId, "info", n.textKey, n.args) end
+        end
+    end
     for farmId, s in pairs(M.sammel) do
         if s.posten > 0 and HW.net ~= nil then
             HW.net.sendNotice(farmId, "sammel", "hw_core_sammelzeile", { s.summe, s.posten })

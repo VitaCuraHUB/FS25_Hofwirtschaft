@@ -136,7 +136,9 @@ end
 function RL.bussgeldRest(farmId)
     local jahr = HW.yearOf()
     local used = ((RL.state.bussgeld[farmId] or {})[jahr] or {}).gesamt or 0
-    return math.max(0, (HW.settings.get("core", "bussgeldJahrMax") or 25000) - used)
+    local eigen = math.max(0, (HW.settings.get("core", "bussgeldJahrMax") or 25000) - used)
+    -- gemeinsamer Jahresdeckel ueber alle Module (Kern, Vertrag v3)
+    return math.min(eigen, HW.money.fineRest(farmId))
 end
 
 function RL.r6Rest(farmId, s)
@@ -151,6 +153,7 @@ local function bussgeldBuchen(farmId, betrag, art)
     local t = tab(tab(RL.state.bussgeld, farmId), jahr)
     t.gesamt = (t.gesamt or 0) + betrag
     if art == "r6" then t.r6 = (t.r6 or 0) + betrag end
+    HW.money.fineBooked(farmId, betrag)      -- zaehlt im gemeinsamen Jahresdeckel mit
 end
 
 -- ------------------------------------------------------------------ Meldungen

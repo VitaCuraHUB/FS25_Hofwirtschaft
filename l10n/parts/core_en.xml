@@ -59,5 +59,13 @@
         <text name="hw_core_probe_programm" text="Probe scheme (Farm Economy)"/>
         <text name="hw_core_probe_programm_text" text="Test entry of Farm Economy. No bonus, no vehicles."/>
         <text name="hw_core_probe_programm_bericht" text="Just one report line per month."/>
+        <text name="hw_core_stil_achtung" text="Attention"/>
+        <text name="hw_core_stil_dringend" text="Urgent"/>
+        <text name="hw_core_wahl" text="Please choose"/>
+        <text name="hw_core_admin_intro_aus" text="Switch off the introduction phase (tests only)"/>
+        <text name="hw_core_admin_intro_an" text="Switch the introduction phase back on (3 months)"/>
+        <text name="hw_core_admin_intro_stand" text="%d months"/>
+        <text name="hw_core_admin_module" text="Modules (Run toggles)"/>
+        <text name="hw_core_admin_modul" text="Module %s"/>
     </texts>
 </l10n>

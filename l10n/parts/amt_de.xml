@@ -125,5 +125,6 @@
         <text name="hw_amt_plan_steuerberater" text="Steuerberater (Honorar im Januar)"/>
         <text name="hw_amt_opt_nein" text="ohne Berater"/>
         <text name="hw_amt_opt_ja" text="mit Berater"/>
+        <text name="hw_amt_vz_abbau_erstattet" text="Hofwirtschaft wird abgebaut: Deine Steuer-Vorauszahlungen von %s wurden erstattet."/>
     </texts>
 </l10n>

@@ -72,15 +72,38 @@ local function createFrame()
         self:hwReload()
     end
 
+    -- Fragen einer Aktion der Reihe nach stellen (Auswahldialog des Spiels, wie in ServerRules), dann senden
+    function cls:hwAsk(row, i, antworten)
+        local fragen = row.action.wahl or {}
+        if i > #fragen then
+            local args = HW.menu.choiceArgs(row.action, antworten)
+            if args ~= nil then HW.menu.run(row, args) end
+            return
+        end
+        local frage = fragen[i]
+        OptionDialog.show(function(index)
+            if index == nil or index < 1 then return end      -- abgebrochen: nichts senden
+            antworten[i] = index
+            self:hwAsk(row, i + 1, antworten)
+        end, T("hw_core_titel"), T(frage.titel or "hw_core_wahl"), HW.menu.choiceTexts(frage))
+    end
+
     function cls:hwRun()
         local row = self.hwRows[self.hwSelected]
         if row == nil or row.action == nil then return end
+        local function go()
+            if type(row.action.wahl) == "table" and #row.action.wahl > 0 then
+                self:hwAsk(row, 1, {})
+            else
+                HW.menu.run(row)
+            end
+        end
         if row.action.confirm then
             YesNoDialog.show(function(yes)
-                if yes then HW.menu.run(row) end
+                if yes then go() end
             end, nil, T("hw_core_rueckfrage", tostring(row.c1)))
         else
-            HW.menu.run(row)
+            go()
         end
     end
 

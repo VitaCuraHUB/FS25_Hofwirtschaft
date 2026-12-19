@@ -12,6 +12,7 @@ HW.settings = {
     bausteinOrder = {},
     values = {},        -- "baustein|name" -> Zahl
     on = {},            -- baustein -> boolean
+    modOff = {},        -- modulId -> true, wenn das ganze Modul per Einstellung abgeschaltet ist
     released = {},      -- modName -> { version -> true }
     introStart = {},    -- baustein -> Monat, ab dem der Baustein (wieder) lief   (Spielstand, HWSave)
     revision = 0,
@@ -23,6 +24,7 @@ HW.settings = {
 HW.settings.DEFAULT_RELEASED = {
     FS25_RedTape = { "1.0.3.0" },
     FS25_BankCredit = { "1.1.0.1" },
+    FS25_FieldLeasing = { "1.0.0.1" },
 }
 
 local S = HW.settings
@@ -65,6 +67,11 @@ function S.isOn(baustein)
     local v = S.on[baustein]
     if v == nil then return S.bausteine[baustein] ~= nil end
     return v == true
+end
+
+-- ganzes Modul an? (Schalter in der Einstellungsdatei, Vorgabe an)
+function S.isModuleEnabled(modulId)
+    return S.modOff[modulId] ~= true
 end
 
 function S.isReleased(modName, version)
@@ -116,7 +123,15 @@ local function readFile(path)
         delete(xml)
         return nil
     end
-    local data = { values = {}, on = {}, released = {} }
+    local data = { values = {}, on = {}, released = {}, modOff = {} }
+    local m = 0
+    while true do
+        local key = string.format("hofwirtschaft.module.modul(%d)", m)
+        if not hasXMLProperty(xml, key) then break end
+        local name = getXMLString(xml, key .. "#name")
+        if name ~= nil and getXMLBool(xml, key .. "#an") == false then data.modOff[name] = true end
+        m = m + 1
+    end
     local i = 0
     while true do
         local key = string.format("hofwirtschaft.freigegeben.mod(%d)", i)
@@ -180,6 +195,13 @@ function S.write()
         i = i + 1
     end
     i = 0
+    for _, id in ipairs(HW.moduleOrder) do
+        local key = string.format("hofwirtschaft.module.modul(%d)", i)
+        setXMLString(xml, key .. "#name", id)
+        setXMLBool(xml, key .. "#an", S.isModuleEnabled(id))
+        i = i + 1
+    end
+    i = 0
     for _, b in ipairs(S.bausteinOrder) do
         local key = string.format("hofwirtschaft.bausteine.baustein(%d)", i)
         setXMLString(xml, key .. "#name", b)
@@ -201,7 +223,7 @@ function S.write()
 end
 
 local function fingerprint()
-    return HW.codec.encode({ v = S.values, o = S.on, r = S.released })
+    return HW.codec.encode({ v = S.values, o = S.on, r = S.released, m = S.modOff })
 end
 
 -- S: Datei lesen. Liefert "neu" | "geladen" | "unveraendert" | "kaputt".
@@ -250,7 +272,15 @@ function S.load()
     for _, b in ipairs(S.bausteinOrder) do
         if data.on[b] ~= nil then on[b] = data.on[b] else missing = true end
     end
-    S.values, S.on, S.released = values, on, data.released
+    -- neu getestete Fremd-Mods aus dem Code ergaenzen, wenn die Datei die Mod noch gar nicht kennt
+    for name, list in pairs(S.DEFAULT_RELEASED) do
+        if data.released[name] == nil then
+            data.released[name] = {}
+            for _, v in ipairs(list) do data.released[name][v] = true end
+            missing = true
+        end
+    end
+    S.values, S.on, S.released, S.modOff = values, on, data.released, data.modOff
     S.loadedOnce = true
     if missing then S.write() end    -- neue Felder automatisch ergaenzen
     if fingerprint() == before then return "unveraendert" end
@@ -294,6 +324,17 @@ function S.setOn(baustein, an)
     return true
 end
 
+-- S: ganzes Modul schalten. Wirkt sofort auf Haken, Monatslauf und Wahrscheinlichkeiten; ein Modul, das beim
+-- Start aus war, braucht zum Einschalten einen Neustart (onRegister lief nicht).
+function S.setModule(modulId, an)
+    if not HW.isServer() or HW.modules[modulId] == nil then return false end
+    S.modOff[modulId] = (not an) or nil
+    S.revision = S.revision + 1
+    S.write()
+    S.afterChange()
+    return true
+end
+
 -- S: einen Wert setzen (innerhalb min/max)
 function S.set(baustein, name, wert)
     local d = S.declared[k(baustein, name)]
@@ -316,7 +357,7 @@ function S.encodeCore()
     return HW.codec.encode({
         api = HW.API, version = HW.VERSION, state = HW.state(), grund = HW.stateReason(),
         index = HW.index(), values = S.values, on = S.on, intro = S.introStart,
-        usable = rel, status = HW.moduleStatus, plan = HW.plan.choices,
+        usable = rel, status = HW.moduleStatus, plan = HW.plan.choices, modOff = S.modOff,
     })
 end
 
@@ -327,6 +368,7 @@ function S.applyCore(text)
     S.on = data.on or {}
     S.introStart = data.intro or {}
     S.clientUsable = data.usable or {}
+    S.modOff = data.modOff or {}
     HW._index = tonumber(data.index) or 1.0
     HW.plan.choices = data.plan or {}
     if type(data.status) == "table" then

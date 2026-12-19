@@ -53,10 +53,13 @@ function U.collect(farmId)
             end
             local actions = {}
             for i, a in ipairs(def.actions or {}) do
-                actions[i] = { name = a.name, titel = a.titel, admin = a.admin == true, confirm = a.confirm == true }
+                actions[i] = { name = a.name, titel = a.titel, admin = a.admin == true, confirm = a.confirm == true, wahl = a.wahl }
             end
-            result[#result + 1] = { key = key, modul = def.modul, reiter = def.reiter, titel = def.titel,
-                rows = type(rows) == "table" and rows or {}, actions = actions }
+            rows = type(rows) == "table" and rows or {}
+            if #rows > 0 or #actions > 0 then     -- Abschnitte ohne Zeilen und ohne Aktionen reisen nicht mit
+                result[#result + 1] = { key = key, modul = def.modul, reiter = def.reiter, titel = def.titel,
+                    rows = rows, actions = actions }
+            end
         end
     end
     return result
@@ -122,6 +125,14 @@ function U.cell(v)
     if v == nil then return "" end
     if t == "string" then
         if string.sub(v, 1, 3) == "hw_" then return T(v) end
+        if string.sub(v, 1, 9) == "fillType_" then
+            local name = v
+            pcall(function()
+                local ft = g_fillTypeManager:getFillTypeByName(string.sub(v, 10))
+                if ft ~= nil and ft.title ~= nil then name = ft.title end
+            end)
+            return name
+        end
         return v
     elseif t == "number" then
         if v == math.floor(v) then return string.format("%d", v) end
@@ -137,7 +148,13 @@ function U.cell(v)
             return U.monthText(v.monat)
         elseif v.key ~= nil then
             local args = {}
-            for i, a in ipairs(v) do args[i] = type(a) == "table" and U.cell(a) or a end
+            for i, a in ipairs(v) do
+                if type(a) == "table" or (type(a) == "string" and (string.sub(a, 1, 3) == "hw_" or string.sub(a, 1, 9) == "fillType_")) then
+                    args[i] = U.cell(a)
+                else
+                    args[i] = a
+                end
+            end
             return T(v.key, unpackFn(args))
         end
     end
@@ -161,25 +178,93 @@ function U.tabs(isAdmin)
     return list
 end
 
+local STIL = { warn = "hw_core_stil_achtung", gelb = "hw_core_stil_achtung", rot = "hw_core_stil_dringend" }
+
+local function fmt(text, args)
+    local ok, res = pcall(string.format, text, unpackFn(args))
+    return ok and res or text
+end
+
+-- Eine Zeile eines Moduls in ein bis zwei Anzeigezeilen wandeln. Vier Formen sind erlaubt:
+--   Liste von Zellen (Vertrag v2)                      { "hw_x", { geld = 5 }, 3 }
+--   Text mit drei Platzhaltern (Bank)                  { text = "hw_bank_x", a, b, c, stil = "ok"|"warn"|"rot" }   Zahl = Geld
+--   Text mit Argumentliste und Betrag (Betrieb)        { textKey = "hw_btr_x", args = {...}, betrag = n, ampel = "gruen"|"gelb"|"rot" }
+--   Richtlinien-Zeile (rl, Tabelle R1)                 { nr, name, status, warum, ausloeser, stand, naechste, droht, ... }
+function U.rowTexts(r, monat)
+    if type(r.textKey) == "string" then
+        local args = {}
+        for i, a in ipairs(r.args or {}) do args[i] = (type(a) == "table" or type(a) == "string") and U.cell(a) or a end
+        return { { c1 = fmt(T(r.textKey), args), c2 = STIL[r.ampel] ~= nil and T(STIL[r.ampel]) or "",
+            c3 = r.betrag ~= nil and U.cell({ geld = r.betrag }) or "" } }
+    elseif type(r.text) == "string" and r[1] == nil and r.status == nil then
+        local args = {}
+        for i, a in ipairs({ r.a, r.b, r.c }) do
+            if type(a) == "number" then args[i] = U.cell({ geld = a }) else args[i] = U.cell(a) end
+        end
+        for i = #args + 1, 3 do args[i] = "" end
+        return { { c1 = fmt(T(r.text), args), c2 = STIL[r.stil] ~= nil and T(STIL[r.stil]) or "", c3 = "" } }
+    elseif type(r.name) == "string" and r.status ~= nil and HW.rl ~= nil and type(HW.rl.zeileText) == "function" then
+        local ok, t = pcall(HW.rl.zeileText, r, monat or HW.month())
+        if ok and type(t) == "table" then
+            local out = { { c1 = tostring(t.name), c2 = tostring(t.status) .. ": " .. tostring(t.warum), c3 = tostring(t.droht) } }
+            local zweite = tostring(t.stand)
+            if t.schonfrist ~= nil then zweite = zweite .. " - " .. tostring(t.schonfrist) end
+            out[2] = { c1 = "     " .. tostring(t.ausloeser), c2 = zweite, c3 = tostring(t.naechste) }
+            return out
+        end
+    end
+    return { { c1 = U.cell(r[1]), c2 = U.cell(r[2]), c3 = U.cell(r[3]) } }
+end
+
 local function sectionRows(rows, data, tab, isAdmin)
     for _, sec in ipairs(data.sections or {}) do
         if sec.reiter == tab then
             rows[#rows + 1] = { c1 = T(sec.titel), c2 = "", c3 = "", head = true }
             for _, r in ipairs(sec.rows or {}) do
-                local row = { c1 = U.cell(r[1]), c2 = U.cell(r[2]), c3 = U.cell(r[3]) }
+                local list = U.rowTexts(r, data.monat)
                 if type(r.aktion) == "string" then
-                    row.action = { modul = sec.modul, name = r.aktion, args = r.args or {}, confirm = r.confirm == true }
+                    list[1].action = { modul = sec.modul, name = r.aktion, args = r.args or {}, confirm = r.confirm == true, wahl = r.wahl }
                 end
-                rows[#rows + 1] = row
+                for _, row in ipairs(list) do rows[#rows + 1] = row end
             end
             for _, a in ipairs(sec.actions or {}) do
                 if isAdmin or not a.admin then
                     rows[#rows + 1] = { c1 = "> " .. T(a.titel), c2 = "", c3 = "",
-                        action = { modul = sec.modul, name = a.name, args = {}, confirm = a.confirm } }
+                        action = { modul = sec.modul, name = a.name, args = {}, confirm = a.confirm, wahl = a.wahl } }
                 end
             end
         end
     end
+end
+
+-- Auswahl statt Zahleneingabe: eine Aktion kann Fragen mitbringen, jede mit festen Werten.
+--   wahl = { { name = "betrag", titel = "hw_bank_wahl_betrag", werte = { 25000, 50000 }, geld = true },
+--            { name = "jahre",  titel = "hw_bank_wahl_jahre",  werte = { 3, 5, 8 }, einheit = "hw_bank_jahre" } }
+-- Die Seite fragt der Reihe nach (Auswahldialog des Spiels) und schickt args = { betrag = 50000, jahre = 5 }.
+function U.choiceTexts(frage)
+    local texts = {}
+    for i, w in ipairs(frage.werte or {}) do
+        if frage.geld then
+            texts[i] = U.cell({ geld = w })
+        elseif frage.einheit ~= nil then
+            texts[i] = T(frage.einheit, w)
+        else
+            texts[i] = U.cell(w)
+        end
+    end
+    return texts
+end
+
+-- args einer Aktion nach beantworteten Fragen (antworten[i] = gewaehlter Index)
+function U.choiceArgs(action, antworten)
+    local args = {}
+    for key, v in pairs(action.args or {}) do args[key] = v end
+    for i, frage in ipairs(action.wahl or {}) do
+        local idx = antworten[i]
+        if idx == nil or frage.werte[idx] == nil then return nil end
+        args[frage.name] = frage.werte[idx]
+    end
+    return args
 end
 
 local function overviewRows(rows, data)
@@ -200,9 +285,9 @@ local function overviewRows(rows, data)
         local n = HW.net.notices[i]
         if n.stufe ~= "konsole" then
             if shown == 0 then rows[#rows + 1] = { c1 = T("hw_core_meldungen"), c2 = "", c3 = "", head = true } end
-            rows[#rows + 1] = { c1 = n.text, c2 = "", c3 = "" }
+            rows[#rows + 1] = { c1 = n.text, c2 = "", c3 = n.monat ~= nil and U.monthText(n.monat) or "" }
             shown = shown + 1
-            if shown >= 5 then break end
+            if shown >= 12 then break end
         end
     end
 end
@@ -237,6 +322,14 @@ local function adminRows(rows)
     act(T("hw_core_admin_zeitraffer"), "zeitraffer", { 1 })
     act(T("hw_core_admin_zeitraffer_stop"), "zeitraffer", { 0 })
     act(T("hw_core_admin_neuladen"), "menu")
+    local intro = HW.settings.get("core", "introMonate") or 3
+    act(T(intro > 0 and "hw_core_admin_intro_aus" or "hw_core_admin_intro_an"), "wert", { "core", "introMonate", intro > 0 and 0 or 3 },
+        false, T("hw_core_admin_intro_stand", intro))
+    rows[#rows + 1] = { c1 = T("hw_core_admin_module"), c2 = "", c3 = "", head = true }
+    for _, id in ipairs(HW.moduleOrder) do
+        local on = HW.settings.isModuleEnabled(id)
+        act(T("hw_core_admin_modul", id), "modul", { id, on and "aus" or "an" }, false, tostring(HW.moduleStatus[id]))
+    end
     rows[#rows + 1] = { c1 = T("hw_core_admin_bausteine"), c2 = "", c3 = "", head = true }
     for _, b in ipairs(HW.settings.bausteinOrder) do
         local on = HW.settings.isOn(b)
@@ -284,9 +377,10 @@ function U.rows(farmId, tab, isAdmin)
     return rows
 end
 
--- C: Aktion einer Zeile ausfuehren (nach einer etwaigen Rueckfrage). Liefert true, wenn etwas gesendet wurde.
-function U.run(row)
+-- C: Aktion einer Zeile ausfuehren (nach Rueckfrage und Auswahl). args ersetzt die Argumente der Zeile.
+-- Liefert true, wenn etwas gesendet wurde.
+function U.run(row, args)
     if type(row) ~= "table" or type(row.action) ~= "table" then return false end
     local a = row.action
-    return HW.net.sendAction(a.modul, a.name, a.args) ~= false
+    return HW.net.sendAction(a.modul, a.name, args or a.args) ~= false
 end

@@ -23,7 +23,8 @@ if run({}) then
     T.ok(okM and #rows > 0, "Menue-Abschnitte aller Module berechenbar")
     local warn = {}
     for line in string.gmatch(modLog(), "[^\n]+") do
-        if string.find(line, "WARNUNG", 1, true) then warn[#warn + 1] = line end
+        -- zwei Warnungen stammen nur aus der pg-Attrappe (sie ersetzt RTScheme ohne diese beiden Funktionen)
+        if string.find(line, "WARNUNG", 1, true) and not string.find(line, "Zielfunktion fehlt: RTScheme.", 1, true) then warn[#warn + 1] = line end
     end
     T.eq(#warn, 0, "keine Warnung im Log; erste: " .. tostring(warn[1]))
     reloadMod{ alle = true, rl = true, pg = true, probeModul = true, keepFiles = true }

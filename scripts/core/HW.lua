@@ -1,13 +1,13 @@
--- FS25_Hofwirtschaft - Vertrag v2 (Bauplan 4.2; v2 = v1 plus Ergaenzungen, nichts entfernt oder umbenannt,
--- siehe MODULE-ANLEITUNG.md Abschnitt 8). Module programmieren NUR hiergegen.
+-- FS25_Hofwirtschaft - Vertrag v3 (Bauplan 4.2; v2 und v3 = v1 plus Ergaenzungen, nichts entfernt oder umbenannt,
+-- siehe MODULE-ANLEITUNG.md Abschnitte 8 und 9). Module programmieren NUR hiergegen.
 -- Diese Datei gehoert dem Kern. Kein Modul aendert sie; Wuensche: scripts/<modul>/KERN-WUNSCH.md
 -- Sprache: gueltig fuer Luau (Spiel) und Lua 5.1 (Offline-Tests). Nur ASCII.
 --
 -- S = nur Server, C = nur Client, SC = beide. Jeder Aufruf eines Moduls durch den Kern laeuft in pcall.
 
 HW = {
-    VERSION = "0.1.90",
-    API = 2,
+    VERSION = "0.2.90",
+    API = 3,
     modules = {},       -- id -> Definition
     moduleOrder = {},   -- Reihenfolge der Anmeldung
     moduleStatus = {},  -- id -> "an" | "aus: <Grund>"
@@ -260,8 +260,19 @@ end
 -- S: fn(farmId) -> { {monat=, text=, betrag=} }
 function HW.due.add(modulId, fn) return addProvider(HW.due, modulId, fn) end
 -- S: alle Faelligkeiten eines Hofs, nach Monat sortiert
+-- Konvention fuer alle Module: monat = fortlaufender Monat, AN DESSEN Monatswechsel gebucht wird
+-- ("diesen Monat faellig" = HW.month() + 1); betrag negativ = Abfluss, positiv = Gutschrift, 0 = reine Frist;
+-- text = Textschluessel oder Zelle. Optional ersetzt = "hw_bank_due_steuer": diese Zeile ersetzt die Zeilen
+-- mit dem genannten Text (z. B. liefert das Amt die Steuer nach Abzug der Vorauszahlungen).
 function HW.due.collect(farmId)
     local rows = collect(HW.due, farmId)
+    local ersetzt = {}
+    for _, r in ipairs(rows) do
+        if type(r.ersetzt) == "string" then ersetzt[r.ersetzt] = true end
+    end
+    for i = #rows, 1, -1 do
+        if type(rows[i].text) == "string" and ersetzt[rows[i].text] then table.remove(rows, i) end
+    end
     table.sort(rows, function(a, b) return (a.monat or 0) < (b.monat or 0) end)
     return rows
 end
@@ -340,10 +351,15 @@ end
 
 HW.notices = { sammel = {} }   -- sammel[farmId] = { {textKey=, args=} }
 
--- S. stufe: "sammel" (geht in die eine Sammelzeile am Monatswechsel) | "wichtig" (Einzel-Einblendung)
+-- S. stufe:
+--   "sammel"   stille Zeile; erscheint nach dem Monatswechsel unter "Letzte Meldungen" der Uebersicht
+--   "hinweis"  sofort, ruhige Einblendung (z. B. Antwort der Bank auf einen Antrag, Wirtschaftsnachricht)
+--   "wichtig"  sofort, auffaellige Einblendung - nur fuer die Faelle aus Bauplan 2.2 "Meldungen"
+-- Argumente werden beim CLIENT in dessen Sprache gesetzt: Text, der mit "hw_" oder "fillType_" beginnt, ist ein
+-- Textschluessel; { geld = 1234 }, { monat = 27 }, { key = "hw_x", ... } wie in Menue-Zellen. Zahlen bleiben Zahlen.
 function HW.notify(farmId, stufe, textKey, ...)
-    if stufe == "wichtig" then
-        if HW.net ~= nil then HW.net.sendNotice(farmId, "wichtig", textKey, { ... }) end
+    if stufe == "wichtig" or stufe == "hinweis" then
+        if HW.net ~= nil then HW.net.sendNotice(farmId, stufe, textKey, { ... }) end
         return true
     end
     local list = HW.notices.sammel[farmId]
