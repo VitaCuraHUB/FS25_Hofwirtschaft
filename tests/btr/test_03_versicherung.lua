@@ -1,0 +1,316 @@
+-- btr V1/V5: Versicherung, Praemie, Zahlweise, Schadensereignisse, Schadenfreiheit, HU
+local farm
+local function neu(o)
+    o = o or {}
+    reloadMod(o)
+    Stub.start()
+    Stub.einfuehrungAus()
+    HW.settings.setOn("V4", false)      -- Preisniveau bleibt 1,0, solange ein Test es nicht selbst setzt
+    Stub.fuhrpark()
+    farm = g_farmManager:getFarmById(1)
+    farm.booked = {}
+end
+local function summeStat(stat)
+    local s = 0
+    for _, b in ipairs(farm.booked) do if b.stat == stat then s = s + b.amount end end
+    return s
+end
+
+-- ohne Wahl: keine Versicherung, keine Praemie (nur die Ereignis-Chance 0 gesetzt, damit nichts passiert)
+neu()
+HW.settings.set("V1", "ereignisChance", 0)
+Stub.nextMonth(2)
+T.eq(HWBtr.Z.farms[1].paket, "keine", "ohne Wahl bleibt es bei keiner Versicherung")
+T.eq(summeStat("vehicleRunningCost"), 0, "ohne Wahl keine Praemie")
+
+-- Einstieg mitten im Jahr (Maerz -> April): 9 Restmonate, 3.000 x 9/12 = 2.250 in neun Raten zu 250
+neu()
+HW.settings.set("V1", "ereignisChance", 0)
+HW.plan.set(1, "btr_versicherung", "basis")
+Stub.nextMonth(1)    -- April
+local f = HWBtr.Z.farms[1]
+T.eq(f.paket, "basis", "Versicherung beginnt zum Monatswechsel")
+T.eq(f.jahrespraemie, 2250, "anteilige Jahrespraemie (9 von 12 Monaten)")
+T.eq(f.restMonate, 8, "eine von neun Raten gezahlt")
+T.eq(summeStat("vehicleRunningCost"), -250, "erste Rate 250 als vehicleRunningCost (Betriebsausgabe)")
+Stub.nextMonth(8)    -- bis Dezember
+f = HWBtr.Z.farms[1]
+T.eq(f.restMonate, 0, "alle Raten bis Dezember gezahlt"); T.eq(f.bezahlt, 2250, "gezahlt = Jahrespraemie")
+T.eq(summeStat("vehicleRunningCost"), -2250, "Summe der Raten")
+-- Januar: neues Jahr, schadenfreies Jahr -> Klasse 1 -> 8 % Rabatt auf 3.000
+Stub.nextMonth(1)
+f = HWBtr.Z.farms[1]
+T.eq(f.sf, 1, "schadenfreies Jahr: Klasse 1"); T.eq(f.jahrespraemie, 2760, "neue Jahrespraemie mit 8 % Rabatt"); T.eq(f.restMonate, 11, "Rate 1 von 12 gezahlt")
+T.eq(summeStat("vehicleRunningCost"), -2250 - 230, "Januar-Rate 2760/12 = 230")
+
+-- Paket wechselt erst im Januar
+neu()
+HW.settings.set("V1", "ereignisChance", 0)
+HW.plan.set(1, "btr_versicherung", "basis"); Stub.nextMonth(1)
+HW.plan.set(1, "btr_versicherung", "voll"); Stub.nextMonth(3)
+T.eq(HWBtr.Z.farms[1].paket, "basis", "Wechsel auf Voll mitten im Jahr gilt noch nicht")
+local rows = HWBtr.Menu.bankRows(1)
+local gefunden = false
+for _, r in ipairs(rows) do if r.textKey == "hw_btr_row_vers_wechsel_voll" then gefunden = true end end
+T.ok(gefunden, "Menue zeigt den vorgemerkten Wechsel")
+Stub.nextMonth(7)    -- bis Januar
+T.eq(HWBtr.Z.farms[1].paket, "voll", "im Januar gilt Voll")
+
+-- Kuendigung nur zum Jahresende
+neu()
+HW.settings.set("V1", "ereignisChance", 0)
+HW.plan.set(1, "btr_versicherung", "basis"); Stub.nextMonth(1)
+HW.plan.set(1, "btr_versicherung", "keine"); Stub.nextMonth(2)
+T.eq(HWBtr.Z.farms[1].paket, "basis", "Kuendigung wirkt erst im Januar")
+Stub.nextMonth(8)
+T.eq(HWBtr.Z.farms[1].paket, "keine", "nach dem Januar keine Versicherung mehr")
+T.eq(HWBtr.Z.farms[1].restMonate, 0, "keine Raten mehr")
+local vor = summeStat("vehicleRunningCost")
+Stub.nextMonth(3)
+T.eq(summeStat("vehicleRunningCost"), vor, "nach der Kuendigung wird nichts mehr berechnet")
+
+-- Jahreszahlung mit Skonto (V5): 2.250 minus 3 % = 2.183 (2.182,5 aufgerundet), einmal
+neu()
+HW.settings.set("V1", "ereignisChance", 0)
+HW.plan.set(1, "btr_versicherung", "basis"); HW.plan.set(1, "btr_zahlweise", "jaehrlich")
+Stub.nextMonth(1)
+T.eq(summeStat("vehicleRunningCost"), -2183, "Jahresvorauszahlung mit 3 % Skonto")
+T.eq(HWBtr.Z.farms[1].restMonate, 0, "keine weiteren Raten")
+T.eq(HWBtr.Z.farms[1].ersparnis, 67, "Skonto-Ersparnis gemerkt")
+Stub.nextMonth(3)
+T.eq(summeStat("vehicleRunningCost"), -2183, "in den Folgemonaten nichts")
+-- Skonto aus
+neu()
+HW.settings.set("V1", "ereignisChance", 0)
+HW.settings.setOn("V5", false)
+HW.plan.set(1, "btr_versicherung", "basis"); HW.plan.set(1, "btr_zahlweise", "jaehrlich")
+Stub.nextMonth(1)
+T.eq(summeStat("vehicleRunningCost"), -2250, "V5 aus: Jahreszahlung ohne Skonto")
+
+-- Voll: Hagel- und Tierzuschlag als propertyMaintenance
+neu()
+HW.settings.set("V1", "ereignisChance", 0)
+Stub.addField(1, 40, true); Stub.addFarmland(1, 1, 100000)
+Stub.addHusbandry(1, 20)
+HW.plan.set(1, "btr_versicherung", "voll"); HW.plan.set(1, "btr_zahlweise", "jaehrlich")
+Stub.nextMonth(1)     -- April: Frucht steht
+f = HWBtr.Z.farms[1]
+-- Maschinen 3.000 + Hagel 40 ha x 15 + Tiere 20 x 5 = 3.700, 9/12 = 2.775, minus 3 % = 2.692
+T.eq(f.jahrespraemie, 2775, "Voll: Jahrespraemie anteilig")
+T.eq(summeStat("vehicleRunningCost"), -2183, "Maschinenteil als vehicleRunningCost (nach Skonto)")
+T.eq(summeStat("propertyMaintenance"), -509, "Sachteil als propertyMaintenance (nach Skonto)")
+T.eq(summeStat("vehicleRunningCost") + summeStat("propertyMaintenance"), -2692, "Summe mit Skonto")
+
+-- Praemie wird vom Preisniveau mitgenommen
+neu()
+HW.settings.set("V1", "ereignisChance", 0)
+HW.setIndex("btr", 1.1)
+HW.plan.set(1, "btr_versicherung", "basis"); Stub.nextMonth(1)
+T.eq(HWBtr.Z.farms[1].jahrespraemie, 2475, "Praemie 3.000 x 1,1 x 9/12")
+
+-- ------------------------------------------------------------------ Schadensereignisse
+
+-- Maschinenbruch mit Basis-Paket
+neu()
+HW.settings.set("V1", "ereignisChance", 100)
+HW.plan.set(1, "btr_versicherung", "basis")
+HWBtr.Vers.rng = Stub.rngFolge({ 0.5, 0.0, 0.0, 0.5 })      -- Chance, Art=Maschine, Fahrzeug 1, Sprung 25 Punkte
+local geld0 = farm.money
+Stub.nextMonth(1)
+local v1 = g_currentMission.vehicleSystem.vehicles[1]
+T.near(v1.damage, 0.25, "Maschinenbruch: Schaden am Fahrzeug springt um 25 Punkte")
+T.eq(HWBtr.Z.farms[1].letztesEreignis, HW.month(), "Ereignis gemerkt")
+-- Reparatur 200.000 x 0,3 x 0,25 = 15.000; Selbstbehalt 1.000; Erstattung 14.000
+T.eq(summeStat("hwBtrPayout"), 14000, "Erstattung = Reparatur minus Selbstbehalt")
+T.eq(summeStat("vehicleRunningCost"), -250, "Praemie weiter als Betriebsausgabe")
+T.near(farm.money, geld0 + 14000 - 250, "Kontostand")
+T.eq(HWBtr.Z.farms[1].huFrei.v1, HW.month() + 2, "Fahrzeug zwei Monate HU-frei")
+T.eq(HWBtr.huFreiBis(1, "v1"), HW.month() + 2, "Modul 1 kann die Freistellung abfragen")
+T.eq(HWBtr.Z.farms[1].schadenImJahr, true, "regulierter Schaden gemerkt (Schadenfreiheit)")
+-- Steuer: Auszahlung ist steuerpflichtige Einnahme, Praemie Ausgabe; bei BankCredit zaehlt sie nicht
+local st = g_currentMission.RedTape.TaxSystem:statement(1)
+T.eq(st.totalTaxableIncome, 14000, "Auszahlung bei RedTape steuerpflichtig")
+T.eq(st.totalExpenses, 250, "Praemie bei RedTape Betriebsausgabe")
+T.ok(not T.logHas("Uncategorised"), "kein Uncategorised im Log")
+T.eq(Stub.income[1], nil, "Auszahlung zaehlt bei BankCredit nicht als Einkommen")
+T.ok(T.logHas("Schadensereignis maschine"), "Ereignis steht im Log")
+-- Takt: im naechsten Monat kein weiteres Ereignis
+HWBtr.Vers.rng = Stub.rngFolge({ 0.5, 0.0, 0.0, 0.5 })
+local v2d = g_currentMission.vehicleSystem.vehicles[2].damage
+Stub.nextMonth(1)
+T.near(g_currentMission.vehicleSystem.vehicles[2].damage, v2d, "Takt: kein zweites Ereignis im Folgemonat")
+Stub.nextMonth(1)
+T.near(g_currentMission.vehicleSystem.vehicles[2].damage, v2d, "Takt: auch nicht im uebernaechsten Monat")
+Stub.nextMonth(1)
+T.ok(HWBtr.Z.farms[1].letztesEreignis == HW.month(), "nach drei Monaten wieder ein Ereignis")
+-- Schadenfreiheit: Schaden im Jahr kostet zwei Klassen (Klasse 0 bleibt 0)
+HW.settings.set("V1", "ereignisChance", 0)
+Stub.nextMonth(12)
+T.eq(HWBtr.Z.farms[1].sf, 0, "regulierter Schaden: keine Schadenfreiheit gesammelt")
+
+-- Selbstbehalt hoeher als Schaden: nichts erstattet, kein HU-frei, kein Schadensfall fuer die Klasse
+neu()
+HW.settings.set("V1", "ereignisChance", 100); HW.settings.set("V1", "schadenMinPct", 1); HW.settings.set("V1", "schadenMaxPct", 1)
+HW.plan.set(1, "btr_versicherung", "basis")
+HWBtr.Vers.rng = Stub.rngFolge({ 0.5, 0.0, 0.0, 0.0 })       -- 1 Punkt: 200.000 x 0,3 x 0,01 = 600
+Stub.nextMonth(1)
+T.eq(summeStat("hwBtrPayout"), 0, "Schaden unter dem Selbstbehalt: keine Erstattung")
+T.eq(HWBtr.Z.farms[1].huFrei.v1, nil, "ohne Auszahlung keine HU-Freistellung")
+T.eq(HWBtr.Z.farms[1].schadenImJahr, false, "ohne Auszahlung kein Schadensfall")
+
+-- ohne Versicherung: Maschinenschaden trifft trotzdem (Voreinstellung), ohne Erstattung
+neu()
+HW.settings.set("V1", "ereignisChance", 100)
+HWBtr.Vers.rng = Stub.rngFolge({ 0.5, 0.0, 0.0, 0.5 })
+Stub.nextMonth(1)
+T.near(g_currentMission.vehicleSystem.vehicles[1].damage, 0.25, "ohne Versicherung: Schaden am Fahrzeug")
+T.eq(summeStat("hwBtrPayout"), 0, "ohne Versicherung keine Erstattung")
+-- ... ausser Alex schaltet es ab
+neu()
+HW.settings.set("V1", "ereignisChance", 100); HW.settings.set("V1", "ereignisOhne", 0)
+HWBtr.Vers.rng = Stub.rngFolge({ 0.5, 0.0, 0.0, 0.5 })
+Stub.nextMonth(1)
+T.near(g_currentMission.vehicleSystem.vehicles[1].damage, 0, "ereignisOhne=0: Hof ohne Versicherung bleibt verschont")
+
+-- Hagel: nur Geld, kein Eingriff in Feld
+neu()
+HW.settings.set("V1", "ereignisChance", 100)
+Stub.addField(1, 10, true); Stub.addFarmland(1, 1, 100000)
+HW.plan.set(1, "btr_versicherung", "voll")
+HWBtr.Vers.rng = Stub.rngFolge({ 0.5, 0.60 })        -- Art: 0,6 x 100 = 60 -> Hagel (50..75)
+local feldVorher = g_fieldManager:getFields()[1].fieldState.fruitTypeIndex
+-- Fahrzeuge ohne Reparaturpreis, damit nur Hagel und Tier zur Wahl stehen
+g_currentMission.vehicleSystem.vehicles = {}
+local geld = farm.money
+Stub.nextMonth(1)         -- April
+T.eq(summeStat("hwBtrDamage"), -1500, "Hagel: 10 ha x 150 Euro als Schaden")
+T.eq(summeStat("hwBtrPayout"), 1000, "Hagel: Voll erstattet 1.500 minus 500 Selbstbehalt")
+T.eq(g_fieldManager:getFields()[1].fieldState.fruitTypeIndex, feldVorher, "Hagel greift nicht ins Feld ein")
+T.eq(g_fieldManager:getFields()[1].fieldState.growthState, 2, "Wachstumsstand unveraendert")
+T.eq(#g_currentMission.vehicleSystem.vehicles, 0, "Fahrzeugbestand unveraendert")
+-- Basis deckt Hagel nicht
+neu()
+HW.settings.set("V1", "ereignisChance", 100)
+Stub.addField(1, 10, true); Stub.addFarmland(1, 1, 100000)
+HW.plan.set(1, "btr_versicherung", "basis")
+HWBtr.Vers.rng = Stub.rngFolge({ 0.5, 0.60 })
+g_currentMission.vehicleSystem.vehicles = {}
+Stub.nextMonth(1)
+T.eq(summeStat("hwBtrDamage"), -1500, "Hagel trifft auch das Basis-Paket"); T.eq(summeStat("hwBtrPayout"), 0, "Basis erstattet keinen Hagel")
+-- Hagel nur mit stehender Frucht und nur im Sommerhalbjahr
+neu()
+HW.settings.set("V1", "ereignisChance", 100)
+Stub.addField(1, 10, false); Stub.addFarmland(1, 1, 100000)
+g_currentMission.vehicleSystem.vehicles = {}
+HWBtr.Vers.rng = Stub.rngFolge({ 0.5, 0.60 })
+Stub.nextMonth(1)
+T.eq(summeStat("hwBtrDamage"), 0, "kein Hagel auf nacktem Feld")
+neu()
+HW.settings.set("V1", "ereignisChance", 100)
+Stub.addField(1, 10, true); Stub.addFarmland(1, 1, 100000)
+g_currentMission.vehicleSystem.vehicles = {}
+HWBtr.Vers.rng = Stub.rngFolge({ 0.5, 0.60 })
+g_currentMission.environment.currentPeriod = 10     -- Dezember; der naechste Monatswechsel ist Januar
+Stub.nextMonth(1)
+T.eq(summeStat("hwBtrDamage"), 0, "kein Hagel im Januar")
+
+-- Tier: Tierarztrechnung, Tiere unveraendert
+neu()
+HW.settings.set("V1", "ereignisChance", 100)
+Stub.addHusbandry(1, 40)
+HW.plan.set(1, "btr_versicherung", "voll")
+HWBtr.Vers.rng = Stub.rngFolge({ 0.5, 0.9 })
+g_currentMission.vehicleSystem.vehicles = {}
+Stub.nextMonth(1)
+T.eq(summeStat("hwBtrDamage"), -1000, "Tier: 40 Tiere x 25 Euro")
+T.eq(summeStat("hwBtrPayout"), 500, "Tier: Voll erstattet 1.000 minus 500")
+T.eq(BtrGame.tiere(1), 40, "Tierbestand unveraendert")
+-- ohne Tiere kein Tier-Ereignis
+neu()
+HW.settings.set("V1", "ereignisChance", 100)
+g_currentMission.vehicleSystem.vehicles = {}
+HWBtr.Vers.rng = Stub.rngFolge({ 0.5, 0.9 })
+Stub.nextMonth(1)
+T.eq(summeStat("hwBtrDamage"), 0, "ohne Tiere keine Tierarztrechnung")
+
+-- Preisniveau wirkt auf Schaden, Selbstbehalt und Deckel
+neu()
+HW.settings.set("V1", "ereignisChance", 100)
+Stub.addHusbandry(1, 40); HW.setIndex("btr", 1.1)
+HW.plan.set(1, "btr_versicherung", "voll")
+HWBtr.Vers.rng = Stub.rngFolge({ 0.5, 0.9 })
+g_currentMission.vehicleSystem.vehicles = {}
+Stub.nextMonth(1)
+T.eq(summeStat("hwBtrDamage"), -1100, "Tierschaden x 1,1"); T.eq(summeStat("hwBtrPayout"), 550, "Selbstbehalt x 1,1")
+
+-- Einfuehrungsphase: keine Ereignisse
+reloadMod{}
+Stub.start(); Stub.fuhrpark()
+HW.settings.set("V1", "ereignisChance", 100)
+HWBtr.Vers.rng = Stub.rngFolge({ 0.5, 0.0, 0.0, 0.5 })
+Stub.nextMonth(2)
+T.near(g_currentMission.vehicleSystem.vehicles[1].damage, 0, "Einfuehrung: kein Schadensereignis")
+-- ... und in den ersten sechs Monaten danach auch nicht
+reloadMod{}
+Stub.start(); Stub.fuhrpark()
+HW.settings.set("V1", "ereignisChance", 100)
+HW.settings.introStart["V1"] = HW.month() - 4       -- Einfuehrung (3 Monate) vorbei, Sperre (6) nicht
+HWBtr.Vers.rng = Stub.rngFolge({ 0.5, 0.0, 0.0, 0.5 })
+Stub.nextMonth(1)
+T.near(g_currentMission.vehicleSystem.vehicles[1].damage, 0, "Sperrfrist: kein Schadensereignis in den ersten 6 Monaten")
+Stub.nextMonth(1)
+T.ok(g_currentMission.vehicleSystem.vehicles[1].damage > 0, "danach gilt der Takt")
+
+-- Mahnstufe 2: keine Ereignisse
+neu()
+HW.settings.set("V1", "ereignisChance", 100)
+HW.dunning = { level = function() return 2 end }
+HWBtr.Vers.rng = Stub.rngFolge({ 0.5, 0.0, 0.0, 0.5 })
+Stub.nextMonth(1)
+T.near(g_currentMission.vehicleSystem.vehicles[1].damage, 0, "Mahnstufe 2: kein Schadensereignis")
+HW.dunning = { level = function() return 1 end }
+Stub.nextMonth(1)
+T.ok(g_currentMission.vehicleSystem.vehicles[1].damage > 0, "Mahnstufe 1 sperrt nicht")
+HW.dunning = nil
+
+-- Anbindung an Modul 1 (HU): Freistellung und Rabatt
+neu()
+HW.settings.set("V1", "ereignisChance", 100)
+local freigestellt = {}
+HW.tuev = { freistellen = function(farmId, uid, bis) freigestellt[#freigestellt + 1] = { farmId, uid, bis } end,
+    bestanden = function(farmId) return true end }
+HW.plan.set(1, "btr_versicherung", "basis")
+HWBtr.Vers.rng = Stub.rngFolge({ 0.5, 0.0, 0.0, 0.5 })
+Stub.nextMonth(1)
+T.eq(HWBtr.Z.farms[1].jahrespraemie, 2025, "HU bestanden: 10 % Rabatt (3.000 x 0,9 x 9/12)")
+T.eq(#freigestellt, 1, "Modul 1 wird ueber die Freistellung benachrichtigt"); T.eq(freigestellt[1][2], "v1", "richtiges Fahrzeug")
+HW.tuev = { freistellen = function() error("kaputt") end, bestanden = function() error("kaputt") end }
+HWBtr.Vers.rng = Stub.rngFolge({ 0.5, 0.0, 0.0, 0.5 })
+Stub.nextMonth(3)
+T.ok(not T.logHas("Modul btr.onMonth wirft"), "ein kaputter HU-Dienst bringt den Monatslauf nicht zu Fall")
+HW.tuev = nil
+
+-- Hof ohne Fahrzeuge: kein Maschinenereignis, keine Fehler
+neu()
+g_currentMission.vehicleSystem.vehicles = {}
+HW.settings.set("V1", "ereignisChance", 100)
+HW.plan.set(1, "btr_versicherung", "basis")
+Stub.nextMonth(3)
+T.eq(summeStat("hwBtrPayout"), 0, "ohne Fahrzeuge nichts zu erstatten")
+T.eq(HWBtr.Z.farms[1].jahrespraemie, 450, "Mindestpraemie 600 x 9/12 = 450")
+
+-- Baustein aus: nichts
+neu()
+HW.settings.setOn("V1", false)
+HW.plan.set(1, "btr_versicherung", "basis")
+Stub.nextMonth(3)
+T.eq(summeStat("vehicleRunningCost"), 0, "V1 aus: keine Praemie")
+
+-- Hagelpraemie richtet sich nach der Feldflaeche, auch wenn im Januar nichts steht
+neu()
+HW.settings.set("V1", "ereignisChance", 0)
+Stub.addField(1, 40, false); Stub.addFarmland(1, 1, 100000)
+HW.plan.set(1, "btr_versicherung", "voll")
+g_currentMission.environment.currentPeriod = 10
+Stub.nextMonth(1)         -- Januar, Feld ist nackt
+T.eq(HWBtr.Z.farms[1].jahrespraemie, 3600, "Januar: 3.000 Maschinen + 40 ha x 15 Hagel (auch ohne stehende Frucht)")

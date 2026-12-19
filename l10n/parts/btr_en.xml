@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<l10n>
+    <texts>
+        <text name="hw_btr_fin_auszahlung" text="Insurance payout"/>
+        <text name="hw_btr_fin_schaden" text="Damage"/>
+        <text name="hw_btr_fin_pacht" text="Lease"/>
+        <text name="hw_btr_plan_versicherung" text="Insurance"/>
+        <text name="hw_btr_plan_zahlweise" text="Payment method for insurance and leases"/>
+        <text name="hw_btr_opt_keine" text="No insurance"/>
+        <text name="hw_btr_opt_basis" text="Basic (machine breakdown)"/>
+        <text name="hw_btr_opt_voll" text="Full (machines, hail, animals)"/>
+        <text name="hw_btr_opt_monatlich" text="Monthly"/>
+        <text name="hw_btr_opt_jaehrlich" text="Yearly in advance (with discount)"/>
+        <text name="hw_btr_titel_lohn" text="Helper wages"/>
+        <text name="hw_btr_titel_vertraege" text="Insurance and leases"/>
+        <text name="hw_btr_titel_wirtschaft" text="Economy"/>
+        <text name="hw_btr_row_lohn" text="Helper wages this month: %s euros (about %s hours, hourly rate about %s euros)"/>
+        <text name="hw_btr_row_lohn_einfuehrung" text="Helper wages this month: %s euros. Still at the normal rate – from month %s the higher wage applies."/>
+        <text name="hw_btr_row_vers_keine" text="No insurance. Choose Basic or Full in the yearly plan – cover starts at the next month change."/>
+        <text name="hw_btr_row_vers_start_basis" text="Basic insurance starts at the next month change."/>
+        <text name="hw_btr_row_vers_start_voll" text="Full insurance starts at the next month change."/>
+        <text name="hw_btr_row_vers_basis_monatlich" text="Basic insurance (machine breakdown): premium %s euros for the period, paid monthly, claim-free class %s"/>
+        <text name="hw_btr_row_vers_basis_jaehrlich" text="Basic insurance (machine breakdown): premium %s euros for the period, paid in advance, claim-free class %s"/>
+        <text name="hw_btr_row_vers_voll_monatlich" text="Full insurance (machines, hail, animals): premium %s euros for the period, paid monthly, claim-free class %s"/>
+        <text name="hw_btr_row_vers_voll_jaehrlich" text="Full insurance (machines, hail, animals): premium %s euros for the period, paid in advance, claim-free class %s"/>
+        <text name="hw_btr_row_vers_wechsel_keine" text="Cancellation noted: the insurance ends at the end of the year."/>
+        <text name="hw_btr_row_vers_wechsel_basis" text="Switch to Basic noted, applies from next January."/>
+        <text name="hw_btr_row_vers_wechsel_voll" text="Switch to Full noted, applies from next January."/>
+        <text name="hw_btr_row_skonto" text="Discount saved this year: %s euros"/>
+        <text name="hw_btr_row_pacht" text="Leases: %s fields, about %s euros per month"/>
+        <text name="hw_btr_row_pacht_vorab" text="Leases: %s fields, paid in advance (about %s euros per month covered)"/>
+        <text name="hw_btr_row_pacht_sicherheit" text="Leased land does not count as collateral at the bank (%s euros less credit limit)."/>
+        <text name="hw_btr_row_inflation" text="Price level this year: +%s %% (factor now %s)"/>
+        <text name="hw_btr_row_leitzins" text="Bank base rate: %s %%"/>
+        <text name="hw_btr_lohn_hinweis" text="Helper wages are high this month: %s euros. Doing the work yourself saves wages."/>
+        <text name="hw_btr_due_praemie" text="Insurance premium"/>
+        <text name="hw_btr_due_erneuerung" text="Insurance renews (new yearly premium)"/>
+        <text name="hw_btr_due_pacht" text="Lease (monthly)"/>
+        <text name="hw_btr_bericht_praemie_masch" text="Insurance premium machines"/>
+        <text name="hw_btr_bericht_praemie_sach" text="Insurance premium hail and animals"/>
+        <text name="hw_btr_bericht_auszahlung" text="Insurance payouts received"/>
+        <text name="hw_btr_bericht_schaden" text="Damage (hail, animals)"/>
+        <text name="hw_btr_bericht_lohn_neben" text="Helper wage extras"/>
+        <text name="hw_btr_bericht_pacht_vorab" text="Leases paid in advance"/>
+        <text name="hw_btr_bericht_skonto" text="Discount saved"/>
+        <text name="hw_btr_schaden_masch" text="Machine damage to %s: repair %s euros. Your insurance pays %s euros (deductible %s euros). The vehicle needs no inspection in the next months."/>
+        <text name="hw_btr_schaden_masch_klein" text="Machine damage to %s: repair %s euros. That is below the deductible, the insurance pays nothing."/>
+        <text name="hw_btr_schaden_masch_ohne" text="Machine damage to %s: repair %s euros. You have no insurance – in January you can choose a package in the yearly plan."/>
+        <text name="hw_btr_schaden_hagel" text="Hail damage: %s euros. Your insurance pays %s euros."/>
+        <text name="hw_btr_schaden_hagel_klein" text="Hail damage: %s euros. That is within the deductible, the insurance pays nothing."/>
+        <text name="hw_btr_schaden_hagel_ohne" text="Hail damage: %s euros. You have no hail insurance – the Full package in the yearly plan covers hail."/>
+        <text name="hw_btr_schaden_tier" text="Veterinary costs: %s euros. Your insurance pays %s euros."/>
+        <text name="hw_btr_schaden_tier_klein" text="Veterinary costs: %s euros. That is within the deductible, the insurance pays nothing."/>
+        <text name="hw_btr_schaden_tier_ohne" text="Veterinary costs: %s euros. You have no animal insurance – the Full package in the yearly plan covers vet costs."/>
+        <text name="hw_btr_nachricht_inflation" text="Economy news: prices rise by %s %%. Wages, insurance premiums and fees follow. Bank base rate: %s %%."/>
+        <text name="hw_btr_nachricht_inflation_ohne" text="Economy news: prices rise by %s %%. Wages, insurance premiums and fees follow."/>
+    </texts>
+</l10n>

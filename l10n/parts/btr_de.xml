@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<l10n>
+    <texts>
+        <text name="hw_btr_fin_auszahlung" text="Versicherungsleistung"/>
+        <text name="hw_btr_fin_schaden" text="Schadensfall"/>
+        <text name="hw_btr_fin_pacht" text="Pacht"/>
+        <text name="hw_btr_plan_versicherung" text="Versicherung"/>
+        <text name="hw_btr_plan_zahlweise" text="Zahlweise für Versicherung und Pacht"/>
+        <text name="hw_btr_opt_keine" text="Keine Versicherung"/>
+        <text name="hw_btr_opt_basis" text="Basis (Maschinenbruch)"/>
+        <text name="hw_btr_opt_voll" text="Voll (Maschinen, Hagel, Tiere)"/>
+        <text name="hw_btr_opt_monatlich" text="Monatlich"/>
+        <text name="hw_btr_opt_jaehrlich" text="Jährlich im Voraus (mit Skonto)"/>
+        <text name="hw_btr_titel_lohn" text="Helferlohn"/>
+        <text name="hw_btr_titel_vertraege" text="Versicherung und Pacht"/>
+        <text name="hw_btr_titel_wirtschaft" text="Wirtschaftslage"/>
+        <text name="hw_btr_row_lohn" text="Helferlohn diesen Monat: %s Euro (ca. %s Stunden, Stundensatz ca. %s Euro)"/>
+        <text name="hw_btr_row_lohn_einfuehrung" text="Helferlohn diesen Monat: %s Euro. Noch zum Normalpreis – ab Monat %s gilt der höhere Lohn."/>
+        <text name="hw_btr_row_vers_keine" text="Keine Versicherung. Wähle in der Jahresplanung Basis oder Voll – der Schutz beginnt zum nächsten Monatswechsel."/>
+        <text name="hw_btr_row_vers_start_basis" text="Versicherung Basis beginnt zum nächsten Monatswechsel."/>
+        <text name="hw_btr_row_vers_start_voll" text="Versicherung Voll beginnt zum nächsten Monatswechsel."/>
+        <text name="hw_btr_row_vers_basis_monatlich" text="Versicherung Basis (Maschinenbruch): Prämie %s Euro für den Zeitraum, monatlich gezahlt, Schadenfreiheit Klasse %s"/>
+        <text name="hw_btr_row_vers_basis_jaehrlich" text="Versicherung Basis (Maschinenbruch): Prämie %s Euro für den Zeitraum, im Voraus bezahlt, Schadenfreiheit Klasse %s"/>
+        <text name="hw_btr_row_vers_voll_monatlich" text="Versicherung Voll (Maschinen, Hagel, Tiere): Prämie %s Euro für den Zeitraum, monatlich gezahlt, Schadenfreiheit Klasse %s"/>
+        <text name="hw_btr_row_vers_voll_jaehrlich" text="Versicherung Voll (Maschinen, Hagel, Tiere): Prämie %s Euro für den Zeitraum, im Voraus bezahlt, Schadenfreiheit Klasse %s"/>
+        <text name="hw_btr_row_vers_wechsel_keine" text="Kündigung vorgemerkt: Die Versicherung endet zum Jahresende."/>
+        <text name="hw_btr_row_vers_wechsel_basis" text="Wechsel auf Basis vorgemerkt, gilt ab dem nächsten Januar."/>
+        <text name="hw_btr_row_vers_wechsel_voll" text="Wechsel auf Voll vorgemerkt, gilt ab dem nächsten Januar."/>
+        <text name="hw_btr_row_skonto" text="Skonto dieses Jahr gespart: %s Euro"/>
+        <text name="hw_btr_row_pacht" text="Pacht: %s Felder, ca. %s Euro im Monat"/>
+        <text name="hw_btr_row_pacht_vorab" text="Pacht: %s Felder, im Voraus bezahlt (ca. %s Euro im Monat gedeckt)"/>
+        <text name="hw_btr_row_pacht_sicherheit" text="Gepachtetes Land zählt bei der Bank nicht als Sicherheit (%s Euro weniger Kreditrahmen)."/>
+        <text name="hw_btr_row_inflation" text="Preisniveau in diesem Jahr: +%s %% (Faktor jetzt %s)"/>
+        <text name="hw_btr_row_leitzins" text="Leitzins der Bank: %s %%"/>
+        <text name="hw_btr_lohn_hinweis" text="Der Helferlohn ist diesen Monat hoch: %s Euro. Eigene Arbeit spart Lohn."/>
+        <text name="hw_btr_due_praemie" text="Versicherungsprämie"/>
+        <text name="hw_btr_due_erneuerung" text="Versicherung wird erneuert (neue Jahresprämie)"/>
+        <text name="hw_btr_due_pacht" text="Pacht (monatlich)"/>
+        <text name="hw_btr_bericht_praemie_masch" text="Versicherungsprämie Maschinen"/>
+        <text name="hw_btr_bericht_praemie_sach" text="Versicherungsprämie Hagel und Tiere"/>
+        <text name="hw_btr_bericht_auszahlung" text="Versicherungsleistungen erhalten"/>
+        <text name="hw_btr_bericht_schaden" text="Schäden (Hagel, Tiere)"/>
+        <text name="hw_btr_bericht_lohn_neben" text="Lohnnebenkosten Helfer"/>
+        <text name="hw_btr_bericht_pacht_vorab" text="Pacht im Voraus bezahlt"/>
+        <text name="hw_btr_bericht_skonto" text="Skonto gespart"/>
+        <text name="hw_btr_schaden_masch" text="Maschinenschaden an %s: Reparatur %s Euro. Deine Versicherung zahlt %s Euro (Selbstbehalt %s Euro). Das Fahrzeug braucht in den nächsten Monaten keine HU."/>
+        <text name="hw_btr_schaden_masch_klein" text="Maschinenschaden an %s: Reparatur %s Euro. Das liegt unter dem Selbstbehalt, die Versicherung zahlt nichts."/>
+        <text name="hw_btr_schaden_masch_ohne" text="Maschinenschaden an %s: Reparatur %s Euro. Du hast keine Versicherung – im Januar kannst du in der Jahresplanung ein Paket wählen."/>
+        <text name="hw_btr_schaden_hagel" text="Hagelschaden: %s Euro. Deine Versicherung zahlt %s Euro."/>
+        <text name="hw_btr_schaden_hagel_klein" text="Hagelschaden: %s Euro. Das liegt im Selbstbehalt, die Versicherung zahlt nichts."/>
+        <text name="hw_btr_schaden_hagel_ohne" text="Hagelschaden: %s Euro. Du hast keine Hagelversicherung – das Paket Voll in der Jahresplanung deckt Hagel."/>
+        <text name="hw_btr_schaden_tier" text="Tierarztkosten: %s Euro. Deine Versicherung zahlt %s Euro."/>
+        <text name="hw_btr_schaden_tier_klein" text="Tierarztkosten: %s Euro. Das liegt im Selbstbehalt, die Versicherung zahlt nichts."/>
+        <text name="hw_btr_schaden_tier_ohne" text="Tierarztkosten: %s Euro. Du hast keine Tierversicherung – das Paket Voll in der Jahresplanung deckt Tierarztkosten."/>
+        <text name="hw_btr_nachricht_inflation" text="Wirtschaftsnachricht: Die Preise steigen um %s %%. Löhne, Versicherungsprämien und Gebühren ziehen mit. Leitzins der Bank: %s %%."/>
+        <text name="hw_btr_nachricht_inflation_ohne" text="Wirtschaftsnachricht: Die Preise steigen um %s %%. Löhne, Versicherungsprämien und Gebühren ziehen mit."/>
+    </texts>
+</l10n>
