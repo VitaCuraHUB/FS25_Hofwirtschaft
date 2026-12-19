@@ -466,6 +466,13 @@ local function sectionEntries(list, data, tab, isAdmin)
                         if type(r.aktion) == "string" then
                             addAction(own, T(r.aktionTitel or "hw_core_btn_ausfuehren"), sec.modul, r.aktion, r.args, r.confirm, r.wahl)
                         end
+                        -- mehrere Knoepfe und eine eigene Tabelle am Eintrag (z. B. je Fahrzeugfinanzierung)
+                        for _, a in ipairs(r.aktionen or {}) do
+                            addAction(own, T(a.titel), sec.modul, a.name, a.args, a.confirm, a.wahl)
+                        end
+                        for _, z in ipairs(r.zeilen or {}) do
+                            for _, row in ipairs(U.rowTexts(z, data.monat)) do own.rows[#own.rows + 1] = row end
+                        end
                         einzeln[#einzeln + 1] = own
                     else
                         for _, row in ipairs(texts) do e.rows[#e.rows + 1] = row end

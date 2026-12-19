@@ -102,3 +102,13 @@ beim Leihmaschinen-Kauf (pg). Alle stehen in `ENTSCHEIDUNGEN-OFFEN.md` oder in d
 | 3 Modul 5, V3 Feldpacht | Baustein V3 startet ausgeschaltet (`bausteineAus` in der Moduldefinition, neu im Kern); FieldLeasing kommt nicht ins Paket |
 | 3 Modul 3, S9: zwei Stufen (ohne / mit) | drei Wahlmöglichkeiten: ohne, Steuerberater (2.500 €, 5 %), Steuerkanzlei (6.000 €, 10 %); Bestellung nur ausdrücklich |
 | 3 Modul 1, R2 Düngeobergrenze | Alex: „Düngegrenze weglassen" – Baustein R2 startet ausgeschaltet (0.2.92); ID 1002 bleibt registriert mit Wahrscheinlichkeit 0, keine Zeile in „Mein Hof" |
+
+## G. Neue Oberfläche und Fahrzeugfinanzierung (0.3.90 / 0.3.91, Vorgaben Alex 20.12.2026)
+
+| Bauplan | Umsetzung |
+|---|---|
+| 2.2 HWMenu: eine Seite mit Reitern | Aufbau wie RedTapes Seite: Reiterleiste mit Pfeilen, Kontostand, Liste links, Detailfeld rechts, Aktionen in der Fußleiste; steht vor den Einstellungen. Module liefern weiter nur Zeilen und Aktionen. |
+| 3 Modul 4, B9: Fahrzeugkredit = BankCredit-Kredit mit Markierung, Auszahlung aufs Konto | Eigene Finanzierung der Hofwirtschaft (`scripts/bank/BankFinanz.lua`): Knopf „Finanzieren" im Kauffenster, die Bank bezahlt den Händler (vom Konto nur Anzahlung und Raten), Zins aus Anzahlung, Laufzeit und Zahlungshistorie, Sondertilgung, Ablösen, Verkauf nur mit Deckung der Restsumme. Der frühere Weg ist aus dem Menü genommen, sein Code liegt noch in `BankAktionen.lua`. |
+| 2.2 HWVehicles | neue Kern-Dienste `HW.vehicles.priceOf`, `deliver` (Bereitstellen am Händler wie RedTapes Leihfahrzeuge), `setSellCheck`, `identify`, `find`; `HW.shop.setProvider` für den Knopf im Kauffenster |
+| – | `HWShopProbe.lua`: liest in Testversionen auf dem Spieler-PC die Kauf-Funktionen des Ladens mit (nur Log) |
+

@@ -101,6 +101,8 @@ function B.ratenBestand(farmId, repository)
     for _, loan in pairs(B.kredite(farmId, repository)) do
         total = total + B.rateVon(loan, 1)
     end
+    -- Fahrzeugfinanzierungen der Hofwirtschaft zaehlen mit: beide Kreditarten sehen sich gegenseitig
+    if B.finanz ~= nil then total = total + B.finanz.raten(farmId) end
     return total
 end
 
@@ -264,6 +266,7 @@ function B.onSave(xml, key)
         local k = string.format("%s.hof(%d)", key, h - 1)
         setXMLInt(xml, k .. "#id", farmId)
         setXMLInt(xml, k .. "#score", st.score)
+        B.finanz.save(xml, k .. ".fahrzeuge", st)
         setXMLInt(xml, k .. "#scoreJahr", st.scoreJahr)
         setXMLInt(xml, k .. "#scorePlus", st.scorePlus)
         setXMLInt(xml, k .. "#getilgt", st.getilgt)
@@ -328,6 +331,7 @@ function B.onLoad(xml, key, version)
             local st = B.neuerHof()
             st.score = R.clamp(getXMLInt(xml, k .. "#score") or R.SCORE_START, R.SCORE_MIN, R.SCORE_MAX)
             st.scoreJahr = getXMLInt(xml, k .. "#scoreJahr") or -1
+            B.finanz.load(xml, k .. ".fahrzeuge", st)
             st.scorePlus = getXMLInt(xml, k .. "#scorePlus") or 0
             st.getilgt = getXMLInt(xml, k .. "#getilgt") or 0
             st.gesaet = getXMLBool(xml, k .. "#gesaet") == true
@@ -437,6 +441,7 @@ function B.reconcile(ctx)
     local monat = HW.month()
     for _, farmId in ipairs(sortierteSchluessel(B.farms)) do
         local st = B.farms[farmId]
+        B.finanz.reconcile(farmId, st)
         local vorhanden = {}
         for _, loan in pairs(B.kredite(farmId, mgr.repository)) do vorhanden[loan.id] = loan end
         -- Markierung ohne Kredit
@@ -469,6 +474,7 @@ function B.teardown(ctx)
     local monat = HW.month()
     for _, farmId in ipairs(sortierteSchluessel(B.farms)) do
         local st = B.farms[farmId]
+        B.finanz.teardown(farmId, st)
         for _, fg in ipairs(st.festgeld) do
             local gelaufen = R.clamp(monat - fg.start, 0, fg.laufzeit)
             local zins = R.festgeldZins(fg.betrag, fg.satz100 / 100, gelaufen)

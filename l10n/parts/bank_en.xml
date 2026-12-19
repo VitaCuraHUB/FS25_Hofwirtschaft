@@ -119,5 +119,40 @@
         <text name="hw_bank_wahl_monate" text="%d months"/>
         <text name="hw_bank_wahl_jahre" text="Over how many years?"/>
         <text name="hw_bank_wahl_jahre_n" text="%d years"/>
+        <text name="hw_bank_fin_titel" text="Vehicle financing"/>
+        <text name="hw_bank_fin_text" text="The vehicle is the bank's security. Interest always runs on the remaining amount. After an extra repayment the instalment stays the same and the term gets shorter."/>
+        <text name="hw_bank_fin_kurz" text="Instalment %s, %d months left"/>
+        <text name="hw_bank_fin_monate" text="%d months"/>
+        <text name="hw_bank_fin_z_rest" text="Remaining amount"/>
+        <text name="hw_bank_fin_z_rate" text="Monthly instalment"/>
+        <text name="hw_bank_fin_z_laufzeit" text="Remaining term"/>
+        <text name="hw_bank_fin_z_zins" text="Interest per year"/>
+        <text name="hw_bank_fin_z_kauf" text="Price and month of purchase"/>
+        <text name="hw_bank_fin_z_anzahlung" text="Down payment"/>
+        <text name="hw_bank_fin_z_verpasst" text="Instalments that could not be collected"/>
+        <text name="hw_bank_fin_z_verkauf_plus" text="If sold now: proceeds about %s, after settling about %s remain for you"/>
+        <text name="hw_bank_fin_z_verkauf_minus" text="If sold now: proceeds about %s, about %s more needed from your account"/>
+        <text name="hw_bank_fin_btn_sonder" text="Extra repayment"/>
+        <text name="hw_bank_fin_btn_abloesen" text="Pay off completely"/>
+        <text name="hw_bank_fin_sonder_frage" text="How much extra do you want to repay?"/>
+        <text name="hw_bank_fin_ja" text="The bank has approved the financing. %s is ready at the dealer. Instalment %s per month, %d months."/>
+        <text name="hw_bank_fin_nein" text="The bank has declined the financing. Try a higher down payment, a cheaper vehicle or again later."/>
+        <text name="hw_bank_fin_nein_laufzeit" text="The bank has declined this financing. A longer term or a higher down payment might work."/>
+        <text name="hw_bank_fin_nein_mahnung" text="The bank is not financing anything right now: settle your account and the reminder first."/>
+        <text name="hw_bank_fin_anzahlung" text="There is not enough money in the account for the down payment."/>
+        <text name="hw_bank_fin_klein" text="The amount is too small for the bank to finance. Please buy normally."/>
+        <text name="hw_bank_fin_viele" text="You already have as many financings as the bank allows. Pay one off first."/>
+        <text name="hw_bank_fin_aus" text="Vehicle financing is switched off on this server."/>
+        <text name="hw_bank_fin_fehler" text="The financing could not be processed. Please try again."/>
+        <text name="hw_bank_fin_wartet" text="The bank is processing another financing. Please try again in a moment."/>
+        <text name="hw_bank_fin_kein_platz" text="Financing approved, but there is no free space at the dealer. Nothing was charged. Please clear the space and finance again."/>
+        <text name="hw_bank_fin_fertig" text="Financing paid off: %s is now entirely yours."/>
+        <text name="hw_bank_fin_verpasst" text="The instalment for %s (%s) could not be collected. This lowers your payment history. Please make sure there is money in the account."/>
+        <text name="hw_bank_fin_sonder_ok" text="Extra repayment %s booked. Remaining %s, %d months left at the same instalment."/>
+        <text name="hw_bank_fin_sonder_geld" text="There is not enough money in the account for this extra repayment."/>
+        <text name="hw_bank_fin_verkauf_nein" text="Sale not possible: the vehicle is financed. Remaining %s, proceeds about %s - %s are missing. Raise the money first or finish paying the financing."/>
+        <text name="hw_bank_fin_verkauf_ok" text="Financed vehicle sold: proceeds %s, of which %s went to the bank. %s remain for you."/>
+        <text name="hw_bank_fin_verkauf_diff" text="Financed vehicle sold: proceeds %s, remaining amount %s to the bank. The difference of %s was taken from your account."/>
+        <text name="hw_bank_fin_abbau" text="Farm Economy is being dismantled: the remaining amount of the financing for %s (%s) has been charged."/>
     </texts>
 </l10n>

@@ -272,6 +272,12 @@ function B.onAction(farmId, name, args, isAdmin)
         ergebnis = festgeldNeu(farmId, st, mgr, args.betrag or args[1], tonumber(string.sub(name, 10)))
     elseif name == "festgeld_aufloesen" then
         ergebnis = festgeldAufloesen(farmId, st, args.id or args[1])
+    elseif name == "fz_antrag" then
+        return B.finanz.antrag(farmId, args)
+    elseif name == "fz_sonder" then
+        return B.finanz.sonder(farmId, args.id, args.betrag)
+    elseif name == "fz_abloesen" then
+        return B.finanz.abloesen(farmId, args.id)
     elseif name == "fahrzeugkredit" then
         ergebnis = fahrzeugkredit(farmId, st, mgr, args.betrag or args[1], args.jahre or args[2])
     elseif name == "test" then

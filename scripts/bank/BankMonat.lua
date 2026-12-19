@@ -303,6 +303,7 @@ function B.monatHof(mgr, farmId, monat, nachgeholt)
 
     local stand = B.kontostand(farmId)      -- nach BankCredits Einzug, vor den eigenen Buchungen
     krediteBeobachten(st, farmId, mgr, monat, stand)
+    B.finanz.monat(farmId, st, monat)      -- Raten der Fahrzeugfinanzierungen (BankFinanz.lua)
     zusagenPruefen(st, farmId, monat)
     festgeldFaellig(st, farmId, mgr, monat)
     stand = B.kontostand(farmId)

@@ -31,6 +31,7 @@ HW.include("bank", "BankHaken.lua")
 HW.include("bank", "BankMonat.lua")
 HW.include("bank", "BankAktionen.lua")
 HW.include("bank", "BankAnzeige.lua")
+HW.include("bank", "BankFinanz.lua")
 
 -- ------------------------------------------------------------------ Geld-Arten (Skript-Ladezeit)
 
@@ -42,6 +43,11 @@ HW.money.registerKind("bank_erstattung", { stat = "bankLoanInterest" })
 -- Guthaben- und Festgeldzins: steuerpflichtige Einnahme, zaehlt bei der Bank nicht als Betriebseinkommen
 HW.money.registerKind("bank_zinsertrag", { eigen = true, stat = "hwBankZinsertrag", tax = "einnahme", bonitaet = false,
     textKey = "hw_bank_fin_zinsertrag" })
+-- Fahrzeugfinanzierung (BankFinanz.lua): Anzahlung = Fahrzeugkauf, Zins = Kreditzins (Betriebsausgabe bei RedTape),
+-- Tilgung = reine Umbuchung (wie BankCredits bankLoanPrincipal; die Statistik gibt es nur mit BankCredit)
+HW.money.registerKind("bank_fz_anzahlung", { stat = "newVehiclesCost" })
+HW.money.registerKind("bank_fz_zins", { stat = "bankLoanInterest" })
+HW.money.registerKind("bank_fz_tilgung", { stat = "bankLoanPrincipal" })
 -- Festgeld anlegen/auszahlen: reine Umbuchung
 HW.money.registerKind("bank_festgeld", { eigen = true, stat = "hwBankFestgeld", tax = "neutral", bonitaet = false,
     textKey = "hw_bank_fin_festgeld" })
@@ -98,6 +104,15 @@ HW.registerModule({
         { "B9", "fenster", 12, 3, 12 },
         { "B9", "fzBeleihung", 45, 0, 80 },           -- das Fahrzeug sichert so viel Prozent seines Kredits selbst
         { "B9", "fzMin", 5000, 0, 100000 },
+        -- Fahrzeugfinanzierung im Kauffenster (BankFinanz.lua)
+        { "B9", "fzAufschlag", 2, 0, 10 },            -- Zinspunkte ueber dem Bankzins
+        { "B9", "fzAnzBonus", 0.5, 0, 2 },            -- Zinspunkte weniger je 10 % Anzahlung
+        { "B9", "fzAnzBonusMax", 1.5, 0, 5 },         -- hoechstens so viel
+        { "B9", "fzLzAufschlag", 0.25, 0, 2 },        -- Zinspunkte mehr je Jahr Laufzeit ueber zwei Jahre
+        { "B9", "fzMinScore", 30, 0, 100 },           -- darunter lehnt die Bank ab
+        { "B9", "fzScoreFertig", 5, 0, 25 },          -- Punkte fuer eine sauber beendete Finanzierung
+        { "B9", "fzScoreVerpasst", 10, 0, 50 },       -- Abzug je nicht abbuchbarer Rate
+        { "B9", "fzAnzahlMax", 8, 1, 30 },            -- hoechstens so viele Finanzierungen je Hof
         { "B9", "fzMax", 1000000, 10000, 16000000 },
         { "B9", "zusageMonate", 1, 1, 6 },
         { "B9", "fzKaufAnteil", 50, 0, 100 },         -- Kaufpreis muss mindestens so viel Prozent des Kredits sein
@@ -135,10 +150,14 @@ function B.onRegister(ctx)
     if not B.zuhoererGesetzt then
         B.zuhoererGesetzt = true
         HW.vehicles.onBought(function(farmId, vehicle, preis) B.onGekauft(farmId, vehicle, preis) end)
-        HW.vehicles.onSold(function(farmId, vehicle, erloes) B.onVerkauft(farmId, vehicle, erloes) end)
+        HW.vehicles.onSold(function(farmId, vehicle, erloes)
+            B.onVerkauft(farmId, vehicle, erloes)
+            B.finanz.verkauft(farmId, vehicle, erloes)
+        end)
     end
     B.registerAnzeige()
     -- Tatsachen fuer andere Module (Kern-Dienst HW.facts / HW.dunning): Amt (A3-Nachweis), Betrieb (V1-Takt)
+    B.finanz.register()
     HW.facts.register(B.ID, "mahnstufe", function(farmId) return B.hof(farmId).mahn.stufe end)
     HW.facts.register(B.ID, "kreditsperre", function(farmId) return B.hof(farmId).sperre == true end)
 end

@@ -230,6 +230,55 @@ function g_inGameMenu:addPageTab(frame, icon) self.icon = icon; table.insert(sel
 function g_inGameMenu:rebuildTabList() self.rebuilt = true end
 YesNoDialog = { show = function(cb, target, text) Stub.dialog = { cb = cb, text = text } end }
 
+-- Laden und Auslieferung (nachgebaut nach RedTape Scheme.lua:350-372 und dem Kauffenster anderer Mods)
+VehiclePropertyState = { OWNED = 2, LEASED = 3, MISSION = 4 }
+StoreSpecies = { VEHICLE = "vehicle" }
+StoreItemUtil = { loadSpecsFromXML = function() end, getDefaultPrice = function(item, cfg) return item.price + ((cfg or {}).extra or 0) end }
+g_currentMission.vehicleSystem = { vehicles = {} }
+g_currentMission.storeSpawnPlaces, g_currentMission.usedStorePlaces = {}, {}
+function Stub.vehicle(farmId, xml, price)
+    Stub.vehicleNr = (Stub.vehicleNr or 0) + 1
+    local v = { configFileName = xml, ownerFarmId = farmId, price = price, uniqueId = "fz" .. Stub.vehicleNr, sellPrice = math.floor(price * 0.8) }
+    function v:getSellPrice() return self.sellPrice end
+    function v:getFullName() return "Fahrzeug " .. self.uniqueId end
+    function v:getOwnerFarmId() return self.ownerFarmId end
+    function v:delete() self.deleted = true end
+    table.insert(g_currentMission.vehicleSystem.vehicles, v)
+    return v
+end
+VehicleLoadingData = {}
+local VLD_mt = Class(VehicleLoadingData)
+function VehicleLoadingData.new() return setmetatable({ isValid = true }, VLD_mt) end
+function VehicleLoadingData:setFilename(f) self.filename = f; self.isValid = g_storeManager.items[f] ~= nil end
+function VehicleLoadingData:setConfigurations(c) self.cfg = c end
+function VehicleLoadingData:setLoadingPlace() end
+function VehicleLoadingData:setPropertyState(s) self.state = s end
+function VehicleLoadingData:setOwnerFarmId(f) self.farmId = f end
+function VehicleLoadingData:load(cb, target, args)
+    Stub.lastLoad = self
+    if Stub.deliverFails then return cb(target, {}, VehicleLoadingState.ERROR, args) end
+    local v = Stub.vehicle(self.farmId, self.filename, g_storeManager.items[self.filename].price)
+    v.propertyState, v.cfg = self.state, self.cfg
+    cb(target, { v }, VehicleLoadingState.OK, args)
+end
+-- Kauffenster des Ladens
+ShopConfigScreen = {}
+local SCS_mt = Class(ShopConfigScreen)
+function ShopConfigScreen.new()
+    local parent = { children = {}, invalidateLayout = function() end }
+    local function button(name)
+        local b = { name = name, parent = parent, text = "Kaufen" }
+        function b:clone(p) local c = { parent = p }; for k, v in pairs(self) do c[k] = v end; table.insert(p.children, c); return c end
+        function b:setText(t) self.text = t end
+        function b:setVisible(v) self.visible = v end
+        function b:setDisabled(d) self.disabled = d end
+        return b
+    end
+    return setmetatable({ buyButton = button("buyButton"), configurations = {} }, SCS_mt)
+end
+function ShopConfigScreen:setStoreItem(storeItem) self.storeItem = storeItem; return "orig" end
+InfoDialog = { show = function(text) Stub.info = text end }
+
 g_storeManager = { items = {} }
 function g_storeManager:getItemByXMLFilename(path) return self.items[path] end
 

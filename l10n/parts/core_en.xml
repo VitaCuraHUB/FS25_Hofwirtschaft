@@ -91,5 +91,13 @@
         <text name="hw_core_e_modul_an" text="Switch module on"/>
         <text name="hw_core_e_baustein" text="Toggle a building block"/>
         <text name="hw_core_e_abbau_text" text="Removes all Farm Economy entries from Red Tape and the bank. Only before removing the mod; make a backup first."/>
+        <text name="hw_core_btn_finanzieren" text="Finance"/>
+        <text name="hw_core_fin_titel" text="Finance a vehicle"/>
+        <text name="hw_core_fin_nicht" text="There is no financing for this vehicle at the moment."/>
+        <text name="hw_core_fin_anz_frage" text="Price %s. How much do you pay up front? A higher down payment means less interest."/>
+        <text name="hw_core_fin_anz_zeile" text="%d %% down payment (%s)"/>
+        <text name="hw_core_fin_lz_frage" text="Down payment %d %%. Over which term? Shorter is cheaper overall, longer lowers the instalment."/>
+        <text name="hw_core_fin_lz_zeile" text="%d months: interest %s %%, instalment %s, total %s"/>
+        <text name="hw_core_fin_zusammen" text="%s&#10;Price %s&#10;Down payment from your account now: %s&#10;The bank pays the dealer: %s&#10;Term %d months, interest %s %%&#10;Monthly instalment %s, total payment %s&#10;&#10;Send a binding request to the bank now?"/>
     </texts>
 </l10n>

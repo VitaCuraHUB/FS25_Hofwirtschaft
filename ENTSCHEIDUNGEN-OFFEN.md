@@ -1,6 +1,6 @@
 # Offene Entscheidungen für Alex (Hofwirtschaft)
 
-Stand 19.12.2026, Testversion 0.2.92. Alles hier ist **schon nach Empfehlung gebaut**. Du musst nichts sofort
+Stand 19.12.2026, Testversion 0.3.91. Alles hier ist **schon nach Empfehlung gebaut**. Du musst nichts sofort
 entscheiden – lies die Liste, wenn du getestet hast, und sag nur, was anders werden soll. Fast alles sind
 Einstellungen (`hofwirtschaft.xml` auf dem Server) und ohne Umbau änderbar.
 
@@ -29,7 +29,13 @@ Einstellungen (`hofwirtschaft.xml` auf dem Server) und ohne Umbau änderbar.
 | B-5 | Zeigt die Bank zu viel? | Die Dispo-Zeile nennt Rahmen und Zins, aber nicht, woraus sie berechnet werden. Bei einer Mahnung steht der Betrag, um den das Konto ausgeglichen werden muss. Die Regel der Haushaltsprüfung steht nirgends. |
 | B-6 | Zahlungshistorie wirkt stufenlos auf den Kreditrahmen | Abweichung vom Plan (dort: drei Klassen). Grund: Sonst sieht man nach einem sauber getilgten 50.000-€-Kredit keine Wirkung. Der Zins bleibt in Klassen. |
 | B-7 | Haushaltsprüfung rechnet mit dem Stand des letzten Monatswechsels | Nur so rechnen Server und Spieler-PC dasselbe. Ein Hof ohne jede Einnahme bisher wird nur an seinen Sicherheiten gemessen. |
-| B-8 | Fahrzeugkredit: Die Bank zahlt bei Zusage sofort aus, du kaufst danach | Der Laden lässt ohne Geld nicht kaufen. Betrag und Laufzeit wählst du aus festen Werten (25.000 bis 400.000 €; 3, 5 oder 8 Jahre). Ein Knopf „Finanzieren" direkt im Laden wäre bequemer, ist aber nicht gebaut. |
+| B-8 | Fahrzeugfinanzierung: Zinsformel | Zins = Bankzins + 2 Punkte; je 10 % Anzahlung 0,5 Punkte weniger (höchstens 1,5); je Jahr Laufzeit über zwei Jahre 0,25 Punkte mehr; gute Zahlungshistorie bis 1 Punkt weniger, schwache 1 Punkt mehr. Anzahlung 0/10/20/30/50 %, Laufzeit 12 bis 84 Monate. Alles einstellbar. |
+| B-8a | Nach einer Sondertilgung | Die Rate bleibt gleich, die Laufzeit wird kürzer (so steht es auch im Menü). |
+| B-8b | Rate nicht abbuchbar | Wenn das Konto die Rate nicht deckt, wird sie nicht gebucht: Der Zins schlägt auf die Restsumme auf, die Zahlungshistorie verliert 10 Punkte, es kommt eine Meldung. Keine Zwangsversteigerung. Eine sauber beendete Finanzierung gibt 5 Punkte. |
+| B-8c | Verkauf eines finanzierten Fahrzeugs | Erlös plus Konto müssen die Restsumme decken, sonst lehnt die Bank ab und nennt den fehlenden Betrag. Was ein Verkauf gerade bedeuten würde, steht vorab bei der Finanzierung im Menü. Ein eigenes Fenster im Verkaufsdialog gibt es nicht. |
+| B-8d | Ausstattung und Kennzeichen beim finanzierten Kauf | Die Bank lässt das Fahrzeug selbst beim Händler bereitstellen. Die gewählte Ausstattung wird übernommen, soweit das Kauffenster sie hergibt; ein Wunschkennzeichen nicht. Gebrauchtmarkt-Angebote und Leasing lassen sich nicht finanzieren. |
+| B-8e | ServerRules-Kaufsperre | Ein finanzierter Kauf läuft nicht durch die Kaufsperre von ServerRules (Rollen). Soll das gelten, muss ServerRules eine Abfrage dafür anbieten. |
+| B-8f | Abbau der Mod | Offene Finanzierungen werden beim Abbau mit ihrer Restsumme abgebucht (das Konto kann dabei ins Minus gehen). |
 | B-9 | Guthabenzins ohne Obergrenze | Bei 1 Mio. € Guthaben sind es rund 830 € im Monat. Deckel einbauen? |
 | B-10 | Mahngebühren zählen in den Bußgeld-Jahresdeckel (25.000 €) | Ein Topf für alle Strafen der Hofwirtschaft. |
 | B-11 | Im Dispo-Rahmen einkaufen | Nicht möglich: Der Laden prüft das Guthaben selbst. Der Dispo hilft nur gegen Zinsen und Mahnung. |

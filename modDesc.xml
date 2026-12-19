@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <modDesc descVersion="114">
     <author>FS25_Hofwirtschaft contributors</author>
-    <version>0.3.90.0</version>
+    <version>0.3.91.0</version>
     <title>
         <en>Farm Economy Pack</en>
         <de>Hofwirtschaft</de>
@@ -34,6 +34,7 @@ Alle Werte kommen vom Server (modSettings/FS25_Hofwirtschaft/hofwirtschaft.xml).
         <sourceFile filename="scripts/core/HWMenu.lua"/>
         <sourceFile filename="scripts/core/HWMenuFrame.lua"/>
         <sourceFile filename="scripts/core/HWShopProbe.lua"/>
+        <sourceFile filename="scripts/core/HWShop.lua"/>
         <sourceFile filename="scripts/core/HWConsole.lua"/>
         <!-- MODULE: je Modul genau diese eine Datei; weitere laedt das Modul mit HW.include nach. -->
         <sourceFile filename="scripts/richtlinien/HWRichtlinien.lua"/>

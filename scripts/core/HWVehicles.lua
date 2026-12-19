@@ -117,6 +117,27 @@ end
 local function sellHook(orig, event, connection, ...)
     if not HW.isServer() then return orig(event, connection, ...) end
     local vehicle = findVehicle(event)
+    -- Verkauf nur mit Zustimmung (Bank: finanziertes Fahrzeug). Der Pruefer bekommt den geschaetzten Erloes.
+    if vehicle ~= nil and V.sellCheck ~= nil and HW.state() == "normal" then
+        local farmId = ownerOf(vehicle)
+        local schaetzung = 0
+        pcall(function() schaetzung = math.floor(tonumber(vehicle:getSellPrice()) or 0) end)
+        local okC, erlaubt, textKey, a, b, c = pcall(V.sellCheck, farmId, vehicle, schaetzung)
+        if okC and erlaubt == false then
+            HW.log("core", string.format("Verkauf abgelehnt: Hof %s (%s)", tostring(farmId), tostring(textKey)))
+            if textKey ~= nil then HW.notify(farmId, "wichtig", textKey, a, b, c) end
+            -- dem Spieler-PC antworten, damit sein Verkaufsfenster nicht haengt (Bauart wie ServerRules beim Kauf; UNGETESTET)
+            pcall(function()
+                if connection ~= nil and SellVehicleEvent.newServerToClient ~= nil then
+                    local state = SellVehicleEvent.STATE_NO_PERMISSION or SellVehicleEvent.SELL_NO_PERMISSION or SellVehicleEvent.STATE_FAILED or 1
+                    connection:sendEvent(SellVehicleEvent.newServerToClient(state))
+                end
+            end)
+            return
+        elseif not okC then
+            HW.warnOnce("sellcheck", "Verkaufs-Pruefer wirft: " .. tostring(erlaubt))
+        end
+    end
     local ctx = { erloes = 0, booked = false, farmId = vehicle ~= nil and ownerOf(vehicle) or nil }
     local outer = V.sell
     V.sell = ctx
@@ -199,6 +220,95 @@ function V.buyLoan(scheme, preis)
     if HW.net ~= nil and HW.net.sendOwned ~= nil then pcall(HW.net.sendOwned, list, farmId) end
     HW.log("core", string.format("Leihmaschine gekauft: Hof %s, %d Fahrzeug(e), Preis %d", tostring(farmId), #list, preis))
     return true
+end
+
+-- S: Pruefer fuer Verkaeufe anmelden: fn(farmId, vehicle, geschaetzterErloes) -> true | false, textKey, a, b, c
+-- false = der Verkauf findet nicht statt; der Hof bekommt die Meldung textKey. Nur EIN Pruefer (Bank).
+function V.setSellCheck(modulId, fn)
+    if type(fn) ~= "function" then return false end
+    V.sellCheck = function(...)
+        if HW.modules[modulId] ~= nil and not HW.isModuleOn(modulId) then return true end
+        return fn(...)
+    end
+    return true
+end
+
+-- Kennung und Name eines Fahrzeugs (fuer Zuordnungen ueber Speichern und Laden hinweg)
+function V.identify(vehicle)
+    local uid, name = nil, nil
+    pcall(function()
+        uid = vehicle.uniqueId
+        if uid == nil and type(vehicle.getUniqueId) == "function" then uid = vehicle:getUniqueId() end
+    end)
+    pcall(function()
+        if type(vehicle.getFullName) == "function" then name = vehicle:getFullName() end
+        if name == nil and type(vehicle.getName) == "function" then name = vehicle:getName() end
+    end)
+    return uid ~= nil and tostring(uid) or nil, name ~= nil and tostring(name) or nil
+end
+
+-- S: Fahrzeug eines Hofs anhand seiner Kennung finden (oder nil)
+function V.find(farmId, uid)
+    local found = nil
+    pcall(function()
+        for _, vehicle in pairs(g_currentMission.vehicleSystem.vehicles) do
+            if found == nil and ownerOf(vehicle) == farmId and V.identify(vehicle) == tostring(uid) then found = vehicle end
+        end
+    end)
+    return found
+end
+
+-- SC: Preis eines neuen Fahrzeugs laut Laden, mit der gewaehlten Ausstattung. nil, wenn es das Fahrzeug nicht gibt.
+-- Der Server rechnet immer selbst und nimmt nie einen Preis vom Spieler-PC.
+function V.priceOf(xmlFilename, configurations)
+    local item, price = nil, nil
+    pcall(function() item = g_storeManager:getItemByXMLFilename(xmlFilename) end)
+    if item == nil then return nil end
+    pcall(function()
+        if StoreItemUtil ~= nil and StoreItemUtil.getDefaultPrice ~= nil then
+            price = StoreItemUtil.getDefaultPrice(item, configurations or {})
+        end
+    end)
+    price = tonumber(price) or tonumber(item.price)
+    if price == nil then return nil end
+    return math.floor(price + 0.5), item
+end
+
+-- S: ein neues Fahrzeug fuer den Hof am Haendler bereitstellen, OHNE Buchung (die macht der Aufrufer).
+-- Weg wie RedTapes Leihfahrzeuge (Scheme.lua:350-372): VehicleLoadingData mit Ladeplatz am Laden.
+-- cb(ok, vehicles) kommt spaeter, wenn das Fahrzeug geladen ist (oder nicht, z. B. kein Platz am Haendler).
+-- Liefert true, wenn das Laden begonnen hat. UNGETESTET im Spiel.
+function V.deliver(farmId, xmlFilename, configurations, cb)
+    if not HW.isServer() or HW.state() ~= "normal" or not V.isRealFarm(farmId) then return false end
+    local _, item = V.priceOf(xmlFilename, configurations)
+    if item == nil or VehicleLoadingData == nil then return false end
+    local started = false
+    local ok, err = pcall(function()
+        local data = VehicleLoadingData.new()
+        data:setFilename(item.xmlFilename or xmlFilename)
+        if not data.isValid then return end
+        local cfg = {}
+        pcall(function() StoreItemUtil.loadSpecsFromXML(item) end)
+        for key, v in pairs(item.defaultConfigurationIds or {}) do cfg[key] = v end
+        for key, v in pairs(configurations or {}) do cfg[key] = v end
+        data:setConfigurations(cfg)
+        data:setLoadingPlace(g_currentMission.storeSpawnPlaces, g_currentMission.usedStorePlaces)
+        data:setPropertyState(VehiclePropertyState.OWNED)
+        data:setOwnerFarmId(farmId)
+        data:load(function(_, vehicles, state)
+            local list = {}
+            for _, vehicle in pairs(vehicles or {}) do list[#list + 1] = vehicle end
+            local good = loadedOk(state) and #list > 0
+            if not good then
+                for _, vehicle in ipairs(list) do pcall(function() vehicle:delete() end) end
+            end
+            local okCb, errCb = pcall(cb, good, list)
+            if not okCb then HW.warnOnce("deliver", "Auslieferung: Rueckruf wirft: " .. tostring(errCb)) end
+        end, V, {})
+        started = true
+    end)
+    if not ok then HW.warnOnce("deliverload", "Auslieferung nicht moeglich: " .. tostring(err)) end
+    return started
 end
 
 -- S, vor der Annahme eines Leihprogramms: alle Pfade muessen im Shop bekannt sein.

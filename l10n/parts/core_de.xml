@@ -91,5 +91,13 @@
         <text name="hw_core_e_modul_an" text="Modul einschalten"/>
         <text name="hw_core_e_baustein" text="Baustein umschalten"/>
         <text name="hw_core_e_abbau_text" text="Entfernt alle Einträge der Hofwirtschaft aus Papierkram und Bank. Nur vor dem Ausbau der Mod, vorher Backup."/>
+        <text name="hw_core_btn_finanzieren" text="Finanzieren"/>
+        <text name="hw_core_fin_titel" text="Fahrzeug finanzieren"/>
+        <text name="hw_core_fin_nicht" text="Für dieses Fahrzeug gibt es zurzeit keine Finanzierung."/>
+        <text name="hw_core_fin_anz_frage" text="Kaufpreis %s. Wie viel zahlst du an? Mehr Anzahlung bedeutet weniger Zins."/>
+        <text name="hw_core_fin_anz_zeile" text="%d %% Anzahlung (%s)"/>
+        <text name="hw_core_fin_lz_frage" text="Anzahlung %d %%. Über welche Laufzeit? Kürzer ist insgesamt günstiger, länger senkt die Rate."/>
+        <text name="hw_core_fin_lz_zeile" text="%d Monate: Zins %s %%, Rate %s, gesamt %s"/>
+        <text name="hw_core_fin_zusammen" text="%s&#10;Kaufpreis %s&#10;Anzahlung jetzt vom Konto: %s&#10;Die Bank bezahlt den Händler: %s&#10;Laufzeit %d Monate, Zins %s %%&#10;Monatsrate %s, Gesamtzahlung %s&#10;&#10;Jetzt verbindlich bei der Bank anfragen?"/>
     </texts>
 </l10n>

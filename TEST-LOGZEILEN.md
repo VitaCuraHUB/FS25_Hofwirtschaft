@@ -1,4 +1,4 @@
-# Testversion 0.3.90 – erwartete Logzeilen je Schritt (für die Hauptsitzung)
+# Testversion 0.3.91 – erwartete Logzeilen je Schritt (für die Hauptsitzung)
 
 Gehört zu `TESTANLEITUNG-ALEX.md`. Server-Log nach `[Hofwirtschaft]` filtern. **Alles im Spiel ungetestet**; die
 Zeilen stammen aus dem Offline-Lauf mit Attrappen. Jede Zeile `WARNUNG` ist ein Befund – bitte ganz melden.
@@ -51,7 +51,7 @@ Weitere Testzeilen in der Verwaltung (bei Bedarf): `Test rl: status` (schreibt d
 - **Neuverbinden ohne Spielneustart** (Schritt 11).
 - **Reihenfolge am Monatswechsel**: `onMonth` muss vor `onBankMonth` stehen.
 
-## Nachtrag 0.3.90 (neue Oberfläche, Fehler aus dem Lauf 0.2.92)
+## Nachtrag 0.3.90 / 0.3.91 (neue Oberfläche, Fehler aus dem Lauf 0.2.92)
 
 Die Schrittnummern oben gehören zur Anleitung 0.2.92. Für die Anleitung 0.3.90 gilt:
 
@@ -59,8 +59,12 @@ Die Schrittnummern oben gehören zur Anleitung 0.2.92. Für die Anleitung 0.3.90
 |---|---|
 | 1 | Client: `[core] Menueseite Hofwirtschaft eingehaengt (vor den Einstellungen)`; sonst `… (am Ende - Einstellungen nicht gefunden)` oder `WARNUNG Menueseite nicht eingehaengt, Schritt '…'`; `WARNUNG Reiterleiste der Menueseite: …` wäre ein Befund |
 | 3/4 | Server: `[rl] Messung Acker Hof 1: Farmlands gesamt N, eigene 3, davon mit Feld n, Flaeche x ha (getAreaHa a, Feldwert b, RedTape c)`; nach „Test rl: messung" zusätzlich je eigenem Farmland `  Farmland 42: field=… getAreaHa=… areaHa=… fieldArea=…` – **das klärt Punkt 3c** |
-| 4 | `Hofwirtschaft 0.3.90 (API 3) Zustand=normal …` |
+| 4 | `Hofwirtschaft 0.3.91 (API 3) Zustand=normal …` |
 | 5 | `Einstellung core.introMonate = 0`, `Zeitraffer an (Tempo 6000, vorher …)`, `Zeitraffer aus (Monatswechsel erreicht) …`; je Monat **nur noch für Hof 1** `[probe] onMonth N: Hof 1 gebucht -100 (Lauf k)` – eine Zeile für Hof 14 wäre ein Befund |
 | 7 | `[bank] Hof 1: Festgeld n angelegt (…)` genau einmal je Bestätigung |
 | 10 | Client: `[laden] Laden-Probe liest mit: ShopController(…) …`, beim Kaufversuch ohne Geld `[laden] InfoDialog: '…' Weg: …` und davor die `[laden] <Klasse>.<Funktion>(…) -> …`-Zeilen – **daraus ergibt sich die Stelle für die Fahrzeugfinanzierung** |
 | 12 | Log-Einzeiler: `irm https://raw.githubusercontent.com/VitaCuraHUB/FS25_Hofwirtschaft/main/test-log.ps1 | iex` |
+| 10 Finanzieren | Client: `[core] Knopf 'Finanzieren' im Kauffenster angelegt`; sonst `WARNUNG Kauffenster (ShopConfigScreen.setStoreItem) nicht gefunden …` oder `WARNUNG Kauffenster: Kaufen-Knopf nicht gefunden …`. Server bei Zusage: `[bank] Hof 1: Finanzierung n angenommen: <Name>, Preis P, Anzahlung A, Kredit K, M Monate, Zins Z, Rate R`; bei Ablehnung `[bank] Hof 1: Finanzierung abgelehnt (<Grund>)`; ohne Platz beim Händler `… liess sich nicht bereitstellen`; `WARNUNG Auslieferung nicht moeglich: …` wäre ein Befund |
+| 10a | `[bank] Hof 1: Sondertilgung B auf Finanzierung n, Rest R`; abgelehnter Verkauf: `[core] Verkauf abgelehnt: Hof 1 (hw_bank_fin_verkauf_nein)`; erlaubter Verkauf: `[bank] Hof 1: finanziertes Fahrzeug verkauft (Finanzierung n): Erloes E, an die Bank R` |
+| Monatswechsel mit Finanzierung | keine eigene Zeile, wenn die Rate gebucht wird; `[bank] Hof 1: Rate der Finanzierung n nicht abbuchbar (Konto …, faellig …)` und `Zahlungshistorie a -> b`, wenn nicht |
+

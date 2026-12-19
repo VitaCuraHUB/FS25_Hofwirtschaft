@@ -119,5 +119,40 @@
         <text name="hw_bank_wahl_monate" text="%d Monate"/>
         <text name="hw_bank_wahl_jahre" text="Über wie viele Jahre?"/>
         <text name="hw_bank_wahl_jahre_n" text="%d Jahre"/>
+        <text name="hw_bank_fin_titel" text="Fahrzeugfinanzierungen"/>
+        <text name="hw_bank_fin_text" text="Das Fahrzeug ist die Sicherheit der Bank. Zinsen laufen immer auf die Restsumme. Nach einer Sondertilgung bleibt die Rate gleich und die Laufzeit wird kürzer."/>
+        <text name="hw_bank_fin_kurz" text="Rate %s, noch %d Monate"/>
+        <text name="hw_bank_fin_monate" text="%d Monate"/>
+        <text name="hw_bank_fin_z_rest" text="Restsumme"/>
+        <text name="hw_bank_fin_z_rate" text="Monatsrate"/>
+        <text name="hw_bank_fin_z_laufzeit" text="Restlaufzeit"/>
+        <text name="hw_bank_fin_z_zins" text="Zins im Jahr"/>
+        <text name="hw_bank_fin_z_kauf" text="Kaufpreis und Kaufmonat"/>
+        <text name="hw_bank_fin_z_anzahlung" text="Anzahlung"/>
+        <text name="hw_bank_fin_z_verpasst" text="Nicht abbuchbare Raten"/>
+        <text name="hw_bank_fin_z_verkauf_plus" text="Bei Verkauf jetzt: Erlös etwa %s, nach Ablösung bleiben dir etwa %s"/>
+        <text name="hw_bank_fin_z_verkauf_minus" text="Bei Verkauf jetzt: Erlös etwa %s, zusätzlich etwa %s vom Konto nötig"/>
+        <text name="hw_bank_fin_btn_sonder" text="Sondertilgung"/>
+        <text name="hw_bank_fin_btn_abloesen" text="Komplett ablösen"/>
+        <text name="hw_bank_fin_sonder_frage" text="Wie viel möchtest du zusätzlich tilgen?"/>
+        <text name="hw_bank_fin_ja" text="Die Bank hat die Finanzierung angenommen. %s steht beim Händler bereit. Rate %s im Monat, %d Monate."/>
+        <text name="hw_bank_fin_nein" text="Die Bank hat die Finanzierung abgelehnt. Versuch es mit mehr Anzahlung, einem günstigeren Fahrzeug oder später noch einmal."/>
+        <text name="hw_bank_fin_nein_laufzeit" text="Die Bank hat die Finanzierung so abgelehnt. Mit einer längeren Laufzeit oder mehr Anzahlung könnte es klappen."/>
+        <text name="hw_bank_fin_nein_mahnung" text="Die Bank finanziert zurzeit nichts: Erst das Konto ausgleichen und die Mahnung erledigen."/>
+        <text name="hw_bank_fin_anzahlung" text="Für die Anzahlung ist nicht genug Geld auf dem Konto."/>
+        <text name="hw_bank_fin_klein" text="Der Betrag ist der Bank zu klein für eine Finanzierung. Bitte normal kaufen."/>
+        <text name="hw_bank_fin_viele" text="Du hast schon so viele Finanzierungen, wie die Bank erlaubt. Löse erst eine ab."/>
+        <text name="hw_bank_fin_aus" text="Fahrzeugfinanzierung ist auf diesem Server abgeschaltet."/>
+        <text name="hw_bank_fin_fehler" text="Die Finanzierung konnte nicht bearbeitet werden. Bitte noch einmal versuchen."/>
+        <text name="hw_bank_fin_wartet" text="Die Bank bearbeitet gerade eine andere Finanzierung. Bitte gleich noch einmal versuchen."/>
+        <text name="hw_bank_fin_kein_platz" text="Finanzierung angenommen, aber beim Händler ist kein Platz frei. Es wurde nichts abgebucht. Bitte Platz schaffen und noch einmal finanzieren."/>
+        <text name="hw_bank_fin_fertig" text="Finanzierung abbezahlt: %s gehört jetzt ganz dir."/>
+        <text name="hw_bank_fin_verpasst" text="Die Rate für %s (%s) konnte nicht abgebucht werden. Das verschlechtert deine Zahlungshistorie. Bitte für Guthaben sorgen."/>
+        <text name="hw_bank_fin_sonder_ok" text="Sondertilgung %s gebucht. Restsumme %s, noch %d Monate bei gleicher Rate."/>
+        <text name="hw_bank_fin_sonder_geld" text="Für diese Sondertilgung ist nicht genug Geld auf dem Konto."/>
+        <text name="hw_bank_fin_verkauf_nein" text="Verkauf nicht möglich: Das Fahrzeug ist finanziert. Restsumme %s, Erlös etwa %s – es fehlen %s. Erst Geld beschaffen oder die Finanzierung zu Ende zahlen."/>
+        <text name="hw_bank_fin_verkauf_ok" text="Finanziertes Fahrzeug verkauft: Erlös %s, davon %s an die Bank. Dir bleiben %s."/>
+        <text name="hw_bank_fin_verkauf_diff" text="Finanziertes Fahrzeug verkauft: Erlös %s, Restsumme %s an die Bank. Die Differenz von %s wurde vom Konto abgebucht."/>
+        <text name="hw_bank_fin_abbau" text="Hofwirtschaft wird abgebaut: Die Restsumme der Finanzierung für %s (%s) wurde abgebucht."/>
     </texts>
 </l10n>

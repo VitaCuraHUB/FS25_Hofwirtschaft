@@ -273,8 +273,6 @@ function B.registerAnzeige()
             { name = "festgeld_neu", titel = "hw_bank_btn_festgeld_neu", confirm = true, wahl = {
                 { name = "betrag", titel = "hw_bank_wahl_betrag", werte = { 25000, 50000, 100000, 250000, 500000 }, geld = true },
                 { name = "laufzeit", titel = "hw_bank_wahl_laufzeit", werte = { 3, 6, 12 }, einheit = "hw_bank_wahl_monate" } } },
-            { name = "fahrzeugkredit", titel = "hw_bank_btn_fahrzeugkredit", confirm = true, wahl = {
-                { name = "betrag", titel = "hw_bank_wahl_betrag", werte = { 25000, 50000, 100000, 150000, 250000, 400000 }, geld = true },
-                { name = "jahre", titel = "hw_bank_wahl_jahre", werte = { 3, 5, 8 }, einheit = "hw_bank_wahl_jahre_n" } } },
+            -- Fahrzeuge werden seit 0.3.91 im Kauffenster des Ladens finanziert (BankFinanz.lua)
         } })
 end
