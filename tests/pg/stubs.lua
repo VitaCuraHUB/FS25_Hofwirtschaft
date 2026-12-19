@@ -1,0 +1,237 @@
+-- Attrappen fuer Modul 2 (Programme). Wird NACH tests/core/stubs.lua geladen und erweitert RedTape und das Spiel.
+-- Nachgebaut nach den echten Quellen (zum Lesen entpackt aus D:\AlexHub\archiv\FS25_RedTape\1.0.3.0\):
+--   RTScheme (instances/Scheme.lua): new, setProp (tostring), createFarmScheme, spawnVehicles, endScheme, evaluate
+--   RTSchemeSystem (system/SchemeSystem.lua): availableSchemes[tier], activeSchemesByFarm[farmId]
+--   RTSchemeEndedEvent (events/SchemeEndedEvent.lua): endActiveScheme(id, farmId)
+--   FarmlandGatherer:getFarmlandData / FarmGatherer:getFarmData (gatherers/*.lua)
+--   RTTaxSystem.lineItems[farmId][fortlaufenderMonat] = Liste (system/TaxSystem.lua:300-330)
+-- Sie sind KEIN Modell des Spiels: Fahrzeuge entstehen sofort, nicht asynchron.
+
+PG, PGR, PGL = nil, nil, nil          -- jede reloadMod-Runde beginnt frisch
+
+local origLoadRT = Stub.loadRT
+
+Stub.pg = { vehicles = {}, nextVehicle = 0, endQueue = {}, nextScheme = 0, bekannt = {} }
+
+local function neuesFahrzeug(pfad, farmId)
+    Stub.pg.nextVehicle = Stub.pg.nextVehicle + 1
+    local v = { uniqueId = "veh" .. Stub.pg.nextVehicle, xml = pfad, propertyState = "MISSION", ownerFarmId = farmId,
+        operatingTime = 8 * 3600000, deleted = false }
+    function v:getOperatingTime() return self.operatingTime end
+    function v:getFullName() return self.name or self.xml end
+    function v:delete() self.deleted = true end
+    function v:getIsBeingDeleted() return self.deleted end
+    Stub.pg.vehicles[#Stub.pg.vehicles + 1] = v
+    return v
+end
+Stub.pg.neuesFahrzeug = neuesFahrzeug
+
+-- Die Erweiterungen gelten nur, wenn der Test reloadMod{ pg = true, ... } ruft - Kern-Tests bleiben unberuehrt.
+function Stub.loadRT()
+    origLoadRT()
+    if not (STUB_OPTS ~= nil and STUB_OPTS.pg) then return end
+    local E = Stub.RT
+    E.RTPolicySystem.TIER = { A = 1, B = 2, C = 3, D = 4 }
+    E.RTSchemeIds = { CROP_PROMOTION = 5 }
+    E.INFO_KEYS = { FARMLANDS = 1, FARMS = 2 }
+    E.RTSchemes[5] = { id = 5, name = "rt_scheme_crop_promotion", description = "x", report_description = "x",
+        duplicationKey = "CROP_PROMOTION", tiers = { [1] = {} }, selectionProbability = 1, availabilityProbability = 1,
+        initialise = function() end, selected = function() end, evaluate = function() end }
+    E.RTSchemeEndedEvent = {}
+    function E.RTSchemeEndedEvent.new(id, farmId)
+        Stub.pg.endQueue[#Stub.pg.endQueue + 1] = { id = id, farmId = farmId }
+        return { writeStream = function() end }
+    end
+
+    -- vollstaendigeres Scheme
+    E.RTScheme = {}
+    local mt = { __index = E.RTScheme }
+    function E.RTScheme.new(index, farmId)
+        Stub.pg.nextScheme = Stub.pg.nextScheme + 1
+        return setmetatable({ id = "S" .. Stub.pg.nextScheme, schemeIndex = index or -1, farmId = farmId or -1, tier = 1, props = {},
+            vehicles = {}, spawnedVehicles = false, failedToLoadVehicles = false }, mt)
+    end
+    function E.RTScheme:setProp(key, value) self.props[key] = tostring(value) end
+    function E.RTScheme:getName() return g_i18n:getText(E.RTSchemes[self.schemeIndex].name, "FS25_Hofwirtschaft") end
+    function E.RTScheme:getDescription()
+        local info = E.RTSchemes[self.schemeIndex]
+        if info.descriptionFunction ~= nil then return info.descriptionFunction(info, self) end
+        return g_i18n:getText(info.description, "FS25_Hofwirtschaft")
+    end
+    function E.RTScheme:evaluate()
+        local info = E.RTSchemes[self.schemeIndex]
+        return info.evaluate(info, self, self.tier)
+    end
+    function E.RTScheme:createFarmScheme(farmId)
+        local s = E.RTScheme.new(self.schemeIndex, farmId)
+        s.tier = self.tier
+        for k, v in pairs(self.props) do s.props[k] = v end
+        return s
+    end
+    function E.RTScheme:spawnVehicles()
+        local i = 1
+        local fehlt = false
+        while self.props["vehicleToSpawn" .. i] ~= nil do
+            if g_storeManager:getItemByXMLFilename(self.props["vehicleToSpawn" .. i]) == nil then fehlt = true end
+            i = i + 1
+        end
+        if fehlt or Stub.pg.spawnScheitert then
+            self.failedToLoadVehicles = true
+            return
+        end
+        for j = 1, i - 1 do
+            table.insert(self.vehicles, neuesFahrzeug(self.props["vehicleToSpawn" .. j], self.farmId))
+        end
+        self.spawnedVehicles = i > 1
+    end
+    function E.RTScheme:endScheme()
+        for _, v in ipairs(self.vehicles) do v:delete() end
+        self.vehicles = {}
+    end
+
+    -- Programm-System
+    local ss = E.RTSchemeSystem
+    function ss:endActiveScheme(id, farmId)
+        for i, sch in ipairs(self.activeSchemesByFarm[farmId] or {}) do
+            if sch.id == id then
+                sch:endScheme()
+                table.remove(self.activeSchemesByFarm[farmId], i)
+                Stub.rtLog[#Stub.rtLog + 1] = "ended:" .. id
+                return
+            end
+        end
+    end
+    function Stub.pgFlush()
+        local queue = Stub.pg.endQueue
+        Stub.pg.endQueue = {}
+        for _, e in ipairs(queue) do g_currentMission.RedTape.SchemeSystem:endActiveScheme(e.id, e.farmId) end
+    end
+    local origPeriod = ss.periodChanged
+    function ss:periodChanged()
+        origPeriod(self)
+        Stub.pgFlush()
+    end
+
+    -- Daten, die RedTape sammelt
+    Stub.farmlandData = {}       -- farmlandId -> { areaHa, fruitHistory = { [monat] = { name } }, lastGrassHarvest }
+    Stub.farmData = {}           -- farmId -> Zaehler
+    local origLoadMap = E.RedTape.loadMap
+    function E.RedTape:loadMap()
+        origLoadMap(self)
+        self.InfoGatherer = { gatherers = {
+            [E.INFO_KEYS.FARMLANDS] = { getFarmlandData = function(_, id) return Stub.farmlandData[id] end },
+            [E.INFO_KEYS.FARMS] = { getFarmData = function(_, id) return Stub.farmData[id] end },
+        } }
+        self.TaxSystem.lineItems = {}
+    end
+    -- Gras/Frucht-Hilfen
+    E.RedTape.getActualYear = function() return g_currentMission.environment.currentYear end
+end
+
+-- Shop, Mod-Verzeichnisse, Flaechen, Fruechte
+g_modNameToDirectory = { FS25_testmod = "mods/FS25_testmod/" }
+g_farmlandManager = { farmlands = {} }
+g_fruitTypeManager = { fruitTypes = {}, nameToFruitType = {} }
+g_currentMission.vehicleSystem = { getVehicleByUniqueId = function(_, uid)
+    for _, v in ipairs(Stub.pg.vehicles) do if v.uniqueId == uid and not v.deleted then return v end end
+    if Stub.pg.bekannt[uid] then return { uniqueId = uid } end      -- Fahrzeuge, die nur im Spielstand "existieren"
+    return nil
+end }
+
+function Stub.pgShop(pfade)
+    g_storeManager.items = {}
+    for _, p in ipairs(pfade) do g_storeManager.items[p] = { xmlFilename = p } end
+end
+
+function Stub.pgFruechte(namen)
+    g_fruitTypeManager.fruitTypes = {}
+    for _, n in ipairs(namen) do
+        local ft = { name = n, allowsSeeding = true, fillType = { title = n .. "-Titel" } }
+        g_fruitTypeManager.fruitTypes[#g_fruitTypeManager.fruitTypes + 1] = ft
+        g_fruitTypeManager.nameToFruitType[n] = ft
+    end
+end
+
+function Stub.pgFlaechen(farmId, liste)
+    g_farmlandManager.farmlands = {}
+    Stub.farmlandData = {}
+    for i, f in ipairs(liste) do
+        g_farmlandManager.farmlands[#g_farmlandManager.farmlands + 1] = { id = i, farmId = farmId, field = {} }
+        Stub.farmlandData[i] = { areaHa = f.ha, fruitHistory = f.history or {}, lastGrassHarvest = f.schnitt }
+    end
+end
+
+-- Leihliste als virtuelle Datei (so wie loadXMLFile der Attrappe sie liest)
+function Stub.pgLeihliste(eintraege, paket)
+    local path = getUserProfileAppPath() .. "modSettings/FS25_Hofwirtschaft/leihliste.xml"
+    local d = { ["leihliste#paket"] = paket or "6" }
+    for i, e in ipairs(eintraege) do
+        local k = string.format("leihliste.eintrag(%d)", i - 1)
+        d[k] = true
+        d[k .. "#id"], d[k .. "#kategorie"], d[k .. "#stufen"] = e.id, e.kategorie, e.stufen or "DCBA"
+        d[k .. "#mod"], d[k .. "#datei"], d[k .. "#marke"], d[k .. "#name"] = e.mod or "", e.datei, e.marke or "", e.name or e.id
+        d[k .. "#preis"] = e.preis or 0
+        d[k .. "#selbstfahrer"] = e.selbstfahrer and "true" or "false"
+        for j, p in ipairs(e.partner or {}) do
+            local pk = string.format("%s.partner(%d)", k, j - 1)
+            d[pk] = true
+            d[pk .. "#mod"], d[pk .. "#datei"], d[pk .. "#name"], d[pk .. "#preis"], d[pk .. "#fuer"] = p.mod or "", p.datei, p.name or p.datei, p.preis or 0, p.fuer or "alle"
+        end
+    end
+    VFS[path] = d
+    return path
+end
+
+-- Kern-Dienst HW.vehicles.buyLoan nachgebaut (der echte kommt vom Kern, siehe scripts/programme/KERN-WUNSCH.md)
+function Stub.pgAfterCore()
+    function HW.vehicles.buyLoan(scheme, preis)
+        if Stub.pg.sperre then return false, "sperre" end
+        local farm = g_farmManager:getFarmById(scheme.farmId)
+        if farm == nil or farm.money < preis then return false, "geld" end
+        if #scheme.vehicles == 0 then return false, "keine_fahrzeuge" end
+        if preis ~= 0 then g_currentMission:addMoney(-preis, scheme.farmId, MoneyType.SHOP_VEHICLE_BUY, true, false) end
+        local liste = scheme.vehicles
+        scheme.vehicles = {}
+        scheme.spawnedVehicles = false
+        for _, v in ipairs(liste) do
+            v.propertyState = "OWNED"
+            v.ownerFarmId = scheme.farmId
+            HW.vehicles.fireBought(scheme.farmId, v, preis)
+        end
+        Stub.pg.bought = liste
+        return true
+    end
+end
+
+-- MoneyType schemePayout (RedTape registriert ihn selbst: SchemeSystem.lua:20)
+if STUB_OPTS ~= nil and STUB_OPTS.pg then
+    MoneyType.SCHEME_PAYOUT = MoneyType.register("schemePayout", "rt_ui_schemePayout")
+    table.insert(FinanceStats.statNames, "schemePayout")
+    FinanceStats.statNameToIndex["schemePayout"] = #FinanceStats.statNames
+end
+
+-- ein Angebot erzeugen und von einem Hof annehmen (wie RedTape: initialise auf dem Server, dann createFarmScheme + selected)
+function Stub.pgAngebot(index, tier)
+    local rt = g_currentMission.RedTape
+    local info = Stub.RT.RTSchemes[index]
+    local offer = Stub.RT.RTScheme.new(index)
+    offer.tier = tier or 1
+    info.initialise(info, offer)
+    table.insert(rt.SchemeSystem.availableSchemes[offer.tier] or {}, offer)
+    return offer
+end
+
+function Stub.pgAnnehmen(offer, farmId)
+    local rt = g_currentMission.RedTape
+    local info = Stub.RT.RTSchemes[offer.schemeIndex]
+    local sch = offer:createFarmScheme(farmId)
+    rt.SchemeSystem.activeSchemesByFarm[farmId] = rt.SchemeSystem.activeSchemesByFarm[farmId] or {}
+    table.insert(rt.SchemeSystem.activeSchemesByFarm[farmId], sch)
+    info.selected(info, sch, sch.tier)
+    Stub.pgFlush()
+    return sch
+end
+
+function Stub.pgAktive(farmId)
+    return g_currentMission.RedTape.SchemeSystem.activeSchemesByFarm[farmId] or {}
+end

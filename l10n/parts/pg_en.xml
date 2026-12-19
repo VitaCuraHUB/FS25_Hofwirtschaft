@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<l10n>
+    <texts>
+        <text name="hw_pg_p1_schlepper_name" text="Tractor test drive"/>
+        <text name="hw_pg_p1_schlepper_beschr" text="The dealer parks a tractor on your farm for a few weeks - from a nimble yard tractor to a Fastrac or a BigBud giant. Find out whether it suits your fields."/>
+        <text name="hw_pg_p1_schlepper_auflage" text="Condition: none. Drive it as much as you like."/>
+        <text name="hw_pg_p1_schlepper_folge" text="If you do not buy, the dealer collects the tractor at the turn of the month. It costs you nothing."/>
+        <text name="hw_pg_p1_schlepper_bericht" text="Tractor test drive"/>
+        <text name="hw_pg_p1_boden_name" text="Soil test"/>
+        <text name="hw_pg_p1_boden_beschr" text="Plough, cultivator, disc harrow or subsoiler: the dealer lends you a tillage tool so you can see how it works in your soil. You need your own tractor for it."/>
+        <text name="hw_pg_p1_boden_auflage" text="Condition: none."/>
+        <text name="hw_pg_p1_boden_folge" text="Without a purchase the tool is collected at the turn of the month - at no cost."/>
+        <text name="hw_pg_p1_boden_bericht" text="Soil test"/>
+        <text name="hw_pg_p1_saat_name" text="Seeding and planting"/>
+        <text name="hw_pg_p1_saat_beschr" text="A seeder or planter to try out: from the Horsch Pronto to the Väderstad Tempo or a potato planter. You can sow right away - the tractor is not included."/>
+        <text name="hw_pg_p1_saat_auflage" text="Condition: none."/>
+        <text name="hw_pg_p1_saat_folge" text="Without a purchase the dealer collects the machine at the turn of the month. Fee: none."/>
+        <text name="hw_pg_p1_saat_bericht" text="Seeding and planting"/>
+        <text name="hw_pg_p1_drescher_name" text="Combine week"/>
+        <text name="hw_pg_p1_drescher_beschr" text="Harvest time! The dealer sends you a combine with a matching header - from the Claas Trion and the Fendt IDEAL to the John Deere S-Series. Harvest does not wait, so the test always runs at least two months."/>
+        <text name="hw_pg_p1_drescher_auflage" text="Condition: none. Thresh as much as you like."/>
+        <text name="hw_pg_p1_drescher_folge" text="Without a purchase the combine is collected after the test period. The dealer reminds you one month before."/>
+        <text name="hw_pg_p1_drescher_bericht" text="Combine week"/>
+        <text name="hw_pg_p1_hackfrucht_name" text="Root crop help"/>
+        <text name="hw_pg_p1_hackfrucht_beschr" text="Lifting beet and potatoes is hard work. The dealer lends you a top-class beet or potato harvester - such as the Grimme Rexor or Varitron. At least two months so that the harvest fits in."/>
+        <text name="hw_pg_p1_hackfrucht_auflage" text="Condition: none."/>
+        <text name="hw_pg_p1_hackfrucht_folge" text="Without a purchase the harvester goes back after the test. You get a warning one month ahead."/>
+        <text name="hw_pg_p1_hackfrucht_bericht" text="Root crop help"/>
+        <text name="hw_pg_p1_haecksler_name" text="Chopping season"/>
+        <text name="hw_pg_p1_haecksler_beschr" text="Grass, maize, whole crop: the dealer places a forage harvester with header on your farm. When silage calls, the machine is already there. Runs at least two months."/>
+        <text name="hw_pg_p1_haecksler_auflage" text="Condition: none."/>
+        <text name="hw_pg_p1_haecksler_folge" text="Without a purchase the harvester is collected after the test."/>
+        <text name="hw_pg_p1_haecksler_bericht" text="Chopping season"/>
+        <text name="hw_pg_p1_pflege_name" text="Fertiliser and sprayer trial"/>
+        <text name="hw_pg_p1_pflege_beschr" text="Fertiliser spreader, slurry tanker or sprayer - the dealer lends you a crop care machine for a few weeks. Good to see whether working width and tank suit your land before buying."/>
+        <text name="hw_pg_p1_pflege_auflage" text="Condition: none."/>
+        <text name="hw_pg_p1_pflege_folge" text="Without a purchase the machine is collected at the turn of the month, no fee."/>
+        <text name="hw_pg_p1_pflege_bericht" text="Fertiliser and sprayer trial"/>
+        <text name="hw_pg_p1_lader_name" text="Yard and loader help"/>
+        <text name="hw_pg_p1_lader_beschr" text="Wheel loader, telehandler or skid steer: in winter, when the fields rest, the dealer lends you a loader - from the JCB Loadall to the Volvo wheel loader. Perfect for mucking out, silo work and clearing snow."/>
+        <text name="hw_pg_p1_lader_auflage" text="Condition: none."/>
+        <text name="hw_pg_p1_lader_folge" text="Without a purchase the loader is collected at the turn of the month - free of charge."/>
+        <text name="hw_pg_p1_lader_bericht" text="Yard and loader help"/>
+        <text name="hw_pg_p2_schlepper_name" text="Endurance test tractor"/>
+        <text name="hw_pg_p2_schlepper_beschr" text="The manufacturer is looking for farms for a real endurance test: he provides a tractor and you put it through its paces. In return you get a much better price at the end."/>
+        <text name="hw_pg_p2_schlepper_auflage" text="Condition: %s operating hours in %s month(s). Helper hours count."/>
+        <text name="hw_pg_p2_schlepper_folge" text="Condition met: 35 percent purchase discount. Not met: rental fee of 1 percent of list price per month (max. 5,000) - you can still buy at the normal test price. No blocking."/>
+        <text name="hw_pg_p2_schlepper_bericht" text="Endurance test tractor"/>
+        <text name="hw_pg_p2_ernte_name" text="Endurance test harvesting"/>
+        <text name="hw_pg_p2_ernte_beschr" text="The test department needs harvest hours: a combine, forage harvester or root harvester is provided with header and you collect operating hours. The more you harvest, the cheaper the purchase."/>
+        <text name="hw_pg_p2_ernte_auflage" text="Condition: %s operating hours in %s months. Helper hours count."/>
+        <text name="hw_pg_p2_ernte_folge" text="Condition met: 35 percent purchase discount. Not met: rental fee of 1 percent of list price per month (max. 5,000). No blocking, you can always buy at the test price."/>
+        <text name="hw_pg_p2_ernte_bericht" text="Endurance test harvesting"/>
+        <text name="hw_pg_p2_boden_name" text="Endurance test tillage"/>
+        <text name="hw_pg_p2_boden_beschr" text="Plough, cultivator or harrow in an endurance test: the maker wants to see how the tool does on real fields. You till, he gets operating hours - and you get a price worth seeing."/>
+        <text name="hw_pg_p2_boden_auflage" text="Condition: %s operating hours in %s month(s). Helper hours count."/>
+        <text name="hw_pg_p2_boden_folge" text="Condition met: 35 percent purchase discount. Not met: rental fee of 1 percent of list price per month (max. 5,000); you can still buy at the test price."/>
+        <text name="hw_pg_p2_boden_bericht" text="Endurance test tillage"/>
+        <text name="hw_pg_p3_kultur_name" text="Crop of the year"/>
+        <text name="hw_pg_p3_kultur_beschr" text="Every year the agriculture office calls out a different crop - until every crop on the map has had its turn. Growers get a premium per hectare. Optionally the dealer provides a suitable machine at harvest."/>
+        <text name="hw_pg_p3_kultur_auflage" text="Condition: grow at least 3 hectares of the crop; up to 30 hectares count. Counted in December."/>
+        <text name="hw_pg_p3_kultur_folge" text="Without machine: 1,000 per hectare. With loan machine: 60 percent of that. Condition met: buy the machine for 30 percent of list price, below 50,000 list price it is a gift. Not met: normal test price, no premium."/>
+        <text name="hw_pg_p3_kultur_bericht" text="Crop of the year"/>
+        <text name="hw_pg_p4_bluehstreifen_name" text="Flower strip premium"/>
+        <text name="hw_pg_p4_bluehstreifen_beschr" text="Leave a whole piece of grassland standing so bees and bumblebees find food. The office pays a small premium - meant as a thank-you, not as a source of income."/>
+        <text name="hw_pg_p4_bluehstreifen_auflage" text="Condition: a whole farmland with grass, not mown or ploughed from May to August. At most 5 hectares count."/>
+        <text name="hw_pg_p4_bluehstreifen_folge" text="Met: 800 per hectare in September. Not met: no premium, no penalty."/>
+        <text name="hw_pg_p4_bluehstreifen_bericht" text="Flower strip premium"/>
+        <text name="hw_pg_p8_zuschuss_name" text="Machinery grant"/>
+        <text name="hw_pg_p8_zuschuss_beschr" text="Bought a machine? The office shares investment costs: 20 percent of the price, at most 40,000 per grant, once a year. Apply in the menu until the end of the following month."/>
+        <text name="hw_pg_p8_zuschuss_auflage" text="Condition: keep the machine for two years. Does not apply to loan machines from test drives, endurance tests or crop of the year."/>
+        <text name="hw_pg_p8_zuschuss_folge" text="If you sell earlier you repay the grant pro rata. You can see the amount in the menu before selling."/>
+        <text name="hw_pg_p8_zuschuss_bericht" text="Machinery grant"/>
+        <text name="hw_pg_p9_tierwohl_name" text="Animal welfare premium"/>
+        <text name="hw_pg_p9_tierwohl_beschr" text="Whoever keeps animals well is rewarded: enough straw, full troughs, enough space and good performance. Accept once; afterwards the office pays automatically every December."/>
+        <text name="hw_pg_p9_tierwohl_auflage" text="Condition: a month counts when animals were there and nothing was lacking - straw, feed, space."/>
+        <text name="hw_pg_p9_tierwohl_folge" text="Per good month 6 per animal (average), at most 6,000 a year. If something is missing the month does not count - there is no penalty."/>
+        <text name="hw_pg_p9_tierwohl_bericht" text="Animal welfare premium"/>
+        <text name="hw_pg_p11_diesel_name" text="Agricultural diesel refund"/>
+        <text name="hw_pg_p11_diesel_beschr" text="The state refunds farmers part of their diesel costs. Accept once; afterwards the office calculates it from your fuel bills every December."/>
+        <text name="hw_pg_p11_diesel_auflage" text="Condition: none - just fill up."/>
+        <text name="hw_pg_p11_diesel_folge" text="15 percent of your fuel costs of the last twelve months, at most 5,000 a year."/>
+        <text name="hw_pg_p11_diesel_bericht" text="Agricultural diesel refund"/>
+        <text name="hw_pg_plan_p3" text="Crop of the year: loan machine at harvest"/>
+        <text name="hw_pg_zeile_maschine" text="Offer: %s for %s month(s). List price %s, purchase discount %s percent."/>
+        <text name="hw_pg_zeile_kultur" text="Crop of the year: %s"/>
+        <text name="hw_pg_zeile_kultur_maschine" text="Optionally a loan machine at harvest: %s"/>
+        <text name="hw_pg_kauf_frage_test" text="Buy %s now for %s (test discount %s percent)? The machine then stays on your farm."/>
+        <text name="hw_pg_kauf_frage_auflage" text="Buy %s? With the condition met %s, otherwise %s. The price is set at purchase from your operating hours."/>
+        <text name="hw_pg_kauf_frage_kultur" text="Buy %s? With the condition met %s, otherwise %s. The price is set at purchase."/>
+        <text name="hw_pg_bericht_maschine" text="Machine"/>
+        <text name="hw_pg_bericht_rest" text="Remaining"/>
+        <text name="hw_pg_bericht_monate" text="%s month(s)"/>
+        <text name="hw_pg_bericht_stunden" text="Operating hours"/>
+        <text name="hw_pg_bericht_erfuellt" text="met"/>
+        <text name="hw_pg_bericht_offen" text="still open"/>
+        <text name="hw_pg_bericht_kaufpreis" text="Purchase price today"/>
+        <text name="hw_pg_bericht_kultur" text="Crop of the year"/>
+        <text name="hw_pg_bericht_wahl" text="Your choice"/>
+        <text name="hw_pg_bericht_mit" text="with loan machine"/>
+        <text name="hw_pg_bericht_ohne" text="without machine"/>
+        <text name="hw_pg_bericht_flaeche" text="Area grown"/>
+        <text name="hw_pg_bericht_praemie" text="Premium"/>
+        <text name="hw_pg_bericht_bis" text="Evaluation in"/>
+        <text name="hw_pg_bericht_tierwohl_monate" text="Animal welfare months"/>
+        <text name="hw_pg_bericht_diesel_kosten" text="Fuel costs (12 months)"/>
+        <text name="hw_pg_bericht_diesel_erst" text="Refund in December"/>
+        <text name="hw_pg_bericht_jahr_praemie" text="Premiums from programmes"/>
+        <text name="hw_pg_bericht_jahr_gebuehr" text="Rental fees from programmes"/>
+        <text name="hw_pg_bericht_jahr_rueck" text="Machinery grant repayments"/>
+        <text name="hw_pg_msg_abbruch_ruht" text="The programmes are paused. Please try again later."/>
+        <text name="hw_pg_msg_abbruch_liste" text="This offer is no longer valid, the machine is missing from the dealer list. Please choose another offer."/>
+        <text name="hw_pg_msg_abbruch_limit_test" text="You already have a loan machine in test (%s). Return it or buy it, then you can take the next one."/>
+        <text name="hw_pg_msg_abbruch_fahrzeug" text="The machine cannot be delivered right now. Nothing was booked and nothing parked. Choose another offer or tell the admin."/>
+        <text name="hw_pg_msg_abbruch_laden" text="The machine did not arrive and the programme was ended. Nothing was booked. Choose another offer."/>
+        <text name="hw_pg_msg_abbruch_kultur" text="The crop of the year has changed, the offer is outdated. Reopen the programme list."/>
+        <text name="hw_pg_msg_abbruch_limit_kultur" text="You already take part in the crop of the year. Only one per year."/>
+        <text name="hw_pg_msg_angenommen" text="Loan machine %s is ready for %s month(s) - at the shop area."/>
+        <text name="hw_pg_msg_abholung" text="%s will be collected in one month. You can still buy it for %s (Programmes, buy machine)."/>
+        <text name="hw_pg_msg_auflage_gebuehr" text="Rental fee for %s: condition not met (%s hours). Booked: %s. Next time drive earlier or buy the machine."/>
+        <text name="hw_pg_msg_auflage_einfuehrung" text="The condition for %s was not fully met. During the introduction phase there is no fee yet (from month %s on there is)."/>
+        <text name="hw_pg_msg_auflage_erfuellt" text="Condition for %s met - the low purchase price applied until the end."/>
+        <text name="hw_pg_msg_abgeholt" text="%s was collected by the dealer."/>
+        <text name="hw_pg_msg_kauf_keine_maschine" text="The machine is not on your farm yet. Wait until it is delivered."/>
+        <text name="hw_pg_msg_kauf_nicht_moeglich" text="Purchase is not possible at the moment. Nothing was booked. Tell the admin."/>
+        <text name="hw_pg_msg_kauf_abgelehnt" text="The purchase did not go through (price %s). Nothing was booked. Try again or tell the admin."/>
+        <text name="hw_pg_msg_kauf_geld" text="The account lacks money for the purchase (%s). Sell goods or take a loan and buy again - the machine stays until the end of the test."/>
+        <text name="hw_pg_msg_kauf_sperre" text="This purchase is blocked (%s). Ask the admin whether the machine can be released."/>
+        <text name="hw_pg_msg_gekauft" text="%s is yours now. Bought for %s."/>
+        <text name="hw_pg_msg_geschenkt" text="%s is a gift from the dealer - thanks for the harvest effort!"/>
+        <text name="hw_pg_msg_kultur_des_jahres" text="Crop of the year: %s. Join under Programmes; in the yearly planning choose with or without loan machine."/>
+        <text name="hw_pg_msg_kultur_angenommen" text="You take part in the crop of the year: %s. Counted in December."/>
+        <text name="hw_pg_msg_kultur_ohne_maschine" text="There is no loan machine for this crop right now. You take part without a machine (full premium per hectare)."/>
+        <text name="hw_pg_msg_kultur_maschine" text="Your harvest machine for the crop of the year has arrived: %s."/>
+        <text name="hw_pg_msg_kultur_erfuellt" text="Crop of the year %s: %s hectares grown, premium %s credited."/>
+        <text name="hw_pg_msg_kultur_verfehlt" text="Crop of the year %s: only %s hectares grown, %s needed. No premium, no penalty. Next year there is a new crop."/>
+        <text name="hw_pg_msg_bluehstreifen_ok" text="Flower strips: %s hectares recognised, %s credited. Thanks from the bees!"/>
+        <text name="hw_pg_msg_bluehstreifen_nichts" text="Flower strips: no whole farmland was grass throughout. No premium this year - sign up again in March."/>
+        <text name="hw_pg_msg_tierwohl_ok" text="Animal welfare premium: %s good months, %s credited."/>
+        <text name="hw_pg_msg_tierwohl_nichts" text="Animal welfare premium: not a single month without a shortfall this year. Watch straw, feed and space."/>
+        <text name="hw_pg_msg_diesel_ok" text="Agricultural diesel refund: for %s diesel costs you get %s back."/>
+        <text name="hw_pg_msg_p8_moeglich" text="%s bought: you can apply for a machinery grant of %s (menu, programmes)."/>
+        <text name="hw_pg_msg_p8_aus" text="The machinery grant is switched off at the moment."/>
+        <text name="hw_pg_msg_p8_jahr" text="You already received a machinery grant this year. Next year again."/>
+        <text name="hw_pg_msg_p8_unbekannt" text="There is no grant application for this machine. Only for bought machines, not loan machines."/>
+        <text name="hw_pg_msg_p8_frist" text="The deadline for this application has passed (until the end of the month after purchase)."/>
+        <text name="hw_pg_msg_p8_deckel" text="The yearly premium limit is reached - nothing is left for this grant. Possible again next year."/>
+        <text name="hw_pg_msg_p8_bewilligt" text="Machinery grant for %s approved: %s. Keep the machine for %s months, otherwise you repay pro rata."/>
+        <text name="hw_pg_msg_p8_rueckzahlung" text="%s sold before the holding period ended: %s of the grant repaid pro rata (%s months of holding period left)."/>
+        <text name="hw_pg_menu_titel" text="Programmes"/>
+        <text name="hw_pg_menu_kultur" text="Crop of the year"/>
+        <text name="hw_pg_menu_kultur_info" text="Accept under Programmes; with or without machine in the yearly planning"/>
+        <text name="hw_pg_menu_bis" text="%s month(s) left"/>
+        <text name="hw_pg_menu_p8_antrag_info" text="Grant possible: %s, application %s more month(s)"/>
+        <text name="hw_pg_menu_halt" text="Machine holding period"/>
+        <text name="hw_pg_menu_halt_info" text="%s month(s) left; repay if sold today: %s"/>
+        <text name="hw_pg_due_abholung" text="Loan machine %s is collected at the turn of the month, purchase price %s"/>
+        <text name="hw_pg_due_bluehstreifen" text="Flower strips: evaluation and premium"/>
+        <text name="hw_pg_due_haltefrist" text="Holding period for %s ends"/>
+        <text name="hw_pg_due_p8_antrag" text="Apply for grant for %s (last month)"/>
+    </texts>
+</l10n>
