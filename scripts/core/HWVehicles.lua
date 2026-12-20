@@ -265,8 +265,8 @@ end
 -- danach noch einmal selbst (V.setSellCheck) und bucht.
 --   HW.vehicles.setSellConfirm("bank", function(vehicle) return nil | { erlaubt = true|false, text = "..." } end)   -- C
 --   nil = kein Fenster noetig (Fahrzeug nicht finanziert)
--- UNGETESTET im Spiel: die Huelle an Connection.sendEvent; ob ein Verkaufsfenster des Spiels nach einem Abbruch
--- auf eine Antwort wartet.
+-- Im Spiel gesehen (0.3.94): Huelle und Fenster kommen. Das Spiel wartet nach dem Senden auf die Antwort des
+-- Servers - bei Nein und bei "Geld reicht nicht" bekommt es sie deshalb von V.sellAbort.
 function V.setSellConfirm(modulId, fn)
     if type(fn) ~= "function" then return false end
     V.sellConfirm = function(vehicle, erloes)
@@ -317,6 +317,65 @@ end
 V.confirmQueue = {}
 V.confirmOpen = false
 
+-- C: dem Spiel sagen, dass der angehaltene Verkauf NICHT stattfindet (Lauf 0.3.94: nach "Nein" blieb das
+-- Warte-Fenster "Das Fahrzeug/Geraet wird verkauft ..." fuer immer stehen - das Spiel wartet auf die Antwort des
+-- Servers, und die kam nie). Hier laeuft deshalb auf dem Spieler-PC dieselbe Antwort ab, die der Server bei einem
+-- abgelehnten Verkauf schickt (SELL_NO_PERMISSION, fuenf Werte): Das Spiel raeumt sein Warte-Fenster dann selbst
+-- weg. Die Meldung, die es dabei zeigt, bekommt unseren Text. Greift das nicht, wird das Warte-Fenster direkt
+-- geschlossen und der Text selbst gezeigt. Liefert true, wenn das Spiel die Antwort angenommen hat.
+-- UNGETESTET im Spiel (der Spielcode des Warte-Fensters ist nicht einsehbar).
+function V.sellAbort(e, text)
+    local gezeigt = false
+    local origShow = type(InfoDialog) == "table" and InfoDialog.show or nil
+    local origGui = type(g_gui) == "table" and g_gui.showInfoDialog or nil
+    if origShow ~= nil then
+        InfoDialog.show = function(t, ...)
+            gezeigt = true
+            return origShow(text or t, ...)
+        end
+    end
+    if origGui ~= nil then
+        g_gui.showInfoDialog = function(gui, args, ...)
+            gezeigt = true
+            if text ~= nil and type(args) == "table" then args.text = text end
+            return origGui(gui, args, ...)
+        end
+    end
+    local okA, errA = pcall(function()
+        local state = SellVehicleEvent.SELL_NO_PERMISSION
+        if state == nil or type(SellVehicleEvent.newServerToClient) ~= "function" then error("SELL_NO_PERMISSION/newServerToClient fehlt") end
+        local vehicle = findVehicle(e.event)
+        local owned = vehicle == nil or VehiclePropertyState == nil or vehicle.propertyState == VehiclePropertyState.OWNED
+        local farmId = (vehicle ~= nil and ownerOf(vehicle)) or HW.net.ownFarmId() or 0
+        local antwort = SellVehicleEvent.newServerToClient(state, 0, e.event.isDirectSell == true, owned, farmId)
+        antwort:run(e.conn)
+    end)
+    if origShow ~= nil then InfoDialog.show = origShow end
+    if origGui ~= nil then g_gui.showInfoDialog = origGui end
+    if not okA then
+        HW.warnOnce("sellabort", "Verkauf abgebrochen: das Spiel nimmt die Absage nicht an (" .. tostring(errA) .. ") - Warte-Fenster wird direkt geschlossen")
+        pcall(function() if type(MessageDialog.hide) == "function" then MessageDialog.hide() end end)
+        pcall(function() if type(g_gui.closeDialogByName) == "function" then g_gui:closeDialogByName("MessageDialog") end end)
+    end
+    if not gezeigt and text ~= nil then pcall(function() InfoDialog.show(tostring(text)) end) end
+    HW.log("core", string.format("Verkauf nicht ausgefuehrt: Absage an das Spiel %s, Meldung %s", okA and "angenommen" or "gescheitert",
+        gezeigt and "vom Spiel (mit unserem Text)" or "eigenes Fenster"))
+    return okA
+end
+
+-- C, je Frame: Aufgaben, die erst NACH dem laufenden Aufruf des Spiels dran sind (das Spiel oeffnet sein
+-- Warte-Fenster rund um das Senden des Verkaufs; eine Absage im selben Augenblick kaeme zu frueh)
+V.later = {}
+function V.update(dt)
+    if #V.later == 0 then return end
+    local list = V.later
+    V.later = {}
+    for _, fn in ipairs(list) do
+        local ok, err = pcall(fn)
+        if not ok then HW.warnOnce("sellater", "Verkaufs-Bestaetigung: " .. tostring(err)) end
+    end
+end
+
 function V.confirmNext()
     local e = table.remove(V.confirmQueue, 1)
     if e == nil then
@@ -326,16 +385,23 @@ function V.confirmNext()
     V.confirmOpen = true
     if e.info.erlaubt == false then
         HW.log("core", "Verkauf angehalten: Geld reicht nicht fuer die Restsumme")
-        InfoDialog.show(tostring(e.info.text))
-        return V.confirmNext()
+        V.later[#V.later + 1] = function()
+            V.sellAbort(e, tostring(e.info.text))
+            V.confirmNext()
+        end
+        return
     end
     YesNoDialog.show(function(yes)
         if not yes then
             HW.log("core", "Verkauf abgebrochen (Bestaetigungsfenster)")
+            V.sellAbort(e, HW.menu.text("hw_core_verkauf_abbruch"))
         else
             rawset(e.event, "hwBestaetigt", true)
             local okS, errS = pcall(e.orig, e.conn, e.event, unpackFn(e.rest))
-            if not okS then HW.warnOnce("sellsend", "Verkauf nach der Bestaetigung nicht sendbar: " .. tostring(errS)) end
+            if not okS then
+                HW.warnOnce("sellsend", "Verkauf nach der Bestaetigung nicht sendbar: " .. tostring(errS))
+                V.sellAbort(e, HW.menu.text("hw_core_verkauf_fehler"))
+            end
         end
         V.confirmNext()
     end, nil, tostring(e.info.text))
@@ -401,49 +467,135 @@ function V.find(farmId, uid)
     return found
 end
 
+-- SC: Dateipfad eines Ladenartikels so, dass ihn auch der andere Rechner versteht. Mod-Fahrzeuge liegen auf jedem
+-- PC in einem anderen Ordner; das Spiel hat dafuer eine eigene Schreibweise (Lauf 0.3.94: Die Finanzierung eines
+-- Geraets scheiterte mit "Fahrzeug oder Ausstattung unbekannt").
+function V.netFilename(xmlFilename)
+    local res = xmlFilename
+    pcall(function()
+        if NetworkUtil ~= nil and NetworkUtil.convertToNetworkFilename ~= nil then
+            res = NetworkUtil.convertToNetworkFilename(xmlFilename) or xmlFilename
+        end
+    end)
+    return res
+end
+
+local function tail(path)
+    path = string.lower(string.gsub(tostring(path), "\\", "/"))
+    return string.match(path, "/mods/(.+)$") or string.match(path, "^%$moddir%$(.+)$")
+end
+
+-- S: Ladenartikel zu einem Pfad finden: wie er ist, aus der Netz-Schreibweise, zuletzt ueber "Mod-Ordner/Datei".
+function V.resolveItem(xmlFilename)
+    if type(xmlFilename) ~= "string" then return nil end
+    local item = nil
+    pcall(function() item = g_storeManager:getItemByXMLFilename(xmlFilename) end)
+    if item ~= nil then return item end
+    pcall(function()
+        if NetworkUtil ~= nil and NetworkUtil.convertFromNetworkFilename ~= nil then
+            item = g_storeManager:getItemByXMLFilename(NetworkUtil.convertFromNetworkFilename(xmlFilename))
+        end
+    end)
+    if item ~= nil then return item end
+    local ende = tail(xmlFilename)
+    if ende == nil then return nil end
+    pcall(function()
+        local items = (type(g_storeManager.getItems) == "function" and g_storeManager:getItems()) or g_storeManager.items or {}
+        for _, kandidat in pairs(items) do
+            if item == nil and type(kandidat) == "table" and tail(kandidat.xmlFilename or "") == ende then item = kandidat end
+        end
+    end)
+    return item
+end
+
 -- SC: Preis eines neuen Fahrzeugs laut Laden, mit der gewaehlten Ausstattung. nil, wenn es das Fahrzeug nicht gibt.
 -- Der Server rechnet immer selbst und nimmt nie einen Preis vom Spieler-PC.
--- streng = true (Server, vor einer Finanzierung): jede Ausstattung muss das Fahrzeug kennen (Name bekannt, ganze
--- Zahl im Bereich), und ein Fehler der Preisberechnung fuehrt zu nil statt zum Grundpreis (Durchsicht M9).
+-- streng = true (Server, vor einer Finanzierung): die Ausstattung muss aus Name -> ganze Zahl bestehen, und ein
+-- Fehler der Preisberechnung fuehrt zu nil statt zum Grundpreis (Durchsicht M9). Dritter Rueckgabewert bei nil:
+-- der Grund fuers Log ("artikel", "ausstattung", "preis").
 function V.priceOf(xmlFilename, configurations, streng)
-    local item, price = nil, nil
-    pcall(function() item = g_storeManager:getItemByXMLFilename(xmlFilename) end)
-    if item == nil then return nil end
-    if streng and not V.configOk(item, configurations) then return nil end
+    local item, price = V.resolveItem(xmlFilename), nil
+    if item == nil then return nil, nil, "artikel" end
+    if streng and not V.configOk(item, configurations) then return nil, nil, "ausstattung" end
     local okP = pcall(function()
         if StoreItemUtil ~= nil and StoreItemUtil.getDefaultPrice ~= nil then
             price = StoreItemUtil.getDefaultPrice(item, configurations or {})
         end
     end)
-    if streng and not okP and next(configurations or {}) ~= nil then return nil end
+    if streng and not okP and next(configurations or {}) ~= nil then return nil, nil, "preis" end
     price = tonumber(price) or tonumber(item.price)
-    if price == nil then return nil end
+    if price == nil then return nil, nil, "preis" end
     return math.floor(price + 0.5), item
 end
 
--- S: Passt die Ausstattung zum Artikel? Schluessel = Text, Wert = ganze Zahl ab 1; kennt der Artikel seine
--- Ausstattungen (item.configurations), muss der Name dort stehen und die Zahl im Bereich liegen.
+-- S: Ist die Ausstattung der Form nach in Ordnung? Schluessel = Text, Wert = ganze Zahl ab 1, hoechstens 64 Stueck.
 function V.configOk(item, configurations)
     if configurations == nil then return true end
     if type(configurations) ~= "table" then return false end
-    local bekannt = type(item.configurations) == "table" and item.configurations or nil
     local zahl = 0
     for key, v in pairs(configurations) do
         zahl = zahl + 1
         if zahl > 64 or type(key) ~= "string" or type(v) ~= "number" or v < 1 or v ~= math.floor(v) then return false end
-        if bekannt ~= nil then
-            local liste = bekannt[key]
-            if type(liste) ~= "table" or v > #liste then return false end
-        end
     end
     return true
+end
+
+-- S: Ausstattung auf das beschraenken, was der Artikel kennt (Name bekannt, Zahl im Bereich). Liefert die bereinigte
+-- Tabelle und die Namen, die wegfielen. Faellt etwas weg, das Geld kostet, weicht der Preis des Servers vom gezeigten
+-- ab - und der Antrag wird deshalb abgelehnt ("Angebot hat sich geaendert"). Ein Rueckfall auf den Grundpreis bei
+-- teurer Ausstattung ist so nicht moeglich.
+function V.configClean(item, configurations)
+    local sauber, weg = {}, {}
+    local bekannt = type(item) == "table" and type(item.configurations) == "table" and item.configurations or nil
+    for key, v in pairs(configurations or {}) do
+        local liste = bekannt ~= nil and bekannt[key] or nil
+        if bekannt == nil or (type(liste) == "table" and v <= #liste) then sauber[key] = v else weg[#weg + 1] = tostring(key) end
+    end
+    table.sort(weg)
+    return sauber, weg
+end
+
+-- S: Gebrauchtangebot des Haendlers zu einem Artikel finden. wahl = { id, preis, op } vom Spieler-PC (nur zum
+-- Wiederfinden; Preis und Zustand nimmt der Server aus SEINEM Angebot). Liefert das Angebot und seine Liste.
+function V.findSale(item, wahl)
+    local found, sys = nil, nil
+    pcall(function()
+        sys = g_currentMission.vehicleSaleSystem
+        local preis, op = tonumber(wahl.preis), tonumber(wahl.op)
+        for _, angebot in ipairs(sys.items or {}) do
+            if found == nil and type(angebot) == "table" and V.resolveItem(angebot.xmlFilename) == item then
+                local gleichId = wahl.id ~= nil and angebot.id ~= nil and tostring(angebot.id) == tostring(wahl.id)
+                local gleichPreis = preis ~= nil and math.abs((tonumber(angebot.price) or -1e9) - preis) <= 1
+                local gleichOp = op == nil or angebot.operatingTime == nil or math.abs(tonumber(angebot.operatingTime) - op) <= 1000
+                if gleichPreis and gleichOp and (gleichId or wahl.id == nil or angebot.id == nil) then found = angebot end
+            end
+        end
+    end)
+    return found, sys
+end
+
+-- S: Gebrauchtangebot aus der Liste des Haendlers nehmen (so macht es auch FS25_ServerRules mit eigenen Angeboten)
+function V.removeSale(angebot)
+    local ok = pcall(function()
+        local sys = g_currentMission.vehicleSaleSystem
+        if type(sys.removeSale) == "function" then
+            sys:removeSale(angebot)
+        else
+            for i = #sys.items, 1, -1 do
+                if sys.items[i] == angebot then table.remove(sys.items, i) end
+            end
+        end
+    end)
+    return ok
 end
 
 -- S: ein neues Fahrzeug fuer den Hof am Haendler bereitstellen, OHNE Buchung (die macht der Aufrufer).
 -- Weg wie RedTapes Leihfahrzeuge (Scheme.lua:350-372): VehicleLoadingData mit Ladeplatz am Laden.
 -- cb(ok, vehicles) kommt spaeter, wenn das Fahrzeug geladen ist (oder nicht, z. B. kein Platz am Haendler).
--- Liefert true, wenn das Laden begonnen hat. UNGETESTET im Spiel.
-function V.deliver(farmId, xmlFilename, configurations, cb)
+-- Liefert true, wenn das Laden begonnen hat. Im Spiel gesehen (0.3.94): Neufahrzeug steht beim Haendler.
+-- angebot = Gebrauchtangebot des Haendlers: Das Fahrzeug bekommt dessen Zustand (Betriebsstunden, Alter, Schaden,
+-- Lack). UNGETESTET im Spiel: der Zustand.
+function V.deliver(farmId, xmlFilename, configurations, cb, angebot)
     if not HW.isServer() or HW.state() ~= "normal" or not V.isRealFarm(farmId) then return false end
     local _, item = V.priceOf(xmlFilename, configurations)
     if item == nil or VehicleLoadingData == nil then return false end
@@ -460,12 +612,25 @@ function V.deliver(farmId, xmlFilename, configurations, cb)
         data:setLoadingPlace(g_currentMission.storeSpawnPlaces, g_currentMission.usedStorePlaces)
         data:setPropertyState(VehiclePropertyState.OWNED)
         data:setOwnerFarmId(farmId)
+        if angebot ~= nil and type(data.setSaleItem) == "function" then pcall(function() data:setSaleItem(angebot) end) end
         data:load(function(_, vehicles, state)
             local list = {}
             for _, vehicle in pairs(vehicles or {}) do list[#list + 1] = vehicle end
             local good = loadedOk(state) and #list > 0
             if not good then
                 for _, vehicle in ipairs(list) do pcall(function() vehicle:delete() end) end
+            end
+            if good and angebot ~= nil then
+                local gesetzt = {}
+                for _, vehicle in ipairs(list) do
+                    local function setze(was, fn) if pcall(fn) then gesetzt[was] = true end end
+                    setze("Stunden", function() vehicle:setOperatingTime(tonumber(angebot.operatingTime) or 0) end)
+                    setze("Schaden", function() vehicle:setDamageAmount(tonumber(angebot.damage) or 0, true) end)
+                    setze("Lack", function() vehicle:setWearTotalAmount(tonumber(angebot.wear) or 0, true) end)
+                    setze("Alter", function() vehicle.age = tonumber(angebot.age) or 0 end)
+                end
+                HW.log("core", string.format("Gebrauchtfahrzeug ausgeliefert, Zustand gesetzt: Stunden %s, Schaden %s, Lack %s, Alter %s",
+                    tostring(gesetzt.Stunden == true), tostring(gesetzt.Schaden == true), tostring(gesetzt.Lack == true), tostring(gesetzt.Alter == true)))
             end
             local okCb, errCb = pcall(cb, good, list)
             if not okCb then HW.warnOnce("deliver", "Auslieferung: Rueckruf wirft: " .. tostring(errCb)) end

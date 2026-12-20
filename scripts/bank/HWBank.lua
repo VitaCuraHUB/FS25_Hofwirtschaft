@@ -116,7 +116,12 @@ HW.registerModule({
         { "B9", "fzMax", 1000000, 10000, 16000000 },  -- hoechster Kreditbetrag einer Finanzierung
         { "B9", "fzSummeMax", 2500000, 0, 50000000 }, -- hoechste Summe aller Restschulden eines Hofs (0 = keine Grenze)
         { "B9", "fzNeuAnzahlung", 30, 0, 50 },        -- neuer Kunde / Einfuehrung: Mindestanzahlung in Prozent
-        { "B9", "fzNeuAnzahl", 1, 1, 8 },             -- neuer Kunde / Einfuehrung: so viele Finanzierungen gleichzeitig
+        { "B9", "fzGebrauchtAufschlag", 1, 0, 5 },    -- Zinspunkte mehr bei einem Gebrauchtangebot
+        -- Risiko ueber alle Finanzierungen zusammen (verdeckt, siehe BankFinanz.lua "Risiko der Bank")
+        { "B9", "fzSicherheit", 60, 0, 100 },         -- so viel Prozent des Kaufpreises gelten der Bank als sicher verwertbar
+        { "B9", "fzSicherheitMonat", 1, 0, 5 },       -- je Monat Alter so viel Prozent weniger (hoechstens die Haelfte)
+        { "B9", "fzRisikoBasis", 20000, 0, 1000000 }, -- so viel Ungedecktes traut die Bank jedem Hof zu
+        { "B9", "fzRisikoMonate", 4, 0, 24 },         -- dazu so viele durchschnittliche Monatseinnahmen
         { "B9", "zusageMonate", 1, 1, 6 },
         { "B9", "fzKaufAnteil", 50, 0, 100 },         -- Kaufpreis muss mindestens so viel Prozent des Kredits sein
         -- B4 Guthabenzins und Festgeld

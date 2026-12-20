@@ -95,7 +95,7 @@ st.score = 50
 st.schnitt, st.monate = 5000, 6
 T.ok(not aktion(1, "fz_antrag", { xml = XML, anzahlung = 0, monate = 12 }), "Haushaltspruefung: Raten zu hoch")
 local key = letzteMeldung()
-T.ok(key == "hw_bank_fin_nein" or key == "hw_bank_fin_nein_laufzeit", "Ablehnung nennt nur, was man tun kann: " .. tostring(key))
+T.ok(key == "hw_bank_fin_nein_raten" or key == "hw_bank_fin_nein_laufzeit" or key == "hw_bank_fin_risiko" or key == "hw_bank_fin_risiko_erste", "Ablehnung nennt nur, was man tun kann: " .. tostring(key))
 local text = g_i18n:getText(key, "FS25_Hofwirtschaft")
 T.ok(string.find(text, "40", 1, true) == nil and string.find(text, "%%") == nil, "der Text verraet keine Zahl der Regel")
 st.schnitt, st.monate = 1000000, 6

@@ -135,15 +135,15 @@
         <text name="hw_bank_fin_btn_sonder" text="Extra repayment"/>
         <text name="hw_bank_fin_btn_abloesen" text="Pay off completely"/>
         <text name="hw_bank_fin_sonder_frage" text="How much extra do you want to repay?"/>
-        <text name="hw_bank_fin_ja" text="The bank has approved the financing. %s is ready at the dealer. Instalment %s per month, %d months."/>
-        <text name="hw_bank_fin_nein" text="The bank has declined the financing. Try a higher down payment, a cheaper vehicle or again later."/>
-        <text name="hw_bank_fin_nein_laufzeit" text="The bank has declined this financing. A longer term or a higher down payment might work."/>
+        <text name="hw_bank_fin_ja" text="The bank has approved the financing.&#10;&#10;%s is ready at the dealer.&#10;Down payment %s has been debited.&#10;Instalment %s per month, %d months."/>
+        <text name="hw_bank_fin_nein" text="The bank declines: your payment history is currently too weak. Pay your instalments and bills on time for a while, then it will look better."/>
+        <text name="hw_bank_fin_nein_laufzeit" text="The bank declines this way: the instalment would be too high compared to your income. A longer term or a higher down payment might work."/>
         <text name="hw_bank_fin_nein_mahnung" text="The bank is not financing anything right now: settle your account and the reminder first."/>
         <text name="hw_bank_fin_anzahlung" text="There is not enough money in the account for the down payment."/>
         <text name="hw_bank_fin_klein" text="The amount is too small for the bank to finance. Please buy normally."/>
         <text name="hw_bank_fin_viele" text="You already have as many financings as the bank allows. Pay one off first."/>
         <text name="hw_bank_fin_aus" text="Vehicle financing is switched off on this server."/>
-        <text name="hw_bank_fin_fehler" text="The financing could not be processed. Please try again."/>
+        <text name="hw_bank_fin_fehler" text="Something went wrong at the bank – this is not your fault. Nothing was debited. Please reopen the purchase window and ask again; if it happens again, tell the server operator."/>
         <text name="hw_bank_fin_wartet" text="The bank is processing another financing. Please try again in a moment."/>
         <text name="hw_bank_fin_kein_platz" text="Financing approved, but there is no free space at the dealer. Nothing was charged. Please clear the space and finance again."/>
         <text name="hw_bank_fin_fertig" text="Financing paid off: %s is now entirely yours."/>
@@ -173,11 +173,15 @@
         <text name="hw_bank_fin_recht" text="You do not have the right to buy vehicles in this farm. The farm owner can grant it."/>
         <text name="hw_bank_fin_recht_geld" text="You do not have the right to transfer money in this farm. The farm owner can grant it."/>
         <text name="hw_bank_fin_regeln" text="The server rules do not allow your farm to buy this vehicle - not by financing either."/>
-        <text name="hw_bank_fin_geaendert" text="The offer has changed. Please close the purchase window, open it again and ask once more."/>
+        <text name="hw_bank_fin_geaendert" text="Price or equipment have changed – the bank calculates differently from your window. Nothing was debited. Please close the purchase window, reopen it and ask again."/>
         <text name="hw_bank_fin_gross" text="The bank does not finance that much for a single vehicle (at most %s). A larger down payment helps."/>
         <text name="hw_bank_fin_summe" text="With this financing your vehicle debt would be higher than the bank allows (at most %s). Repay first or pay more up front."/>
         <text name="hw_bank_fin_neu" text="The bank has not known your farm long enough. For the first financing it asks for at least %s %% down payment."/>
-        <text name="hw_bank_fin_neu_eine" text="The bank has not known your farm long enough. Until then there is only one financing at a time."/>
+        <text name="hw_bank_fin_risiko" text="The bank declines: together with your running financings the risk would be too high if your farm could no longer pay. What helps: a higher down payment, a cheaper vehicle – or paying off more of your running financings first."/>
+        <text name="hw_bank_fin_risiko_erste" text="The bank declines: for your farm this amount is too risky without more security. What helps: a higher down payment or a cheaper vehicle."/>
+        <text name="hw_bank_fin_nein_raten" text="The bank declines: all your instalments together would be too high compared to your income. What helps: a higher down payment, a cheaper vehicle – or asking again later when the farm earns more."/>
+        <text name="hw_bank_fin_unbekannt" text="The bank cannot finance this vehicle: the server does not find it in its shop. Please buy it normally and tell the server operator."/>
+        <text name="hw_bank_fin_angebot_weg" text="This used offer no longer exists or has changed. Please reopen the used offers."/>
         <text name="hw_bank_fin_mahnung" text="Reminder from the bank: two instalments in a row are unpaid for %s. Until they are paid there is no new financing. At the third unpaid instalment the bank blocks all loans."/>
         <text name="hw_bank_fin_sperre" text="Credit block: three instalments in a row are unpaid for %s. The bank grants no loans and no financing until an instalment is paid again."/>
     </texts>

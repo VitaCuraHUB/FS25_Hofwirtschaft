@@ -123,5 +123,8 @@
         <text name="hw_core_due_summe" text="Total this month"/>
         <text name="hw_core_due_jetzt" text="%s (next month change)"/>
         <text name="hw_core_fin_d_hinweis" text="Colour and licence plate come as standard. You can change both in the workshop afterwards."/>
+        <text name="hw_core_fin_d_gebraucht" text="Used offer: condition and equipment as offered. The bank charges slightly more interest for used vehicles."/>
+        <text name="hw_core_verkauf_abbruch" text="Sale cancelled. The vehicle stays with you, the financing continues."/>
+        <text name="hw_core_verkauf_fehler" text="The sale could not be sent. The vehicle stays with you. Please try again."/>
     </texts>
 </l10n>

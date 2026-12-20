@@ -123,5 +123,8 @@
         <text name="hw_core_due_summe" text="Summe in diesem Monat"/>
         <text name="hw_core_due_jetzt" text="%s (nächster Monatswechsel)"/>
         <text name="hw_core_fin_d_hinweis" text="Farbe und Kennzeichen kommen in Standard. Beides kannst du danach in der Werkstatt ändern."/>
+        <text name="hw_core_fin_d_gebraucht" text="Gebrauchtangebot: Zustand und Ausstattung wie angeboten. Für Gebrauchte nimmt die Bank etwas mehr Zins."/>
+        <text name="hw_core_verkauf_abbruch" text="Verkauf abgebrochen. Das Fahrzeug bleibt bei dir, die Finanzierung läuft weiter."/>
+        <text name="hw_core_verkauf_fehler" text="Der Verkauf konnte nicht abgeschickt werden. Das Fahrzeug bleibt bei dir. Bitte noch einmal versuchen."/>
     </texts>
 </l10n>

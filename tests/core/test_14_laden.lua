@@ -30,17 +30,33 @@ T.ok(HW.shop.setProvider("probe", provider()), "Anbieter angemeldet")
 screen:setStoreItem(item)
 T.eq(#screen.buyButton.parent.children, 1, "beim zweiten Fahrzeug kein zweiter Knopf")
 T.eq(btn.visible, true, "mit Anbieter sichtbar"); T.eq(btn.disabled, false, "und aktiv")
-screen:setStoreItem({ xmlFilename = XML, price = 5, species = "vehicle" }, nil, { preis = 5 })
-T.eq(btn.disabled, true, "Gebrauchtmarkt-Angebot: keine Finanzierung"); T.eq(btn.visible, false, "Knopf dort gar nicht zu sehen")
+-- Gebrauchtangebot (ab 0.3.95 finanzierbar): Knopf da; der Antrag nennt das Angebot, nicht die Ausstattung des Fensters
+screen.configurations = { motor = 2 }
+screen:setStoreItem(item, nil, { id = 7, price = 61000.4, operatingTime = 3600000, xmlFilename = XML })
+T.eq(btn.disabled, false, "Gebrauchtangebot: Finanzierung moeglich"); T.eq(btn.visible, true, "Knopf zu sehen")
 Stub.toServer, Stub.dialog, g_gui.shown = {}, nil, nil
 btn.onClickCallback()
-T.ok(g_gui.shown == nil and Stub.dialog == nil, "auch ein Klick oeffnet dort nichts")
+T.eq(g_gui.shown, "HWFinanzDialog", "Klick oeffnet das Finanzierungsfenster")
+T.eq(HW.shop.dialog.hwfPrice.text, "Kaufpreis 61000 EUR", "mit dem Preis des Angebots, nicht dem Neupreis")
+T.ok(string.find(HW.shop.dialog.hwfLine6.text, "Gebrauchtangebot", 1, true) ~= nil, "Hinweis: Gebrauchtangebot, etwas mehr Zins")
+HW.shop.dialog:onClickOk()
+local gebr = HW.codec.decode(Stub.toServer[1].event.argText)
+T.ok(type(gebr.sale) == "table" and gebr.sale.id == 7 and gebr.sale.preis == 61000 and gebr.sale.op == 3600000, "Antrag nennt Angebot, Preis und Betriebsstunden")
+T.eq(next(gebr.cfg), nil, "die Ausstattung kommt beim Gebrauchten vom Server, nicht aus dem Fenster"); T.eq(gebr.preis, 61000, "gezeigter Preis reist mit")
+screen:setStoreItem(item, nil, { id = 8 })
+Stub.toServer, Stub.dialog, g_gui.shown = {}, nil, nil
+btn.onClickCallback()
+T.ok(g_gui.shown == nil and Stub.dialog == nil, "Gebrauchtangebot ohne lesbaren Preis: ein Klick oeffnet nichts")
+screen.configurations = {}; HW.shop.dialog.closed = nil
 screen:setStoreItem(item, { configFileName = XML }, nil)
 T.eq(btn.disabled, true, "Umbau eines eigenen Fahrzeugs in der Werkstatt: keine Finanzierung"); T.eq(btn.visible, false, "Knopf nicht zu sehen")
 screen:setStoreItem(item)
 T.ok(btn.visible == true and btn.disabled == false, "Neukauf danach: Knopf wieder da")
 T.eq(screen:updateButtons(item, { configFileName = XML }, nil), "knoepfe", "Auffrischen der Knoepfe laeuft weiter")
-T.ok(btn.visible == false and screen.hwNeukauf == false, "Auffrischen im Umbau schaltet den Knopf ab")
+T.ok(btn.visible == false and screen.hwKaufbar == false, "Auffrischen im Umbau schaltet den Knopf ab")
+screen:setStoreItem(item)
+screen:updateButtons(item, nil, { id = 7, price = 5 })
+T.ok(btn.visible == true, "Auffrischen bei einem Gebrauchtangebot laesst den Knopf stehen")
 screen:setStoreItem(item)
 screen:setStoreItem({ xmlFilename = "x", price = 5, species = "handTool" })
 T.eq(btn.disabled, true, "kein Fahrzeug: keine Finanzierung")
@@ -129,14 +145,46 @@ verkaufe(fz)
 T.eq(gefragtFz, fz, "der Anbieter bekommt das Fahrzeug")
 T.eq(#Stub.toServer, 0, "finanziert: der Verkauf wird angehalten, bis bestaetigt ist")
 T.eq(Stub.dialog.text, "Finanzierung 35000, Erloes 25000, du zahlst 10000", "Fenster zeigt Restsumme, Erloes und Differenz")
+-- Lauf 0.3.94: nach "Nein" blieb das Warte-Fenster des Spiels fuer immer stehen. Das Spiel bekommt jetzt die Absage.
+Stub.waitOpen, Stub.sellAnswers, Stub.infos = true, {}, 0
 Stub.dialog.cb(false)
-T.eq(#Stub.toServer, 0, "Abbrechen: nichts passiert")
+T.eq(#Stub.toServer, 0, "Nein: nichts geht zum Server")
+T.eq(#Stub.sellAnswers, 1, "Nein: das Spiel bekommt die Absage, die sonst der Server schickt")
+T.eq(Stub.waitOpen, false, "Nein: das Warte-Fenster des Spiels ist zu")
+local absage = Stub.sellAnswers[1]
+T.ok(absage.state == SellVehicleEvent.SELL_NO_PERMISSION and absage.sellPrice == 0 and absage.isOwned ~= nil and absage.ownerFarmId == 1, "Absage vollstaendig (fuenf Werte)")
+T.eq(Stub.info, "Verkauf abgebrochen. Das Fahrzeug bleibt bei dir, die Finanzierung läuft weiter.", "die Meldung des Spiels traegt unseren Text")
+T.eq(Stub.infos, 1, "und es gibt nur EIN Fenster")
+T.ok(T.logHas("Absage an das Spiel angenommen"), "steht im Log")
+T.eq(HW.vehicles.confirmOpen, false, "danach ist das naechste Fenster wieder moeglich")
+-- das Spiel nimmt die Absage nicht an: Warte-Fenster direkt schliessen, eigene Meldung
+verkaufe(fz)
+Stub.answerThrows, Stub.infos = true, 0
+local zu = 0
+MessageDialog.hide = function() zu = zu + 1 end
+Stub.dialog.cb(false)
+Stub.answerThrows = nil
+T.eq(zu, 1, "Absage scheitert: das Warte-Fenster wird direkt geschlossen"); T.eq(Stub.infos, 1, "und unser Text kommt als eigenes Fenster")
+T.ok(T.logHas("nimmt die Absage nicht an"), "WARNUNG im Log")
+-- das Spiel zeigt selbst nichts: unser Text kommt trotzdem
+verkaufe(fz)
+Stub.answerSilent, Stub.infos, Stub.info = true, 0, nil
+Stub.dialog.cb(false)
+Stub.answerSilent = nil
+T.eq(Stub.infos, 1, "Spiel zeigt keine Meldung: unser Fenster kommt")
 verkaufe(fz)
 Stub.dialog.cb(true)
 T.eq(#Stub.toServer, 1, "Bestaetigen: der Verkauf geht zum Server"); T.eq(Stub.toServer[1].event.vehicle, fz, "als unveraendertes Verkaufsereignis des Spiels")
 fz.zuTeuer = true
 verkaufe(fz)
-T.eq(#Stub.toServer, 0, "Geld reicht nicht: kein Verkauf"); T.eq(Stub.info, "es fehlen 5000", "das Fenster sagt, wie viel fehlt"); T.eq(Stub.dialog, nil, "und fragt nicht erst")
+T.eq(#Stub.toServer, 0, "Geld reicht nicht: kein Verkauf"); T.eq(Stub.dialog, nil, "und es wird nicht erst gefragt")
+T.eq(Stub.info, nil, "die Absage kommt erst NACH dem Aufruf des Spiels (sein Warte-Fenster ist dann offen)")
+Stub.sellAnswers, Stub.waitOpen = {}, true
+HW.vehicles.update(16)
+T.eq(Stub.info, "es fehlen 5000", "das Fenster sagt, wie viel fehlt"); T.eq(#Stub.sellAnswers, 1, "und das Spiel bekommt die Absage")
+T.eq(Stub.waitOpen, false, "Warte-Fenster zu"); T.eq(HW.vehicles.confirmOpen, false, "Schlange wieder frei")
+HW.vehicles.update(16)
+T.eq(#Stub.sellAnswers, 1, "nur einmal")
 fz.zuTeuer = nil; fz.frei = true
 verkaufe(fz)
 T.eq(#Stub.toServer, 1, "nicht finanziertes Fahrzeug: kein Fenster")

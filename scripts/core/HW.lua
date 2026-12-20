@@ -6,7 +6,7 @@
 -- S = nur Server, C = nur Client, SC = beide. Jeder Aufruf eines Moduls durch den Kern laeuft in pcall.
 
 HW = {
-    VERSION = "0.3.94",
+    VERSION = "0.3.95",
     API = 3,
     modules = {},       -- id -> Definition
     moduleOrder = {},   -- Reihenfolge der Anmeldung
@@ -359,8 +359,9 @@ HW.notices = { sammel = {} }   -- sammel[farmId] = { {textKey=, args=} }
 --   "wichtig"  sofort, auffaellige Einblendung - nur fuer die Faelle aus Bauplan 2.2 "Meldungen"
 -- Argumente werden beim CLIENT in dessen Sprache gesetzt: Text, der mit "hw_" oder "fillType_" beginnt, ist ein
 -- Textschluessel; { geld = 1234 }, { monat = 27 }, { key = "hw_x", ... } wie in Menue-Zellen. Zahlen bleiben Zahlen.
+--   "fenster"  sofort, als Fenster mit OK - fuer die Antwort auf eine Anfrage; ueber HW.notifyTo nur an den Anfrager
 function HW.notify(farmId, stufe, textKey, ...)
-    if stufe == "wichtig" or stufe == "hinweis" then
+    if stufe == "wichtig" or stufe == "hinweis" or stufe == "fenster" then
         if HW.net ~= nil then HW.net.sendNotice(farmId, stufe, textKey, { ... }) end
         return true
     end
@@ -371,6 +372,12 @@ function HW.notify(farmId, stufe, textKey, ...)
     end
     list[#list + 1] = { textKey = textKey, args = { ... } }
     return true
+end
+
+-- S: Meldung nur an EINE Verbindung (den Spieler, der gefragt hat). connection == nil (Einzelspieler, Test): an den Hof.
+function HW.notifyTo(connection, farmId, stufe, textKey, ...)
+    if HW.net == nil then return false end
+    return HW.net.sendNotice(farmId, stufe, textKey, { ... }, connection)
 end
 
 -- ------------------------------------------------------------------ kleiner Kodierer fuer State-Texte

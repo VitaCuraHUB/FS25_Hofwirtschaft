@@ -265,7 +265,8 @@ function N.sendNotice(farmId, stufe, textKey, args, connection)
     local text = encodeArgs(args)
     local targets = connection ~= nil and { connection } or connectionsOfFarm(farmId)
     for _, conn in ipairs(targets) do
-        conn:sendEvent(HWNoticeEvent.new(farmId, stufe, textKey, text))
+        local okS, errS = pcall(function() conn:sendEvent(HWNoticeEvent.new(farmId, stufe, textKey, text)) end)
+        if not okS then HW.warnOnce("noticesend", "Meldung nicht sendbar: " .. tostring(errS)) end
     end
     if HW.isClient() and connection == nil then N.receiveNotice(farmId, stufe, textKey, text) end
     return true
@@ -305,6 +306,13 @@ function N.receiveNotice(farmId, stufe, textKey, argText)
         return text
     end
     if stufe == "info" then return text end      -- stille Zeile fuer die Uebersicht
+    if stufe == "fenster" then
+        -- Antwort auf eine Anfrage des Spielers: als Fenster mit OK, damit man sie ganz lesen kann (Lauf 0.3.94:
+        -- die Einblendung oben rechts wurde von der Anzeige einer anderen Mod verdeckt)
+        local okD = pcall(function() InfoDialog.show(text) end)
+        if okD then return text end
+        stufe = "wichtig"
+    end
     pcall(function()
         local kind = FSBaseMission.INGAME_NOTIFICATION_INFO
         if stufe == "wichtig" then kind = FSBaseMission.INGAME_NOTIFICATION_CRITICAL end

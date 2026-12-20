@@ -93,7 +93,7 @@ local function createDialog()
         local ctx = self.hwCtx
         local pct = ctx.stufen.anzahlungen[self.hwAnzIndex] or ctx.stufen.anzahlungen[1]
         local monate = ctx.stufen.laufzeiten[self.hwLzIndex] or ctx.stufen.laufzeiten[1]
-        return pct, monate, ctx.provider.rechne(ctx.farmId, ctx.preis, pct, monate)
+        return pct, monate, ctx.provider.rechne(ctx.farmId, ctx.preis, pct, monate, ctx.sale ~= nil)
     end
 
     function cls:hwRefresh()
@@ -112,7 +112,7 @@ local function createDialog()
         set(self.hwfLabelAnz, T("hw_core_fin_d_label_anz"))
         set(self.hwfLabelLz, T("hw_core_fin_d_label_lz"))
         set(self.hwfOk, T("hw_core_fin_d_ok"))
-        set(self.hwfLine6, T("hw_core_fin_d_hinweis"))
+        set(self.hwfLine6, T(ctx.sale ~= nil and "hw_core_fin_d_gebraucht" or "hw_core_fin_d_hinweis"))
         local anz, lz = {}, {}
         for i, pct in ipairs(ctx.stufen.anzahlungen) do anz[i] = T("hw_core_fin_d_anz_wahl", pct, HW.menu.cell({ geld = math.floor(ctx.preis * pct / 100 + 0.5) })) end
         for i, m in ipairs(ctx.stufen.laufzeiten) do lz[i] = T("hw_core_fin_d_lz_wahl", m) end
@@ -146,7 +146,7 @@ local function createDialog()
         if ctx ~= nil then
             -- Preis und Rate, die der Spieler gesehen hat, reisen mit: weicht die Rechnung des Servers ab, lehnt er ab
             HW.net.sendAction(ctx.provider.modul, ctx.provider.aktion, { xml = ctx.xml, anzahlung = pct, monate = monate, cfg = ctx.cfg or {},
-                preis = ctx.preis, rate = a.rate })
+                preis = ctx.preis, rate = a.rate, sale = ctx.sale })
         end
     end
 
@@ -175,7 +175,8 @@ function S.loadDialog()
 end
 
 -- C: Finanzierung fuer ein Fahrzeug anbieten. Erst das eine Fenster; scheitert es, die zwei Auswahllisten.
-function S.start(storeItem, preis, cfg)
+-- sale = { id, preis, op } bei einem Gebrauchtangebot (sonst nil)
+function S.start(storeItem, preis, cfg, sale)
     local p = S.provider
     if not providerOn() or storeItem == nil or preis == nil or preis <= 0 then return false end
     local farmId = HW.net.ownFarmId()
@@ -185,19 +186,19 @@ function S.start(storeItem, preis, cfg)
         return false
     end
     if S.loadDialog() then
-        S.dialog.hwCtx = { provider = p, farmId = farmId, preis = preis, stufen = stufen, xml = storeItem.xmlFilename,
-            name = storeItem.name, cfg = cfg }
+        S.dialog.hwCtx = { provider = p, farmId = farmId, preis = preis, stufen = stufen, xml = HW.vehicles.netFilename(storeItem.xmlFilename),
+            name = storeItem.name, cfg = cfg, sale = sale }
         -- showDialog wirft bei einem kaputten Fenster nicht, sondern liefert nil: deshalb den Rueckgabewert pruefen
         local shown = nil
         local ok, err = pcall(function() shown = g_gui:showDialog("HWFinanzDialog") end)
         if ok and shown ~= nil then return true end
         HW.warnOnce("findialogshow", "Finanzierungsfenster nicht anzeigbar, Rueckfall auf Auswahllisten: " .. tostring(ok and "showDialog liefert nichts" or err))
     end
-    return S.startListen(storeItem, preis, cfg, stufen)
+    return S.startListen(storeItem, preis, cfg, stufen, sale)
 end
 
 -- C: Rueckfall - der Dialog in drei Schritten mit den Auswahllisten des Spiels
-function S.startListen(storeItem, preis, cfg, stufen)
+function S.startListen(storeItem, preis, cfg, stufen, sale)
     local p = S.provider
     local farmId = HW.net.ownFarmId()
     local anzTexte = {}
@@ -209,7 +210,7 @@ function S.startListen(storeItem, preis, cfg, stufen)
         local pct = stufen.anzahlungen[i1]
         local lzTexte, angebote = {}, {}
         for i, monate in ipairs(stufen.laufzeiten) do
-            local a = p.rechne(farmId, preis, pct, monate)
+            local a = p.rechne(farmId, preis, pct, monate, sale ~= nil)
             angebote[i] = a
             lzTexte[i] = T("hw_core_fin_lz_zeile", monate, string.format("%.2f", a.zins), HW.menu.cell({ geld = a.rate }), HW.menu.cell({ geld = a.gesamt }))
         end
@@ -219,8 +220,8 @@ function S.startListen(storeItem, preis, cfg, stufen)
             local monate = stufen.laufzeiten[i2]
             YesNoDialog.show(function(yes)
                 if not yes then return end
-                HW.net.sendAction(p.modul, p.aktion, { xml = storeItem.xmlFilename, anzahlung = pct, monate = monate, cfg = cfg or {},
-                    preis = preis, rate = a.rate })
+                HW.net.sendAction(p.modul, p.aktion, { xml = HW.vehicles.netFilename(storeItem.xmlFilename), anzahlung = pct, monate = monate, cfg = cfg or {},
+                    preis = preis, rate = a.rate, sale = sale })
             end, nil, T("hw_core_fin_zusammen", tostring(storeItem.name or ""), HW.menu.cell({ geld = preis }), HW.menu.cell({ geld = a.anzahlung }),
                 HW.menu.cell({ geld = a.betrag }), monate, string.format("%.2f", a.zins), HW.menu.cell({ geld = a.rate }), HW.menu.cell({ geld = a.gesamt })))
         end, T("hw_core_fin_titel"), T("hw_core_fin_lz_frage", pct), lzTexte)
@@ -228,12 +229,24 @@ function S.startListen(storeItem, preis, cfg, stufen)
     return true
 end
 
+-- C: das Gebrauchtangebot, das das Kauffenster gerade zeigt, als kleine Tabelle fuer den Server (oder nil)
+function S.saleOf(screen, saleItem)
+    local sale = saleItem or screen.saleItem
+    if type(sale) ~= "table" then return nil end
+    local preis = tonumber(sale.price)
+    if preis == nil or preis <= 0 then return nil end
+    return { id = (type(sale.id) == "number" or type(sale.id) == "string") and sale.id or nil, preis = math.floor(preis + 0.5),
+        op = tonumber(sale.operatingTime) }
+end
+
 -- Knopf am Kauffenster anlegen bzw. auffrischen (bei jedem Fahrzeugwechsel im Fenster)
--- vehicle ~= nil = Umbau eines eigenen Fahrzeugs in der Werkstatt, saleItem ~= nil = Gebrauchtangebot: In beiden
--- Faellen zeigt das Fenster einen anderen Preis als den Neupreis - dort gibt es den Knopf nicht (Durchsicht S1).
+-- vehicle ~= nil = Umbau eines eigenen Fahrzeugs in der Werkstatt: dort gibt es den Knopf nicht (Durchsicht S1).
+-- saleItem ~= nil = Gebrauchtangebot: finanzierbar (Wunsch Alex 20.12.2026). Der Grund fuer S1 - das Fenster zeigt
+-- einen anderen Preis als den Neupreis - ist dort so geloest: Der Server nimmt Preis, Ausstattung und Zustand aus
+-- SEINEM Angebot und lehnt ab, wenn der gezeigte Preis davon abweicht.
 function S.refreshButton(screen, storeItem, vehicle, saleItem)
-    local neukauf = vehicle == nil and saleItem == nil and screen.saleItem == nil
-    screen.hwNeukauf = neukauf
+    local kaufbar = vehicle == nil
+    screen.hwKaufbar = kaufbar
     local buy = screen.buyButton
     if buy == nil then
         HW.warnOnce("shopbutton", "Kauffenster: Kaufen-Knopf nicht gefunden - kein Knopf 'Finanzieren'")
@@ -253,15 +266,17 @@ function S.refreshButton(screen, storeItem, vehicle, saleItem)
     button.text = T("hw_core_btn_finanzieren")
     pcall(function() button:setText(T("hw_core_btn_finanzieren")) end)
     local p = S.provider
-    local ok = providerOn() and storeItem ~= nil and neukauf
+    local ok = providerOn() and storeItem ~= nil and kaufbar
     if ok and type(p.moeglich) == "function" then ok = p.moeglich(storeItem) == true end
     if ok and StoreSpecies ~= nil and storeItem.species ~= nil then ok = storeItem.species == StoreSpecies.VEHICLE end
     button.onClickCallback = function()
-        if not screen.hwNeukauf or screen.saleItem ~= nil then return end      -- Umbau oder Gebrauchtangebot: nie finanzieren
-        local preis = S.screenPrice(screen, storeItem)
-        S.start(storeItem, preis, S.screenConfig(screen))
+        if not screen.hwKaufbar then return end      -- Umbau in der Werkstatt: nie finanzieren
+        local sale = S.saleOf(screen, saleItem)
+        if sale == nil and (saleItem ~= nil or screen.saleItem ~= nil) then return end      -- Gebrauchtangebot ohne lesbaren Preis
+        local preis = sale ~= nil and sale.preis or S.screenPrice(screen, storeItem)
+        S.start(storeItem, preis, sale == nil and S.screenConfig(screen) or {}, sale)
     end
-    pcall(function() button:setVisible(providerOn() and neukauf) end)
+    pcall(function() button:setVisible(providerOn() and kaufbar) end)
     pcall(function() button:setDisabled(not ok) end)
     pcall(function() buy.parent:invalidateLayout() end)
     return true
@@ -288,9 +303,9 @@ function S.install()
             pcall(function()
                 local button = self.hwFinanceButton
                 if button == nil then return end
-                -- hier nur ABschalten: ob es ein Neukauf ist, entscheidet setStoreItem
-                if vehicle ~= nil or saleItem ~= nil or self.saleItem ~= nil then
-                    self.hwNeukauf = false
+                -- hier nur ABschalten (Werkstatt): ob finanziert werden kann, entscheidet setStoreItem
+                if vehicle ~= nil then
+                    self.hwKaufbar = false
                     button:setVisible(false)
                     button:setDisabled(true)
                 end

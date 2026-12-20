@@ -82,8 +82,7 @@ T.ok(not aktion(1, "fz_antrag", { xml = XML, anzahlung = 0, monate = 24 }), "S5:
 T.eq(meldung(c), "hw_bank_fin_neu", "S5: Grund: neuer Kunde")
 T.ok(not aktion(1, "fz_antrag", { xml = XML, anzahlung = 20, monate = 24 }), "S5: 20 % reichen auch nicht")
 T.ok(aktion(1, "fz_antrag", { xml = XML, anzahlung = 30, monate = 24 }), "S5: mit 30 % Anzahlung geht die erste")
-T.ok(not aktion(1, "fz_antrag", { xml = XML, anzahlung = 50, monate = 24 }), "S5: eine zweite gibt es fuer neue Kunden nicht")
-T.eq(meldung(c), "hw_bank_fin_neu_eine", "S5: mit Grund")
+T.ok(aktion(1, "fz_antrag", { xml = XML, anzahlung = 50, monate = 24 }), "ab 0.3.95: eine zweite geht, wenn das Gesamtrisiko passt (50 % Anzahlung = voll gedeckt)")
 -- Einfuehrungsphase zaehlt wie neuer Kunde
 setup()
 HW.settings.introStart["B9"] = HW.month()
@@ -169,8 +168,12 @@ T.ok(HW.vehicles.rulesAllow(1, g_storeManager.items[TEUER]), "S6: ohne ServerRul
 setup()
 f1.money = 500000
 g_storeManager.items[XML].configurations = { motor = { {}, {}, {} } }
-T.ok(not aktion(1, "fz_antrag", { xml = XML, anzahlung = 0, monate = 24, cfg = { motor = 9 } }), "M9: Ausstattung ausserhalb des Bereichs: abgelehnt")
-T.ok(not aktion(1, "fz_antrag", { xml = XML, anzahlung = 0, monate = 24, cfg = { gibtsnicht = 1 } }), "M9: unbekannte Ausstattung: abgelehnt")
+-- ab 0.3.95: Unbekanntes wird weggelassen; kostet es Geld, weicht der Preis vom gezeigten ab -> Ablehnung mit Grund
+local cM = Stub.newConnection(1, false)
+T.ok(not aktion(1, "fz_antrag", { xml = XML, anzahlung = 0, monate = 24, cfg = { motor = 9, extra = 2500 }, preis = 150000 }, cM), "M9: Ausstattung ausserhalb des Bereichs und anderer Preis gezeigt: abgelehnt")
+T.eq(meldung(cM), "hw_bank_fin_geaendert", "M9: Grund: Angebot hat sich geaendert")
+T.ok(not aktion(1, "fz_antrag", { xml = XML, anzahlung = 0, monate = 24, cfg = { extra = 2500 }, preis = 102500 }, cM), "M9: unbekannte Ausstattung, die Geld kostet: Server rechnet ohne sie -> abgelehnt")
+T.ok(T.logHas("weggelassen: extra"), "M9: steht im Log")
 T.ok(not aktion(1, "fz_antrag", { xml = XML, anzahlung = 0, monate = 24, cfg = { motor = "2" } }), "M9: Text statt Zahl: abgelehnt")
 T.ok(not aktion(1, "fz_antrag", { xml = XML, anzahlung = 0, monate = 24, cfg = { motor = 1.5 } }), "M9: krumme Zahl: abgelehnt")
 T.eq(#(st.fz or {}), 0, "M9: nichts angelegt")

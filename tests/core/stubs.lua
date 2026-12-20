@@ -171,8 +171,16 @@ function SellVehicleEvent.newServerToClient(state, sellPrice, isDirectSell, isOw
     local e = setmetatable({ state = state, sellPrice = sellPrice, isDirectSell = isDirectSell, isOwned = isOwned, ownerFarmId = ownerFarmId, antwort = true }, SellVehicleEvent_mt)
     return e
 end
+Stub.sellAnswers = {}
 EconomyManager = { DIRECT_SELL_MULTIPLIER = 1.2 }
 NetworkUtil = { getObjectId = function(v) return type(v) == "table" and v.objectId or nil end }
+-- Mod-Pfade: auf jedem Rechner ein anderer Ordner, im Netz "$moddir$Mod/datei.xml"
+function NetworkUtil.convertToNetworkFilename(f) return (string.gsub(f, "^.*/mods/", "$moddir$")) end
+function NetworkUtil.convertFromNetworkFilename(f) return (string.gsub(f, "^%$moddir%$", "S:/server/mods/")) end
+g_currentMission.vehicleSaleSystem = { items = {} }
+function g_currentMission.vehicleSaleSystem:removeSale(item)
+    for i = #self.items, 1, -1 do if self.items[i] == item then table.remove(self.items, i) end end
+end
 Farm.PERMISSION = { BUY_VEHICLE = "buyVehicle", SELL_VEHICLE = "sellVehicle", TRANSFER_MONEY = "transferMoney" }
 function g_currentMission:getHasPlayerPermission(perm, connection, farmId)
     if Stub.permThrows then error("Rechte kaputt") end
@@ -182,6 +190,14 @@ function SellVehicleEvent:writeStream()
     if self.antwort and (self.sellPrice == nil or self.isDirectSell == nil or self.isOwned == nil or self.ownerFarmId == nil) then error("Antwort unvollstaendig") end
 end
 function SellVehicleEvent:run(connection)
+    if self.antwort then
+        -- Antwort des Servers auf dem Spieler-PC: Das Spiel schliesst sein Warte-Fenster und zeigt eine Meldung
+        if Stub.answerThrows then error("Antwort kaputt") end
+        Stub.sellAnswers[#Stub.sellAnswers + 1] = self
+        Stub.waitOpen = false
+        if not Stub.answerSilent then InfoDialog.show("Spiel: keine Berechtigung") end
+        return
+    end
     if Stub.sellThrows then error("Verkauf wirft") end
     if self.sellPrice ~= nil and self.sellPrice ~= 0 then
         g_currentMission:addMoney(self.sellPrice, self.vehicle.ownerFarmId, MoneyType.SHOP_VEHICLE_SELL, true, false)
@@ -280,6 +296,9 @@ function Stub.vehicle(farmId, xml, price)
     function v:getFullName() return "Fahrzeug " .. self.uniqueId end
     function v:getOwnerFarmId() return self.ownerFarmId end
     function v:delete() self.deleted = true end
+    function v:setOperatingTime(t) self.operatingTime = t end
+    function v:setDamageAmount(d) self.damage = d end
+    function v:setWearTotalAmount(w) self.wear = w end
     table.insert(g_currentMission.vehicleSystem.vehicles, v)
     return v
 end
@@ -315,7 +334,7 @@ function ShopConfigScreen.new()
 end
 function ShopConfigScreen:setStoreItem(storeItem, vehicle, saleItem) self.storeItem = storeItem; self.saleItem = saleItem; return "orig" end
 function ShopConfigScreen:updateButtons(storeItem, vehicle, saleItem) return "knoepfe" end
-InfoDialog = { show = function(text) Stub.info = text end }
+InfoDialog = { show = function(text) Stub.info = text; Stub.infos = (Stub.infos or 0) + 1 end }
 
 g_storeManager = { items = {} }
 function g_storeManager:getItemByXMLFilename(path) return self.items[path] end

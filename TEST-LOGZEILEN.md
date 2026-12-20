@@ -1,4 +1,4 @@
-# Testversion 0.3.94 – erwartete Logzeilen je Schritt (für die Hauptsitzung)
+# Testversion 0.3.95 – erwartete Logzeilen je Schritt (für die Hauptsitzung)
 
 Gehört zu `TESTANLEITUNG-ALEX.md`. Server-Log nach `[Hofwirtschaft]` filtern. **Alles im Spiel ungetestet**; die
 Zeilen stammen aus dem Offline-Lauf mit Attrappen. Jede Zeile `WARNUNG` ist ein Befund – bitte ganz melden.
@@ -102,3 +102,14 @@ Die Schritte 1 bis 6 sind reine Anzeige und schreiben keine eigenen Zeilen. Wora
 
 Neue Warnzeilen, die es nicht geben sollte: `Hof-Recht BUY_VEHICLE ist im Spiel nicht abfragbar - nicht geprueft` (dann heißt das Recht im Spiel anders), `Hof-Recht …: Abfrage wirft`, `ServerRules ist geladen, aber die Kaufregeln sind nicht lesbar - Finanzierung wird abgelehnt`, `Finanzierungsfenster nicht ladbar/anzeigbar, Rueckfall auf Auswahllisten`, `Auslieferung ohne Rueckmeldung seit ueber 60 Sekunden`.
 Monatswechsel mit offener Rate: `… nicht abbuchbar (Konto …, faellig …, offen in Folge n)`; bei drei in Folge `Kreditsperre (drei Raten der Finanzierung n in Folge offen)`.
+
+## Nachtrag 0.3.95 (nach Alex' Test von 0.3.94) – Schritte der Anleitung 0.3.95
+
+2. Server: `[bank] Hof 1: Finanzierung n angenommen: …`. Scheitert es wieder, steht jetzt der Grund da: `Finanzierung abgelehnt (Fahrzeug im Laden des Servers nicht gefunden: <Pfad>)` – den Pfad bitte melden – oder `Angebot weicht ab: gezeigt Preis … / Rate …, Server Preis … / Rate …`, davor ggf. `Ausstattung, die der Server an … nicht kennt, weggelassen: <Namen>`. (0.3.94 scheiterte hier mit „Fahrzeug oder Ausstattung unbekannt"; vermutete Ursache: Pfad eines Mod-Fahrzeugs oder eine Ausstattung, die der Server nicht kennt. Beides ist jetzt abgefangen, die Ursache selbst ist nicht belegt.)
+3. Server: `[bank] Hof 1: Risiko zu hoch: ungedeckt bisher … + neu … > Rahmen …` und `Finanzierung abgelehnt (Gesamtrisiko)`. Die Zahlen nicht an Alex weitergeben.
+5. Server: `[core] Gebrauchtfahrzeug ausgeliefert, Zustand gesetzt: Stunden true, Schaden true, Lack true, Alter true` – jedes `false` ist ein Befund (Funktion heißt im Spiel anders). Dann `[bank] … Gebrauchtangebot aus der Liste des Haendlers genommen: true` und `Finanzierung n angenommen: … (gebraucht), …`. Ablehnung `Gebrauchtangebot nicht (mehr) da` trotz sichtbarem Angebot = Befund (Angebot auf dem Server nicht wiedergefunden).
+7./8. Client: `[core] Verkauf abgefangen: …`, `Verkauf abgebrochen (Bestaetigungsfenster)`, dann **`[core] Verkauf nicht ausgefuehrt: Absage an das Spiel angenommen, Meldung vom Spiel (mit unserem Text)`**. Steht dort `gescheitert` oder die WARNUNG `das Spiel nimmt die Absage nicht an (…)`, greift der Notbehelf (Warte-Fenster direkt schließen) – bitte den Text in der Klammer melden. `Meldung eigenes Fenster` heißt: Das Spiel hat selbst nichts gezeigt.
+9. Server wie bisher: `finanziertes Fahrzeug verkauft (Finanzierung n): Erloes …, an die Bank …`.
+11. Client: `[core] Verkauf angehalten: Geld reicht nicht fuer die Restsumme`, einen Frame später `Verkauf nicht ausgefuehrt: …`.
+
+Neue Warnzeilen, die es nicht geben sollte: `Finanzierungsantrag wirft: …`, `Meldung nicht sendbar: …`, `Verkaufs-Bestaetigung: …`.

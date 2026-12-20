@@ -81,7 +81,7 @@ Einstellungen (`hofwirtschaft.xml` auf dem Server) und ohne Umbau änderbar.
 |---|---|---|
 | F-1 | Höchstbetrag je Finanzierung | 1.000.000 € Kredit je Fahrzeug (Einstellung `fzMax`). Teurere Fahrzeuge brauchen mehr Anzahlung. |
 | F-2 | Höchstsumme aller Finanzierungen eines Hofs | 2.500.000 € Restschuld (`fzSummeMax`, 0 = keine Grenze), höchstens 8 Finanzierungen. |
-| F-3 | Neuer Hof oder Einführungsphase | Solange die Bank weniger als 3 Monate Einnahmen kennt (oder die Einführungsphase läuft): mindestens 30 % Anzahlung (`fzNeuAnzahlung`) und nur eine Finanzierung auf einmal (`fzNeuAnzahl`). Vorher gab es hier gar keine Grenze. Zu streng oder zu locker? |
+| F-3 | Neuer Hof oder Einführungsphase | Solange die Bank weniger als 3 Monate Einnahmen kennt (oder die Einführungsphase läuft): mindestens 30 % Anzahlung (`fzNeuAnzahlung`). Die Regel „nur eine Finanzierung auf einmal" gibt es seit 0.3.95 nicht mehr (ersetzt durch F-11). |
 | F-4 | Nicht bezahlte Raten | Jede offene Rate kostet Punkte in der Zahlungshistorie. Zwei in Folge: Mahnung und keine neue Finanzierung. Drei in Folge: Kreditsperre, bis wieder eine Rate bezahlt ist. Das Fahrzeug wird **nicht** eingezogen – soll die Bank es nach z. B. sechs offenen Raten zurückholen dürfen? |
 | F-5 | Bonus fürs Abbezahlen | Wie beim Hofkredit: erst ab 6 gezahlten Raten, +5 Punkte ab 25.000 €, +10 ab 100.000 €. Sofort ablösen bringt keine Punkte mehr (sonst ließe sich Bonität kaufen). |
 | F-6 | Wer darf finanzieren und tilgen | Finanzieren nur mit dem Hof-Recht „Fahrzeuge kaufen", Sondertilgung und Ablösen nur mit „Geld überweisen" – wie beim normalen Kauf. Die Kaufsperren der Serverregeln gelten auch fürs Finanzieren. |
@@ -90,8 +90,19 @@ Einstellungen (`hofwirtschaft.xml` auf dem Server) und ohne Umbau änderbar.
 | F-9 | Abbau der Hofwirtschaft mit laufenden Finanzierungen | Unverändert: Alle Restsummen werden abgebucht, auch wenn das Konto dadurch tief ins Minus geht. Alternative: nur bis Kontostand 0 abbuchen und den Rest erlassen. Bitte entscheiden. |
 | F-10 | Bündel-Käufe | Bei einem Kauf mit mehreren Fahrzeugen ist nur das erste an die Finanzierung gebunden; die übrigen ließen sich frei verkaufen. Noch nicht geändert (kleiner Befund). |
 
+## Nach Alex' Test von 0.3.94 (gebaut in 0.3.95) – Zahlen von der Kern-Sitzung festgelegt
+
+**Alex will diese Zahlen nicht vorher kennen (er will sie im Spiel herausfinden) – bitte nicht in den Chat an ihn.**
+
+| # | Frage | So ist es gebaut |
+|---|---|---|
+| F-11 | Gesamtrisiko statt „nur eine Finanzierung" | Die Bank rechnet je finanziertem Fahrzeug: Restsumme minus Verwertungswert. Verwertungswert = 60 % des Kaufpreises (`fzSicherheit`), je Monat Alter 1 % weniger (`fzSicherheitMonat`), nie unter die Hälfte davon; ist das Fahrzeug nicht mehr da, 0. Die Summe des Ungedeckten (laufende plus neue) darf den Rahmen nicht übersteigen: 20.000 € Grundbetrag (`fzRisikoBasis`, wächst mit dem Preisindex) plus 4 durchschnittliche Monatseinnahmen (`fzRisikoMonate`, erst wenn die Bank 3 Monate Einnahmen kennt), mal Bonität (Punktestand / 50, begrenzt auf 0,5 bis 1,5; nur wenn B6 wirkt). Alex' Beispiel: Trecker 173.000 € mit 30 % → ungedeckt 17.300 €; Gerät 20.000 € mit 30 % → +2.000 € → geht; Trecker 50.000 € mit 30 % → +5.000 € → abgelehnt. Mit 50 % Anzahlung ist ein Fahrzeug voll gedeckt und geht immer durch diese Prüfung. Folge: Ein neuer Hof bekommt mit 30 % Anzahlung als ERSTE Finanzierung höchstens rund 200.000 € Kaufpreis. Die Grenze verschiebt sich mit jeder gezahlten Rate (nach etwa zwei Monaten ginge auch der 50.000-€-Trecker). |
+| F-12 | Gebrauchtangebote finanzieren | Knopf „Finanzieren" auch im Kauffenster eines Gebrauchtangebots. Zins: 1 Punkt mehr als neu (`fzGebrauchtAufschlag`). Preis, Ausstattung und Zustand nimmt der Server aus seinem eigenen Angebot (auch aus den zusätzlichen Angeboten von ServerRules); weicht der gezeigte Preis ab oder ist das Angebot weg, lehnt er ab. Das Fahrzeug wird wie ein finanziertes Neufahrzeug bereitgestellt und bekommt danach Betriebsstunden, Alter, Schaden und Lack des Angebots; das Angebot wird aus der Liste genommen. In der Werkstatt (Umbau) bleibt der Knopf weg. |
+| F-13 | Antworten der Bank | Zusage und Ablehnung eines Antrags kommen als Fenster mit OK und nur bei dem Spieler, der gefragt hat (vorher: Einblendung oben rechts für den ganzen Hof). Die anderen im Hof sehen die neue Finanzierung im Menü. Alle übrigen Meldungen (Raten, Mahnung, Verkauf) bleiben Einblendungen. |
+| F-14 | Ausstattung, die der Server nicht kennt | Wird beim Finanzieren weggelassen statt den Antrag abzulehnen. Kostet sie Geld, weicht der Preis des Servers vom gezeigten ab und der Antrag wird mit „Preis oder Ausstattung haben sich geändert" abgelehnt. |
+
 Nicht behoben, weil ohne Spiel nicht zu klären (stehen als Prüfpunkte in der Testanleitung und in TEST-LOGZEILEN.md):
-ob ein Verkaufsmenü nach „Nein" in unserem Fenster hängen bleibt; wie die Hof-Rechte im Spiel genau heißen (die Mod
+ob ein Verkaufsmenü nach „Nein" in unserem Fenster hängen bleibt (0.3.94: ja, es hing; 0.3.95 schickt dem Spiel die Absage, die sonst der Server schickt – der Spielcode dazu ist nicht einsehbar, deshalb weiter ungetestet); wie die Hof-Rechte im Spiel genau heißen (die Mod
 schreibt eine Warnzeile, wenn sie das Recht nicht findet, und blockiert dann nicht); Bedienung des
 Finanzierungsfensters mit Gamepad.
 

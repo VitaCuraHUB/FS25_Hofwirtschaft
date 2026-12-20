@@ -1,20 +1,20 @@
-# Hofwirtschaft testen – Testversion 0.3.94
+# Hofwirtschaft testen – Testversion 0.3.95
 
-Zum direkten Einfügen in den Chat. Getestet wird auf der Kopie der Welt; für den Reiter „Verwaltung" musst du im Spiel als Admin angemeldet sein.
+Zum direkten Einfügen in den Chat. Getestet wird auf der Kopie der Welt. Dein finanzierter Trecker von heute Mittag läuft dort weiter.
 
-**Neu in dieser Version:** Die Fahrzeugfinanzierung wurde durchgesehen und an vielen Stellen sicherer gemacht. Wichtig für dich: Die Bank kennt deinen Hof auf der Kopie noch nicht lange – sie verlangt deshalb **mindestens 30 % Anzahlung** und gibt vorerst **nur eine Finanzierung auf einmal**.
+**Neu in dieser Version:** Das Spiel bleibt nach „Nein" beim Verkauf nicht mehr hängen. Die Bank antwortet in einem Fenster mit OK. Gebrauchtangebote lassen sich finanzieren. Statt „nur eine Finanzierung" schaut die Bank auf alle deine Finanzierungen zusammen. Neues Symbol in der Menüleiste.
 
-1. Öffne das Spielmenü → **Hofwirtschaft** und schau kurz durch die Reiter: Symbol links (kein schwarzer Block), Zwischenüberschriften in der linken Liste, kein Text endet mit „…".
-2. Geh in den Laden, wähl ein Fahrzeug und drück im Kauffenster **Finanzieren**. Es muss **ein** Fenster kommen, in dem alles lesbar ist. Stell Anzahlung und Laufzeit um – Zins, Rate und Gesamtzahlung ändern sich sofort mit.
-3. Wähl **0 % Anzahlung** und drück „Bei der Bank anfragen". Die Bank muss ablehnen und sagen, dass sie mindestens 30 % Anzahlung verlangt. Es darf kein Fahrzeug dastehen und kein Geld fehlen.
-4. Finanzier dasselbe Fahrzeug noch einmal mit **30 % Anzahlung**. Jetzt: Zusage, das Fahrzeug steht beim Händler, vom Konto ist nur die Anzahlung weg.
-5. Versuch gleich eine **zweite** Finanzierung (anderes Fahrzeug, 30 %). Die Bank muss ablehnen: vorerst nur eine auf einmal.
-6. Spielmenü → Hofwirtschaft → **Bank und Verträge → Fahrzeugfinanzierungen**: Das Fahrzeug steht dort mit Rate, Restlaufzeit, Restsumme und „Verkaufserlös heute etwa". Mach eine **Sondertilgung**: Restsumme kleiner, Rate gleich, Laufzeit kürzer.
-7. Fahr mit einem **eigenen** Fahrzeug in die **Werkstatt** und öffne „Anpassen" (z. B. andere Reifen). Dort darf der Knopf „Finanzieren" **nicht** zu sehen sein. Nichts kaufen, wieder schließen.
-8. Wenn es im Laden **Gebrauchtangebote** gibt: eins öffnen. Auch dort darf „Finanzieren" **nicht** zu sehen sein.
-9. **Verkauf das finanzierte Fahrzeug am Händler.** Vor dem Verkauf muss ein Fenster kommen: offene Finanzierung, Verkaufserlös, Differenz, Kontostand. Drück **Nein**: nichts passiert, das Fahrzeug ist noch da. Verkauf danach ein anderes, nicht finanziertes Gerät – das muss ganz normal gehen.
-10. Verkauf das finanzierte Fahrzeug noch einmal, diesmal über die **Karte** oder die Fahrzeugübersicht, und drück **Ja**: Fahrzeug weg, Finanzierung aus der Liste verschwunden, auf dem Konto ist der Erlös minus Restsumme angekommen. Merk dir, ob der Erlös im Fenster zu dem passt, was wirklich gebucht wurde.
-11. Nur wenn dir gesagt wurde, dass die Mindestanzahlung für diesen Test auf 0 steht: Finanzier ein teures Fahrzeug mit 0 % Anzahlung, gib dein Geld für etwas anderes aus und versuch dann, das finanzierte Fahrzeug zu verkaufen. Das Fenster muss sagen, **wie viel dir fehlt**, und es wird nicht verkauft.
+1. Öffne das Spielmenü und schau auf die Leiste links: Das Symbol der Hofwirtschaft ist jetzt eine helle Umrisszeichnung (Scheune mit Silo) wie die anderen. Passt es zu den anderen?
+2. Geh in den Laden, wähl ein **Gerät für 10.000 bis 20.000 €** (gern wieder dasselbe wie heute Mittag) und finanzier es mit **30 % Anzahlung**. Die Antwort der Bank muss als **Fenster mit OK** kommen, ganz lesbar, und es muss eine Zusage sein. Das Gerät steht beim Händler.
+3. Finanzier jetzt einen **weiteren Trecker für 50.000 bis 100.000 €** mit 30 % Anzahlung. Die Bank muss ablehnen – mit einem Grund, den man versteht (kein „konnte nicht bearbeitet werden"). Es darf kein Fahrzeug dastehen und kein Geld fehlen.
+4. Öffne die **Gebrauchtangebote** und dort ein Angebot. Der Knopf **Finanzieren** muss jetzt da sein. Im Fenster steht der Gebrauchtpreis (nicht der Neupreis) und der Zins ist etwas höher als bei einem neuen Fahrzeug.
+5. Finanzier das Gebrauchtangebot mit **50 % Anzahlung**. Nach der Zusage: Das Fahrzeug steht beim Händler, vom Konto ist nur die Anzahlung weg, und das Angebot ist aus der Gebrauchtliste verschwunden. Schau am Fahrzeug nach: Betriebsstunden und Zustand müssen zum Angebot passen (kein Neufahrzeug).
+6. Spielmenü → Hofwirtschaft → **Bank und Verträge → Fahrzeugfinanzierungen**: Alle finanzierten Fahrzeuge stehen dort, jedes mit Rate, Restlaufzeit und Restsumme.
+7. **Verkauf den finanzierten Trecker am Händler** und drück im Fenster der Hofwirtschaft **Nein**. Jetzt muss das Fenster „Das Fahrzeug/Gerät wird verkauft …" von selbst verschwinden, es kommt die Meldung „Verkauf abgebrochen", und du kannst normal weiterspielen. Der Trecker ist noch da.
+8. Verkauf das **finanzierte Gerät** aus Schritt 2 über die **Karte** oder die Fahrzeugübersicht und drück auch dort **Nein**. Auch hier darf nichts hängen bleiben.
+9. Verkauf dasselbe Gerät noch einmal und drück **Ja**: Gerät weg, Finanzierung aus der Liste verschwunden, auf dem Konto ist der Erlös minus Restsumme angekommen (oder die Differenz abgebucht). Passt der Erlös im Fenster zu dem, was wirklich gebucht wurde?
+10. Verkauf danach ein **nicht finanziertes** Gerät: Das muss ganz normal gehen, ohne Fenster der Hofwirtschaft.
+11. Nur wenn dir gesagt wurde, dass die Mindestanzahlung für diesen Test auf 0 steht: Finanzier ein Fahrzeug mit 0 % Anzahlung, gib dein Geld für etwas anderes aus und versuch dann, es zu verkaufen. Es muss ein Fenster sagen, **wie viel dir fehlt**; nach OK darf nichts hängen und es wird nicht verkauft.
 12. Spiel beenden, den Log-Einzeiler ausführen und den Inhalt in den Chat einfügen.
 
-Wenn statt des Finanzierungsfensters zwei einzelne Auswahllisten nacheinander kommen: bitte Bescheid sagen – das ist der Notbehelf, wenn das Fenster im Spiel nicht geladen werden kann.
+Wenn das Spiel in Schritt 7 oder 8 doch wieder hängt: bitte genau sagen, welches Fenster stehen bleibt und ob vorher eine Meldung kam – und das Log trotzdem schicken.
