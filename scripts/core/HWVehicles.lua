@@ -460,6 +460,29 @@ function V.objectId(vehicle)
     return tonumber(id)
 end
 
+-- S: Ist das Fahrzeug gerade in Benutzung? (besetzt, von einem Helfer gefahren, an etwas angehaengt, oder es haengt
+-- etwas daran). Liefert true/false und einen Grund fuers Log. Kennt das Spiel eine Abfrage nicht, zaehlt sie als
+-- "nein". UNGETESTET im Spiel (Namen der Abfragen wie in frueheren Spielversionen).
+function V.inUse(vehicle)
+    local function frage(name)
+        local res = nil
+        pcall(function() if type(vehicle[name]) == "function" then res = vehicle[name](vehicle) end end)
+        return res
+    end
+    if frage("getIsControlled") == true then return true, "besetzt" end
+    if frage("getIsAIActive") == true then return true, "Helfer faehrt" end
+    local zug = frage("getAttacherVehicle")
+    if type(zug) == "table" then return true, "angehaengt" end
+    local dran = frage("getAttachedImplements")
+    if type(dran) == "table" and next(dran) ~= nil then return true, "Geraet haengt daran" end
+    return false
+end
+
+-- S: Fahrzeug aus der Welt nehmen (so entfernt auch RedTape seine Leihmaschinen). Liefert true bei Erfolg.
+function V.remove(vehicle)
+    return (pcall(function() vehicle:delete() end))
+end
+
 -- S: Erlauben die Serverregeln (FS25_ServerRules, wenn geladen) dem Hof den Kauf dieses Artikels?
 -- Nur lesend ueber dessen eigene Abfragen (getRoleOfFarm, canBuy, getMode) - dieselben, die es beim normalen Kauf
 -- benutzt. Nicht geladen: ja. Geladen, aber nicht lesbar: nein (lieber ablehnen als eine Sperre umgehen).

@@ -181,6 +181,10 @@ T.eq(p.bisher, 9500, "Prognose: Steuer bisher mit Nachlass"); T.eq(p.monate, 5, 
 T.eq(p.hochgerechnet, 22800, "hochgerechnet auf zwoelf Monate")
 local rowsP = HW.amt.report.prognoseRows(1)
 T.ok(#rowsP >= 3 and rowsP[1][1].key == "hw_amt_r_prognose_bisher", "Prognose-Zeilen mit Berater")
+local gewinnZeile
+for _, r in ipairs(rowsP) do if type(r[1]) == "table" and r[1].key == "hw_amt_r_prognose_gewinn" then gewinnZeile = r end end
+T.ok(gewinnZeile ~= nil and type(gewinnZeile[2]) == "table" and type(gewinnZeile[2].geld) == "number", "0.3.97: der Berater nennt den durchschnittlichen Monatsgewinn laut Jahresabschluss")
+T.eq(rowsP[#rowsP][1].key, "hw_amt_r_prognose_gewinn_info", "mit Richtwert-Hinweis")
 setup()
 goto(52)
 T.eq(HW.amt.report.prognoseRows(1)[1][1].key, "hw_amt_r_prognose_ohne", "ohne Berater: Hinweis statt Prognose")

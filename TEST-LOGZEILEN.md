@@ -1,4 +1,4 @@
-# Testversion 0.3.96 – erwartete Logzeilen je Schritt (für die Hauptsitzung)
+# Testversion 0.3.97 – erwartete Logzeilen je Schritt (für die Hauptsitzung)
 
 Gehört zu `TESTANLEITUNG-ALEX.md`. Server-Log nach `[Hofwirtschaft]` filtern. **Alles im Spiel ungetestet**; die
 Zeilen stammen aus dem Offline-Lauf mit Attrappen. Jede Zeile `WARNUNG` ist ein Befund – bitte ganz melden.
@@ -118,3 +118,9 @@ Neue Warnzeilen, die es nicht geben sollte: `Finanzierungsantrag wirft: …`, `M
 
 2./3. Server: `[core] Gebrauchtfahrzeug ausgeliefert, Zustand gesetzt: Stunden …, Schaden …, Lack …, Alter …` (jedes `false` = Befund), `[bank] … Gebrauchtangebot aus der Liste des Haendlers genommen: true`, `Finanzierung n angenommen: … (gebraucht), …`. Die Zeile `WARNUNG Auslieferung nicht moeglich …` kommt jetzt JEDES Mal (nicht nur einmal je Sitzung). Mit dem Zusatz `(mit Uebergabe des Gebrauchtangebots an das Spiel)` ist sie nur ein Hinweis: Dann wurde danach ohne diese Uebergabe geladen. Ohne den Zusatz ist die Auslieferung gescheitert – bitte die ganze Zeile melden. Ablehnung `Betrag zu klein` bei Angeboten, deren Kredit unter 5.000 € liegt (`fzMin`), ist gewollt.
 6. Client: `[core] Verkauf nicht ausgefuehrt: Absage an das Spiel angenommen, Meldung vom Spiel mit unserem Text (<Weg>)`. Der Weg sagt, wo der Tausch griff: `Hinweisfenster`, `Hinweisfenster der Oberflaeche` oder `Text <Schluessel>`. Steht dort `Meldung eigenes Fenster` und Alex sah trotzdem „keine Berechtigung", greift keiner der drei Wege – dann bitte melden, das Spiel zeigt die Meldung auf einem vierten Weg. Die Zeile kommt bis zu 1,5 Sekunden nach „Nein".
+
+## Nachtrag 0.3.97 (Wünsche W1–W3 aus Alex' Test von 0.3.95) – Schritte der Anleitung 0.3.97
+
+Schritte 1–7 wie Nachtrag 0.3.96.
+8. Server: `[bank] Hof 1: Haushaltsrechnung: Raten bisher … + neu … > tragbar … (neuer Kunde)` und `Finanzierung abgelehnt (Haushalt)`. Steht dort `(Einnahmen bekannt)`, kennt die Bank inzwischen drei Monate Einnahmen und rechnet mit dem Anteil der Einnahmen. Die Zahlen nicht an Alex weitergeben.
+10. Server je Monatswechsel: `Rate der Finanzierung n nicht abbuchbar (…, offen in Folge k)`; bei 3 `Kreditsperre (drei Raten …)`; bei 4 `Finanzierung n: 4 Raten in Folge offen - die Bank holt das Fahrzeug`, dann entweder `Fahrzeug gerade in Benutzung (<Grund>) - die Bank wartet` (jede Minute neuer Versuch, die Zeile kommt nur einmal) oder `Fahrzeug versteigert: Wert …, Erloes …, Restschuld … -> …`. Befunde: `Fahrzeug liess sich nicht entfernen` (WARNUNG), oder das Fahrzeug steht nach „versteigert" noch da. Wird ein besetztes Fahrzeug trotzdem geholt, heißt die Abfrage im Spiel anders als angenommen – bitte melden.

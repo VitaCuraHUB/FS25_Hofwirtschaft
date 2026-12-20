@@ -116,6 +116,10 @@ HW.registerModule({
         { "B9", "fzMax", 1000000, 10000, 16000000 },  -- hoechster Kreditbetrag einer Finanzierung
         { "B9", "fzSummeMax", 2500000, 0, 50000000 }, -- hoechste Summe aller Restschulden eines Hofs (0 = keine Grenze)
         { "B9", "fzNeuAnzahlung", 30, 0, 50 },        -- neuer Kunde / Einfuehrung: Mindestanzahlung in Prozent
+        { "B9", "fzRatenNeu", 3500, 0, 100000 },      -- neuer Kunde / Einfuehrung: so viel Monatsrate insgesamt traut die Bank dem Hof zu (0 = keine Grenze)
+        { "B9", "fzPfandRaten", 4, 0, 12 },           -- so viele Raten in Folge offen: die Bank holt das Fahrzeug (0 = nie)
+        { "B9", "fzPfandVerlust", 50, 0, 90 },        -- Versteigerung: so viel Prozent unter dem Verkaufswert
+        { "B9", "fzScorePfand", 20, 0, 50 },          -- Abzug in der Zahlungshistorie bei einer Versteigerung
         { "B9", "fzGebrauchtAufschlag", 1, 0, 5 },    -- Zinspunkte mehr bei einem Gebrauchtangebot
         -- Risiko ueber alle Finanzierungen zusammen (verdeckt, siehe BankFinanz.lua "Risiko der Bank")
         { "B9", "fzSicherheit", 60, 0, 100 },         -- so viel Prozent des Kaufpreises gelten der Bank als sicher verwertbar
@@ -150,6 +154,7 @@ HW.registerModule({
         for farmId, st in pairs(B.farms) do
             if #(st.fz or {}) > 0 then HW.net.setState(B.ID, farmId) end
         end
+        B.finanz.minute()
     end,
     selfTest = function(ctx) return B.selfTest(ctx) end,
     teardown = function(ctx) B.teardown(ctx) end,

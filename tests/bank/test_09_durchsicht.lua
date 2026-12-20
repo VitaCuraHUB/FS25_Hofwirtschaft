@@ -82,7 +82,8 @@ T.ok(not aktion(1, "fz_antrag", { xml = XML, anzahlung = 0, monate = 24 }), "S5:
 T.eq(meldung(c), "hw_bank_fin_neu", "S5: Grund: neuer Kunde")
 T.ok(not aktion(1, "fz_antrag", { xml = XML, anzahlung = 20, monate = 24 }), "S5: 20 % reichen auch nicht")
 T.ok(aktion(1, "fz_antrag", { xml = XML, anzahlung = 30, monate = 24 }), "S5: mit 30 % Anzahlung geht die erste")
-T.ok(aktion(1, "fz_antrag", { xml = XML, anzahlung = 50, monate = 24 }), "ab 0.3.95: eine zweite geht, wenn das Gesamtrisiko passt (50 % Anzahlung = voll gedeckt)")
+T.ok(not aktion(1, "fz_antrag", { xml = XML, anzahlung = 50, monate = 24 }), "ab 0.3.97: eine zweite so grosse scheitert an der Haushaltsrechnung fuer neue Kunden (Raten zusammen zu hoch)")
+T.eq(meldung(c), "hw_bank_fin_nein_neu_raten", "mit eigenem Grund")
 -- Einfuehrungsphase zaehlt wie neuer Kunde
 setup()
 HW.settings.introStart["B9"] = HW.month()

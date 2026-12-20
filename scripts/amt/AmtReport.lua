@@ -111,6 +111,24 @@ function P.rows(farmId)
     return rows
 end
 
+-- Gewinn-Prognose des Steuerberaters (Idee Alex 20.12.2026): durchschnittlicher Monatsgewinn laut Jahresabschluss,
+-- damit der Spieler abschaetzen kann, welche Raten sein Hof traegt. Nur lesen, dieselben Zahlen wie der Abschluss.
+function P.gewinnRows(farmId, rows)
+    local jahr = R.yearOf(HW.month())
+    local n = 0
+    local alt, neu = P.zahlen(farmId, jahr - 1), P.zahlen(farmId, jahr)
+    if alt ~= nil and (alt.monate or 0) > 0 then
+        rows[#rows + 1] = row("hw_amt_r_prognose_gewinn_alt", { P.label(jahr - 1), alt.monate }, { geld = math.floor(alt.gewinn / alt.monate + 0.5) })
+        n = n + 1
+    end
+    if neu ~= nil and (neu.monate or 0) > 0 then
+        rows[#rows + 1] = row("hw_amt_r_prognose_gewinn", { neu.monate }, { geld = math.floor(neu.gewinn / neu.monate + 0.5) })
+        n = n + 1
+    end
+    if n > 0 then rows[#rows + 1] = row("hw_amt_r_prognose_gewinn_info") end
+    return rows
+end
+
 -- Steuerprognose (nur mit Steuerberater) - eigener Abschnitt im Reiter "jahr"
 function P.prognoseRows(farmId)
     local rows = {}
@@ -122,12 +140,13 @@ function P.prognoseRows(farmId)
     local p = A.tax.prognose(farmId)
     if p == nil then
         rows[#rows + 1] = row("hw_amt_r_prognose_keine")
-        return rows
+    else
+        rows[#rows + 1] = row("hw_amt_r_prognose_bisher", { p.monate }, { geld = -p.bisher })
+        rows[#rows + 1] = row("hw_amt_r_prognose_jahr", {}, { geld = -p.hochgerechnet })
+        rows[#rows + 1] = row("hw_amt_r_prognose_rest", { A.monthCell(9) }, { geld = -math.max(0, p.rest) })
+        rows[#rows + 1] = row("hw_amt_r_prognose_info")
     end
-    rows[#rows + 1] = row("hw_amt_r_prognose_bisher", { p.monate }, { geld = -p.bisher })
-    rows[#rows + 1] = row("hw_amt_r_prognose_jahr", {}, { geld = -p.hochgerechnet })
-    rows[#rows + 1] = row("hw_amt_r_prognose_rest", { A.monthCell(9) }, { geld = -math.max(0, p.rest) })
-    rows[#rows + 1] = row("hw_amt_r_prognose_info")
+    pcall(P.gewinnRows, farmId, rows)
     return rows
 end
 

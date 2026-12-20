@@ -101,6 +101,9 @@
         <text name="hw_amt_r_prognose_jahr" text="Projected for the tax year"/>
         <text name="hw_amt_r_prognose_rest" text="Still to pay after advance payments (charged in %s)"/>
         <text name="hw_amt_r_prognose_info" text="Rough estimate: the harvest is not spread evenly over the year."/>
+        <text name="hw_amt_r_prognose_gewinn_alt" text="Average monthly profit %s (%s months, per annual statement)"/>
+        <text name="hw_amt_r_prognose_gewinn" text="Average monthly profit in the current year (%s months)"/>
+        <text name="hw_amt_r_prognose_gewinn_info" text="Guideline from your tax adviser: for instalments and other fixed costs plan clearly less per month than your farm earns on average."/>
         <text name="hw_amt_r_ab_kopf" text="Annual statement %s"/>
         <text name="hw_amt_r_ab_kopf_laufend" text="Annual statement %s (so far)"/>
         <text name="hw_amt_r_ab_leer" text="No bookings yet this year."/>

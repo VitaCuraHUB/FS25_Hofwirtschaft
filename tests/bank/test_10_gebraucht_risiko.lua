@@ -51,7 +51,11 @@ T.ok(T.logHas("Risiko zu hoch"), "W3: die Rechnung steht im Server-Log")
 g_storeManager.items[KLEIN].price = 100000
 T.ok(not aktion(1, "fz_antrag", { xml = KLEIN, anzahlung = 30, monate = 48 }, c), "W3: und einer fuer 100.000 erst recht")
 T.eq(#st.fz, 2, "nichts angelegt"); T.eq(f1.money, 500000 - 51900 - 6000, "nichts abgebucht")
-T.ok(aktion(1, "fz_antrag", { xml = KLEIN, anzahlung = 50, monate = 48 }, c), "W3: mit 50 % Anzahlung ist er voll gedeckt und geht")
+-- ab 0.3.97 (Haushaltsrechnung): voll gedeckt reicht nicht, die Raten muessen auch tragbar sein
+T.ok(not aktion(1, "fz_antrag", { xml = KLEIN, anzahlung = 50, monate = 48 }, c), "Haushalt: mit 50 % waere er gedeckt, aber alle Raten zusammen sind fuer einen neuen Hof zu hoch")
+T.eq(letzte(c).textKey, "hw_bank_fin_nein_neu_raten", "Haushalt: eigener Ablehnungstext")
+T.ok(T.logHas("Haushaltsrechnung: Raten bisher"), "Haushalt: die Rechnung steht im Server-Log")
+T.ok(aktion(1, "fz_antrag", { xml = GERAET, anzahlung = 50, monate = 48 }, c), "ein kleines, voll gedecktes Geraet passt noch")
 -- der Text nennt keine Zahl der Regel
 local text = g_i18n:getText("hw_bank_fin_risiko", HW.modName)
 T.ok(string.find(text, "%d") == nil, "W3: der Text nennt keine Zahl: " .. text)

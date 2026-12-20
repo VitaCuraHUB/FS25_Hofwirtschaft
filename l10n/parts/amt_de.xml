@@ -101,6 +101,9 @@
         <text name="hw_amt_r_prognose_jahr" text="Hochgerechnet aufs Steuerjahr"/>
         <text name="hw_amt_r_prognose_rest" text="Noch zu zahlen nach Vorauszahlungen (Abbuchung im %s)"/>
         <text name="hw_amt_r_prognose_info" text="Grobe Schätzung: Die Ernte verteilt sich nicht gleichmäßig über das Jahr."/>
+        <text name="hw_amt_r_prognose_gewinn_alt" text="Monatsgewinn im Schnitt %s (%s Monate, laut Jahresabschluss)"/>
+        <text name="hw_amt_r_prognose_gewinn" text="Monatsgewinn im Schnitt im laufenden Jahr (%s Monate)"/>
+        <text name="hw_amt_r_prognose_gewinn_info" text="Richtwert vom Steuerberater: Für Raten und andere feste Kosten solltest du im Monat deutlich weniger einplanen, als dein Hof im Schnitt verdient."/>
         <text name="hw_amt_r_ab_kopf" text="Jahresabschluss %s"/>
         <text name="hw_amt_r_ab_kopf_laufend" text="Jahresabschluss %s (bisher)"/>
         <text name="hw_amt_r_ab_leer" text="Noch keine Buchungen in diesem Jahr."/>

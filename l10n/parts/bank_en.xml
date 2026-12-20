@@ -182,7 +182,16 @@
         <text name="hw_bank_fin_nein_raten" text="The bank declines: all your instalments together would be too high compared to your income. What helps: a higher down payment, a cheaper vehicle – or asking again later when the farm earns more."/>
         <text name="hw_bank_fin_unbekannt" text="The bank cannot finance this vehicle: the server does not find it in its shop. Please buy it normally and tell the server operator."/>
         <text name="hw_bank_fin_angebot_weg" text="This used offer no longer exists or has changed. Please reopen the used offers."/>
-        <text name="hw_bank_fin_mahnung" text="Reminder from the bank: two instalments in a row are unpaid for %s. Until they are paid there is no new financing. At the third unpaid instalment the bank blocks all loans."/>
-        <text name="hw_bank_fin_sperre" text="Credit block: three instalments in a row are unpaid for %s. The bank grants no loans and no financing until an instalment is paid again."/>
+        <text name="hw_bank_fin_mahnung" text="Reminder from the bank: two instalments in a row are open for %s. Until they are paid there is no new financing. At the third open instalment the bank blocks all loans, at the fourth it collects the vehicle and auctions it."/>
+        <text name="hw_bank_fin_sperre" text="Final warning from the bank: three instalments in a row are open for %s. The bank gives you no more loans and no financing.&#10;&#10;If no instalment is paid at the next month change either, the bank collects the vehicle and auctions it far below value – with everything loaded on it. Whatever is still open on the financing afterwards you must keep paying.&#10;&#10;Get money into the account now."/>
+        <text name="hw_bank_fin_sperre_ohne" text="Credit block: three instalments in a row are open for %s. The bank gives no more loans and no financing until an instalment is paid again."/>
+        <text name="hw_bank_fin_pfand" text="The bank has collected and auctioned %s.&#10;&#10;Auction proceeds: %s. They were deducted from your financing.&#10;%s of debt remain – the instalments continue until everything is paid."/>
+        <text name="hw_bank_fin_pfand_fertig" text="The bank has collected and auctioned %s.&#10;&#10;Auction proceeds: %s. This pays off the financing; %s were paid out to you."/>
+        <text name="hw_bank_fin_pfand_wartet" text="The bank is collecting %s because the instalments were not paid. Park the vehicle, get out and detach all implements – the bank takes it as soon as it is free."/>
+        <text name="hw_bank_fin_pfand_weg" text="The bank wanted to collect %s, but the vehicle no longer exists. The debt of %s remains – the instalments continue until everything is paid."/>
+        <text name="hw_bank_fin_z_pfand" text="Auctioned by the bank – only remaining debt"/>
+        <text name="hw_bank_fin_z_pfand_wartet" text="The bank collects the vehicle as soon as it is free"/>
+        <text name="hw_bank_fin_nein_neu_raten" text="The bank declines: it does not know your income yet and until then trusts your farm with only a limited total of monthly instalments. This financing would exceed it. What helps: a higher down payment, a cheaper vehicle – or paying off a running financing first."/>
+        <text name="hw_bank_fin_nein_neu_laufzeit" text="The bank declines this way: it does not know your income yet and until then trusts your farm with only a limited total of monthly instalments. A longer term or a higher down payment might work."/>
     </texts>
 </l10n>
