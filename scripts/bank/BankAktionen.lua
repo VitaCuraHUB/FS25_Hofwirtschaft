@@ -320,6 +320,8 @@ function B.onAction(farmId, name, args, isAdmin, connection)
     elseif name == "test" then
         if not isAdmin then return false end
         local fall = tostring(args[1] or args.fall or "")
+        -- Testhilfen gibt es nur in Testversionen (Durchsicht K6); "status" immer
+        if fall ~= "status" and not HW.isTestVersion() then return "Testhilfen gibt es nur in Testversionen." end
         local text = nil
         if fall == "g10" then text = testG10(farmId)
         elseif fall == "status" then text = testStatus(farmId, st)

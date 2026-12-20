@@ -32,6 +32,9 @@ local S = HW.settings
 local function k(baustein, name) return tostring(baustein) .. "|" .. tostring(name) end
 
 -- nurServer = true: der Wert bleibt auf dem Server und reist nie zum Spieler-PC (Regeln der Bank, ab 0.3.99)
+-- Vorgaben frueherer Versionen, deren Einstellungsdatei das Feld "vorgabe" noch nicht kannte (bis 0.3.98)
+S.ALTE_VORGABEN = { ["B3|dispoAufschlag"] = 5, ["B3|dispoUmsatzMonate"] = 4 }
+
 function S.declare(baustein, name, vorgabe, min, max, modul, nurServer)
     local key = k(baustein, name)
     if type(vorgabe) ~= "number" then
@@ -127,7 +130,7 @@ local function readFile(path)
         delete(xml)
         return nil
     end
-    local data = { values = {}, on = {}, released = {}, modOff = {} }
+    local data = { values = {}, vorgaben = {}, on = {}, released = {}, modOff = {} }
     local m = 0
     while true do
         local key = string.format("hofwirtschaft.module.modul(%d)", m)
@@ -164,7 +167,10 @@ local function readFile(path)
         local b = getXMLString(xml, key .. "#baustein")
         local n = getXMLString(xml, key .. "#name")
         local w = getXMLFloat(xml, key .. "#wert")
-        if b ~= nil and n ~= nil and w ~= nil then data.values[k(b, n)] = w end
+        if b ~= nil and n ~= nil and w ~= nil then
+            data.values[k(b, n)] = w
+            data.vorgaben[k(b, n)] = getXMLFloat(xml, key .. "#vorgabe")
+        end
         i = i + 1
     end
     delete(xml)
@@ -219,6 +225,7 @@ function S.write()
         setXMLString(xml, key .. "#baustein", d.baustein)
         setXMLString(xml, key .. "#name", d.name)
         setXMLFloat(xml, key .. "#wert", S.get(d.baustein, d.name))
+        setXMLFloat(xml, key .. "#vorgabe", d.vorgabe)       -- damit eine spaeter geaenderte Vorgabe erkannt wird (S.load)
         i = i + 1
     end
     saveXMLFile(xml)
@@ -266,7 +273,16 @@ function S.load()
     local values = {}
     for _, dk in ipairs(S.declaredOrder) do
         local d = S.declared[dk]
-        if data.values[dk] ~= nil then
+        -- Die Datei haelt jeden Wert fest. Steht dort noch die ALTE Vorgabe (niemand hat den Wert veraendert) und die
+        -- Mod bringt eine neue mit, gilt die neue (Durchsicht M5). Dateien aus Versionen ohne das Feld "vorgabe":
+        -- die bekannten alten Vorgaben aus S.ALTE_VORGABEN.
+        local alt = data.vorgaben[dk]
+        if alt == nil then alt = S.ALTE_VORGABEN[dk] end
+        local unveraendert = data.values[dk] ~= nil and alt ~= nil and math.abs(data.values[dk] - alt) < 1e-6 and math.abs(alt - d.vorgabe) > 1e-6
+        if unveraendert then
+            HW.log("core", string.format("Einstellung %s: Vorgabe hat sich geaendert (%s -> %s), der Wert war nie veraendert - neue Vorgabe gilt", dk, tostring(alt), tostring(d.vorgabe)))
+            missing = true
+        elseif data.values[dk] ~= nil then
             values[dk] = clamp(d, data.values[dk])
         else
             missing = true

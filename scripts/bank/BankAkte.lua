@@ -118,12 +118,18 @@ function A.von(farmId, st)
         end
     end
     -- alte Zaehler: ausgefallene Raten waren nach altem Recht nicht geschuldet; eine fruehere Versteigerung ist ein Restschuldplan
-    for _, f in ipairs(st.fz or {}) do
-        f.rueck, f.offen = 0, 0
-        if f.pfand == 2 then f.plan = 1 elseif f.pfand == 1 then f.pfand = 0 end
+    if st.bonKaputt then
+        -- die Akte war gespeichert, aber nicht lesbar: das ist KEIN alter Stand - Rueckstaende und Mahnstufe bleiben (Durchsicht K9)
+        HW.log(B.ID, string.format("WARNUNG Hof %d: gespeicherte Akte nicht lesbar - neu angelegt, Rueckstaende und Mahnstufe bleiben", farmId))
+        st.bonKaputt = nil
+    else
+        for _, f in ipairs(st.fz or {}) do
+            f.rueck, f.offen = 0, 0
+            if f.pfand == 2 then f.plan = 1 elseif f.pfand == 1 then f.pfand = 0 end
+        end
+        if (st.mahn.stufe or 0) > 3 then st.mahn.stufe = 3 end
     end
     st.sperre = false
-    if (st.mahn.stufe or 0) > 3 then st.mahn.stufe = 3 end
     local festgeld = B.festgeldSumme(st)
     for m = monat - 5, monat do b.fg[m] = festgeld end
     st.bon = b
@@ -533,6 +539,7 @@ function A.load(xml, key, st)
     local b = type(text) == "string" and HW.codec.decode(text) or nil
     if type(b) ~= "table" or type(b.alter) ~= "number" then
         st.bon = nil        -- alter Stand: wird beim ersten Zugriff uebernommen
+        st.bonKaputt = type(text) == "string" and text ~= "" or nil
         return
     end
     local neu = A.neu()

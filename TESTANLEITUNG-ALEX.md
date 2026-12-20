@@ -72,6 +72,5 @@ Spiel beenden, den Log-Einzeiler ausführen und den Inhalt in den Chat einfügen
 ## Bekannte Punkte (nicht melden)
 
 - Kommen zwei Fenster der Bank im selben Moment, kann eines das andere verdecken. Der Text steht dann in der Bankpost.
-- Im Finanzierungsfenster lässt sich „Bei der Bank anfragen" auch drücken, wenn die Antwort gelb oder rot ist. Dann kommt die Ablehnung als Fenster und du stellst neu ein.
-- Die Rückfragen bei „Fahrzeug zurückgeben" und „länger zahlen" nennen die Beträge noch nicht vorher; sie stehen im Fenster danach.
-- Die Bankpost zeigt die Briefe ohne Trennlinie untereinander.
+- Im Finanzierungsfenster bleibt das Fenster offen, wenn du bei gelber oder roter Antwort auf „Bei der Bank anfragen" drückst. Erst die Einstellung ändern, bis die Antwort grün ist.
+- Nach einem Hofwechsel stehen in der Übersicht noch Meldungen des alten Hofs.

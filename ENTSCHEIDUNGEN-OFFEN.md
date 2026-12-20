@@ -167,3 +167,13 @@ Offen im Code (bewusst nicht in dieser Runde):
 - Durchsicht K1 (stumme Knöpfe, Rückfragen ohne Folgen), K4 (OK bei gelber oder roter Antwort), K6 (Testhilfen nur am Admin-Recht), K7 (Pause bei sehr kleiner Restsumme), K8 (Zins auf den Rückstand doppelt – Regelfrage), K9 (unlesbare Akte wird wie ein alter Stand übernommen), K10 bis K14.
 - Gegenprüfung Rechenkern K1, K3, K6, K7, K9; Festgeld-Reihe bei neu gegründeten Höfen.
 - Aus der Technik-Recherche: Hülle um `ShopController.sellVehicle` statt Text-Tausch, eigene Einnahmen-Zählung, Raten-Summe von BankCredit, Dialog-Warteschlange, „ungelesen" je Spieler, alter Fahrzeugkredit und tote Einstellungen, Steuer-Schieflage beim finanzierten Kaufpreis.
+
+### Nachtrag 0.4.91 (zweite Runde nach Alex' „bitte die offenen Punkte beheben")
+
+Zusätzlich behoben: M5 (eine geänderte Vorgabe gilt, wenn der Wert in der Einstellungsdatei nie verändert wurde; kein Handgriff am Server nötig – offline nicht eigens getestet), K1, K4, K6, K7, K9, K10, K12, K13, K14.
+
+Bewusst nicht angefasst:
+
+- **K8 (Regelfrage):** Der Rückstand kostet Vertragszins plus Aufschlag und steckt zugleich in der Restsumme, auf die der Vertragszins läuft. Das Regelwerk nennt nur das Erste. Entscheidung offen, vorher mit der Bank-Sitzung abstimmen.
+- **K11:** Meldungen des alten Hofs nach einem Hofwechsel und die Jahresplanung aller Höfe bei jedem Spieler – Umbau im Kern, nach dem Test.
+- K4 nur teilweise: Ohne Antwort der Vorab-Auskunft wird weiter gesendet (sonst wäre Finanzieren eine Sackgasse, falls der Antwortweg im Spiel nicht funktioniert).

@@ -203,6 +203,9 @@ local function createDialog()
     function cls:onClickOk()
         local ctx = self.hwCtx
         local pct, monate, a = self:hwAngebot()
+        -- liegt eine Antwort vor und sie ist nicht gruen, bleibt das Fenster offen: erst die Wahl aendern (Durchsicht K4).
+        -- OHNE Antwort wird trotzdem gesendet - kaeme die Vorab-Auskunft nie an, waere Finanzieren sonst eine Sackgasse.
+        if ctx ~= nil and ctx.provider.auskunft ~= nil and type(a) == "table" and a.ampel ~= "gruen" then return end
         self:close()
         if ctx ~= nil then
             -- Preis und Rate, die der Spieler gesehen hat, reisen mit: weicht die Rechnung des Servers ab, lehnt er ab.

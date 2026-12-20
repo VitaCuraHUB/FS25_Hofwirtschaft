@@ -404,6 +404,11 @@ function F.pfaenden(farmId, st, f)
     local uid = f.uid
     local vehicle = uid ~= "" and HW.vehicles.find(farmId, uid) or nil
     if vehicle == nil then
+        -- ein einzelner Fehltreffer heisst noch nicht "weg" (beim Umbau in der Werkstatt ist das Fahrzeug kurz nicht zu
+        -- finden): erst nach drei Versuchen in Folge aufgeben (Durchsicht K12)
+        f.fehlt = (f.fehlt or 0) + 1
+        if f.fehlt < 3 then return false end
+        f.fehlt = nil
         f.uid, f.pfand, f.plan = "", 2, 1
         B.akte.kuendigung(farmId, st)
         HW.log(B.ID, string.format("Hof %d: Finanzierung %d: Fahrzeug %s nicht mehr da - nichts zu versteigern, Restschuld %d bleibt", farmId, f.id, tostring(uid), f.rest))
@@ -411,6 +416,7 @@ function F.pfaenden(farmId, st, f)
         B.sende(farmId)
         return true
     end
+    f.fehlt = nil
     local belegt, grund = HW.vehicles.inUse(vehicle)
     if belegt then
         if not f.pfandGemeldet then
@@ -618,6 +624,10 @@ function F.zeilen(farmId)
             local diff = erloes - f.rest
             -- Bezeichnung links, Betrag in der Spalte (Lauf 0.3.91: Platzhalter standen roh im Text)
             zeilen[#zeilen + 1] = { "hw_bank_fin_z_verkauf", { geld = erloes }, "" }
+            -- was Rueckgabe und Bankgespraech bedeuten, bevor man drueckt (Durchsicht K1)
+            if B.verzug.stufe(st) <= 3 then
+                zeilen[#zeilen + 1] = { "hw_bank_fin_z_rueckgabe_info", { geld = round(erloes * (B.cfg("B7", "rueckgabeAnteil") or 70) / 100) }, "" }
+            end
             zeilen[#zeilen + 1] = { diff >= 0 and "hw_bank_fin_z_verkauf_plus" or "hw_bank_fin_z_verkauf_minus", { geld = math.abs(diff) }, "" }
         end
         local aktionen = { { name = "fz_abloesen", titel = "hw_bank_fin_btn_abloesen", args = { id = f.id }, confirm = true } }
@@ -629,6 +639,7 @@ function F.zeilen(farmId)
             table.insert(aktionen, 1, { name = "fz_rueckstand", titel = "hw_bank_fin_btn_rueckstand", args = { id = f.id }, confirm = true })
         end
         if (f.plan or 0) ~= 1 and (f.gespraech or 0) ~= 1 and B.verzug.stufe(st) <= 2 then
+            zeilen[#zeilen + 1] = { "hw_bank_fin_z_gespraech_info", "", "" }
             -- mit der Bank reden, einmal je Vertrag: Pause oder laengere Laufzeit
             aktionen[#aktionen + 1] = { name = "fz_pause", titel = "hw_bank_fin_btn_pause", args = { id = f.id }, confirm = true }
             aktionen[#aktionen + 1] = { name = "fz_strecken", titel = "hw_bank_fin_btn_strecken", args = { id = f.id }, confirm = true }

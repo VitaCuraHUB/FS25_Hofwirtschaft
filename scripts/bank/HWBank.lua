@@ -62,7 +62,7 @@ HW.money.registerKind("bank_festgeld", { eigen = true, stat = "hwBankFestgeld", 
 
 HW.registerModule({
     id = B.ID,
-    tests = { "status", "einnahmen", "alter", "note", "verzug", "mahn", "zurueck", "g10" },       -- Zeilen im Reiter Verwaltung (nur Admin); g10 NUR auf einer Spielstand-Kopie
+    tests = HW.isTestVersion() and { "status", "einnahmen", "alter", "note", "verzug", "mahn", "zurueck", "g10" } or { "status" },       -- Zeilen im Reiter Verwaltung (nur Admin); g10 NUR auf einer Spielstand-Kopie
     bausteine = { "B1", "B3", "B4", "B6", "B7", "B9", "B12" },
     needs = { redTape = false, bankCredit = true },
     saveVersion = B.SAVE_VERSION,
@@ -211,6 +211,26 @@ end
 function B.onStart(ctx)
     B.installHooks()
     if HW.isServer() then
+        -- ein Zeitraffer, der vor einem Neustart im Spielstand stehen geblieben ist, wird zurueckgestellt (Durchsicht K14)
+        pcall(function()
+            local tempo = g_currentMission.missionInfo.timeScale
+            if type(tempo) == "number" and HW.monthRun ~= nil and tempo >= (HW.monthRun.FF_SCALE or 6000) then
+                g_currentMission:setTimeScale(1)
+                HW.log(B.ID, string.format("Spieltempo stand nach dem Laden noch auf Zeitraffer (%s) - auf 1 zurueckgestellt", tostring(tempo)))
+            end
+        end)
+        -- geloeschter Hof: sein Bank-Zustand darf nicht an der Hofnummer haengen bleiben (Durchsicht K13)
+        pcall(function()
+            if MessageType.FARM_DELETED ~= nil and not B.hofAbo then
+                B.hofAbo = true
+                g_messageCenter:subscribe(MessageType.FARM_DELETED, function(_, farmId)
+                    if type(farmId) == "number" and B.farms[farmId] ~= nil then
+                        B.farms[farmId] = nil
+                        HW.log(B.ID, string.format("Hof %d wurde geloescht - Bank-Zustand (Vertraege, Festgeld, Akte) entfernt", farmId))
+                    end
+                end, B)
+            end
+        end)
         -- Tierkaeufe mitzaehlen: sie werden von den Einnahmen abgezogen (BankAkte.lua). UNGETESTET: Name der Statistik.
         HW.money.onCharge(B.ID, "newAnimalsCost", B.akte.tierkauf)
         for _, farmId in ipairs(B.hofIds()) do

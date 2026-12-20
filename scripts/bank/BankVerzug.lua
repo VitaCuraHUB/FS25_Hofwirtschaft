@@ -107,6 +107,7 @@ function V.einzug(farmId, st, monat)
         local z, tilgung, zahlung, neu = F.monatsschritt(f.rest, zins, f.rate)
         local pause = (f.pause or 0) > 0
         if pause then tilgung, zahlung, neu = 0, z, f.rest end
+        if pause and zahlung <= 0 then f.pause = f.pause - 1 end     -- Zins rundet auf 0: die Pause zaehlt trotzdem herunter (Durchsicht K7)
         if zahlung > 0 and passt(farmId, st, zahlung) then
             local zOk = z <= 0 or HW.money.book(farmId, -z, "bank_fz_zins") ~= 0
             local tOk = zOk and (tilgung <= 0 or HW.money.book(farmId, -tilgung, "bank_fz_tilgung") ~= 0)
@@ -376,7 +377,10 @@ function V.rueckgabe(farmId, st, id)
         return false
     end
     local vehicle = HW.vehicles.find(farmId, f.uid)
-    if vehicle == nil then return false end
+    if vehicle == nil then
+        HW.notify(farmId, "hinweis", "hw_bank_vz_rueckgabe_fehlt", tostring(f.name))
+        return false
+    end
     if HW.vehicles.inUse(vehicle) then
         HW.notify(farmId, "hinweis", "hw_bank_vz_rueckgabe_belegt", tostring(f.name))
         return false

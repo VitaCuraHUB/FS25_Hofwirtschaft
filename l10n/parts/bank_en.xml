@@ -260,6 +260,9 @@
         <text name="hw_bank_vz_5" text="The bank: Your repayment plan is not being served. We have withheld %s of your income and will continue until the arrears are gone."/>
         <text name="hw_bank_vz_verwertung" text="The bank: Your account has been heavily overdrawn for months. We have sold %s and credited %s."/>
         <text name="hw_bank_vz_zahlen_geld" text="There is not enough credit in the account for the arrears of %s."/>
+        <text name="hw_bank_vz_rueckgabe_fehlt" text="%s cannot be found right now. Try again in a moment."/>
+        <text name="hw_bank_fin_z_rueckgabe_info" text="On voluntary return the bank credits about"/>
+        <text name="hw_bank_fin_z_gespraech_info" text="Talking to the bank: once per agreement. Paying longer costs a fee and slightly more interest."/>
         <text name="hw_bank_vz_zahlen_nichts" text="There are no arrears outstanding."/>
         <text name="hw_bank_vz_zahlen_ok" text="Arrears of %s paid."/>
         <text name="hw_bank_vz_rueckgabe_spaet" text="The bank has already terminated the agreement. A voluntary return is no longer possible."/>
@@ -295,7 +298,7 @@
         <text name="hw_bank_row_stufe_5" text="Garnishment: %s outstanding. The bank withholds part of your income."/>
         <text name="hw_bank_titel_post" text="Bank mail"/>
         <text name="hw_bank_text_post" text="Letters from the bank, newest first. They wait here even if you were not online."/>
-        <text name="hw_bank_post_zeile" text="%s: %s"/>
+        <text name="hw_bank_post_zeile" text="&#10;%s: %s"/>
         <text name="hw_bank_post_leer" text="No mail yet."/>
         <text name="hw_bank_post_monat" text="Collected: %d instalments, %s in total."/>
         <text name="hw_bank_post_monat_geplatzt" text="Collected: %d instalments, %s in total. Not collectable: %d – that is now arrears."/>
@@ -310,8 +313,8 @@
         <text name="hw_bank_post_dispo_mehr" text="Annual review: your overdraft rises to %s."/>
         <text name="hw_bank_post_dispo_weniger" text="Annual review: your overdraft drops to %s, effective %s."/>
         <text name="hw_bank_post_dispo_ende" text="Annual review: the bank cancels your overdraft (%s), effective %s."/>
-        <text name="hw_bank_post_jahr_gut" text="Annual review with the bank.&#10;&#10;A good year. Rating: %s.&#10;We like: %s&#10;What still bothers us: %s"/>
-        <text name="hw_bank_post_jahr_schlecht" text="Annual review with the bank.&#10;&#10;Not an easy year. Rating: %s.&#10;We like: %s&#10;What bothers us: %s"/>
+        <text name="hw_bank_post_jahr_gut" text="Annual review with the bank.&#10;&#10;A good year. Rating: %s.&#10;We like:&#10;%s&#10;What still bothers us:&#10;%s"/>
+        <text name="hw_bank_post_jahr_schlecht" text="Annual review with the bank.&#10;&#10;Not an easy year. Rating: %s.&#10;We like:&#10;%s&#10;What bothers us:&#10;%s"/>
         <text name="hw_bank_post_jahr_nichts" text="– nothing special at the moment"/>
         <text name="hw_bank_post_abzug" text="The bank: You have withdrawn reserves we relied on for your loan. We note that."/>
         <text name="hw_bank_akte_unterlagen" text="– documents complete"/>

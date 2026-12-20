@@ -260,6 +260,9 @@
         <text name="hw_bank_vz_5" text="Die Bank: Ihr Ratenplan wird nicht bedient. Wir haben %s Ihrer Einnahmen einbehalten und tun das weiter, bis der Rückstand weg ist."/>
         <text name="hw_bank_vz_verwertung" text="Die Bank: Ihr Konto ist seit Monaten weit überzogen. Wir haben %s verwertet und %s gutgeschrieben."/>
         <text name="hw_bank_vz_zahlen_geld" text="Für den Rückstand von %s ist nicht genug Guthaben auf dem Konto."/>
+        <text name="hw_bank_vz_rueckgabe_fehlt" text="%s ist gerade nicht auffindbar. Versuch es gleich noch einmal."/>
+        <text name="hw_bank_fin_z_rueckgabe_info" text="Bei freiwilliger Rückgabe rechnet die Bank etwa an"/>
+        <text name="hw_bank_fin_z_gespraech_info" text="Mit der Bank reden: einmal je Vertrag. Länger zahlen kostet eine Gebühr und etwas mehr Zins."/>
         <text name="hw_bank_vz_zahlen_nichts" text="Es ist kein Rückstand offen."/>
         <text name="hw_bank_vz_zahlen_ok" text="Rückstand von %s bezahlt."/>
         <text name="hw_bank_vz_rueckgabe_spaet" text="Die Bank hat den Vertrag schon gekündigt. Eine freiwillige Rückgabe geht nicht mehr."/>
@@ -295,7 +298,7 @@
         <text name="hw_bank_row_stufe_5" text="Pfändung: %s offen. Die Bank behält einen Teil deiner Einnahmen ein."/>
         <text name="hw_bank_titel_post" text="Bankpost"/>
         <text name="hw_bank_text_post" text="Briefe der Bank, der neueste zuerst. Sie warten hier, auch wenn du nicht online warst."/>
-        <text name="hw_bank_post_zeile" text="%s: %s"/>
+        <text name="hw_bank_post_zeile" text="&#10;%s: %s"/>
         <text name="hw_bank_post_leer" text="Noch keine Post."/>
         <text name="hw_bank_post_monat" text="Eingezogen: %d Raten, zusammen %s."/>
         <text name="hw_bank_post_monat_geplatzt" text="Eingezogen: %d Raten, zusammen %s. Nicht einziehbar: %d – das ist jetzt Rückstand."/>
@@ -310,8 +313,8 @@
         <text name="hw_bank_post_dispo_mehr" text="Jahresgespräch: Dein Dispo steigt auf %s."/>
         <text name="hw_bank_post_dispo_weniger" text="Jahresgespräch: Dein Dispo sinkt auf %s, wirksam ab %s."/>
         <text name="hw_bank_post_dispo_ende" text="Jahresgespräch: Die Bank kündigt deinen Dispo (%s), wirksam ab %s."/>
-        <text name="hw_bank_post_jahr_gut" text="Jahresgespräch mit der Bank.&#10;&#10;Ein gutes Jahr. Einstufung: %s.&#10;Uns gefällt: %s&#10;Uns stört noch: %s"/>
-        <text name="hw_bank_post_jahr_schlecht" text="Jahresgespräch mit der Bank.&#10;&#10;Kein leichtes Jahr. Einstufung: %s.&#10;Uns gefällt: %s&#10;Uns stört: %s"/>
+        <text name="hw_bank_post_jahr_gut" text="Jahresgespräch mit der Bank.&#10;&#10;Ein gutes Jahr. Einstufung: %s.&#10;Uns gefällt:&#10;%s&#10;Uns stört noch:&#10;%s"/>
+        <text name="hw_bank_post_jahr_schlecht" text="Jahresgespräch mit der Bank.&#10;&#10;Kein leichtes Jahr. Einstufung: %s.&#10;Uns gefällt:&#10;%s&#10;Uns stört:&#10;%s"/>
         <text name="hw_bank_post_jahr_nichts" text="– im Moment nichts Besonderes"/>
         <text name="hw_bank_post_abzug" text="Die Bank: Sie haben Rücklagen abgezogen, auf die wir uns bei Ihrem Kredit gestützt haben. Das vermerken wir."/>
         <text name="hw_bank_akte_unterlagen" text="– Unterlagen vollständig"/>
