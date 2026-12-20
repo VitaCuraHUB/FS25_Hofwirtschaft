@@ -198,6 +198,13 @@ function V.leiter(farmId, st, monat, aktiv)
         end
         return
     end
+    -- Schonung abwesender Hoefe hat eine Grenze: Ab drei Raten Rueckstand bei einem Vertrag laeuft die Leiter auch
+    -- ohne Anwesenheit (Durchsicht S3: sonst behaelt ein Hof, auf dem niemand spielt, sein finanziertes Fahrzeug fuer immer)
+    if not aktiv then
+        for _, f in ipairs(st.fz or {}) do
+            if (f.rueck or 0) >= 3 * (f.rate or 0) and (f.rate or 0) > 0 then aktiv = true end
+        end
+    end
     if not aktiv then
         HW.log(B.ID, string.format("Hof %d: Verzug (Rueckstand %d, Konto %d ueber der Linie), aber im Monat war niemand vom Hof online - Mahnstufe bleibt %d", farmId, rueck, round(unter), alt))
         return

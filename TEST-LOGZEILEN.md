@@ -143,3 +143,17 @@ Alle Zeilen stehen im **Server**-Log (`[bank]`). Sie enthalten Zahlen der Bank �
 - 11. Je Monatswechsel und Hof: `Hof n: Einstufung <Note> (Tendenz …), Punkte …, Kundenalter …[ (Monat ohne Spieler)], Serie …, Umsatz …[ (Einnahmen tragen den Sockel nicht)], Auslastung … %, Hofkredit-Spielraum frei|eng|zu`. `(Monat ohne Spieler)` darf nur bei Höfen stehen, von denen im ganzen Monat niemand verbunden war.
 - Tierkäufe: keine Logzeile. Ob sie gezählt werden, zeigt sich erst, wenn ein Hof Tiere kauft und der Umsatz in der Monatszeile nicht um den Kaufpreis steigt.
 - Schritte 9 und 10: wie Nachtrag 0.3.96 (Punkt 6) und 0.3.98 (Punkt 9).
+
+## Nachtrag 0.4.90 (Bank-Umbau komplett) – Blöcke der Anleitung 0.4.90
+
+Alle Zeilen im **Server**-Log (`[bank]`), sie enthalten Zahlen der Bank – nicht an Alex weitergeben. Die Zeilen aus dem Nachtrag 0.3.99 gelten weiter (Akte angelegt, Antrag, Messwerte, Einstufung je Monat).
+
+- Testhilfen: jede Benutzung als `TEST: Hof n: …`.
+- Block B (Gebraucht): `[core] Gebrauchtfahrzeug ausgeliefert (Zustand vom Spiel gesetzt|Zustand selbst gesetzt): Stunden x (Angebot y), Alter …, Schaden …, Lack …`. Erwartet: „vom Spiel gesetzt" und gleiche Werte links und in Klammern. Steht davor `WARNUNG Auslieferung nicht moeglich (mit Uebergabe …)`, hat das Spiel die Übergabe abgelehnt.
+- Block C: `Rate der Finanzierung n geplatzt (Konto …, faellig …, Linie …): Rueckstand …`; `Mahnstufe a -> b (Rueckstand …, Konto … ueber der Linie)`; bei 4 `Kuendigung der Finanzierung n … die Bank holt das Fahrzeug`, `Eintrag in der Akte: Kuendigung`, `Fahrzeug versteigert: Wert …, Erloes …, Restschuld … -> …`, `Restschuld … als Plan mit Rate …`. Zurück: `kein Verzug mehr - Mahnstufe n -> 0` oder `Rueckstand ausgeglichen`. Ohne Spieler: `Verzug …, aber im Monat war niemand vom Hof online - Mahnstufe bleibt n`.
+- Rückgabe: `Rueckgabe <Name>: Wert …, angerechnet …, Restschuld …, Ueberschuss …`. Bankgespräch: `Bankgespraech (pause|strecken) zur Finanzierung n: Rate …`.
+- Festgeld: `Festgeld n (…) aufgeloest - die Bank greift darauf zu, bevor ein Rueckstand entsteht`.
+- Block D: `Dispo-Antrag -> ok|historie|mahnung|umsatz|entwicklung (Einstufung …, Monate mit Einnahmen …, Umsatz …, davor …)`; `Dispo auf Wunsch des Hofs gekuendigt|halbiert`.
+- Block E: `Jahresgespraech: Einstufung …, gefaellt …, stoert …`; mit Steuerberater `Abschluss vom Steuerberater (amt|kanzlei): Umsatz …, Gewinn …`.
+- Kreditlinie: `Ziehen aus der Kreditlinie abgelehnt (Zahlungen offen)`.
+- Prüfpunkte, die nur das Spiel klärt (bitte aus dem Log melden): Quelle des Verkaufswerts (`Spiel` oder `Annahme`) und Prozentzahl; `abgeschlossen von '<Name>'` gefüllt; „Monat ohne Spieler" nur bei wirklich leeren Höfen; ob das größere Finanzierungsfenster die Antwort ganz zeigt.

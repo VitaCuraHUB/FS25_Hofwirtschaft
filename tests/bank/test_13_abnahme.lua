@@ -185,7 +185,7 @@ do
     T.ok(a.art == b.art and a.pct == b.pct and a.rate == b.rate, "E7: gleiche Zufallszahl, gleiche Antwort")
     -- Kulanz waechst mit der Geschichte: neuer Kunde bekommt fast nichts, der bewaehrte mehr
     ist(trecker(40, 50, 0, 0), "nein", nil, nil, "Hausbank: neuer Kunde, 63,5 % bei Grenze 60 % - nein")
-    ist(trecker(40, 50, 0.99, 0), "gegen", 50, 60, "Hausbank: neuer Kunde im besten Monat - nur ein Hauch Kulanz (Gegenangebot 50 %)")
+    ist(trecker(40, 50, 0.99, 0), "nein", nil, nil, "Hausbank: neuer Kunde bekommt auch im besten Monat keine Kulanz (Durchsicht M4)")
     ist(trecker(40, 70, 0, 0), "nein", nil, nil, "Hausbank: ohne Glueck auch fuer den guten Kunden nein")
     local r = trecker(40, 70, 0.99, 0)
     ist(r, "zusage", 40, 60, "Hausbank: guter Kunde, guter Monat - Zusage aus Kulanz"); T.eq(r.kulanz, true, "Hausbank: als Kulanz vermerkt")

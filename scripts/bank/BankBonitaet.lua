@@ -44,7 +44,7 @@ Q.P = {
     horizont = 24, sicherheitAnteil = 47, dispoBlanko = 50, festgeldBeleihung = 80,
     auslastung = { 0, 50, 60, 65, 70 },
     -- Hausbank
-    kulanzBasis = 2, kulanzMax = 8, gegenBasis = 50,
+    kulanzBasis = 0, kulanzMax = 8, gegenBasis = 50,
     -- Vertrag
     anzMin = { 50, 30, 20, 10, 0 },
     laufzeit = { 36, 48, 60, 72, 84 },
@@ -80,10 +80,14 @@ function Q.zufall(saat, farmId, fahrzeug, monat, salz)
     for i = 1, #text do
         h = (h * 31 + string.byte(text, i)) % 2147483647
     end
-    -- zwei Runden nachmischen, damit aehnliche Texte nicht aehnliche Zahlen geben
-    h = (h * 48271) % 2147483647
-    h = (h * 48271) % 2147483647
-    return (h % 100000) / 100000
+    -- nichtlinear nachmischen (Durchsicht M3: die einfache Mischung wechselte im Zweimonatstakt zwischen zwei Werten).
+    -- Nur Zahlen unter 2^53: laeuft in Lua 5.1 und Luau gleich.
+    for _ = 1, 3 do
+        local lo, hi = h % 65536, math.floor(h / 65536)
+        h = (lo * hi + lo * 40503 + hi * 25173 + 12345) % 2147483647
+        h = (h * 48271) % 2147483647
+    end
+    return h / 2147483647
 end
 
 -- ------------------------------------------------------------------ Einnahmen und Ueberschuss
@@ -109,7 +113,7 @@ end
 function Q.einnahmeMonate(einnahmen, monat)
     local n = 0
     for m = monat - 12, monat - 1 do
-        if (einnahmen[m] or 0) > 0 then n = n + 1 end
+        if (einnahmen[m] or 0) >= 1000 then n = n + 1 end      -- ein Kleinverkauf macht noch keinen Monat mit Einnahmen (Durchsicht K5)
     end
     return n
 end
@@ -198,7 +202,7 @@ function Q.punkte(akte, p)
     local t = akte.gutschrift or 0
     for _, b in ipairs(akte.beendet or {}) do
         if (b.raten or 0) >= p.tilgMinRaten then
-            t = t + clamp((b.betrag or 0) / p.tilgJe * math.min(1, b.raten / p.tilgVoll), 1, p.tilgMax)
+            t = t + clamp((b.betrag or 0) / p.tilgJe * math.min(1, b.raten / p.tilgVoll), 0, p.tilgMax)      -- keine Untergrenze (Durchsicht M8)
         end
     end
     f.beendet = math.min(p.tilgSummeMax, t)
@@ -221,7 +225,9 @@ function Q.punkte(akte, p)
     f.ruecklage = math.min(p.ruecklageMax, (akte.ruecklageRoh or 0) / math.max(akte.raten or 0, p.ruecklageBasis) / p.ruecklageTeiler)
     -- 10 Hofkredit-Verlauf
     f.hofkredit = 0
-    if type(akte.hkRestAlt) == "number" and akte.hkRestAlt > 0 then
+    if type(akte.hkRestAlt) == "number" and akte.hkRestAlt <= 0 and (akte.hkRest or 0) > 0 then
+        f.hofkredit = -p.hkMax      -- vor einem Jahr schuldenfrei, heute Hofkredit: voller Abzug (Durchsicht K4)
+    elseif type(akte.hkRestAlt) == "number" and akte.hkRestAlt > 0 then
         local prozent = ((akte.hkRest or 0) - akte.hkRestAlt) / akte.hkRestAlt * 100
         f.hofkredit = clamp(-prozent / p.hkSchritt, -p.hkMax, p.hkMax)
     end
@@ -337,6 +343,11 @@ function Q.pruefe(a, p)
     local stufe = a.stufe or 1
     local uBest, fBest, restBest = Q.bestand(a.vertraege, p)
     local ue, sockelModus = Q.ueberschuss(a.umsatz, a.q or p.kostenQuote / 100, p)
+    -- Kredit-Deckel fuer Hoefe mit wenig nachgewiesenen Einnahmen: am Sockel gilt sockelKreditMax, darueber waechst er
+    -- gleichmaessig und entfaellt beim doppelten Sockel (Durchsicht M1: sonst verdreifachte ein Euro Umsatz den Kredit)
+    local echt = (a.umsatz or 0) / 12 * (a.q or p.kostenQuote / 100)
+    local deckelMax = nil
+    if echt < 2 * p.sockel then deckelMax = p.sockelKreditMax * (1 + 4 * math.max(0, echt / p.sockel - 1)) end
     local grenze = p.auslastung[stufe + 1] / 100
     local zuschlag = 0
     if stufe >= 1 then zuschlag = (a.z1 or 0) * (p.kulanzBasis + p.kulanzMax * Q.vertrauen(a.n)) / 100 end
@@ -352,7 +363,7 @@ function Q.pruefe(a, p)
         local uNeu = math.max(0, betrag - s)
         local A = Q.auslastung({ H = a.H, F = fBest + rate, U = uBest + uNeu, R = a.R, ue = ue, dispo = a.dispo }, p)
         -- solange die Einnahmen den Sockel nicht tragen, stuetzt er nur wenig Kredit
-        local deckel = sockelModus and (restBest + betrag - (a.R or 0)) > p.sockelKreditMax
+        local deckel = deckelMax ~= nil and (restBest + betrag - (a.R or 0)) > deckelMax
         return { pct = pct, monate = monate, anzahlung = anzahlung, betrag = betrag, zins = zins, rate = rate,
             gebuehr = Q.gebuehr(betrag, p), A = A, grenze = grenze, uNeu = uNeu, deckel = deckel }
     end
@@ -377,6 +388,14 @@ function Q.pruefe(a, p)
         if v.A <= grenze then return antwort("zusage", v) end
         if v.A <= grenze + zuschlag then return antwort("zusage", v, { kulanz = true }) end
     end
+
+    -- passt die Wahl selbst als kleines Geschaeft, wird sie zugesagt - vor jedem Gegenangebot (Durchsicht M5: sonst
+    -- bekam der staerkere Hof seine kurze Laufzeit nicht, die der schwaechere bekam)
+    local function alsAusweg(w)
+        return w.pct >= p.auswegAnzahlung and w.betrag >= p.fzMin and w.betrag <= p.auswegKreditMax and (a.mahnStufe or 0) <= 1
+            and w.monate <= lzMax
+    end
+    if alsAusweg(v) and (a.auswegZahl or 0) < p.auswegJahr then return antwort("zusage", v, { ausweg = true }) end
 
     -- Gegenangebot suchen: erst mehr Anzahlung bei der gewaehlten Laufzeit, dann die laengste erlaubte Laufzeit
     local treffer = nil
@@ -403,7 +422,10 @@ function Q.pruefe(a, p)
     local stumm = false
     if treffer ~= nil then
         local pGegen = (p.gegenBasis + (100 - p.gegenBasis) * Q.vertrauen(a.n)) / 100
-        if (a.z2 or 0) < pGegen then return antwort("gegen", treffer, { kulanz = treffer.A > grenze }) end
+        -- verstoesst die Wahl nur gegen die Form (Anzahlung zu klein, Laufzeit zu lang), nennt die Bank das Angebot immer
+        -- (Durchsicht M6: sonst kam ein falscher Grund ohne Abhilfe)
+        local form = stufe >= 1 and (a.pct < anzMin or a.monate > lzMax)
+        if form or (a.z2 or 0) < pGegen then return antwort("gegen", treffer, { kulanz = treffer.A > grenze }) end
         stumm = true
     end
 

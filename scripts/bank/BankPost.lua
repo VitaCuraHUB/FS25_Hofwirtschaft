@@ -103,7 +103,9 @@ function P.dispoAntrag(farmId, st, mgr)
     if not B.an("B3") then return "hw_bank_antwort_aus" end
     local monat = HW.month()
     local b, l, p = B.akte.rechne(farmId, st, mgr, monat, false)
-    if (st.dispo.antragMonat or -1) == monat then return "hw_bank_antwort_dispo_sperrfrist" end
+    -- ein Antrag je Monat; nach einer Rueckgabe sechs Monate keiner (Durchsicht M7: sonst liesse sich der Dispo vor jeder
+    -- Finanzierung zurueckgeben und danach neu holen)
+    if (st.dispo.antragMonat or -1) == monat or monat < (st.dispo.sperrBis or 0) then return "hw_bank_antwort_dispo_sperrfrist" end
     st.dispo.antragMonat = monat
     local grund = "ok"
     local frisch = false
@@ -138,6 +140,7 @@ function P.dispoWeniger(farmId, st, art)
     if neu < B.euroCfg("B3", "dispoMin") then neu = 0 end
     if -B.kontostand(farmId) > neu + geduldet then return "hw_bank_antwort_dispo_minus" end
     st.dispo.rahmen, st.dispo.neu = neu, nil
+    st.dispo.sperrBis = HW.month() + 6
     if neu == 0 then st.dispo.bewilligt = false end
     HW.log(B.ID, string.format("Hof %d: Dispo auf Wunsch des Hofs %s, Rahmen jetzt %d", farmId, neu == 0 and "gekuendigt" or "halbiert", neu))
     return neu == 0 and "hw_bank_antwort_dispo_weg" or "hw_bank_antwort_dispo_halb"

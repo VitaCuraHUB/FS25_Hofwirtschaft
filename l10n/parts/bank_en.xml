@@ -249,6 +249,7 @@
         <text name="hw_bank_akte_kuendigung" text="– agreement terminated, settled since (loses weight over time)"/>
         <text name="hw_bank_akte_rueckgabe" text="– has returned a vehicle"/>
         <!-- from 0.4.90: arrears, dunning ladder, return, bank talk, bank mail, annual review, overdraft, tax adviser -->
+        <text name="hw_bank_antwort_fg_gebunden" text="This fixed deposit is tied: the bank relied on it for one of your financings. It is released once that agreement is paid."/>
         <text name="hw_bank_vz_festgeld" text="Your account was not enough. The bank took %s from your fixed deposit."/>
         <text name="hw_bank_vz_plan_fertig" text="Remaining debt for %s paid. That is settled."/>
         <text name="hw_bank_vz_0" text="The bank: Everything is settled. New business is possible again."/>

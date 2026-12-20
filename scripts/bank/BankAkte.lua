@@ -135,12 +135,33 @@ end
 -- Betriebseinnahmen je Monat: BankCredits Zaehlung minus Tierkaeufe desselben Monats (sonst liesse sich Umsatz durch
 -- Kaufen und sofortiges Verkaufen von Tieren herstellen)
 function A.einnahmen(st)
-    local tier = (st.bon ~= nil and st.bon.tier) or {}
+    local b = st.bon or {}
     local reihe = {}
     for m, v in pairs(st.einnahmen or {}) do
-        reihe[m] = math.max(0, v - (tier[m] or 0))
+        if b.tierZaehlt then
+            reihe[m] = math.max(0, v - ((b.tierVk or {})[m] or 0))       -- Tierverkaeufe heraus: sie zaehlen netto ueber das Jahr (A.lage)
+        else
+            reihe[m] = math.max(0, v - ((b.tier or {})[m] or 0))         -- Rueckfall ohne Zaehlung der Tierverkaeufe: Abzug im Monat
+        end
     end
     return reihe
+end
+
+-- kalkulatorische Monatsrate eines Hofkredits: Annuitaet ueber die Norm-Laufzeit (auf Server und Spieler-PC gleich)
+A.HK_NORM = 120
+function A.hkRate(betrag, zins)
+    return R.annuitaet(math.max(0, betrag or 0), math.max(0, zins or 0), A.HK_NORM)
+end
+
+-- S: Tierverkauf mitzaehlen (Haken an BankCredits Einkommenszaehlung, BankHaken.lua)
+function A.tierverkauf(farmId, betrag)
+    local st = B.farms[farmId]
+    if st == nil or type(betrag) ~= "number" or betrag <= 0 then return end
+    local b = A.von(farmId, st)
+    local monat = HW.month()
+    b.tierVk = b.tierVk or {}
+    b.tierVk[monat] = (b.tierVk[monat] or 0) + betrag
+    b.tierZaehlt = true
 end
 
 local function kuerzen(reihe, ab)
@@ -163,11 +184,15 @@ end
 function A.lage(farmId, st, mgr, monat)
     local b = A.von(farmId, st)
     local p = A.p()
+    -- Der Hofkredit zaehlt mit einer kalkulatorischen Rate aus der RESTSCHULD (Norm-Laufzeit 120 Monate), nicht mit
+    -- der tatsaechlichen Rate: Die haengt bei BankCredit an Kreditart und Laufzeit (endfaellig: nur Zinsen), und eine
+    -- Sondertilgung senkt sie nicht (Durchsicht S1). So zaehlt die Schuld, und Abbauen oeffnet stufenlos.
     local H, hkRest = 0, 0
+    local basis = B.basisZins(mgr)
     for _, loan in pairs(B.kredite(farmId, mgr ~= nil and mgr.repository or nil)) do
         if not loan.paidOff then
             hkRest = hkRest + (loan.restAmount or 0)
-            H = H + B.rateVon(loan, 1)
+            H = H + A.hkRate(loan.restAmount or 0, tonumber(loan.interestRate) or basis)
         end
     end
     local vertraege = {}
@@ -177,12 +202,21 @@ function A.lage(farmId, st, mgr, monat)
     end
     local heute, summe = B.festgeldSumme(st), 0
     for m = monat - 5, monat do summe = summe + (b.fg[m] or 0) end
+    -- Einnahmen ohne Tierverkaeufe; Tierhandel zaehlt nur netto ueber das Jahr (Verkaeufe minus Kaeufe, mindestens 0):
+    -- Kaufen und gleich wieder verkaufen bringt so keinen Umsatz, auch nicht ueber die Monatsgrenze (Durchsicht S2).
     local reihe = A.einnahmen(st)
+    local function tierNetto(von, bis)
+        local vk, kauf = 0, 0
+        for m = von, bis do vk, kauf = vk + ((b.tierVk or {})[m] or 0), kauf + (b.tier[m] or 0) end
+        return math.max(0, vk - kauf)
+    end
+    local tierNeu, tierAlt = tierNetto(monat - 12, monat - 1), tierNetto(monat - 24, monat - 13)
     return {
         H = H, hkRest = hkRest, vertraege = vertraege,
         R = Q.ruecklage(heute, summe / 6, p), fgRoh = math.min(heute, summe / 6),
         dispo = (B.an("B3") and st.dispo.bewilligt) and (st.dispo.rahmen or 0) or 0,
-        umsatz = Q.umsatz(reihe, monat), umsatzAlt = Q.umsatzAlt(reihe, monat), einnahmeMonate = Q.einnahmeMonate(reihe, monat),
+        umsatz = math.max(Q.umsatz(reihe, monat) + tierNeu, 0), umsatzAlt = Q.umsatzAlt(reihe, monat) + tierAlt,
+        einnahmeMonate = Q.einnahmeMonate(st.einnahmen or {}, monat),
         q = Q.gewinnquote(b.gewinn, b.abUmsatz, p),
     }, p
 end
@@ -246,6 +280,10 @@ function A.rechne(farmId, st, mgr, monat, wechsel)
         hkRest = l.hkRest, hkRestAlt = hkAlt, einnahmeMonate = l.einnahmeMonate,
         abschluss = b.abschluss, gewinn = b.gewinn, gespraech = b.gespraech, abzug = b.abzug,
     }, p)
+    if n ~= n then
+        HW.warnOnce("bonnan:" .. tostring(farmId), string.format("Bank: Punkte fuer Hof %d nicht berechenbar - es gilt 50", farmId))
+        n = 50
+    end
     local roh = Q.noteRoh(n, b.alter, beendetZahl(b, p), p)
     if not B.an("B6") then n, roh = 50, 2 end        -- Einstufung abgeschaltet: jeder Hof gilt als "solide"
     if b.stufe == nil then
@@ -265,6 +303,13 @@ function A.rechne(farmId, st, mgr, monat, wechsel)
     local ue, sockel = Q.ueberschuss(l.umsatz, l.q, p)
     local lage = { H = l.H, F = raten, U = ungedeckt, R = l.R, ue = ue, dispo = l.dispo }
     b.hkLuft = A.sperre(st) and 0 or Q.hofkreditLuft(lage, b.stufe, p)
+    -- wenig nachgewiesene Einnahmen: auch ein neuer Hofkredit bleibt klein (Durchsicht S1: der Deckel galt dort nicht)
+    local echt = l.umsatz / 12 * l.q
+    if echt < 2 * p.sockel then
+        local _, _, restFz = Q.bestand(l.vertraege, p)
+        local deckel = p.sockelKreditMax * (1 + 4 * math.max(0, echt / p.sockel - 1))
+        b.hkLuft = math.min(b.hkLuft, math.floor(A.hkRate(math.max(0, deckel - restFz - l.hkRest + l.R), B.basisZins(mgr))))
+    end
     b.hkStatus = Q.hofkreditStatus(b.hkLuft, ue)
     return b, l, p, { A = Q.auslastung(lage, p), ue = ue, sockel = sockel, faktoren = f }
 end
@@ -333,6 +378,15 @@ function A.gespraech(farmId, st)
     local b = A.von(farmId, st)
     b.gespraech = b.gespraech or {}
     b.gespraech[#b.gespraech + 1] = { t = 0 }
+end
+
+-- Stuetzt sich ein laufender Vertrag auf das Festgeld (ohne die Ruecklage haette die Bank abgelehnt)? Dann bleibt es
+-- gebunden: kein vorzeitiges Aufloesen, bei Faelligkeit verlaengert es sich.
+function A.gebunden(st)
+    for _, f in ipairs(st.fz or {}) do
+        if (f.brauchte or 0) == 1 and (f.rest or 0) > 0 and (f.plan or 0) ~= 1 then return true end
+    end
+    return false
 end
 
 -- Festgeld vorzeitig aufgeloest, auf das sich die Bank bei einem jungen Vertrag gestuetzt hat
@@ -435,6 +489,7 @@ function A.monat(farmId, st, mgr, monat, aktiv)
     kuerzen(b.fg, monat - 6)
     kuerzen(b.hk, monat - 13)
     kuerzen(b.tier, monat - 25)
+    if b.tierVk ~= nil then kuerzen(b.tierVk, monat - 25) end
     b.vertraege = liste(b.vertraege, monat - 12)
     b.ausweg = liste(b.ausweg, monat - 12)
     local _, _, p, x = A.rechne(farmId, st, mgr, monat, true)

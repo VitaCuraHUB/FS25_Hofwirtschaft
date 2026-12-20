@@ -80,6 +80,8 @@ local function festgeldAufloesen(farmId, st, id)
         if id == nil or fg.id == id then pos = i end      -- ohne id: das juengste
     end
     if pos == nil then return antwort(st, "hw_bank_antwort_fg_keins") end
+    -- stuetzt sich ein laufender Vertrag auf die Ruecklage, bleibt das Festgeld gebunden (Durchsicht S3)
+    if B.akte.gebunden(st) then return antwort(st, "hw_bank_antwort_fg_gebunden") end
     local fg = st.festgeld[pos]
     local gebucht = HW.money.book(farmId, fg.betrag, "bank_festgeld")
     if gebucht ~= fg.betrag then return antwort(st, "hw_bank_antwort_fehler") end

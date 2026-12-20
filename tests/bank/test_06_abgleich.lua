@@ -3,7 +3,7 @@
 -- stumm ab (LoanRequestEvent.lua:74). Der Test spielt dieselbe Lage auf beiden Seiten durch; vom Server zum
 -- Client reisen nur die Zustaende "core" und "bank" ueber die Leitung.
 
-local ANFRAGEN = { { 100000, 60 }, { 100000, 120 }, { 50000, 60 }, { 250000, 60 }, { 20000, 12 }, { 600000, 240 } }
+local ANFRAGEN = { { 100000, 60 }, { 100000, 120 }, { 50000, 60 }, { 450000, 60 }, { 20000, 12 }, { 600000, 240 } }
 
 -- BankCredits eigener Bestand, wie BankCredit selbst ihn abgleicht (BankSyncEvent): auf beiden Seiten gleich
 local function bcLage()
@@ -60,7 +60,7 @@ bcLage()
 local B = HWBank
 local st = B.hof(1)
 Bank.kunde(1, 17777, 3)                 -- Einstufung gut; 17.777 Umsatz im Monat (auffaellige Zahl, siehe unten)
-T.eq(st.bon.hkLuft, 3048, "Ausgangslage: Luft fuer neue Hofkredit-Raten")
+T.eq(st.bon.hkLuft, 4294, "Ausgangslage: Luft fuer neue Hofkredit-Raten")
 st.festgeld[1] = { id = 1, betrag = 50000, laufzeit = 12, start = 3, ende = 15, satz100 = 250 }
 local conn = Stub.newConnection(1, false)
 local fremd = Stub.newConnection(2, false)
@@ -73,14 +73,14 @@ for _, p in ipairs(pakete(fremd, "bank")) do
 end
 local S1 = rechne()
 T.ok(S1.ok1 == true, "Server: 100.000 auf 5 Jahre wird zugesagt")
-T.ok(S1.ok4 == false and S1.grund4 == "risk_refused", "Server: 250.000 auf 5 Jahre scheitert an der Auslastung")
+T.ok(S1.ok4 == false and S1.grund4 == "risk_refused", "Server: 450.000 scheitern an der Auslastung")
 T.ok(S1.zins1 < 3.5, "Server: Einstufung gut macht den Kredit guenstiger")
 local W = { core1 = letztes(conn, "core"), bank1 = letztes(conn, "bank"), S1 = S1 }
 
 -- die Regel reist nicht als lesbarer Text im Menue-Zustand
 local menu = HW.menu.encode(1)
 T.ok(string.find(menu, "17777", 1, true) == nil, "Menue-Zustand enthaelt die Einnahmen laut Bank nicht")
-T.ok(string.find(menu, "3048", 1, true) == nil, "Menue-Zustand enthaelt die Luft fuer Hofkredite nicht")
+T.ok(string.find(menu, "4294", 1, true) == nil, "Menue-Zustand enthaelt die Luft fuer Hofkredite nicht")
 T.ok(string.find(menu, "hw_bank_note_3", 1, true) ~= nil, "Menue-Zustand nennt die Einstufung in Worten")
 -- die Zahlen der Bank reisen nicht mit den Einstellungen zum Spieler-PC
 local kern = HW.settings.encodeCore()
@@ -130,7 +130,7 @@ T.ok(vorher.rahmen ~= W.S1.rahmen, "ohne Zustand rechnet der Client wie BankCred
 
 Stub.deliver(W.core1, Stub.serverConnection)
 Stub.deliver(W.bank1, Stub.serverConnection)
-T.eq(B.sicht(1).stufe, 3, "Client: Einstufung angekommen"); T.eq(B.sicht(1).hkLuft, 3048, "Client: Luft fuer Hofkredite angekommen"); T.eq(B.sicht(1).festgeld, 50000, "Client: Festgeldsumme angekommen")
+T.eq(B.sicht(1).stufe, 3, "Client: Einstufung angekommen"); T.eq(B.sicht(1).hkLuft, 4294, "Client: Luft fuer Hofkredite angekommen"); T.eq(B.sicht(1).festgeld, 50000, "Client: Festgeldsumme angekommen")
 T.eq(next(B.farms), nil, "Client fuehrt keinen eigenen Hof-Zustand")
 local n = gleich(W.S1, rechne(), "Lage 1 (Einstufung gut, Auslastung, Festgeld)")
 T.ok(n >= 28, "Lage 1: " .. n .. " Werte verglichen")

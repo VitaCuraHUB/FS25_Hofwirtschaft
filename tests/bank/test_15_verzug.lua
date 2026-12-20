@@ -91,12 +91,15 @@ Stub.nextMonth(1)
 T.ok(f.rueck > 0, "Rueckstand entsteht auch ohne Spieler"); T.eq(V.stufe(st), 0, "aber die Mahnstufe steigt nicht")
 T.ok(T.logHas("niemand vom Hof online"), "steht im Log")
 f1.money = -9500
-Stub.nextMonth(3)
-T.eq(V.stufe(st), 0, "auch nach Monaten nicht"); T.ok(not v.deleted, "niemand verliert in Abwesenheit sein Fahrzeug")
-g_currentMission.connectionsToPlayer[conn] = { farmId = 1 }
+Stub.nextMonth(1)
+T.eq(V.stufe(st), 0, "auch im zweiten Monat nicht"); T.ok(not v.deleted, "wer kurz weg ist, verliert sein Fahrzeug nicht")
+-- die Schonung hat eine Grenze: ab drei Raten Rueckstand laeuft die Leiter auch ohne Spieler (Durchsicht S3, Strohhof)
 f1.money = -9500
 Stub.nextMonth(1)
-T.eq(V.stufe(st), 1, "im ersten Monat mit Spieler: Stufe 1")
+T.ok(f.rueck >= 3 * f.rate, "drei Raten Rueckstand"); T.eq(V.stufe(st), 1, "jetzt beginnt die Mahnleiter trotz Abwesenheit")
+f1.money = -9500
+Stub.nextMonth(3)
+T.eq(V.stufe(st), 4, "und laeuft bis zur Kuendigung"); T.ok(v.deleted, "ein Hof, auf dem niemand spielt, behaelt ein unbezahltes Fahrzeug nicht fuer immer")
 
 -- ------------------------------------------------------------------ Festgeld: die Bank greift zu, bevor ein Rueckstand entsteht
 setup()
@@ -314,10 +317,16 @@ st.festgeldNr = 1
 for m = HW.month() - 5, HW.month() do st.bon.fg[m] = 200000 end
 T.ok(aktion(1, "fz_antrag", { xml = XML, anzahlung = 30, monate = 48, cfg = {} }, conn), "ohne Einnahmen, aber mit Festgeld: der Trecker geht")
 T.eq(st.fz[1].brauchte, 1, "der Vertrag merkt sich: ohne die Ruecklage haette die Bank abgelehnt")
-T.ok(aktion(1, "festgeld_aufloesen", { id = 1 }, conn), "Festgeld vorzeitig aufloesen")
-T.eq(st.bon.abzug, 0, "Vermerk: Ruecklage abgezogen"); T.ok(hat("hw_bank_post_abzug"), "Meldung")
-local _, _, _, y = A.rechne(1, st, mgr, HW.month(), false)
-T.eq(y.faktoren.abzug, -4, "kostet Punkte, die mit der Zeit verblassen")
+aktion(1, "festgeld_aufloesen", { id = 1 }, conn)
+T.eq(st.antwort, "hw_bank_antwort_fg_gebunden", "das Festgeld ist gebunden, solange der Vertrag sich darauf stuetzt (Durchsicht S3)")
+T.eq(#st.festgeld, 1, "es bleibt angelegt")
+st.festgeld[1].ende = HW.month() + 1
+HW.plan.choices = HW.plan.choices or {}
+Stub.nextMonth(1)
+T.eq(#st.festgeld, 1, "auch bei Faelligkeit: es verlaengert sich")
+st.fz[1].brauchte = 0
+aktion(1, "festgeld_aufloesen", { id = 1 }, conn)
+T.eq(#st.festgeld, 0, "ohne gebundenen Vertrag laesst es sich aufloesen")
 
 -- ------------------------------------------------------------------ Testhilfen im Reiter Verwaltung (nur Admin)
 setup(0, 1)
@@ -353,3 +362,39 @@ T.eq(linie.restAmount, 5000, "ohne Verzug: Ziehen aus der Kreditlinie geht")
 st.mahn.stufe = 2
 mgr.loanService:drawRevolving(linie, 5000)
 T.eq(linie.restAmount, 5000, "Mahnung offen: kein weiteres Geld aus der Kreditlinie"); T.ok(T.logHas("Ziehen aus der Kreditlinie abgelehnt"), "steht im Log")
+
+-- ------------------------------------------------------------------ Durchsicht S2: Tierhandel zaehlt nur netto ueber das Jahr
+setup(30000, 2)
+local monat = HW.month()
+local umsatz0 = A.lage(1, st, mgr, monat).umsatz
+-- Kreisverkehr ueber die Monatsgrenze: Kauf 150.000 im einen Monat, Verkauf 149.000 im naechsten
+st.bon.tier[monat - 2] = 150000
+A.tierverkauf(1, 1)                                 -- schaltet die Zaehlung der Tierverkaeufe ein
+st.bon.tierVk = { [monat - 1] = 149000 }
+st.einnahmen[monat - 1] = 30000 + 149000            -- BankCredit zaehlt den Verkauf als Einnahme
+T.eq(A.lage(1, st, mgr, monat).umsatz, umsatz0, "Tiere kaufen und im naechsten Monat verkaufen: kein zusaetzlicher Umsatz")
+-- der Maester: Kaelber fuer 50.000, Verkauf fuer 150.000 -> 100.000 zaehlen
+st.bon.tier = { [monat - 8] = 50000 }
+st.bon.tierVk = { [monat - 1] = 150000 }
+st.einnahmen[monat - 1] = 30000 + 150000
+T.eq(A.lage(1, st, mgr, monat).umsatz, umsatz0 + 100000, "Maester: die Spanne zaehlt als Umsatz")
+-- Herdenaufbau: Kaeufe ohne Verkaeufe kosten keinen Ernte-Umsatz
+st.bon.tier = { [monat - 3] = 200000 }
+st.bon.tierVk = {}
+st.einnahmen[monat - 1] = 30000
+T.eq(A.lage(1, st, mgr, monat).umsatz, umsatz0, "Herdenaufbau: die Ernteeinnahmen bleiben voll angerechnet")
+
+-- ------------------------------------------------------------------ Durchsicht S1: der Hofkredit zaehlt nach der Restschuld
+setup(40000, 2)
+local annu = Bank.kredit(1, 500000, 240, 4)             -- Annuitaet ueber 20 Jahre: kleine Rate
+local hAnnu = A.lage(1, st, mgr, HW.month()).H
+annu.paidOff = true
+local bullet = Bank.kredit(1, 500000, 240, 4, 2)        -- endfaellig: nur Zinsen
+T.near(A.lage(1, st, mgr, HW.month()).H, hAnnu, "dieselbe Schuld, dieselbe Last - egal ob Annuitaet oder endfaellig")
+T.ok(math.abs(hAnnu - 5062) < 2, "500.000 zu 4 % zaehlen mit rund 5.062 im Monat (Norm-Laufzeit 120 Monate)")
+bullet.restAmount = 100000
+T.ok(math.abs(A.lage(1, st, mgr, HW.month()).H - 1012) < 2, "400.000 getilgt: ein Fuenftel der Last - Abbauen oeffnet")
+-- Hof ohne Einnahmen: auch ein endfaelliger Hofkredit bleibt klein
+setup(0, 2)
+T.ok(st.bon.hkLuft < 400, "ohne nachgewiesene Einnahmen traegt die Bank nur einen kleinen neuen Hofkredit (Luft " .. st.bon.hkLuft .. ")")
+T.ok(not mgr.loanService:canDisburse(1, 100000, 2, 240).ok, "100.000 endfaellig: abgelehnt")

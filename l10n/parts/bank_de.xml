@@ -249,6 +249,7 @@
         <text name="hw_bank_akte_kuendigung" text="– Vertrag gekündigt, inzwischen erledigt (verliert mit der Zeit an Gewicht)"/>
         <text name="hw_bank_akte_rueckgabe" text="– hat ein Fahrzeug zurückgegeben"/>
         <!-- ab 0.4.90: Rueckstand, Mahnleiter, Rueckgabe, Bankgespraech, Bankpost, Jahresgespraech, Dispo, Steuerberater -->
+        <text name="hw_bank_antwort_fg_gebunden" text="Dieses Festgeld ist gebunden: Die Bank hat sich bei einer deiner Finanzierungen darauf gestützt. Es wird frei, wenn dieser Vertrag bezahlt ist."/>
         <text name="hw_bank_vz_festgeld" text="Dein Konto reichte nicht. Die Bank hat %s aus deinem Festgeld genommen."/>
         <text name="hw_bank_vz_plan_fertig" text="Restschuld für %s bezahlt. Damit ist das erledigt."/>
         <text name="hw_bank_vz_0" text="Die Bank: Alles ausgeglichen. Es gibt wieder neues Geschäft."/>

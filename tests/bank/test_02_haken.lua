@@ -71,31 +71,37 @@ st.mahn.stufe = 0
 
 -- ------------------------------------------------------------------ B9 Auslastung: neue Hofkredit-Rate muss in die Luft passen
 local check
-Bank.kunde(1, 15000, 2)         -- Ueberschuss 7.500 im Monat, solide: 60 % davon darf fuer Raten weggehen
-T.eq(st.bon.hkLuft, 4500, "Luft fuer neue Hofkredit-Raten"); T.eq(B.sicht(1).hkLuft, 4500, "steht in der Sicht, mit der die Haken rechnen")
-T.ok(mgr.loanService:canDisburse(1, 100000, 1, 60).ok, "100.000 auf 5 Jahre (Rate 1.819): passt")
-check = mgr.loanService:canDisburse(1, 300000, 1, 60)
-T.ok(not check.ok, "300.000 auf 5 Jahre (Rate 5.457): abgelehnt"); T.eq(check.hw, "haushalt", "Grund Auslastung")
+Bank.kunde(1, 16000, 2)         -- Ueberschuss 8.000 im Monat, solide: 60 % davon darf fuer Raten weggehen
+T.eq(st.bon.hkLuft, 4800, "Luft fuer neue Hofkredit-Raten"); T.eq(B.sicht(1).hkLuft, 4800, "steht in der Sicht, mit der die Haken rechnen")
+-- der neue Kredit zaehlt kalkulatorisch: Betrag ueber 120 Monate, egal welche Laufzeit oder Art gewaehlt ist (Durchsicht S1)
+T.ok(mgr.loanService:canDisburse(1, 100000, 1, 60).ok, "100.000 (kalkulatorisch 989 im Monat): passt")
+check = mgr.loanService:canDisburse(1, 500000, 1, 120)
+T.ok(not check.ok, "500.000 (kalkulatorisch 4.944): abgelehnt"); T.eq(check.hw, "haushalt", "Grund Auslastung")
 T.eq(check.reason, "risk_refused", "nach aussen nur 'abgelehnt'")
-T.ok(mgr.loanService:canDisburse(1, 300000, 1, 120).ok, "300.000 auf 10 Jahre (Rate 2.967): passt")
-local alt = Bank.kredit(1, 150000, 60)       -- laufender Hofkredit, Rate 2.729
-T.near(B.ratenBestand(1, mgr.repository), alt.monthlyPayment, "laufende Raten des Hofs")
+T.ok(not mgr.loanService:canDisburse(1, 500000, 2, 240).ok, "auch endfaellig ueber 20 Jahre nicht: es zaehlt die Schuld, nicht die Rate")
+T.ok(mgr.loanService:canDisburse(1, 300000, 1, 60).ok, "300.000 (kalkulatorisch 2.967): passt, auch auf 5 Jahre")
+local alt = Bank.kredit(1, 150000, 60)       -- laufender Hofkredit
+T.near(B.ratenBestand(1, mgr.repository), alt.monthlyPayment, "laufende Raten des Hofs (tatsaechlich)")
 B.akte.auffrischen(1)
-T.eq(st.bon.hkLuft, 4500 - math.ceil(alt.monthlyPayment), "der laufende Hofkredit nimmt Luft weg")
-check = mgr.loanService:canDisburse(1, 100000, 1, 60)
-T.ok(not check.ok and check.hw == "haushalt", "mit grossem Hofkredit: weitere 100.000 auf 5 Jahre abgelehnt")
-T.ok(mgr.loanService:canDisburse(1, 100000, 1, 120).ok, "laengere Laufzeit: geht")
-T.ok(mgr.loanService:canDisburse(1, 50000, 1, 60).ok, "kleinerer Betrag: geht")
+T.eq(st.bon.hkLuft, math.floor(4800 - B.akte.hkRate(150000, alt.interestRate)), "der laufende Hofkredit nimmt Luft weg - nach seiner Restschuld")
+alt.restAmount = 75000
+B.akte.auffrischen(1)
+T.eq(st.bon.hkLuft, math.floor(4800 - B.akte.hkRate(75000, alt.interestRate)), "Sondertilgung oeffnet: halbe Restschuld, halbe Last")
+alt.restAmount = 150000
+B.akte.auffrischen(1)
+check = mgr.loanService:canDisburse(1, 400000, 1, 60)
+T.ok(not check.ok and check.hw == "haushalt", "mit laufendem Hofkredit: weitere 400.000 abgelehnt")
+T.ok(mgr.loanService:canDisburse(1, 100000, 1, 60).ok, "kleinerer Betrag: geht")
 HW.settings.setOn("B9", false)
-T.ok(mgr.loanService:canDisburse(1, 100000, 1, 60).ok, "B9 aus: keine Pruefung der Auslastung")
+T.ok(mgr.loanService:canDisburse(1, 400000, 1, 60).ok, "B9 aus: keine Pruefung der Auslastung")
 HW.settings.setOn("B9", true)
-T.ok(not mgr.loanService:canDisburse(1, 100000, 1, 60).ok, "B9 wieder an: gilt sofort (keine Einfuehrungsphase mehr)")
+T.ok(not mgr.loanService:canDisburse(1, 400000, 1, 60).ok, "B9 wieder an: gilt sofort (keine Einfuehrungsphase mehr)")
 Bank.kunde(1, 0, 1)
 T.eq(st.bon.hkLuft, 0, "ohne Einnahmen und mit Hofkredit: ausgeschoepft"); T.eq(st.bon.hkStatus, "zu", "Anzeige: ausgeschoepft")
 T.ok(not mgr.loanService:canDisburse(1, 50000, 1, 60).ok, "dann gibt es keinen weiteren Hofkredit")
-Bank.kunde(1, 15000, 0)
+Bank.kunde(1, 16000, 0)
 T.eq(st.bon.hkLuft, 0, "Einstufung kritisch: kein neuer Hofkredit")
-Bank.kunde(1, 15000, 2)
+Bank.kunde(1, 16000, 2)
 -- BankCredits eigene Ablehnung bleibt BankCredits
 check = mgr.loanService:canDisburse(1, 4000000, 1, 240)
 T.ok(not check.ok and check.hw == nil, "BankCredits eigene Ablehnung traegt keinen HW-Grund"); T.eq(check.reason, "limit_exceeded", "limit_exceeded bleibt")

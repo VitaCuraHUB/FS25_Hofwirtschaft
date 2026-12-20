@@ -142,7 +142,7 @@ B.festgeldBonus = bonusTabelle
 
 local function festgeldFaellig(st, farmId, mgr, monat)
     local bleibt = {}
-    local verlaengern = B.an("B4") and HW.plan.get(farmId, "bank_festgeld") ~= "auslaufen"
+    local verlaengern = (B.an("B4") and HW.plan.get(farmId, "bank_festgeld") ~= "auslaufen") or B.akte.gebunden(st)
     for _, fg in ipairs(st.festgeld) do
         if fg.ende > monat then
             bleibt[#bleibt + 1] = fg

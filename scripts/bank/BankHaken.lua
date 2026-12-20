@@ -76,7 +76,8 @@ local function hakenZusage(orig, self, farmId, requestedAmount, loanType, durati
         local ev = res.evaluation or {}
         local betrag = ev.effectiveAmount or requestedAmount
         local zins = ev.effectiveRate or B.basisZins()
-        local rateNeu = self:getMonthlyPayment(betrag, zins, durationMonths, loanType)
+        -- kalkulatorisch aus dem Betrag (Norm-Laufzeit), unabhaengig von Kreditart und gewaehlter Laufzeit (Durchsicht S1)
+        local rateNeu = B.akte.hkRate(betrag, zins)
         if type(rateNeu) == "number" and rateNeu > (tonumber(s.hkLuft) or 0) then return abgelehnt(res, "haushalt") end
     end
     return res
@@ -145,5 +146,15 @@ function B.installHooks()
         end
     end
     HW.collateral.addAdjuster(B.ID, sicherheiten)
+    -- Tierverkaeufe mitzaehlen: Haken an BankCredits Einkommenszaehlung (nur beobachten, nichts veraendern)
+    local tracker = HW.access.env(HW.access.BC, "IncomeTracker")
+    if type(tracker) == "table" and type(tracker.onMoneyChange) == "function" then
+        HW.hooks.wrap(tracker, "onMoneyChange", B.ID, function(orig, self, amount, farmId, moneyType, ...)
+            if HW.isServer() and type(moneyType) == "table" and moneyType.statistic == "soldAnimals" then
+                pcall(B.akte.tierverkauf, farmId, amount)
+            end
+            return orig(self, amount, farmId, moneyType, ...)
+        end, { label = "IncomeTracker.onMoneyChange" })
+    end
     return gesetzt
 end

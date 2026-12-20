@@ -87,7 +87,7 @@ do
     n, f = Q.punkte({ beendet = { { betrag = 64000, raten = 11 } } }, p)
     T.eq(f.beendet, 0, "unter 12 Raten: nichts (finanzieren und sofort abloesen bringt nichts)")
     n, f = Q.punkte({ beendet = { { betrag = 2500, raten = 12 } } }, p)
-    T.eq(f.beendet, 1, "kleine Finanzierung: mindestens 1")
+    T.eq(f.beendet, 0.15625, "kleine Finanzierung: kleiner Anteil, keine Untergrenze (Durchsicht M8)")
     local viele = {}
     for i = 1, 10 do viele[i] = { betrag = 64000, raten = 24 } end
     n, f = Q.punkte({ beendet = viele }, p)

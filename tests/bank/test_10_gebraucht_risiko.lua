@@ -19,7 +19,7 @@ local function setup(o)
     g_storeManager.items[MOD] = { xmlFilename = MOD, price = 20000, name = "Mod-Geraet", species = "vehicle" }
     g_currentMission.vehicleSaleSystem.items = {}
     st = B.hof(1)
-    Bank.kunde(1, 12000, 2)             -- solider Hof mit kleinem Umsatz: der grosse Trecker ist eine Nummer zu gross
+    Bank.kunde(1, 16000, 2)             -- solider Hof mit kleinem Umsatz: der grosse Trecker ist eine Nummer zu gross
     Bank.ohneGebuehr()
     f1.money = 500000
 end
@@ -39,21 +39,21 @@ local c, kollege = Stub.newConnection(1, false), Stub.newConnection(1, false)
 T.ok(not aktion(1, "fz_antrag", { xml = TRECKER, anzahlung = 30, monate = 48 }, c), "Trecker 173.000 mit 30 %: so nicht")
 local key, args = Bank.letzte(c)
 T.eq(key, "hw_bank_bon_eins", "die Bank antwortet in ihren Worten")
-T.ok(type(args[1]) == "table" and args[1].key == "hw_bank_bon_a_anz" and args[1][1] == 50, "Gegenangebot: mit 50 % Anzahlung")
+T.ok(type(args[1]) == "table" and args[1].key == "hw_bank_bon_a_anz" and args[1][1] == 40, "Gegenangebot: mit 40 % Anzahlung")
 T.eq(letzte(c).stufe, "fenster", "F2: die Antwort kommt als Fenster")
 T.eq(meldungen(kollege), 0, "F2: nur beim Anfrager, nicht bei den anderen im Hof")
 T.ok(T.logHas("-> gegen"), "die Entscheidung steht im Server-Log"); T.ok(T.logHas("Verkaufswert 147050 (85 % vom Preis, Quelle Annahme)"), "samt Verkaufswert (Messwert)")
-T.ok(aktion(1, "fz_antrag", { xml = TRECKER, anzahlung = 50, monate = 48 }, c), "mit dem Gegenangebot: angenommen")
+T.ok(aktion(1, "fz_antrag", { xml = TRECKER, anzahlung = 40, monate = 48 }, c), "mit dem Gegenangebot: angenommen")
 T.eq(letzte(c).textKey, "hw_bank_fin_ja", "Zusage"); T.eq(letzte(c).stufe, "fenster", "F2: auch die Zusage als Fenster")
-T.eq(f1.money, 500000 - 86500, "nur die Anzahlung ist weg")
+T.eq(f1.money, 500000 - 69200, "nur die Anzahlung ist weg")
 T.ok(T.logHas("Messwert: Verkaufswert des gelieferten Fahrzeugs"), "nach der Lieferung steht der echte Verkaufswert im Log")
 T.ok(aktion(1, "fz_antrag", { xml = GERAET, anzahlung = 30, monate = 48 }, c), "dazu ein Geraet fuer 20.000 mit 30 %: geht durch")
 T.eq(#st.fz, 2, "zwei Finanzierungen laufen")
 T.ok(not aktion(1, "fz_antrag", { xml = KLEIN, anzahlung = 30, monate = 48 }, c), "ein weiterer Trecker fuer 50.000: abgelehnt")
 local g1, g2 = Bank.grund(c)
-T.eq(g1, "hw_bank_bon_g_raten", "erster Grund: die laufenden Finanzierungen"); T.eq(g2, "hw_bank_bon_g_gross", "zweiter Grund: das Geraet")
+T.eq(g1, "hw_bank_bon_g_raten", "Grund: die laufenden Finanzierungen")
 T.ok(T.logHas("-> nein"), "steht im Server-Log")
-T.eq(#st.fz, 2, "nichts angelegt"); T.eq(f1.money, 500000 - 86500 - 6000, "nichts abgebucht")
+T.eq(#st.fz, 2, "nichts angelegt"); T.eq(f1.money, 500000 - 69200 - 6000, "nichts abgebucht")
 -- kein Text der Bank nennt eine Zahl ihrer Regeln
 for _, g in ipairs({ "sperre", "min", "max", "hof", "raten", "gross", "einnahmen", "kritisch", "ausweg" }) do
     local text = g_i18n:getText("hw_bank_bon_g_" .. g, HW.modName)

@@ -34,8 +34,7 @@ for i = 1, 30 do
     if aktion(1, "fz_antrag", { xml = KLEIN, anzahlung = 50, monate = 12 }, c) then n = n + 1 else break end
 end
 T.ok(n >= 2 and n < 8, "W1: neuer Hof, Kleingeraete mit 50 % Anzahlung: nach einigen ist Schluss (" .. n .. ")")
-local key, args = Bank.letzte(c)
-T.ok(key == "hw_bank_bon_eins" and args[1].key == "hw_bank_bon_a_lz", "W1: die Bank bietet eine laengere Laufzeit an: " .. tostring(args[1] and args[1].key))
+T.eq(Bank.grund(c), "hw_bank_bon_g_ausweg", "W1: am Ende sagt die Bank, dass sie schon mehrfach entgegengekommen ist")
 -- wer immer das Gegenangebot nimmt, stoesst an die Grenze fuer Hoefe ohne Einnahmen; dann bleibt zweimal das kleine Geschaeft
 setup()
 c = Stub.newConnection(1, false)
