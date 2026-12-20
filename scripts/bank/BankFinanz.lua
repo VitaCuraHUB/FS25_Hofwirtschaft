@@ -256,7 +256,7 @@ function F.antragIntern(farmId, args, connection)
         angebot = HW.vehicles.findSale(item, args.sale)
         if angebot == nil then return ablehnen(farmId, "hw_bank_fin_angebot_weg", "Gebrauchtangebot nicht (mehr) da") end
         preis = round(angebot.price)
-        cfg = type(angebot.boughtConfigurations) == "table" and angebot.boughtConfigurations or {}
+        cfg = HW.vehicles.saleConfig(angebot)
     else
         -- Neufahrzeug: Ausstattung der Form nach pruefen, Unbekanntes weglassen, Preis selbst rechnen. Weicht er
         -- vom gezeigten ab, greift unten "Angebot hat sich geaendert" (kein Rueckfall auf den Grundpreis).
@@ -578,7 +578,8 @@ function F.zeilen(farmId)
             table.insert(aktionen, 1, { name = "fz_sonder", titel = "hw_bank_fin_btn_sonder", args = { id = f.id }, confirm = false,
                 wahl = { { name = "betrag", titel = "hw_bank_fin_sonder_frage", werte = sonder, geld = true } } })
         end
-        rows[#rows + 1] = { f.name, { key = "hw_bank_fin_kurz", { geld = f.rate }, restMonate }, "hw_bank_fin_text",
+        -- in der Zeile nur Name und Monatsrate (Lauf 0.3.95: mit der Restlaufzeit war sie abgeschnitten)
+        rows[#rows + 1] = { f.name, { key = "hw_bank_fin_kurz", { geld = f.rate } }, "hw_bank_fin_text",
             eintrag = true, zeilen = zeilen, aktionen = aktionen }
     end
     -- ohne Finanzierung: sagen, wo man eine bekommt

@@ -1,4 +1,4 @@
-# Testversion 0.3.95 – erwartete Logzeilen je Schritt (für die Hauptsitzung)
+# Testversion 0.3.96 – erwartete Logzeilen je Schritt (für die Hauptsitzung)
 
 Gehört zu `TESTANLEITUNG-ALEX.md`. Server-Log nach `[Hofwirtschaft]` filtern. **Alles im Spiel ungetestet**; die
 Zeilen stammen aus dem Offline-Lauf mit Attrappen. Jede Zeile `WARNUNG` ist ein Befund – bitte ganz melden.
@@ -113,3 +113,8 @@ Monatswechsel mit offener Rate: `… nicht abbuchbar (Konto …, faellig …, of
 11. Client: `[core] Verkauf angehalten: Geld reicht nicht fuer die Restsumme`, einen Frame später `Verkauf nicht ausgefuehrt: …`.
 
 Neue Warnzeilen, die es nicht geben sollte: `Finanzierungsantrag wirft: …`, `Meldung nicht sendbar: …`, `Verkaufs-Bestaetigung: …`.
+
+## Nachtrag 0.3.96 (nach Alex' Test von 0.3.95) – Schritte der Anleitung 0.3.96
+
+2./3. Server: `[core] Gebrauchtfahrzeug ausgeliefert, Zustand gesetzt: Stunden …, Schaden …, Lack …, Alter …` (jedes `false` = Befund), `[bank] … Gebrauchtangebot aus der Liste des Haendlers genommen: true`, `Finanzierung n angenommen: … (gebraucht), …`. Die Zeile `WARNUNG Auslieferung nicht moeglich …` kommt jetzt JEDES Mal (nicht nur einmal je Sitzung). Mit dem Zusatz `(mit Uebergabe des Gebrauchtangebots an das Spiel)` ist sie nur ein Hinweis: Dann wurde danach ohne diese Uebergabe geladen. Ohne den Zusatz ist die Auslieferung gescheitert – bitte die ganze Zeile melden. Ablehnung `Betrag zu klein` bei Angeboten, deren Kredit unter 5.000 € liegt (`fzMin`), ist gewollt.
+6. Client: `[core] Verkauf nicht ausgefuehrt: Absage an das Spiel angenommen, Meldung vom Spiel mit unserem Text (<Weg>)`. Der Weg sagt, wo der Tausch griff: `Hinweisfenster`, `Hinweisfenster der Oberflaeche` oder `Text <Schluessel>`. Steht dort `Meldung eigenes Fenster` und Alex sah trotzdem „keine Berechtigung", greift keiner der drei Wege – dann bitte melden, das Spiel zeigt die Meldung auf einem vierten Weg. Die Zeile kommt bis zu 1,5 Sekunden nach „Nein".

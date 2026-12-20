@@ -101,6 +101,9 @@ Einstellungen (`hofwirtschaft.xml` auf dem Server) und ohne Umbau änderbar.
 | F-13 | Antworten der Bank | Zusage und Ablehnung eines Antrags kommen als Fenster mit OK und nur bei dem Spieler, der gefragt hat (vorher: Einblendung oben rechts für den ganzen Hof). Die anderen im Hof sehen die neue Finanzierung im Menü. Alle übrigen Meldungen (Raten, Mahnung, Verkauf) bleiben Einblendungen. |
 | F-14 | Ausstattung, die der Server nicht kennt | Wird beim Finanzieren weggelassen statt den Antrag abzulehnen. Kostet sie Geld, weicht der Preis des Servers vom gezeigten ab und der Antrag wird mit „Preis oder Ausstattung haben sich geändert" abgelehnt. |
 
+| F-15 | Wer auf einem Hof finanzieren darf (Frage von Alex, 20.12.2026 – nur festgehalten, nichts gebaut) | Heute: jeder Mitspieler des Hofs mit dem Hof-Recht „Fahrzeuge kaufen"; Sondertilgung und Ablösen mit „Geld überweisen"; kein Admin nötig. Für die große Welt zu entscheiden: so lassen, ein eigenes Recht/Rang in der Hofverwaltung, oder nur der Hofmanager. |
+| F-16 | Kleinster Kredit | Unter 5.000 € Kreditbetrag (`fzMin`) finanziert die Bank nicht – das trifft günstige Gebrauchtangebote (z. B. 8.000 € mit 50 % Anzahlung). Text: „Der Betrag ist der Bank zu klein". Grenze senken? |
+
 Nicht behoben, weil ohne Spiel nicht zu klären (stehen als Prüfpunkte in der Testanleitung und in TEST-LOGZEILEN.md):
 ob ein Verkaufsmenü nach „Nein" in unserem Fenster hängen bleibt (0.3.94: ja, es hing; 0.3.95 schickt dem Spiel die Absage, die sonst der Server schickt – der Spielcode dazu ist nicht einsehbar, deshalb weiter ungetestet); wie die Hof-Rechte im Spiel genau heißen (die Mod
 schreibt eine Warnzeile, wenn sie das Recht nicht findet, und blockiert dann nicht); Bedienung des

@@ -37,6 +37,7 @@ setup()
 local c, kollege = Stub.newConnection(1, false), Stub.newConnection(1, false)
 T.ok(not aktion(1, "fz_antrag", { xml = TRECKER, anzahlung = 10, monate = 48 }, c), "neuer Kunde, 10 % Anzahlung: abgelehnt")
 T.eq(letzte(c).textKey, "hw_bank_fin_neu", "Grund: Mindestanzahlung")
+T.ok(string.find(g_i18n:getText("hw_bank_fin_neu", HW.modName), "erste", 1, true) == nil, "F3: der Text spricht nicht mehr von der 'ersten' Finanzierung")
 T.eq(letzte(c).stufe, "fenster", "F2: die Antwort kommt als Fenster")
 T.eq(meldungen(kollege), 0, "F2: nur beim Anfrager, nicht bei den anderen im Hof")
 T.ok(aktion(1, "fz_antrag", { xml = TRECKER, anzahlung = 30, monate = 48 }, c), "Trecker 173.000 mit 30 %: angenommen")
@@ -105,7 +106,8 @@ end
 -- ------------------------------------------------------------------ W2: Gebrauchtangebot finanzieren
 setup()
 c = Stub.newConnection(1, false)
-local angebot = { id = 3, xmlFilename = TRECKER, price = 60000, boughtConfigurations = { motor = 2 }, age = 24, damage = 0.3, wear = 0.4,
+-- wie im Spiel: configurations = Name -> Nummer, boughtConfigurations = Name -> { Nummer = gekauft }
+local angebot = { id = 3, xmlFilename = TRECKER, price = 60000, configurations = { motor = 2 }, boughtConfigurations = { motor = { [2] = true } }, age = 24, damage = 0.3, wear = 0.4,
     operatingTime = 7200000, isGenerated = true }
 local anderes = { id = 4, xmlFilename = TRECKER, price = 80000, boughtConfigurations = {}, age = 5, damage = 0, wear = 0, operatingTime = 100 }
 g_currentMission.vehicleSaleSystem.items = { anderes, angebot }
@@ -128,12 +130,28 @@ T.eq(f.zins100, math.floor(gebr.zins * 100 + 0.5), "mit dem Zins fuer Gebrauchte
 local v = HW.vehicles.find(1, f.uid)
 T.ok(v ~= nil, "Fahrzeug steht da")
 T.ok(v.operatingTime == 7200000 and v.damage == 0.3 and v.wear == 0.4 and v.age == 24, "W2: mit dem Zustand des Angebots (Stunden, Schaden, Lack, Alter)")
-T.eq(v.cfg.motor, 2, "W2: mit der Ausstattung des Angebots")
+T.eq(v.cfg.motor, 2, "W2: mit der Ausstattung des Angebots (Name -> Nummer)")
+for _, wert in pairs(v.cfg) do T.ok(type(wert) == "number", "Lauf 0.3.95: beim Laden kommt nie eine Tabelle als Ausstattung an") end
 T.eq(#g_currentMission.vehicleSaleSystem.items, 1, "W2: das Angebot ist aus der Liste des Haendlers"); T.eq(g_currentMission.vehicleSaleSystem.items[1], anderes, "das andere bleibt")
 T.ok(T.logHas("(gebraucht)"), "steht im Log")
 T.ok(not aktion(1, "fz_antrag", { xml = TRECKER, anzahlung = 30, monate = 24, preis = 60000, rate = gebr.rate, sale = { id = 3, preis = 60000, op = 7200000 } }, c),
     "W2: dasselbe Angebot ein zweites Mal: gibt es nicht mehr")
 T.eq(letzte(c).textKey, "hw_bank_fin_angebot_weg", "mit Grund")
+-- Lauf 0.3.95: Das Laden warf (Vehicle.lua:651, Zahl mit Tabelle verglichen). Wirft die Uebergabe des Angebots an das
+-- Spiel, wird ohne sie geladen; die Zeile steht jedes Mal im Log.
+local a2 = { id = 9, xmlFilename = GERAET, price = 8000, configurations = {}, boughtConfigurations = { design = { [1] = true } }, age = 3, damage = 0.1, wear = 0.2, operatingTime = 5 }
+table.insert(g_currentMission.vehicleSaleSystem.items, a2)
+VehicleLoadingData.setSaleItem = function() error("attempt to compare number < table") end
+T.ok(aktion(1, "fz_antrag", { xml = GERAET, anzahlung = 30, monate = 24, preis = 8000, sale = { id = 9, preis = 8000, op = 5 } }, c),
+    "F1: wirft die Uebergabe des Angebots, klappt die Auslieferung ohne sie")
+T.ok(T.logHas("Auslieferung nicht moeglich (mit Uebergabe des Gebrauchtangebots an das Spiel)"), "F1: der Fehlversuch steht im Log")
+T.eq(letzte(c).textKey, "hw_bank_fin_ja", "F1: Zusage"); T.eq(#st.fz, 2, "F1: Finanzierung angelegt")
+VehicleLoadingData.setSaleItem = nil
+-- Ausstattung mit Tabellen kommt nie beim Laden an, auch wenn ein Aufrufer sie uebergibt
+local geladen
+T.ok(HW.vehicles.deliver(1, GERAET, { design = { [1] = true }, motor = 2 }, function(ok, liste) geladen = liste[1] end), "F1: Auslieferung mit einer Tabelle als Ausstattung startet")
+T.ok(geladen ~= nil and geladen.cfg.design == nil and geladen.cfg.motor == 2, "F1: die Tabelle wird weggelassen, Zahlen bleiben")
+T.eq(next(HW.vehicles.saleConfig({ boughtConfigurations = { motor = { [2] = true } } })), nil, "F1: aus boughtConfigurations wird keine Ausstattung gelesen")
 -- Angebote ohne Nummer (andere Spielversion): ueber Preis und Betriebsstunden
 anderes.id = nil
 T.ok(HW.vehicles.findSale(g_storeManager.items[TRECKER], { preis = 80000, op = 100 }) == anderes, "ohne Nummer: Preis und Stunden reichen")

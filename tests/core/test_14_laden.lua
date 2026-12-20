@@ -155,7 +155,33 @@ local absage = Stub.sellAnswers[1]
 T.ok(absage.state == SellVehicleEvent.SELL_NO_PERMISSION and absage.sellPrice == 0 and absage.isOwned ~= nil and absage.ownerFarmId == 1, "Absage vollstaendig (fuenf Werte)")
 T.eq(Stub.info, "Verkauf abgebrochen. Das Fahrzeug bleibt bei dir, die Finanzierung läuft weiter.", "die Meldung des Spiels traegt unseren Text")
 T.eq(Stub.infos, 1, "und es gibt nur EIN Fenster")
-T.ok(T.logHas("Absage an das Spiel angenommen"), "steht im Log")
+HW.vehicles.update(2000)
+T.ok(T.logHas("Absage an das Spiel angenommen, Meldung vom Spiel mit unserem Text (Hinweisfenster)"), "steht im Log")
+T.eq(Stub.infos, 1, "auch nach Ablauf der Wartezeit bleibt es bei einem Fenster")
+-- Lauf 0.3.95: Das Spiel zeigte seine Meldung "keine Berechtigung" erst NACH dem Aufruf - es kamen zwei Fenster.
+verkaufe(fz)
+Stub.answerSilent, Stub.infos, Stub.info = true, 0, nil
+Stub.dialog.cb(false)
+Stub.answerSilent = nil
+T.eq(Stub.infos, 0, "zeigt das Spiel nicht sofort etwas, warten wir kurz statt gleich ein eigenes Fenster zu oeffnen")
+HW.vehicles.update(100)
+InfoDialog.show(g_i18n:getText("shop_messageNoPermissionToSellVehicleText"))      -- so kaeme die Meldung des Spiels spaeter
+T.eq(Stub.infos, 1, "die spaete Meldung des Spiels kommt")
+T.eq(Stub.info, "Verkauf abgebrochen. Das Fahrzeug bleibt bei dir, die Finanzierung läuft weiter.", "mit unserem Text statt 'keine Berechtigung'")
+HW.vehicles.update(2000)
+T.eq(Stub.infos, 1, "und es bleibt bei EINEM Fenster")
+InfoDialog.show("etwas anderes")
+T.eq(Stub.info, "etwas anderes", "danach sind Hinweisfenster wieder unberuehrt")
+T.ok(string.find(g_i18n:getText("shop_messageNoPermissionToSellVehicleText"), "Missing", 1, true) ~= nil, "und Texte des Spiels auch")
+-- nur der Text wird nachgeschlagen (das Fenster kommt auf einem Weg, den wir nicht kennen): auch dann kein zweites
+verkaufe(fz)
+Stub.answerSilent, Stub.infos = true, 0
+Stub.dialog.cb(false)
+Stub.answerSilent = nil
+T.eq(g_i18n:getText("ui_noPermission"), "Verkauf abgebrochen. Das Fahrzeug bleibt bei dir, die Finanzierung läuft weiter.", "Text 'keine Berechtigung' des Spiels wird in der Wartezeit ersetzt")
+HW.vehicles.update(2000)
+T.eq(Stub.infos, 0, "das Spiel hat unseren Text bekommen: kein eigenes Fenster zusaetzlich")
+T.ok(T.logHas("Text ui_noPermission"), "der Weg steht im Log")
 T.eq(HW.vehicles.confirmOpen, false, "danach ist das naechste Fenster wieder moeglich")
 -- das Spiel nimmt die Absage nicht an: Warte-Fenster direkt schliessen, eigene Meldung
 verkaufe(fz)
@@ -171,7 +197,9 @@ verkaufe(fz)
 Stub.answerSilent, Stub.infos, Stub.info = true, 0, nil
 Stub.dialog.cb(false)
 Stub.answerSilent = nil
-T.eq(Stub.infos, 1, "Spiel zeigt keine Meldung: unser Fenster kommt")
+T.eq(Stub.infos, 0, "Spiel zeigt keine Meldung: erst abwarten")
+HW.vehicles.update(2000)
+T.eq(Stub.infos, 1, "nach der Wartezeit kommt unser Fenster"); T.ok(T.logHas("Meldung eigenes Fenster"), "steht im Log")
 verkaufe(fz)
 Stub.dialog.cb(true)
 T.eq(#Stub.toServer, 1, "Bestaetigen: der Verkauf geht zum Server"); T.eq(Stub.toServer[1].event.vehicle, fz, "als unveraendertes Verkaufsereignis des Spiels")

@@ -207,7 +207,7 @@ HW.menu.client[1] = HW.codec.decode(HW.menu.encode(1))
 local e
 for _, x in ipairs(HW.menu.entries(1, "bank", false)) do if string.find(x.titel, "Fahrzeug fz", 1, true) then e = x end end
 T.ok(e ~= nil, "Eintrag im Reiter Bank und Vertraege")
-T.ok(string.find(e.status, "36 Monate", 1, true) ~= nil, "Liste zeigt Rate und Restlaufzeit: " .. tostring(e and e.status))
+T.ok(string.find(e.status, "Rate", 1, true) ~= nil and string.find(e.status, "Monate", 1, true) == nil, "Liste zeigt nur Name und Rate (0.3.95: Zeile war abgeschnitten): " .. tostring(e and e.status))
 T.eq(e.rows[1].c1, "Restsumme", "Detail: Restsumme"); T.eq(e.rows[1].c2, "80000 EUR", "mit Betrag")
 T.eq(#e.actions, 2, "zwei Knoepfe in der Fussleiste")
 for _, row in ipairs(e.rows) do T.ok(not string.find(row.c1 .. row.c2 .. row.c3, "Missing", 1, true), "kein fehlender Text: " .. row.c1) end

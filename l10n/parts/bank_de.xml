@@ -121,7 +121,7 @@
         <text name="hw_bank_wahl_jahre_n" text="%d Jahre"/>
         <text name="hw_bank_fin_titel" text="Fahrzeugfinanzierungen"/>
         <text name="hw_bank_fin_text" text="Das Fahrzeug ist die Sicherheit der Bank. Zinsen laufen immer auf die Restsumme. Nach einer Sondertilgung bleibt die Rate gleich und die Laufzeit wird kürzer."/>
-        <text name="hw_bank_fin_kurz" text="Rate %s, noch %d Monate"/>
+        <text name="hw_bank_fin_kurz" text="Rate %s"/>
         <text name="hw_bank_fin_monate" text="%d Monate"/>
         <text name="hw_bank_fin_z_rest" text="Restsumme"/>
         <text name="hw_bank_fin_z_rate" text="Monatsrate"/>
@@ -176,7 +176,7 @@
         <text name="hw_bank_fin_geaendert" text="Preis oder Ausstattung haben sich geändert – die Bank rechnet anders als dein Fenster. Es wurde nichts abgebucht. Bitte das Kauffenster schließen, neu öffnen und noch einmal anfragen."/>
         <text name="hw_bank_fin_gross" text="So viel finanziert die Bank für ein einzelnes Fahrzeug nicht (höchstens %s). Mehr Anzahlung hilft."/>
         <text name="hw_bank_fin_summe" text="Mit dieser Finanzierung wären deine Fahrzeugschulden höher, als die Bank erlaubt (höchstens %s). Erst tilgen oder mehr anzahlen."/>
-        <text name="hw_bank_fin_neu" text="Die Bank kennt deinen Hof noch nicht lange genug. Für die erste Finanzierung verlangt sie mindestens %s %% Anzahlung."/>
+        <text name="hw_bank_fin_neu" text="Die Bank kennt deinen Hof noch nicht lange genug. Bis dahin verlangt sie bei jeder Finanzierung mindestens %s %% Anzahlung."/>
         <text name="hw_bank_fin_risiko" text="Die Bank lehnt ab: Zusammen mit deinen laufenden Finanzierungen wäre ihr das Risiko zu hoch, falls dein Hof nicht mehr zahlen kann. Das hilft: mehr Anzahlung, ein günstigeres Fahrzeug – oder erst mehr von den laufenden Finanzierungen abzahlen."/>
         <text name="hw_bank_fin_risiko_erste" text="Die Bank lehnt ab: Für deinen Hof ist ihr dieser Betrag ohne mehr Sicherheit zu riskant. Das hilft: mehr Anzahlung oder ein günstigeres Fahrzeug."/>
         <text name="hw_bank_fin_nein_raten" text="Die Bank lehnt ab: Alle deine Raten zusammen wären ihr im Vergleich zu deinen Einnahmen zu hoch. Das hilft: mehr Anzahlung, ein günstigeres Fahrzeug – oder später noch einmal anfragen, wenn der Hof mehr einnimmt."/>

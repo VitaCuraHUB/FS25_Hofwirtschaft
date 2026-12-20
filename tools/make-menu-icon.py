@@ -1,14 +1,19 @@
-# Erzeugt images/menuIcon.dds: Umrisszeichnung (Scheune mit Tor und Giebelfenster, daneben ein Silo) in weissen
-# Linien auf durchsichtigem Grund, 256x256, DXT5 (BC3) mit Verkleinerungsstufen.
+# Erzeugt images/menuIcon.dds: Umrisszeichnung (Scheune mit Tor und Giebelfenster, daneben ein Silo) in hellen
+# Linien auf durchsichtigem Grund, 512x512, DXT5 (BC3) mit Verkleinerungsstufen.
+# Gemessen am 20.12.2026 (nicht geschaetzt) am Symbol einer anderen Mod in derselben Leiste und an Alex' Bild der
+# Leiste: Bild 512x512, Linienfarbe 235/239/227 (gebrochenes Weiss, voll deckend), Linienbreite 12 von 512 Punkten
+# (2,3 %; in der Leiste 2 Punkte), Zeichnung fuellt rund 93 % der Flaeche, Kanten geglaettet.
+# 0.3.95 hatte reines Weiss (255) und 3,9 % Linienbreite auf 81 % der Flaeche - deshalb stach es heraus.
 # Stil wie die anderen Symbole der Menueleiste (Alex 20.12.2026): helle, duenne Linien, keine gefuellten Flaechen.
 # Technik (nachgesehen bei den anderen Mods, nichts uebernommen): ein DDS-Bild 256 oder 512 Punkte, das Spiel
 # faerbt es selbst ein (normal hell, gewaehlt dunkel) - deshalb reicht Weiss mit Durchsichtigkeit.
-# Die Linien sind 10 Punkte breit; in der Leiste (rund ein Viertel der Groesse) sind das gut 2 Punkte.
 # Aufruf: C:\GameServer\tools\venv-lua\Scripts\python.exe -I tools\make-menu-icon.py [vorschau.png]
 import math, os, struct, sys, zlib
 
-W = H = 256
-HALF = 5.0      # halbe Linienbreite
+W = H = 512
+HALF = 6.0      # halbe Linienbreite
+FARBE = (235, 239, 227)
+MASS = 2.25     # die Zeichnung unten ist auf 256 Punkte entworfen und wird um ihre Mitte vergroessert
 
 SEGMENTE = [
     ((24, 218), (232, 218)),                                  # Boden
@@ -27,6 +32,11 @@ def d_seg(px, py, a, b):
     t = ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)
     t = max(0.0, min(1.0, t))
     return math.hypot(px - ax - t * dx, py - ay - t * dy)
+
+def gross(p): return (256 + (p[0] - 128) * MASS, 256 + (p[1] - 144) * MASS)
+SEGMENTE = [(gross(a), gross(b)) for a, b in SEGMENTE]
+KREISE = [(gross(c), r * MASS) for c, r in KREISE]
+BOEGEN = [(gross(c), r * MASS) for c, r in BOEGEN]
 
 def dist(px, py):
     d = min(d_seg(px, py, a, b) for a, b in SEGMENTE)
@@ -55,8 +65,9 @@ def block(img, bx, by):
     for i, v in enumerate(a):
         idx = min(range(8), key=lambda k: abs(levels[k] - v))
         bits |= idx << (3 * i)
-    return bytes([a0, a1]) + bits.to_bytes(6, "little") + struct.pack("<HHI", 0xFFFF, 0xFFFF, 0)     # Farbe: ueberall weiss
+    return bytes([a0, a1]) + bits.to_bytes(6, "little") + struct.pack("<HHI", F565, F565, 0)     # Farbe: ueberall dieselbe
 
+F565 = ((FARBE[0] * 31 + 127) // 255) << 11 | ((FARBE[1] * 63 + 127) // 255) << 5 | ((FARBE[2] * 31 + 127) // 255)
 stufen = [alpha]
 while len(stufen[-1]) > 4:
     stufen.append(halbiert(stufen[-1]))
@@ -80,13 +91,13 @@ if len(sys.argv) > 1:
         raw = b"".join(b"\0" + bytes(r) for r in rows)
         def chunk(t, d): return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
         open(path, "wb").write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
-    klein = stufen[2]
+    klein = stufen[3]      # 64 Punkte, etwa die Groesse in der Leiste
     rows = []
     for y in range(256):
         row = []
         for x in range(256 + 96 + 96):
-            if x < 256: a, bg, fg = alpha[y][x], (16, 16, 16), (225, 225, 215)
-            elif x < 352: a, bg, fg = (klein[y - 16][x - 272] if 16 <= y < 80 and 272 <= x < 336 else 0), (16, 16, 16), (225, 225, 215)
+            if x < 256: a, bg, fg = stufen[1][y][x], (13, 13, 13), FARBE
+            elif x < 352: a, bg, fg = (klein[y - 16][x - 272] if 16 <= y < 80 and 272 <= x < 336 else 0), (13, 13, 13), FARBE
             else: a, bg, fg = (klein[y - 16][x - 368] if 16 <= y < 80 and 368 <= x < 432 else 0), (160, 200, 20), (10, 10, 10)
             row += [(bg[i] * (255 - a) + fg[i] * a) // 255 for i in range(3)]
         rows.append(row)

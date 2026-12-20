@@ -321,24 +321,64 @@ V.confirmOpen = false
 -- Warte-Fenster "Das Fahrzeug/Geraet wird verkauft ..." fuer immer stehen - das Spiel wartet auf die Antwort des
 -- Servers, und die kam nie). Hier laeuft deshalb auf dem Spieler-PC dieselbe Antwort ab, die der Server bei einem
 -- abgelehnten Verkauf schickt (SELL_NO_PERMISSION, fuenf Werte): Das Spiel raeumt sein Warte-Fenster dann selbst
--- weg. Die Meldung, die es dabei zeigt, bekommt unseren Text. Greift das nicht, wird das Warte-Fenster direkt
--- geschlossen und der Text selbst gezeigt. Liefert true, wenn das Spiel die Antwort angenommen hat.
--- UNGETESTET im Spiel (der Spielcode des Warte-Fensters ist nicht einsehbar).
+-- weg. Im Spiel gesehen (0.3.95): Das klappt, kein Haenger mehr.
+-- Das Spiel zeigt danach aber seine Meldung "keine Berechtigung ... zu verkaufen" - und zwar erst NACH dem Aufruf
+-- (0.3.95: unser Tausch des Textes griff deshalb nicht, es kamen zwei Fenster). Deshalb bleibt der Tausch jetzt
+-- kurze Zeit bestehen (V.ABSAGE_MS): Das erste Hinweisfenster in dieser Zeit bekommt unseren Text, und der Text
+-- "keine Berechtigung" des Spiels wird schon beim Nachschlagen ersetzt. Kommt in der Zeit gar kein Fenster, zeigen
+-- wir unseren Text selbst. So gibt es genau EIN Fenster mit dem richtigen Text.
+-- UNGETESTET im Spiel: der Tausch (der Spielcode ist nicht einsehbar).
+V.ABSAGE_MS = 1500
+V.absage = nil
+
+local function absageEnde(zeigen)
+    local w = V.absage
+    if w == nil then return end
+    V.absage = nil
+    if w.origShow ~= nil then InfoDialog.show = w.origShow end
+    if w.guiGesetzt then g_gui.showInfoDialog = w.origGuiRoh end
+    if w.textGesetzt then g_i18n.getText = w.origTextRoh end
+    if zeigen and not w.gezeigt and w.text ~= nil then pcall(function() InfoDialog.show(tostring(w.text)) end) end
+    HW.log("core", string.format("Verkauf nicht ausgefuehrt: Absage an das Spiel %s, Meldung %s", w.ok and "angenommen" or "gescheitert",
+        w.gezeigt and ("vom Spiel mit unserem Text (" .. tostring(w.weg) .. ")") or "eigenes Fenster"))
+end
+
 function V.sellAbort(e, text)
-    local gezeigt = false
-    local origShow = type(InfoDialog) == "table" and InfoDialog.show or nil
-    local origGui = type(g_gui) == "table" and g_gui.showInfoDialog or nil
-    if origShow ~= nil then
+    absageEnde(true)        -- eine noch offene Absage zuerst abschliessen
+    local w = { text = text, zeit = 0, gezeigt = false, ok = false }
+    V.absage = w
+    local function treffer(weg)
+        if not w.gezeigt then w.gezeigt, w.weg = true, weg end
+    end
+    if type(InfoDialog) == "table" and type(InfoDialog.show) == "function" then
+        w.origShow = InfoDialog.show
         InfoDialog.show = function(t, ...)
-            gezeigt = true
-            return origShow(text or t, ...)
+            if V.absage ~= w or w.gezeigt then return w.origShow(t, ...) end
+            treffer("Hinweisfenster")
+            return w.origShow(w.text or t, ...)
         end
     end
-    if origGui ~= nil then
+    if type(g_gui) == "table" and type(g_gui.showInfoDialog) == "function" then
+        local orig = g_gui.showInfoDialog
+        w.origGuiRoh, w.guiGesetzt = rawget(g_gui, "showInfoDialog"), true
         g_gui.showInfoDialog = function(gui, args, ...)
-            gezeigt = true
-            if text ~= nil and type(args) == "table" then args.text = text end
-            return origGui(gui, args, ...)
+            if V.absage == w and not w.gezeigt then
+                treffer("Hinweisfenster der Oberflaeche")
+                if w.text ~= nil and type(args) == "table" then args.text = w.text end
+            end
+            return orig(gui, args, ...)
+        end
+    end
+    -- der Text "keine Berechtigung" des Spiels: beim Nachschlagen ersetzen (Schluessel enthaelt "permission")
+    if type(g_i18n) == "table" and type(g_i18n.getText) == "function" and w.text ~= nil then
+        local orig = g_i18n.getText
+        w.origTextRoh, w.textGesetzt = rawget(g_i18n, "getText"), true
+        g_i18n.getText = function(i18n, key, ...)
+            if V.absage == w and type(key) == "string" and string.find(string.lower(key), "permission", 1, true) ~= nil then
+                w.textTausch = key
+                return tostring(w.text)
+            end
+            return orig(i18n, key, ...)
         end
     end
     local okA, errA = pcall(function()
@@ -350,16 +390,13 @@ function V.sellAbort(e, text)
         local antwort = SellVehicleEvent.newServerToClient(state, 0, e.event.isDirectSell == true, owned, farmId)
         antwort:run(e.conn)
     end)
-    if origShow ~= nil then InfoDialog.show = origShow end
-    if origGui ~= nil then g_gui.showInfoDialog = origGui end
+    w.ok = okA
     if not okA then
         HW.warnOnce("sellabort", "Verkauf abgebrochen: das Spiel nimmt die Absage nicht an (" .. tostring(errA) .. ") - Warte-Fenster wird direkt geschlossen")
         pcall(function() if type(MessageDialog.hide) == "function" then MessageDialog.hide() end end)
         pcall(function() if type(g_gui.closeDialogByName) == "function" then g_gui:closeDialogByName("MessageDialog") end end)
+        absageEnde(true)        -- vom Spiel kommt nichts mehr: unser Fenster sofort
     end
-    if not gezeigt and text ~= nil then pcall(function() InfoDialog.show(tostring(text)) end) end
-    HW.log("core", string.format("Verkauf nicht ausgefuehrt: Absage an das Spiel %s, Meldung %s", okA and "angenommen" or "gescheitert",
-        gezeigt and "vom Spiel (mit unserem Text)" or "eigenes Fenster"))
     return okA
 end
 
@@ -367,6 +404,12 @@ end
 -- Warte-Fenster rund um das Senden des Verkaufs; eine Absage im selben Augenblick kaeme zu frueh)
 V.later = {}
 function V.update(dt)
+    local w = V.absage
+    if w ~= nil then
+        w.zeit = w.zeit + (tonumber(dt) or 0)
+        if w.textTausch ~= nil and not w.gezeigt then w.gezeigt, w.weg = true, "Text " .. tostring(w.textTausch) end
+        if w.zeit >= V.ABSAGE_MS then absageEnde(true) end
+    end
     if #V.later == 0 then return end
     local list = V.later
     V.later = {}
@@ -597,48 +640,68 @@ end
 -- Lack). UNGETESTET im Spiel: der Zustand.
 function V.deliver(farmId, xmlFilename, configurations, cb, angebot)
     if not HW.isServer() or HW.state() ~= "normal" or not V.isRealFarm(farmId) then return false end
-    local _, item = V.priceOf(xmlFilename, configurations)
+    local _, item = V.priceOf(xmlFilename, nil)
     if item == nil or VehicleLoadingData == nil then return false end
-    local started = false
-    local ok, err = pcall(function()
-        local data = VehicleLoadingData.new()
-        data:setFilename(item.xmlFilename or xmlFilename)
-        if not data.isValid then return end
-        local cfg = {}
-        pcall(function() StoreItemUtil.loadSpecsFromXML(item) end)
-        for key, v in pairs(item.defaultConfigurationIds or {}) do cfg[key] = v end
-        for key, v in pairs(configurations or {}) do cfg[key] = v end
-        data:setConfigurations(cfg)
-        data:setLoadingPlace(g_currentMission.storeSpawnPlaces, g_currentMission.usedStorePlaces)
-        data:setPropertyState(VehiclePropertyState.OWNED)
-        data:setOwnerFarmId(farmId)
-        if angebot ~= nil and type(data.setSaleItem) == "function" then pcall(function() data:setSaleItem(angebot) end) end
-        data:load(function(_, vehicles, state)
-            local list = {}
-            for _, vehicle in pairs(vehicles or {}) do list[#list + 1] = vehicle end
-            local good = loadedOk(state) and #list > 0
-            if not good then
-                for _, vehicle in ipairs(list) do pcall(function() vehicle:delete() end) end
-            end
-            if good and angebot ~= nil then
-                local gesetzt = {}
-                for _, vehicle in ipairs(list) do
-                    local function setze(was, fn) if pcall(fn) then gesetzt[was] = true end end
-                    setze("Stunden", function() vehicle:setOperatingTime(tonumber(angebot.operatingTime) or 0) end)
-                    setze("Schaden", function() vehicle:setDamageAmount(tonumber(angebot.damage) or 0, true) end)
-                    setze("Lack", function() vehicle:setWearTotalAmount(tonumber(angebot.wear) or 0, true) end)
-                    setze("Alter", function() vehicle.age = tonumber(angebot.age) or 0 end)
+    local function versuch(mitAngebot)
+        local started = false
+        local ok, err = pcall(function()
+            local data = VehicleLoadingData.new()
+            data:setFilename(item.xmlFilename or xmlFilename)
+            if not data.isValid then return end
+            local cfg = {}
+            pcall(function() StoreItemUtil.loadSpecsFromXML(item) end)
+            -- nur Name -> Zahl: alles andere (z. B. die Tabellen in boughtConfigurations eines Gebrauchtangebots) laesst
+            -- das Spiel beim Laden abstuerzen (Lauf 0.3.95: Vehicle.lua:651 "attempt to compare number < table")
+            for key, v in pairs(item.defaultConfigurationIds or {}) do if type(v) == "number" then cfg[key] = v end end
+            for key, v in pairs(configurations or {}) do if type(v) == "number" then cfg[key] = v end end
+            data:setConfigurations(cfg)
+            data:setLoadingPlace(g_currentMission.storeSpawnPlaces, g_currentMission.usedStorePlaces)
+            data:setPropertyState(VehiclePropertyState.OWNED)
+            data:setOwnerFarmId(farmId)
+            if mitAngebot and type(data.setSaleItem) == "function" then data:setSaleItem(angebot) end
+            data:load(function(_, vehicles, state)
+                local list = {}
+                for _, vehicle in pairs(vehicles or {}) do list[#list + 1] = vehicle end
+                local good = loadedOk(state) and #list > 0
+                if not good then
+                    for _, vehicle in ipairs(list) do pcall(function() vehicle:delete() end) end
                 end
-                HW.log("core", string.format("Gebrauchtfahrzeug ausgeliefert, Zustand gesetzt: Stunden %s, Schaden %s, Lack %s, Alter %s",
-                    tostring(gesetzt.Stunden == true), tostring(gesetzt.Schaden == true), tostring(gesetzt.Lack == true), tostring(gesetzt.Alter == true)))
-            end
-            local okCb, errCb = pcall(cb, good, list)
-            if not okCb then HW.warnOnce("deliver", "Auslieferung: Rueckruf wirft: " .. tostring(errCb)) end
-        end, V, {})
-        started = true
-    end)
-    if not ok then HW.warnOnce("deliverload", "Auslieferung nicht moeglich: " .. tostring(err)) end
-    return started
+                if good and angebot ~= nil then
+                    local gesetzt = {}
+                    for _, vehicle in ipairs(list) do
+                        local function setze(was, fn) if pcall(fn) then gesetzt[was] = true end end
+                        setze("Stunden", function() vehicle:setOperatingTime(tonumber(angebot.operatingTime) or 0) end)
+                        setze("Schaden", function() vehicle:setDamageAmount(tonumber(angebot.damage) or 0, true) end)
+                        setze("Lack", function() vehicle:setWearTotalAmount(tonumber(angebot.wear) or 0, true) end)
+                        setze("Alter", function() vehicle.age = tonumber(angebot.age) or 0 end)
+                    end
+                    HW.log("core", string.format("Gebrauchtfahrzeug ausgeliefert, Zustand gesetzt: Stunden %s, Schaden %s, Lack %s, Alter %s",
+                        tostring(gesetzt.Stunden == true), tostring(gesetzt.Schaden == true), tostring(gesetzt.Lack == true), tostring(gesetzt.Alter == true)))
+                end
+                local okCb, errCb = pcall(cb, good, list)
+                if not okCb then HW.warnOnce("deliver", "Auslieferung: Rueckruf wirft: " .. tostring(errCb)) end
+            end, V, {})
+            started = true
+        end)
+        -- jedes Mal ins Log (nicht nur einmal je Sitzung): die Zeile ist der Beleg fuer die Ursache
+        if not ok then HW.log("core", "WARNUNG Auslieferung nicht moeglich" .. (mitAngebot and " (mit Uebergabe des Gebrauchtangebots an das Spiel)" or "") .. ": " .. tostring(err)) end
+        return started
+    end
+    -- Gebrauchtangebot: kennt das Spiel eine eigene Uebergabe (setSaleItem), zuerst damit; wirft das, ohne sie
+    if angebot ~= nil and type(VehicleLoadingData.setSaleItem) == "function" then
+        if versuch(true) then return true end
+    end
+    return versuch(false)
+end
+
+-- S: Ausstattung eines Gebrauchtangebots als Name -> Nummer. Das Angebot fuehrt sie in "configurations";
+-- "boughtConfigurations" ist dagegen Name -> { Nummer = gekauft } und taugt nicht zum Laden (Lauf 0.3.95).
+function V.saleConfig(angebot)
+    local cfg = {}
+    for key, v in pairs(type(angebot) == "table" and type(angebot.configurations) == "table" and angebot.configurations or {}) do
+        if type(key) == "string" and type(v) == "number" and v >= 1 and v == math.floor(v) then cfg[key] = v end
+    end
+    return cfg
 end
 
 -- S, vor der Annahme eines Leihprogramms: alle Pfade muessen im Shop bekannt sein.
