@@ -90,7 +90,9 @@ Stub.nextMonth(1)
 T.eq(#b.vertraege, vorher + 1, "neuer Hofkredit: als neuer Vertrag vermerkt")
 -- Anzeige: Worte, keine Punkte
 local zeilen = A.zeilen(1)
-T.eq(zeilen[1].text, "hw_bank_row_note", "erste Zeile: Einstufung"); T.eq(zeilen[1].a, "hw_bank_note_" .. b.stufe, "in Worten")
+local zn = Bank.zeile(zeilen, "hw_bank_row_note")
+T.eq(zeilen[1].text, "hw_bank_k_einstufung", "erste Zeile: Ueberschrift"); T.eq(zn.a, "hw_bank_note_" .. b.stufe, "Einstufung in Worten")
+T.eq(zn.w, zn.a, "als Wert rechts")
 for _, z in ipairs(zeilen) do
     T.ok(string.find(g_i18n:getText(z.text, HW.modName), "Missing", 1, true) == nil, "Text vorhanden: " .. z.text)
     T.ok(type(z.a) ~= "number" and type(z.b) ~= "number", "keine Zahl in der Zeile " .. z.text)

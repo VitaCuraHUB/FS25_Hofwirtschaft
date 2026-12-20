@@ -371,6 +371,7 @@ function F.antragIntern(farmId, args, connection)
             farmId, st.fzNr, tostring(name), gebraucht and " (gebraucht)" or "", preis, a.anzahlung, a.betrag, monate, a.zins, a.rate, gebuehr, tostring(wer)))
         HW.log(B.ID, string.format("Hof %d: Messwert: Verkaufswert des gelieferten Fahrzeugs laut Spiel %d = %.0f %% vom Preis (vorher gerechnet: %d)",
             farmId, gemessen, gemessen / math.max(1, preis) * 100, fzg.wert))
+        B.post.brief(farmId, st, { key = "hw_bank_post_zusage", tostring(name or ""), { geld = a.rate }, monate })
         HW.notifyTo(connection, farmId, "fenster", "hw_bank_fin_ja", tostring(name or ""), { geld = a.anzahlung }, { geld = a.rate }, monate, { geld = gebuehr },
             F.antwortText(r))
         for _, vehicle in ipairs(vehicles) do HW.vehicles.fireBought(farmId, vehicle, preis / #vehicles) end
@@ -623,6 +624,7 @@ function F.zeilen(farmId)
             pcall(function() erloes = math.floor(tonumber(vehicle:getSellPrice()) or 0) end)
             local diff = erloes - f.rest
             -- Bezeichnung links, Betrag in der Spalte (Lauf 0.3.91: Platzhalter standen roh im Text)
+            zeilen[#zeilen + 1] = { text = "hw_bank_k_verkauf", kopf = true }
             zeilen[#zeilen + 1] = { "hw_bank_fin_z_verkauf", { geld = erloes }, "" }
             -- was Rueckgabe und Bankgespraech bedeuten, bevor man drueckt (Durchsicht K1)
             if B.verzug.stufe(st) <= 3 then

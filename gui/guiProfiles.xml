@@ -43,5 +43,21 @@
         <textColor value="$preset_fs25_colorMainHighlight" />
         <textSelectedColor value="$preset_fs25_colorMainHighlight" />
     </Profile>
+    <!-- Detailfeld rechts: kein Streifenmuster und keine gruene Auswahlzeile (ab 0.4.92). Texte behalten ihre Farbe,
+         auch wenn die Liste eine Zeile "auswaehlt". -->
+    <Profile name="hwDetailItem" extends="baseReference" with="anchorTopStretchingX">
+        <height value="32px"/>
+        <imageColor value="0 0 0 0" />
+        <imageSelectedColor value="0 0 0 0" />
+    </Profile>
+    <Profile name="hwDetailLeft" extends="hwCellLeft">
+        <textSelectedColor value="$preset_fs25_colorMainLight" />
+    </Profile>
+    <Profile name="hwDetailRight" extends="hwDetailLeft">
+        <textAlignment value="right" />
+    </Profile>
+    <Profile name="hwDetailHead" extends="hwCellHead">
+        <textSize value="16px" />
+    </Profile>
     <Profile name="hwSliderBoxLeft" extends="fs25_listSliderBox" with="anchorTopLeft" />
 </GUIProfiles>

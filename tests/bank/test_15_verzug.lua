@@ -287,7 +287,7 @@ Stub.nextMonth(1)
 T.eq(st.bon.jahr, jahr, "nur ein Jahresgespraech je Jahr")
 -- Bankpost: neueste zuerst, hoechstens zwoelf, jeder Text vorhanden
 local post = P.zeilen(1)
-T.ok(#post >= 2 and #post <= 12, "Bankpost: " .. #post .. " Briefe")
+T.ok(#post >= 4 and #post <= 24 and #post % 2 == 0, "Bankpost: je Brief Ueberschrift und Text (" .. #post .. " Zeilen)")
 for _, p in ipairs(st.post) do
     T.ok(string.find(g_i18n:getText(p.text.key, HW.modName), "Missing", 1, true) == nil, "Brieftext vorhanden: " .. p.text.key)
 end
@@ -448,3 +448,79 @@ admin("einnahmen"); admin("alter"); admin("note"); admin("zurueck")
 T.eq(st.einnahmen[HW.month() - 1], 0, "M2: 'zurueck' spielt die echten Einnahmen wieder ein")
 T.ok(#st.bon.eintraege == 0 and st.dispo.sperrBis == 0 and st.dispo.antragMonat == -1, "M2: keine Eintraege, keine Dispo-Sperre")
 T.ok(string.find(admin("status"), "Punkte", 1, true) == nil, "K5: die Status-Zeile nennt keine Punkte")
+
+-- ------------------------------------------------------------------ 0.4.92: Darstellung, Testhilfen, Anmeldung, Bankpost
+setup(0, 1)
+HW.menu.client[1] = HW.codec.decode(HW.menu.encode(1))
+local function eintrag(tab, titel)
+    for _, x in ipairs(HW.menu.entries(1, tab, true)) do if x.titel == titel then return x end end
+end
+local einstufung = eintrag("bank", "Einstufung der Bank")
+T.ok(einstufung ~= nil, "Eintrag 'Einstufung der Bank'")
+local anzeige = HW.menu.displayRows(einstufung)
+local arten, hatKopf, achtung = {}, false, false
+for _, z in ipairs(anzeige) do
+    arten[z.kind] = (arten[z.kind] or 0) + 1
+    if z.kind == "kopf" then hatKopf = true end
+    if string.find(z.c2 or "", "Achtung", 1, true) then achtung = true end
+end
+T.ok(hatKopf and (arten.zeile or 0) >= 3, "Einstufung: Ueberschriften und Zeilen mit Bezeichnung links und Wert rechts")
+T.ok(not achtung, "keine Spalte 'Achtung' mitten in der Zeile")
+local zNote
+for _, z in ipairs(anzeige) do if z.kind == "zeile" and z.c1 == "Einstufung" then zNote = z end end
+T.ok(zNote ~= nil and zNote.c2 == "vorsichtig", "Bezeichnung 'Einstufung', Wert 'vorsichtig'")
+local zTendenz
+for _, z in ipairs(anzeige) do if z.kind == "zeile" and z.c1 == "Tendenz" then zTendenz = z end end
+T.ok(zTendenz ~= nil and string.find(zTendenz.c2, "(", 1, true) == nil, "Tendenz als eigene Zeile, nicht in Klammern")
+-- Konto und Dispo: Bezeichnung links, Wert rechts; kein Satz wird in zwei Listenzeilen zerrissen
+local konto = eintrag("bank", "Konto und Dispo")
+local kzeilen = HW.menu.displayRows(konto)
+local sperre
+for _, z in ipairs(kzeilen) do
+    if z.kind == "zeile" and z.c1 == "Geduldeter Überzug" then sperre = z end
+    T.ok(#z.c1 <= 112, "Zeile nicht laenger als die Breite")
+end
+T.ok(sperre ~= nil and string.find(sperre.c2, "25,00", 1, true) ~= nil, "Geduldeter Ueberzug: Wert rechts")
+-- Bankpost: Zusage und Dispo-Antwort stehen als Briefe da
+f1.money = 500000
+Bank.kunde(1, 40000, 2)
+st.post = {}
+aktion(1, "dispo_antrag", {}, conn)
+local dj = false
+for _, b in ipairs(st.post) do if b.text.key == "hw_bank_antwort_dispo_ja" then dj = true end end
+T.ok(dj, "die Antwort auf den Dispo-Antrag steht in der Bankpost")
+finanziere(50, 48)
+local zus = false
+for _, b in ipairs(st.post) do if b.text.key == "hw_bank_post_zusage" then zus = true end end
+T.ok(zus, "die Zusage der Finanzierung steht in der Bankpost")
+T.ok(T.logHas("Bankpost Hof 1: Brief hw_bank_post_zusage"), "und im Server-Log")
+-- Testhilfen: eigener Bereich, Alltagssprache, 3 Knoepfe je Eintrag, nur Admin
+local liste = HW.menu.entries(1, "admin", true)
+local th = {}
+for _, x in ipairs(liste) do if x.gruppe == "Testhilfen Bank (nur zum Testen)" then th[#th + 1] = x end end
+T.eq(#th, 3, "drei Eintraege 'Testhilfen Bank'")
+T.eq(liste[1].kopf, true, "ganz oben, mit Ueberschrift"); T.eq(liste[1].titel, "Testhilfen Bank (nur zum Testen)", "Ueberschrift")
+local titel = {}
+for _, x in ipairs(th) do
+    T.ok(#x.actions <= 3, "hoechstens drei Knoepfe, kein verstecktes Menue: " .. x.titel)
+    for _, a in ipairs(x.actions) do titel[#titel + 1] = a.titel end
+end
+local alle = table.concat(titel, "|")
+T.ok(string.find(alle, "12 Monate gute Einnahmen eintragen", 1, true) and string.find(alle, "Eine Rate platzen lassen", 1, true)
+    and string.find(alle, "Nächste Mahnstufe auslösen", 1, true) and string.find(alle, "Alles zurücksetzen", 1, true), "Knoepfe in Alltagssprache: " .. alle)
+T.ok(string.find(alle, "einnahmen", 1, true) == nil and string.find(alle, "Modul", 1, true) == nil, "keine Kuerzel in den Knopfbeschriftungen")
+local nichtAdmin = HW.menu.entries(1, "admin", false)
+T.eq(#nichtAdmin, 1, "ohne Admin-Recht nur der Hinweis"); T.eq(nichtAdmin[1].actions[1].titel, "Als Admin anmelden", "mit Knopf zur Anmeldung")
+T.eq(nichtAdmin[1].actions[1].action.name, "admin_login", "der Knopf meldet an (lokal, geht nicht an den Server)")
+-- Rueckmeldung nach dem Druck: Fenster mit Text und Lage
+local fenster = nil
+local altNotify = HW.notifyTo
+HW.notifyTo = function(c, farm, stufe, key, text) if stufe == "fenster" and key == "hw_core_konsole" then fenster = text end return altNotify(c, farm, stufe, key, text) end
+HW.call("bank", "onAction", 1, "test", { "einnahmen" }, true, conn)
+T.ok(fenster ~= nil and string.find(fenster, "TESTHILFE", 1, true) and string.find(fenster, "Jetzt: Einstufung", 1, true), "nach dem Druck: Fenster mit Text und neuer Lage: " .. tostring(fenster))
+T.ok(string.find(fenster, "Punkte", 1, true) == nil, "ohne Punkte")
+HW.notifyTo = altNotify
+admin("einnahmen"); admin("alter"); admin("note")
+st.bon.jahr = nil
+T.ok(string.find(admin("jahr"), "Jahresgespraech", 1, true) ~= nil and st.bon.jahr == HW.yearOf(HW.month()), "Testhilfe: Jahresgespraech jetzt fuehren")
+T.ok(brief("hw_bank_post_jahr_gut") ~= nil or brief("hw_bank_post_jahr_schlecht") ~= nil, "mit Brief in der Bankpost")

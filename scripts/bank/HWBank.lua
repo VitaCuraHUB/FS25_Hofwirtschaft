@@ -62,7 +62,7 @@ HW.money.registerKind("bank_festgeld", { eigen = true, stat = "hwBankFestgeld", 
 
 HW.registerModule({
     id = B.ID,
-    tests = HW.isTestVersion() and { "status", "einnahmen", "alter", "note", "verzug", "mahn", "zurueck", "g10" } or { "status" },       -- Zeilen im Reiter Verwaltung (nur Admin); g10 NUR auf einer Spielstand-Kopie
+    tests = HW.isTestVersion() and { "status", "einnahmen", "alter", "note", "verzug", "mahn", "jahr", "zurueck", "g10" } or { "status" },       -- Zeilen im Reiter Verwaltung (nur Admin); g10 NUR auf einer Spielstand-Kopie
     bausteine = { "B1", "B3", "B4", "B6", "B7", "B9", "B12" },
     needs = { redTape = false, bankCredit = true },
     saveVersion = B.SAVE_VERSION,

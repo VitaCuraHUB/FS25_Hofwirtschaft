@@ -30,12 +30,12 @@
         <text name="hw_bank_row_achtung_grenze" text="Attention: the account is close to the allowed overdraft of %s. Beyond that the bank sends warnings."/>
         <text name="hw_bank_row_achtung_steuer" text="Attention: at the next month change the tax office collects %s in tax."/>
 
-        <text name="hw_bank_row_antwort" text="Answer from the bank: %s"/>
-        <text name="hw_bank_row_ueberzug" text="No overdraft facility. The bank tolerates a negative balance of up to %s at %s %% interest per year. You can apply for a real overdraft facility."/>
-        <text name="hw_bank_row_dispo" text="Overdraft facility granted: limit %s, interest %s %% per year. The limit grows with your farm."/>
-        <text name="hw_bank_row_dispo_sperrfrist" text="A new overdraft application is possible again in %s months."/>
-        <text name="hw_bank_row_sollzins" text="Interest on the negative balance last month: %s"/>
-        <text name="hw_bank_row_sollzins_hinweis" text="Introduction phase: the negative balance would have cost %s interest last month."/>
+        <text name="hw_bank_row_antwort" text="%s"/>
+        <text name="hw_bank_row_ueberzug" text="Tolerated overdraft"/>
+        <text name="hw_bank_row_dispo" text="Overdraft"/>
+        <text name="hw_bank_row_dispo_sperrfrist" text="Next application possible"/>
+        <text name="hw_bank_row_sollzins" text="Interest on the minus (last month)"/>
+        <text name="hw_bank_row_sollzins_hinweis" text="Interest on the minus (for information)"/>
         <text name="hw_bank_row_score" text="Payment history: %s of 100 points (%s)"/>
         <text name="hw_bank_row_score_schritt" text="%s more points to reach %s. You earn points for instalments paid on time and for loans paid off properly."/>
         <text name="hw_bank_row_score_rahmen_plus" text="Thanks to your good payment history your credit limit is %s higher."/>
@@ -44,16 +44,16 @@
         <text name="hw_bank_row_score_zins_plus" text="New loans are %s interest points more expensive for you."/>
         <text name="hw_bank_row_score_einfuehrung" text="Introduction phase: the payment history affects credit limit and interest from month %s."/>
         <text name="hw_bank_row_sperre" text="Credit block: the bank grants no new loan until the account is positive again."/>
-        <text name="hw_bank_row_guthabenzins" text="Interest on your balance last month: %s"/>
-        <text name="hw_bank_row_guthabenzins_schulden" text="Interest on your balance: 0, because your debts are at least as high as your balance."/>
-        <text name="hw_bank_row_guthabenzins_satz" text="Interest on your balance: 0, because the bank pays nothing at the current low interest level."/>
-        <text name="hw_bank_row_guthabenzins_null" text="Interest on your balance: 0 last month."/>
-        <text name="hw_bank_row_festgeld" text="Fixed deposit: %s at %s %% per year, due in %s months"/>
+        <text name="hw_bank_row_guthabenzins" text="Interest on balance (last month)"/>
+        <text name="hw_bank_row_guthabenzins_schulden" text="Interest on balance (last month)"/>
+        <text name="hw_bank_row_guthabenzins_satz" text="Interest on balance (last month)"/>
+        <text name="hw_bank_row_guthabenzins_null" text="Interest on balance (last month)"/>
+        <text name="hw_bank_row_festgeld" text="Fixed deposit"/>
         <text name="hw_bank_row_festgeld_verlaengern" text="Fixed deposits renew themselves at the end, the interest goes to the account. Change this in the annual planning."/>
         <text name="hw_bank_row_festgeld_auslaufen" text="Fixed deposits are paid out at the end. Change this in the annual planning."/>
         <text name="hw_bank_row_fzk" text="Vehicle loan %s: remaining %s, %s months left"/>
         <text name="hw_bank_row_fzk_zusage" text="Financing approved for %s: the money is on the account. Buy the vehicle within the next %s months, otherwise it becomes a normal farm loan."/>
-        <text name="hw_bank_row_hofkredite" text="Farm loans: %s, remaining debt %s (details on the bank page)"/>
+        <text name="hw_bank_row_hofkredite" text="Farm loans"/>
 
         <text name="hw_bank_klasse_sehrgut" text="Very good"/>
         <text name="hw_bank_klasse_gut" text="Good"/>
@@ -216,7 +216,7 @@
         <text name="hw_bank_bon_g_ausweg" text="We have already met you halfway several times recently. That is enough for now. What helps: time and punctual instalments."/>
         <text name="hw_bank_fin_z_wer" text="Signed by"/>
         <text name="hw_bank_fin_z_ausweg" text="Small deal with a high down payment"/>
-        <text name="hw_bank_row_note" text="Bank's rating: %s (trend: %s)"/>
+        <text name="hw_bank_row_note" text="Rating"/>
         <text name="hw_bank_note_0" text="critical"/>
         <text name="hw_bank_note_1" text="cautious"/>
         <text name="hw_bank_note_2" text="solid"/>
@@ -225,7 +225,7 @@
         <text name="hw_bank_tendenz_steigt" text="rising"/>
         <text name="hw_bank_tendenz_haelt" text="steady"/>
         <text name="hw_bank_tendenz_faellt" text="falling"/>
-        <text name="hw_bank_row_sonder" text="Under special supervision: payments are outstanding. Until that is settled the bank won't do new business."/>
+        <text name="hw_bank_row_sonder" text="Until that is settled the bank does no new business."/>
         <text name="hw_bank_row_hk_frei" text="Room for farm loans: free."/>
         <text name="hw_bank_row_hk_eng" text="Room for farm loans: tight."/>
         <text name="hw_bank_row_hk_zu" text="Room for farm loans: used up. What helps: reduce debt or earn more."/>
@@ -289,8 +289,8 @@
         <text name="hw_bank_antwort_dispo_minus" text="That only works once your account is not deeper in the red than would be allowed afterwards."/>
         <text name="hw_bank_antwort_dispo_weg" text="Your overdraft is given back. That leaves more room for vehicle financing."/>
         <text name="hw_bank_antwort_dispo_halb" text="Your overdraft is halved. That leaves more room for vehicle financing."/>
-        <text name="hw_bank_row_ueberzug_dazu" text="Tolerated beyond that: %s at %s %% interest"/>
-        <text name="hw_bank_row_dispo_kuerzung" text="Announced: the overdraft drops to %s (in %s months)"/>
+        <text name="hw_bank_row_ueberzug_dazu" text="Tolerated beyond that"/>
+        <text name="hw_bank_row_dispo_kuerzung" text="Announced reduction"/>
         <text name="hw_bank_row_stufe_1" text="Reminder from the bank: %s outstanding. Settle before the month ends and there are no consequences."/>
         <text name="hw_bank_row_stufe_2" text="Dunning notice: %s outstanding. No new business until that is settled."/>
         <text name="hw_bank_row_stufe_3" text="Final warning: %s outstanding. Next the bank terminates."/>
@@ -298,7 +298,7 @@
         <text name="hw_bank_row_stufe_5" text="Garnishment: %s outstanding. The bank withholds part of your income."/>
         <text name="hw_bank_titel_post" text="Bank mail"/>
         <text name="hw_bank_text_post" text="Letters from the bank, newest first. They wait here even if you were not online."/>
-        <text name="hw_bank_post_zeile" text="&#10;%s: %s"/>
+        <text name="hw_bank_post_zeile" text="%s"/>
         <text name="hw_bank_post_leer" text="No mail yet."/>
         <text name="hw_bank_post_monat" text="Collected: %d instalments, %s in total."/>
         <text name="hw_bank_post_monat_geplatzt" text="Collected: %d instalments, %s in total. Not collectable: %d – that is now arrears."/>
@@ -323,10 +323,10 @@
         <text name="hw_bank_akte_aufschub" text="– has asked for a deferral"/>
         <text name="hw_bank_akte_abzug" text="– has withdrawn reserves"/>
         <text name="hw_bank_sb_ohne" text="With a tax adviser you learn here how the bank sees your farm."/>
-        <text name="hw_bank_sb_gut" text="Your tax adviser: the bank sees you rather well."/>
-        <text name="hw_bank_sb_mittel" text="Your tax adviser: the bank sees you as average."/>
-        <text name="hw_bank_sb_kritisch" text="Your tax adviser: the bank sees you rather critically."/>
-        <text name="hw_bank_sb_schwach" text="Your tax adviser: you have the most room to improve here: %s."/>
+        <text name="hw_bank_sb_gut" text="The bank sees you rather well."/>
+        <text name="hw_bank_sb_mittel" text="The bank sees you as average."/>
+        <text name="hw_bank_sb_kritisch" text="The bank sees you rather critically."/>
+        <text name="hw_bank_sb_schwach" text="You have the most room to improve in: %s."/>
         <text name="hw_bank_sb_p_eintraege" text="an entry in the file"/>
         <text name="hw_bank_sb_p_serie" text="punctual instalments over a longer time"/>
         <text name="hw_bank_sb_p_beendet" text="financings brought to a proper end"/>
@@ -338,10 +338,39 @@
         <text name="hw_bank_sb_p_hofkredit" text="paying down the farm loan"/>
         <text name="hw_bank_sb_p_unterlagen" text="accounts and profit"/>
         <text name="hw_bank_sb_p_stetig" text="regular income"/>
-        <text name="hw_bank_sb_luft_reichlich" text="Your tax adviser: there is plenty of room for new instalments."/>
-        <text name="hw_bank_sb_luft_etwas" text="Your tax adviser: there is some room for new instalments."/>
-        <text name="hw_bank_sb_luft_kaum" text="Your tax adviser: there is hardly any room for new instalments."/>
-        <text name="hw_bank_sb_luft_keine" text="Your tax adviser: there is no room for new instalments."/>
-        <text name="hw_bank_sb_nah" text="Your tax adviser: you are close to the next level."/>
+        <text name="hw_bank_sb_luft_reichlich" text="There is plenty of room for new instalments."/>
+        <text name="hw_bank_sb_luft_etwas" text="There is some room for new instalments."/>
+        <text name="hw_bank_sb_luft_kaum" text="There is hardly any room for new instalments."/>
+        <text name="hw_bank_sb_luft_keine" text="There is no room for new instalments."/>
+        <text name="hw_bank_sb_nah" text="You are close to the next level."/>
+        <text name="hw_bank_k_antwort" text="Bank's last answer"/>
+        <text name="hw_bank_k_dispo" text="Overdraft"/>
+        <text name="hw_bank_k_guthaben" text="Interest on your balance"/>
+        <text name="hw_bank_k_einstufung" text="Your rating"/>
+        <text name="hw_bank_k_akte" text="From your file"/>
+        <text name="hw_bank_k_sb" text="Your tax adviser"/>
+        <text name="hw_bank_k_verkauf" text="On sale or return"/>
+        <text name="hw_bank_post_kopf" text="%s"/>
+        <text name="hw_bank_row_dispo_keiner" text="Overdraft"/>
+        <text name="hw_bank_w_dispo" text="up to %s, %s %% interest"/>
+        <text name="hw_bank_w_ueberzug" text="up to %s, %s %% interest"/>
+        <text name="hw_bank_w_kuerzung" text="%s (in %s months)"/>
+        <text name="hw_bank_w_keiner" text="none – you can apply for one"/>
+        <text name="hw_bank_w_sperrfrist" text="in %s months"/>
+        <text name="hw_bank_w_gz_schulden" text="none – debt higher than balance"/>
+        <text name="hw_bank_w_gz_satz" text="none – rates too low"/>
+        <text name="hw_bank_w_gz_null" text="none"/>
+        <text name="hw_bank_w_festgeld" text="%s at %s %% interest"/>
+        <text name="hw_bank_w_monate" text="%s months left"/>
+        <text name="hw_bank_w_hofkredite" text="%s loans, outstanding %s"/>
+        <text name="hw_bank_row_tendenz" text="Trend"/>
+        <text name="hw_bank_row_hk" text="Room for farm loans"/>
+        <text name="hw_bank_w_hk_frei" text="free"/>
+        <text name="hw_bank_w_hk_eng" text="tight"/>
+        <text name="hw_bank_w_hk_zu" text="used up"/>
+        <text name="hw_bank_row_hk_hilft" text="What helps: reduce debt or show higher income."/>
+        <text name="hw_bank_row_zahlungen" text="Payments"/>
+        <text name="hw_bank_w_offen" text="outstanding"/>
+        <text name="hw_bank_post_zusage" text="Financing for %s approved: instalment %s per month, %d months."/>
     </texts>
 </l10n>

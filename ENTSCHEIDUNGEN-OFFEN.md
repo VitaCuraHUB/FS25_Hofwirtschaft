@@ -177,3 +177,12 @@ Bewusst nicht angefasst:
 - **K8 (Regelfrage):** Der Rückstand kostet Vertragszins plus Aufschlag und steckt zugleich in der Restsumme, auf die der Vertragszins läuft. Das Regelwerk nennt nur das Erste. Entscheidung offen, vorher mit der Bank-Sitzung abstimmen.
 - **K11:** Meldungen des alten Hofs nach einem Hofwechsel und die Jahresplanung aller Höfe bei jedem Spieler – Umbau im Kern, nach dem Test.
 - K4 nur teilweise: Ohne Antwort der Vorab-Auskunft wird weiter gesendet (sonst wäre Finanzieren eine Sackgasse, falls der Antwortweg im Spiel nicht funktioniert).
+
+### Nachtrag 0.4.92 (nach Alex' Test von 0.4.91, dist/feedback-0.4.91-alex.md)
+
+Gebaut: Darstellung der Bank-Seiten (Überschriften, Bezeichnung links und Wert rechts, kein Streifenmuster und keine grüne Auswahlzeile im Detailfeld, keine Spalte „Achtung"), Testhilfen als eigener Bereich „Testhilfen Bank" in Alltagssprache mit Fenster nach jedem Druck, Admin-Anmeldung im Reiter Verwaltung (ungetestet: Ereignis GetAdminEvent und Eingabefenster sind abgeleitet), Bankpost mit Zusage- und Dispo-Briefen, Testanleitung neu.
+
+Offen für Alex (Regelfrage, bewusst nicht geändert):
+
+- **F-22 Gebrauchte mit sehr niedrigem Verkaufswert (LEMKEN Juwel 6: Preis 8.100, Verkaufswert laut Spiel 465):** Die Bank rechnet ihre Sicherheit aus dem echten Verkaufswert (Quelle Spiel). Das kleine Geschäft (50 % Anzahlung, Kredit bis 20.000) gilt aber unabhängig von der Sicherheit; hier sind rund 4.000 so gut wie ungedeckt, und bei einem Verkauf muss der Hof den Rest aus der eigenen Kasse zahlen (Verkauf nur mit Ablösung). Vorschlag: Das kleine Geschäft nur, wenn der Verkaufswert mindestens ein Viertel des Kredits deckt; sonst Gegenangebot mit höherer Anzahlung oder Ablehnung mit „Das Gerät ist zu wenig wert". Entscheidung bei Alex.
+- **Bankpost war leer (Alex' Lauf):** Ursache nicht gefunden – der Monatsbrief entsteht nur bei eingezogenen Raten, und für Zusage und Dispo-Antwort gab es bis 0.4.91 keine Briefe. Beides steht jetzt in der Post; jeder Brief schreibt außerdem `Bankpost Hof n: Brief …` ins Server-Log.

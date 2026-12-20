@@ -143,49 +143,57 @@ function B.zeilenKonto(farmId)
     if st == nil or mgr == nil then return zeilen end
     local jetzt = HW.month()
 
-    -- letzte Antwort der Bank auf einen Antrag (drei Monate lang)
+    -- letzte Antwort der Bank auf einen Antrag (drei Monate lang): Ueberschrift, darunter der Satz
     if st.antwort ~= "" and jetzt - st.antwortMonat <= 3 then
+        zeilen[#zeilen + 1] = { text = "hw_bank_k_antwort", kopf = true }
         zeilen[#zeilen + 1] = { text = "hw_bank_row_antwort", a = st.antwort }
     end
 
-    -- Ueberzug und Dispo (B3)
+    -- Dispo und Ueberzug (B3): links die Bezeichnung, rechts der Wert (ab 0.4.92)
     if B.an("B3") then
+        zeilen[#zeilen + 1] = { text = "hw_bank_k_dispo", kopf = true }
+        local zinsUeber = B.prozent(B.cfg("B3", "ueberzugZins"))
         if st.dispo.bewilligt then
-            zeilen[#zeilen + 1] = { text = "hw_bank_row_dispo", a = st.dispo.rahmen,
-                b = B.prozent(B.basisZins(mgr) + (B.cfg("B3", "dispoAufschlag") or 0)), stil = "ok" }
-            zeilen[#zeilen + 1] = { text = "hw_bank_row_ueberzug_dazu", a = B.euroCfg("B3", "ueberzugMax"), b = B.prozent(B.cfg("B3", "ueberzugZins")) }
-            if st.dispo.neu ~= nil then zeilen[#zeilen + 1] = { text = "hw_bank_row_dispo_kuerzung", a = st.dispo.neu, b = tostring(math.max(0, (st.dispo.ab or 0) - jetzt)), stil = "warn" } end
+            local zinsDispo = B.prozent(B.basisZins(mgr) + (B.cfg("B3", "dispoAufschlag") or 0))
+            zeilen[#zeilen + 1] = { text = "hw_bank_row_dispo", a = st.dispo.rahmen, b = zinsDispo,
+                w = { key = "hw_bank_w_dispo", { geld = st.dispo.rahmen }, zinsDispo } }
+            zeilen[#zeilen + 1] = { text = "hw_bank_row_ueberzug_dazu", a = B.euroCfg("B3", "ueberzugMax"), b = zinsUeber,
+                w = { key = "hw_bank_w_ueberzug", { geld = B.euroCfg("B3", "ueberzugMax") }, zinsUeber } }
+            if st.dispo.neu ~= nil then
+                zeilen[#zeilen + 1] = { text = "hw_bank_row_dispo_kuerzung", a = st.dispo.neu, b = tostring(math.max(0, (st.dispo.ab or 0) - jetzt)),
+                    w = { key = "hw_bank_w_kuerzung", { geld = st.dispo.neu }, tostring(math.max(0, (st.dispo.ab or 0) - jetzt)) } }
+            end
         else
-            zeilen[#zeilen + 1] = { text = "hw_bank_row_ueberzug", a = B.grenze(st), b = B.prozent(B.cfg("B3", "ueberzugZins")) }
+            zeilen[#zeilen + 1] = { text = "hw_bank_row_dispo_keiner", w = "hw_bank_w_keiner" }
+            zeilen[#zeilen + 1] = { text = "hw_bank_row_ueberzug", a = B.grenze(st), b = zinsUeber,
+                w = { key = "hw_bank_w_ueberzug", { geld = B.grenze(st) }, zinsUeber } }
             if st.dispo.sperrBis > jetzt then
-                zeilen[#zeilen + 1] = { text = "hw_bank_row_dispo_sperrfrist", a = tostring(st.dispo.sperrBis - jetzt) }
+                zeilen[#zeilen + 1] = { text = "hw_bank_row_dispo_sperrfrist", a = tostring(st.dispo.sperrBis - jetzt),
+                    w = { key = "hw_bank_w_sperrfrist", tostring(st.dispo.sperrBis - jetzt) } }
             end
         end
         if st.zinsSoll > 0 then
-            zeilen[#zeilen + 1] = { text = HW.intro("B3") and "hw_bank_row_sollzins_hinweis" or "hw_bank_row_sollzins", a = st.zinsSoll, stil = "warn" }
+            zeilen[#zeilen + 1] = { text = HW.intro("B3") and "hw_bank_row_sollzins_hinweis" or "hw_bank_row_sollzins", a = st.zinsSoll, w = { geld = st.zinsSoll } }
         end
     end
 
-    -- die Einstufung der Bank steht in einem eigenen Kasten (BankAkte.lua: A.zeilen)
-    if st.sperre then
-        zeilen[#zeilen + 1] = { text = "hw_bank_row_sperre", stil = "rot" }
-    end
-
-    -- Guthabenzins und Festgeld (B4)
+    -- Guthabenzins (B4): dieselbe Bezeichnung, rechts der Betrag oder der kurze Grund
     if B.an("B4") then
+        zeilen[#zeilen + 1] = { text = "hw_bank_k_guthaben", kopf = true }
         if st.zinsHaben > 0 then
-            zeilen[#zeilen + 1] = { text = "hw_bank_row_guthabenzins", a = st.zinsHaben, stil = "ok" }
+            zeilen[#zeilen + 1] = { text = "hw_bank_row_guthabenzins", a = st.zinsHaben, w = { geld = st.zinsHaben } }
         elseif st.zinsHabenGrund == "schulden" then
-            zeilen[#zeilen + 1] = { text = "hw_bank_row_guthabenzins_schulden" }
+            zeilen[#zeilen + 1] = { text = "hw_bank_row_guthabenzins_schulden", w = "hw_bank_w_gz_schulden" }
         elseif st.zinsHabenGrund == "satz" then
-            zeilen[#zeilen + 1] = { text = "hw_bank_row_guthabenzins_satz" }
+            zeilen[#zeilen + 1] = { text = "hw_bank_row_guthabenzins_satz", w = "hw_bank_w_gz_satz" }
         else
-            zeilen[#zeilen + 1] = { text = "hw_bank_row_guthabenzins_null" }
+            zeilen[#zeilen + 1] = { text = "hw_bank_row_guthabenzins_null", w = "hw_bank_w_gz_null" }
         end
     end
     for _, fg in ipairs(st.festgeld) do
-        zeilen[#zeilen + 1] = { text = "hw_bank_row_festgeld", a = fg.betrag, b = B.prozent(fg.satz100 / 100),
-            c = tostring(math.max(0, fg.ende - jetzt)), nr = fg.id }
+        local zins = B.prozent(fg.satz100 / 100)
+        zeilen[#zeilen + 1] = { text = "hw_bank_row_festgeld", a = fg.betrag, b = zins, c = tostring(math.max(0, fg.ende - jetzt)), nr = fg.id,
+            w = { key = "hw_bank_w_festgeld", { geld = fg.betrag }, zins }, w3 = { key = "hw_bank_w_monate", tostring(math.max(0, fg.ende - jetzt)) } }
     end
     if #st.festgeld > 0 then
         zeilen[#zeilen + 1] = { text = HW.plan.get(farmId, "bank_festgeld") == "auslaufen" and "hw_bank_row_festgeld_auslaufen"
@@ -211,7 +219,8 @@ function B.zeilenKonto(farmId)
         end
     end
     if hofZahl > 0 then
-        zeilen[#zeilen + 1] = { text = "hw_bank_row_hofkredite", a = tostring(hofZahl), b = R.round(hofRest) }
+        zeilen[#zeilen + 1] = { text = "hw_bank_row_hofkredite", a = tostring(hofZahl), b = R.round(hofRest),
+            w = { key = "hw_bank_w_hofkredite", tostring(hofZahl), { geld = R.round(hofRest) } } }
     end
     return zeilen
 end

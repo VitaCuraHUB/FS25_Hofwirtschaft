@@ -52,13 +52,13 @@
                     <Text profile="hwSubHeading" id="hwDetailStatus" position="15px -32px" text=""/>
                     <Bitmap profile="fs25_contractsVehiclesItem" id="hwDetailImage" position="800px 0px"/>
                     <SmoothList id="hwDetailList" profile="hwTable" position="0px -70px" size="960px 650px">
-                        <ListItem profile="hwTableListItem">
-                            <Text profile="hwCellHead" position="15px 0px" size="930px 32px" name="head"/>
-                            <Text profile="hwCellLeft" position="15px 0px" size="930px 32px" name="wide"/>
-                            <Text profile="hwCellLeft" position="15px 0px" size="760px 32px" name="long"/>
-                            <Text profile="hwCellLeft" position="15px 0px" size="400px 32px" name="cell1"/>
-                            <Text profile="hwCellLeft" position="425px 0px" size="330px 32px" name="cell2"/>
-                            <Text profile="hwCellRight" position="765px 0px" size="180px 32px" name="cell3"/>
+                        <ListItem profile="hwDetailItem">
+                            <Text profile="hwDetailHead" position="15px 0px" size="930px 32px" name="head"/>
+                            <Text profile="hwDetailLeft" position="15px 0px" size="930px 32px" name="wide"/>
+                            <Text profile="hwDetailLeft" position="15px 0px" size="760px 32px" name="long"/>
+                            <Text profile="hwDetailLeft" position="15px 0px" size="400px 32px" name="cell1"/>
+                            <Text profile="hwDetailLeft" position="425px 0px" size="330px 32px" name="cell2"/>
+                            <Text profile="hwDetailRight" position="765px 0px" size="180px 32px" name="cell3"/>
                         </ListItem>
                     </SmoothList>
                     <ThreePartBitmap profile="hwSliderBoxLeft" position="970px -70px" size="6px 650px">

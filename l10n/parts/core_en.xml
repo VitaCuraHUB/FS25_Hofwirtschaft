@@ -80,7 +80,7 @@
         <text name="hw_core_btn_waehlen" text="Change choice"/>
         <text name="hw_core_btn_weitere" text="More actions"/>
         <text name="hw_core_admin_nur" text="Admins only"/>
-        <text name="hw_core_admin_nur_text" text="This page is for the server admin. Log in as admin in the game (game menu, multiplayer, admin login) and the switches and tests appear here."/>
+        <text name="hw_core_admin_nur_text" text="This page is for the server admin. Press &quot;Log in as admin&quot; below and enter the password. Then close and reopen the menu."/>
         <text name="hw_core_e_zeit" text="Fast forward"/>
         <text name="hw_core_e_zeit_text" text="Runs time quickly to the next month change and then restores the old speed. Nothing is skipped."/>
         <text name="hw_core_e_intro" text="Introduction phase"/>
@@ -132,5 +132,26 @@
         <text name="hw_core_fin_d_ampel_gelb" text="The bank's answer:"/>
         <text name="hw_core_fin_d_ampel_rot" text="The bank's answer:"/>
         <text name="hw_core_fin_zusammen_kurz" text="%s&#10;Purchase price %s&#10;Down payment %d %%, term %d months&#10;&#10;Send a binding request to the bank now? The bank states interest and instalment in its answer."/>
+        <text name="hw_core_admin_anmelden" text="Log in as admin"/>
+        <text name="hw_core_admin_pw_frage" text="Server admin password"/>
+        <text name="hw_core_admin_pw_ok" text="Log in"/>
+        <text name="hw_core_admin_schon" text="You are already logged in as admin."/>
+        <text name="hw_core_admin_fehler" text="The login could not be opened here. Log in as admin in the game menu under Multiplayer."/>
+        <text name="hw_core_admin_gesendet" text="The login was sent. Close the menu and open it again. If you are logged in, the test aids appear here."/>
+        <text name="hw_core_g_testhilfen" text="Bank test aids (for testing only)"/>
+        <text name="hw_core_th_lage" text="Make the farm look better"/>
+        <text name="hw_core_th_lage_text" text="For testing only. The buttons below enter things for your farm that would otherwise take months or years. After each press a window says what changed."/>
+        <text name="hw_core_th_einnahmen" text="Enter 12 months of good income"/>
+        <text name="hw_core_th_alter" text="Be a customer one year longer"/>
+        <text name="hw_core_th_note" text="Recalculate rating now"/>
+        <text name="hw_core_th_ausfall" text="Play through a payment default"/>
+        <text name="hw_core_th_ausfall_text" text="For testing only. You need a running vehicle financing. First &quot;Let an instalment bounce&quot;, then &quot;Trigger next dunning level&quot; – press four times: reminder, dunning notice, final warning, termination with the vehicle collected. Dunning is not in the file, termination is."/>
+        <text name="hw_core_th_verzug" text="Let an instalment bounce"/>
+        <text name="hw_core_th_mahn" text="Trigger next dunning level"/>
+        <text name="hw_core_th_aufraeumen" text="Clean up and show status"/>
+        <text name="hw_core_th_aufraeumen_text" text="For testing only. &quot;Reset everything&quot; takes back the test situation. A vehicle already collected or returned and its remaining debt stay. &quot;Show status&quot; says in words where your farm stands with the bank."/>
+        <text name="hw_core_th_jahr" text="Hold the annual review now"/>
+        <text name="hw_core_th_zurueck" text="Reset everything"/>
+        <text name="hw_core_th_status" text="Show status"/>
     </texts>
 </l10n>

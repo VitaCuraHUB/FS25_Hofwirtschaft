@@ -157,3 +157,10 @@ Alle Zeilen im **Server**-Log (`[bank]`), sie enthalten Zahlen der Bank – nich
 - Block E: `Jahresgespraech: Einstufung …, gefaellt …, stoert …`; mit Steuerberater `Abschluss vom Steuerberater (amt|kanzlei): Umsatz …, Gewinn …`.
 - Kreditlinie: `Ziehen aus der Kreditlinie abgelehnt (Zahlungen offen)`.
 - Prüfpunkte, die nur das Spiel klärt (bitte aus dem Log melden): Quelle des Verkaufswerts (`Spiel` oder `Annahme`) und Prozentzahl; `abgeschlossen von '<Name>'` gefüllt; „Monat ohne Spieler" nur bei wirklich leeren Höfen; ob das größere Finanzierungsfenster die Antwort ganz zeigt.
+
+## Nachtrag 0.4.92
+
+- Admin-Anmeldung (Client-Log): `Admin-Anmeldung abgeschickt`; bei Problemen `WARNUNG Admin-Anmeldung nicht moeglich: …` oder `Eingabefenster fuer die Admin-Anmeldung nicht zu oeffnen: …`.
+- Server-Log je Brief: `Bankpost Hof 1: Brief hw_bank_post_zusage` usw. Fehlt die Zeile nach einer Zusage, wurde kein Brief geschrieben (Block B Schritt 4).
+- Testhilfen: `TEST: Hof 1: …` je Druck (wie bisher), dazu das Fenster. Neu: `Jahresgespraech jetzt gefuehrt`.
+- Darstellung: keine Logzeile. Bitte Bild der Einstufung und von Konto und Dispo schicken.

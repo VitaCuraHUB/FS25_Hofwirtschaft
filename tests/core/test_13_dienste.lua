@@ -116,7 +116,7 @@ T.ok(found, "stille Zeile steht mit uebersetzten Argumenten unter 'Letzte Meldun
 
 -- Zeilenformate der Module und Auswahl statt Zahleneingabe
 local r = HW.menu.rowTexts({ text = "hw_core_admin_test", a = "hw_core_ja", b = 1500, stil = "rot" })[1]
-T.eq(r.c1, "Test ja: 1500 EUR", "Bank-Format: Zahl = Geld, hw_-Text = Schluessel"); T.eq(r.c2, "Dringend", "Stil rot")
+T.eq(r.c1, "Test ja: 1500 EUR", "Bank-Format: Zahl = Geld, hw_-Text = Schluessel"); T.eq(r.c2, "", "keine Spalte Achtung mehr in der Zeile (ab 0.4.92)")
 r = HW.menu.rowTexts({ textKey = "hw_core_admin_test", args = { "12.340", "x" }, betrag = -500, ampel = "gelb" })[1]
 T.eq(r.c1, "Test 12.340: x", "Betrieb-Format"); T.eq(r.c2, "Achtung", "Ampel gelb"); T.eq(r.c3, "-500 EUR", "Betrag")
 r = HW.menu.rowTexts({ "hw_core_ja", { key = "hw_core_admin_test", "hw_core_nein", 2 }, 3 })[1]

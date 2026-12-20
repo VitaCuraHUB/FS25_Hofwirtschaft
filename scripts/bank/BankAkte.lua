@@ -508,22 +508,34 @@ end
 
 local STIL = { [0] = "rot", [1] = "warn", [2] = nil, [3] = "ok", [4] = "ok" }
 
--- Zeilen "Einstufung der Bank": Note in Worten mit Tendenz, Hofkredit-Spielraum, Akte. Keine Punkte.
+-- Zeilen "Einstufung der Bank" (ab 0.4.92 gegliedert): Ueberschriften, links Bezeichnung, rechts Wert, Saetze der Akte.
+-- Keine Punkte. Tendenz und Hofkredit-Spielraum stehen als eigene Zeilen, nicht in Klammern.
 function A.zeilen(farmId)
     local zeilen = {}
     local st = B.farms[farmId]
     if st == nil or not B.an("B6") then return zeilen end
     local b = st.bon
     if b == nil or b.stufe == nil then return zeilen end
-    zeilen[#zeilen + 1] = { text = "hw_bank_row_note", a = "hw_bank_note_" .. b.stufe, b = "hw_bank_tendenz_" .. (b.tendenz or "haelt"), stil = STIL[b.stufe] }
-    if A.sperre(st) then zeilen[#zeilen + 1] = { text = "hw_bank_row_sonder", stil = "rot" } end
-    zeilen[#zeilen + 1] = { text = "hw_bank_row_hk_" .. (b.hkStatus or "zu") }
-    zeilen[#zeilen + 1] = { text = "hw_bank_row_akte" }
+    zeilen[#zeilen + 1] = { text = "hw_bank_k_einstufung", kopf = true }
+    zeilen[#zeilen + 1] = { text = "hw_bank_row_note", a = "hw_bank_note_" .. b.stufe, w = "hw_bank_note_" .. b.stufe }
+    zeilen[#zeilen + 1] = { text = "hw_bank_row_tendenz", a = "hw_bank_tendenz_" .. (b.tendenz or "haelt"), w = "hw_bank_tendenz_" .. (b.tendenz or "haelt") }
+    zeilen[#zeilen + 1] = { text = "hw_bank_row_hk", a = b.hkStatus or "zu", w = "hw_bank_w_hk_" .. (b.hkStatus or "zu") }
+    if A.sperre(st) then
+        zeilen[#zeilen + 1] = { text = "hw_bank_row_zahlungen", w = "hw_bank_w_offen" }
+        zeilen[#zeilen + 1] = { text = "hw_bank_row_sonder" }
+    elseif (b.hkStatus or "zu") == "zu" then
+        zeilen[#zeilen + 1] = { text = "hw_bank_row_hk_hilft" }
+    end
+    zeilen[#zeilen + 1] = { text = "hw_bank_k_akte", kopf = true }
     for _, key in ipairs(b.saetze or {}) do zeilen[#zeilen + 1] = { text = key } end
     -- was der Steuerberater ueber die Bank sagt
     local mgr = B.manager()
     if mgr ~= nil then
-        for _, z in ipairs(B.post.auskunft(farmId, st, mgr)) do zeilen[#zeilen + 1] = z end
+        local sb = B.post.auskunft(farmId, st, mgr)
+        if #sb > 0 then
+            zeilen[#zeilen + 1] = { text = "hw_bank_k_sb", kopf = true }
+            for _, z in ipairs(sb) do zeilen[#zeilen + 1] = z end
+        end
     end
     return zeilen
 end
@@ -591,6 +603,15 @@ function A.testNote(farmId, st, mgr)
     B.post.monat(farmId, st, mgr, HW.month(), vorher, {})
     HW.log(B.ID, string.format("TEST: Hof %d: Einstufung neu gerechnet: %s (Punkte %.1f)", farmId, Q.NOTEN[b.stufe + 1], b.n))
     return "TESTHILFE: Einstufung neu gerechnet - siehe Bank und Vertraege und die Bankpost."
+end
+
+-- "jahr": das Jahresgespraech jetzt fuehren, ohne bis Januar zu warten
+function A.testJahr(farmId, st, mgr)
+    local b = A.von(farmId, st)
+    b.jahr = nil
+    B.post.jahr(farmId, st, mgr, HW.month())
+    HW.log(B.ID, string.format("TEST: Hof %d: Jahresgespraech jetzt gefuehrt", farmId))
+    return "TESTHILFE: Das Jahresgespraech ist gefuehrt - siehe das Fenster und die Bankpost."
 end
 
 -- "zurueck": Testlage zuruecknehmen (Akte neu aus dem Stand uebernehmen, Rueckstaende und Mahnstufe loeschen)

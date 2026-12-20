@@ -30,12 +30,12 @@
         <text name="hw_bank_row_achtung_grenze" text="Achtung: Das Konto ist fast am erlaubten Minus von %s. Darüber mahnt die Bank."/>
         <text name="hw_bank_row_achtung_steuer" text="Achtung: Am nächsten Monatswechsel bucht das Finanzamt %s Steuer ab."/>
 
-        <text name="hw_bank_row_antwort" text="Antwort der Bank: %s"/>
-        <text name="hw_bank_row_ueberzug" text="Kein Dispo. Die Bank duldet ein Minus bis %s, das kostet %s %% Zins im Jahr. Einen echten Dispo kannst du beantragen."/>
-        <text name="hw_bank_row_dispo" text="Dispo bewilligt: Rahmen %s, Zins %s %% im Jahr. Der Rahmen wächst mit deinem Hof."/>
-        <text name="hw_bank_row_dispo_sperrfrist" text="Ein neuer Dispo-Antrag ist in %s Monaten wieder möglich."/>
-        <text name="hw_bank_row_sollzins" text="Zins fürs Minus im letzten Monat: %s"/>
-        <text name="hw_bank_row_sollzins_hinweis" text="Einführungsphase: Fürs Minus wären im letzten Monat %s Zins fällig gewesen."/>
+        <text name="hw_bank_row_antwort" text="%s"/>
+        <text name="hw_bank_row_ueberzug" text="Geduldeter Überzug"/>
+        <text name="hw_bank_row_dispo" text="Dispo"/>
+        <text name="hw_bank_row_dispo_sperrfrist" text="Nächster Antrag möglich"/>
+        <text name="hw_bank_row_sollzins" text="Zins fürs Minus (letzter Monat)"/>
+        <text name="hw_bank_row_sollzins_hinweis" text="Zins fürs Minus (nur zur Ansicht)"/>
         <text name="hw_bank_row_score" text="Zahlungshistorie: %s von 100 Punkten (%s)"/>
         <text name="hw_bank_row_score_schritt" text="Noch %s Punkte bis %s. Punkte gibt es für pünktlich bezahlte Raten und für sauber abbezahlte Kredite."/>
         <text name="hw_bank_row_score_rahmen_plus" text="Dank guter Zahlungshistorie ist dein Kreditrahmen %s höher."/>
@@ -44,16 +44,16 @@
         <text name="hw_bank_row_score_zins_plus" text="Neue Kredite sind für dich %s Zinspunkte teurer."/>
         <text name="hw_bank_row_score_einfuehrung" text="Einführungsphase: Die Zahlungshistorie wirkt ab Monat %s auf Kreditrahmen und Zins."/>
         <text name="hw_bank_row_sperre" text="Kreditsperre: Die Bank gibt keinen neuen Kredit, bis das Konto wieder im Plus ist."/>
-        <text name="hw_bank_row_guthabenzins" text="Guthabenzins im letzten Monat: %s"/>
-        <text name="hw_bank_row_guthabenzins_schulden" text="Guthabenzins: 0, weil deine Schulden mindestens so hoch sind wie dein Guthaben."/>
-        <text name="hw_bank_row_guthabenzins_satz" text="Guthabenzins: 0, weil die Bank bei dem niedrigen Zinsniveau nichts zahlt."/>
-        <text name="hw_bank_row_guthabenzins_null" text="Guthabenzins: 0 im letzten Monat."/>
-        <text name="hw_bank_row_festgeld" text="Festgeld: %s zu %s %% im Jahr, fällig in %s Monaten"/>
+        <text name="hw_bank_row_guthabenzins" text="Guthabenzins (letzter Monat)"/>
+        <text name="hw_bank_row_guthabenzins_schulden" text="Guthabenzins (letzter Monat)"/>
+        <text name="hw_bank_row_guthabenzins_satz" text="Guthabenzins (letzter Monat)"/>
+        <text name="hw_bank_row_guthabenzins_null" text="Guthabenzins (letzter Monat)"/>
+        <text name="hw_bank_row_festgeld" text="Festgeld"/>
         <text name="hw_bank_row_festgeld_verlaengern" text="Festgeld verlängert sich am Ende von selbst, die Zinsen kommen aufs Konto. Ändern in der Jahresplanung."/>
         <text name="hw_bank_row_festgeld_auslaufen" text="Festgeld wird am Ende ausgezahlt. Ändern in der Jahresplanung."/>
         <text name="hw_bank_row_fzk" text="Fahrzeugkredit %s: Rest %s, noch %s Monate"/>
         <text name="hw_bank_row_fzk_zusage" text="Finanzierungszusage über %s: Das Geld ist auf dem Konto. Kaufe das Fahrzeug in den nächsten %s Monaten, sonst wird daraus ein normaler Hofkredit."/>
-        <text name="hw_bank_row_hofkredite" text="Hofkredite: %s Stück, Restschuld %s (Einzelheiten auf der Bank-Seite)"/>
+        <text name="hw_bank_row_hofkredite" text="Hofkredite"/>
 
         <text name="hw_bank_klasse_sehrgut" text="Sehr gut"/>
         <text name="hw_bank_klasse_gut" text="Gut"/>
@@ -216,7 +216,7 @@
         <text name="hw_bank_bon_g_ausweg" text="Wir sind Ihnen zuletzt schon mehrfach entgegengekommen. Im Moment ist das genug. Es hilft: Zeit und pünktliche Raten."/>
         <text name="hw_bank_fin_z_wer" text="Abgeschlossen von"/>
         <text name="hw_bank_fin_z_ausweg" text="Kleines Geschäft mit hoher Anzahlung"/>
-        <text name="hw_bank_row_note" text="Einstufung der Bank: %s (Tendenz: %s)"/>
+        <text name="hw_bank_row_note" text="Einstufung"/>
         <text name="hw_bank_note_0" text="kritisch"/>
         <text name="hw_bank_note_1" text="vorsichtig"/>
         <text name="hw_bank_note_2" text="solide"/>
@@ -225,7 +225,7 @@
         <text name="hw_bank_tendenz_steigt" text="steigt"/>
         <text name="hw_bank_tendenz_haelt" text="hält"/>
         <text name="hw_bank_tendenz_faellt" text="fällt"/>
-        <text name="hw_bank_row_sonder" text="In Sonderbetreuung: Zahlungen sind offen. Bis das ausgeglichen ist, macht die Bank kein neues Geschäft."/>
+        <text name="hw_bank_row_sonder" text="Bis das ausgeglichen ist, macht die Bank kein neues Geschäft."/>
         <text name="hw_bank_row_hk_frei" text="Hofkredit-Spielraum: frei."/>
         <text name="hw_bank_row_hk_eng" text="Hofkredit-Spielraum: eng."/>
         <text name="hw_bank_row_hk_zu" text="Hofkredit-Spielraum: ausgeschöpft. Es hilft: Schulden abbauen oder höhere Erträge."/>
@@ -289,8 +289,8 @@
         <text name="hw_bank_antwort_dispo_minus" text="Das geht erst, wenn dein Konto nicht tiefer im Minus ist, als danach erlaubt wäre."/>
         <text name="hw_bank_antwort_dispo_weg" text="Dein Dispo ist zurückgegeben. Das gibt dir mehr Platz für Fahrzeugfinanzierungen."/>
         <text name="hw_bank_antwort_dispo_halb" text="Dein Dispo ist halbiert. Das gibt dir mehr Platz für Fahrzeugfinanzierungen."/>
-        <text name="hw_bank_row_ueberzug_dazu" text="Darüber hinaus geduldet: %s zu %s %% Zins"/>
-        <text name="hw_bank_row_dispo_kuerzung" text="Angekündigt: Der Dispo sinkt auf %s (in %s Monaten)"/>
+        <text name="hw_bank_row_ueberzug_dazu" text="Darüber hinaus geduldet"/>
+        <text name="hw_bank_row_dispo_kuerzung" text="Angekündigte Kürzung"/>
         <text name="hw_bank_row_stufe_1" text="Erinnerung der Bank: %s offen. Wer bis zum Monatswechsel ausgleicht, hat keine Folgen."/>
         <text name="hw_bank_row_stufe_2" text="Mahnung: %s offen. Kein neues Geschäft, bis das ausgeglichen ist."/>
         <text name="hw_bank_row_stufe_3" text="Letzte Warnung: %s offen. Als Nächstes kündigt die Bank."/>
@@ -298,7 +298,7 @@
         <text name="hw_bank_row_stufe_5" text="Pfändung: %s offen. Die Bank behält einen Teil deiner Einnahmen ein."/>
         <text name="hw_bank_titel_post" text="Bankpost"/>
         <text name="hw_bank_text_post" text="Briefe der Bank, der neueste zuerst. Sie warten hier, auch wenn du nicht online warst."/>
-        <text name="hw_bank_post_zeile" text="&#10;%s: %s"/>
+        <text name="hw_bank_post_zeile" text="%s"/>
         <text name="hw_bank_post_leer" text="Noch keine Post."/>
         <text name="hw_bank_post_monat" text="Eingezogen: %d Raten, zusammen %s."/>
         <text name="hw_bank_post_monat_geplatzt" text="Eingezogen: %d Raten, zusammen %s. Nicht einziehbar: %d – das ist jetzt Rückstand."/>
@@ -323,10 +323,10 @@
         <text name="hw_bank_akte_aufschub" text="– hat um Aufschub gebeten"/>
         <text name="hw_bank_akte_abzug" text="– hat Rücklagen abgezogen"/>
         <text name="hw_bank_sb_ohne" text="Mit einem Steuerberater erfährst du hier, wie die Bank deinen Hof sieht."/>
-        <text name="hw_bank_sb_gut" text="Dein Steuerberater: Die Bank sieht dich eher gut."/>
-        <text name="hw_bank_sb_mittel" text="Dein Steuerberater: Die Bank sieht dich mittel."/>
-        <text name="hw_bank_sb_kritisch" text="Dein Steuerberater: Die Bank sieht dich eher kritisch."/>
-        <text name="hw_bank_sb_schwach" text="Dein Steuerberater: Am meisten Luft nach oben hast du hier: %s."/>
+        <text name="hw_bank_sb_gut" text="Die Bank sieht dich eher gut."/>
+        <text name="hw_bank_sb_mittel" text="Die Bank sieht dich mittel."/>
+        <text name="hw_bank_sb_kritisch" text="Die Bank sieht dich eher kritisch."/>
+        <text name="hw_bank_sb_schwach" text="Am meisten Luft nach oben hast du bei: %s."/>
         <text name="hw_bank_sb_p_eintraege" text="ein Eintrag in der Akte"/>
         <text name="hw_bank_sb_p_serie" text="pünktliche Raten über längere Zeit"/>
         <text name="hw_bank_sb_p_beendet" text="sauber zu Ende gebrachte Finanzierungen"/>
@@ -338,10 +338,39 @@
         <text name="hw_bank_sb_p_hofkredit" text="Abbau des Hofkredits"/>
         <text name="hw_bank_sb_p_unterlagen" text="Abschluss und Gewinn"/>
         <text name="hw_bank_sb_p_stetig" text="regelmäßige Einnahmen"/>
-        <text name="hw_bank_sb_luft_reichlich" text="Dein Steuerberater: Für neue Raten ist reichlich Luft."/>
-        <text name="hw_bank_sb_luft_etwas" text="Dein Steuerberater: Für neue Raten ist etwas Luft."/>
-        <text name="hw_bank_sb_luft_kaum" text="Dein Steuerberater: Für neue Raten ist kaum noch Luft."/>
-        <text name="hw_bank_sb_luft_keine" text="Dein Steuerberater: Für neue Raten ist keine Luft."/>
-        <text name="hw_bank_sb_nah" text="Dein Steuerberater: Du stehst kurz vor der nächsten Stufe."/>
+        <text name="hw_bank_sb_luft_reichlich" text="Für neue Raten ist reichlich Luft."/>
+        <text name="hw_bank_sb_luft_etwas" text="Für neue Raten ist etwas Luft."/>
+        <text name="hw_bank_sb_luft_kaum" text="Für neue Raten ist kaum noch Luft."/>
+        <text name="hw_bank_sb_luft_keine" text="Für neue Raten ist keine Luft."/>
+        <text name="hw_bank_sb_nah" text="Du stehst kurz vor der nächsten Stufe."/>
+        <text name="hw_bank_k_antwort" text="Letzte Antwort der Bank"/>
+        <text name="hw_bank_k_dispo" text="Dispo und Überziehen"/>
+        <text name="hw_bank_k_guthaben" text="Zinsen auf dein Guthaben"/>
+        <text name="hw_bank_k_einstufung" text="Deine Einstufung"/>
+        <text name="hw_bank_k_akte" text="Aus deiner Akte"/>
+        <text name="hw_bank_k_sb" text="Dein Steuerberater"/>
+        <text name="hw_bank_k_verkauf" text="Bei Verkauf oder Rückgabe"/>
+        <text name="hw_bank_post_kopf" text="%s"/>
+        <text name="hw_bank_row_dispo_keiner" text="Dispo"/>
+        <text name="hw_bank_w_dispo" text="bis %s, %s %% Zins"/>
+        <text name="hw_bank_w_ueberzug" text="bis %s, %s %% Zins"/>
+        <text name="hw_bank_w_kuerzung" text="%s (in %s Monaten)"/>
+        <text name="hw_bank_w_keiner" text="keiner – du kannst einen beantragen"/>
+        <text name="hw_bank_w_sperrfrist" text="in %s Monaten"/>
+        <text name="hw_bank_w_gz_schulden" text="keiner – Schulden höher als Guthaben"/>
+        <text name="hw_bank_w_gz_satz" text="keiner – Zinsniveau zu niedrig"/>
+        <text name="hw_bank_w_gz_null" text="keiner"/>
+        <text name="hw_bank_w_festgeld" text="%s zu %s %% Zins"/>
+        <text name="hw_bank_w_monate" text="noch %s Monate"/>
+        <text name="hw_bank_w_hofkredite" text="%s Stück, Restschuld %s"/>
+        <text name="hw_bank_row_tendenz" text="Tendenz"/>
+        <text name="hw_bank_row_hk" text="Hofkredit-Spielraum"/>
+        <text name="hw_bank_w_hk_frei" text="frei"/>
+        <text name="hw_bank_w_hk_eng" text="eng"/>
+        <text name="hw_bank_w_hk_zu" text="ausgeschöpft"/>
+        <text name="hw_bank_row_hk_hilft" text="Es hilft: Schulden abbauen oder höhere Erträge zeigen."/>
+        <text name="hw_bank_row_zahlungen" text="Zahlungen"/>
+        <text name="hw_bank_w_offen" text="offen"/>
+        <text name="hw_bank_post_zusage" text="Finanzierung für %s zugesagt: Rate %s im Monat, %d Monate."/>
     </texts>
 </l10n>

@@ -221,7 +221,12 @@ function U.rowTexts(r, monat)
             if type(a) == "number" then args[i] = U.cell({ geld = a }) else args[i] = U.cell(a) end
         end
         for i = #args + 1, 3 do args[i] = "" end
-        return { { c1 = fmt(T(r.text), args), c2 = STIL[r.stil] ~= nil and T(STIL[r.stil]) or "", c3 = "" } }
+        -- Formen (ab 0.4.92): Ueberschrift { text, kopf = true }; Bezeichnung links, Wert rechts { text, w, w3 }; sonst ein Satz.
+        -- Die frueher angehaengte Spalte "Achtung" gibt es nicht mehr: sie stand mitten in der Zeile und glich einem Wert.
+        local c1 = fmt(T(r.text), args)
+        if r.kopf then return { { c1 = c1, c2 = "", c3 = "", head = true } } end
+        if r.w ~= nil then return { { c1 = c1, c2 = U.cell(r.w), c3 = r.w3 ~= nil and U.cell(r.w3) or "" } } end
+        return { { c1 = c1, c2 = "", c3 = "" } }
     elseif type(r.name) == "string" and r.status ~= nil and HW.rl ~= nil and type(HW.rl.zeileText) == "function" then
         local ok, t = pcall(HW.rl.zeileText, r, monat or HW.month())
         if ok and type(t) == "table" then
@@ -578,8 +583,24 @@ local function adminEntries(list, isAdmin)
     if not isAdmin then
         local e = entry(T("hw_core_admin_nur"), "")
         e.text = T("hw_core_admin_nur_text")
+        -- Anmeldung als Admin gleich hier, ohne Umweg ueber die Spieleinstellungen (Wunsch Alex 20.12.2026)
+        addAction(e, T("hw_core_admin_anmelden"), "menu", "admin_login")
         list[#list + 1] = e
         return
+    end
+    -- Testhilfen Bank: eigener Bereich ganz oben, nur in Testversionen, in Alltagssprache (ab 0.4.92)
+    if HW.isTestVersion() and HW.modules.bank ~= nil then
+        local gruppe = T("hw_core_g_testhilfen")
+        local function hilfe(titel, text, knoepfe)
+            local e = entry(T(titel), "")
+            e.text = T(text)
+            for _, k in ipairs(knoepfe) do addAction(e, T(k[1]), "bank", "test", { k[2] }) end
+            e.gruppe = gruppe
+            list[#list + 1] = e
+        end
+        hilfe("hw_core_th_lage", "hw_core_th_lage_text", { { "hw_core_th_einnahmen", "einnahmen" }, { "hw_core_th_alter", "alter" }, { "hw_core_th_note", "note" } })
+        hilfe("hw_core_th_ausfall", "hw_core_th_ausfall_text", { { "hw_core_th_verzug", "verzug" }, { "hw_core_th_mahn", "mahn" } })
+        hilfe("hw_core_th_aufraeumen", "hw_core_th_aufraeumen_text", { { "hw_core_th_jahr", "jahr" }, { "hw_core_th_zurueck", "zurueck" }, { "hw_core_th_status", "status" } })
     end
     local s = entry(T("hw_core_admin_status"), HW.state())
     s.text = string.format("Hofwirtschaft %s (API %d)", HW.VERSION, HW.API)
@@ -650,7 +671,7 @@ function U.entries(farmId, tab, isAdmin)
     local data = U.get(farmId) or {}
     if tab == "admin" then
         adminEntries(list, isAdmin)
-        return list
+        return U.mitGruppen(list)
     end
     if tab == "uebersicht" then overviewEntries(list, data) end
     if tab == "jahr" then planEntries(list, farmId) end
@@ -758,8 +779,42 @@ function U.imageOf(xmlFilename)
     return image
 end
 
+-- C: als Admin anmelden. Fragt das Passwort ab und schickt es an den Server; das Spiel setzt danach isMasterUser.
+-- UNGETESTET im Spiel: Name des Ereignisses (GetAdminEvent) und die Schnittstelle des Eingabefensters sind aus Mods und
+-- Vorgaengerversionen abgeleitet. Klappt es nicht, steht eine WARNUNG im Client-Log und der Spieler bekommt einen Hinweis.
+function U.adminLogin()
+    if g_currentMission ~= nil and g_currentMission.isMasterUser == true then
+        InfoDialog.show(T("hw_core_admin_schon"))
+        return true
+    end
+    local function senden(passwort)
+        local ok, err = pcall(function()
+            if type(GetAdminEvent) ~= "table" then error("GetAdminEvent gibt es nicht") end
+            g_client:getServerConnection():sendEvent(GetAdminEvent.new(passwort))
+        end)
+        if not ok then
+            HW.warnOnce("adminlogin", "Admin-Anmeldung nicht moeglich: " .. tostring(err))
+            InfoDialog.show(T("hw_core_admin_fehler"))
+            return
+        end
+        HW.log("core", "Admin-Anmeldung abgeschickt")
+        InfoDialog.show(T("hw_core_admin_gesendet"))
+    end
+    local ok, err = pcall(function()
+        TextInputDialog.show(function(_, text, bestaetigt)
+            if bestaetigt and text ~= nil and text ~= "" then senden(text) end
+        end, nil, "", T("hw_core_admin_pw_frage"), "", 64, T("hw_core_admin_pw_ok"))
+    end)
+    if not ok then
+        HW.warnOnce("adminlogin2", "Eingabefenster fuer die Admin-Anmeldung nicht zu oeffnen: " .. tostring(err))
+        InfoDialog.show(T("hw_core_admin_fehler"))
+    end
+    return true
+end
+
 -- C: Aktion eines Eintrags ausfuehren. args ersetzt die Argumente (nach einer Auswahl).
 function U.runAction(a, args)
     if type(a) ~= "table" or type(a.action) ~= "table" then return false end
+    if a.action.modul == "menu" and a.action.name == "admin_login" then return U.adminLogin() end
     return HW.net.sendAction(a.action.modul, a.action.name, args or a.action.args) ~= false
 end

@@ -23,6 +23,7 @@ local function round(x) return math.floor((tonumber(x) or 0) + 0.5) end
 function P.brief(farmId, st, zelle)
     st.post = st.post or {}
     st.post[#st.post + 1] = { monat = HW.month(), text = zelle }
+    HW.log(B.ID, string.format("Bankpost Hof %d: Brief %s", farmId, tostring(type(zelle) == "table" and zelle.key or zelle)))
     while #st.post > POST_MAX do table.remove(st.post, 1) end
 end
 
@@ -43,7 +44,9 @@ function P.zeilen(farmId)
     if st == nil then return zeilen end
     for i = #(st.post or {}), 1, -1 do
         local brief = st.post[i]
-        zeilen[#zeilen + 1] = { text = "hw_bank_post_zeile", a = HW.menu ~= nil and { monat = brief.monat } or brief.monat, b = brief.text }
+        -- je Brief eine Ueberschrift mit dem Monat, darunter der Text (ab 0.4.92)
+        zeilen[#zeilen + 1] = { text = "hw_bank_post_kopf", a = { monat = brief.monat }, kopf = true }
+        zeilen[#zeilen + 1] = { text = "hw_bank_post_zeile", a = brief.text }
     end
     if #zeilen == 0 then zeilen[1] = { text = "hw_bank_post_leer" } end
     return zeilen

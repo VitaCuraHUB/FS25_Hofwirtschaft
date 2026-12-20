@@ -267,6 +267,18 @@ local function testStatus(farmId, st)
         st.dispo.bewilligt and "ja" or "nein", B.festgeldSumme(st) > 0 and "ja" or "nein")
 end
 
+-- Lage des Hofs bei der Bank in Worten, ohne Punkte (fuer die Testhilfen)
+function B.lageWorte(farmId, st)
+    local b = B.akte.von(farmId, st)
+    local noten = { [0] = "kritisch", "vorsichtig", "solide", "gut", "ausgezeichnet" }
+    local tendenz = { steigt = "steigt", haelt = "haelt", faellt = "faellt" }
+    local text = string.format("Einstufung %s (Tendenz %s), Mahnstufe %d", noten[b.stufe or 1] or "?", tendenz[b.tendenz or "haelt"] or "haelt", B.verzug.stufe(st))
+    text = text .. (B.verzug.rueckSumme(st) > 0 and ", Rueckstand offen" or ", kein Rueckstand")
+    text = text .. (st.dispo.bewilligt and ", Dispo ja" or ", kein Dispo")
+    text = text .. ", Hofkredit-Spielraum " .. ({ frei = "frei", eng = "eng", zu = "ausgeschoepft" })[b.hkStatus or "zu"] .. "."
+    return text
+end
+
 -- ------------------------------------------------------------------ Verteiler
 
 function B.onAction(farmId, name, args, isAdmin, connection)
@@ -287,6 +299,7 @@ function B.onAction(farmId, name, args, isAdmin, connection)
     end
     if name == "dispo_antrag" then
         ergebnis = antwort(st, B.post.dispoAntrag(farmId, st, mgr))
+        B.post.brief(farmId, st, { key = ergebnis })      -- die Antwort der Bank steht auch in der Bankpost
     elseif name == "dispo_kuendigen" or name == "dispo_halbieren" then
         ergebnis = antwort(st, B.post.dispoWeniger(farmId, st, name == "dispo_halbieren" and "halbieren" or "kuendigen"))
     elseif name == "fz_rueckstand" or name == "fz_rueckgabe" or name == "fz_pause" or name == "fz_strecken" then
@@ -330,9 +343,15 @@ function B.onAction(farmId, name, args, isAdmin, connection)
         elseif fall == "note" then text = B.akte.testNote(farmId, st, mgr)
         elseif fall == "verzug" then text = B.verzug.testVerzug(farmId, st)
         elseif fall == "mahn" then text = B.verzug.testMahn(farmId, st)
+        elseif fall == "jahr" then text = B.akte.testJahr(farmId, st, mgr)
         elseif fall == "zurueck" then text = B.akte.testZurueck(farmId, st) end
-        if text == nil then return "unbekannter Fall (status, einnahmen, alter, note, verzug, mahn, zurueck, g10)" end
+        if text == nil then return "unbekannter Fall (status, einnahmen, alter, note, verzug, mahn, jahr, zurueck, g10)" end
         B.sende(farmId)
+        -- sichtbare Rueckmeldung nach jedem Druck: was getan wurde und wo der Hof jetzt steht (Wunsch Alex 20.12.2026)
+        if fall ~= "g10" then
+            local lage = B.lageWorte(farmId, st)
+            HW.notifyTo(connection, farmId, "fenster", "hw_core_konsole", (fall == "status") and lage or (text .. "\n\nJetzt: " .. lage))
+        end
         return text
     else
         return false
