@@ -137,7 +137,7 @@
         <text name="hw_bank_fin_sonder_frage" text="Wie viel möchtest du zusätzlich tilgen?"/>
         <text name="hw_bank_fin_ja" text="Die Bank hat die Finanzierung angenommen.&#10;&#10;%s steht beim Händler bereit.&#10;Anzahlung %s wurde abgebucht.&#10;Rate %s im Monat, %d Monate."/>
         <text name="hw_bank_fin_nein" text="Die Bank lehnt ab: Deine Zahlungshistorie ist ihr zurzeit zu schwach. Zahl deine Raten und Rechnungen eine Weile pünktlich, dann sieht es besser aus."/>
-        <text name="hw_bank_fin_nein_laufzeit" text="Die Bank lehnt so ab: Die Rate wäre ihr im Vergleich zu deinen Einnahmen zu hoch. Mit einer längeren Laufzeit oder mehr Anzahlung könnte es klappen."/>
+        <text name="hw_bank_fin_nein_laufzeit" text="Die Bank lehnt so ab: Sie hat deine laufenden Raten für Hofkredit und Fahrzeugfinanzierungen und diese neue Rate zusammengerechnet. Im Vergleich zu den Einnahmen deines Hofs ist ihr das zu viel. Mit einer längeren Laufzeit oder mehr Anzahlung wird die Rate kleiner; dann könnte es klappen."/>
         <text name="hw_bank_fin_nein_mahnung" text="Die Bank finanziert zurzeit nichts: Erst das Konto ausgleichen und die Mahnung erledigen."/>
         <text name="hw_bank_fin_anzahlung" text="Für die Anzahlung ist nicht genug Geld auf dem Konto."/>
         <text name="hw_bank_fin_klein" text="Der Betrag ist der Bank zu klein für eine Finanzierung. Bitte normal kaufen."/>
@@ -179,7 +179,7 @@
         <text name="hw_bank_fin_neu" text="Die Bank kennt deinen Hof noch nicht lange genug. Bis dahin verlangt sie bei jeder Finanzierung mindestens %s %% Anzahlung."/>
         <text name="hw_bank_fin_risiko" text="Die Bank lehnt ab: Zusammen mit deinen laufenden Finanzierungen wäre ihr das Risiko zu hoch, falls dein Hof nicht mehr zahlen kann. Das hilft: mehr Anzahlung, ein günstigeres Fahrzeug – oder erst mehr von den laufenden Finanzierungen abzahlen."/>
         <text name="hw_bank_fin_risiko_erste" text="Die Bank lehnt ab: Für deinen Hof ist ihr dieser Betrag ohne mehr Sicherheit zu riskant. Das hilft: mehr Anzahlung oder ein günstigeres Fahrzeug."/>
-        <text name="hw_bank_fin_nein_raten" text="Die Bank lehnt ab: Alle deine Raten zusammen wären ihr im Vergleich zu deinen Einnahmen zu hoch. Das hilft: mehr Anzahlung, ein günstigeres Fahrzeug – oder später noch einmal anfragen, wenn der Hof mehr einnimmt."/>
+        <text name="hw_bank_fin_nein_raten" text="Die Bank lehnt ab: Sie hat deine laufenden Raten für Hofkredit und Fahrzeugfinanzierungen und diese neue Rate zusammengerechnet. Im Vergleich zu den Einnahmen deines Hofs ist ihr das zu viel. Das hilft: mehr Anzahlung, ein günstigeres Fahrzeug, erst etwas tilgen – oder später noch einmal anfragen, wenn der Hof mehr einnimmt."/>
         <text name="hw_bank_fin_unbekannt" text="Die Bank kann dieses Fahrzeug nicht finanzieren: Der Server findet es in seinem Laden nicht. Bitte normal kaufen und dem Server-Betreiber Bescheid sagen."/>
         <text name="hw_bank_fin_angebot_weg" text="Dieses Gebrauchtangebot gibt es nicht mehr oder es hat sich geändert. Bitte die Gebrauchtangebote neu öffnen."/>
         <text name="hw_bank_fin_mahnung" text="Mahnung der Bank: Für %s sind zwei Raten in Folge offen. Bis sie bezahlt sind, gibt es keine neue Finanzierung. Bei der dritten offenen Rate sperrt die Bank alle Kredite, bei der vierten holt sie das Fahrzeug ab und versteigert es."/>
@@ -191,7 +191,7 @@
         <text name="hw_bank_fin_pfand_weg" text="Die Bank wollte %s abholen, aber das Fahrzeug gibt es nicht mehr. Die Schulden von %s bleiben bestehen – die Raten laufen weiter, bis alles bezahlt ist."/>
         <text name="hw_bank_fin_z_pfand" text="Von der Bank versteigert – nur noch Restschuld"/>
         <text name="hw_bank_fin_z_pfand_wartet" text="Die Bank holt das Fahrzeug, sobald es frei ist"/>
-        <text name="hw_bank_fin_nein_neu_raten" text="Die Bank lehnt ab: Sie kennt deine Einnahmen noch nicht und traut deinem Hof bis dahin nur eine begrenzte Summe an Monatsraten zu. Mit dieser Finanzierung wäre sie überschritten. Das hilft: mehr Anzahlung, ein günstigeres Fahrzeug – oder erst eine laufende Finanzierung ablösen."/>
-        <text name="hw_bank_fin_nein_neu_laufzeit" text="Die Bank lehnt so ab: Sie kennt deine Einnahmen noch nicht und traut deinem Hof bis dahin nur eine begrenzte Summe an Monatsraten zu. Mit einer längeren Laufzeit oder mehr Anzahlung könnte es klappen."/>
+        <text name="hw_bank_fin_nein_neu_raten" text="Die Bank lehnt ab: Sie kennt die Einnahmen deines Hofs noch nicht. Bis dahin rechnet sie nur deine Fahrzeugfinanzierungen zusammen – die laufenden und diese neue – und erlaubt dafür nur eine begrenzte Summe an Monatsraten. Die wäre hiermit überschritten. Das hilft: mehr Anzahlung, ein günstigeres Fahrzeug oder erst eine laufende Finanzierung ablösen."/>
+        <text name="hw_bank_fin_nein_neu_laufzeit" text="Die Bank lehnt so ab: Sie kennt die Einnahmen deines Hofs noch nicht. Bis dahin rechnet sie nur deine Fahrzeugfinanzierungen zusammen – die laufenden und diese neue – und erlaubt dafür nur eine begrenzte Summe an Monatsraten. Mit einer längeren Laufzeit oder mehr Anzahlung wird die Rate kleiner; dann könnte es klappen."/>
     </texts>
 </l10n>

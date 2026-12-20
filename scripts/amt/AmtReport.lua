@@ -125,7 +125,7 @@ function P.gewinnRows(farmId, rows)
         rows[#rows + 1] = row("hw_amt_r_prognose_gewinn", { neu.monate }, { geld = math.floor(neu.gewinn / neu.monate + 0.5) })
         n = n + 1
     end
-    if n > 0 then rows[#rows + 1] = row("hw_amt_r_prognose_gewinn_info") end
+    rows[#rows + 1] = row(n > 0 and "hw_amt_r_prognose_gewinn_info" or "hw_amt_r_prognose_gewinn_keine")
     return rows
 end
 
@@ -134,7 +134,15 @@ function P.prognoseRows(farmId)
     local rows = {}
     if not HW.settings.isOn("S9") then return rows end
     if not A.beraterAktiv(farmId) then
-        rows[#rows + 1] = row("hw_amt_r_prognose_ohne")
+        -- der Berater faengt erst im Januar an (dann wird das Honorar gebucht). Ist er schon bestellt, steht das
+        -- hier, und die Einschaetzung des Monatsgewinns gibt es sofort (Lauf 0.3.97: nach dem Bestellen stand
+        -- weiter nur "Mit einem Steuerberater siehst du hier ...").
+        if A.BERATER[HW.plan.get(farmId, "steuerberater")] ~= nil then
+            rows[#rows + 1] = row("hw_amt_r_prognose_bestellt")
+            pcall(P.gewinnRows, farmId, rows)
+        else
+            rows[#rows + 1] = row("hw_amt_r_prognose_ohne")
+        end
         return rows
     end
     local p = A.tax.prognose(farmId)

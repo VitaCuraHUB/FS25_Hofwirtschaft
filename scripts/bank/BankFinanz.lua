@@ -314,18 +314,20 @@ function F.antragIntern(farmId, args, connection)
     -- verdeckte Haushaltsrechnung (Wunsch Alex 20.12.2026: sonst liessen sich endlos Kleingeraete finanzieren):
     -- alle Monatsraten des Hofs (Hofkredite + Finanzierungen + neu) gegen das, was der Hof tragen kann. Kennt die
     -- Bank die Einnahmen (Historie vorhanden, Einfuehrung vorbei): ein Anteil der durchschnittlichen Monatseinnahmen.
-    -- Sonst: ein fester Betrag, den sie jedem neuen Hof zutraut. Die Zahlen nennt kein Text.
+    -- Sonst: ein fester Betrag, den sie jedem neuen Hof zutraut - und dort zaehlen NUR die Fahrzeugfinanzierungen
+    -- (Lauf 0.3.97: die Rate des Hofkredits, den jeder Hof aus dem Startdarlehen mitbringt, sperrte sonst jede
+    -- Finanzierung). Die Zahlen nennt kein Text; die Texte sagen aber, WAS mitgerechnet wurde.
     do
         local mgr = B.manager()
-        local raten = B.ratenBestand(farmId, mgr and mgr.repository)
         local kennt = not HW.intro("B9") and (st.monate or 0) >= (B.cfg("B9", "minMonate") or 3)
+        local raten = kennt and B.ratenBestand(farmId, mgr and mgr.repository) or F.raten(farmId)
         local grenze = kennt and (tonumber(st.schnitt) or 0) * (B.cfg("B9", "quote") or 0) / 100 or (B.euroCfg("B9", "fzRatenNeu") or 0)
         if (kennt or grenze > 0) and raten + a.rate > grenze then
             -- was stattdessen ginge - ohne eine Zahl zu nennen
             local laenger = F.angebot(preis, pct, F.LAUFZEITEN[#F.LAUFZEITEN], p)
             local ginge = monate < F.LAUFZEITEN[#F.LAUFZEITEN] and raten + laenger.rate <= grenze
             HW.log(B.ID, string.format("Hof %d: Haushaltsrechnung: Raten bisher %d + neu %d > tragbar %d (%s)", farmId, round(raten), a.rate, round(grenze),
-                kennt and "Einnahmen bekannt" or "neuer Kunde"))
+                kennt and "Einnahmen bekannt: Hofkredite und Finanzierungen" or "neuer Kunde: nur Finanzierungen"))
             local key = kennt and (ginge and "hw_bank_fin_nein_laufzeit" or "hw_bank_fin_nein_raten")
                 or (ginge and "hw_bank_fin_nein_neu_laufzeit" or "hw_bank_fin_nein_neu_raten")
             return ablehnen(farmId, key, "Haushalt")

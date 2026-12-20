@@ -95,7 +95,8 @@
         <text name="hw_amt_r_sept_zahlen" text="Still to pay after advance payments (charged in %s)"/>
         <text name="hw_amt_r_sept_erstattung" text="Refund when settled in %s"/>
         <text name="hw_amt_r_prognose" text="Tax forecast"/>
-        <text name="hw_amt_r_prognose_ohne" text="With a tax adviser you see a forecast of your tax here. Hire one in January under Taxes."/>
+        <text name="hw_amt_r_prognose_ohne" text="You have no tax adviser. With one you see a forecast of your tax and your average monthly profit here. To hire: choose the tax adviser under Annual planning in this tab. They start in January."/>
+        <text name="hw_amt_r_prognose_bestellt" text="Your tax adviser is hired. They start in January – the fee is debited then, and from then on the forecast of your tax is shown here too. A first estimate is available right now:"/>
         <text name="hw_amt_r_prognose_keine" text="No figures for a forecast yet."/>
         <text name="hw_amt_r_prognose_bisher" text="Tax so far (since April, %s months)"/>
         <text name="hw_amt_r_prognose_jahr" text="Projected for the tax year"/>
@@ -104,6 +105,7 @@
         <text name="hw_amt_r_prognose_gewinn_alt" text="Average monthly profit %s (%s months, per annual statement)"/>
         <text name="hw_amt_r_prognose_gewinn" text="Average monthly profit in the current year (%s months)"/>
         <text name="hw_amt_r_prognose_gewinn_info" text="Guideline from your tax adviser: for instalments and other fixed costs plan clearly less per month than your farm earns on average."/>
+        <text name="hw_amt_r_prognose_gewinn_keine" text="Monthly profit: no figures yet. The first estimate appears here after the next month change, once your farm has had income or expenses."/>
         <text name="hw_amt_r_ab_kopf" text="Annual statement %s"/>
         <text name="hw_amt_r_ab_kopf_laufend" text="Annual statement %s (so far)"/>
         <text name="hw_amt_r_ab_leer" text="No bookings yet this year."/>

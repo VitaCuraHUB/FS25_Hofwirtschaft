@@ -137,7 +137,7 @@
         <text name="hw_bank_fin_sonder_frage" text="How much extra do you want to repay?"/>
         <text name="hw_bank_fin_ja" text="The bank has approved the financing.&#10;&#10;%s is ready at the dealer.&#10;Down payment %s has been debited.&#10;Instalment %s per month, %d months."/>
         <text name="hw_bank_fin_nein" text="The bank declines: your payment history is currently too weak. Pay your instalments and bills on time for a while, then it will look better."/>
-        <text name="hw_bank_fin_nein_laufzeit" text="The bank declines this way: the instalment would be too high compared to your income. A longer term or a higher down payment might work."/>
+        <text name="hw_bank_fin_nein_laufzeit" text="The bank declines this way: it added up your running instalments for farm loans and vehicle financings and this new instalment. Compared to your farm&apos;s income that is too much. A longer term or a higher down payment makes the instalment smaller; then it might work."/>
         <text name="hw_bank_fin_nein_mahnung" text="The bank is not financing anything right now: settle your account and the reminder first."/>
         <text name="hw_bank_fin_anzahlung" text="There is not enough money in the account for the down payment."/>
         <text name="hw_bank_fin_klein" text="The amount is too small for the bank to finance. Please buy normally."/>
@@ -179,7 +179,7 @@
         <text name="hw_bank_fin_neu" text="The bank has not known your farm long enough. Until then it asks for a down payment of at least %s %% on every financing."/>
         <text name="hw_bank_fin_risiko" text="The bank declines: together with your running financings the risk would be too high if your farm could no longer pay. What helps: a higher down payment, a cheaper vehicle – or paying off more of your running financings first."/>
         <text name="hw_bank_fin_risiko_erste" text="The bank declines: for your farm this amount is too risky without more security. What helps: a higher down payment or a cheaper vehicle."/>
-        <text name="hw_bank_fin_nein_raten" text="The bank declines: all your instalments together would be too high compared to your income. What helps: a higher down payment, a cheaper vehicle – or asking again later when the farm earns more."/>
+        <text name="hw_bank_fin_nein_raten" text="The bank declines: it added up your running instalments for farm loans and vehicle financings and this new instalment. Compared to your farm&apos;s income that is too much. What helps: a higher down payment, a cheaper vehicle, repaying something first – or asking again later when the farm earns more."/>
         <text name="hw_bank_fin_unbekannt" text="The bank cannot finance this vehicle: the server does not find it in its shop. Please buy it normally and tell the server operator."/>
         <text name="hw_bank_fin_angebot_weg" text="This used offer no longer exists or has changed. Please reopen the used offers."/>
         <text name="hw_bank_fin_mahnung" text="Reminder from the bank: two instalments in a row are open for %s. Until they are paid there is no new financing. At the third open instalment the bank blocks all loans, at the fourth it collects the vehicle and auctions it."/>
@@ -191,7 +191,7 @@
         <text name="hw_bank_fin_pfand_weg" text="The bank wanted to collect %s, but the vehicle no longer exists. The debt of %s remains – the instalments continue until everything is paid."/>
         <text name="hw_bank_fin_z_pfand" text="Auctioned by the bank – only remaining debt"/>
         <text name="hw_bank_fin_z_pfand_wartet" text="The bank collects the vehicle as soon as it is free"/>
-        <text name="hw_bank_fin_nein_neu_raten" text="The bank declines: it does not know your income yet and until then trusts your farm with only a limited total of monthly instalments. This financing would exceed it. What helps: a higher down payment, a cheaper vehicle – or paying off a running financing first."/>
-        <text name="hw_bank_fin_nein_neu_laufzeit" text="The bank declines this way: it does not know your income yet and until then trusts your farm with only a limited total of monthly instalments. A longer term or a higher down payment might work."/>
+        <text name="hw_bank_fin_nein_neu_raten" text="The bank declines: it does not know your farm&apos;s income yet. Until then it only adds up your vehicle financings – the running ones and this new one – and allows only a limited total of monthly instalments for them. This would exceed it. What helps: a higher down payment, a cheaper vehicle or paying off a running financing first."/>
+        <text name="hw_bank_fin_nein_neu_laufzeit" text="The bank declines this way: it does not know your farm&apos;s income yet. Until then it only adds up your vehicle financings – the running ones and this new one – and allows only a limited total of monthly instalments for them. A longer term or a higher down payment makes the instalment smaller; then it might work."/>
     </texts>
 </l10n>

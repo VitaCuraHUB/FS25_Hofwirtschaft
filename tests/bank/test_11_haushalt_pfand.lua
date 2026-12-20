@@ -181,3 +181,30 @@ v.delete = function() error("geht nicht") end
 for i = 1, 4 do F.monat(1, st, monat + i) end
 T.ok(f.pfand == 1 and f.uid ~= "", "W3: laesst sich das Fahrzeug nicht entfernen, bleibt alles, wie es war")
 T.ok(T.logHas("liess sich nicht entfernen"), "W3: WARNUNG im Log")
+
+-- ------------------------------------------------------------------ Lauf 0.3.97: Hofkredit sperrte jede Finanzierung
+-- Alex' Hof: Hofkredit ueber 500.000 (Rate rund 5.000 im Monat) aus dem Startdarlehen, dazu eine kleine Finanzierung.
+setup()
+c = Stub.newConnection(1, false)
+Bank.kredit(1, 500000, 120, 4)
+T.ok(B.ratenBestand(1, mgr.repository) > B.euroCfg("B9", "fzRatenNeu"), "Ausgangslage: die Rate des Hofkredits allein liegt ueber der Grenze fuer neue Kunden")
+T.ok(aktion(1, "fz_antrag", { xml = KLEIN, anzahlung = 30, monate = 48 }, c), "0.3.98: neuer Kunde mit Hofkredit bekommt trotzdem eine kleine Finanzierung")
+n = 1
+for i = 1, 30 do
+    if aktion(1, "fz_antrag", { xml = KLEIN, anzahlung = 50, monate = 12 }, c) then n = n + 1 else break end
+end
+T.ok(n >= 2 and n < 9, "endlos Kleingeraete geht weiter nicht (" .. n .. ")")
+T.ok(T.logHas("neuer Kunde: nur Finanzierungen"), "das Log sagt, was mitgerechnet wurde")
+text = g_i18n:getText("hw_bank_fin_nein_neu_raten", HW.modName)
+T.ok(string.find(text, "Fahrzeugfinanzierungen", 1, true) ~= nil and string.find(text, "%d") == nil, "der Text sagt, was mitgerechnet wurde, ohne Zahl")
+-- kennt die Bank die Einnahmen, zaehlt der Hofkredit mit - und der Text sagt das
+setup()
+c = Stub.newConnection(1, false)
+Bank.kredit(1, 500000, 120, 4)
+st.monate, st.schnitt = 6, 12000
+T.ok(not aktion(1, "fz_antrag", { xml = KLEIN, anzahlung = 30, monate = 48 }, c), "Einnahmen bekannt: Hofkredit-Rate und neue Rate zusammen sind zu viel")
+T.ok(T.logHas("Einnahmen bekannt: Hofkredite und Finanzierungen"), "steht im Log")
+text = g_i18n:getText(letzte(c).textKey, HW.modName)
+T.ok(string.find(text, "Hofkredit", 1, true) ~= nil and string.find(text, "%d") == nil, "der Text nennt Hofkredit und Finanzierungen als mitgerechnet, ohne Zahl: " .. letzte(c).textKey)
+st.schnitt = 40000
+T.ok(aktion(1, "fz_antrag", { xml = KLEIN, anzahlung = 30, monate = 48 }, c), "mit genug Einnahmen geht es")

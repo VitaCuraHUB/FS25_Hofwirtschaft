@@ -188,6 +188,12 @@ T.eq(rowsP[#rowsP][1].key, "hw_amt_r_prognose_gewinn_info", "mit Richtwert-Hinwe
 setup()
 goto(52)
 T.eq(HW.amt.report.prognoseRows(1)[1][1].key, "hw_amt_r_prognose_ohne", "ohne Berater: Hinweis statt Prognose")
+-- Lauf 0.3.97: bestellt, aber noch nicht Januar - es muss etwas Verstaendliches dastehen
+HW.plan.set(1, "steuerberater", "ja")
+local rowsB = HW.amt.report.prognoseRows(1)
+T.eq(rowsB[1][1].key, "hw_amt_r_prognose_bestellt", "bestellt, faengt im Januar an: das steht da")
+local letzteB = rowsB[#rowsB][1].key
+T.ok(#rowsB >= 2 and (letzteB == "hw_amt_r_prognose_gewinn_info" or letzteB == "hw_amt_r_prognose_gewinn_keine"), "und darunter der Monatsgewinn oder 'noch keine Zahlen': " .. tostring(letzteB))
 
 -- Wechsel nur im Januar; Umentscheiden im Januar erstattet das Honorar
 setup()

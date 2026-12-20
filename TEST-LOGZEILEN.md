@@ -1,4 +1,4 @@
-# Testversion 0.3.97 – erwartete Logzeilen je Schritt (für die Hauptsitzung)
+# Testversion 0.3.98 – erwartete Logzeilen je Schritt (für die Hauptsitzung)
 
 Gehört zu `TESTANLEITUNG-ALEX.md`. Server-Log nach `[Hofwirtschaft]` filtern. **Alles im Spiel ungetestet**; die
 Zeilen stammen aus dem Offline-Lauf mit Attrappen. Jede Zeile `WARNUNG` ist ein Befund – bitte ganz melden.
@@ -124,3 +124,8 @@ Neue Warnzeilen, die es nicht geben sollte: `Finanzierungsantrag wirft: …`, `M
 Schritte 1–7 wie Nachtrag 0.3.96.
 8. Server: `[bank] Hof 1: Haushaltsrechnung: Raten bisher … + neu … > tragbar … (neuer Kunde)` und `Finanzierung abgelehnt (Haushalt)`. Steht dort `(Einnahmen bekannt)`, kennt die Bank inzwischen drei Monate Einnahmen und rechnet mit dem Anteil der Einnahmen. Die Zahlen nicht an Alex weitergeben.
 10. Server je Monatswechsel: `Rate der Finanzierung n nicht abbuchbar (…, offen in Folge k)`; bei 3 `Kreditsperre (drei Raten …)`; bei 4 `Finanzierung n: 4 Raten in Folge offen - die Bank holt das Fahrzeug`, dann entweder `Fahrzeug gerade in Benutzung (<Grund>) - die Bank wartet` (jede Minute neuer Versuch, die Zeile kommt nur einmal) oder `Fahrzeug versteigert: Wert …, Erloes …, Restschuld … -> …`. Befunde: `Fahrzeug liess sich nicht entfernen` (WARNUNG), oder das Fahrzeug steht nach „versteigert" noch da. Wird ein besetztes Fahrzeug trotzdem geholt, heißt die Abfrage im Spiel anders als angenommen – bitte melden.
+
+## Nachtrag 0.3.98 (nach Alex' erstem Test von 0.3.97)
+
+2./8. Haushaltsrechnung: `Haushaltsrechnung: Raten bisher … + neu … > tragbar … (neuer Kunde: nur Finanzierungen)` – „Raten bisher" enthält dort nur noch die Fahrzeugfinanzierungen (0.3.97: 5204 = Hofkredit 4.944 + AVANT 260; jetzt 260). `(Einnahmen bekannt: Hofkredite und Finanzierungen)` heißt: Die Bank kennt drei Monate Einnahmen und rechnet alle Raten gegen den Anteil der Einnahmen.
+9. Keine Logzeile. Steuerberater bestellt, aber noch nicht Januar: Im Eintrag „Amt: Steuerprognose" steht „Dein Steuerberater ist bestellt …" und darunter der Monatsgewinn oder „Noch keine Zahlen". Aktiv wird er im Januar: `[amt] Steuerberater Hof 1 fuer Jahr n beauftragt (…)`.
