@@ -396,3 +396,63 @@ function Bank.zeile(zeilen, text)
     end
     return nil
 end
+
+-- ------------------------------------------------------------------ neue Bonitaet (ab 0.3.99)
+
+-- Die Bank kennt den Hof: 24 Monate Einnahmen (umsatzMonat je Monat), Kundenalter und Einstufung gesetzt.
+-- stufe: 0 kritisch .. 4 ausgezeichnet (Vorgabe 2 = solide). Liefert die Akte (st.bon).
+function Bank.kunde(farmId, umsatzMonat, stufe, alter)
+    -- Tests ohne Glueck: keine Kulanz (z1 = 0), das Gegenangebot wird immer genannt (z2 = 0)
+    HWBankBonitaet.zufall = function() return 0 end
+    local st = HWBank.hof(farmId)
+    local monat = HW.month()
+    st.einnahmen = {}
+    for m = monat - 24, monat - 1 do st.einnahmen[m] = umsatzMonat or 0 end
+    st.bon = nil
+    local b = HWBank.akte.von(farmId, st)
+    -- die Einstufung wird immer gerechnet: der Verlauf wird so gesetzt, dass die gewuenschte Note herauskommt
+    stufe = stufe or 2
+    b.gutschrift, b.beendet, b.eintraege, b.serie, b.stufe, b.zaehler = 0, {}, {}, 0, nil, 0
+    if stufe == 0 then
+        b.alter = alter or 12
+        b.eintraege = { { art = "k", gewicht = 45, frist = 36, gefangen = false } }
+    elseif stufe == 1 then
+        b.alter = alter or 3
+    elseif stufe == 2 then
+        b.alter = alter or 12
+    elseif stufe == 3 then
+        b.alter, b.serie = alter or 12, 12
+        b.beendet = { { betrag = 64000, raten = 24, monat = monat - 1 } }
+    else
+        b.alter, b.serie = alter or 24, 20
+        b.beendet = { { betrag = 64000, raten = 24, monat = monat - 2 }, { betrag = 64000, raten = 24, monat = monat - 1 } }
+    end
+    HWBank.akte.rechne(farmId, st, Bank.mgr(), monat, false)
+    if b.stufe ~= stufe then error("Bank.kunde: Einstufung " .. tostring(b.stufe) .. " statt " .. stufe .. " (Punkte " .. tostring(b.n) .. ")") end
+    return b
+end
+
+-- alte Tests rechnen ohne Vertragsgebuehr
+function Bank.ohneGebuehr()
+    HW.settings.set("B6", "bon_gebuehr", 0)
+    HW.settings.set("B6", "bon_gebuehrMin", 0)
+end
+
+-- letzte Meldung an eine Verbindung: Textschluessel und Argumente (ohne die stillen Antworten der Vorab-Auskunft)
+function Bank.letzte(conn, stufe)
+    for i = #conn.sent, 1, -1 do
+        local pk = conn.sent[i]
+        if pk.className == "HWNoticeEvent" and pk.event.stufe ~= "antwort" and (stufe == nil or pk.event.stufe == stufe) then
+            return pk.event.textKey, HW.codec.decode(pk.event.argText) or {}, pk.event
+        end
+    end
+end
+
+-- Grund einer Ablehnung der neuen Pruefung: Schluessel der (ersten) Text-Zelle im Fenster "hw_bank_bon_eins"
+function Bank.grund(conn)
+    local key, args = Bank.letzte(conn)
+    if key ~= "hw_bank_bon_eins" then return key end
+    local zelle = args[1]
+    if type(zelle) == "table" and zelle.key == "hw_bank_bon_zwei" then return zelle[1].key, zelle[2].key end
+    return type(zelle) == "table" and zelle.key or nil
+end

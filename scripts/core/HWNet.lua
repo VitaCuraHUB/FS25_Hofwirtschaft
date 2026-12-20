@@ -274,9 +274,47 @@ end
 
 local unpackFn = unpack or table.unpack
 
+-- ------------------------------------------------------------------ Antworten mit Daten (ab 0.3.99)
+-- S: N.reply(connection, farmId, name, daten) schickt eine kleine Tabelle an EINEN Spieler-PC (ohne Verbindung:
+--    an den Hof, im Einzelspiel an sich selbst). C: N.onReply(name, fn) meldet den Empfaenger an: fn(daten, farmId).
+-- Reist ueber denselben Weg wie die Meldungen (Stufe "antwort"), zeigt aber nichts an.
+N.replyHandlers = {}
+
+function N.onReply(name, fn)
+    if type(name) ~= "string" or type(fn) ~= "function" then return false end
+    N.replyHandlers[name] = fn
+    return true
+end
+
+function N.reply(connection, farmId, name, daten)
+    return N.sendNotice(farmId, "antwort", name, daten, connection)
+end
+
+-- S: Name und feste Kennung des Spielers hinter einer Verbindung (fuer "abgeschlossen von"). Ohne Verbindung
+-- (Einzelspieler, Test) oder wenn das Spiel sie nicht nennt: "", "". UNGETESTET im Spiel.
+function N.userOf(connection)
+    local name, id = "", ""
+    if connection == nil then return name, id end
+    pcall(function()
+        local user = g_currentMission.userManager:getUserByConnection(connection)
+        if user == nil then return end
+        if type(user.getNickname) == "function" then name = tostring(user:getNickname() or "") end
+        if type(user.getUniqueUserId) == "function" then id = tostring(user:getUniqueUserId() or "") end
+    end)
+    return name, id
+end
+
 -- C: Text bilden und zeigen. UNGETESTET im Spiel (Einblendung).
 function N.receiveNotice(farmId, stufe, textKey, argText)
     local args = HW.codec.decode(argText) or {}
+    if stufe == "antwort" then
+        local fn = N.replyHandlers[textKey]
+        if fn ~= nil then
+            local okR, errR = pcall(fn, args, farmId)
+            if not okR then HW.warnOnce("reply:" .. tostring(textKey), "Antwort " .. tostring(textKey) .. " wirft: " .. tostring(errR)) end
+        end
+        return nil
+    end
     local text = textKey
     pcall(function()
         local raw = g_i18n:getText(textKey, HW.modName)

@@ -126,5 +126,11 @@
         <text name="hw_core_fin_d_gebraucht" text="Gebrauchtangebot: Zustand und Ausstattung wie angeboten. Für Gebrauchte nimmt die Bank etwas mehr Zins."/>
         <text name="hw_core_verkauf_abbruch" text="Verkauf abgebrochen. Das Fahrzeug bleibt bei dir, die Finanzierung läuft weiter."/>
         <text name="hw_core_verkauf_fehler" text="Der Verkauf konnte nicht abgeschickt werden. Das Fahrzeug bleibt bei dir. Bitte noch einmal versuchen."/>
+        <text name="hw_core_fin_d_wartet" text="Die Bank rechnet …"/>
+        <text name="hw_core_fin_d_gesamt_gebuehr" text="Gesamtzahlung %s (einschließlich Vertragsgebühr %s)"/>
+        <text name="hw_core_fin_d_ampel_gruen" text="Antwort der Bank:"/>
+        <text name="hw_core_fin_d_ampel_gelb" text="Antwort der Bank:"/>
+        <text name="hw_core_fin_d_ampel_rot" text="Antwort der Bank:"/>
+        <text name="hw_core_fin_zusammen_kurz" text="%s&#10;Kaufpreis %s&#10;Anzahlung %d %%, Laufzeit %d Monate&#10;&#10;Jetzt verbindlich bei der Bank anfragen? Zins und Rate nennt die Bank in ihrer Antwort."/>
     </texts>
 </l10n>

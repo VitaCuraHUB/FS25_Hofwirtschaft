@@ -31,14 +31,15 @@ local S = HW.settings
 
 local function k(baustein, name) return tostring(baustein) .. "|" .. tostring(name) end
 
-function S.declare(baustein, name, vorgabe, min, max, modul)
+-- nurServer = true: der Wert bleibt auf dem Server und reist nie zum Spieler-PC (Regeln der Bank, ab 0.3.99)
+function S.declare(baustein, name, vorgabe, min, max, modul, nurServer)
     local key = k(baustein, name)
     if type(vorgabe) ~= "number" then
         HW.log("core", "Einstellung abgelehnt (Vorgabe muss eine Zahl sein): " .. key)
         return false
     end
     if S.declared[key] == nil then S.declaredOrder[#S.declaredOrder + 1] = key end
-    S.declared[key] = { baustein = baustein, name = name, vorgabe = vorgabe, min = min, max = max, modul = modul }
+    S.declared[key] = { baustein = baustein, name = name, vorgabe = vorgabe, min = min, max = max, modul = modul, nurServer = nurServer == true }
     return true
 end
 
@@ -352,6 +353,16 @@ end
 
 -- ------------------------------------------------------------------ Zustand "core" (Server -> Client)
 
+-- Werte fuer den Spieler-PC: ohne die Einstellungen, die nur der Server kennen soll
+function S.publicValues()
+    local out = {}
+    for key, v in pairs(S.values) do
+        local d = S.declared[key]
+        if d == nil or not d.nurServer then out[key] = v end
+    end
+    return out
+end
+
 function S.encodeCore()
     local rel = {}
     for _, modName in ipairs({ HW.access.RT, HW.access.BC }) do
@@ -359,7 +370,7 @@ function S.encodeCore()
     end
     return HW.codec.encode({
         api = HW.API, version = HW.VERSION, state = HW.state(), grund = HW.stateReason(),
-        index = HW.index(), values = S.values, on = S.on, intro = S.introStart,
+        index = HW.index(), values = S.publicValues(), on = S.on, intro = S.introStart,
         usable = rel, status = HW.moduleStatus, plan = HW.plan.choices, modOff = S.modOff,
     })
 end

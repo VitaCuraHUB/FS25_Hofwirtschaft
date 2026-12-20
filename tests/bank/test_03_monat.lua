@@ -69,15 +69,13 @@ T.eq(st.kredite[traktor.id].raten, 12, "12 Raten gezaehlt"); T.ok(st.kredite[tra
 T.eq(st.score, 64, "neues Jahr: +3 fuer Raten, +5 fuer den sauber getilgten 50.000-Euro-Kredit")
 T.eq(st.getilgt, 1, "ein sauber getilgter Kredit")
 T.ok(T.logHas("Kredit ueber 50000 sauber getilgt"), "steht im Log")
-local nachherRahmen = mgr.creditService:getBorrowerLimit(1, mgr.repository)
-T.ok(nachherRahmen > vorherRahmen, "danach bekommt der Hof groessere Kredite")
-T.near(nachherRahmen / 300000, R.scoreRahmenFaktor(64, B.scoreP()), "Rahmen waechst um den Score-Faktor")
-local zeile = Bank.zeile(B.zeilenKonto(1), "hw_bank_row_score")
-T.eq(zeile.a, "64", "Anzeige: Score"); T.eq(zeile.b, "hw_bank_klasse_mittel", "Anzeige: Klasse")
-zeile = Bank.zeile(B.zeilenKonto(1), "hw_bank_row_score_schritt")
-T.eq(zeile.a, "6", "Anzeige: noch 6 Punkte"); T.eq(zeile.b, "hw_bank_klasse_gut", "bis Gut")
-zeile = Bank.zeile(B.zeilenKonto(1), "hw_bank_row_score_rahmen_plus")
-T.eq(zeile.a, R.round(nachherRahmen - 300000), "Anzeige: Wirkung in Euro")
+-- ab 0.3.99: der Rahmen haengt nicht mehr an Punkten; angezeigt wird die Einstufung in Worten, nie ein Punktwert
+T.eq(mgr.creditService:getBorrowerLimit(1, mgr.repository), vorherRahmen, "der Rahmen bei BankCredit bleibt, wie BankCredit ihn rechnet")
+T.eq(Bank.zeile(B.zeilenKonto(1), "hw_bank_row_score"), nil, "Anzeige: kein Punktwert mehr")
+local zeile = Bank.zeile(B.akte.zeilen(1), "hw_bank_row_note")
+T.ok(zeile ~= nil and string.sub(zeile.a, 1, 13) == "hw_bank_note_" and string.sub(zeile.b, 1, 16) == "hw_bank_tendenz_", "Anzeige: Einstufung in Worten mit Tendenz")
+T.ok(Bank.zeile(B.akte.zeilen(1), "hw_bank_row_akte") ~= nil, "Anzeige: die Akte")
+T.ok(T.logHas("Hof 1: Einstufung "), "Monatslauf schreibt die Einstufung ins Server-Log")
 
 -- aufnehmen und sofort tilgen: kein Schub
 local schnell = Bank.kredit(2, 50000, 60)
@@ -181,7 +179,7 @@ st.kredite[7] = { betrag = 80000, raten = 5, restD = 55, start = 10, fz = true, 
 local erwartet = { einnahmen = st.einnahmen[HW.month() - 1], netto = st.netto[HW.month()], fgEnde = st.festgeld[1].ende, schnitt = st.schnitt, monate = st.monate }
 Stub.save()
 T.ok(VFS["save/savegame9/hofwirtschaft.xml"] ~= nil, "Spielstanddatei geschrieben")
-T.eq(VFS["save/savegame9/hofwirtschaft.xml"]["hofwirtschaft.bank#version"], 1, "Abschnittsversion 1")
+T.eq(VFS["save/savegame9/hofwirtschaft.xml"]["hofwirtschaft.bank#version"], 2, "Abschnittsversion 2 (Akte der neuen Bonitaet)")
 local monatVorher = HW.month()
 reloadMod{ keepFiles = true }
 g_currentMission.environment.currentPeriod = ((monatVorher - 3) % 12) + 1

@@ -621,6 +621,35 @@ function V.configClean(item, configurations)
     return sauber, weg
 end
 
+-- S: Verkaufswert, den das Spiel einem Fahrzeug direkt nach dem Kauf gaebe (ab 0.3.99, fuer die Sicherheit der Bank).
+-- neupreis = Preis des Neufahrzeugs mit Ausstattung; angebot = Gebrauchtangebot (Alter, Betriebsstunden, Zustand) oder nil.
+-- Liefert wert oder nil, wenn das Spiel die Rechnung nicht hergibt. UNGETESTET im Spiel (Vehicle.calculateSellPrice
+-- und Wearable.calculateRepairPrice / calculateRepaintPrice ruft eine Mod im Archiv mit genau diesen Parametern).
+function V.sellValue(item, neupreis, angebot)
+    local wert = nil
+    pcall(function()
+        local alter, zeit, reparatur, lack = 0, 0, 0, 0
+        if type(angebot) == "table" then
+            alter, zeit = tonumber(angebot.age) or 0, tonumber(angebot.operatingTime) or 0
+            if type(Wearable) == "table" then
+                if type(Wearable.calculateRepairPrice) == "function" then reparatur = tonumber(Wearable.calculateRepairPrice(neupreis, tonumber(angebot.damage) or 0)) or 0 end
+                if type(Wearable.calculateRepaintPrice) == "function" then lack = tonumber(Wearable.calculateRepaintPrice(neupreis, tonumber(angebot.wear) or 0)) or 0 end
+            end
+        end
+        local w = Vehicle.calculateSellPrice(item, alter, zeit, neupreis, reparatur, lack)
+        if type(w) == "number" and w == w and w >= 0 and w ~= math.huge then wert = w end
+    end)
+    return wert
+end
+
+-- S: aktueller Verkaufswert eines Fahrzeugs (0, wenn nicht lesbar)
+function V.valueOf(vehicle)
+    local wert = 0
+    if vehicle == nil then return 0 end
+    pcall(function() wert = math.floor(tonumber(vehicle:getSellPrice()) or 0) end)
+    return wert
+end
+
 -- S: Gebrauchtangebot des Haendlers zu einem Artikel finden. wahl = { id, preis, op } vom Spieler-PC (nur zum
 -- Wiederfinden; Preis und Zustand nimmt der Server aus SEINEM Angebot). Liefert das Angebot und seine Liste.
 function V.findSale(item, wahl)

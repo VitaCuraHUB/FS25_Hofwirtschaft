@@ -11,7 +11,9 @@ local function setup(o)
     Bank.ohneEinfuehrung()
     g_storeManager.items[XML] = { xmlFilename = XML, price = 100000, name = "Testtraktor", species = "vehicle" }
     st = B.hof(1)
-    st.monate, st.schnitt = 6, 1000000      -- die Bank kennt den Hof (sonst gelten die Regeln fuer neue Kunden, siehe unten)
+    -- die Bank kennt den Hof als besten Kunden (hier geht es um den Ablauf; die Regeln pruefen test_12 und test_13)
+    Bank.kunde(1, 1000000, 4)
+    Bank.ohneGebuehr()
 end
 local function aktion(farmId, name, args) return HW.net.runAction("bank", name, args or {}, farmId, false, nil) end
 local function gebucht(stat)
@@ -22,20 +24,10 @@ end
 
 -- ------------------------------------------------------------------ Rechnen
 setup()
-local p = { basis = 3.5, aufschlag = 2, anzBonus = 0.5, anzBonusMax = 1.5, lzAufschlag = 0.25, scoreDelta = 0 }
-T.eq(F.zins(0, 24, p), 5.5, "Grundzins: Bankzins + Aufschlag")
-T.eq(F.zins(20, 24, p), 4.5, "20 % Anzahlung: 1 Punkt weniger")
-T.eq(F.zins(50, 24, p), 4.0, "Anzahlungs-Vorteil ist gedeckelt")
-T.eq(F.zins(0, 60, p), 6.25, "laengere Laufzeit: teurer")
-p.scoreDelta = -1
-T.eq(F.zins(0, 24, p), 4.5, "gute Bonitaet: guenstiger")
-p.scoreDelta = 1
-T.eq(F.zins(0, 24, p), 6.5, "schwache Bonitaet: teurer")
-p.scoreDelta = 0
 T.eq(F.rate(12000, 0, 12), 1000, "ohne Zins: Betrag durch Monate")
-local a = F.angebot(100000, 20, 48, p)
-T.eq(a.anzahlung, 20000, "Anzahlung"); T.eq(a.betrag, 80000, "die Bank bezahlt den Rest")
-T.eq(a.zins, 5.0, "Zins aus Anzahlung und Laufzeit"); T.eq(a.rate, 1843, "Monatsrate (Annuitaet, aufgerundet)")
+local a = { anzahlung = 20000, betrag = 80000, zins = 5.0, rate = F.rate(80000, 5.0, 48) }
+a.gesamt = a.anzahlung + select(2, F.plan(a.betrag, a.zins, a.rate))
+T.eq(a.rate, 1843, "Monatsrate (Annuitaet, aufgerundet)")
 T.ok(a.gesamt > 100000 and a.gesamt < 110000, "Gesamtzahlung = Anzahlung + alle Raten: " .. a.gesamt)
 local monate, summe = F.plan(80000, 5.0, 1843)
 T.eq(monate, 48, "der Plan geht in 48 Monaten auf"); T.eq(summe, a.gesamt - 20000, "Summe der Raten")
@@ -56,7 +48,7 @@ T.eq(#list, 1, "eine laufende Finanzierung")
 local f = list[1]
 T.eq(f1.money, 10000, "vom Konto geht NUR die Anzahlung (20.000), nicht der Kaufpreis")
 T.eq(gebucht("newVehiclesCost"), -20000, "Anzahlung als Fahrzeugkauf gebucht")
-T.eq(f.rest, 80000, "Restsumme = Kaufpreis minus Anzahlung"); T.eq(f.monate, 48, "Laufzeit"); T.ok(f.rate > 1800 and f.rate < 1900, "Rate: " .. f.rate)
+T.eq(f.rest, 80000, "Restsumme = Kaufpreis minus Anzahlung"); T.eq(f.monate, 48, "Laufzeit"); T.ok(f.rate > 1800 and f.rate < 2000, "Rate: " .. f.rate)
 T.eq(#g_currentMission.vehicleSystem.vehicles, 1, "das Fahrzeug steht beim Haendler")
 local veh = g_currentMission.vehicleSystem.vehicles[1]
 T.eq(veh.ownerFarmId, 1, "es gehoert dem Hof"); T.eq(veh.propertyState, VehiclePropertyState.OWNED, "als Eigentum")
@@ -86,19 +78,19 @@ T.ok(not aktion(1, "fz_antrag", { xml = XML, anzahlung = 7, monate = 24 }), "Anz
 T.ok(not aktion(1, "fz_antrag", { xml = XML, anzahlung = 0, monate = 25 }), "Laufzeit ausserhalb der Stufen: abgelehnt")
 st.sperre = true
 T.ok(not aktion(1, "fz_antrag", { xml = XML, anzahlung = 0, monate = 24 }), "Kreditsperre: abgelehnt")
-T.eq(letzteMeldung(), "hw_bank_fin_nein_mahnung", "Grund ohne Zahl")
+T.eq(Bank.grund(conn), "hw_bank_bon_g_sperre", "Grund ohne Zahl")
 st.sperre = false
-st.score = 20
-T.ok(not aktion(1, "fz_antrag", { xml = XML, anzahlung = 0, monate = 24 }), "schwache Zahlungshistorie: abgelehnt")
-st.score = 50
+st.bon.stufe = 0
+T.ok(not aktion(1, "fz_antrag", { xml = XML, anzahlung = 0, monate = 24 }), "Einstufung kritisch: nichts Groesseres")
+T.eq(Bank.grund(conn), "hw_bank_bon_g_kritisch", "Grund: Vorfaelle")
 -- verdeckte Haushaltspruefung: Raten gegen Einnahmen
-st.schnitt, st.monate = 5000, 6
+Bank.kunde(1, 5000, 4)
 T.ok(not aktion(1, "fz_antrag", { xml = XML, anzahlung = 0, monate = 12 }), "Haushaltspruefung: Raten zu hoch")
-local key = letzteMeldung()
-T.ok(key == "hw_bank_fin_nein_raten" or key == "hw_bank_fin_nein_laufzeit" or key == "hw_bank_fin_risiko" or key == "hw_bank_fin_risiko_erste", "Ablehnung nennt nur, was man tun kann: " .. tostring(key))
+local key, key2 = Bank.grund(conn)
+T.ok(key == "hw_bank_bon_g_gross" and key2 == "hw_bank_bon_g_einnahmen", "Ablehnung nennt nur, was man tun kann: " .. tostring(key))
 local text = g_i18n:getText(key, "FS25_Hofwirtschaft")
-T.ok(string.find(text, "40", 1, true) == nil and string.find(text, "%%") == nil, "der Text verraet keine Zahl der Regel")
-st.schnitt, st.monate = 1000000, 6
+T.ok(string.find(text, "%d") == nil, "der Text verraet keine Zahl der Regel")
+Bank.kunde(1, 1000000, 4)
 -- kein Platz beim Haendler: nichts wird gebucht
 Stub.deliverFails = true
 local vorher, anzahl = f1.money, #st.fz
@@ -122,26 +114,29 @@ T.eq(f.rest, restVor + gebucht("bankLoanPrincipal"), "der Tilgungsanteil senkt d
 T.eq(f.gezahlt, 1, "eine Rate gezahlt")
 -- Konto reicht nicht: Rate faellt aus, Zins laeuft auf, Bonitaet sinkt
 f1.money = 100
-local scoreVor, restVor2 = st.score, f.rest
+local restVor2 = f.rest
 f1.booked = {}
 Stub.nextMonth(1)
 T.eq(gebucht("bankLoanPrincipal"), 0, "keine Abbuchung ohne Deckung")
 T.ok(f.rest > restVor2, "der Zins laeuft auf die Restsumme auf")
-T.eq(st.score, scoreVor - 10, "nicht abgebuchte Rate verschlechtert die Zahlungshistorie")
+T.eq(#st.bon.eintraege, 0, "eine geplatzte Rate hinterlaesst keinen Eintrag in der Akte")
+T.ok(B.akte.sperre(st), "solange sie offen ist, gibt es aber kein neues Geschaeft")
 T.eq(f.verpasst, 1, "vermerkt")
--- zu Ende zahlen: mit verpasster Rate gibt es keinen Bonus
+-- zu Ende zahlen: die Finanzierung gilt trotzdem als ordentlich beendet (Mahnungen zaehlen nicht)
 f1.money = 500000
 Stub.nextMonth(14)
 T.eq(#st.fz, 0, "nach der letzten Rate ist die Finanzierung weg")
-T.eq(st.score, scoreVor - 10, "kein Bonus, weil eine Rate ausfiel")
+T.eq(#st.bon.beendet, 3, "in der Akte steht eine weitere beendete Finanzierung (zwei brachte der Testkunde mit)")
 -- sauber zu Ende gezahlt: Bonus
 setup()
 f1.money = 500000
 aktion(1, "fz_antrag", { xml = XML, anzahlung = 50, monate = 12 })
-local s0 = st.score
 Stub.nextMonth(12)
 T.eq(#st.fz, 0, "nach zwoelf Monaten abbezahlt")
-T.ok(st.score >= s0 + 5, "sauber abbezahlt verbessert die Zahlungshistorie: " .. s0 .. " -> " .. st.score)
+T.eq(#st.bon.beendet, 3, "sauber abbezahlt steht in der Akte"); T.eq(st.bon.beendet[3].raten, 12, "mit zwoelf gezahlten Raten")
+local istDrin = false
+for _, key in ipairs(st.bon.saetze) do if key == "hw_bank_akte_beendet" then istDrin = true end end
+T.ok(istDrin, "und die Akte sagt es in Worten")
 
 -- ------------------------------------------------------------------ Sondertilgung und Abloesen
 setup()
@@ -223,7 +218,7 @@ for _, x in ipairs(HW.menu.entries(1, "bank", false)) do if x.kopf then themen[#
 T.ok(string.find(table.concat(themen, "|"), "Bank|Fahrzeugfinanzierungen", 1, true) ~= nil, "linke Liste: Thema Bank, dann Fahrzeugfinanzierungen: " .. table.concat(themen, "|"))
 local titel = {}
 for _, x in ipairs(HW.menu.entries(1, "bank", false)) do if not x.kopf then titel[#titel + 1] = x.titel end end
-T.ok(string.find(table.concat(titel, "|"), "Konto und Dispo|Zahlungshistorie|Festgeld|Hofkredite", 1, true) ~= nil, "Bank in Themen geteilt: " .. table.concat(titel, "|"))
+T.ok(string.find(table.concat(titel, "|"), "Konto und Dispo|Einstufung der Bank|Festgeld|Hofkredite", 1, true) ~= nil, "Bank in Themen geteilt: " .. table.concat(titel, "|"))
 Stub.save()
 local restGespeichert, uid = st.fz[1].rest, st.fz[1].uid
 reloadMod{ keepFiles = true }

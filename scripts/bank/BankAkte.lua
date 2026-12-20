@@ -1,0 +1,424 @@
+-- FS25_Hofwirtschaft - Bank: Akte und Einstufung je Hof (ab 0.3.99). Nur Server.
+-- Verbindet die reine Rechenlogik (BankBonitaet.lua) mit dem Spiel: Zustand st.bon, Monatslauf, Lage eines Hofs
+-- fuer die Kreditpruefung, Saetze der Akte, Uebernahme alter Staende.
+-- Regelwerk: HOFWIRTSCHAFT-BONITAET-REGELWERK.md, Fassung 2. Kein Text nennt eine Zahl der Bank.
+--
+-- st.bon = {
+--   v, saat            Version; feste Zufalls-Kennung des Hofs (einmal gewuerfelt)
+--   alter, aktiv       Kundenalter in aktiven Monaten; Merker "in diesem Monat war jemand vom Hof verbunden"
+--   serie              aktive Monate in Folge, in denen alle Raten liefen
+--   n, stufe, zaehler  Punkte, Note 0..4, Monatswechsel in Folge mit besserer Note in Aussicht
+--   nReihe             monat -> Punkte (fuer die Tendenz)
+--   tendenz            "steigt" | "haelt" | "faellt"
+--   beendet            Liste { betrag, raten, monat } sauber beendeter Finanzierungen
+--   gutschrift         Punkte aus dem alten Punktwert (Uebernahme)
+--   eintraege          Liste { art = "k" | "r", gewicht, frist, t (nil = offen), gefangen }
+--   vertraege, ausweg  Listen der Monate neuer Vertraege / kleiner Geschaefte
+--   tier               monat -> Tierkaeufe (werden von den Einnahmen abgezogen)
+--   konto              monat -> 0 | 1 (im Minus) | 2 (im Minus jenseits des Dispos), nur aktive Monate
+--   tief               kleinster Kontostand des laufenden Monats (Stichprobe je Minute)
+--   fg, hk             monat -> Festgeldsumme / Hofkredit-Restschuld am Monatswechsel
+--   saetze             Textschluessel der Akte
+--   hkLuft, hkStatus   so viel zusaetzliche Hofkredit-Rate traegt der Hof; "frei" | "eng" | "zu"
+-- }
+-- UNGETESTET im Spiel: alles hier.
+
+local B = HWBank
+local R = HWBankRegeln
+local Q = HWBankBonitaet
+
+local A = {}
+B.akte = A
+
+-- Euro-Werte wachsen mit dem Preisniveau
+local EURO = { tilgJe = true, umsatzBasis = true, umsatzMin = true, ruecklageBasis = true, sockel = true, sockelKreditMax = true,
+    fzMin = true, fzMax = true, gebuehrMin = true, auswegKreditMax = true }
+
+local function round(x) return math.floor((tonumber(x) or 0) + 0.5) end
+
+-- ------------------------------------------------------------------ Einstellungen (nur Server)
+
+-- Alle Startzahlen aus BankBonitaet.lua werden Einstellungen "bon_<name>" im Baustein B6. Sie bleiben auf dem Server.
+function A.settings(list)
+    local keys = {}
+    for key in pairs(Q.P) do keys[#keys + 1] = key end
+    table.sort(keys)
+    for _, key in ipairs(keys) do
+        local v = Q.P[key]
+        if type(v) == "number" then
+            list[#list + 1] = { "B6", "bon_" .. key, v, -1000000, 1000000000, "server" }
+        else
+            for i, x in ipairs(v) do list[#list + 1] = { "B6", "bon_" .. key .. i, x, -1000000, 1000000000, "server" } end
+        end
+    end
+    -- Verkaufswert direkt nach dem Kauf in Prozent des Preises, falls das Spiel ihn nicht nennt
+    list[#list + 1] = { "B6", "bon_wertAnnahme", 80, 0, 100, "server" }
+    return list
+end
+
+-- Zahlen der Bank, wie sie gerade gelten
+function A.p()
+    local p = {}
+    local index = HW.index()
+    for key, v in pairs(Q.P) do
+        if type(v) == "number" then
+            local w = B.cfg("B6", "bon_" .. key)
+            if w == nil then w = v end
+            if EURO[key] then w = round(w * index) end
+            p[key] = w
+        else
+            local t = {}
+            for i, x in ipairs(v) do
+                local w = B.cfg("B6", "bon_" .. key .. i)
+                t[i] = w ~= nil and w or x
+            end
+            p[key] = t
+        end
+    end
+    return p
+end
+
+-- ------------------------------------------------------------------ Zustand
+
+function A.neu()
+    return { v = 1, saat = 0, alter = 0, aktiv = false, serie = 0, n = 50, zaehler = 0, nReihe = {}, tendenz = "haelt",
+        beendet = {}, gutschrift = 0, eintraege = {}, vertraege = {}, ausweg = {}, tier = {}, konto = {}, fg = {}, hk = {},
+        saetze = {}, hkLuft = 0, hkStatus = "zu" }
+end
+
+-- Kennung fuer den festen Zufall eines Hofs: aus der Laufzeit des Spiels und der Tageszeit im Spiel (einmal, beim
+-- Anlegen der Akte). Bewusst nicht math.random: das wuerde die Zufallsfolge anderer Module verschieben.
+local function wuerfeln()
+    local z = 0
+    pcall(function() z = z + math.floor((tonumber(g_time) or 0) * 7) end)
+    pcall(function() z = z + math.floor(tonumber(g_currentMission.environment.dayTime) or 0) end)
+    pcall(function() z = z + HW.month() * 104729 end)
+    return z % 1000000000 + 4711
+end
+
+-- Sperre fuer neues Geschaeft: die laufende Lage, kein Eintrag. Bis zur neuen Mahnleiter (naechste Stufe) aus den
+-- bisherigen: Kreditsperre, Mahnstufe ab 2 beim Konto oder eine offene Rate einer Finanzierung.
+function A.sperre(st)
+    return st.sperre == true or (st.mahn ~= nil and (st.mahn.stufe or 0) >= 2) or B.finanz.offen(st) >= 1
+end
+
+-- Zustand der Akte; beim ersten Zugriff wird ein alter Stand uebernommen (einmalig).
+function A.von(farmId, st)
+    if type(st.bon) == "table" then return st.bon end
+    local b = A.neu()
+    b.saat = wuerfeln()
+    local monat = HW.month()
+    local bekannt = 0
+    for _ in pairs(st.einnahmen or {}) do bekannt = bekannt + 1 end
+    b.alter = math.min(12, bekannt)
+    if (st.score or R.SCORE_START) > R.SCORE_START then b.gutschrift = math.min(8, (st.score - R.SCORE_START) / 4) end
+    for _, f in ipairs(st.fz or {}) do
+        if f.pfand == 2 and #b.eintraege == 0 then
+            local p = A.p()
+            b.eintraege[1] = { art = "k", gewicht = p.gewichtKuendigung, frist = p.fristKuendigung, t = 0, gefangen = false }
+        end
+    end
+    local festgeld = B.festgeldSumme(st)
+    for m = monat - 5, monat do b.fg[m] = festgeld end
+    st.bon = b
+    HW.log(B.ID, string.format("Hof %d: Akte angelegt (Uebernahme): Kundenalter %d, Gutschrift %.1f, Eintraege %d, alter Punktwert %s",
+        farmId, b.alter, b.gutschrift, #b.eintraege, tostring(st.score)))
+    return b
+end
+
+-- Betriebseinnahmen je Monat: BankCredits Zaehlung minus Tierkaeufe desselben Monats (sonst liesse sich Umsatz durch
+-- Kaufen und sofortiges Verkaufen von Tieren herstellen)
+function A.einnahmen(st)
+    local tier = (st.bon ~= nil and st.bon.tier) or {}
+    local reihe = {}
+    for m, v in pairs(st.einnahmen or {}) do
+        reihe[m] = math.max(0, v - (tier[m] or 0))
+    end
+    return reihe
+end
+
+local function kuerzen(reihe, ab)
+    for m in pairs(reihe) do
+        if m < ab then reihe[m] = nil end
+    end
+end
+
+local function liste(l, ab)
+    local out = {}
+    for _, m in ipairs(l or {}) do
+        if m >= ab then out[#out + 1] = m end
+    end
+    return out
+end
+
+-- ------------------------------------------------------------------ Lage eines Hofs (Zahlen fuer die Pruefung)
+
+-- Liefert l = { H, hkRest, vertraege, R, fgRoh, dispo, umsatz, umsatzAlt, einnahmeMonate, q }
+function A.lage(farmId, st, mgr, monat)
+    local b = A.von(farmId, st)
+    local p = A.p()
+    local H, hkRest = 0, 0
+    for _, loan in pairs(B.kredite(farmId, mgr ~= nil and mgr.repository or nil)) do
+        if not loan.paidOff then
+            hkRest = hkRest + (loan.restAmount or 0)
+            H = H + B.rateVon(loan, 1)
+        end
+    end
+    local vertraege = {}
+    for _, f in ipairs(st.fz or {}) do
+        local vehicle = (f.uid ~= nil and f.uid ~= "") and HW.vehicles.find(farmId, f.uid) or nil
+        vertraege[#vertraege + 1] = { rest = f.rest or 0, wert = HW.vehicles.valueOf(vehicle), rate = f.rate or 0 }
+    end
+    local heute, summe = B.festgeldSumme(st), 0
+    for m = monat - 5, monat do summe = summe + (b.fg[m] or 0) end
+    local reihe = A.einnahmen(st)
+    return {
+        H = H, hkRest = hkRest, vertraege = vertraege,
+        R = Q.ruecklage(heute, summe / 6, p), fgRoh = math.min(heute, summe / 6),
+        dispo = (B.an("B3") and st.dispo.bewilligt) and (st.dispo.rahmen or 0) or 0,
+        umsatz = Q.umsatz(reihe, monat), umsatzAlt = Q.umsatzAlt(reihe, monat), einnahmeMonate = Q.einnahmeMonate(reihe, monat),
+        q = p.kostenQuote / 100,
+    }, p
+end
+
+-- ------------------------------------------------------------------ Punkte, Note, Akte
+
+local function beendetZahl(b, p)
+    local n = 0
+    for _, e in ipairs(b.beendet) do
+        if (e.raten or 0) >= p.tilgMinRaten then n = n + 1 end
+    end
+    return n
+end
+
+-- Saetze der Akte (Textschluessel), ohne Gewicht und Datum
+function A.saetze(f, b, n)
+    local s = {}
+    local function satz(key) s[#s + 1] = "hw_bank_akte_" .. key end
+    for _, e in ipairs(b.eintraege) do
+        if e.art == "k" then satz(e.t == nil and "kuendigung_offen" or "kuendigung") else satz("rueckgabe") end
+    end
+    if f.serie >= 8 then satz("serie_lang") elseif f.serie >= 3 then satz("serie") end
+    if f.beendet > 0 then satz("beendet") end
+    if f.gefangen > 0 then satz("gefangen") end
+    if f.alter >= 4.5 then satz("alter") end
+    if Q.vertrauen(n) >= 0.5 then satz("kennen") end
+    if f.umsatz >= 4 then satz("waechst") elseif f.umsatz <= -3 then satz("sinkt") end
+    if f.stetig >= 1 then satz("stetig") end
+    if f.konto <= -3 then satz("konto") end
+    if f.vertraege <= -4 then satz("viele") end
+    if f.ruecklage >= 2 then satz("ruecklage") end
+    if f.hofkredit >= 2 then satz("hk_ab") elseif f.hofkredit <= -2 then satz("hk_auf") end
+    if #s == 0 then satz("leer") end
+    return s
+end
+
+-- Punkte, Note, Tendenz, Akte und Hofkredit-Luft neu rechnen. wechsel = am Monatswechsel (nur dann steigt die Note).
+function A.rechne(farmId, st, mgr, monat, wechsel)
+    local b = A.von(farmId, st)
+    local l, p = A.lage(farmId, st, mgr, monat)
+    local ungedeckt, raten = Q.bestand(l.vertraege, p)
+    local minus, ueber = 0, 0
+    for _, wert in pairs(b.konto) do
+        if wert >= 1 then minus = minus + 1 end
+        if wert >= 2 then ueber = ueber + 1 end
+    end
+    local hkAlt = nil
+    for m = monat - 12, monat - 3 do
+        if hkAlt == nil and b.hk[m] ~= nil then hkAlt = b.hk[m] end
+    end
+    local n, f = Q.punkte({
+        alter = b.alter, serie = b.serie, beendet = b.beendet, gutschrift = b.gutschrift, eintraege = b.eintraege,
+        umsatz = l.umsatz, umsatzAlt = l.umsatzAlt, kontoMinus = minus, kontoUeber = ueber,
+        neueVertraege = #liste(b.vertraege, monat - 11), ruecklageRoh = l.fgRoh, raten = l.H + raten,
+        hkRest = l.hkRest, hkRestAlt = hkAlt, einnahmeMonate = l.einnahmeMonate,
+    }, p)
+    local roh = Q.noteRoh(n, b.alter, beendetZahl(b, p), p)
+    if not B.an("B6") then n, roh = 50, 2 end        -- Einstufung abgeschaltet: jeder Hof gilt als "solide"
+    if b.stufe == nil then
+        b.stufe, b.zaehler = roh, 0
+    elseif wechsel then
+        b.stufe, b.zaehler = Q.noteSchritt(b.stufe, roh, b.zaehler)
+    elseif roh < b.stufe then
+        b.stufe, b.zaehler = roh, 0
+    end
+    b.n = n
+    if wechsel then
+        b.nReihe[monat] = n
+        kuerzen(b.nReihe, monat - 6)
+        b.tendenz = Q.tendenz(n, b.nReihe[monat - 3])
+    end
+    b.saetze = A.saetze(f, b, n)
+    local ue, sockel = Q.ueberschuss(l.umsatz, l.q, p)
+    local lage = { H = l.H, F = raten, U = ungedeckt, R = l.R, ue = ue, dispo = l.dispo }
+    b.hkLuft = A.sperre(st) and 0 or Q.hofkreditLuft(lage, b.stufe, p)
+    b.hkStatus = Q.hofkreditStatus(b.hkLuft, ue)
+    return b, l, p, { A = Q.auslastung(lage, p), ue = ue, sockel = sockel, faktoren = f }
+end
+
+-- S: nach einer Aktion der Bank (vor dem Senden des Zustands)
+function A.auffrischen(farmId)
+    local st = B.farms[farmId]
+    local mgr = B.manager()
+    if st == nil or mgr == nil then return end
+    A.rechne(farmId, st, mgr, HW.month(), false)
+end
+
+-- ------------------------------------------------------------------ Ereignisse
+
+-- neuer Vertrag (Finanzierung, kleines Geschaeft, neuer Hofkredit)
+function A.vertrag(farmId, st, ausweg)
+    local b = A.von(farmId, st)
+    local monat = HW.month()
+    b.vertraege[#b.vertraege + 1] = monat
+    if ausweg then b.ausweg[#b.ausweg + 1] = monat end
+end
+
+-- kleine Geschaefte der letzten 12 Spielmonate
+function A.auswegZahl(farmId, st)
+    return #liste(A.von(farmId, st).ausweg, HW.month() - 11)
+end
+
+-- eine Finanzierung ist sauber beendet (abbezahlt, abgeloest, mit Abloesung verkauft)
+function A.beendet(farmId, st, f)
+    local b = A.von(farmId, st)
+    local p = A.p()
+    b.beendet[#b.beendet + 1] = { betrag = f.betrag or 0, raten = f.gezahlt or 0, monat = HW.month() }
+    while #b.beendet > 30 do table.remove(b.beendet, 1) end
+    if (f.gezahlt or 0) >= p.tilgMinRaten then
+        for _, e in ipairs(b.eintraege) do
+            if e.t ~= nil and not e.gefangen then
+                e.gefangen = true
+                HW.log(B.ID, string.format("Hof %d: nach einem Eintrag wieder eine Finanzierung sauber beendet ('hat sich gefangen')", farmId))
+                break
+            end
+        end
+    end
+end
+
+-- die Bank hat gekuendigt (ein Fahrzeug geholt): EIN Eintrag je Kette, die Serie beginnt neu
+function A.kuendigung(farmId, st)
+    local b = A.von(farmId, st)
+    b.serie = 0
+    for _, e in ipairs(b.eintraege) do
+        if e.art == "k" and e.t == nil then return end
+    end
+    local p = A.p()
+    b.eintraege[#b.eintraege + 1] = { art = "k", gewicht = p.gewichtKuendigung, frist = p.fristKuendigung, gefangen = false }
+    HW.log(B.ID, string.format("Hof %d: Eintrag in der Akte: Kuendigung", farmId))
+end
+
+-- S, jede Minute: Merker "Hof war online" und kleinster Kontostand des Monats
+function A.minute()
+    if not HW.isServer() then return end
+    for _, farmId in ipairs(HW.net.connectedFarms()) do
+        local st = B.farms[farmId]
+        if st ~= nil and st.bon ~= nil then st.bon.aktiv = true end
+    end
+    for farmId, st in pairs(B.farms) do
+        if st.bon ~= nil then
+            local stand = B.kontostand(farmId)
+            if st.bon.tief == nil or stand < st.bon.tief then st.bon.tief = stand end
+        end
+    end
+end
+
+-- S: Tierkauf merken (Belastungs-Filter des Kerns; veraendert den Betrag nicht)
+function A.tierkauf(farmId, betrag)
+    local st = B.farms[farmId]
+    if st == nil or type(betrag) ~= "number" then return nil end
+    local b = A.von(farmId, st)
+    local monat = HW.month()
+    b.tier[monat] = (b.tier[monat] or 0) + math.max(0, -betrag)
+    return nil
+end
+
+-- ------------------------------------------------------------------ Monatslauf (nach allen Buchungen des Monats)
+
+function A.monat(farmId, st, mgr, monat)
+    local b = A.von(farmId, st)
+    local aktiv = b.aktiv == true
+    for _, f in ipairs(HW.net.connectedFarms()) do
+        if f == farmId then aktiv = true end
+    end
+    b.aktiv = false
+    local stand = B.kontostand(farmId)
+    local l = A.lage(farmId, st, mgr, monat)
+    if aktiv then
+        b.alter = b.alter + 1
+        local rueckstand = A.sperre(st)
+        if (l.H > 0 or #(st.fz or {}) > 0) and not rueckstand then b.serie = b.serie + 1 end
+        -- Eintraege: offen, solange der Verzug besteht; danach verblassen sie mit jedem aktiven Monat
+        local bleibt = {}
+        for _, e in ipairs(b.eintraege) do
+            if e.t == nil then
+                if not rueckstand then e.t = 0 end
+            else
+                e.t = e.t + 1
+            end
+            if e.t == nil or e.t < e.frist then bleibt[#bleibt + 1] = e end
+        end
+        b.eintraege = bleibt
+        -- Kontofuehrung des abgelaufenen Monats
+        local tief = math.min(b.tief or stand, stand)
+        local wert = 0
+        if tief < 0 then wert = (l.dispo > 0 and -tief <= l.dispo) and 1 or 2 end
+        b.konto[monat - 1] = wert
+        local monate = {}
+        for m in pairs(b.konto) do monate[#monate + 1] = m end
+        table.sort(monate)
+        for i = 1, #monate - 12 do b.konto[monate[i]] = nil end
+    end
+    b.tief = nil
+    b.fg[monat] = B.festgeldSumme(st)
+    b.hk[monat] = round(l.hkRest)
+    kuerzen(b.fg, monat - 6)
+    kuerzen(b.hk, monat - 13)
+    kuerzen(b.tier, monat - 25)
+    b.vertraege = liste(b.vertraege, monat - 12)
+    b.ausweg = liste(b.ausweg, monat - 12)
+    local _, _, p, x = A.rechne(farmId, st, mgr, monat, true)
+    HW.log(B.ID, string.format("Hof %d: Einstufung %s (Tendenz %s), Punkte %.1f, Kundenalter %d%s, Serie %d, Umsatz %d%s, Auslastung %.0f %%, Hofkredit-Spielraum %s",
+        farmId, Q.NOTEN[b.stufe + 1], b.tendenz, b.n, b.alter, aktiv and "" or " (Monat ohne Spieler)", b.serie, round(l.umsatz),
+        x.sockel and " (Einnahmen tragen den Sockel nicht)" or "", x.A == math.huge and 999 or x.A * 100, b.hkStatus))
+end
+
+-- ------------------------------------------------------------------ Anzeige
+
+local STIL = { [0] = "rot", [1] = "warn", [2] = nil, [3] = "ok", [4] = "ok" }
+
+-- Zeilen "Einstufung der Bank": Note in Worten mit Tendenz, Hofkredit-Spielraum, Akte. Keine Punkte.
+function A.zeilen(farmId)
+    local zeilen = {}
+    local st = B.farms[farmId]
+    if st == nil or not B.an("B6") then return zeilen end
+    local b = st.bon
+    if b == nil or b.stufe == nil then return zeilen end
+    zeilen[#zeilen + 1] = { text = "hw_bank_row_note", a = "hw_bank_note_" .. b.stufe, b = "hw_bank_tendenz_" .. (b.tendenz or "haelt"), stil = STIL[b.stufe] }
+    if A.sperre(st) then zeilen[#zeilen + 1] = { text = "hw_bank_row_sonder", stil = "rot" } end
+    zeilen[#zeilen + 1] = { text = "hw_bank_row_hk_" .. (b.hkStatus or "zu") }
+    zeilen[#zeilen + 1] = { text = "hw_bank_row_akte" }
+    for _, key in ipairs(b.saetze or {}) do zeilen[#zeilen + 1] = { text = key } end
+    return zeilen
+end
+
+-- ------------------------------------------------------------------ Speichern und Laden
+
+function A.save(xml, key, st)
+    if type(st.bon) == "table" then setXMLString(xml, key .. "#bon", HW.codec.encode(st.bon)) end
+end
+
+function A.load(xml, key, st)
+    local text = getXMLString(xml, key .. "#bon")
+    local b = type(text) == "string" and HW.codec.decode(text) or nil
+    if type(b) ~= "table" or type(b.alter) ~= "number" then
+        st.bon = nil        -- alter Stand: wird beim ersten Zugriff uebernommen
+        return
+    end
+    local neu = A.neu()
+    for k, v in pairs(neu) do
+        if b[k] == nil or type(b[k]) ~= type(v) then b[k] = v end
+    end
+    if b.saat == 0 then b.saat = wuerfeln() end
+    st.bon = b
+end

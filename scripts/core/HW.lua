@@ -6,7 +6,7 @@
 -- S = nur Server, C = nur Client, SC = beide. Jeder Aufruf eines Moduls durch den Kern laeuft in pcall.
 
 HW = {
-    VERSION = "0.3.98",
+    VERSION = "0.3.99",
     API = 3,
     modules = {},       -- id -> Definition
     moduleOrder = {},   -- Reihenfolge der Anmeldung
@@ -126,7 +126,7 @@ function HW.registerModule(def)
         HW.settings.declareBaustein(b, id, aus[b])
     end
     for _, s in ipairs(def.settings or {}) do
-        HW.settings.declare(s[1], s[2], s[3], s[4], s[5], id)
+        HW.settings.declare(s[1], s[2], s[3], s[4], s[5], id, s[6] == "server")
     end
     return true
 end

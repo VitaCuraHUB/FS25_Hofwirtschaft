@@ -24,7 +24,7 @@ B.HAKEN = {
 
 -- B6 wirkt auf Rahmen und Zins erst nach der Einfuehrungsphase
 function B.b6Wirkt()
-    return B.an("B6") and not HW.intro("B6")
+    return B.an("B6")
 end
 
 -- ------------------------------------------------------------------ die vier Haken
@@ -36,20 +36,19 @@ local function hakenHofGrenze(orig, self, ...)
     return R.hofGrenze(kapazitaet, B.cfg("B1", "hofAnteil"), B.cfg("B1", "hofMax"))
 end
 
+-- Der Rahmenfaktor nach Punkten ist entfallen (ab 0.3.99): Ueber einen neuen Hofkredit entscheidet die Auslastung
+-- des Hofs (hakenZusage). Der Haken bleibt als Durchreiche, damit hwTest und alte Staende nichts vermissen.
 local function hakenRahmen(orig, self, farmId, ...)
-    local limit = orig(self, farmId, ...)
-    if type(limit) ~= "number" or not B.b6Wirkt() then return limit end
-    local s = B.sicht(farmId)
-    if s == nil then return limit end
-    return limit * R.scoreRahmenFaktor(s.score, B.scoreP())
+    return orig(self, farmId, ...)
 end
 
+-- Zins des Hofkredits nach der Einstufung der Bank (Note 0..4)
 local function hakenZins(orig, self, farmId, ...)
     local ev = orig(self, farmId, ...)
-    if type(ev) ~= "table" or type(ev.effectiveRate) ~= "number" or not B.b6Wirkt() then return ev end
+    if type(ev) ~= "table" or type(ev.effectiveRate) ~= "number" or not B.an("B6") then return ev end
     local s = B.sicht(farmId)
     if s == nil then return ev end
-    local delta = R.scoreZinsDelta(s.score, B.scoreP())
+    local delta = HWBankBonitaet.P.hkZins[(tonumber(s.stufe) or 2) + 1] or 0
     if delta ~= 0 then
         ev.effectiveRate = math.max(B.ZINS_MIN, ev.effectiveRate + delta)
         ev.hwZinsDelta = delta
@@ -68,19 +67,16 @@ local function hakenZusage(orig, self, farmId, requestedAmount, loanType, durati
     if type(res) ~= "table" or res.ok ~= true then return res end
     local s = B.sicht(farmId)
     if s == nil then return res end
-    -- B7: Kreditsperre (Mahnstufe 3)
+    -- offener Rueckstand, Mahnung, Kreditsperre: kein neuer Hofkredit
     if B.an("B7") and s.sperre then return abgelehnt(res, "sperre") end
-    -- B9: Haushaltspruefung des ganzen Hofs, fuer ALLE Kredite
-    if B.an("B9") and not HW.intro("B9") then
+    -- Auslastung des ganzen Hofs: die zusaetzliche Rate muss in die Luft passen, die die Bank dem Hof laesst
+    -- (am Monatswechsel und nach jeder Bank-Aktion vom Server gerechnet, auf beiden Seiten dieselbe Zahl)
+    if B.an("B9") then
         local ev = res.evaluation or {}
         local betrag = ev.effectiveAmount or requestedAmount
         local zins = ev.effectiveRate or B.basisZins()
         local rateNeu = self:getMonthlyPayment(betrag, zins, durationMonths, loanType)
-        local ok = R.haushalt({
-            schnitt = s.schnitt, monate = s.monate, minMonate = B.cfg("B9", "minMonate"),
-            raten = B.ratenBestand(farmId, self.repository), rateNeu = rateNeu, quote = B.cfg("B9", "quote"),
-        })
-        if not ok then return abgelehnt(res, "haushalt") end
+        if type(rateNeu) == "number" and rateNeu > (tonumber(s.hkLuft) or 0) then return abgelehnt(res, "haushalt") end
     end
     return res
 end

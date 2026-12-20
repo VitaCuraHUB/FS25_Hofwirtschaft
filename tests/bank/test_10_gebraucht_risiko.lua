@@ -19,7 +19,8 @@ local function setup(o)
     g_storeManager.items[MOD] = { xmlFilename = MOD, price = 20000, name = "Mod-Geraet", species = "vehicle" }
     g_currentMission.vehicleSaleSystem.items = {}
     st = B.hof(1)
-    st.monate, st.schnitt = 0, 0        -- neuer Kunde, wie Alex' Hof auf der Probe-Kopie
+    Bank.kunde(1, 12000, 2)             -- solider Hof mit kleinem Umsatz: der grosse Trecker ist eine Nummer zu gross
+    Bank.ohneGebuehr()
     f1.money = 500000
 end
 local function aktion(farmId, name, args, conn) return HW.net.runAction("bank", name, args or {}, farmId, false, conn) end
@@ -32,56 +33,49 @@ local function meldungen(conn)
     return n
 end
 
--- ------------------------------------------------------------------ W3: Alex' Beispiel
+-- ------------------------------------------------------------------ Antworten der Bank (ab 0.3.99: neue Pruefung)
 setup()
 local c, kollege = Stub.newConnection(1, false), Stub.newConnection(1, false)
-T.ok(not aktion(1, "fz_antrag", { xml = TRECKER, anzahlung = 10, monate = 48 }, c), "neuer Kunde, 10 % Anzahlung: abgelehnt")
-T.eq(letzte(c).textKey, "hw_bank_fin_neu", "Grund: Mindestanzahlung")
-T.ok(string.find(g_i18n:getText("hw_bank_fin_neu", HW.modName), "erste", 1, true) == nil, "F3: der Text spricht nicht mehr von der 'ersten' Finanzierung")
+T.ok(not aktion(1, "fz_antrag", { xml = TRECKER, anzahlung = 30, monate = 48 }, c), "Trecker 173.000 mit 30 %: so nicht")
+local key, args = Bank.letzte(c)
+T.eq(key, "hw_bank_bon_eins", "die Bank antwortet in ihren Worten")
+T.ok(type(args[1]) == "table" and args[1].key == "hw_bank_bon_a_anz" and args[1][1] == 50, "Gegenangebot: mit 50 % Anzahlung")
 T.eq(letzte(c).stufe, "fenster", "F2: die Antwort kommt als Fenster")
 T.eq(meldungen(kollege), 0, "F2: nur beim Anfrager, nicht bei den anderen im Hof")
-T.ok(aktion(1, "fz_antrag", { xml = TRECKER, anzahlung = 30, monate = 48 }, c), "Trecker 173.000 mit 30 %: angenommen")
+T.ok(T.logHas("-> gegen"), "die Entscheidung steht im Server-Log"); T.ok(T.logHas("Verkaufswert 138400 (80 % vom Preis, Quelle Annahme)"), "samt Verkaufswert (Messwert)")
+T.ok(aktion(1, "fz_antrag", { xml = TRECKER, anzahlung = 50, monate = 48 }, c), "mit dem Gegenangebot: angenommen")
 T.eq(letzte(c).textKey, "hw_bank_fin_ja", "Zusage"); T.eq(letzte(c).stufe, "fenster", "F2: auch die Zusage als Fenster")
-T.eq(f1.money, 500000 - 51900, "nur die Anzahlung ist weg")
-T.ok(aktion(1, "fz_antrag", { xml = GERAET, anzahlung = 30, monate = 48 }, c), "W3: dazu ein Geraet fuer 20.000 mit 30 %: geht durch")
+T.eq(f1.money, 500000 - 86500, "nur die Anzahlung ist weg")
+T.ok(T.logHas("Messwert: Verkaufswert des gelieferten Fahrzeugs"), "nach der Lieferung steht der echte Verkaufswert im Log")
+T.ok(aktion(1, "fz_antrag", { xml = GERAET, anzahlung = 30, monate = 48 }, c), "dazu ein Geraet fuer 20.000 mit 30 %: geht durch")
 T.eq(#st.fz, 2, "zwei Finanzierungen laufen")
-T.ok(not aktion(1, "fz_antrag", { xml = KLEIN, anzahlung = 30, monate = 48 }, c), "W3: ein weiterer Trecker fuer 50.000 mit 30 %: abgelehnt")
-T.eq(letzte(c).textKey, "hw_bank_fin_risiko", "W3: Grund in Alltagssprache: Gesamtrisiko")
-T.ok(T.logHas("Risiko zu hoch"), "W3: die Rechnung steht im Server-Log")
-g_storeManager.items[KLEIN].price = 100000
-T.ok(not aktion(1, "fz_antrag", { xml = KLEIN, anzahlung = 30, monate = 48 }, c), "W3: und einer fuer 100.000 erst recht")
-T.eq(#st.fz, 2, "nichts angelegt"); T.eq(f1.money, 500000 - 51900 - 6000, "nichts abgebucht")
--- ab 0.3.97 (Haushaltsrechnung): voll gedeckt reicht nicht, die Raten muessen auch tragbar sein
-T.ok(not aktion(1, "fz_antrag", { xml = KLEIN, anzahlung = 50, monate = 48 }, c), "Haushalt: mit 50 % waere er gedeckt, aber alle Raten zusammen sind fuer einen neuen Hof zu hoch")
-T.eq(letzte(c).textKey, "hw_bank_fin_nein_neu_raten", "Haushalt: eigener Ablehnungstext")
-T.ok(T.logHas("Haushaltsrechnung: Raten bisher"), "Haushalt: die Rechnung steht im Server-Log")
-T.ok(aktion(1, "fz_antrag", { xml = GERAET, anzahlung = 50, monate = 48 }, c), "ein kleines, voll gedecktes Geraet passt noch")
--- der Text nennt keine Zahl der Regel
-local text = g_i18n:getText("hw_bank_fin_risiko", HW.modName)
-T.ok(string.find(text, "%d") == nil, "W3: der Text nennt keine Zahl: " .. text)
-
--- Rechnung: ungedeckter Teil und Rahmen
-setup()
-T.eq(F.sicherheit(173000, 0), 103800, "Verwertungswert: fester Teil des Kaufpreises")
-T.ok(F.sicherheit(173000, 12) < F.sicherheit(173000, 0), "mit dem Alter weniger")
-T.eq(F.sicherheit(173000, 500), F.sicherheit(173000, 50), "aber nie unter die Haelfte davon")
-st.fz = { { preis = 173000, rest = 121100, uid = "a", start = HW.month() } }
-T.eq(F.ungedeckt(st, HW.month()), 17300, "ungedeckt = Restsumme minus Verwertungswert")
-st.fz[1].rest = 90000
-T.eq(F.ungedeckt(st, HW.month()), 0, "abbezahlt genug: voll gedeckt")
-st.fz[1].rest, st.fz[1].uid = 121100, ""
-T.eq(F.ungedeckt(st, HW.month()), 121100, "Fahrzeug nicht mehr da: alles ungedeckt")
-st.fz = {}
-local neuRahmen = F.rahmen(st, 50)
-st.monate, st.schnitt = 6, 10000
-T.ok(F.rahmen(st, 50) > neuRahmen, "die Bank kennt die Einnahmen: mehr Rahmen")
-T.ok(F.rahmen(st, 80) > F.rahmen(st, 50) and F.rahmen(st, 20) < F.rahmen(st, 50), "gute Bonitaet: mehr, schlechte: weniger")
--- erste Finanzierung zu gross fuer den Hof: eigener Text
-setup()
-c = Stub.newConnection(1, false)
-g_storeManager.items[TRECKER].price = 400000
-T.ok(not aktion(1, "fz_antrag", { xml = TRECKER, anzahlung = 30, monate = 48 }, c), "W3: erste Finanzierung, aber zu gross fuer einen neuen Hof")
-T.eq(letzte(c).textKey, "hw_bank_fin_risiko_erste", "eigener Text ohne 'laufende Finanzierungen'")
+T.ok(not aktion(1, "fz_antrag", { xml = KLEIN, anzahlung = 30, monate = 48 }, c), "ein weiterer Trecker fuer 50.000: abgelehnt")
+local g1, g2 = Bank.grund(c)
+T.eq(g1, "hw_bank_bon_g_raten", "erster Grund: die laufenden Finanzierungen"); T.eq(g2, "hw_bank_bon_g_gross", "zweiter Grund: das Geraet")
+T.ok(T.logHas("-> nein"), "steht im Server-Log")
+T.eq(#st.fz, 2, "nichts angelegt"); T.eq(f1.money, 500000 - 86500 - 6000, "nichts abgebucht")
+-- kein Text der Bank nennt eine Zahl ihrer Regeln
+for _, g in ipairs({ "sperre", "min", "max", "hof", "raten", "gross", "einnahmen", "kritisch", "ausweg" }) do
+    local text = g_i18n:getText("hw_bank_bon_g_" .. g, HW.modName)
+    T.ok(string.find(text, "Missing", 1, true) == nil and #text > 40 and string.find(text, "%d") == nil, "Grund ohne Zahl: " .. g)
+end
+-- jeder mit Kaufrecht darf finanzieren; im Vertrag steht, wer abgeschlossen hat
+g_currentMission.userManager = g_currentMission.userManager or {}
+local userAlt = g_currentMission.userManager.getUserByConnection
+g_currentMission.userManager.getUserByConnection = function(_, conn)
+    if conn == kollege then return { getNickname = function() return "Kollege" end, getUniqueUserId = function() return "u-2" end, getIsMasterUser = function() return false end } end
+    return userAlt ~= nil and userAlt(g_currentMission.userManager, conn) or nil
+end
+T.ok(aktion(1, "fz_antrag", { xml = MOD, anzahlung = 50, monate = 24 }, kollege), "ein Mitglied mit Kaufrecht finanziert")
+T.eq(st.fz[3].wer, "Kollege", "der Vertrag nennt den Unterzeichner"); T.eq(st.fz[3].werId, "u-2", "mit fester Kennung")
+T.ok(T.logHas("abgeschlossen von 'Kollege'"), "steht im Log")
+local hatWer = false
+HW.menu.client[1] = HW.codec.decode(HW.menu.encode(1))
+for _, e in ipairs(HW.menu.entries(1, "bank", false)) do
+    for _, row in ipairs(e.rows or {}) do if row.c1 == "Abgeschlossen von" and row.c2 == "Kollege" then hatWer = true end end
+end
+T.ok(hatWer, "und er steht in der Liste der Finanzierungen")
+g_currentMission.userManager.getUserByConnection = userAlt
 
 -- ------------------------------------------------------------------ F3: Mod-Fahrzeuge, Gruende
 setup()
@@ -101,7 +95,7 @@ T.ok(not aktion(1, "fz_antrag", { xml = GERAET, anzahlung = 30, monate = 24 }, c
 T.eq(letzte(c).textKey, "hw_bank_fin_fehler", "der Spieler bekommt eine Antwort"); T.ok(T.logHas("Finanzierungsantrag wirft"), "WARNUNG im Log")
 F.antragIntern = orig
 -- jede Ablehnung hat einen Text, der sagt, was los ist
-for _, key in ipairs({ "hw_bank_fin_nein", "hw_bank_fin_nein_raten", "hw_bank_fin_nein_laufzeit", "hw_bank_fin_risiko", "hw_bank_fin_risiko_erste",
+for _, key in ipairs({ "hw_bank_bon_z_kulanz", "hw_bank_bon_z_ausweg", "hw_bank_bon_a_ausweg",
     "hw_bank_fin_unbekannt", "hw_bank_fin_angebot_weg", "hw_bank_fin_geaendert", "hw_bank_fin_fehler" }) do
     local t = g_i18n:getText(key, HW.modName)
     T.ok(string.find(t, "Missing", 1, true) == nil and #t > 40, "Text vorhanden: " .. key)
@@ -115,8 +109,14 @@ local angebot = { id = 3, xmlFilename = TRECKER, price = 60000, configurations =
     operatingTime = 7200000, isGenerated = true }
 local anderes = { id = 4, xmlFilename = TRECKER, price = 80000, boughtConfigurations = {}, age = 5, damage = 0, wear = 0, operatingTime = 100 }
 g_currentMission.vehicleSaleSystem.items = { anderes, angebot }
-local neu = F.angebot(60000, 30, 24, (F.parameter(1)))
-local gebr = F.angebot(60000, 30, 24, (F.parameter(1, true)))
+-- Rate und Zins, wie die Bank sie fuer diesen Hof rechnet (Verkaufswert ohne Spiel: 80 % vom Preis)
+local function rechne(preis, pct, monate, gebraucht)
+    local Q, betrag = HWBankBonitaet, preis * (1 - pct / 100)
+    local zins = Q.zins(B.basisZins(mgr), st.bon.stufe, Q.sicherheit(preis * 0.8, Q.P) / betrag, gebraucht, monate, Q.P)
+    return { zins = zins, rate = Q.rate(betrag, zins, monate) }
+end
+local neu = rechne(60000, 30, 24, false)
+local gebr = rechne(60000, 30, 24, true)
 T.eq(gebr.zins, neu.zins + 1, "W2: Gebrauchte kosten etwas mehr Zins")
 T.ok(not aktion(1, "fz_antrag", { xml = TRECKER, anzahlung = 30, monate = 24, preis = 60000, rate = neu.rate, sale = { id = 3, preis = 60000, op = 7200000 } }, c),
     "W2: Rate mit dem Neuwagen-Zins gezeigt: abgelehnt (Angebot weicht ab)")
@@ -169,8 +169,9 @@ _G.FS25_ServerRules = nil
 -- ------------------------------------------------------------------ F2: Fenster auf dem Spieler-PC
 setup({ server = false, dedicated = false })
 Stub.info, Stub.infos = nil, 0
-HW.net.receiveNotice(1, "fenster", "hw_bank_fin_risiko", HW.codec.encode({}))
-T.ok(Stub.info ~= nil and string.find(Stub.info, "Risiko", 1, true) ~= nil, "F2: die Antwort der Bank kommt als Fenster mit OK")
-HW.net.receiveNotice(1, "fenster", "hw_bank_fin_ja", HW.codec.encode({ "Trecker", { geld = 51900 }, { geld = 2803 }, 48 }))
+HW.net.receiveNotice(1, "fenster", "hw_bank_bon_eins", HW.codec.encode({ { key = "hw_bank_bon_zwei", { key = "hw_bank_bon_g_raten", "hw_bank_bon_knapp" }, { key = "hw_bank_bon_g_hof", "hw_bank_bon_knapp" } } }))
+T.ok(Stub.info ~= nil and string.find(Stub.info, "laufenden Finanzierungen lassen dafür knapp", 1, true) ~= nil and string.find(Stub.info, "Hofkredit lastet", 1, true) ~= nil, "F2: die Antwort der Bank kommt als Fenster mit OK")
+HW.net.receiveNotice(1, "fenster", "hw_bank_fin_ja", HW.codec.encode({ "Trecker", { geld = 51900 }, { geld = 2803 }, 48, { geld = 1211 }, { key = "hw_bank_bon_z_kulanz" } }))
 T.ok(string.find(Stub.info, "Trecker", 1, true) ~= nil and string.find(Stub.info, "51900", 1, true) ~= nil and string.find(Stub.info, "48 Monate", 1, true) ~= nil,
     "F2: Zusage nennt Fahrzeug, Anzahlung, Rate und Laufzeit: " .. tostring(Stub.info))
+T.ok(string.find(Stub.info, "1211", 1, true) ~= nil and string.find(Stub.info, "Weil wir Sie kennen", 1, true) ~= nil, "und die Vertragsgebuehr und die Worte der Bank")

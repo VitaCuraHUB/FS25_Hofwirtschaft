@@ -139,3 +139,15 @@ entscheiden. Der Würfel bleibt bis dahin.
 Belastungsgrenze beim Fahrzeugkredit · Dispo-Faktor · Überzugszins 25 %, Mahngebühr 250 €, Verzugszins 12 % ·
 Guthabenzins und Festgeld-Boni · Punkte und Schwellen der Zahlungshistorie · Helferlohn-Faktor 2,0 ·
 Versicherungsprämien · RedTapes Grasprämie (rund 12.000 € je ha – nachmessen).
+
+## Neue Bonität (ab 0.3.99) – Regelwerk außerhalb dieses Repos
+
+Das Bank-Regelwerk ist neu gefasst: `C:\AlexGameserver\docs\HOFWIRTSCHAFT-BONITAET-REGELWERK.md` (Zahlen, nicht für Alex) und `HOFWIRTSCHAFT-BONITAET.md` (für Alex, ohne Zahlen). Alex' Entscheidungen vom 20.12.2026 stehen dort in Abschnitt 22. Die Punkte F-11 bis F-18 oben (Gesamtrisiko, Haushaltsrechnung, neuer Kunde, Summen- und Stückgrenze, Punktwert) sind damit überholt; die Einstellungen dazu (`fzRisiko…`, `fzSicherheit…`, `fzRatenNeu`, `fzNeuAnzahlung`, `fzMinScore`, `fzAnzahlMax`, `fzSummeMax`, `quote`, `minMonate`, B6 `gut` bis `tilgMinRaten`) haben keine Wirkung mehr und werden mit der letzten Stufe entfernt.
+
+Gebaut in 0.3.99 (Stufe 1): Rechenkern, neue Prüfung im Antrag, Vorab-Auskunft im Fenster, Einstufung und Akte, Hofkredit nach Auslastung, Zahlen der Bank nur auf dem Server (Einstellungen `B6 | bon_…`).
+
+Offen für Alex:
+
+- **F-20 Verwertung bei Kontoverzug** (Stufe 2): Soll die Bank bei monatelang weit überzogenem Konto auch nicht finanzierte Fahrzeuge holen? Frage mit Empfehlung steht am Ende der Alex-Datei. Ohne Okay baue ich Stufe 2 ohne diesen Teil.
+
+Bewusst noch nicht umgestellt (kommt mit Stufe 2 und 3): die zwei alten Mahnleitern samt Raten-Einzug nur bei Deckung, der Dispo-Antrag (nur die Einstufung „solide" ist schon Voraussetzung), der alte Punktwert läuft unsichtbar mit. Der alte Fahrzeugkredit über BankCredit (ohne Knopf seit 0.3.91) ist noch im Code und wird mit der letzten Stufe entfernt.

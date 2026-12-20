@@ -13,7 +13,8 @@ local function setup(o)
     g_storeManager.items[TRECKER] = { xmlFilename = TRECKER, price = 100000, name = "Trecker", species = "vehicle" }
     g_storeManager.items[KLEIN] = { xmlFilename = KLEIN, price = 12000, name = "Kleingeraet", species = "vehicle" }
     st = B.hof(1)
-    st.monate, st.schnitt = 0, 0
+    Bank.kunde(1, 0, 1)          -- neuer Hof ohne Einnahmen
+    Bank.ohneGebuehr()
     f1.money = 1000000
 end
 local function aktion(farmId, name, args, conn) return HW.net.runAction("bank", name, args or {}, farmId, false, conn) end
@@ -25,42 +26,44 @@ local function hat(conn, key)
     return nil
 end
 
--- ------------------------------------------------------------------ W1: endlos Kleingeraete geht nicht
+-- ------------------------------------------------------------------ W1: endlos Kleingeraete geht nicht (ab 0.3.99: neue Pruefung)
 setup()
 local c = Stub.newConnection(1, false)
 local n = 0
 for i = 1, 30 do
     if aktion(1, "fz_antrag", { xml = KLEIN, anzahlung = 50, monate = 12 }, c) then n = n + 1 else break end
 end
-T.ok(n >= 2 and n < 8, "W1: neuer Hof, Kleingeraete mit 50 % Anzahlung (voll gedeckt): nach einigen ist Schluss (" .. n .. ")")
-T.eq(letzte(c).textKey, "hw_bank_fin_nein_neu_laufzeit", "W1: eigener Text; mit laengerer Laufzeit ginge noch eins")
-T.ok(F.raten(1) <= B.euroCfg("B9", "fzRatenNeu"), "W1: die Summe der Raten bleibt unter dem, was die Bank einem neuen Hof zutraut")
-local text = g_i18n:getText("hw_bank_fin_nein_neu_raten", HW.modName)
-T.ok(string.find(text, "%d") == nil, "W1: der Text nennt keine Zahl: " .. text)
--- die Bank kennt die Einnahmen: Anteil der Einnahmen statt des festen Betrags
+T.ok(n >= 2 and n < 8, "W1: neuer Hof, Kleingeraete mit 50 % Anzahlung: nach einigen ist Schluss (" .. n .. ")")
+local key, args = Bank.letzte(c)
+T.ok(key == "hw_bank_bon_eins" and args[1].key == "hw_bank_bon_a_lz", "W1: die Bank bietet eine laengere Laufzeit an: " .. tostring(args[1] and args[1].key))
+-- wer immer das Gegenangebot nimmt, stoesst an die Grenze fuer Hoefe ohne Einnahmen; dann bleibt zweimal das kleine Geschaeft
 setup()
 c = Stub.newConnection(1, false)
-st.monate, st.schnitt = 6, 4000
-T.ok(not aktion(1, "fz_antrag", { xml = TRECKER, anzahlung = 50, monate = 24 }, c), "W1: Einnahmen bekannt und klein: Rate zu hoch")
-T.ok(letzte(c).textKey == "hw_bank_fin_nein_laufzeit" or letzte(c).textKey == "hw_bank_fin_nein_raten", "W1: Text nennt die Einnahmen als Grund: " .. letzte(c).textKey)
-st.schnitt = 400000
+local zugesagt, kleines = 0, 0
+for i = 1, 30 do
+    local ok = aktion(1, "fz_antrag", { xml = KLEIN, anzahlung = 50, monate = 12 }, c)
+    if not ok then
+        local _, a = Bank.letzte(c)
+        if type(a[1]) == "table" and a[1].key == "hw_bank_bon_a_lz" then ok = aktion(1, "fz_antrag", { xml = KLEIN, anzahlung = 50, monate = a[1][1] }, c) end
+    end
+    if not ok then break end
+    zugesagt = zugesagt + 1
+    if st.fz[#st.fz].ausweg == 1 then kleines = kleines + 1 end
+end
+T.ok(zugesagt >= 4 and zugesagt <= 8, "W1: auch mit jedem Gegenangebot ist bald Schluss (" .. zugesagt .. ")")
+T.eq(kleines, 2, "W1: am Ende gehen noch genau zwei kleine Geschaefte im Jahr")
+T.eq(Bank.grund(c), "hw_bank_bon_g_ausweg", "W1: Grund: die Bank ist schon mehrfach entgegengekommen")
+-- der Hof zeigt ordentlich Umsatz: dieselbe Finanzierung geht
+setup()
+c = Stub.newConnection(1, false)
+T.ok(not aktion(1, "fz_antrag", { xml = TRECKER, anzahlung = 50, monate = 24 }, c), "W1: ohne Einnahmen kein Trecker, auch nicht mit 50 %")
+Bank.kunde(1, 400000, 2)
 T.ok(aktion(1, "fz_antrag", { xml = TRECKER, anzahlung = 50, monate = 24 }, c), "W1: mit guten Einnahmen geht dieselbe Finanzierung")
--- Einfuehrungsphase: die Rechnung gilt auch dort (frueher sagte sie immer Ja)
-setup()
-HW.settings.introStart["B9"] = HW.month()
-st.monate, st.schnitt = 6, 400000
-T.ok(aktion(1, "fz_antrag", { xml = TRECKER, anzahlung = 50, monate = 24 }), "Einfuehrung: erste Finanzierung geht")
-T.ok(not aktion(1, "fz_antrag", { xml = TRECKER, anzahlung = 50, monate = 24 }), "W1: Einfuehrung: die zweite sprengt die Raten-Grenze fuer neue Kunden")
--- Grenze abgeschaltet
-setup()
-T.ok(HW.settings.set("B9", "fzRatenNeu", 0), "Einstellung gesetzt")
-for i = 1, 6 do aktion(1, "fz_antrag", { xml = KLEIN, anzahlung = 50, monate = 12 }) end
-T.eq(#st.fz, 6, "W1: fzRatenNeu = 0 schaltet die Grenze fuer neue Kunden ab")
 
 -- ------------------------------------------------------------------ W3: Zwangsversteigerung
 local function finanziere()
     setup()
-    st.monate, st.schnitt = 6, 400000
+    Bank.kunde(1, 400000, 4)
     c = Stub.newConnection(1, false)
     T.ok(aktion(1, "fz_antrag", { xml = TRECKER, anzahlung = 0, monate = 48 }, c), "Finanzierung laeuft")
     local f = st.fz[1]
@@ -80,7 +83,7 @@ F.monat(1, st, monat + 3)
 local warn = hat(c, "hw_bank_fin_sperre")
 T.ok(warn ~= nil and warn.stufe == "fenster", "W3: drei offene Raten: letzte Warnung als Fenster")
 T.ok(st.sperre == true, "W3: und Kreditsperre"); T.ok(not v.deleted and f.pfand ~= 2, "W3: das Fahrzeug ist noch da")
-local restVor, scoreVor = nil, st.score
+local restVor = nil
 F.monat(1, st, monat + 4)
 restVor = f.rest
 T.ok(v.deleted == true, "W3: vierte offene Rate: die Bank holt das Fahrzeug")
@@ -90,8 +93,10 @@ local pf = hat(c, "hw_bank_fin_pfand")
 T.ok(pf ~= nil and pf.stufe == "fenster", "W3: Meldung als Fenster mit Erloes und Restschuld")
 T.ok(#st.fz == 1 and f.rest > 0, "W3: der Rest bleibt als Schuld")
 T.eq(f1.money, 10, "W3: der Erloes geht an die Bank, nicht aufs Konto")
-T.ok(st.score < scoreVor, "W3: die Zahlungshistorie leidet")
-T.eq(F.ungedeckt(st, monat + 4), f.rest, "W3: die Restschuld ist fuer die Bank ungedeckt")
+T.ok(#st.bon.eintraege == 1 and st.bon.eintraege[1].art == "k" and st.bon.serie == 0, "W3: die Kuendigung steht als Eintrag in der Akte")
+B.akte.auffrischen(1)
+T.ok(st.bon.stufe <= 1, "W3: aus dem besten Kunden wird sofort ein Fall fuer Vorsicht (Einstufung " .. st.bon.stufe .. ")")
+T.eq((HWBankBonitaet.bestand(B.akte.lage(1, st, mgr, HW.month()).vertraege, HWBankBonitaet.P)), f.rest, "W3: die Restschuld ist fuer die Bank ungedeckt")
 -- der Rest wird weiter abgezahlt
 f1.money = 500000
 local rest4 = f.rest
@@ -159,7 +164,7 @@ T.ok(f1.money > 10 and hat(c, "hw_bank_fin_pfand_fertig") ~= nil, "W3: der Ueber
 -- zwei Hoefe: nur der saeumige verliert sein Fahrzeug
 f, v = finanziere()
 local f2, st2 = Bank.farm(2), B.hof(2)
-st2.monate, st2.schnitt = 6, 400000
+Bank.kunde(2, 400000, 4)
 f2.money = 1000000
 T.ok(aktion(2, "fz_antrag", { xml = TRECKER, anzahlung = 0, monate = 48 }), "Hof 2 finanziert auch")
 local v2 = HW.vehicles.find(2, st2.fz[1].uid)
@@ -182,29 +187,21 @@ for i = 1, 4 do F.monat(1, st, monat + i) end
 T.ok(f.pfand == 1 and f.uid ~= "", "W3: laesst sich das Fahrzeug nicht entfernen, bleibt alles, wie es war")
 T.ok(T.logHas("liess sich nicht entfernen"), "W3: WARNUNG im Log")
 
--- ------------------------------------------------------------------ Lauf 0.3.97: Hofkredit sperrte jede Finanzierung
--- Alex' Hof: Hofkredit ueber 500.000 (Rate rund 5.000 im Monat) aus dem Startdarlehen, dazu eine kleine Finanzierung.
+-- ------------------------------------------------------------------ Alex' Hof auf der Probe-Kopie nach der Umstellung
+-- Hofkredit ueber 500.000 (Rate rund 5.000 im Monat), kaum Einnahmen: nur das kleine Geschaeft (Entscheidung Alex 20.12.2026)
 setup()
 c = Stub.newConnection(1, false)
 Bank.kredit(1, 500000, 120, 4)
-T.ok(B.ratenBestand(1, mgr.repository) > B.euroCfg("B9", "fzRatenNeu"), "Ausgangslage: die Rate des Hofkredits allein liegt ueber der Grenze fuer neue Kunden")
-T.ok(aktion(1, "fz_antrag", { xml = KLEIN, anzahlung = 30, monate = 48 }, c), "0.3.98: neuer Kunde mit Hofkredit bekommt trotzdem eine kleine Finanzierung")
-n = 1
-for i = 1, 30 do
-    if aktion(1, "fz_antrag", { xml = KLEIN, anzahlung = 50, monate = 12 }, c) then n = n + 1 else break end
-end
-T.ok(n >= 2 and n < 9, "endlos Kleingeraete geht weiter nicht (" .. n .. ")")
-T.ok(T.logHas("neuer Kunde: nur Finanzierungen"), "das Log sagt, was mitgerechnet wurde")
-text = g_i18n:getText("hw_bank_fin_nein_neu_raten", HW.modName)
-T.ok(string.find(text, "Fahrzeugfinanzierungen", 1, true) ~= nil and string.find(text, "%d") == nil, "der Text sagt, was mitgerechnet wurde, ohne Zahl")
--- kennt die Bank die Einnahmen, zaehlt der Hofkredit mit - und der Text sagt das
-setup()
-c = Stub.newConnection(1, false)
-Bank.kredit(1, 500000, 120, 4)
-st.monate, st.schnitt = 6, 12000
-T.ok(not aktion(1, "fz_antrag", { xml = KLEIN, anzahlung = 30, monate = 48 }, c), "Einnahmen bekannt: Hofkredit-Rate und neue Rate zusammen sind zu viel")
-T.ok(T.logHas("Einnahmen bekannt: Hofkredite und Finanzierungen"), "steht im Log")
-text = g_i18n:getText(letzte(c).textKey, HW.modName)
-T.ok(string.find(text, "Hofkredit", 1, true) ~= nil and string.find(text, "%d") == nil, "der Text nennt Hofkredit und Finanzierungen als mitgerechnet, ohne Zahl: " .. letzte(c).textKey)
-st.schnitt = 40000
-T.ok(aktion(1, "fz_antrag", { xml = KLEIN, anzahlung = 30, monate = 48 }, c), "mit genug Einnahmen geht es")
+Bank.kunde(1, 0, 1)
+T.ok(not aktion(1, "fz_antrag", { xml = KLEIN, anzahlung = 30, monate = 48 }, c), "Hofkredit und keine Einnahmen: mit 30 % Anzahlung nicht")
+local key2, args2 = Bank.letzte(c)
+T.ok(key2 == "hw_bank_bon_eins" and args2[1].key == "hw_bank_bon_a_ausweg" and args2[1][1] == 50, "die Bank bietet das kleine Geschaeft mit 50 % an")
+T.ok(aktion(1, "fz_antrag", { xml = KLEIN, anzahlung = 50, monate = 48 }, c), "mit 50 % Anzahlung geht es")
+T.eq(st.fz[1].ausweg, 1, "als kleines Geschaeft vermerkt")
+T.ok(not aktion(1, "fz_antrag", { xml = TRECKER, anzahlung = 50, monate = 48 }, c), "ein Trecker fuer 100.000 nicht, auch nicht mit 50 %")
+local h1, h2 = Bank.grund(c)
+T.ok(h1 == "hw_bank_bon_g_hof" and h2 == "hw_bank_bon_g_einnahmen", "Gruende: Hofkredit und Einnahmen: " .. tostring(h1) .. ", " .. tostring(h2))
+-- der Hof zeigt ordentlich Umsatz: die Tuer geht auf
+Bank.kunde(1, 30000, 2)
+T.ok(aktion(1, "fz_antrag", { xml = KLEIN, anzahlung = 30, monate = 48 }, c), "mit 30.000 Umsatz im Monat geht das Kleingeraet mit 30 %")
+T.eq(st.fz[2].ausweg, 0, "als normales Geschaeft")

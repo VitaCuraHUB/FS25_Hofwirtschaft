@@ -80,6 +80,7 @@ local function krediteBeobachten(st, farmId, mgr, monat, stand)
             -- seit dem letzten Monatswechsel im Spiel aufgenommen: die erste Rate ist gerade eingezogen worden
             -- und wird unten wie jede andere gewertet
             kr = B.kreditEintrag(loan, monat)
+            B.akte.vertrag(farmId, st, false)      -- ein neuer Hofkredit zaehlt als neuer Vertrag
             if kr.raten > 0 then
                 kr.raten = kr.raten - 1
                 kr.restD = kr.restD + 1
@@ -310,6 +311,8 @@ function B.monatHof(mgr, farmId, monat, nachgeholt)
     stand = B.kontostand(farmId)
     ueberzugMonat(st, farmId, mgr, monat, stand)
     guthabenMonat(st, farmId, mgr, stand)
+
+    B.akte.monat(farmId, st, mgr, monat)       -- Kundenalter, Serie, Eintraege, Einstufung (BankAkte.lua)
 
     st.netto[monat] = R.round(B.kontostand(farmId) - B.restschuld(farmId, mgr.repository) - B.finanz.restSumme(farmId) + B.festgeldSumme(st))
 

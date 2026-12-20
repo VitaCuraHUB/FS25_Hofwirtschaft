@@ -26,48 +26,34 @@ mgr.ledger.equity = 5000000
 T.eq(mgr.bankService:getConcentrationLimit(), 16000000, "B1: nie ueber 16 Mio. (Float32)")
 mgr.ledger.equity = 500000
 
--- ------------------------------------------------------------------ B6 Rahmen und Zins
+-- ------------------------------------------------------------------ B6 Zins nach Einstufung (ab 0.3.99; der Rahmenfaktor ist entfallen)
 Stub.assets[1] = 200000
 local st = B.hof(1)
-T.eq(st.score, 50, "Start-Score 50")
-st.score = 85
-T.eq(mgr.creditService:getBorrowerLimit(1, mgr.repository), 200000, "Einfuehrungsphase: Score wirkt noch nicht")
-T.eq(mgr.creditService:evaluateLoan(1, 50000, 900, mgr.rateModel, mgr.repository, 1).effectiveRate, 3.5, "Einfuehrungsphase: Zins unveraendert")
-Bank.ohneEinfuehrung()
-T.near(mgr.creditService:getBorrowerLimit(1, mgr.repository), 260000, "Score 85: Rahmen +30 %")
+local function zins() return mgr.creditService:evaluateLoan(1, 50000, 900, mgr.rateModel, mgr.repository, 1).effectiveRate end
+Bank.kunde(1, 50000, 2)
+T.near(mgr.creditService:getBorrowerLimit(1, mgr.repository), 200000, "Rahmen wie BankCredit: kein Faktor nach Punkten mehr")
+T.near(zins(), 3.5, "solide: Zins unveraendert")
 local ev = mgr.creditService:evaluateLoan(1, 50000, 900, mgr.rateModel, mgr.repository, 1)
-T.near(ev.effectiveRate, 2.5, "Score 85: Zins -1,0"); T.eq(ev.risk.level, 1, "Risiko unveraendert")
-st.score = 50
-T.near(mgr.creditService:getBorrowerLimit(1, mgr.repository), 200000, "Score 50: Rahmen unveraendert")
-T.near(mgr.creditService:evaluateLoan(1, 50000, 900, mgr.rateModel, mgr.repository, 1).effectiveRate, 3.5, "Score 50: Zins unveraendert")
-st.score = 60
-T.near(mgr.creditService:getBorrowerLimit(1, mgr.repository), 215000, "Score 60 stufenlos: Rahmen +7,5 %")
-HW.settings.set("B6", "stufenlos", 0)
-T.near(mgr.creditService:getBorrowerLimit(1, mgr.repository), 200000, "Score 60 in Klassen: noch kein Plus")
-HW.settings.set("B6", "stufenlos", 1)
-st.score = 20
-T.near(mgr.creditService:getBorrowerLimit(1, mgr.repository), 150000, "Score 20: Rahmen -25 %")
-T.near(mgr.creditService:evaluateLoan(1, 50000, 900, mgr.rateModel, mgr.repository, 1).effectiveRate, 4.5, "Score 20: Zins +1,0")
-T.near(mgr.creditService:getBorrowerLimit(2, mgr.repository), 80000, "Hof 2 hat seinen eigenen Score")
+T.eq(ev.risk.level, 1, "Risiko unveraendert")
+Bank.kunde(1, 50000, 4); T.near(zins(), 2.5, "ausgezeichnet: Zins -1,0")
+Bank.kunde(1, 50000, 3); T.near(zins(), 3.0, "gut: Zins -0,5")
+Bank.kunde(1, 50000, 1); T.near(zins(), 4.0, "vorsichtig: Zins +0,5")
+Bank.kunde(1, 50000, 0); T.near(zins(), 4.5, "kritisch: Zins +1,0")
+T.near(mgr.creditService:getBorrowerLimit(2, mgr.repository), 80000, "Hof 2 hat seinen eigenen Rahmen")
 HW.settings.setOn("B6", false)
-T.near(mgr.creditService:getBorrowerLimit(1, mgr.repository), 200000, "B6 aus: Rahmen wie BankCredit")
-T.near(mgr.creditService:evaluateLoan(1, 50000, 900, mgr.rateModel, mgr.repository, 1).effectiveRate, 3.5, "B6 aus: Zins wie BankCredit")
+T.near(zins(), 3.5, "B6 aus: Zins wie BankCredit")
 HW.settings.setOn("B6", true)
-T.ok(HW.intro("B6"), "B6 wieder an: Einfuehrung beginnt neu")
-Bank.ohneEinfuehrung()
-st.score = 100
+Bank.kunde(1, 50000, 4)
 mgr.rateModel.currentRate = 1.25
-T.near(mgr.creditService:evaluateLoan(1, 50000, 900, mgr.rateModel, mgr.repository, 1).effectiveRate, 0.5, "Zins nie unter 0,5 %")
+T.near(zins(), 0.5, "Zins nie unter 0,5 %")
 mgr.rateModel.currentRate = 3.5
-st.score = 50
 -- der Zins wirkt bis in die Auszahlung
-st.score = 90
 local loan = mgr.loanService:disburse(1, 40000, 1, 60)
-T.near(loan.interestRate, 2.5, "ausgezahlter Kredit traegt den Zins mit Score-Vorteil")
+T.near(loan.interestRate, 2.5, "ausgezahlter Kredit traegt den Zins der Einstufung")
 T.near(loan.monthlyPayment, R.annuitaet(40000, 2.5, 60), "Rate passt zum Zins")
 loan.paidOff = true
 mgr.ledger.totalOutstanding = 0
-st.score = 50
+Bank.kunde(1, 50000, 2)
 
 -- ------------------------------------------------------------------ B7 Kreditsperre
 Stub.assets[1] = 2000000
@@ -83,33 +69,33 @@ T.ok(mgr.loanService:canDisburse(1, 100000, 1, 60).ok, "B7 aus: Sperre wirkt nic
 HW.settings.setOn("B7", true)
 st.sperre = false
 
--- ------------------------------------------------------------------ B9 Haushaltspruefung fuer ALLE Kredite
-T.ok(mgr.loanService:canDisburse(1, 300000, 1, 60).ok, "ohne Historie gilt nur die Sicherheiten-Grenze")
-st.schnitt, st.monate = 10000, 12      -- Stand letzter Monatswechsel: 10.000 im Monat -> 40 % = 4.000 Raten
+-- ------------------------------------------------------------------ B9 Auslastung: neue Hofkredit-Rate muss in die Luft passen
+local check
+Bank.kunde(1, 15000, 2)         -- Ueberschuss 7.500 im Monat, solide: 60 % davon darf fuer Raten weggehen
+T.eq(st.bon.hkLuft, 4500, "Luft fuer neue Hofkredit-Raten"); T.eq(B.sicht(1).hkLuft, 4500, "steht in der Sicht, mit der die Haken rechnen")
 T.ok(mgr.loanService:canDisburse(1, 100000, 1, 60).ok, "100.000 auf 5 Jahre (Rate 1.819): passt")
 check = mgr.loanService:canDisburse(1, 300000, 1, 60)
-T.ok(not check.ok, "300.000 auf 5 Jahre (Rate 5.457): abgelehnt"); T.eq(check.hw, "haushalt", "Grund Haushalt")
+T.ok(not check.ok, "300.000 auf 5 Jahre (Rate 5.457): abgelehnt"); T.eq(check.hw, "haushalt", "Grund Auslastung")
 T.eq(check.reason, "risk_refused", "nach aussen nur 'abgelehnt'")
 T.ok(mgr.loanService:canDisburse(1, 300000, 1, 120).ok, "300.000 auf 10 Jahre (Rate 2.967): passt")
 local alt = Bank.kredit(1, 150000, 60)       -- laufender Hofkredit, Rate 2.729
 T.near(B.ratenBestand(1, mgr.repository), alt.monthlyPayment, "laufende Raten des Hofs")
+B.akte.auffrischen(1)
+T.eq(st.bon.hkLuft, 4500 - math.ceil(alt.monthlyPayment), "der laufende Hofkredit nimmt Luft weg")
 check = mgr.loanService:canDisburse(1, 100000, 1, 60)
 T.ok(not check.ok and check.hw == "haushalt", "mit grossem Hofkredit: weitere 100.000 auf 5 Jahre abgelehnt")
 T.ok(mgr.loanService:canDisburse(1, 100000, 1, 120).ok, "laengere Laufzeit: geht")
 T.ok(mgr.loanService:canDisburse(1, 50000, 1, 60).ok, "kleinerer Betrag: geht")
-HW.settings.set("B9", "quote", 60)
-T.ok(mgr.loanService:canDisburse(1, 100000, 1, 60).ok, "Quote einstellbar (60 %)")
-HW.settings.set("B9", "quote", 40)
 HW.settings.setOn("B9", false)
-T.ok(mgr.loanService:canDisburse(1, 100000, 1, 60).ok, "B9 aus: keine Haushaltspruefung")
+T.ok(mgr.loanService:canDisburse(1, 100000, 1, 60).ok, "B9 aus: keine Pruefung der Auslastung")
 HW.settings.setOn("B9", true)
-T.ok(HW.intro("B9"), "nach dem Wiedereinschalten beginnt die Einfuehrung neu")
-T.ok(mgr.loanService:canDisburse(1, 100000, 1, 60).ok, "Einfuehrungsphase: Haushaltspruefung lehnt noch nicht ab")
-Bank.ohneEinfuehrung()
-T.ok(not mgr.loanService:canDisburse(1, 100000, 1, 60).ok, "nach der Einfuehrung: abgelehnt")
-st.monate = 2
-T.ok(mgr.loanService:canDisburse(1, 100000, 1, 60).ok, "zu kurze Historie (2 Monate): nur Sicherheiten")
-st.monate = 12
+T.ok(not mgr.loanService:canDisburse(1, 100000, 1, 60).ok, "B9 wieder an: gilt sofort (keine Einfuehrungsphase mehr)")
+Bank.kunde(1, 0, 1)
+T.eq(st.bon.hkLuft, 0, "ohne Einnahmen und mit Hofkredit: ausgeschoepft"); T.eq(st.bon.hkStatus, "zu", "Anzeige: ausgeschoepft")
+T.ok(not mgr.loanService:canDisburse(1, 50000, 1, 60).ok, "dann gibt es keinen weiteren Hofkredit")
+Bank.kunde(1, 15000, 0)
+T.eq(st.bon.hkLuft, 0, "Einstufung kritisch: kein neuer Hofkredit")
+Bank.kunde(1, 15000, 2)
 -- BankCredits eigene Ablehnung bleibt BankCredits
 check = mgr.loanService:canDisburse(1, 4000000, 1, 240)
 T.ok(not check.ok and check.hw == nil, "BankCredits eigene Ablehnung traegt keinen HW-Grund"); T.eq(check.reason, "limit_exceeded", "limit_exceeded bleibt")

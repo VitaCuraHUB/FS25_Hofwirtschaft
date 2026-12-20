@@ -12,7 +12,8 @@ local function setup(o)
     g_storeManager.items[XML] = { xmlFilename = XML, price = 100000, name = "Testtraktor", species = "vehicle" }
     g_storeManager.items[TEUER] = { xmlFilename = TEUER, price = 1500000, name = "Drescher", species = "vehicle" }
     st = B.hof(1)
-    st.monate, st.schnitt = 6, 100000000
+    Bank.kunde(1, 100000000, 4)      -- bester Kunde mit riesigem Umsatz: hier geht es um die Befunde, nicht um die Regeln
+    Bank.ohneGebuehr()
 end
 local function aktion(farmId, name, args, conn) return HW.net.runAction("bank", name, args or {}, farmId, false, conn) end
 local function meldung(conn)
@@ -57,9 +58,10 @@ HW.money.book = buchen
 setup()
 f1.money = 500000
 aktion(1, "fz_antrag", { xml = XML, anzahlung = 0, monate = 12 })
-local s0 = st.score
+local n0 = st.bon.n
 T.ok(F.abloesen(1, st.fz[1].id), "sofort abloesen geht")
-T.eq(st.score, s0, "M5: aber ohne gezahlte Raten gibt es keinen Bonus")
+B.akte.auffrischen(1)
+T.ok(st.bon.n <= n0, "M5: aber ohne gezahlte Raten gibt es keine Punkte")
 T.eq(#st.fz, 0, "Finanzierung beendet")
 
 -- ------------------------------------------------------------------ S5: Grenzen
@@ -67,30 +69,18 @@ setup()
 f1.money = 5000000
 local c = Stub.newConnection(1, false)
 T.ok(not aktion(1, "fz_antrag", { xml = TEUER, anzahlung = 0, monate = 84 }), "S5: ueber dem Hoechstbetrag je Fahrzeug: abgelehnt")
-T.eq(meldung(c), "hw_bank_fin_gross", "S5: mit Grund")
+T.eq(Bank.grund(c), "hw_bank_bon_g_max", "S5: mit Grund")
 T.ok(aktion(1, "fz_antrag", { xml = TEUER, anzahlung = 50, monate = 84 }), "S5: mit 50 % Anzahlung passt es (750.000)")
-T.ok(aktion(1, "fz_antrag", { xml = TEUER, anzahlung = 50, monate = 84 }), "S5: ein zweites (Summe 1.500.000)")
-T.ok(aktion(1, "fz_antrag", { xml = TEUER, anzahlung = 50, monate = 84 }), "S5: ein drittes (Summe 2.250.000)")
-T.ok(not aktion(1, "fz_antrag", { xml = TEUER, anzahlung = 50, monate = 84 }), "S5: das vierte sprengt die Summengrenze")
-T.eq(meldung(c), "hw_bank_fin_summe", "S5: mit Grund"); T.eq(#st.fz, 3, "S5: nichts angelegt")
--- neuer Kunde: Mindestanzahlung, nur eine Finanzierung
+-- die frueheren festen Grenzen (Stueckzahl, Summe, neuer Kunde, Einfuehrungsphase) gibt es ab 0.3.99 nicht mehr:
+-- es entscheidet die Auslastung des Hofs (test_13_abnahme.lua). Neuer Hof ohne Einnahmen: nur Kleines.
 setup()
-st.monate, st.schnitt = 0, 0
+Bank.kunde(1, 0, 1)
 f1.money = 500000
 c = Stub.newConnection(1, false)
-T.ok(not aktion(1, "fz_antrag", { xml = XML, anzahlung = 0, monate = 24 }), "S5: Hof ohne Einnahmen-Historie, 0 % Anzahlung: abgelehnt")
-T.eq(meldung(c), "hw_bank_fin_neu", "S5: Grund: neuer Kunde")
-T.ok(not aktion(1, "fz_antrag", { xml = XML, anzahlung = 20, monate = 24 }), "S5: 20 % reichen auch nicht")
-T.ok(aktion(1, "fz_antrag", { xml = XML, anzahlung = 30, monate = 24 }), "S5: mit 30 % Anzahlung geht die erste")
-T.ok(not aktion(1, "fz_antrag", { xml = XML, anzahlung = 50, monate = 24 }), "ab 0.3.97: eine zweite so grosse scheitert an der Haushaltsrechnung fuer neue Kunden (Raten zusammen zu hoch)")
-T.eq(meldung(c), "hw_bank_fin_nein_neu_raten", "mit eigenem Grund")
--- Einfuehrungsphase zaehlt wie neuer Kunde
-setup()
-HW.settings.introStart["B9"] = HW.month()
-f1.money = 500000
-T.ok(HW.intro("B9"), "Einfuehrungsphase laeuft")
-T.ok(not aktion(1, "fz_antrag", { xml = XML, anzahlung = 0, monate = 24 }), "S5: in der Einfuehrungsphase nicht ohne Anzahlung")
-T.ok(aktion(1, "fz_antrag", { xml = XML, anzahlung = 30, monate = 24 }), "S5: mit Mindestanzahlung ja")
+T.ok(not aktion(1, "fz_antrag", { xml = XML, anzahlung = 0, monate = 24 }), "S5: Hof ohne Einnahmen, 0 % Anzahlung: abgelehnt")
+T.ok(not aktion(1, "fz_antrag", { xml = XML, anzahlung = 50, monate = 24 }), "S5: Trecker 100.000 auch mit 50 % nicht")
+local g1, g2 = Bank.grund(c)
+T.ok(g1 == "hw_bank_bon_g_gross" and g2 == "hw_bank_bon_g_einnahmen", "S5: Gruende: zu gross, zu wenig Einnahmen")
 -- offene Raten: Mahnung, dann Sperre
 setup()
 f1.money = 500000
@@ -105,7 +95,7 @@ Stub.nextMonth(1)
 T.eq(f.offen, 2, "S5: zweite offene Rate"); T.ok(hatMeldung(c, "hw_bank_fin_mahnung"), "S5: Mahnung an den Hof")
 f1.money = 500000
 T.ok(not aktion(1, "fz_antrag", { xml = XML, anzahlung = 50, monate = 24 }), "S5: mit zwei offenen Raten keine neue Finanzierung")
-T.eq(meldung(c), "hw_bank_fin_nein_mahnung", "S5: mit Grund")
+T.eq(Bank.grund(c), "hw_bank_bon_g_sperre", "S5: mit Grund")
 f1.money = 10
 Stub.nextMonth(1)
 T.eq(f.offen, 3, "S5: dritte offene Rate"); T.ok(st.sperre, "S5: Kreditsperre"); T.ok(hatMeldung(c, "hw_bank_fin_sperre"), "S5: Meldung an den Hof")
@@ -188,7 +178,7 @@ StoreItemUtil.getDefaultPrice = preisFn
 -- ------------------------------------------------------------------ M3: gezeigte Rate weicht ab
 T.ok(not aktion(1, "fz_antrag", { xml = XML, anzahlung = 0, monate = 24, cfg = { motor = 2 }, preis = st.fz[1].preis, rate = 1 }), "M3: gezeigte Rate stimmt nicht mit dem Server: abgelehnt")
 T.ok(T.logHas("Angebot weicht ab"), "M3: steht im Log")
-local a = F.angebot(st.fz[1].preis, 0, 24, (F.parameter(1)))
+local a = { rate = st.fz[1].rate }      -- dieselbe Wahl wie die laufende Finanzierung: dieselbe Rate
 T.ok(aktion(1, "fz_antrag", { xml = XML, anzahlung = 0, monate = 24, cfg = { motor = 2 }, preis = st.fz[1].preis, rate = a.rate }), "M3: stimmen Preis und Rate, geht der Antrag durch")
 
 -- ------------------------------------------------------------------ M2 und S2: Verkauf mit Faktor, Ablehnung richtig gebaut

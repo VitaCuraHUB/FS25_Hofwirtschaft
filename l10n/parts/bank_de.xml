@@ -135,11 +135,11 @@
         <text name="hw_bank_fin_btn_sonder" text="Sondertilgung"/>
         <text name="hw_bank_fin_btn_abloesen" text="Komplett ablösen"/>
         <text name="hw_bank_fin_sonder_frage" text="Wie viel möchtest du zusätzlich tilgen?"/>
-        <text name="hw_bank_fin_ja" text="Die Bank hat die Finanzierung angenommen.&#10;&#10;%s steht beim Händler bereit.&#10;Anzahlung %s wurde abgebucht.&#10;Rate %s im Monat, %d Monate."/>
+        <text name="hw_bank_fin_ja" text="Die Bank hat die Finanzierung angenommen.&#10;&#10;%s steht beim Händler bereit.&#10;Anzahlung %s wurde abgebucht.&#10;Rate %s im Monat, %d Monate.&#10;Vertragsgebühr %s.&#10;&#10;Die Bank: %s"/>
         <text name="hw_bank_fin_nein" text="Die Bank lehnt ab: Deine Zahlungshistorie ist ihr zurzeit zu schwach. Zahl deine Raten und Rechnungen eine Weile pünktlich, dann sieht es besser aus."/>
         <text name="hw_bank_fin_nein_laufzeit" text="Die Bank lehnt so ab: Sie hat deine laufenden Raten für Hofkredit und Fahrzeugfinanzierungen und diese neue Rate zusammengerechnet. Im Vergleich zu den Einnahmen deines Hofs ist ihr das zu viel. Mit einer längeren Laufzeit oder mehr Anzahlung wird die Rate kleiner; dann könnte es klappen."/>
         <text name="hw_bank_fin_nein_mahnung" text="Die Bank finanziert zurzeit nichts: Erst das Konto ausgleichen und die Mahnung erledigen."/>
-        <text name="hw_bank_fin_anzahlung" text="Für die Anzahlung ist nicht genug Geld auf dem Konto."/>
+        <text name="hw_bank_fin_anzahlung" text="Für Anzahlung und Vertragsgebühr ist nicht genug Geld auf dem Konto."/>
         <text name="hw_bank_fin_klein" text="Der Betrag ist der Bank zu klein für eine Finanzierung. Bitte normal kaufen."/>
         <text name="hw_bank_fin_viele" text="Du hast schon so viele Finanzierungen, wie die Bank erlaubt. Löse erst eine ab."/>
         <text name="hw_bank_fin_aus" text="Fahrzeugfinanzierung ist auf diesem Server abgeschaltet."/>
@@ -161,8 +161,8 @@
         <text name="hw_bank_fin_vf_frage" text="Jetzt verkaufen und die Finanzierung ablösen?"/>
         <text name="hw_bank_fin_vf_fehlt" text="Dafür fehlen dir %s. Der Verkauf ist jetzt nicht möglich – erst Geld beschaffen oder die Finanzierung weiter abzahlen."/>
         <text name="hw_bank_due_rate_1" text="Rate für deinen Hofkredit (Einzelheiten: Bank und Verträge)"/>
-        <text name="hw_bank_titel_historie" text="Zahlungshistorie"/>
-        <text name="hw_bank_text_historie" text="Die Bank merkt sich, wie zuverlässig du zahlst. Wer zuverlässig zahlt, bekommt bessere Bedingungen."/>
+        <text name="hw_bank_titel_historie" text="Einstufung der Bank"/>
+        <text name="hw_bank_text_historie" text="Die Bank führt über deinen Hof eine Akte. Daraus und aus deinen Zahlen ergibt sich, was sie dir zutraut. Schlechtes verblasst mit der Zeit."/>
         <text name="hw_bank_titel_festgeld" text="Festgeld"/>
         <text name="hw_bank_text_festgeld" text="Geld fest anlegen und Zinsen bekommen. Du wählst erst den Betrag, dann die Laufzeit (3, 6 oder 12 Monate). Wer vorzeitig auflöst, verliert die Zinsen."/>
         <text name="hw_bank_titel_hofkredite" text="Hofkredite"/>
@@ -193,5 +193,60 @@
         <text name="hw_bank_fin_z_pfand_wartet" text="Die Bank holt das Fahrzeug, sobald es frei ist"/>
         <text name="hw_bank_fin_nein_neu_raten" text="Die Bank lehnt ab: Sie kennt die Einnahmen deines Hofs noch nicht. Bis dahin rechnet sie nur deine Fahrzeugfinanzierungen zusammen – die laufenden und diese neue – und erlaubt dafür nur eine begrenzte Summe an Monatsraten. Die wäre hiermit überschritten. Das hilft: mehr Anzahlung, ein günstigeres Fahrzeug oder erst eine laufende Finanzierung ablösen."/>
         <text name="hw_bank_fin_nein_neu_laufzeit" text="Die Bank lehnt so ab: Sie kennt die Einnahmen deines Hofs noch nicht. Bis dahin rechnet sie nur deine Fahrzeugfinanzierungen zusammen – die laufenden und diese neue – und erlaubt dafür nur eine begrenzte Summe an Monatsraten. Mit einer längeren Laufzeit oder mehr Anzahlung wird die Rate kleiner; dann könnte es klappen."/>
+        <!-- neue Bonitaet (ab 0.3.99): Antworten der Bank, Einstufung, Akte. Keine Zahl der Bank. -->
+        <text name="hw_bank_bon_eins" text="%s"/>
+        <text name="hw_bank_bon_zwei" text="%s&#10;&#10;%s"/>
+        <text name="hw_bank_bon_knapp" text="knapp"/>
+        <text name="hw_bank_bon_deutlich" text="deutlich"/>
+        <text name="hw_bank_bon_z_ok" text="Das machen wir."/>
+        <text name="hw_bank_bon_z_kulanz" text="Eigentlich ist das mehr, als wir sonst mitgehen. Weil wir Sie kennen, machen wir es."/>
+        <text name="hw_bank_bon_z_ausweg" text="Mehr geht im Moment nicht – aber dieses kleine, gut abgesicherte Geschäft machen wir."/>
+        <text name="hw_bank_bon_a_anz" text="So nicht ganz. Mit %d %% Anzahlung sind wir dabei."/>
+        <text name="hw_bank_bon_a_lz" text="So nicht ganz. Über %d Monate und mit %d %% Anzahlung kommen wir zusammen."/>
+        <text name="hw_bank_bon_a_ausweg" text="Im Moment machen wir mit Ihnen nur kleine, gut angezahlte Geschäfte: Mit %d %% Anzahlung sind wir dabei."/>
+        <text name="hw_bank_bon_a_ausweg_lz" text="Im Moment machen wir mit Ihnen nur kleine, gut angezahlte Geschäfte: Über %d Monate und mit %d %% Anzahlung sind wir dabei."/>
+        <text name="hw_bank_bon_g_sperre" text="Bei Ihnen sind Zahlungen offen. Solange das so ist, machen wir kein neues Geschäft. Es hilft: den Rückstand ausgleichen."/>
+        <text name="hw_bank_bon_g_min" text="Für so kleine Beträge lohnt kein Kreditvertrag. Zahlen Sie das Gerät bar."/>
+        <text name="hw_bank_bon_g_max" text="So große Beträge finanzieren wir nicht in einem Vertrag. Es hilft: mehr anzahlen."/>
+        <text name="hw_bank_bon_g_hof" text="Ihr Hofkredit lastet den Betrieb %s zu stark aus. Es hilft: den Hofkredit abbauen oder einige Monate höhere Erträge zeigen."/>
+        <text name="hw_bank_bon_g_raten" text="Ihre laufenden Finanzierungen lassen dafür %s keinen Platz. Es hilft: eine davon zuerst abzahlen oder ein kleineres Gerät wählen."/>
+        <text name="hw_bank_bon_g_gross" text="Dieses Gerät ist für Ihren Betrieb derzeit %s zu groß. Es hilft: mehr anzahlen oder kleiner kaufen."/>
+        <text name="hw_bank_bon_g_einnahmen" text="Wir sehen bei Ihnen noch zu wenig regelmäßige Einnahmen. Es hilft: Erträge über unser Konto zeigen – oder Rücklagen bei uns fest anlegen."/>
+        <text name="hw_bank_bon_g_kritisch" text="Nach dem, was vorgefallen ist, sind wir vorsichtig. Kleine, gut angezahlte Geschäfte machen wir weiterhin – darüber bauen Sie Vertrauen wieder auf."/>
+        <text name="hw_bank_bon_g_ausweg" text="Wir sind Ihnen zuletzt schon mehrfach entgegengekommen. Im Moment ist das genug. Es hilft: Zeit und pünktliche Raten."/>
+        <text name="hw_bank_fin_z_wer" text="Abgeschlossen von"/>
+        <text name="hw_bank_fin_z_ausweg" text="Kleines Geschäft mit hoher Anzahlung"/>
+        <text name="hw_bank_row_note" text="Einstufung der Bank: %s (Tendenz: %s)"/>
+        <text name="hw_bank_note_0" text="kritisch"/>
+        <text name="hw_bank_note_1" text="vorsichtig"/>
+        <text name="hw_bank_note_2" text="solide"/>
+        <text name="hw_bank_note_3" text="gut"/>
+        <text name="hw_bank_note_4" text="ausgezeichnet"/>
+        <text name="hw_bank_tendenz_steigt" text="steigt"/>
+        <text name="hw_bank_tendenz_haelt" text="hält"/>
+        <text name="hw_bank_tendenz_faellt" text="fällt"/>
+        <text name="hw_bank_row_sonder" text="In Sonderbetreuung: Zahlungen sind offen. Bis das ausgeglichen ist, macht die Bank kein neues Geschäft."/>
+        <text name="hw_bank_row_hk_frei" text="Hofkredit-Spielraum: frei."/>
+        <text name="hw_bank_row_hk_eng" text="Hofkredit-Spielraum: eng."/>
+        <text name="hw_bank_row_hk_zu" text="Hofkredit-Spielraum: ausgeschöpft. Es hilft: Schulden abbauen oder höhere Erträge."/>
+        <text name="hw_bank_row_akte" text="Aus deiner Akte bei der Bank:"/>
+        <text name="hw_bank_akte_leer" text="– Die Akte ist noch dünn. Die Bank kennt dich kaum."/>
+        <text name="hw_bank_akte_serie" text="– zahlt pünktlich"/>
+        <text name="hw_bank_akte_serie_lang" text="– zahlt seit Langem verlässlich"/>
+        <text name="hw_bank_akte_beendet" text="– hat einen Kredit sauber zurückgezahlt"/>
+        <text name="hw_bank_akte_gefangen" text="– hat sich nach einer schwierigen Zeit gefangen"/>
+        <text name="hw_bank_akte_alter" text="– langjähriger Kunde"/>
+        <text name="hw_bank_akte_kennen" text="– wir kennen uns"/>
+        <text name="hw_bank_akte_waechst" text="– der Betrieb wächst"/>
+        <text name="hw_bank_akte_sinkt" text="– die Umsätze gehen zurück"/>
+        <text name="hw_bank_akte_stetig" text="– regelmäßige Einnahmen"/>
+        <text name="hw_bank_akte_konto" text="– Konto oft im Minus"/>
+        <text name="hw_bank_akte_viele" text="– viele neue Verträge in kurzer Zeit"/>
+        <text name="hw_bank_akte_ruecklage" text="– hat Rücklagen bei uns"/>
+        <text name="hw_bank_akte_hk_ab" text="– baut den Hofkredit ab"/>
+        <text name="hw_bank_akte_hk_auf" text="– hat den Hofkredit aufgestockt"/>
+        <text name="hw_bank_akte_kuendigung_offen" text="– Vertrag gekündigt, Zahlungen noch offen"/>
+        <text name="hw_bank_akte_kuendigung" text="– Vertrag gekündigt, inzwischen erledigt (verliert mit der Zeit an Gewicht)"/>
+        <text name="hw_bank_akte_rueckgabe" text="– hat ein Fahrzeug zurückgegeben"/>
     </texts>
 </l10n>

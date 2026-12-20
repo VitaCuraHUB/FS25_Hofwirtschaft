@@ -129,3 +129,17 @@ Schritte 1–7 wie Nachtrag 0.3.96.
 
 2./8. Haushaltsrechnung: `Haushaltsrechnung: Raten bisher … + neu … > tragbar … (neuer Kunde: nur Finanzierungen)` – „Raten bisher" enthält dort nur noch die Fahrzeugfinanzierungen (0.3.97: 5204 = Hofkredit 4.944 + AVANT 260; jetzt 260). `(Einnahmen bekannt: Hofkredite und Finanzierungen)` heißt: Die Bank kennt drei Monate Einnahmen und rechnet alle Raten gegen den Anteil der Einnahmen.
 9. Keine Logzeile. Steuerberater bestellt, aber noch nicht Januar: Im Eintrag „Amt: Steuerprognose" steht „Dein Steuerberater ist bestellt …" und darunter der Monatsgewinn oder „Noch keine Zahlen". Aktiv wird er im Januar: `[amt] Steuerberater Hof 1 fuer Jahr n beauftragt (…)`.
+
+## Nachtrag 0.3.99 (neue Bonität, Stufe 1) – Schritte der Anleitung 0.3.99
+
+Alle Zeilen stehen im **Server**-Log (`[bank]`). Sie enthalten Zahlen der Bank – nicht an Alex weitergeben.
+
+- Beim ersten Start je Hof: `Hof n: Akte angelegt (Uebernahme): Kundenalter …, Gutschrift …, Eintraege …, alter Punktwert …`.
+- 2./3./5./6./7. Je Antrag: `Hof 1: Antrag <Datei> [(gebraucht)]: Preis …, Verkaufswert … (… % vom Preis, Quelle Spiel|Annahme), … % Anzahlung, … Monate, Einstufung …, Auslastung … % bei Grenze … % -> zusage|gegen|nein [(kleines Geschaeft)] [(Kulanz)] [(Gegenangebot nicht genannt)] [Gründe]`.
+  - **Messwert 1:** `Quelle Spiel` heißt, das Spiel hat den Verkaufswert genannt; `Quelle Annahme` heißt, die Rechnung des Spiels war nicht erreichbar (dann gilt 80 %). Bitte die Prozentzahl melden.
+  - Erwartet auf Alex' Hof: Schritt 2 `-> gegen (kleines Geschaeft)`, Schritt 3 `-> zusage (kleines Geschaeft)`, Schritt 5 `-> nein [hof, einnahmen]`, Schritt 7 `-> nein [ausweg, hof]`.
+- 3./6. Nach der Zusage: `Finanzierung n angenommen: …, Gebuehr …, abgeschlossen von '<Name>'` und **Messwert 2:** `Messwert: Verkaufswert des gelieferten Fahrzeugs laut Spiel … = … % vom Preis (vorher gerechnet: …)`. Steht bei `abgeschlossen von` nichts, nennt das Spiel den Namen nicht so, wie angenommen.
+- Die Vorab-Auskunft des Fensters schreibt nichts ins Log. Bleibt das Fenster bei „Die Bank rechnet …" stehen: im Server-Log nach `Vorab-Auskunft wirft` suchen, im Client-Log nach `Antwort fz_auskunft wirft`.
+- 11. Je Monatswechsel und Hof: `Hof n: Einstufung <Note> (Tendenz …), Punkte …, Kundenalter …[ (Monat ohne Spieler)], Serie …, Umsatz …[ (Einnahmen tragen den Sockel nicht)], Auslastung … %, Hofkredit-Spielraum frei|eng|zu`. `(Monat ohne Spieler)` darf nur bei Höfen stehen, von denen im ganzen Monat niemand verbunden war.
+- Tierkäufe: keine Logzeile. Ob sie gezählt werden, zeigt sich erst, wenn ein Hof Tiere kauft und der Umsatz in der Monatszeile nicht um den Kaufpreis steigt.
+- Schritte 9 und 10: wie Nachtrag 0.3.96 (Punkt 6) und 0.3.98 (Punkt 9).

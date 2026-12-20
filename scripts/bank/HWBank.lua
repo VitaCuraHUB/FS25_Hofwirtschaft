@@ -14,7 +14,7 @@
 
 HWBank = {
     ID = "bank",
-    SAVE_VERSION = 1,
+    SAVE_VERSION = 2,       -- 2: Akte der neuen Bonitaet (st.bon); aeltere Staende werden beim ersten Zugriff uebernommen
     BC_INDEX_OFFSET = 10,   -- BankCredit zaehlt Perioden als Jahr*12+Periode (IncomeTracker.lua:118-121);
                             -- HW.month() ist (Jahr-1)*12+Periode+2  ->  bcIndex = monat + 10
     ZINS_MIN = 0.5,         -- kein Kreditzins unter 0,5 %, auch nicht mit bester Zahlungshistorie
@@ -26,13 +26,14 @@ HWBank = {
 local B = HWBank
 
 HW.include("bank", "BankRegeln.lua")
-HW.include("bank", "BankBonitaet.lua")      -- reine Rechenlogik der neuen Bonitaet (ab 0.4.0); bis dahin nur von Tests benutzt
+HW.include("bank", "BankBonitaet.lua")      -- reine Rechenlogik der neuen Bonitaet (ab 0.3.99); bis dahin nur von Tests benutzt
 HW.include("bank", "BankZustand.lua")
 HW.include("bank", "BankHaken.lua")
 HW.include("bank", "BankMonat.lua")
 HW.include("bank", "BankAktionen.lua")
 HW.include("bank", "BankAnzeige.lua")
 HW.include("bank", "BankFinanz.lua")
+HW.include("bank", "BankAkte.lua")         -- Akte und Einstufung je Hof (ab 0.3.99)
 
 -- ------------------------------------------------------------------ Geld-Arten (Skript-Ladezeit)
 
@@ -49,6 +50,8 @@ HW.money.registerKind("bank_zinsertrag", { eigen = true, stat = "hwBankZinsertra
 HW.money.registerKind("bank_fz_anzahlung", { stat = "newVehiclesCost" })
 HW.money.registerKind("bank_fz_zins", { stat = "bankLoanInterest" })
 HW.money.registerKind("bank_fz_tilgung", { stat = "bankLoanPrincipal" })
+-- Vertragsgebuehr einer Finanzierung (ab 0.3.99): Kreditkosten wie der Zins
+HW.money.registerKind("bank_fz_gebuehr", { stat = "bankLoanInterest" })
 -- Festgeld anlegen/auszahlen: reine Umbuchung
 HW.money.registerKind("bank_festgeld", { eigen = true, stat = "hwBankFestgeld", tax = "neutral", bonitaet = false,
     textKey = "hw_bank_fin_festgeld" })
@@ -61,7 +64,7 @@ HW.registerModule({
     bausteine = { "B1", "B3", "B4", "B6", "B7", "B9", "B12" },
     needs = { redTape = false, bankCredit = true },
     saveVersion = B.SAVE_VERSION,
-    settings = {
+    settings = B.akte.settings({
         -- B1 Obergrenze je Hof: Anteil an der Bankkapazitaet in Prozent, harte Grenze wegen Float32
         { "B1", "hofAnteil", 100, 25, 100 },
         { "B1", "hofMax", 16000000, 0, 16000000 },
@@ -138,7 +141,7 @@ HW.registerModule({
         { "B4", "festgeldBeleihung", 80, 0, 100 },
         -- B12 Ampel: so viel Prozent der Abfluesse sollen als Polster uebrig bleiben
         { "B12", "puffer", 33, 0, 100 },
-    },
+    }),
     onRegister = function(ctx) B.onRegister(ctx) end,
     onBankReady = function(ctx) end,
     onStart = function(ctx) B.onStart(ctx) end,
@@ -152,10 +155,15 @@ HW.registerModule({
     -- nach einem Umbau in der Werkstatt hat ein Fahrzeug eine neue Objekt-Nummer: Sicht der Hoefe mit Finanzierung
     -- nachziehen (es geht nur etwas ueber die Leitung, wenn sich der Stand geaendert hat)
     onMinute = function()
-        for farmId, st in pairs(B.farms) do
-            if #(st.fz or {}) > 0 then HW.net.setState(B.ID, farmId) end
+        -- Sicht der Hoefe nachziehen: Objekt-Nummern finanzierter Fahrzeuge (Umbau in der Werkstatt) und die Luft fuer
+        -- Hofkredite (ein neuer Hofkredit ueber BankCredits Assistenten loest bei uns sonst nichts aus). Es geht nur
+        -- etwas ueber die Leitung, wenn sich der Stand geaendert hat.
+        for farmId in pairs(B.farms) do
+            pcall(B.akte.auffrischen, farmId)
+            HW.net.setState(B.ID, farmId)
         end
         B.finanz.minute()
+        B.akte.minute()
     end,
     selfTest = function(ctx) return B.selfTest(ctx) end,
     teardown = function(ctx) B.teardown(ctx) end,
@@ -187,6 +195,8 @@ end
 function B.onStart(ctx)
     B.installHooks()
     if HW.isServer() then
+        -- Tierkaeufe mitzaehlen: sie werden von den Einnahmen abgezogen (BankAkte.lua). UNGETESTET: Name der Statistik.
+        HW.money.onCharge(B.ID, "newAnimalsCost", B.akte.tierkauf)
         for _, farmId in ipairs(B.hofIds()) do
             B.hof(farmId)
             B.sende(farmId)

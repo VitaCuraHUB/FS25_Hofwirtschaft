@@ -1,4 +1,4 @@
--- FS25_Hofwirtschaft - Bank (Modul 4): Bonitaet und Kreditpruefung als REINE Funktionen (ab 0.4.0).
+-- FS25_Hofwirtschaft - Bank (Modul 4): Bonitaet und Kreditpruefung als REINE Funktionen (ab 0.3.99).
 -- Regelwerk: HOFWIRTSCHAFT-BONITAET-REGELWERK.md (Stand 20.12.2026, mit Alex' Entscheidungen aus Abschnitt 22).
 -- Kein Zugriff auf das Spiel, auf BankCredit oder auf HW. Alles kommt als Parameter herein.
 -- Gueltig fuer Luau (Spiel) und Lua 5.1 (Offline-Tests). Nur ASCII.
@@ -361,7 +361,9 @@ function Q.pruefe(a, p)
     local function antwort(art, w, extra)
         local r = { art = art, pct = w.pct, monate = w.monate, anzahlung = w.anzahlung, betrag = w.betrag, zins = w.zins,
             rate = w.rate, gebuehr = w.gebuehr, A = v.A, grenze = grenze, gruende = {}, ausweg = false, kulanz = false,
-            knapp = false, stumm = false }
+            knapp = false, stumm = false,
+            -- die gewaehlte Kombination, auch wenn die Antwort ein Gegenangebot ist (fuer die Anzeige im Kauffenster)
+            wahl = { pct = v.pct, monate = v.monate, anzahlung = v.anzahlung, betrag = v.betrag, zins = v.zins, rate = v.rate, gebuehr = v.gebuehr } }
         for k, x in pairs(extra or {}) do r[k] = x end
         return r
     end

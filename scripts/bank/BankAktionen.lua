@@ -28,9 +28,12 @@ local function dispoAntrag(farmId, st, mgr)
     local ok, grund = R.dispoAntrag({
         monat = monat, einnahmen = st.einnahmen, netto = st.netto,
         fenster = B.cfg("B3", "dispoFenster"), minUmsatzMonate = B.cfg("B3", "dispoUmsatzMonate"),
-        mahnStufe = st.mahn.stufe, sperre = st.sperre, score = st.score, minScore = B.cfg("B3", "dispoMinScore"),
+        mahnStufe = st.mahn.stufe, sperre = st.sperre,
+        score = 100, minScore = 0,
         sperrBis = st.dispo.sperrBis, bewilligt = st.dispo.bewilligt,
     })
+    -- ab 0.3.99: einen Dispo gibt es erst ab der Einstufung "solide" (die uebrigen Regeln des Antrags folgen in einer spaeteren Stufe)
+    if ok and (B.akte.von(farmId, st).stufe or 1) < 2 then ok, grund = false, "historie" end
     HW.log(B.ID, string.format("Hof %d: Dispo-Antrag -> %s", farmId, grund))
     if ok then
         local minimum = B.euroCfg("B3", "ueberzugMax")
@@ -272,6 +275,8 @@ function B.onAction(farmId, name, args, isAdmin, connection)
         ergebnis = festgeldNeu(farmId, st, mgr, args.betrag or args[1], tonumber(string.sub(name, 10)))
     elseif name == "festgeld_aufloesen" then
         ergebnis = festgeldAufloesen(farmId, st, args.id or args[1])
+    elseif name == "fz_auskunft" then
+        return B.finanz.auskunft(farmId, args, connection)
     elseif name == "fz_antrag" then
         return B.finanz.antrag(farmId, args, connection)
     elseif name == "fz_sonder" or name == "fz_abloesen" then

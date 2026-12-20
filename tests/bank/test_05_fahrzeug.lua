@@ -9,6 +9,7 @@ local function setup(o)
     Bank.ohneEinfuehrung()
     Stub.assets[1] = 100000
     st = B.hof(1)
+    Bank.kunde(1, 200000, 2)        -- genug Einnahmen: die Auslastung steht den Tests des alten Fahrzeugkredits nicht im Weg
 end
 local function aktion(farmId, name, args) return HW.net.runAction("bank", name, args or {}, farmId, false, nil) end
 local function fahrzeug(uid, name) return { uniqueId = uid, getFullName = function() return name end } end
@@ -102,20 +103,21 @@ T.eq(st.antwort, "hw_bank_antwort_fzk_ja", "danach ist eine neue Zusage moeglich
 
 -- ------------------------------------------------------------------ Ablehnungen: Grund in Alltagssprache, was ginge
 setup()
-st.schnitt, st.monate = 5000, 12        -- die Bank rechnet intern mit 40 % davon - das steht nirgends in der Anzeige
+Bank.kunde(1, 5000, 2)
 aktion(1, "fahrzeugkredit", { betrag = 150000, jahre = 5 })
 T.eq(st.antwort, "hw_bank_antwort_fzk_laufzeit", "Raten zu hoch, aber mit laengerer Laufzeit ginge es")
 T.eq(mgr.repository:getById(1), nil, "kein Kredit ausgezahlt"); T.eq(f1.money, 100000, "nichts gebucht")
 aktion(1, "fahrzeugkredit", { betrag = 150000, jahre = 20 })
 T.eq(st.antwort, "hw_bank_antwort_fzk_ja", "mit 20 Jahren klappt es wirklich")
 setup()
-st.schnitt, st.monate = 5000, 12
+Bank.kunde(1, 5000, 2)
 Stub.assets[1] = 2000000
 Bank.kredit(1, 400000, 240)             -- wer schon einen grossen Hofkredit hat ...
+B.akte.auffrischen(1)
 aktion(1, "fahrzeugkredit", { betrag = 200000, jahre = 5 })
 T.eq(st.antwort, "hw_bank_antwort_fzk_betrag", "... bekommt nicht einfach noch einen 200.000-Euro-Drescher")
 T.eq(f1.money, 100000, "nichts gebucht")
-st.schnitt = 100000
+Bank.kunde(1, 100000, 2)
 aktion(1, "fahrzeugkredit", { betrag = 200000, jahre = 5 })
 T.eq(st.antwort, "hw_bank_antwort_fzk_ja", "nimmt der Hof genug ein, geht derselbe Kredit")
 setup()

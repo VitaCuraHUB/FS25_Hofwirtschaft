@@ -59,8 +59,8 @@ Bank.ohneEinfuehrung()
 bcLage()
 local B = HWBank
 local st = B.hof(1)
-st.score = 75
-st.schnitt, st.monate = 12347, 12       -- Stand letzter Monatswechsel (auffaellige Zahl, siehe unten)
+Bank.kunde(1, 17777, 3)                 -- Einstufung gut; 17.777 Umsatz im Monat (auffaellige Zahl, siehe unten)
+T.eq(st.bon.hkLuft, 3048, "Ausgangslage: Luft fuer neue Hofkredit-Raten")
 st.festgeld[1] = { id = 1, betrag = 50000, laufzeit = 12, start = 3, ende = 15, satz100 = 250 }
 local conn = Stub.newConnection(1, false)
 local fremd = Stub.newConnection(2, false)
@@ -73,15 +73,19 @@ for _, p in ipairs(pakete(fremd, "bank")) do
 end
 local S1 = rechne()
 T.ok(S1.ok1 == true, "Server: 100.000 auf 5 Jahre wird zugesagt")
-T.ok(S1.ok4 == false and S1.grund4 == "risk_refused", "Server: 250.000 auf 5 Jahre scheitert an der Haushaltspruefung")
-T.ok(S1.zins1 < 3.5, "Server: Score 75 macht den Kredit guenstiger")
-T.ok(S1.rahmen > 2000000, "Server: Score 75 hebt den Rahmen")
+T.ok(S1.ok4 == false and S1.grund4 == "risk_refused", "Server: 250.000 auf 5 Jahre scheitert an der Auslastung")
+T.ok(S1.zins1 < 3.5, "Server: Einstufung gut macht den Kredit guenstiger")
 local W = { core1 = letztes(conn, "core"), bank1 = letztes(conn, "bank"), S1 = S1 }
 
 -- die Regel reist nicht als lesbarer Text im Menue-Zustand
 local menu = HW.menu.encode(1)
-T.ok(string.find(menu, "12347", 1, true) == nil, "Menue-Zustand enthaelt die Einnahmen laut Bank nicht")
-T.ok(string.find(menu, "4938", 1, true) == nil and string.find(menu, "4939", 1, true) == nil, "Menue-Zustand enthaelt die Belastungsgrenze nicht")
+T.ok(string.find(menu, "17777", 1, true) == nil, "Menue-Zustand enthaelt die Einnahmen laut Bank nicht")
+T.ok(string.find(menu, "3048", 1, true) == nil, "Menue-Zustand enthaelt die Luft fuer Hofkredite nicht")
+T.ok(string.find(menu, "hw_bank_note_3", 1, true) ~= nil, "Menue-Zustand nennt die Einstufung in Worten")
+-- die Zahlen der Bank reisen nicht mit den Einstellungen zum Spieler-PC
+local kern = HW.settings.encodeCore()
+T.ok(string.find(kern, "bon_", 1, true) == nil, "Zustand core enthaelt keine Einstellung der Bonitaet")
+T.ok(string.find(kern, "ueberzugMax", 1, true) ~= nil or next(HW.settings.values) == nil, "andere Einstellungen reisen weiter mit")
 T.ok(string.find(menu, "quote", 1, true) == nil, "Menue-Zustand nennt keine Quote")
 
 -- Kreditsperre
@@ -98,10 +102,11 @@ T.near(W.S3.rahmen, 2000000 + 50000 * 0.8 - 150000 + Bank.mgr().incomeTracker:ge
 -- Einstellung geaendert: Quote und Obergrenze
 HW.settings.setOn("B6", true)
 Bank.ohneEinfuehrung()
-HW.settings.set("B9", "quote", 60)
+Bank.kunde(1, 40000, 3)
+B.sende(1)
 HW.settings.set("B1", "hofAnteil", 40)
-W.core4, W.S4 = letztes(conn, "core"), rechne()
-T.ok(W.S4.ok4 == true, "Server: mit 60 % geht der grosse Kredit")
+W.bank4, W.core4, W.S4 = letztes(conn, "bank"), letztes(conn, "core"), rechne()
+T.ok(W.S4.ok4 == true, "Server: mit mehr Umsatz geht der grosse Kredit")
 T.eq(W.S4.hofgrenze, 2000000, "Server: Obergrenze 40 %")
 -- negatives Konto
 Bank.setzeKonto(1, -30000)
@@ -125,9 +130,9 @@ T.ok(vorher.rahmen ~= W.S1.rahmen, "ohne Zustand rechnet der Client wie BankCred
 
 Stub.deliver(W.core1, Stub.serverConnection)
 Stub.deliver(W.bank1, Stub.serverConnection)
-T.eq(B.sicht(1).score, 75, "Client: Score angekommen"); T.eq(B.sicht(1).festgeld, 50000, "Client: Festgeldsumme angekommen")
+T.eq(B.sicht(1).stufe, 3, "Client: Einstufung angekommen"); T.eq(B.sicht(1).hkLuft, 3048, "Client: Luft fuer Hofkredite angekommen"); T.eq(B.sicht(1).festgeld, 50000, "Client: Festgeldsumme angekommen")
 T.eq(next(B.farms), nil, "Client fuehrt keinen eigenen Hof-Zustand")
-local n = gleich(W.S1, rechne(), "Lage 1 (Score 75, Haushaltspruefung, Festgeld)")
+local n = gleich(W.S1, rechne(), "Lage 1 (Einstufung gut, Auslastung, Festgeld)")
 T.ok(n >= 28, "Lage 1: " .. n .. " Werte verglichen")
 
 Stub.deliver(W.bank2, Stub.serverConnection)
@@ -137,8 +142,9 @@ Stub.deliver(W.bank3, Stub.serverConnection)
 Stub.deliver(W.core3, Stub.serverConnection)
 gleich(W.S3, rechne(), "Lage 3 (hwSet B6 aus, ohne Neuverbinden)")
 
+Stub.deliver(W.bank4, Stub.serverConnection)
 Stub.deliver(W.core4, Stub.serverConnection)
-gleich(W.S4, rechne(), "Lage 4 (Quote 60 %, Obergrenze 40 %)")
+gleich(W.S4, rechne(), "Lage 4 (mehr Umsatz, Obergrenze 40 %)")
 
 Bank.setzeKonto(1, -30000)      -- der Kontostand wird vom Spiel selbst abgeglichen
 gleich(W.S5, rechne(), "Lage 5 (Konto im Minus)")

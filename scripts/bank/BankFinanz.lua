@@ -16,27 +16,18 @@
 
 local B = HWBank
 local R = HWBankRegeln
+local Q = HWBankBonitaet
 
 local F = {}
 B.finanz = F
 
-F.ANZAHLUNGEN = { 0, 10, 20, 30, 50 }
-F.LAUFZEITEN = { 12, 24, 36, 48, 60, 84 }
+F.ANZAHLUNGEN = { 0, 10, 20, 30, 40, 50 }
+F.LAUFZEITEN = { 12, 24, 36, 48, 60, 72, 84 }
 F.SONDER = { 1000, 2500, 5000, 10000, 25000, 50000 }
 
 local function round(x) return math.floor((tonumber(x) or 0) + 0.5) end
 
 -- ------------------------------------------------------------------ Rechnen (rein, S und C gleich)
-
--- Zins in Prozent pro Jahr. p = { basis, aufschlag, anzBonus (je 10 % Anzahlung), anzBonusMax, lzAufschlag (je Jahr ueber 2), scoreDelta }
-function F.zins(anzahlungProzent, monate, p)
-    local z = (p.basis or 0) + (p.aufschlag or 0)
-    z = z - math.min((anzahlungProzent or 0) / 10 * (p.anzBonus or 0), p.anzBonusMax or 0)
-    z = z + math.max(0, ((monate or 0) - 24) / 12) * (p.lzAufschlag or 0)
-    z = z + (p.scoreDelta or 0)
-    if z < 1 then z = 1 end
-    return math.floor(z * 100 + 0.5) / 100
-end
 
 -- gleichbleibende Monatsrate (Annuitaet), ganze Euro, aufgerundet
 function F.rate(betrag, zins, monate)
@@ -66,36 +57,6 @@ function F.plan(rest, zins, rate)
         rest = neu
     end
     return monate, summe
-end
-
--- Angebot fuer einen Kaufpreis
-function F.angebot(preis, anzahlungProzent, monate, p)
-    local anzahlung = round(preis * anzahlungProzent / 100)
-    local betrag = preis - anzahlung
-    local zins = F.zins(anzahlungProzent, monate, p)
-    local rate = F.rate(betrag, zins, monate)
-    local _, summe = F.plan(betrag, zins, rate)
-    return { anzahlung = anzahlung, betrag = betrag, zins = zins, rate = rate, gesamt = anzahlung + summe, monate = monate }
-end
-
--- ------------------------------------------------------------------ Parameter (S und C)
-
--- Zins-Parameter fuer einen Hof. Die Bonitaet kommt aus der Zahlungshistorie (B6), auf dem Client aus dem Zustand.
--- gebraucht = Gebrauchtangebot: etwas mehr Zins (Wunsch Alex 20.12.2026)
-function F.parameter(farmId, gebraucht)
-    local score = R.SCORE_START
-    local sicht = B.sicht(farmId)
-    if sicht ~= nil and type(sicht.score) == "number" then score = sicht.score end
-    local delta = 0
-    if B.b6Wirkt() then delta = R.scoreZinsDelta(score, B.scoreP()) or 0 end
-    return {
-        basis = B.basisZins(B.manager()) or 3.5,
-        aufschlag = (B.cfg("B9", "fzAufschlag") or 2) + (gebraucht and (B.cfg("B9", "fzGebrauchtAufschlag") or 1) or 0),
-        anzBonus = B.cfg("B9", "fzAnzBonus") or 0.5,
-        anzBonusMax = B.cfg("B9", "fzAnzBonusMax") or 1.5,
-        lzAufschlag = B.cfg("B9", "fzLzAufschlag") or 0.25,
-        scoreDelta = delta,
-    }, score
 end
 
 function F.liste(farmId)
@@ -135,55 +96,13 @@ local function finde(farmId, id)
     return nil
 end
 
-local function schliessen(farmId, st, index, grund)
+-- sauber = die Finanzierung ist ordentlich zu Ende gebracht (abbezahlt, abgeloest, mit Abloesung verkauft): Das merkt
+-- sich die Akte. Nicht sauber: versteigert, Abbau.
+local function schliessen(farmId, st, index, grund, sauber)
     local f = st.fz[index]
     table.remove(st.fz, index)
+    if sauber and f.pfand ~= 2 then B.akte.beendet(farmId, st, f) end
     HW.log(B.ID, string.format("Hof %d: Finanzierung %d (%s) beendet: %s", farmId, f.id, tostring(f.name), grund))
-end
-
--- ------------------------------------------------------------------ Antrag (Server)
-
--- Antworten der Bank auf einen Antrag gehen als Fenster mit OK an den Spieler, der gefragt hat (F.conn)
-local function ablehnen(farmId, key, grund, ...)
-    HW.log(B.ID, string.format("Hof %d: Finanzierung abgelehnt (%s)", farmId, grund))
-    HW.notifyTo(F.conn, farmId, "fenster", key, ...)
-    return false
-end
-
--- ------------------------------------------------------------------ Risiko der Bank (Server)
--- Wunsch Alex (20.12.2026): keine starre Stueckzahl, sondern das Risiko bei Totalausfall ueber ALLE laufenden
--- Finanzierungen zusammen. Die Bank rechnet je Fahrzeug: Restsumme minus dem, was sie beim Verwerten sicher
--- wiederbekaeme (ein fester Teil des Kaufpreises, mit dem Alter etwas weniger). Was uebrig bleibt, ist ungedeckt.
--- Die Summe des Ungedeckten darf den Rahmen nicht uebersteigen, den die Bank dem Hof zutraut (Grundbetrag plus
--- einige durchschnittliche Monatseinnahmen, je nach Bonitaet). Die Zahlen bleiben verdeckt (kein Text nennt sie).
-
--- Verwertungswert eines finanzierten Fahrzeugs aus Sicht der Bank
-function F.sicherheit(preis, monateAlt)
-    local quote = (B.cfg("B9", "fzSicherheit") or 60) / 100
-    local alter = math.max(0, monateAlt or 0)
-    return round((preis or 0) * quote * math.max(0.5, 1 - (B.cfg("B9", "fzSicherheitMonat") or 1) / 100 * alter))
-end
-
--- ungedeckter Teil aller laufenden Finanzierungen des Hofs
-function F.ungedeckt(st, monat)
-    local summe = 0
-    for _, f in ipairs((st and st.fz) or {}) do
-        local wert = (f.uid ~= nil and f.uid ~= "") and F.sicherheit(f.preis, (monat or 0) - (f.start or 0)) or 0
-        summe = summe + math.max(0, (f.rest or 0) - wert)
-    end
-    return summe
-end
-
--- so viel Ungedecktes traut die Bank dem Hof zu
-function F.rahmen(st, score)
-    local r = B.euroCfg("B9", "fzRisikoBasis") or 20000
-    if (st.monate or 0) >= (B.cfg("B9", "minMonate") or 3) then
-        r = r + (B.cfg("B9", "fzRisikoMonate") or 4) * math.max(0, tonumber(st.schnitt) or 0)
-    end
-    if B.b6Wirkt() and type(score) == "number" then
-        r = r * math.max(0.5, math.min(1.5, score / math.max(1, R.SCORE_START)))
-    end
-    return round(r)
 end
 
 -- hoechste Zahl hintereinander nicht bezahlter Raten ueber alle Finanzierungen des Hofs
@@ -193,17 +112,9 @@ function F.offen(st)
     return max
 end
 
--- Bonus fuer eine sauber beendete Finanzierung: wie beim Hofkredit erst ab einer Mindestzahl gezahlter Raten und
--- nach Groesse gestaffelt (Durchsicht M5: sonst liesse sich Bonitaet mit "finanzieren und sofort abloesen" kaufen)
-local function bonus(st, farmId, f, grund)
-    if (f.verpasst or 0) > 0 then return 0 end
-    local punkte = R.scoreTilgung(f.betrag or 0, f.gezahlt or 0, {
-        klein = B.euroCfg("B6", "tilgKlein"), gross = B.euroCfg("B6", "tilgGross"),
-        plusKlein = B.cfg("B6", "tilgPlusKlein") or 0, plusGross = B.cfg("B6", "tilgPlusGross") or 0,
-        minRaten = B.cfg("B6", "tilgMinRaten") or 0 })
-    if punkte > 0 then B.scoreAendernHof(st, farmId, punkte, grund) end
-    return punkte
-end
+-- ------------------------------------------------------------------ Pruefung (Server, ab 0.3.99)
+-- Die Entscheidung trifft die reine Rechenlogik (BankBonitaet.lua: Q.pruefe) mit der Lage des Hofs (BankAkte.lua).
+-- Hier: Fahrzeug und Preis des SERVERS bestimmen, Lage sammeln, Antwort in Worte fassen, bei Zusage ausliefern.
 
 -- Auslieferung laeuft? Die Sperre verfaellt nach 60 Sekunden, falls der Rueckruf des Spiels nie kommt.
 local function laeuft()
@@ -214,6 +125,139 @@ local function laeuft()
         return false
     end
     return true
+end
+
+local function stufeGueltig(pct, monate)
+    for _, a in ipairs(F.ANZAHLUNGEN) do
+        for _, m in ipairs(F.LAUFZEITEN) do
+            if a == pct and m == monate then return true end
+        end
+    end
+    return false
+end
+
+-- Fahrzeug, Preis, Ausstattung und Verkaufswert aus Sicht des Servers.
+-- Liefert fzg = { item, xml, preis, cfg, angebot, gebraucht, wert, wertQuelle } oder nil, textschluessel, grund.
+function F.fahrzeug(farmId, args)
+    if type(args.xml) ~= "string" then return nil, "hw_bank_fin_fehler", "Eingabe" end
+    local item = HW.vehicles.resolveItem(args.xml)
+    if item == nil then return nil, "hw_bank_fin_unbekannt", "Fahrzeug im Laden des Servers nicht gefunden: " .. tostring(args.xml) end
+    local gebraucht = type(args.sale) == "table"
+    local preis, cfg, angebot = nil, nil, nil
+    if gebraucht then
+        -- Gebrauchtangebot: Preis, Ausstattung und Zustand kommen aus dem Angebot des SERVERS
+        angebot = HW.vehicles.findSale(item, args.sale)
+        if angebot == nil then return nil, "hw_bank_fin_angebot_weg", "Gebrauchtangebot nicht (mehr) da" end
+        preis = round(angebot.price)
+        cfg = HW.vehicles.saleConfig(angebot)
+    else
+        -- Neufahrzeug: Ausstattung der Form nach pruefen, Unbekanntes weglassen, Preis selbst rechnen
+        local roh = type(args.cfg) == "table" and args.cfg or {}
+        if not HW.vehicles.configOk(item, roh) then return nil, "hw_bank_fin_geaendert", "Ausstattung nicht lesbar" end
+        local weg
+        cfg, weg = HW.vehicles.configClean(item, roh)
+        if #weg > 0 and not args.leise then
+            HW.log(B.ID, string.format("Hof %d: Ausstattung, die der Server an %s nicht kennt, weggelassen: %s", farmId, tostring(args.xml), table.concat(weg, ", ")))
+        end
+        local grund
+        preis, item, grund = HW.vehicles.priceOf(args.xml, cfg, true)
+        if preis == nil then return nil, "hw_bank_fin_geaendert", "Preis nicht berechenbar (" .. tostring(grund) .. ")" end
+    end
+    if preis == nil or preis <= 0 then return nil, "hw_bank_fin_unbekannt", "kein Preis" end
+    if args.preis ~= nil and math.abs((tonumber(args.preis) or -1e9) - preis) > 1 then
+        return nil, "hw_bank_fin_geaendert", string.format("Preis weicht ab: gezeigt %s, Server %d", tostring(args.preis), preis)
+    end
+    -- Verkaufswert direkt nach dem Kauf: daraus rechnet die Bank ihre Sicherheit. Gebraucht: Neupreis als Grundlage,
+    -- Alter und Betriebsstunden des Angebots; nie mehr als der bezahlte Preis.
+    local neupreis = preis
+    if gebraucht then neupreis = HW.vehicles.priceOf(item.xmlFilename or args.xml, cfg) or tonumber(item.price) or preis end
+    local wert, quelle = HW.vehicles.sellValue(item, neupreis, angebot), "Spiel"
+    if wert == nil then
+        wert, quelle = preis * (B.cfg("B6", "bon_wertAnnahme") or 80) / 100, "Annahme"
+    end
+    wert = math.min(round(wert), preis)
+    return { item = item, xml = item.xmlFilename or args.xml, preis = preis, cfg = cfg, angebot = angebot, gebraucht = gebraucht,
+        wert = wert, wertQuelle = quelle }
+end
+
+-- Entscheidung der Bank fuer eine Wahl. Liefert r (Q.pruefe), b (Akte).
+function F.entscheide(farmId, st, fzg, pct, monate)
+    local mgr = B.manager()
+    local monat = HW.month()
+    local b, l, p = B.akte.rechne(farmId, st, mgr, monat, false)
+    local r = Q.pruefe({
+        preis = fzg.preis, pct = pct, monate = monate, gebraucht = fzg.gebraucht, wertNeu = fzg.wert,
+        stufe = b.stufe, n = b.n, sperre = B.akte.sperre(st), mahnStufe = st.mahn ~= nil and st.mahn.stufe or 0,
+        auswegZahl = B.akte.auswegZahl(farmId, st), basisZins = B.basisZins(mgr) or 3.5,
+        H = l.H, vertraege = l.vertraege, R = l.R, dispo = l.dispo, umsatz = l.umsatz, q = l.q,
+        z1 = Q.zufall(b.saat, farmId, fzg.xml, monat, "kulanz"), z2 = Q.zufall(b.saat, farmId, fzg.xml, monat, "gegen"),
+        anzahlungen = F.ANZAHLUNGEN, laufzeiten = F.LAUFZEITEN,
+    }, p)
+    return r, b
+end
+
+-- Antwort der Bank als Text-Zelle (Textschluessel mit Platzhaltern; der Spieler-PC setzt sie in seiner Sprache zusammen).
+-- Keine Zahl der Bank - nur das Angebot selbst.
+function F.antwortText(r)
+    if r.art == "zusage" then
+        if r.ausweg then return { key = "hw_bank_bon_z_ausweg" } end
+        if r.kulanz then return { key = "hw_bank_bon_z_kulanz" } end
+        return { key = "hw_bank_bon_z_ok" }
+    end
+    if r.art == "gegen" then
+        local andereLaufzeit = r.monate ~= r.wahl.monate
+        if r.ausweg then
+            if andereLaufzeit then return { key = "hw_bank_bon_a_ausweg_lz", r.monate, r.pct } end
+            return { key = "hw_bank_bon_a_ausweg", r.pct }
+        end
+        if andereLaufzeit then return { key = "hw_bank_bon_a_lz", r.monate, r.pct } end
+        return { key = "hw_bank_bon_a_anz", r.pct }
+    end
+    local knapp = r.knapp and "hw_bank_bon_knapp" or "hw_bank_bon_deutlich"
+    local zellen = {}
+    for i, g in ipairs(r.gruende) do zellen[i] = { key = "hw_bank_bon_g_" .. g, knapp } end
+    if #zellen >= 2 then return { key = "hw_bank_bon_zwei", zellen[1], zellen[2] } end
+    return zellen[1] or { key = "hw_bank_fin_nein" }
+end
+
+local AMPEL = { zusage = "gruen", gegen = "gelb", nein = "rot" }
+
+-- Vorab-Auskunft fuers Kauffenster: kostet nichts, zaehlt nirgends. Antwort geht nur an den Spieler, der fragt.
+-- args = { xml, anzahlung, monate, cfg [, preis, sale, nr] }
+function F.auskunft(farmId, args, connection)
+    if not HW.isServer() then return false end
+    local antwort = { nr = tonumber(args.nr) or 0, ampel = "rot" }
+    local ok, err = pcall(function()
+        local pct, monate = tonumber(args.anzahlung), tonumber(args.monate)
+        if not B.an("B9") then antwort.text = { key = "hw_bank_fin_aus" } return end
+        if not HW.net.hasPermission(connection, farmId, "BUY_VEHICLE") then antwort.text = { key = "hw_bank_fin_recht" } return end
+        if not stufeGueltig(pct, monate) then antwort.text = { key = "hw_bank_fin_fehler" } return end
+        args.leise = true
+        local fzg, key = F.fahrzeug(farmId, args)
+        if fzg == nil then antwort.text = { key = key } return end
+        if not HW.vehicles.rulesAllow(farmId, fzg.item) then antwort.text = { key = "hw_bank_fin_regeln" } return end
+        local _, st = F.liste(farmId)
+        local r = F.entscheide(farmId, st, fzg, pct, monate)
+        local w = r.wahl
+        local _, summe = F.plan(w.betrag, w.zins, w.rate)
+        antwort.ampel = AMPEL[r.art] or "rot"
+        antwort.text = F.antwortText(r)
+        antwort.anzahlung, antwort.betrag, antwort.zins, antwort.rate, antwort.gebuehr = w.anzahlung, w.betrag, w.zins, w.rate, w.gebuehr
+        antwort.gesamt = w.anzahlung + summe + w.gebuehr
+    end)
+    if not ok then
+        HW.warnOnce("fzauskunft", "Vorab-Auskunft wirft: " .. tostring(err))
+        antwort.text = { key = "hw_bank_fin_fehler" }
+    end
+    HW.net.reply(connection, farmId, "fz_auskunft", antwort)
+    return true
+end
+
+-- Antworten der Bank auf einen Antrag gehen als Fenster mit OK an den Spieler, der gefragt hat (F.conn)
+local function ablehnen(farmId, key, grund, ...)
+    HW.log(B.ID, string.format("Hof %d: Finanzierung abgelehnt (%s)", farmId, grund))
+    HW.notifyTo(F.conn, farmId, "fenster", key, ...)
+    return false
 end
 
 -- args = { xml, anzahlung (Prozent), monate, cfg [, preis, rate, sale = { id, preis, op }] }
@@ -233,112 +277,45 @@ end
 
 function F.antragIntern(farmId, args, connection)
     if not B.an("B9") then return ablehnen(farmId, "hw_bank_fin_aus", "B9 aus") end
-    -- dasselbe Hof-Recht wie beim normalen Kauf (Durchsicht S6)
+    -- jeder mit dem Hof-Recht "Fahrzeuge kaufen" darf finanzieren (Entscheidung Alex 20.12.2026)
     if not HW.net.hasPermission(connection, farmId, "BUY_VEHICLE") then return ablehnen(farmId, "hw_bank_fin_recht", "kein Recht 'Fahrzeuge kaufen' im Hof") end
     local list, st = F.liste(farmId)
     local pct, monate = tonumber(args.anzahlung), tonumber(args.monate)
-    local okStufe = false
-    for _, a in ipairs(F.ANZAHLUNGEN) do
-        for _, m in ipairs(F.LAUFZEITEN) do
-            if a == pct and m == monate then okStufe = true end
-        end
-    end
-    if not okStufe or type(args.xml) ~= "string" then return ablehnen(farmId, "hw_bank_fin_fehler", "Eingabe") end
+    if not stufeGueltig(pct, monate) then return ablehnen(farmId, "hw_bank_fin_fehler", "Eingabe") end
     if laeuft() then return ablehnen(farmId, "hw_bank_fin_wartet", "Auslieferung laeuft") end
-    local item = HW.vehicles.resolveItem(args.xml)
-    if item == nil then
-        return ablehnen(farmId, "hw_bank_fin_unbekannt", "Fahrzeug im Laden des Servers nicht gefunden: " .. tostring(args.xml))
+    local fzg, key, grund = F.fahrzeug(farmId, args)
+    if fzg == nil then
+        if key == "hw_bank_fin_geaendert" then B.sende(farmId) end
+        return ablehnen(farmId, key, grund)
     end
-    local gebraucht = type(args.sale) == "table"
-    local preis, cfg, angebot = nil, nil, nil
-    if gebraucht then
-        -- Gebrauchtangebot: Preis, Ausstattung und Zustand kommen aus dem Angebot des SERVERS
-        angebot = HW.vehicles.findSale(item, args.sale)
-        if angebot == nil then return ablehnen(farmId, "hw_bank_fin_angebot_weg", "Gebrauchtangebot nicht (mehr) da") end
-        preis = round(angebot.price)
-        cfg = HW.vehicles.saleConfig(angebot)
-    else
-        -- Neufahrzeug: Ausstattung der Form nach pruefen, Unbekanntes weglassen, Preis selbst rechnen. Weicht er
-        -- vom gezeigten ab, greift unten "Angebot hat sich geaendert" (kein Rueckfall auf den Grundpreis).
-        local roh = type(args.cfg) == "table" and args.cfg or {}
-        if not HW.vehicles.configOk(item, roh) then return ablehnen(farmId, "hw_bank_fin_geaendert", "Ausstattung nicht lesbar") end
-        local weg
-        cfg, weg = HW.vehicles.configClean(item, roh)
-        if #weg > 0 then HW.log(B.ID, string.format("Hof %d: Ausstattung, die der Server an %s nicht kennt, weggelassen: %s", farmId, tostring(args.xml), table.concat(weg, ", "))) end
-        local grund
-        preis, item, grund = HW.vehicles.priceOf(args.xml, cfg, true)
-        if preis == nil then return ablehnen(farmId, "hw_bank_fin_geaendert", "Preis nicht berechenbar (" .. tostring(grund) .. ")") end
-    end
-    if preis == nil or preis <= 0 then return ablehnen(farmId, "hw_bank_fin_unbekannt", "kein Preis") end
+    local preis, gebraucht = fzg.preis, fzg.gebraucht
     -- Kaufsperre der Serverregeln gilt auch hier (nur gelesen, ServerRules bleibt unveraendert)
-    if not HW.vehicles.rulesAllow(farmId, item) then return ablehnen(farmId, "hw_bank_fin_regeln", "Serverregeln sperren den Kauf") end
-    if #list >= (B.cfg("B9", "fzAnzahlMax") or 8) then return ablehnen(farmId, "hw_bank_fin_viele", "zu viele") end
+    if not HW.vehicles.rulesAllow(farmId, fzg.item) then return ablehnen(farmId, "hw_bank_fin_regeln", "Serverregeln sperren den Kauf") end
 
-    local p, score = F.parameter(farmId, gebraucht)
-    local a = F.angebot(preis, pct, monate, p)
-    -- der Spieler hat Preis und Rate bestaetigt: rechnet der Server anders (Umbau, Angebot, veralteter Stand), ablehnen
-    local gezeigt = (args.preis ~= nil and math.abs((tonumber(args.preis) or -1e9) - preis) > 1)
-        or (args.rate ~= nil and tonumber(args.rate) ~= a.rate)
-    if gezeigt then
+    local r, b = F.entscheide(farmId, st, fzg, pct, monate)
+    -- Messwert fuers Regelwerk und nachvollziehbare Entscheidung: steht NUR im Server-Log
+    HW.log(B.ID, string.format("Hof %d: Antrag %s%s: Preis %d, Verkaufswert %d (%.0f %% vom Preis, Quelle %s), %d %% Anzahlung, %d Monate, Einstufung %s, Auslastung %.1f %% bei Grenze %.0f %% -> %s%s%s%s [%s]",
+        farmId, tostring(fzg.xml), gebraucht and " (gebraucht)" or "", preis, fzg.wert, fzg.wert / preis * 100, fzg.wertQuelle, pct, monate,
+        Q.NOTEN[b.stufe + 1], r.A == math.huge and 999 or r.A * 100, r.grenze * 100, r.art, r.ausweg and " (kleines Geschaeft)" or "",
+        r.kulanz and " (Kulanz)" or "", r.stumm and " (Gegenangebot nicht genannt)" or "", table.concat(r.gruende, ", ")))
+    -- der Spieler hat eine Rate gesehen: rechnet der Server anders (veralteter Stand), ablehnen
+    if args.rate ~= nil and tonumber(args.rate) ~= r.wahl.rate then
         B.sende(farmId)
-        HW.log(B.ID, string.format("Hof %d: Angebot weicht ab: gezeigt Preis %s / Rate %s, Server Preis %d / Rate %d", farmId,
-            tostring(args.preis), tostring(args.rate), preis, a.rate))
+        HW.log(B.ID, string.format("Hof %d: Angebot weicht ab: gezeigt Rate %s, Server Rate %d", farmId, tostring(args.rate), r.wahl.rate))
         return ablehnen(farmId, "hw_bank_fin_geaendert", "Angebot weicht ab")
     end
-    if a.betrag < (B.euroCfg("B9", "fzMin") or 0) then return ablehnen(farmId, "hw_bank_fin_klein", "Betrag zu klein") end
-    -- Obergrenzen, unabhaengig von der Haushaltspruefung (Durchsicht S5)
-    local max, summeMax = B.euroCfg("B9", "fzMax"), B.euroCfg("B9", "fzSummeMax")
-    if max > 0 and a.betrag > max then return ablehnen(farmId, "hw_bank_fin_gross", "ueber dem Hoechstbetrag", { geld = max }) end
-    if summeMax > 0 and F.restSumme(farmId) + a.betrag > summeMax then
-        return ablehnen(farmId, "hw_bank_fin_summe", "Summe aller Finanzierungen zu hoch", { geld = summeMax })
+    if r.art ~= "zusage" then
+        return ablehnen(farmId, "hw_bank_bon_eins", r.art == "gegen" and "Gegenangebot" or "Ablehnung", F.antwortText(r))
     end
-    -- Entscheidung "anhand der Bonitaet": Kreditsperre, offene Mahnung, offene Raten, schwache Zahlungshistorie
-    if st.sperre or (st.mahn ~= nil and st.mahn.stufe >= 2) or F.offen(st) >= 2 then
-        return ablehnen(farmId, "hw_bank_fin_nein_mahnung", "Sperre/Mahnung/offene Raten")
-    end
-    -- neuer Kunde (noch keine Einnahmen-Historie) oder Einfuehrungsphase: die Haushaltspruefung sagt dort immer Ja,
-    -- deshalb verlangt die Bank eine Mindestanzahlung
-    if HW.intro("B9") or (st.monate or 0) < (B.cfg("B9", "minMonate") or 3) then
-        local minPct = B.cfg("B9", "fzNeuAnzahlung") or 30
-        if pct < minPct then return ablehnen(farmId, "hw_bank_fin_neu", "neuer Kunde: Anzahlung zu klein", tostring(minPct)) end
-    end
-    if B.b6Wirkt() and score < (B.cfg("B9", "fzMinScore") or 30) then return ablehnen(farmId, "hw_bank_fin_nein", "Score") end
-    -- Risiko ueber alle Finanzierungen zusammen (ersetzt "neuer Kunde: nur eine")
-    local monatJetzt = HW.month()
-    local bestand, neu = F.ungedeckt(st, monatJetzt), math.max(0, a.betrag - F.sicherheit(preis, 0))
-    local rahmen = F.rahmen(st, score)
-    if bestand + neu > rahmen then
-        HW.log(B.ID, string.format("Hof %d: Risiko zu hoch: ungedeckt bisher %d + neu %d > Rahmen %d", farmId, bestand, neu, rahmen))
-        return ablehnen(farmId, #list > 0 and "hw_bank_fin_risiko" or "hw_bank_fin_risiko_erste", "Gesamtrisiko")
-    end
-    -- verdeckte Haushaltsrechnung (Wunsch Alex 20.12.2026: sonst liessen sich endlos Kleingeraete finanzieren):
-    -- alle Monatsraten des Hofs (Hofkredite + Finanzierungen + neu) gegen das, was der Hof tragen kann. Kennt die
-    -- Bank die Einnahmen (Historie vorhanden, Einfuehrung vorbei): ein Anteil der durchschnittlichen Monatseinnahmen.
-    -- Sonst: ein fester Betrag, den sie jedem neuen Hof zutraut - und dort zaehlen NUR die Fahrzeugfinanzierungen
-    -- (Lauf 0.3.97: die Rate des Hofkredits, den jeder Hof aus dem Startdarlehen mitbringt, sperrte sonst jede
-    -- Finanzierung). Die Zahlen nennt kein Text; die Texte sagen aber, WAS mitgerechnet wurde.
-    do
-        local mgr = B.manager()
-        local kennt = not HW.intro("B9") and (st.monate or 0) >= (B.cfg("B9", "minMonate") or 3)
-        local raten = kennt and B.ratenBestand(farmId, mgr and mgr.repository) or F.raten(farmId)
-        local grenze = kennt and (tonumber(st.schnitt) or 0) * (B.cfg("B9", "quote") or 0) / 100 or (B.euroCfg("B9", "fzRatenNeu") or 0)
-        if (kennt or grenze > 0) and raten + a.rate > grenze then
-            -- was stattdessen ginge - ohne eine Zahl zu nennen
-            local laenger = F.angebot(preis, pct, F.LAUFZEITEN[#F.LAUFZEITEN], p)
-            local ginge = monate < F.LAUFZEITEN[#F.LAUFZEITEN] and raten + laenger.rate <= grenze
-            HW.log(B.ID, string.format("Hof %d: Haushaltsrechnung: Raten bisher %d + neu %d > tragbar %d (%s)", farmId, round(raten), a.rate, round(grenze),
-                kennt and "Einnahmen bekannt: Hofkredite und Finanzierungen" or "neuer Kunde: nur Finanzierungen"))
-            local key = kennt and (ginge and "hw_bank_fin_nein_laufzeit" or "hw_bank_fin_nein_raten")
-                or (ginge and "hw_bank_fin_nein_neu_laufzeit" or "hw_bank_fin_nein_neu_raten")
-            return ablehnen(farmId, key, "Haushalt")
-        end
-    end
-    if B.kontostand(farmId) < a.anzahlung then return ablehnen(farmId, "hw_bank_fin_anzahlung", "Anzahlung nicht gedeckt") end
+    local a = r
+    if B.kontostand(farmId) < a.anzahlung + a.gebuehr then return ablehnen(farmId, "hw_bank_fin_anzahlung", "Anzahlung und Gebuehr nicht gedeckt") end
 
     -- angenommen: Fahrzeug beim Haendler bereitstellen; gebucht wird erst, wenn es wirklich da ist
     F.laeuft = g_time or 0
-    local xml = item.xmlFilename or args.xml
-    local started = HW.vehicles.deliver(farmId, xml, cfg, function(ok, vehicles)
+    local xml = fzg.xml
+    local angebot = fzg.angebot
+    local wer, werId = HW.net.userOf(connection)
+    local started = HW.vehicles.deliver(farmId, xml, fzg.cfg, function(ok, vehicles)
         F.laeuft = nil
         if not ok then
             HW.log(B.ID, string.format("Hof %d: Finanzierung angenommen, aber das Fahrzeug liess sich nicht bereitstellen", farmId))
@@ -348,7 +325,7 @@ function F.antragIntern(farmId, args, connection)
         -- waehrend das Fahrzeug lud, kann der Hof Geld ausgegeben haben; und die Buchung selbst kann scheitern.
         -- Ohne bezahlte Anzahlung gibt es kein Fahrzeug (Durchsicht M4).
         local bezahlt = a.anzahlung <= 0
-        if not bezahlt and B.kontostand(farmId) >= a.anzahlung then
+        if not bezahlt and B.kontostand(farmId) >= a.anzahlung + a.gebuehr then
             bezahlt = HW.money.book(farmId, -a.anzahlung, "bank_fz_anzahlung") ~= 0
         end
         if not bezahlt then
@@ -357,6 +334,8 @@ function F.antragIntern(farmId, args, connection)
             HW.notifyTo(connection, farmId, "fenster", "hw_bank_fin_anzahlung")
             return
         end
+        local gebuehr = 0
+        if a.gebuehr > 0 then gebuehr = -HW.money.book(farmId, -a.gebuehr, "bank_fz_gebuehr") end
         if angebot ~= nil then
             local okR = HW.vehicles.removeSale(angebot)
             HW.log(B.ID, string.format("Hof %d: Gebrauchtangebot aus der Liste des Haendlers genommen: %s", farmId, tostring(okR)))
@@ -365,10 +344,17 @@ function F.antragIntern(farmId, args, connection)
         st.fzNr = (st.fzNr or 0) + 1
         list[#list + 1] = { id = st.fzNr, uid = uid or "", name = name or tostring(args.xml), xml = xml, preis = preis,
             anzahlung = a.anzahlung, betrag = a.betrag, rest = a.betrag, zins100 = round(a.zins * 100), rate = a.rate,
-            monate = monate, start = HW.month(), gezahlt = 0, verpasst = 0, offen = 0 }
-        HW.log(B.ID, string.format("Hof %d: Finanzierung %d angenommen: %s%s, Preis %d, Anzahlung %d, Kredit %d, %d Monate, Zins %.2f, Rate %d",
-            farmId, st.fzNr, tostring(name), gebraucht and " (gebraucht)" or "", preis, a.anzahlung, a.betrag, monate, a.zins, a.rate))
-        HW.notifyTo(connection, farmId, "fenster", "hw_bank_fin_ja", tostring(name or ""), { geld = a.anzahlung }, { geld = a.rate }, monate)
+            monate = monate, start = HW.month(), gezahlt = 0, verpasst = 0, offen = 0, ausweg = a.ausweg and 1 or 0,
+            wer = wer, werId = werId }
+        B.akte.vertrag(farmId, st, a.ausweg)
+        local gemessen = 0
+        for _, vehicle in ipairs(vehicles) do gemessen = gemessen + HW.vehicles.valueOf(vehicle) end
+        HW.log(B.ID, string.format("Hof %d: Finanzierung %d angenommen: %s%s, Preis %d, Anzahlung %d, Kredit %d, %d Monate, Zins %.2f, Rate %d, Gebuehr %d, abgeschlossen von '%s'",
+            farmId, st.fzNr, tostring(name), gebraucht and " (gebraucht)" or "", preis, a.anzahlung, a.betrag, monate, a.zins, a.rate, gebuehr, tostring(wer)))
+        HW.log(B.ID, string.format("Hof %d: Messwert: Verkaufswert des gelieferten Fahrzeugs laut Spiel %d = %.0f %% vom Preis (vorher gerechnet: %d)",
+            farmId, gemessen, gemessen / math.max(1, preis) * 100, fzg.wert))
+        HW.notifyTo(connection, farmId, "fenster", "hw_bank_fin_ja", tostring(name or ""), { geld = a.anzahlung }, { geld = a.rate }, monate, { geld = gebuehr },
+            F.antwortText(r))
         for _, vehicle in ipairs(vehicles) do HW.vehicles.fireBought(farmId, vehicle, preis / #vehicles) end
         B.sende(farmId)
     end, angebot)
@@ -401,9 +387,8 @@ function F.monat(farmId, st, monat)
                     HW.log(B.ID, string.format("Hof %d: Rate der Finanzierung %d bezahlt - die Bank holt das Fahrzeug nicht mehr ab", farmId, f.id))
                 end
                 if f.rest <= 0 then
-                    bonus(st, farmId, f, "Finanzierung sauber abbezahlt")
                     HW.notify(farmId, "hinweis", "hw_bank_fin_fertig", tostring(f.name))
-                    schliessen(farmId, st, i, "abbezahlt")
+                    schliessen(farmId, st, i, "abbezahlt", true)
                 end
             else
                 HW.warnOnce("fzbuchung", string.format("Hof %d: Rate der Finanzierung %d nicht buchbar - Restsumme bleibt", farmId, f.id))
@@ -413,7 +398,6 @@ function F.monat(farmId, st, monat)
             f.rest = f.rest + z
             f.verpasst = (f.verpasst or 0) + 1
             f.offen = (f.offen or 0) + 1
-            B.scoreAendernHof(st, farmId, -(B.cfg("B9", "fzScoreVerpasst") or 10), "Rate der Finanzierung nicht abbuchbar")
             HW.log(B.ID, string.format("Hof %d: Rate der Finanzierung %d nicht abbuchbar (Konto %d, faellig %d, offen in Folge %d)", farmId, f.id,
                 round(B.kontostand(farmId)), zahlung, f.offen))
             HW.notify(farmId, "wichtig", "hw_bank_fin_verpasst", tostring(f.name), { geld = zahlung })
@@ -481,7 +465,7 @@ function F.pfaenden(farmId, st, f)
     f.pfand, f.pfandGemeldet = 2, nil
     local rest = f.rest
     f.rest = rest - erloes
-    B.scoreAendernHof(st, farmId, -(B.cfg("B9", "fzScorePfand") or 20), "Fahrzeug von der Bank versteigert")
+    B.akte.kuendigung(farmId, st)      -- erst die Kuendigung hinterlaesst einen Eintrag (Entscheidung Alex 20.12.2026)
     HW.log(B.ID, string.format("Hof %d: Finanzierung %d: Fahrzeug versteigert: Wert %d, Erloes %d, Restschuld %d -> %d", farmId, f.id, wert, erloes, rest, math.max(0, f.rest)))
     if f.rest <= 0 then
         local ueber = -f.rest
@@ -529,9 +513,8 @@ function F.sonder(farmId, id, betrag)
     f.rest = f.rest - betrag
     HW.log(B.ID, string.format("Hof %d: Sondertilgung %d auf Finanzierung %d, Rest %d", farmId, betrag, f.id, f.rest))
     if f.rest <= 0 then
-        bonus(st, farmId, f, "Finanzierung abgeloest")
         HW.notify(farmId, "hinweis", "hw_bank_fin_fertig", tostring(f.name))
-        schliessen(farmId, st, index, "abgeloest")
+        schliessen(farmId, st, index, "abgeloest", true)
     else
         local monate = F.plan(f.rest, f.zins100 / 100, f.rate)
         HW.notify(farmId, "hinweis", "hw_bank_fin_sonder_ok", { geld = betrag }, { geld = f.rest }, monate)
@@ -627,7 +610,7 @@ function F.verkauft(farmId, vehicle, erloes)
     local bleibt = round(erloes) - rest
     HW.notify(farmId, "hinweis", bleibt >= 0 and "hw_bank_fin_verkauf_ok" or "hw_bank_fin_verkauf_diff", { geld = round(erloes) }, { geld = rest },
         { geld = math.abs(bleibt) })
-    schliessen(farmId, st, index, "Fahrzeug verkauft")
+    schliessen(farmId, st, index, "Fahrzeug verkauft", true)
     B.sende(farmId)
 end
 
@@ -651,6 +634,8 @@ function F.zeilen(farmId)
             { "hw_bank_fin_z_kauf", { geld = f.preis }, { monat = f.start } },
             { "hw_bank_fin_z_anzahlung", { geld = f.anzahlung }, "" },
         }
+        if (f.wer or "") ~= "" then zeilen[#zeilen + 1] = { "hw_bank_fin_z_wer", f.wer, "" } end
+        if (f.ausweg or 0) == 1 then zeilen[#zeilen + 1] = { "hw_bank_fin_z_ausweg", "", "" } end
         if (f.verpasst or 0) > 0 then zeilen[#zeilen + 1] = { "hw_bank_fin_z_verpasst", f.verpasst, "" } end
         if f.pfand == 2 then zeilen[#zeilen + 1] = { "hw_bank_fin_z_pfand", "", "" } end
         if f.pfand == 1 then zeilen[#zeilen + 1] = { "hw_bank_fin_z_pfand_wartet", "", "" } end
@@ -680,7 +665,7 @@ end
 
 -- ------------------------------------------------------------------ Speichern, Laden, Abgleich, Abbau
 
-local FELDER = { "id", "preis", "anzahlung", "betrag", "rest", "zins100", "rate", "monate", "start", "gezahlt", "verpasst", "offen", "pfand" }
+local FELDER = { "id", "preis", "anzahlung", "betrag", "rest", "zins100", "rate", "monate", "start", "gezahlt", "verpasst", "offen", "pfand", "ausweg" }
 
 function F.save(xml, key, st)
     setXMLInt(xml, key .. "#fzNr", st.fzNr or 0)
@@ -690,6 +675,8 @@ function F.save(xml, key, st)
         setXMLString(xml, k .. "#uid", tostring(f.uid or ""))
         setXMLString(xml, k .. "#name", tostring(f.name or ""))
         setXMLString(xml, k .. "#xml", tostring(f.xml or ""))
+        setXMLString(xml, k .. "#wer", tostring(f.wer or ""))
+        setXMLString(xml, k .. "#werId", tostring(f.werId or ""))
     end
 end
 
@@ -705,6 +692,8 @@ function F.load(xml, key, st)
         f.uid = getXMLString(xml, k .. "#uid") or ""
         f.name = getXMLString(xml, k .. "#name") or ""
         f.xml = getXMLString(xml, k .. "#xml") or ""
+        f.wer = getXMLString(xml, k .. "#wer") or ""
+        f.werId = getXMLString(xml, k .. "#werId") or ""
         if f.id > 0 and f.rest > 0 and f.rate > 0 then st.fz[#st.fz + 1] = f end
         i = i + 1
     end
@@ -739,7 +728,7 @@ function F.register()
         aktion = "fz_antrag",
         moeglich = function(storeItem) return B.an("B9") end,
         stufen = function(farmId, preis) return { anzahlungen = F.ANZAHLUNGEN, laufzeiten = F.LAUFZEITEN } end,
-        rechne = function(farmId, preis, pct, monate, gebraucht) return F.angebot(preis, pct, monate, (F.parameter(farmId, gebraucht))) end,
+        auskunft = "fz_auskunft",        -- Zins, Rate und Antwort der Bank kommen vom Server (Vorab-Auskunft)
     })
     HW.vehicles.setSellCheck(B.ID, F.verkaufErlaubt)
     HW.vehicles.setSellConfirm(B.ID, F.verkaufFenster)

@@ -206,6 +206,8 @@ Regel" bei B9 ist damit an diesen Stellen überholt.
 
 ### 7.2 Haushaltsprüfung beim Fahrzeugkredit (B9): Regel NICHT anzeigen
 
+**Ab 0.3.99 gilt das neue Bank-Regelwerk** (`C:\AlexGameserver\docs\HOFWIRTSCHAFT-BONITAET-REGELWERK.md`, Rechenkern `scripts/bank/BankBonitaet.lua`, Zustand `scripts/bank/BankAkte.lua`). Der Grundsatz dieses Abschnitts bleibt: Kein Text und keine Zeile nennt eine Zahl der Bank; der Spieler sieht Einstufung in Worten, Akte, Gegenangebot und Gründe. Die Zahlen sind Einstellungen `B6 | bon_…` und bleiben auf dem Server.
+
 - Die Prüfung selbst nach Empfehlung des Bauplans (Belastungsgrenze: Summe aller Monatsraten gegen die
   durchschnittlichen Monatseinnahmen, Start 40 %, einstellbar 30–60 %; ohne Historie nur die
   Sicherheiten-Grenze).

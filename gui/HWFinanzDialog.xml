@@ -25,7 +25,7 @@
             <Text profile="hwfLine" id="hwfLine3" position="0px -306px" text=""/>
             <Text profile="hwfBig" id="hwfLine4" position="0px -340px" text=""/>
             <Text profile="hwfLine" id="hwfLine5" position="0px -374px" text=""/>
-            <Text profile="hwfLabel" id="hwfLine6" position="0px -404px" text=""/>
+            <Text profile="hwfAnswer" id="hwfLine6" position="0px -408px" text=""/>
         </GuiElement>
 
         <BoxLayout profile="fs25_dialogButtonBox">
@@ -37,7 +37,7 @@
 
     <GUIProfiles>
         <Profile name="hwfDialogBg" extends="fs25_dialogBg">
-            <size value="720px 570px"/>
+            <size value="720px 650px"/>
         </Profile>
         <Profile name="hwfLine" extends="baseReference" with="anchorTopCenter">
             <size value="660px 26px"/>
@@ -60,6 +60,16 @@
         <Profile name="hwfLabel" extends="hwfLine">
             <textSize value="14px"/>
             <textColor value="$preset_colorWhite_50"/>
+        </Profile>
+        <!-- Antwort der Bank: mehrzeilig, bricht um (ab 0.3.99) -->
+        <Profile name="hwfAnswer" extends="baseReference" with="anchorTopCenter">
+            <size value="640px 110px"/>
+            <textSize value="15px"/>
+            <textBold value="false"/>
+            <textColor value="$preset_fs25_colorMainLight"/>
+            <textAlignment value="center"/>
+            <textVerticalAlignment value="top"/>
+            <textWrapWidth value="640"/>
         </Profile>
         <Profile name="hwfOption" extends="fs25_multiTextOption" with="anchorTopCenter">
             <size value="520px 36px"/>

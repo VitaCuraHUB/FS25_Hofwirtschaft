@@ -126,5 +126,11 @@
         <text name="hw_core_fin_d_gebraucht" text="Used offer: condition and equipment as offered. The bank charges slightly more interest for used vehicles."/>
         <text name="hw_core_verkauf_abbruch" text="Sale cancelled. The vehicle stays with you, the financing continues."/>
         <text name="hw_core_verkauf_fehler" text="The sale could not be sent. The vehicle stays with you. Please try again."/>
+        <text name="hw_core_fin_d_wartet" text="The bank is calculating …"/>
+        <text name="hw_core_fin_d_gesamt_gebuehr" text="Total payment %s (including agreement fee %s)"/>
+        <text name="hw_core_fin_d_ampel_gruen" text="The bank's answer:"/>
+        <text name="hw_core_fin_d_ampel_gelb" text="The bank's answer:"/>
+        <text name="hw_core_fin_d_ampel_rot" text="The bank's answer:"/>
+        <text name="hw_core_fin_zusammen_kurz" text="%s&#10;Purchase price %s&#10;Down payment %d %%, term %d months&#10;&#10;Send a binding request to the bank now? The bank states interest and instalment in its answer."/>
     </texts>
 </l10n>

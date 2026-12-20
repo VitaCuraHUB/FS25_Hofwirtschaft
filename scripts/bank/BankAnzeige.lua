@@ -166,30 +166,7 @@ function B.zeilenKonto(farmId)
         end
     end
 
-    -- Zahlungshistorie (B6)
-    if B.an("B6") then
-        local p = B.scoreP()
-        zeilen[#zeilen + 1] = { text = "hw_bank_row_score", a = tostring(st.score), b = KLASSE_TEXT[R.scoreKlasse(st.score, p)] }
-        local naechste, fehlt = R.scoreNaechsterSchritt(st.score, p)
-        if naechste ~= nil then
-            zeilen[#zeilen + 1] = { text = "hw_bank_row_score_schritt", a = tostring(fehlt), b = KLASSE_TEXT[naechste] }
-        end
-        if B.b6Wirkt() then
-            local faktor = R.scoreRahmenFaktor(st.score, p)
-            local limit = nil
-            pcall(function() limit = mgr.creditService:getBorrowerLimit(farmId, mgr.repository) end)
-            if type(limit) == "number" and faktor > 0 and faktor ~= 1 then
-                zeilen[#zeilen + 1] = { text = faktor > 1 and "hw_bank_row_score_rahmen_plus" or "hw_bank_row_score_rahmen_minus",
-                    a = R.round(math.abs(limit - limit / faktor)) }
-            end
-            local delta = R.scoreZinsDelta(st.score, p)
-            if delta ~= 0 then
-                zeilen[#zeilen + 1] = { text = delta < 0 and "hw_bank_row_score_zins_minus" or "hw_bank_row_score_zins_plus", a = B.prozent(math.abs(delta)) }
-            end
-        else
-            zeilen[#zeilen + 1] = { text = "hw_bank_row_score_einfuehrung", a = tostring(HW.settings.introEnd("B6")) }
-        end
-    end
+    -- die Einstufung der Bank steht in einem eigenen Kasten (BankAkte.lua: A.zeilen)
     if st.sperre then
         zeilen[#zeilen + 1] = { text = "hw_bank_row_sperre", stil = "rot" }
     end
@@ -290,7 +267,7 @@ function B.registerAnzeige()
         actions = { { name = "dispo_antrag", titel = "hw_bank_btn_dispo_antrag", confirm = true } } })
     HW.menu.registerSection(B.ID, { key = "bank:historie", reiter = "bank", titel = "hw_bank_titel_historie",
         beschreibung = "hw_bank_text_historie",
-        rows = function(farmId) return B.zeilenTeil(farmId, "historie") end, actions = {} })
+        rows = function(farmId) return B.akte.zeilen(farmId) end, actions = {} })
     HW.menu.registerSection(B.ID, { key = "bank:festgeld", reiter = "bank", titel = "hw_bank_titel_festgeld",
         beschreibung = "hw_bank_text_festgeld",
         rows = function(farmId) return B.zeilenTeil(farmId, "festgeld") end,

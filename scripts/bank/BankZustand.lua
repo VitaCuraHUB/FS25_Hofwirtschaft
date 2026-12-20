@@ -196,7 +196,8 @@ function B.sicht(farmId)
     if farmId == nil or farmId <= 0 then return nil end
     if HW.isServer() then
         local st = B.hof(farmId)
-        return { score = st.score, sperre = st.sperre, festgeld = B.festgeldSumme(st), schnitt = st.schnitt, monate = st.monate,
+        local b = st.bon or {}
+        return { stufe = b.stufe or 1, sperre = B.akte.sperre(st), hkLuft = b.hkLuft or 0, festgeld = B.festgeldSumme(st),
             fzRaten = B.finanz ~= nil and B.finanz.raten(farmId) or 0, fzRest = B.finanz ~= nil and B.finanz.restSumme(farmId) or 0 }
     end
     return B.client[farmId]
@@ -218,22 +219,24 @@ function B.encodeState(farmId)
             fz[f.uid] = { rest = f.rest, name = f.name, oid = vehicle ~= nil and HW.vehicles.objectId(vehicle) or nil }
         end
     end
+    -- stufe und hkLuft braucht BankCredits Kreditassistent auf dem Spieler-PC (Zins und Zusage rechnet er dort selbst).
+    -- Die Luft ist eine Zahl der Bank; sie wird nirgends angezeigt (Regelwerk Grundsatz 6, bewusst hingenommen).
+    local b = st.bon or {}
     return HW.codec.encode({
-        v = 1, score = st.score, sperre = st.sperre, festgeld = B.festgeldSumme(st),
-        schnitt = st.schnitt, monate = st.monate, fz = fz, fzRaten = raten, fzRest = restSumme,
+        v = 2, stufe = b.stufe or 1, sperre = B.akte.sperre(st), hkLuft = b.hkLuft or 0, festgeld = B.festgeldSumme(st),
+        fz = fz, fzRaten = raten, fzRest = restSumme,
     })
 end
 
 function B.applyState(farmId, text)
     local data = HW.codec.decode(text)
     if type(data) ~= "table" or farmId == nil or farmId == 0 then return end
-    if type(data.score) ~= "number" then
+    if type(data.stufe) ~= "number" then
         B.client[farmId] = nil
         return
     end
     B.client[farmId] = {
-        score = data.score, sperre = data.sperre == true, festgeld = tonumber(data.festgeld) or 0,
-        schnitt = tonumber(data.schnitt) or 0, monate = tonumber(data.monate) or 0,
+        stufe = data.stufe, sperre = data.sperre == true, hkLuft = tonumber(data.hkLuft) or 0, festgeld = tonumber(data.festgeld) or 0,
         fz = type(data.fz) == "table" and data.fz or {},      -- uid -> { rest, name, oid }: fuer das Fenster vor dem Verkauf
         fzRaten = tonumber(data.fzRaten) or 0, fzRest = tonumber(data.fzRest) or 0,
     }
@@ -241,6 +244,11 @@ end
 
 -- S: Sicht und Menue-Zeilen eines Hofs neu senden (nur bei Aenderung geht etwas ueber die Leitung)
 function B.sende(farmId)
+    -- Einstufung und Hofkredit-Spielraum vor dem Senden auf den Stand bringen (BankAkte.lua)
+    if HW.isServer() and B.akte ~= nil then
+        local ok, err = pcall(B.akte.auffrischen, farmId)
+        if not ok then HW.warnOnce("akte:" .. tostring(farmId), "Bank: Akte nicht berechenbar: " .. tostring(err)) end
+    end
     HW.net.setState(B.ID, farmId)
     HW.menu.push(farmId)
 end
@@ -282,6 +290,7 @@ function B.onSave(xml, key)
         setXMLInt(xml, k .. "#id", farmId)
         setXMLInt(xml, k .. "#score", st.score)
         B.finanz.save(xml, k .. ".fahrzeuge", st)
+        B.akte.save(xml, k, st)
         setXMLInt(xml, k .. "#scoreJahr", st.scoreJahr)
         setXMLInt(xml, k .. "#scorePlus", st.scorePlus)
         setXMLInt(xml, k .. "#getilgt", st.getilgt)
@@ -347,6 +356,7 @@ function B.onLoad(xml, key, version)
             st.score = R.clamp(getXMLInt(xml, k .. "#score") or R.SCORE_START, R.SCORE_MIN, R.SCORE_MAX)
             st.scoreJahr = getXMLInt(xml, k .. "#scoreJahr") or -1
             B.finanz.load(xml, k .. ".fahrzeuge", st)
+            B.akte.load(xml, k, st)
             st.scorePlus = getXMLInt(xml, k .. "#scorePlus") or 0
             st.getilgt = getXMLInt(xml, k .. "#getilgt") or 0
             st.gesaet = getXMLBool(xml, k .. "#gesaet") == true

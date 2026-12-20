@@ -1,21 +1,20 @@
-# Hofwirtschaft testen – Testversion 0.3.98
+# Hofwirtschaft testen – Testversion 0.3.99
 
-Zum direkten Einfügen in den Chat. Getestet wird auf der Kopie der Welt; die Finanzierung für den AVANT läuft dort weiter. Das Symbol und die Ablehnung bei 10 % Anzahlung hast du schon bestätigt (Schritte 1 und 4) – die kannst du überspringen.
+Zum direkten Einfügen in den Chat. Getestet wird auf der Kopie der Welt; deine laufenden Finanzierungen bleiben, wie sie sind.
 
-**Neu in 0.3.98:** Dein Hofkredit sperrt die Fahrzeugfinanzierung nicht mehr. Lehnt die Bank wegen der Raten ab, sagt der Text jetzt, was sie zusammengerechnet hat. Beim Steuerberater steht jetzt immer etwas Verständliches.
+**Neu in 0.3.99 – die Bank ist umgebaut (erste von drei Stufen):** Die Bank prüft jetzt nach dem neuen, zusammenhängenden Regelwerk. Statt Punkten zeigt sie eine Einstufung in Worten und Sätze aus deiner Akte. Im Finanzierungsfenster steht ihre Antwort schon, bevor du bestätigst – mit Gegenangebot oder Gründen. Dein Hof hat den großen Hofkredit und kaum bekannte Einnahmen: Bei dir geht deshalb zunächst nur das **kleine Geschäft** (kleines Gerät, hohe Anzahlung, nur gelegentlich). So hast du es entschieden. Mahnungen, Abholung und Dispo laufen noch wie in 0.3.98; die kommen in den nächsten beiden Stufen.
 
-**Neu seit 0.3.96/0.3.97:** Gebrauchtangebote lassen sich jetzt wirklich finanzieren. Nach „Nein" beim Verkauf kommt nur noch „Verkauf abgebrochen". Menü-Symbol angepasst. Die Bank rechnet jetzt auch, ob dein Hof alle Raten zusammen tragen kann. Wer seine Raten nicht zahlt, verliert am Ende das Fahrzeug. Der Steuerberater nennt deinen durchschnittlichen Monatsgewinn.
+1. Spielmenü → Hofwirtschaft → **Bank und Verträge** → Eintrag **Einstufung der Bank**. Dort stehen jetzt eine Einstufung in Worten mit Tendenz, der Hofkredit-Spielraum und darunter Sätze aus deiner Akte. Punkte gibt es nicht mehr. Verstehst du, was dort steht?
+2. Geh zum Händler, wähl ein **neues Gerät für etwa 20.000 bis 40.000 €** und drück **Finanzieren**. Im Fenster steht kurz „Die Bank rechnet …", dann erscheinen Zins, Rate und Gesamtzahlung (jetzt mit einer kleinen Vertragsgebühr) und darunter in Farbe die **Antwort der Bank**. Stell **30 % Anzahlung** ein: Die Bank bietet dir ein Geschäft mit mehr Anzahlung an.
+3. Stell die Anzahlung so ein, wie die Bank es anbietet. Die Antwort wird grün. Wechsel einmal die Laufzeit hin und her: Zins, Rate und Antwort ändern sich mit. Bestätige dann. Es kommt ein Fenster mit der Zusage; darin stehen Anzahlung, Rate, Vertragsgebühr und ein Satz der Bank. Vom Konto sind Anzahlung und Gebühr weg, das Gerät steht beim Händler.
+4. Spielmenü → Hofwirtschaft → Bank und Verträge → **Fahrzeugfinanzierungen** → der neue Eintrag: Dort steht jetzt auch, **wer** die Finanzierung abgeschlossen hat (dein Name) und dass es ein kleines Geschäft war.
+5. Versuch, ein **großes Fahrzeug (100.000 € oder mehr)** zu finanzieren, auch mit 50 % Anzahlung. Die Antwort bleibt rot und nennt Gründe. Verstehst du aus dem Text, warum die Bank ablehnt und was helfen würde?
+6. Öffne die **Gebrauchtangebote**, wähl eins um 8.000 bis 30.000 € und finanzier es mit der Anzahlung, die die Bank anbietet. Nach der Zusage: Das Fahrzeug steht beim Händler, das Angebot ist aus der Liste verschwunden, Betriebsstunden und Zustand passen zum Angebot (kein Neufahrzeug). Das war in 0.3.98 noch ungetestet.
+7. Versuch gleich danach ein **drittes** kleines Gerät zu finanzieren. Jetzt lehnt die Bank ab. Passt der Grund, den sie nennt?
+8. Schließ das Finanzierungsfenster und öffne es für dasselbe Fahrzeug noch einmal mit derselben Einstellung: Die Antwort muss dieselbe sein.
+9. **Verkauf ein finanziertes Fahrzeug** (am Händler oder über die Karte) und drück **Nein**. Es darf genau **ein** Fenster kommen: „Verkauf abgebrochen …". Die Meldung „keine Berechtigung" darf nicht erscheinen (aus 0.3.98 noch offen).
+10. Steuerberater (aus 0.3.98 noch offen): Spielmenü → Hofwirtschaft → Reiter **Hofmanagement** → Eintrag **Amt: Steuerprognose**. Steht dort etwas Verständliches?
+11. Lass **einen Monatswechsel** laufen. Die Raten gehen ab wie bisher. Schau danach noch einmal in die Einstufung der Bank (Schritt 1): Hat sich etwas geändert?
+12. Spiel beenden, den Log-Einzeiler ausführen und den Inhalt in den Chat einfügen.
 
-1. Öffne das Spielmenü und schau auf die Leiste links: Das Symbol der Hofwirtschaft hat jetzt denselben gedämpften Farbton und dieselbe dünne Strichstärke wie die anderen. Sticht es noch heraus?
-2. Öffne die **Gebrauchtangebote**, wähl ein Angebot (wieder eins um 8.000 € oder teurer) und finanzier es mit **30 % Anzahlung**. Es muss eine **Zusage** kommen.
-3. Nach der Zusage: Das Fahrzeug steht beim Händler, vom Konto ist nur die Anzahlung weg, das Angebot ist aus der Gebrauchtliste verschwunden. Schau am Fahrzeug nach, ob Betriebsstunden und Zustand zum Angebot passen (kein Neufahrzeug).
-4. Öffne ein anderes Gebrauchtangebot und frag mit **10 % Anzahlung** an. Die Bank lehnt ab – im Text darf nichts mehr von der „ersten Finanzierung" stehen.
-5. Spielmenü → Hofwirtschaft → **Bank und Verträge → Fahrzeugfinanzierungen**: In jeder Zeile stehen nur noch Name und Monatsrate, nichts ist abgeschnitten.
-6. **Verkauf ein finanziertes Fahrzeug** (am Händler oder über die Karte) und drück **Nein**. Es darf genau **ein** Fenster kommen: „Verkauf abgebrochen …". Die Meldung „keine Berechtigung" darf nicht mehr erscheinen, und nichts bleibt hängen.
-7. Verkauf dasselbe Fahrzeug noch einmal und drück **Ja**: Fahrzeug weg, Finanzierung aus der Liste verschwunden, der Erlös minus Restsumme ist auf dem Konto.
-8. Jetzt der Versuch „endlos Kleingeräte": Finanzier nacheinander mehrere günstige Geräte, jedes mit **50 % Anzahlung** und kurzer Laufzeit. Irgendwann muss die Bank ablehnen – mit einem Grund, der zu den Monatsraten passt (nicht „Risiko", nicht „etwas schiefgegangen"). Ist der Text verständlich?
-9. Steuerberater: Spielmenü → Hofwirtschaft → Reiter **Hofmanagement** → Eintrag **Amt: Steuerprognose**. Du hast ihn vorhin bestellt, er fängt im Januar an – das muss dort jetzt stehen, und darunter schon dein durchschnittlicher Monatsgewinn (oder der Satz „Noch keine Zahlen …"). Verstehst du, was dort steht, und hilft dir die Zahl beim Abschätzen, was du dir leisten kannst?
-10. Nur wenn du Lust auf den harten Test hast (dauert vier Monatswechsel): Sorg dafür, dass das Konto leer ist, und lass die Monate laufen. Nach zwei nicht bezahlten Raten kommt eine Mahnung, nach drei ein Fenster „Letzte Warnung", nach vier holt die Bank das Fahrzeug und versteigert es. Sitzt du gerade drin oder hängt ein Gerät dran, wartet sie, bis es frei ist. Danach steht die Finanzierung weiter in der Liste, nur noch mit Restschuld.
-11. Spiel beenden, den Log-Einzeiler ausführen und den Inhalt in den Chat einfügen.
-
-Wenn in Schritt 2 wieder „Bei der Bank ist etwas schiefgegangen" kommt: bitte Bescheid sagen und trotzdem das Log schicken.
+Wenn irgendwo „Bei der Bank ist etwas schiefgegangen" kommt oder das Finanzierungsfenster bei „Die Bank rechnet …" stehen bleibt: bitte Bescheid sagen und trotzdem das Log schicken.
