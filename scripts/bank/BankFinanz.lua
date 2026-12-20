@@ -248,6 +248,10 @@ function F.auskunft(farmId, args, connection)
         antwort.text = F.antwortText(r)
         antwort.anzahlung, antwort.betrag, antwort.zins, antwort.rate, antwort.gebuehr = w.anzahlung, w.betrag, w.zins, w.rate, w.gebuehr
         antwort.gesamt = w.anzahlung + summe + w.gebuehr
+        -- Zusage, aber Anzahlung und Gebuehr sind nicht gedeckt: das sagt schon die Auskunft (Durchsicht K3)
+        if r.art == "zusage" and B.kontostand(farmId) < w.anzahlung + w.gebuehr then
+            antwort.ampel, antwort.text = "rot", { key = "hw_bank_fin_anzahlung" }
+        end
     end)
     if not ok then
         HW.warnOnce("fzauskunft", "Vorab-Auskunft wirft: " .. tostring(err))
@@ -390,6 +394,13 @@ end
 -- Liefert true, wenn der Fall erledigt ist. UNGETESTET im Spiel (Entfernen des Fahrzeugs wie RedTape bei Leihmaschinen).
 function F.pfaenden(farmId, st, f)
     if f.pfand ~= 1 then return true end
+    -- Rueckstand inzwischen ausgeglichen (gezahlt, eingezogen, gestreckt): die Bank holt nichts mehr (Durchsicht S1)
+    if (f.rueck or 0) <= 0 then
+        f.pfand, f.pfandGemeldet = 0, nil
+        HW.log(B.ID, string.format("Hof %d: Finanzierung %d: Rueckstand ausgeglichen - die Bank holt das Fahrzeug nicht mehr", farmId, f.id))
+        B.sende(farmId)
+        return true
+    end
     local uid = f.uid
     local vehicle = uid ~= "" and HW.vehicles.find(farmId, uid) or nil
     if vehicle == nil then
@@ -421,7 +432,7 @@ function F.pfaenden(farmId, st, f)
     end
     local name, restVor = tostring(f.name), f.rest
     B.akte.kuendigung(farmId, st)      -- erst die Kuendigung hinterlaesst einen Eintrag (Entscheidung Alex 20.12.2026)
-    local rest, ueber = B.verzug.nachVerwertung(farmId, st, f, erloes, "Fahrzeug versteigert")
+    local rest, ueber = B.verzug.nachVerwertung(farmId, st, f, erloes, "Fahrzeug versteigert", true)
     HW.log(B.ID, string.format("Hof %d: Finanzierung %d: Fahrzeug versteigert: Wert %d, Erloes %d, Restschuld %d -> %d", farmId, f.id, wert, erloes, restVor, rest))
     if rest <= 0 then
         HW.notify(farmId, "fenster", "hw_bank_fin_pfand_fertig", name, { geld = erloes }, { geld = ueber })
@@ -463,6 +474,9 @@ function F.sonder(farmId, id, betrag)
         return false
     end
     f.rest = f.rest - betrag
+    -- die Zahlung tilgt zuerst den Rueckstand; er ist nie groesser als die Restsumme (Durchsicht S3)
+    f.rueck = math.max(0, (f.rueck or 0) - betrag)
+    B.verzug.kappen(f)
     HW.log(B.ID, string.format("Hof %d: Sondertilgung %d auf Finanzierung %d, Rest %d", farmId, betrag, f.id, f.rest))
     if f.rest <= 0 then
         HW.notify(farmId, "hinweis", "hw_bank_fin_fertig", tostring(f.name))
@@ -471,6 +485,7 @@ function F.sonder(farmId, id, betrag)
         local monate = F.plan(f.rest, f.zins100 / 100, f.rate)
         HW.notify(farmId, "hinweis", "hw_bank_fin_sonder_ok", { geld = betrag }, { geld = f.rest }, monate)
     end
+    B.verzug.pruefeFrei(farmId, st)        -- nichts mehr offen: Mahnstufe und Sperre fallen sofort (Durchsicht M1)
     B.sende(farmId)
     return true
 end
@@ -563,6 +578,7 @@ function F.verkauft(farmId, vehicle, erloes)
     HW.notify(farmId, "hinweis", bleibt >= 0 and "hw_bank_fin_verkauf_ok" or "hw_bank_fin_verkauf_diff", { geld = round(erloes) }, { geld = rest },
         { geld = math.abs(bleibt) })
     schliessen(farmId, st, index, "Fahrzeug verkauft", true)
+    B.verzug.pruefeFrei(farmId, st)
     B.sende(farmId)
 end
 

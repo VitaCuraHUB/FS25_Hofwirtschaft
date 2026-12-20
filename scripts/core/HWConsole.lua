@@ -93,6 +93,10 @@ function C.run(name, args, farmId, isAdmin, connection)
             return reply(connection, farmId, { string.format("Selbsttest %s: %s %s", id, (okS and gut) and "ok" or "NICHT ok", tostring(text or "")) })
         end
         local ok, res = HW.call(id, "onAction", farmId, "test", { args[2], args[3] }, true)
+        -- Antwort auch als Fenster an den, der gedrueckt hat: sonst sieht man im Reiter Verwaltung nicht, ob der Knopf ankam
+        if connection ~= nil or HW.isClient() then
+            HW.notifyTo(connection, farmId, "fenster", "hw_core_konsole", string.format("%s %s: %s", id, tostring(args[2]), ok and tostring(res) or "Fehler (siehe Log)"))
+        end
         return reply(connection, farmId, { string.format("hwTest %s %s: %s", id, tostring(args[2]), ok and tostring(res) or "Fehler (siehe Log)") })
     elseif name == "monat" or name == "zeitraffer" then
         local n = tonumber(args[1]) or 1

@@ -1,4 +1,4 @@
-# Hofwirtschaft testen – Testversion 0.4.90 (Bank-Umbau komplett)
+# Hofwirtschaft testen – Testversion 0.4.91 (Bank-Umbau komplett)
 
 Zum direkten Einfügen in den Chat. Getestet wird auf der Kopie der Welt. Jeder Block lässt sich für sich testen; du musst nicht alles an einem Abend schaffen.
 
@@ -11,8 +11,10 @@ Zum direkten Einfügen in den Chat. Getestet wird auf der Kopie der Welt. Jeder 
 - **note** – lässt die Bank die Einstufung sofort neu rechnen
 - **verzug** – lässt eine Rate deiner jüngsten Finanzierung platzen
 - **mahn** – schiebt die Mahnleiter einen Schritt weiter
-- **zurueck** – setzt Akte, Rückstände und Mahnstufe zurück
+- **zurueck** – nimmt die Testlage zurück (Einnahmen, Akte, Rückstände, Mahnstufe, Dispo). Nicht zurück kommen ein abgeholtes oder zurückgegebenes Fahrzeug und die Restschuld daraus.
 - **status** – zeigt die Lage als eine Zeile
+
+Nach jedem Druck kommt ein Fenster mit der Antwort. Die Knöpfe stehen im Reiter Verwaltung beim Modul „bank" unter den weiteren Aktionen. Bitte dort **nicht** „Modul abschalten" oder „Baustein umschalten" drücken.
 
 ## Block A – Einstufung und Akte
 
@@ -66,3 +68,10 @@ Zuerst **zurueck**, dann **einnahmen** dreimal, **alter**, **note** (für einen 
 ## Zum Schluss
 
 Spiel beenden, den Log-Einzeiler ausführen und den Inhalt in den Chat einfügen. Wenn irgendwo „Bei der Bank ist etwas schiefgegangen" kommt oder das Finanzierungsfenster bei „Die Bank rechnet …" stehen bleibt: bitte Bescheid sagen und trotzdem das Log schicken.
+
+## Bekannte Punkte (nicht melden)
+
+- Kommen zwei Fenster der Bank im selben Moment, kann eines das andere verdecken. Der Text steht dann in der Bankpost.
+- Im Finanzierungsfenster lässt sich „Bei der Bank anfragen" auch drücken, wenn die Antwort gelb oder rot ist. Dann kommt die Ablehnung als Fenster und du stellst neu ein.
+- Die Rückfragen bei „Fahrzeug zurückgeben" und „länger zahlen" nennen die Beträge noch nicht vorher; sie stehen im Fenster danach.
+- Die Bankpost zeigt die Briefe ohne Trennlinie untereinander.

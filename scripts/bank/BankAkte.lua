@@ -245,7 +245,7 @@ function A.saetze(f, b, n)
     if f.gespraech < 0 then satz("aufschub") end
     if f.abzug < 0 then satz("abzug") end
     if f.serie >= 8 then satz("serie_lang") elseif f.serie >= 3 then satz("serie") end
-    if f.beendet > 0 then satz("beendet") end
+    if #b.beendet > 0 and f.beendet > 0 then satz("beendet") end      -- nur echte beendete Finanzierungen, nicht die Gutschrift der Uebernahme (Durchsicht M7)
     if f.gefangen > 0 then satz("gefangen") end
     if f.alter >= 4.5 then satz("alter") end
     if Q.vertrauen(n) >= 0.5 then satz("kennen") end
@@ -551,6 +551,11 @@ end
 function A.testEinnahmen(farmId, st)
     local b = A.von(farmId, st)
     local monat = HW.month()
+    -- die echte Reihe einmal sichern: "zurueck" spielt sie wieder ein (Durchsicht M2)
+    if st.testEinnahmen == nil then
+        st.testEinnahmen = {}
+        for m, v in pairs(st.einnahmen) do st.testEinnahmen[m] = v end
+    end
     local je = math.min(100000, ((st.einnahmen[monat - 1] or 0) >= 20000 and (st.einnahmen[monat - 1] + 20000)) or 20000)
     for m = monat - 12, monat - 1 do st.einnahmen[m] = je end
     HW.log(B.ID, string.format("TEST: Hof %d: 12 Monate Einnahmen von je %d eingetragen", farmId, je))
@@ -566,24 +571,36 @@ function A.testAlter(farmId, st)
         if e.t ~= nil then e.t = e.t + 12 end
     end
     HW.log(B.ID, string.format("TEST: Hof %d: Kundenalter +12 (jetzt %d), Serie +12, eine beendete Finanzierung eingetragen", farmId, b.alter))
-    return string.format("TESTHILFE: Kundenalter jetzt %d Monate, eine sauber beendete Finanzierung eingetragen.", b.alter)
+    return "TESTHILFE: Die Bank kennt dich jetzt ein Jahr laenger, mit einer sauber beendeten Finanzierung."
 end
 
 -- "monat": Einstufung so rechnen, als waere ein Monatswechsel gewesen (die Note steigt sonst erst nach zwei Monatswechseln)
 function A.testNote(farmId, st, mgr)
     local b = A.von(farmId, st)
+    local vorher = { stufe = b.stufe, saetze = b.saetze }
     A.rechne(farmId, st, mgr, HW.month(), true)
     A.rechne(farmId, st, mgr, HW.month(), true)
+    -- dieselben Briefe wie am Monatswechsel (Durchsicht M8)
+    B.post.monat(farmId, st, mgr, HW.month(), vorher, {})
     HW.log(B.ID, string.format("TEST: Hof %d: Einstufung neu gerechnet: %s (Punkte %.1f)", farmId, Q.NOTEN[b.stufe + 1], b.n))
-    return "TESTHILFE: Einstufung neu gerechnet - siehe Bank und Vertraege."
+    return "TESTHILFE: Einstufung neu gerechnet - siehe Bank und Vertraege und die Bankpost."
 end
 
 -- "zurueck": Testlage zuruecknehmen (Akte neu aus dem Stand uebernehmen, Rueckstaende und Mahnstufe loeschen)
 function A.testZurueck(farmId, st)
+    -- echte Einnahmen wieder einspielen, Akte neu uebernehmen, alles aus den Tests loeschen (Durchsicht M2)
+    if st.testEinnahmen ~= nil then
+        st.einnahmen, st.testEinnahmen = st.testEinnahmen, nil
+    end
     st.bon = nil
-    for _, f in ipairs(st.fz or {}) do f.rueck = 0 end
+    for _, f in ipairs(st.fz or {}) do
+        f.rueck = 0
+        if f.pfand == 1 then f.pfand = 0 end
+    end
     st.mahn.stufe = 0
-    A.von(farmId, st)
-    HW.log(B.ID, string.format("TEST: Hof %d: Akte zurueckgesetzt, Rueckstaende und Mahnstufe geloescht (eingetragene Einnahmen bleiben)", farmId))
-    return "TESTHILFE: Akte zurueckgesetzt."
+    local b = A.von(farmId, st)
+    b.eintraege = {}
+    st.dispo.antragMonat, st.dispo.sperrBis, st.dispo.bewilligt, st.dispo.rahmen, st.dispo.neu = -1, 0, false, 0, nil
+    HW.log(B.ID, string.format("TEST: Hof %d: Testlage zurueckgenommen (Einnahmen, Akte, Rueckstaende, Mahnstufe, Dispo)", farmId))
+    return "TESTHILFE: Testlage zurueckgenommen. Nicht zurueck kommen: ein abgeholtes oder zurueckgegebenes Fahrzeug und eine Restschuld daraus."
 end

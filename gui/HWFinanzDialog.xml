@@ -69,7 +69,8 @@
             <textColor value="$preset_fs25_colorMainLight"/>
             <textAlignment value="center"/>
             <textVerticalAlignment value="top"/>
-            <textWrapWidth value="640"/>
+            <textMaxWidth value="640px"/>
+            <textMaxNumLines value="6"/>
         </Profile>
         <Profile name="hwfOption" extends="fs25_multiTextOption" with="anchorTopCenter">
             <size value="520px 36px"/>

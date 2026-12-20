@@ -261,8 +261,10 @@ local function testStatus(farmId, st)
     local text = string.format("Hof %d: Einstufung %s (Punkte %.1f, Kundenalter %d, Serie %d), Mahnstufe %d, Rueckstand %d, Dispo %s %d, Linie %d, Festgeld %d, Hofkredit-Spielraum %s, Antwort %s",
         farmId, HWBankBonitaet.NOTEN[(b.stufe or 1) + 1], b.n or 50, b.alter or 0, b.serie or 0, B.verzug.stufe(st), B.verzug.rueckSumme(st),
         st.dispo.bewilligt and "bewilligt" or "kein", st.dispo.rahmen, B.linie(st), B.festgeldSumme(st), tostring(b.hkStatus), st.antwort)
-    HW.log(B.ID, text)
-    return text
+    HW.log(B.ID, text)       -- die Zahlen stehen nur im Server-Log
+    return string.format("Hof %d: Einstufung %s, Mahnstufe %d, Rueckstand %s, Dispo %s, Festgeld %s. Einzelheiten im Server-Log.", farmId,
+        HWBankBonitaet.NOTEN[(b.stufe or 1) + 1], B.verzug.stufe(st), B.verzug.rueckSumme(st) > 0 and "ja" or "nein",
+        st.dispo.bewilligt and "ja" or "nein", B.festgeldSumme(st) > 0 and "ja" or "nein")
 end
 
 -- ------------------------------------------------------------------ Verteiler

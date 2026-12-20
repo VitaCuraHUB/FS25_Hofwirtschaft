@@ -144,7 +144,7 @@ Alle Zeilen stehen im **Server**-Log (`[bank]`). Sie enthalten Zahlen der Bank �
 - Tierkäufe: keine Logzeile. Ob sie gezählt werden, zeigt sich erst, wenn ein Hof Tiere kauft und der Umsatz in der Monatszeile nicht um den Kaufpreis steigt.
 - Schritte 9 und 10: wie Nachtrag 0.3.96 (Punkt 6) und 0.3.98 (Punkt 9).
 
-## Nachtrag 0.4.90 (Bank-Umbau komplett) – Blöcke der Anleitung 0.4.90
+## Nachtrag 0.4.90 und 0.4.91 (Bank-Umbau komplett) – Blöcke der Anleitung 0.4.91
 
 Alle Zeilen im **Server**-Log (`[bank]`), sie enthalten Zahlen der Bank – nicht an Alex weitergeben. Die Zeilen aus dem Nachtrag 0.3.99 gelten weiter (Akte angelegt, Antrag, Messwerte, Einstufung je Monat).
 

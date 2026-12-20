@@ -260,6 +260,7 @@
         <text name="hw_bank_vz_5" text="The bank: Your repayment plan is not being served. We have withheld %s of your income and will continue until the arrears are gone."/>
         <text name="hw_bank_vz_verwertung" text="The bank: Your account has been heavily overdrawn for months. We have sold %s and credited %s."/>
         <text name="hw_bank_vz_zahlen_geld" text="There is not enough credit in the account for the arrears of %s."/>
+        <text name="hw_bank_vz_zahlen_nichts" text="There are no arrears outstanding."/>
         <text name="hw_bank_vz_zahlen_ok" text="Arrears of %s paid."/>
         <text name="hw_bank_vz_rueckgabe_spaet" text="The bank has already terminated the agreement. A voluntary return is no longer possible."/>
         <text name="hw_bank_vz_rueckgabe_belegt" text="%s is in use or something is attached. Park it freely, then the bank takes it back."/>

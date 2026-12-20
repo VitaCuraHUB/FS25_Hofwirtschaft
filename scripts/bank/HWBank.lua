@@ -94,6 +94,7 @@ HW.registerModule({
         { "B7", "pauseMonate", 3, 1, 12 },                -- Bankgespraech: Tilgungspause
         { "B7", "streckMonate", 24, 6, 60 },              -- Bankgespraech: laengere Laufzeit
         { "B7", "streckZins", 0.5, 0, 3 },
+        { "B7", "schonungRaten", 3, 0, 24, "server" },    -- ab so vielen Raten Rueckstand laeuft die Mahnleiter auch ohne Anwesenheit (0 = nie; wartet auf Alex)
         { "B7", "verwertung", 0, 0, 1, "server" },        -- 1 = bei monatelangem Kontoverzug holt die Bank auch nicht finanzierte Fahrzeuge (wartet auf Alex, F-20)
         { "B6", "jahresMonat", 1, 1, 12 },                -- Monat des Jahresgespraechs
         { "B7", "verzugZins", 12, 0, 40 },

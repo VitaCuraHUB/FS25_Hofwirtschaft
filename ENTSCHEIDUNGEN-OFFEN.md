@@ -151,3 +151,19 @@ Offen für Alex:
 - **F-20 Verwertung bei Kontoverzug** (Stufe 2): Soll die Bank bei monatelang weit überzogenem Konto auch nicht finanzierte Fahrzeuge holen? Frage mit Empfehlung steht am Ende der Alex-Datei. Ohne Okay baue ich Stufe 2 ohne diesen Teil.
 
 Bewusst noch nicht umgestellt (kommt mit Stufe 2 und 3): die zwei alten Mahnleitern samt Raten-Einzug nur bei Deckung, der Dispo-Antrag (nur die Einstufung „solide" ist schon Voraussetzung), der alte Punktwert läuft unsichtbar mit. Der alte Fahrzeugkredit über BankCredit (ohne Knopf seit 0.3.91) ist noch im Code und wird mit der letzten Stufe entfernt.
+
+## 0.4.91 – Bank-Umbau komplett; offen nach der Durchsicht (dist/durchsicht-0.4.90.md)
+
+Behoben in 0.4.91: S1 (Abholung trotz Zahlung), S2 (Rückstand über der Restsumme), S3 (Sondertilgung ließ den Rückstand stehen), M1, M2, M3, M4, M6, M7, M8, K2, K3, K5 und aus der Gegenprüfung des Rechenkerns (dist/durchsicht-bonitaet.md) S1 bis S3, M1 bis M8, K2, K4, K5.
+
+Offen für Alex:
+
+- **F-20 Verwertung bei Kontoverzug:** gebaut, Schalter `B7 | verwertung`, Standard aus.
+- **F-21 Schonung abwesender Höfe:** Schalter `B7 | schonungRaten` (Standard 3: ab drei Raten Rückstand läuft die Mahnleiter auch ohne Anwesenheit; 0 = nie). Weicht von Alex' Entscheidung 4 ab.
+
+Offen im Code (bewusst nicht in dieser Runde):
+
+- Durchsicht M5: Die Einstellungsdatei des Servers hält alte Vorgaben fest (B3 `dispoAufschlag`, `dispoUmsatzMonate` aus 0.3.98; künftig auch alle `bon_`-Werte). Vor dem Test die zwei Zeilen aus `modSettings\FS25_Hofwirtschaft\hofwirtschaft.xml` nehmen (Schritt am Server). Im Code später: Werte, die der Vorgabe gleichen, nicht festschreiben.
+- Durchsicht K1 (stumme Knöpfe, Rückfragen ohne Folgen), K4 (OK bei gelber oder roter Antwort), K6 (Testhilfen nur am Admin-Recht), K7 (Pause bei sehr kleiner Restsumme), K8 (Zins auf den Rückstand doppelt – Regelfrage), K9 (unlesbare Akte wird wie ein alter Stand übernommen), K10 bis K14.
+- Gegenprüfung Rechenkern K1, K3, K6, K7, K9; Festgeld-Reihe bei neu gegründeten Höfen.
+- Aus der Technik-Recherche: Hülle um `ShopController.sellVehicle` statt Text-Tausch, eigene Einnahmen-Zählung, Raten-Summe von BankCredit, Dialog-Warteschlange, „ungelesen" je Spieler, alter Fahrzeugkredit und tote Einstellungen, Steuer-Schieflage beim finanzierten Kaufpreis.

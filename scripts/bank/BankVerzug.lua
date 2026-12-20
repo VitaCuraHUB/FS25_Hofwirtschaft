@@ -31,6 +31,12 @@ function B.linie(st)
     return geduldet
 end
 
+-- Der Rueckstand ist Teil der Restsumme und nie groesser als sie (Durchsicht S2: sonst buchte die Bank mehr ab als geschuldet)
+function V.kappen(f)
+    if (f.rueck or 0) > (f.rest or 0) then f.rueck = math.max(0, f.rest or 0) end
+    if (f.rueck or 0) < 0 then f.rueck = 0 end
+end
+
 function V.rueckSumme(st)
     local s = 0
     for _, f in ipairs((st and st.fz) or {}) do s = s + (f.rueck or 0) end
@@ -90,6 +96,7 @@ function V.einzug(farmId, st, monat)
         if f.rueck > 0 then
             local vz = round(f.rueck * (zins + aufschlag) / 100 / 12)
             f.rest, f.rueck = f.rest + vz, f.rueck + vz
+            V.kappen(f)
             if passt(farmId, st, f.rueck) and HW.money.book(farmId, -f.rueck, "bank_fz_tilgung") ~= 0 then
                 HW.log(B.ID, string.format("Hof %d: Rueckstand %d der Finanzierung %d eingezogen", farmId, f.rueck, f.id))
                 stat.summe = stat.summe + f.rueck
@@ -113,6 +120,7 @@ function V.einzug(farmId, st, monat)
         elseif zahlung > 0 then
             -- geplatzt: der Zins laeuft auf die Restsumme auf, die Rate wird Rueckstand
             f.rest, f.rueck = f.rest + z, f.rueck + zahlung
+            V.kappen(f)
             if pause then f.pause = f.pause - 1 end
             f.verpasst = (f.verpasst or 0) + 1
             stat.geplatzt = stat.geplatzt + 1
@@ -163,6 +171,7 @@ end
 
 -- Pfaendung: ein Teil der Betriebseinnahmen des abgelaufenen Monats geht an die Bank, ohne Ruecksicht auf die Linie
 local function pfaendung(farmId, st, monat)
+    for _, f in ipairs(st.fz or {}) do V.kappen(f) end
     local rueck = V.rueckSumme(st)
     local einnahme = (B.akte.einnahmen(st))[monat - 1] or 0
     local betrag = math.min(rueck, round(einnahme * (B.cfg("B7", "pfandQuote") or 30) / 100))
@@ -170,6 +179,7 @@ local function pfaendung(farmId, st, monat)
     if HW.money.book(farmId, -betrag, "bank_fz_tilgung") == 0 then return 0 end
     local uebrig = betrag
     for _, f in ipairs(st.fz or {}) do
+        V.kappen(f)
         local teil = math.min(uebrig, f.rueck or 0)
         if teil > 0 then
             f.rest, f.rueck, uebrig = f.rest - teil, f.rueck - teil, uebrig - teil
@@ -200,9 +210,9 @@ function V.leiter(farmId, st, monat, aktiv)
     end
     -- Schonung abwesender Hoefe hat eine Grenze: Ab drei Raten Rueckstand bei einem Vertrag laeuft die Leiter auch
     -- ohne Anwesenheit (Durchsicht S3: sonst behaelt ein Hof, auf dem niemand spielt, sein finanziertes Fahrzeug fuer immer)
-    if not aktiv then
+    if not aktiv and (B.cfg("B7", "schonungRaten") or 3) > 0 then
         for _, f in ipairs(st.fz or {}) do
-            if (f.rueck or 0) >= 3 * (f.rate or 0) and (f.rate or 0) > 0 then aktiv = true end
+            if (f.rueck or 0) >= (B.cfg("B7", "schonungRaten") or 3) * (f.rate or 0) and (f.rate or 0) > 0 then aktiv = true end
         end
     end
     if not aktiv then
@@ -213,7 +223,9 @@ function V.leiter(farmId, st, monat, aktiv)
     local neu = math.min(alt + 1, 4)
     local verwertung = rueck <= 0 and alt >= 3 and (B.cfg("B7", "verwertung") or 0) >= 1
     if rueck <= 0 then neu = verwertung and 4 or math.min(neu, 3) end
-    if alt >= 4 and rueck > 0 and mitFahrzeug(farmId, st) == nil and not wartetAufAbholung(st) then neu = 5 end
+    -- wartet die Bank auf ein besetztes Fahrzeug, pfaendet sie inzwischen (Durchsicht M6: sonst liess sich die Abholung
+    -- mit einem angehaengten Geraet auf Dauer aufhalten)
+    if alt >= 4 and rueck > 0 and mitFahrzeug(farmId, st) == nil then neu = 5 end
     st.mahn.stufe = neu
     HW.log(B.ID, string.format("Hof %d: Mahnstufe %d -> %d (Rueckstand %d, Konto %d ueber der Linie)", farmId, alt, neu, rueck, round(unter)))
     if neu == 1 then
@@ -310,10 +322,14 @@ end
 -- "Rueckstand jetzt zahlen": alle Rueckstaende des Hofs (oder eines Vertrags) vom Guthaben
 function V.zahlen(farmId, st, id)
     local summe = 0
+    for _, f in ipairs(st.fz or {}) do V.kappen(f) end
     for _, f in ipairs(st.fz or {}) do
         if (id == nil or f.id == tonumber(id)) and (f.rueck or 0) > 0 then summe = summe + f.rueck end
     end
-    if summe <= 0 then return false end
+    if summe <= 0 then
+        HW.notify(farmId, "hinweis", "hw_bank_vz_zahlen_nichts")
+        return false
+    end
     if B.kontostand(farmId) < summe then
         HW.notify(farmId, "hinweis", "hw_bank_vz_zahlen_geld", { geld = summe })
         return false
@@ -333,9 +349,10 @@ function V.zahlen(farmId, st, id)
 end
 
 -- Rest eines Vertrags nach Abzug eines Erloeses: bezahlt (Ueberschuss aufs Konto) oder Restschuldplan mit festen Raten
-function V.nachVerwertung(farmId, st, f, erloes, grund)
+function V.nachVerwertung(farmId, st, f, erloes, grund, abholung)
     local rest = f.rest - erloes
-    f.uid, f.pfand, f.pfandGemeldet, f.pause = "", 2, nil, 0
+    -- pfand = 2 heisst "von der Bank versteigert" - nur nach einer Abholung, nicht nach freiwilliger Rueckgabe (Durchsicht K2)
+    f.uid, f.pfand, f.pfandGemeldet, f.pause = "", abholung and 2 or 0, nil, 0
     if rest <= 0 then
         f.rest, f.rueck = 0, 0
         if rest < 0 then HW.money.book(farmId, -rest, "bank_fz_tilgung") end
@@ -435,8 +452,9 @@ function V.testVerzug(farmId, st)
         if (g.uid or "") ~= "" and (g.plan or 0) ~= 1 then f = g end
     end
     if f == nil then return "kein finanziertes Fahrzeug - erst eines finanzieren" end
-    f.rueck = (f.rueck or 0) + f.rate
     f.rest = f.rest + round(f.rest * f.zins100 / 100 / 100 / 12)
+    f.rueck = (f.rueck or 0) + f.rate
+    V.kappen(f)
     f.verpasst = (f.verpasst or 0) + 1
     HW.log(B.ID, string.format("TEST: Hof %d: Rate der Finanzierung %d als geplatzt gesetzt, Rueckstand %d", farmId, f.id, f.rueck))
     return string.format("Rate von '%s' als geplatzt gesetzt (Rueckstand %d). Jetzt 'mahn' druecken.", tostring(f.name), f.rueck)

@@ -398,3 +398,53 @@ T.ok(math.abs(A.lage(1, st, mgr, HW.month()).H - 1012) < 2, "400.000 getilgt: ei
 setup(0, 2)
 T.ok(st.bon.hkLuft < 400, "ohne nachgewiesene Einnahmen traegt die Bank nur einen kleinen neuen Hofkredit (Luft " .. st.bon.hkLuft .. ")")
 T.ok(not mgr.loanService:canDisburse(1, 100000, 2, 240).ok, "100.000 endfaellig: abgelehnt")
+
+-- ------------------------------------------------------------------ Durchsicht 0.4.90: S1 bis S3, M1, M6, K2
+-- S1: die Bank wartet auf ein besetztes Fahrzeug; wird inzwischen gezahlt, holt sie es nicht mehr
+setup()
+f, v = finanziere()
+v.getIsInUse = function() return true end
+admin("verzug"); admin("mahn"); admin("mahn"); admin("mahn"); admin("mahn")
+T.ok(V.stufe(st) == 4 and f.pfand == 1 and not v.deleted, "S1: Kuendigung, die Bank wartet auf das besetzte Fahrzeug")
+T.ok(aktion(1, "fz_rueckstand", {}, conn), "S1: Rueckstand bezahlt"); T.eq(V.stufe(st), 0, "Stufe 0")
+v.getIsInUse = function() return false end
+F.minute()
+T.ok(not v.deleted and f.pfand == 0 and f.uid ~= "", "S1: das Fahrzeug bleibt - die Abholung ist zurueckgenommen")
+-- S2: der Rueckstand wird nie groesser als die Restsumme
+setup()
+f, v = finanziere(50, 12)
+for i = 1, 14 do admin("verzug") end
+T.ok(f.rueck <= f.rest, "S2: 14 geplatzte Raten: Rueckstand hoechstens die Restsumme (" .. f.rueck .. " / " .. f.rest .. ")")
+local schuld = f.rest
+f1.money = 500000
+T.ok(aktion(1, "fz_rueckstand", {}, conn), "S2: zahlen")
+T.eq(f1.money, 500000 - schuld, "S2: abgebucht wird die Schuld, nicht mehr"); T.eq(#st.fz, 0, "Vertrag bezahlt")
+-- S3 und M1: Sondertilgung tilgt zuerst den Rueckstand; ist nichts mehr offen, fallen Mahnstufe und Sperre sofort
+setup()
+f, v = finanziere()
+admin("verzug"); admin("mahn"); admin("mahn")
+T.ok(V.stufe(st) == 2 and A.sperre(st), "Ausgangslage: Mahnung, Sperre")
+local rueckVorher = f.rueck
+T.ok(F.sonder(1, f.id, 50000), "Sondertilgung")
+T.eq(f.rueck, 0, "S3: der Rueckstand (" .. rueckVorher .. ") ist mit getilgt"); T.eq(V.stufe(st), 0, "M1: Mahnstufe sofort 0"); T.ok(not A.sperre(st), "M1: Sperre weg")
+admin("verzug"); admin("mahn"); admin("mahn")
+T.ok(F.abloesen(1, f.id), "komplett abloesen"); T.eq(V.stufe(st), 0, "M1: nach dem Abloesen ist die Mahnstufe weg")
+-- K2: freiwillige Rueckgabe gilt nicht als Versteigerung
+setup()
+f, v = finanziere()
+aktion(1, "fz_rueckgabe", { id = f.id }, conn)
+T.ok(f.plan == 1 and f.pfand == 0, "K2: Rueckgabe: Restschuldplan, aber nicht 'von der Bank versteigert'")
+-- Schalter: Schonung abwesender Hoefe ohne Grenze
+setup()
+f, v = finanziere()
+T.ok(HW.settings.set("B7", "schonungRaten", 0), "Schalter: Mahnleiter nie ohne Anwesenheit")
+g_currentMission.connectionsToPlayer[conn] = nil
+f1.money = -9500
+Stub.nextMonth(6)
+T.eq(V.stufe(st), 0, "mit Schalter 0: auch nach sechs Monaten ohne Spieler keine Mahnstufe"); T.ok(not v.deleted, "Fahrzeug bleibt")
+-- Testhilfe zurueck: echte Einnahmen wieder da, Akte ohne Eintraege, Dispo-Sperre weg
+setup(0, 1)
+admin("einnahmen"); admin("alter"); admin("note"); admin("zurueck")
+T.eq(st.einnahmen[HW.month() - 1], 0, "M2: 'zurueck' spielt die echten Einnahmen wieder ein")
+T.ok(#st.bon.eintraege == 0 and st.dispo.sperrBis == 0 and st.dispo.antragMonat == -1, "M2: keine Eintraege, keine Dispo-Sperre")
+T.ok(string.find(admin("status"), "Punkte", 1, true) == nil, "K5: die Status-Zeile nennt keine Punkte")

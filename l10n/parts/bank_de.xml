@@ -260,6 +260,7 @@
         <text name="hw_bank_vz_5" text="Die Bank: Ihr Ratenplan wird nicht bedient. Wir haben %s Ihrer Einnahmen einbehalten und tun das weiter, bis der Rückstand weg ist."/>
         <text name="hw_bank_vz_verwertung" text="Die Bank: Ihr Konto ist seit Monaten weit überzogen. Wir haben %s verwertet und %s gutgeschrieben."/>
         <text name="hw_bank_vz_zahlen_geld" text="Für den Rückstand von %s ist nicht genug Guthaben auf dem Konto."/>
+        <text name="hw_bank_vz_zahlen_nichts" text="Es ist kein Rückstand offen."/>
         <text name="hw_bank_vz_zahlen_ok" text="Rückstand von %s bezahlt."/>
         <text name="hw_bank_vz_rueckgabe_spaet" text="Die Bank hat den Vertrag schon gekündigt. Eine freiwillige Rückgabe geht nicht mehr."/>
         <text name="hw_bank_vz_rueckgabe_belegt" text="%s wird gerade benutzt oder es hängt etwas daran. Stell es frei ab, dann nimmt die Bank es zurück."/>
