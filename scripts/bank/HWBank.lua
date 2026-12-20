@@ -26,6 +26,7 @@ HWBank = {
 local B = HWBank
 
 HW.include("bank", "BankRegeln.lua")
+HW.include("bank", "BankBonitaet.lua")      -- reine Rechenlogik der neuen Bonitaet (ab 0.4.0); bis dahin nur von Tests benutzt
 HW.include("bank", "BankZustand.lua")
 HW.include("bank", "BankHaken.lua")
 HW.include("bank", "BankMonat.lua")
