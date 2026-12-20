@@ -119,6 +119,7 @@ $files = @('modDesc.xml', 'icon_hofwirtschaft.dds')
 $files += $luaFiles | Sort-Object FullName | ForEach-Object { $_.FullName.Substring($root.Length + 1) -replace '\\', '/' }
 $files += 'l10n/translation_de.xml', 'l10n/translation_en.xml'
 if (Test-Path (Join-Path $root 'gui')) { $files += Get-ChildItem (Join-Path $root 'gui') -File | Sort-Object Name | ForEach-Object { 'gui/' + $_.Name } }
+if (Test-Path (Join-Path $root 'images')) { $files += Get-ChildItem (Join-Path $root 'images') -File | Sort-Object Name | ForEach-Object { 'images/' + $_.Name } }
 $fs = [IO.File]::Open($zipPath, [IO.FileMode]::CreateNew)
 $zip = New-Object IO.Compression.ZipArchive($fs, [IO.Compression.ZipArchiveMode]::Create)
 try {

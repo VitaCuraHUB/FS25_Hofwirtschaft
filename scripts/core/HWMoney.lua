@@ -308,11 +308,16 @@ end
 
 -- RT-Steuer: eigene Statistiken einordnen, damit kein "Uncategorised" im Log steht.
 -- Besitzer "guard": die Einordnung gilt auch, wenn HW ruht (alte Zeilen bleiben in RTs Steuerliste).
+M.NEUTRAL_FREMD = { bankLoanPrincipal = true }
+
 function M.installTaxHook()
     local tax = HW.access.env(HW.access.RT, "RTTaxSystem")
     if type(tax) ~= "table" then return false end
     return HW.hooks.wrap(tax, "categoriseLineItem", "guard", function(orig, self, lineItem, taxStatement)
         local def = lineItem ~= nil and M.ownStats[lineItem.statistic] or nil
+        -- fremde Statistiken, die steuerlich nichts sind (Tilgung = Umbuchung): RedTape kennt sie nicht und
+        -- schreibt sonst je Zeile "Uncategorised tax line item" ins Log (Lauf 0.3.91). Gerechnet wird dort ohnehin nichts.
+        if def == nil and lineItem ~= nil and M.NEUTRAL_FREMD[lineItem.statistic] then return end
         if def == nil then return orig(self, lineItem, taxStatement) end
         local amount = math.abs(lineItem.amount or 0)
         if def.tax == "einnahme" then

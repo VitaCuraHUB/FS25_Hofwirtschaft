@@ -608,6 +608,14 @@ function RL.zelleMarkieren(renderer, index, cell)
     local farmId = g_currentMission:getFarmId()
     local daten = RL.client[farmId]
     local z = daten ~= nil and daten.rows[policy.policyIndex] or nil
+    -- einmal je Sitzung ins Log, was die Liste vorfindet (Lauf 0.3.91: die Kennzeichen waren nicht zu sehen)
+    if not RL.markeGemeldet then
+        RL.markeGemeldet = true
+        local zahl = 0
+        if daten ~= nil then for _ in pairs(daten.rows) do zahl = zahl + 1 end end
+        HW.log("rl", string.format("Kennzeichen in RedTapes Liste: Hof %s, Richtlinie %s, Daten %s (%d Zeilen), Zeile %s",
+            tostring(farmId), tostring(policy.policyIndex), daten ~= nil and "da" or "fehlen", zahl, z ~= nil and tostring(z.status) or "fehlt"))
+    end
     if z == nil then return end
     local element = cell:getAttribute("name")
     if element == nil then return end

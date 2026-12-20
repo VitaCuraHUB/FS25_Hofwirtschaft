@@ -116,5 +116,6 @@
         <text name="hw_rl_due_r3" text="Fruchtvielfalt wird geprüft"/>
         <text name="hw_rl_due_r4" text="Winterbedeckung wird geprüft"/>
         <text name="hw_rl_due_r6" text="Hauptuntersuchung der Maschinen"/>
+        <text name="hw_rl_stand_fruchtwechsel_keine" text="Noch kein Feld mit Erntegeschichte. Gezählt wird ein Feld erst, wenn darauf schon einmal geerntet wurde."/>
     </texts>
 </l10n>

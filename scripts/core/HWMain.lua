@@ -140,7 +140,6 @@ function A.onStartMission()
     end
     HW.console.register()
     HWMenuFrame.install()
-    HWShopProbe.install()
     HW.shop.install()
     HW.vehicles.installSellConfirm()
     if g_messageCenter ~= nil and MessageType ~= nil and MessageType.PLAYER_FARM_CHANGED ~= nil then

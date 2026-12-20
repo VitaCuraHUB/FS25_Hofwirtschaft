@@ -353,3 +353,13 @@ HW.plan.set(1, "btr_versicherung", "voll")
 g_currentMission.environment.currentPeriod = 10
 Stub.nextMonth(1)         -- Januar, Feld ist nackt
 T.eq(HWBtr.Z.farms[1].jahrespraemie, 3600, "Januar: 3.000 Maschinen + 40 ha x 15 Hagel (auch ohne stehende Frucht)")
+
+-- 0.3.93: die Planung erklaert die Versicherung (Deckung, Selbstbehalt, Kosten) mit den Werten der Einstellungen
+local vt = HW.menu.cell(HWBtr.versicherungText())
+T.ok(string.find(vt, "Maschinenbruch", 1, true) ~= nil and string.find(vt, "1000 EUR", 1, true) ~= nil and string.find(vt, "500 EUR", 1, true) ~= nil, "Deckung und beide Selbstbehalte: " .. vt)
+T.ok(string.find(vt, "10 Promille", 1, true) ~= nil and string.find(vt, "600 EUR", 1, true) ~= nil and string.find(vt, "15000 EUR", 1, true) ~= nil, "Kosten und Deckel")
+T.ok(string.find(vt, "%s", 1, true) == nil, "kein offener Platzhalter")
+T.ok(string.find(HW.menu.cell(HWBtr.zahlweiseText()), "3 %", 1, true) ~= nil, "Zahlweise nennt den Nachlass")
+local planV
+for _, e in ipairs(HW.menu.entries(1, "jahr", false)) do if e.titel == "Versicherung" then planV = e end end
+T.ok(planV ~= nil and string.find(planV.text, "Maschinenbruch", 1, true) ~= nil, "Eintrag Versicherung im Reiter Hofmanagement traegt die Erklaerung")

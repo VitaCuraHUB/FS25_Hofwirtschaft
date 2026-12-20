@@ -5,7 +5,7 @@
         <text name="hw_bank_fin_festgeld" text="Festgeld (Umbuchung)"/>
 
         <text name="hw_bank_titel_liquiditaet" text="Reicht das Geld?"/>
-        <text name="hw_bank_titel_konto" text="Konto, Dispo und Festgeld"/>
+        <text name="hw_bank_titel_konto" text="Konto und Dispo"/>
 
         <text name="hw_bank_btn_dispo_antrag" text="Dispo beantragen"/>
         <text name="hw_bank_btn_festgeld_3" text="Festgeld anlegen: 3 Monate"/>
@@ -60,7 +60,7 @@
         <text name="hw_bank_klasse_mittel" text="Mittel"/>
         <text name="hw_bank_klasse_schwach" text="Schwach"/>
 
-        <text name="hw_bank_due_raten" text="Kreditraten (%s Hofkredite)"/>
+        <text name="hw_bank_due_raten" text="Raten für %s Hofkredite (Einzelheiten: Bank und Verträge)"/>
         <text name="hw_bank_due_fzraten" text="Raten für finanzierte Fahrzeuge (%s)"/>
         <text name="hw_bank_due_sollzins" text="Zins fürs Minus auf dem Konto"/>
         <text name="hw_bank_due_festgeld_zins" text="Festgeld-Zinsen (Festgeld verlängert sich)"/>
@@ -113,7 +113,7 @@
         <text name="hw_bank_antwort_fzk_laufzeit" text="Die Bank lehnt ab: Die Raten wären für deinen Hof im Moment zu hoch. Mit einer längeren Laufzeit könnte es klappen."/>
         <text name="hw_bank_antwort_fzk_betrag" text="Die Bank lehnt ab: Dein Hof trägt gerade nicht noch mehr Raten. Versuch es mit einem kleineren Betrag oder später, wenn der Hof mehr einnimmt oder ein Kredit abbezahlt ist."/>
         <text name="hw_bank_antwort_fzk_sicherheit" text="Die Bank lehnt ab: Die Sicherheiten deines Hofs reichen dafür nicht. Versuch es mit einem kleineren Betrag."/>
-        <text name="hw_bank_btn_festgeld_neu" text="Festgeld anlegen (Betrag und Laufzeit wählen)"/>
+        <text name="hw_bank_btn_festgeld_neu" text="Festgeld anlegen"/>
         <text name="hw_bank_wahl_betrag" text="Welcher Betrag?"/>
         <text name="hw_bank_wahl_laufzeit" text="Welche Laufzeit?"/>
         <text name="hw_bank_wahl_monate" text="%d Monate"/>
@@ -130,8 +130,8 @@
         <text name="hw_bank_fin_z_kauf" text="Kaufpreis und Kaufmonat"/>
         <text name="hw_bank_fin_z_anzahlung" text="Anzahlung"/>
         <text name="hw_bank_fin_z_verpasst" text="Nicht abbuchbare Raten"/>
-        <text name="hw_bank_fin_z_verkauf_plus" text="Bei Verkauf jetzt: Erlös etwa %s, nach Ablösung bleiben dir etwa %s"/>
-        <text name="hw_bank_fin_z_verkauf_minus" text="Bei Verkauf jetzt: Erlös etwa %s, zusätzlich etwa %s vom Konto nötig"/>
+        <text name="hw_bank_fin_z_verkauf_plus" text="Davon bleiben dir nach der Ablösung etwa"/>
+        <text name="hw_bank_fin_z_verkauf_minus" text="Zusätzlich vom Konto nötig etwa"/>
         <text name="hw_bank_fin_btn_sonder" text="Sondertilgung"/>
         <text name="hw_bank_fin_btn_abloesen" text="Komplett ablösen"/>
         <text name="hw_bank_fin_sonder_frage" text="Wie viel möchtest du zusätzlich tilgen?"/>
@@ -160,5 +160,15 @@
         <text name="hw_bank_fin_vf_konto" text="Dein Kontostand: %s"/>
         <text name="hw_bank_fin_vf_frage" text="Jetzt verkaufen und die Finanzierung ablösen?"/>
         <text name="hw_bank_fin_vf_fehlt" text="Dafür fehlen dir %s. Der Verkauf ist jetzt nicht möglich – erst Geld beschaffen oder die Finanzierung weiter abzahlen."/>
+        <text name="hw_bank_due_rate_1" text="Rate für deinen Hofkredit (Einzelheiten: Bank und Verträge)"/>
+        <text name="hw_bank_titel_historie" text="Zahlungshistorie"/>
+        <text name="hw_bank_text_historie" text="Die Bank merkt sich, wie zuverlässig du zahlst. Wer zuverlässig zahlt, bekommt bessere Bedingungen."/>
+        <text name="hw_bank_titel_festgeld" text="Festgeld"/>
+        <text name="hw_bank_text_festgeld" text="Geld fest anlegen und Zinsen bekommen. Du wählst erst den Betrag, dann die Laufzeit (3, 6 oder 12 Monate). Wer vorzeitig auflöst, verliert die Zinsen."/>
+        <text name="hw_bank_titel_hofkredite" text="Hofkredite"/>
+        <text name="hw_bank_text_hofkredite" text="Hofkredite nimmst du auf der Kredit-Seite der Bank im Spielmenü auf und zahlst sie dort zurück. Hier siehst du nur die Summe."/>
+        <text name="hw_bank_row_hofkredite_keine" text="Du hast keinen Hofkredit."/>
+        <text name="hw_bank_fin_z_verkauf" text="Verkaufserlös heute etwa"/>
+        <text name="hw_bank_fin_keine" text="Du hast kein finanziertes Fahrzeug. Finanzieren kannst du im Laden: Fahrzeug auswählen und im Kauffenster auf Finanzieren klicken."/>
     </texts>
 </l10n>

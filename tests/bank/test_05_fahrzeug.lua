@@ -50,7 +50,7 @@ local faellig = HW.due.collect(1)
 local fz, hofRate = nil, nil
 for _, z in ipairs(faellig) do
     if z.monat == HW.month() + 1 and z.text == "hw_bank_due_fzraten" then fz = z end
-    if z.monat == HW.month() + 1 and z.text == "hw_bank_due_raten" then hofRate = z end
+    if z.monat == HW.month() + 1 and (z.text == "hw_bank_due_raten" or z.text == "hw_bank_due_rate_1") then hofRate = z end
 end
 T.eq(fz.betrag, -R.round(loan.monthlyPayment), "Faelligkeit: Rate des Fahrzeugkredits"); T.eq(fz.kenn, "fahrzeug", "gekennzeichnet")
 T.eq(hofRate.betrag, -R.round(hof.monthlyPayment), "Faelligkeit: Hofkredit getrennt")

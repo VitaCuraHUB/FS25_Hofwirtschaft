@@ -14,19 +14,19 @@
             </GuiElement>
 
             <BoxLayout profile="fs25_subCategorySelectorTabbedBox" id="subCategoryBox">
-                <Button profile="fs25_subCategorySelectorTabbedTab" id="subCategoryTabs[1]" text="1" onClick="onClickTab1">
+                <Button profile="fs25_subCategorySelectorTabbedTab" id="subCategoryTabs[1]" text="$l10n_hw_core_tab_uebersicht" onClick="onClickTab1">
                     <ThreePartBitmap profile="fs25_subCategorySelectorTabbedTabBg" name="background"/>
                 </Button>
-                <Button profile="fs25_subCategorySelectorTabbedTab" id="subCategoryTabs[2]" text="2" onClick="onClickTab2">
+                <Button profile="fs25_subCategorySelectorTabbedTab" id="subCategoryTabs[2]" text="$l10n_hw_core_tab_hof" onClick="onClickTab2">
                     <ThreePartBitmap profile="fs25_subCategorySelectorTabbedTabBg" name="background"/>
                 </Button>
-                <Button profile="fs25_subCategorySelectorTabbedTab" id="subCategoryTabs[3]" text="3" onClick="onClickTab3">
+                <Button profile="fs25_subCategorySelectorTabbedTab" id="subCategoryTabs[3]" text="$l10n_hw_core_tab_bank" onClick="onClickTab3">
                     <ThreePartBitmap profile="fs25_subCategorySelectorTabbedTabBg" name="background"/>
                 </Button>
-                <Button profile="fs25_subCategorySelectorTabbedTab" id="subCategoryTabs[4]" text="4" onClick="onClickTab4">
+                <Button profile="fs25_subCategorySelectorTabbedTab" id="subCategoryTabs[4]" text="$l10n_hw_core_tab_jahr" onClick="onClickTab4">
                     <ThreePartBitmap profile="fs25_subCategorySelectorTabbedTabBg" name="background"/>
                 </Button>
-                <Button profile="fs25_subCategorySelectorTabbedTab" id="subCategoryTabs[5]" text="5" onClick="onClickTab5">
+                <Button profile="fs25_subCategorySelectorTabbedTab" id="subCategoryTabs[5]" text="$l10n_hw_core_tab_admin" onClick="onClickTab5">
                     <ThreePartBitmap profile="fs25_subCategorySelectorTabbedTabBg" name="background"/>
                 </Button>
             </BoxLayout>
@@ -34,33 +34,34 @@
             <MultiTextOption profile="fs25_subCategorySelectorTabbed" id="subCategoryPaging" position="0px -10px" onClick="updateSubCategoryPages"/>
 
             <GuiElement profile="fs25_subCategorySelectorTabbedContainer" id="hwPage">
-                <!-- links: Eintraege -->
+                <!-- links: Eintraege, gegliedert in Themen-Bloecke (Zwischenueberschrift = Zelle "group") -->
                 <SmoothList id="hwList" profile="hwTable" position="20px -20px" size="430px 700px">
                     <ListItem profile="hwTableListItem">
-                        <Text profile="hwCellLeft" position="15px 0px" size="270px 32px" name="title"/>
-                        <Text profile="hwCellRight" position="290px 0px" size="130px 32px" name="status"/>
+                        <Text profile="hwCellHead" position="8px 0px" size="415px 32px" name="group"/>
+                        <Text profile="hwCellLeft" position="22px 0px" size="270px 32px" name="title"/>
+                        <Text profile="hwCellRight" position="295px 0px" size="125px 32px" name="status"/>
                     </ListItem>
                 </SmoothList>
                 <ThreePartBitmap profile="hwSliderBoxLeft" position="460px -20px" size="6px 700px">
                     <Slider profile="fs25_listSlider" dataElementId="hwList" />
                 </ThreePartBitmap>
 
-                <!-- rechts: Detailfeld -->
+                <!-- rechts: Detailfeld. Ueberschrift, Stand, darunter EINE Liste mit Fliesstext, Zwischenueberschriften und Zeilen -->
                 <GuiElement id="hwDetail" position="490px -20px">
-                    <Text profile="hwHeading" id="hwDetailTitle" position="0px 0px" width="760px" text=""/>
-                    <Text profile="hwSubHeading" id="hwDetailStatus" position="0px -32px" width="760px" text=""/>
-                    <Text profile="hwInfoText" id="hwDetailText" position="0px -64px" size="760px 110px" text=""/>
-                    <Bitmap profile="fs25_contractsVehiclesItem" id="hwDetailImage" position="790px 0px"/>
-                    <Text profile="hwSubHeading" id="hwDetailActions" position="0px -180px" width="960px" text=""/>
-                    <SmoothList id="hwDetailList" profile="hwTable" position="0px -215px" size="960px 505px">
+                    <Text profile="hwHeading" id="hwDetailTitle" position="15px 0px" text=""/>
+                    <Text profile="hwSubHeading" id="hwDetailStatus" position="15px -32px" text=""/>
+                    <Bitmap profile="fs25_contractsVehiclesItem" id="hwDetailImage" position="800px 0px"/>
+                    <SmoothList id="hwDetailList" profile="hwTable" position="0px -70px" size="960px 650px">
                         <ListItem profile="hwTableListItem">
+                            <Text profile="hwCellHead" position="15px 0px" size="930px 32px" name="head"/>
                             <Text profile="hwCellLeft" position="15px 0px" size="930px 32px" name="wide"/>
-                            <Text profile="hwCellLeft" position="15px 0px" size="420px 32px" name="cell1"/>
-                            <Text profile="hwCellLeft" position="445px 0px" size="340px 32px" name="cell2"/>
-                            <Text profile="hwCellRight" position="795px 0px" size="150px 32px" name="cell3"/>
+                            <Text profile="hwCellLeft" position="15px 0px" size="760px 32px" name="long"/>
+                            <Text profile="hwCellLeft" position="15px 0px" size="400px 32px" name="cell1"/>
+                            <Text profile="hwCellLeft" position="425px 0px" size="330px 32px" name="cell2"/>
+                            <Text profile="hwCellRight" position="765px 0px" size="180px 32px" name="cell3"/>
                         </ListItem>
                     </SmoothList>
-                    <ThreePartBitmap profile="hwSliderBoxLeft" position="970px -215px" size="6px 505px">
+                    <ThreePartBitmap profile="hwSliderBoxLeft" position="970px -70px" size="6px 650px">
                         <Slider profile="fs25_listSlider" dataElementId="hwDetailList" />
                     </ThreePartBitmap>
                 </GuiElement>

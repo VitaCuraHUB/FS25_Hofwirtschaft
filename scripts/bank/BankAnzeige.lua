@@ -61,7 +61,7 @@ function B.faellig(farmId)
             end
         end
         if nHof > 0 then
-            zeilen[#zeilen + 1] = { monat = jetzt + voraus, text = "hw_bank_due_raten", betrag = -R.round(hof), a = tostring(nHof) }
+            zeilen[#zeilen + 1] = { monat = jetzt + voraus, text = nHof == 1 and "hw_bank_due_rate_1" or "hw_bank_due_raten", betrag = -R.round(hof), a = tostring(nHof) }
         end
         if nFz > 0 then
             zeilen[#zeilen + 1] = { monat = jetzt + voraus, text = "hw_bank_due_fzraten", betrag = -R.round(fz), a = tostring(nFz), kenn = "fahrzeug" }
@@ -239,6 +239,28 @@ function B.zeilenKonto(farmId)
     return zeilen
 end
 
+-- Die Zeilen des Kontos nach Thema (0.3.93): "konto" | "historie" | "festgeld" | "kredite"
+local TEIL = { { "hw_bank_row_score", "historie" }, { "hw_bank_row_festgeld", "festgeld" },
+    { "hw_bank_row_hofkredite", "kredite" }, { "hw_bank_row_fzk", "kredite" } }
+
+function B.teilVon(text)
+    for _, t in ipairs(TEIL) do
+        if string.sub(tostring(text), 1, #t[1]) == t[1] then return t[2] end
+    end
+    return "konto"
+end
+
+function B.zeilenTeil(farmId, teil)
+    local zeilen = {}
+    for _, z in ipairs(B.zeilenKonto(farmId)) do
+        if B.teilVon(z.text) == teil then zeilen[#zeilen + 1] = z end
+    end
+    if teil == "kredite" and #zeilen == 0 and B.farms[farmId] ~= nil then
+        zeilen[1] = { text = "hw_bank_row_hofkredite_keine" }
+    end
+    return zeilen
+end
+
 -- ------------------------------------------------------------------ Jahreszeilen (S10)
 
 function B.jahreszeilen(farmId, jahr)
@@ -262,17 +284,25 @@ function B.registerAnzeige()
     HW.report.add(B.ID, B.jahreszeilen)
     HW.menu.registerSection(B.ID, { key = "bank:liquiditaet", reiter = "uebersicht", titel = "hw_bank_titel_liquiditaet",
         rows = B.zeilenLiquiditaet, actions = {} })
+    -- Reiter "Bank und Vertraege" (ab 0.3.93 in Themen geteilt, Lauf 0.3.91: "alles in einem Kasten")
     HW.menu.registerSection(B.ID, { key = "bank:konto", reiter = "bank", titel = "hw_bank_titel_konto",
-        rows = B.zeilenKonto,
+        rows = function(farmId) return B.zeilenTeil(farmId, "konto") end,
+        actions = { { name = "dispo_antrag", titel = "hw_bank_btn_dispo_antrag", confirm = true } } })
+    HW.menu.registerSection(B.ID, { key = "bank:historie", reiter = "bank", titel = "hw_bank_titel_historie",
+        beschreibung = "hw_bank_text_historie",
+        rows = function(farmId) return B.zeilenTeil(farmId, "historie") end, actions = {} })
+    HW.menu.registerSection(B.ID, { key = "bank:festgeld", reiter = "bank", titel = "hw_bank_titel_festgeld",
+        beschreibung = "hw_bank_text_festgeld",
+        rows = function(farmId) return B.zeilenTeil(farmId, "festgeld") end,
         actions = {
-            { name = "dispo_antrag", titel = "hw_bank_btn_dispo_antrag", confirm = true },
-            { name = "festgeld_3", titel = "hw_bank_btn_festgeld_3", confirm = true },
-            { name = "festgeld_6", titel = "hw_bank_btn_festgeld_6", confirm = true },
-            { name = "festgeld_12", titel = "hw_bank_btn_festgeld_12", confirm = true },
-            { name = "festgeld_aufloesen", titel = "hw_bank_btn_festgeld_aufloesen", confirm = true },
-            { name = "festgeld_neu", titel = "hw_bank_btn_festgeld_neu", confirm = true, wahl = {
+            -- ein Knopf: Betrag und Laufzeit werden nacheinander gewaehlt (die drei festen Knoepfe gibt es seit 0.3.93 nicht mehr)
+            { name = "festgeld_neu", titel = "hw_bank_btn_festgeld_neu", confirm = false, wahl = {
                 { name = "betrag", titel = "hw_bank_wahl_betrag", werte = { 25000, 50000, 100000, 250000, 500000 }, geld = true },
                 { name = "laufzeit", titel = "hw_bank_wahl_laufzeit", werte = { 3, 6, 12 }, einheit = "hw_bank_wahl_monate" } } },
-            -- Fahrzeuge werden seit 0.3.91 im Kauffenster des Ladens finanziert (BankFinanz.lua)
+            { name = "festgeld_aufloesen", titel = "hw_bank_btn_festgeld_aufloesen", confirm = true },
         } })
+    HW.menu.registerSection(B.ID, { key = "bank:hofkredite", reiter = "bank", titel = "hw_bank_titel_hofkredite",
+        beschreibung = "hw_bank_text_hofkredite",
+        rows = function(farmId) return B.zeilenTeil(farmId, "kredite") end, actions = {} })
+    -- Fahrzeuge werden seit 0.3.91 im Kauffenster des Ladens finanziert (BankFinanz.lua)
 end

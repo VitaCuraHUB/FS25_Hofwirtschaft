@@ -27,7 +27,7 @@
         <text name="hw_core_tab_uebersicht" text="Overview"/>
         <text name="hw_core_tab_hof" text="My farm"/>
         <text name="hw_core_tab_bank" text="Bank and contracts"/>
-        <text name="hw_core_tab_jahr" text="Year"/>
+        <text name="hw_core_tab_jahr" text="Farm management"/>
         <text name="hw_core_tab_admin" text="Administration (admin only)"/>
         <text name="hw_core_btn_ausfuehren" text="Run"/>
         <text name="hw_core_btn_reiter" text="Next tab"/>
@@ -79,7 +79,6 @@
         <text name="hw_core_plan_gewaehlt" text="selected"/>
         <text name="hw_core_btn_waehlen" text="Change choice"/>
         <text name="hw_core_btn_weitere" text="More actions"/>
-        <text name="hw_core_e_moeglich" text="Possible: %s"/>
         <text name="hw_core_admin_nur" text="Admins only"/>
         <text name="hw_core_admin_nur_text" text="This page is for the server admin. Log in as admin in the game (game menu, multiplayer, admin login) and the switches and tests appear here."/>
         <text name="hw_core_e_zeit" text="Fast forward"/>
@@ -110,5 +109,18 @@
         <text name="hw_core_fin_d_rate" text="Monthly instalment %s"/>
         <text name="hw_core_fin_d_gesamt" text="Total payment %s (of which interest %s)"/>
         <text name="hw_core_fin_d_ok" text="Ask the bank"/>
+        <text name="hw_core_g_ueberblick" text="Overview"/>
+        <text name="hw_core_g_richtlinien" text="Policies"/>
+        <text name="hw_core_g_programme" text="Subsidy programmes"/>
+        <text name="hw_core_g_amt" text="Office and taxes"/>
+        <text name="hw_core_g_bank" text="Bank"/>
+        <text name="hw_core_g_vertraege" text="Contracts and insurance"/>
+        <text name="hw_core_g_test" text="Test"/>
+        <text name="hw_core_g_sonst" text="Other"/>
+        <text name="hw_core_g_planung" text="Planning"/>
+        <text name="hw_core_g_server" text="Server"/>
+        <text name="hw_core_g_module" text="Modules"/>
+        <text name="hw_core_due_summe" text="Total this month"/>
+        <text name="hw_core_due_jetzt" text="%s (next month change)"/>
     </texts>
 </l10n>

@@ -27,7 +27,7 @@
         <text name="hw_core_tab_uebersicht" text="Übersicht"/>
         <text name="hw_core_tab_hof" text="Mein Hof"/>
         <text name="hw_core_tab_bank" text="Bank und Verträge"/>
-        <text name="hw_core_tab_jahr" text="Jahr"/>
+        <text name="hw_core_tab_jahr" text="Hofmanagement"/>
         <text name="hw_core_tab_admin" text="Verwaltung (nur Admin)"/>
         <text name="hw_core_btn_ausfuehren" text="Ausführen"/>
         <text name="hw_core_btn_reiter" text="Nächster Reiter"/>
@@ -79,7 +79,6 @@
         <text name="hw_core_plan_gewaehlt" text="gewählt"/>
         <text name="hw_core_btn_waehlen" text="Auswahl ändern"/>
         <text name="hw_core_btn_weitere" text="Weitere Aktionen"/>
-        <text name="hw_core_e_moeglich" text="Möglich: %s"/>
         <text name="hw_core_admin_nur" text="Nur für Admins"/>
         <text name="hw_core_admin_nur_text" text="Diese Seite ist für den Admin des Servers. Melde dich im Spiel als Admin an (Spielmenü, Mehrspieler, Admin-Anmeldung), dann erscheinen hier die Schalter und Tests."/>
         <text name="hw_core_e_zeit" text="Zeitraffer"/>
@@ -110,5 +109,18 @@
         <text name="hw_core_fin_d_rate" text="Monatsrate %s"/>
         <text name="hw_core_fin_d_gesamt" text="Gesamtzahlung %s (davon Zinsen %s)"/>
         <text name="hw_core_fin_d_ok" text="Bei der Bank anfragen"/>
+        <text name="hw_core_g_ueberblick" text="Überblick"/>
+        <text name="hw_core_g_richtlinien" text="Richtlinien"/>
+        <text name="hw_core_g_programme" text="Förderprogramme"/>
+        <text name="hw_core_g_amt" text="Amt und Steuern"/>
+        <text name="hw_core_g_bank" text="Bank"/>
+        <text name="hw_core_g_vertraege" text="Verträge und Versicherung"/>
+        <text name="hw_core_g_test" text="Test"/>
+        <text name="hw_core_g_sonst" text="Sonstiges"/>
+        <text name="hw_core_g_planung" text="Planung"/>
+        <text name="hw_core_g_server" text="Server"/>
+        <text name="hw_core_g_module" text="Module"/>
+        <text name="hw_core_due_summe" text="Summe in diesem Monat"/>
+        <text name="hw_core_due_jetzt" text="%s (nächster Monatswechsel)"/>
     </texts>
 </l10n>

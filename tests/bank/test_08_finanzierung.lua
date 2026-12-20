@@ -208,6 +208,19 @@ T.ok(string.find(e.status, "36 Monate", 1, true) ~= nil, "Liste zeigt Rate und R
 T.eq(e.rows[1].c1, "Restsumme", "Detail: Restsumme"); T.eq(e.rows[1].c2, "80000 EUR", "mit Betrag")
 T.eq(#e.actions, 2, "zwei Knoepfe in der Fussleiste")
 for _, row in ipairs(e.rows) do T.ok(not string.find(row.c1 .. row.c2 .. row.c3, "Missing", 1, true), "kein fehlender Text: " .. row.c1) end
+-- 0.3.93: kein roher Platzhalter mehr; Verkaufserloes und Rest als eigene Zeilen mit Betrag in der Spalte
+local hatErloes = false
+for _, row in ipairs(e.rows) do
+    T.ok(not string.find(row.c1 .. row.c2 .. row.c3, "%s", 1, true), "kein Platzhalter im Detail: " .. row.c1)
+    if row.c1 == "Verkaufserlös heute etwa" then hatErloes = string.find(row.c2, "EUR", 1, true) ~= nil end
+end
+T.ok(hatErloes, "Zeile Verkaufserloes mit Betrag")
+local themen = {}
+for _, x in ipairs(HW.menu.entries(1, "bank", false)) do if x.kopf then themen[#themen + 1] = x.titel end end
+T.ok(string.find(table.concat(themen, "|"), "Bank|Fahrzeugfinanzierungen", 1, true) ~= nil, "linke Liste: Thema Bank, dann Fahrzeugfinanzierungen: " .. table.concat(themen, "|"))
+local titel = {}
+for _, x in ipairs(HW.menu.entries(1, "bank", false)) do if not x.kopf then titel[#titel + 1] = x.titel end end
+T.ok(string.find(table.concat(titel, "|"), "Konto und Dispo|Zahlungshistorie|Festgeld|Hofkredite", 1, true) ~= nil, "Bank in Themen geteilt: " .. table.concat(titel, "|"))
 Stub.save()
 local restGespeichert, uid = st.fz[1].rest, st.fz[1].uid
 reloadMod{ keepFiles = true }

@@ -1,6 +1,6 @@
 # Offene Entscheidungen für Alex (Hofwirtschaft)
 
-Stand 19.12.2026, Testversion 0.3.92. Alles hier ist **schon nach Empfehlung gebaut**. Du musst nichts sofort
+Stand 20.12.2026, Testversion 0.3.93. Alles hier ist **schon nach Empfehlung gebaut**. Du musst nichts sofort
 entscheiden – lies die Liste, wenn du getestet hast, und sag nur, was anders werden soll. Fast alles sind
 Einstellungen (`hofwirtschaft.xml` auf dem Server) und ohne Umbau änderbar.
 
@@ -75,6 +75,17 @@ Einstellungen (`hofwirtschaft.xml` auf dem Server) und ohne Umbau änderbar.
 | V-3 | Kündigungsfrist der Versicherung | 1 Monat vor Ablauf (einstellbar 0 bis 6). Wer zu spät kündigt, bekommt eine Meldung und ist ein weiteres Jahr gebunden. Beim Einstieg zahlst du immer die volle Jahresprämie, auch mitten im Kalenderjahr. |
 | V-4 | Inflation ohne EconomyScale | EconomyScale ist nicht in Paket 6. Die Inflation läuft dann nur über den eigenen Jahresfaktor der Hofwirtschaft (eigene Beträge wachsen mit, die Preise im Spiel nicht). Aufnehmen hieße: Paketänderung mit Prüfung. |
 
+## Vorschlag (nicht gebaut): Versicherung an echtes Wetter koppeln
+
+Auf dem Server sind Wetterschäden an (`disasterDestructionState = ENABLED`, im Spielstand steht ein Twister-Ereignis).
+Heute würfelt die Hofwirtschaft Hagel- und Tierschäden selbst. Möglich wäre, den Hagelschaden an ein echtes
+Wetterereignis des Spiels zu hängen: Zieht ein Hagel oder Twister über die Karte, entsteht der Schaden bei den Höfen
+mit bestellter Fläche, und die Versicherung zahlt wie bisher. Vorteil: Der Schaden ist sichtbar und nachvollziehbar.
+Offen und vorher zu prüfen: wie oft solche Ereignisse auf unserer Karte vorkommen (sonst lohnt die Versicherung nie
+oder immer), ob das Spiel dabei schon selbst Ernte zerstört (dann nicht doppelt bestrafen) und ob der Server das
+Ereignis zuverlässig meldet. Empfehlung: erst einen Spielmonat lang nur mitzählen (Logzeile je Ereignis), dann
+entscheiden. Der Würfel bleibt bis dahin.
+
 ## Bedienung
 
 | # | Frage | So ist es gebaut |
@@ -82,7 +93,8 @@ Einstellungen (`hofwirtschaft.xml` auf dem Server) und ohne Umbau änderbar.
 | U-1 | Zahlen eingeben | Statt Tippen eine Auswahl fester Werte (z. B. 25.000 / 50.000 / 100.000 €). Einfacher, aber nicht jeder Betrag möglich. |
 | U-2 | Menüseite | Eine Liste mit drei Spalten und drei Knöpfen unten. Bewusst schlicht; schöner geht nach dem ersten Test. |
 | U-3 | Verwaltung statt Konsole | Die Konsole geht auf deinem PC nicht auf. Alle Admin- und Testaktionen stehen im fünften Reiter. |
-| U-4 | Icon | Die Mod trägt noch das Symbol der Auftragsketten. |
+| U-4 | Icon | Die Menüseite hat seit 0.3.93 ein eigenes Symbol (Haus mit Münze). Das Symbol der Mod in der Mod-Liste ist noch das alte. |
+| U-5 | Hofkredite | Hofkredite nimmst du weiter auf BankCredits eigener Seite auf; die Hofwirtschaft zeigt nur die Summe. Eine eigene Liste je Kredit bei uns wäre möglich, ist aber doppelt. |
 
 ## Zahlen, die erst der Test auf der Kopie zeigt (bitte beim Spielen im Kopf behalten)
 

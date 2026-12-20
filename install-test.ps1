@@ -10,8 +10,8 @@
     $ProgressPreference = 'SilentlyContinue'
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
     $repo = 'VitaCuraHUB/FS25_Hofwirtschaft'
-    $tag = 'test-0.3.92'
-    $soll = '96944FEEE8D83751BB325B2EEC7A88ED27060089275FB2570C96F0600BD6EB66'
+    $tag = 'test-0.3.93'
+    $soll = '0C018A1C177DF1088ABB0DFC2806D73F7D473F051C8048021CB51BFA37D2141D'
     $name = 'FS25_Hofwirtschaft.zip'
     $alt = 'FS25_HWProbe.zip'
     try {

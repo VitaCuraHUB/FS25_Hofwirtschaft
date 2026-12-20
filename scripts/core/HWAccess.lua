@@ -92,6 +92,13 @@ end
 function HW.access.status(modName)
     if not HW.access.present(modName) then return "nicht geladen" end
     local version = HW.access.version(modName) or "?"
+    -- die Liste der freigegebenen Versionen kennt nur der Server; der Spieler-PC erfaehrt das Ergebnis beim Abgleich
+    if not HW.isServer() then
+        local cu = HW.settings.clientUsable
+        if cu == nil then return "geladen (" .. version .. "), Freigabe meldet der Server" end
+        if cu[modName] then return "an (" .. version .. ", vom Server freigegeben)" end
+        return "aus: auf dem Server nicht freigegeben (" .. version .. ")"
+    end
     if not HW.access.released(modName) then
         return "aus: Version nicht freigegeben (" .. version .. ")"
     end

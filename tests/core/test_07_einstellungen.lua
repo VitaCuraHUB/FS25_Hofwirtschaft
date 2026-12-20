@@ -116,3 +116,10 @@ Stub.start()
 Stub.update(120000)
 T.eq(VFS[FILE], nil, "Client legt keine Einstellungsdatei an")
 T.eq(VFS["save/savegame9/hofwirtschaft.xml"], nil, "Client schreibt keinen Spielstand")
+
+-- 0.3.93: Statustext auf dem Spieler-PC (die Freigabeliste kennt nur der Server)
+setup({ server = false })
+T.ok(string.find(HW.access.status("FS25_BankCredit"), "Freigabe meldet der Server", 1, true) ~= nil, "Client vor dem Abgleich: kein 'nicht freigegeben'")
+HW.settings.clientUsable = { FS25_BankCredit = true, FS25_RedTape = false }
+T.ok(string.find(HW.access.status("FS25_BankCredit"), "vom Server freigegeben", 1, true) ~= nil, "Client nach dem Abgleich: an")
+T.ok(string.find(HW.access.status("FS25_RedTape"), "auf dem Server nicht freigegeben", 1, true) ~= nil, "Client nach dem Abgleich: aus")

@@ -36,10 +36,11 @@
 
     <GUIProfiles>
         <Profile name="hwfDialogBg" extends="fs25_dialogBg">
-            <size value="640px 520px"/>
+            <size value="720px 540px"/>
         </Profile>
         <Profile name="hwfLine" extends="baseReference" with="anchorTopCenter">
-            <size value="560px 26px"/>
+            <size value="660px 26px"/>
+            <textMaxWidth value="660px"/>
             <textSize value="16px"/>
             <textBold value="false"/>
             <textColor value="$preset_fs25_colorMainLight"/>
@@ -60,7 +61,7 @@
             <textColor value="$preset_colorWhite_50"/>
         </Profile>
         <Profile name="hwfOption" extends="fs25_multiTextOption" with="anchorTopCenter">
-            <size value="500px 36px"/>
+            <size value="520px 36px"/>
         </Profile>
     </GUIProfiles>
 </GUI>

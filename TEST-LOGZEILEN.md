@@ -1,4 +1,4 @@
-# Testversion 0.3.92 – erwartete Logzeilen je Schritt (für die Hauptsitzung)
+# Testversion 0.3.93 – erwartete Logzeilen je Schritt (für die Hauptsitzung)
 
 Gehört zu `TESTANLEITUNG-ALEX.md`. Server-Log nach `[Hofwirtschaft]` filtern. **Alles im Spiel ungetestet**; die
 Zeilen stammen aus dem Offline-Lauf mit Attrappen. Jede Zeile `WARNUNG` ist ein Befund – bitte ganz melden.
@@ -59,7 +59,7 @@ Die Schrittnummern oben gehören zur Anleitung 0.2.92. Für die Anleitung 0.3.90
 |---|---|
 | 1 | Client: `[core] Menueseite Hofwirtschaft eingehaengt (vor den Einstellungen)`; sonst `… (am Ende - Einstellungen nicht gefunden)` oder `WARNUNG Menueseite nicht eingehaengt, Schritt '…'`; `WARNUNG Reiterleiste der Menueseite: …` wäre ein Befund |
 | 3/4 | Server: `[rl] Messung Acker Hof 1: Farmlands gesamt N, eigene 3, davon mit Feld n, Flaeche x ha (getAreaHa a, Feldwert b, RedTape c)`; nach „Test rl: messung" zusätzlich je eigenem Farmland `  Farmland 42: field=… getAreaHa=… areaHa=… fieldArea=…` – **das klärt Punkt 3c** |
-| 4 | `Hofwirtschaft 0.3.92 (API 3) Zustand=normal …` |
+| 4 | `Hofwirtschaft 0.3.93 (API 3) Zustand=normal …` |
 | 5 | `Einstellung core.introMonate = 0`, `Zeitraffer an (Tempo 6000, vorher …)`, `Zeitraffer aus (Monatswechsel erreicht) …`; je Monat **nur noch für Hof 1** `[probe] onMonth N: Hof 1 gebucht -100 (Lauf k)` – eine Zeile für Hof 14 wäre ein Befund |
 | 7 | `[bank] Hof 1: Festgeld n angelegt (…)` genau einmal je Bestätigung |
 | 10 | Client: `[laden] Laden-Probe liest mit: ShopController(…) …`, beim Kaufversuch ohne Geld `[laden] InfoDialog: '…' Weg: …` und davor die `[laden] <Klasse>.<Funktion>(…) -> …`-Zeilen – **daraus ergibt sich die Stelle für die Fahrzeugfinanzierung** |
@@ -79,3 +79,14 @@ Die Schrittnummern oben gehören zur Anleitung 0.2.92. Für die Anleitung 0.3.90
 9. Client: `[core] Verkauf angehalten: Geld reicht nicht fuer die Restsumme`. Kommt stattdessen auf dem **Server** `[core] Verkauf abgelehnt: Hof 1 (hw_bank_fin_verkauf_nein)`, hat das Fenster auf diesem Verkaufsweg nicht gegriffen – dann bitte den Weg notieren.
 11. Monatswechsel: keine eigene Zeile bei gebuchter Rate; `Rate der Finanzierung n nicht abbuchbar …`, wenn das Konto nicht reicht.
 
+## Nachtrag 0.3.93 (Menü-Umbau, Bank in Themen, Festgeld, Versicherungstext) – Schritte der Anleitung 0.3.93
+
+Die Schritte 1 bis 6 sind reine Anzeige und schreiben keine eigenen Zeilen. Woran man den Stand erkennt:
+
+- Laden des Clients: `Hofwirtschaft 0.3.93 geladen (Client), Module: 6, RedTape: geladen (1.0.3.0), Freigabe meldet der Server, BankCredit: geladen (…), Freigabe meldet der Server` – die Zeile „aus: Version nicht freigegeben" darf auf dem Client nicht mehr kommen.
+- Keine Zeilen `[laden] …` mehr (die Laden-Probe ist entfernt).
+- Keine `Warning (performance): Texture … raw format` mehr zum Menü-Symbol (`images/menuIcon.dds`, DXT5).
+- Schritt 5 (Festgeld): Server `[bank] Hof 1: Festgeld …` wie bisher, jetzt mit dem gewählten Betrag.
+- Schritte 7 bis 9: Zeilen wie im Nachtrag 0.3.92 (Schritte 1 bis 3 und 6 bis 8 dort).
+- Monatswechsel: Server ohne `Warning: Uncategorised tax line item statistic 'bankLoanPrincipal'`.
+- Einmal je Sitzung auf dem Client, sobald RedTapes Liste „Aktive Richtlinien" offen war: `[rl] Kennzeichen in RedTapes Liste: Hof 1, Richtlinie N, Daten da (n Zeilen), Zeile aktiv|nicht|achtung|fehlt`. „Daten fehlen" oder „Zeile fehlt" erklärt, warum die Zeichen (+)/(-)/(!) nicht zu sehen sind; fehlt die Zeile ganz, wird RedTapes Liste nicht über unseren Haken gezeichnet.

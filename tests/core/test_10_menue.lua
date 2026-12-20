@@ -44,7 +44,7 @@ T.eq(rows[1].c1, "Hofwirtschaft", "Abschnittstitel uebersetzt"); T.ok(rows[1].he
 T.eq(rows[2].c2, "5000 EUR", "Geld-Zelle in der Waehrung des Clients")
 T.eq(rows[2].c3, "Maerz, Jahr 3", "Monats-Zelle: fortlaufender Monat 27 als Monatsname mit Jahr")
 T.eq(HW.menu.monthText(14), "2, Jahr 2", "fehlt der Monatsname im Spiel, steht die Zahl da")
-T.eq(rows[3].c1, "Jahr", "Textschluessel-Zelle"); T.eq(rows[3].c2, "3", "Zahl"); T.eq(rows[3].c3, "ja", "Wahrheitswert")
+T.eq(rows[3].c1, "Hofmanagement", "Textschluessel-Zelle"); T.eq(rows[3].c2, "3", "Zahl"); T.eq(rows[3].c3, "ja", "Wahrheitswert")
 T.eq(rows[4].c1, "Test bank: x", "Textschluessel mit Platzhaltern"); T.eq(rows[4].c2, "2.50", "Kommazahl"); T.eq(rows[4].c3, "frei", "freier Text")
 T.eq(rows[5].action.name, "kuendigen", "Zeile mit eigener Aktion"); T.eq(rows[5].action.args[1], 3, "mit Argumenten"); T.ok(rows[5].action.confirm, "mit Rueckfrage")
 T.eq(rows[6].c1, "> Bank und Verträge", "Abschnitts-Aktion als Zeile")
@@ -55,7 +55,7 @@ T.eq(HW.menu.rows(1, "hof", false)[1].c1, "Hier gibt es noch nichts.", "leerer R
 -- Uebersicht: Faelligkeiten
 local ov = HW.menu.rows(1, "uebersicht", false)
 local due = find(ov, "September")
-T.ok(due ~= nil and due.c2 == "Jahr" and due.c3 == "-100 EUR", "Faelligkeit mit Monat, Text und Betrag")
+T.ok(due ~= nil and due.c2 == "Hofmanagement" and due.c3 == "-100 EUR", "Faelligkeit mit Monat, Text und Betrag")
 
 -- Jahr: Jahresplanung wechselt per "Ausfuehren" zur naechsten Wahl
 local jr = HW.menu.rows(1, "jahr", false)
@@ -92,7 +92,7 @@ T.eq(eb[1].actions[2].titel, "Bank und Verträge", "Knopf des Abschnitts ohne da
 T.eq(#HW.menu.entries(1, "bank", true)[1].actions, 3, "Admin sieht die Admin-Aktion")
 T.eq(HW.menu.entries(1, "hof", false)[1].titel, "Hier gibt es noch nichts.", "leerer Reiter")
 local eu = HW.menu.entries(1, "uebersicht", false)
-T.eq(eu[1].titel, "Was steht an?", "Uebersicht: Faelligkeiten als Eintrag"); T.eq(eu[1].rows[1].c3, "-100 EUR", "mit Betrag")
+T.eq(eu[1].titel, "Was steht an?", "Uebersicht: Faelligkeiten als Eintrag"); T.ok(eu[1].rows[1].head, "je Monat eine Zwischenueberschrift"); T.eq(eu[1].rows[2].c3, "-100 EUR", "mit Betrag")
 T.eq(eu[2].titel, "Letzte Meldungen", "Uebersicht: Meldungen als Eintrag")
 local ej = HW.menu.entries(1, "jahr", false)
 T.eq(ej[1].titel, "Bank und Verträge", "Jahresplanung: je Wahl ein Eintrag"); T.eq(ej[1].status, "keine", "aktuelle Wahl als Stand")
@@ -125,7 +125,7 @@ T.ok(frame.hwList.source == frame and frame.hwDetailList.source == frame, "beide
 Stub.toServer = {}
 frame:onFrameOpen()
 T.eq(Stub.toServer[1].className, "HWActionEvent", "Oeffnen fordert frische Daten an")
-T.eq(frame.subCategoryTabs[1].text, "Übersicht", "Reiter 1 beschriftet"); T.eq(frame.subCategoryTabs[5].text, "Verwaltung (nur Admin)", "Reiter 5 beschriftet")
+T.eq(HW.menu.text("hw_core_tab_jahr"), "Hofmanagement", "Reiter 4 heisst Hofmanagement (Beschriftung steht im XML)")
 T.eq(#frame.subCategoryPaging.texts, 5, "Umschalter mit Pfeilen kennt fuenf Reiter")
 T.ok(frame.subCategoryTabs[1].getIsSelected() and not frame.subCategoryTabs[2].getIsSelected(), "der aktive Reiter ist markiert")
 T.eq(frame.currentBalanceText.text, "100000 EUR", "Kontostand rechts oben"); T.eq(frame.currentBalanceText.profile, "money", "normaler Stand")
@@ -139,8 +139,13 @@ local cell = cellFake()
 frame:populateCellForItemInSection(frame.hwList, 1, 2, cell)
 T.eq(cell.a.title.text, "Letzte Meldungen", "Listenzeile: Titel")
 cell = cellFake()
-frame:populateCellForItemInSection(frame.hwDetailList, 1, 1, cell)
-T.eq(cell.a.cell3.text, "-100 EUR", "Detail-Tabelle: Betrag in der dritten Spalte")
+local bz = 0
+for i, r in ipairs(frame.hwShown) do if r.kind == "betrag" and bz == 0 then bz = i end end
+frame:populateCellForItemInSection(frame.hwDetailList, 1, bz, cell)
+T.eq(cell.a.cell3.text, "-100 EUR", "Detail-Tabelle: Betrag in der dritten Spalte"); T.eq(cell.a.long.text, "Hofmanagement", "Text der Faelligkeit ueber die Breite"); T.eq(cell.a.cell1.text, "", "die Spalten bleiben dann leer")
+cell = cellFake()
+frame:populateCellForItemInSection(frame.hwDetailList, 1, bz - 1, cell)
+T.ok(cell.a.head.text ~= "" and cell.a.wide.text == "", "davor die Zwischenueberschrift des Monats")
 frame:onListSelectionChanged(frame.hwList, 1, 2)
 T.eq(frame.hwDetailTitle.text, "Letzte Meldungen", "Auswahl links wechselt das Detailfeld")
 T.eq(#frame:getMenuButtonInfo(), 1, "Eintrag ohne Aktion: nur 'Zurueck' in der Fussleiste")
@@ -149,7 +154,6 @@ frame:onClickTab3()
 T.eq(frame.hwDetailTitle.text, "Hofwirtschaft", "Klick auf Reiter 3: Bank und Vertraege")
 local knoepfe = frame:getMenuButtonInfo()
 T.eq(#knoepfe, 4, "drei Aktionen = drei Knoepfe plus 'Zurueck'"); T.eq(knoepfe[2].text, "Vertrag 3", "Knopf traegt den Namen der Aktion")
-T.eq(frame.hwDetailActions.text, "Möglich: Vertrag 3  |  Bank und Verträge  |  Verwaltung (nur Admin)", "die Aktionen stehen auch im Detailfeld")
 Stub.toServer = {}
 knoepfe[2].callback()
 T.eq(#Stub.toServer, 0, "Aktion mit Rueckfrage: erst fragen")
@@ -213,3 +217,28 @@ Stub.noTimeScale = true
 HW.net.runAction("core", "zeitraffer", { 1 }, 1, true, admin)
 T.ok(string.find(lastReply(), "Zeitraffer nicht moeglich", 1, true) ~= nil, "fehlt die Spiel-Funktion: Meldung statt Fehler")
 T.eq(HW.monthRun.ff, nil, "kein haengender Zeitraffer")
+
+-- Umbruch, Anzeigezeilen und Themen-Bloecke (0.3.93)
+local w = HW.menu.wrap("eins zwei drei vier", 9)
+T.eq(#w, 2, "Umbruch an der Wortgrenze"); T.eq(w[1], "eins zwei", "erste Zeile"); T.eq(w[2], "drei vier", "zweite Zeile")
+T.eq(#HW.menu.wrap("a\nb", 50), 2, "Zeilenumbruch im Text bleibt"); T.eq(#HW.menu.wrap("", 50), 1, "leerer Text: eine leere Zeile")
+T.eq(HW.menu.wrap("Donaudampfschifffahrt", 5)[1], "Donaudampfschifffahrt", "ein zu langes Wort bleibt ganz")
+local lang = string.rep("wort ", 40)
+local dr = HW.menu.displayRows({ text = lang, rows = {
+    { head = true, c1 = "Kopf" }, { c1 = "kurz", c2 = "wert", c3 = "x" }, { c1 = "Text", c2 = "", c3 = "5 EUR", betrag = true },
+    { c1 = "Bezeichnung", c2 = string.rep("lang ", 20), c3 = "" }, { c1 = lang, c2 = "", c3 = "" } } })
+local kinds = {}
+for i, r in ipairs(dr) do kinds[i] = r.kind end
+local folge = table.concat(kinds, ",")
+T.ok(string.find(folge, "^text,text,leer,kopf,zeile,betrag,betrag,text,text,text") ~= nil, "Anzeigezeilen: Fliesstext, Leerzeile, Kopf, Spalten, Betrag, lange Werte umbrochen: " .. folge)
+for _, r in ipairs(dr) do T.ok(#r.c1 <= HW.menu.BREIT, "keine Zeile ist breiter als das Feld") end
+T.eq(#HW.menu.displayRows({ text = "", rows = {} }), 0, "leerer Eintrag: keine Zeilen")
+local g1 = HW.menu.mitGruppen({ { titel = "a", gruppe = "X" }, { titel = "b", gruppe = "X" } })
+T.eq(#g1, 2, "ein Thema: keine Zwischenueberschrift")
+local g2 = HW.menu.mitGruppen({ { titel = "a", gruppe = "X" }, { titel = "b", gruppe = "X" }, { titel = "c", gruppe = "Y" } })
+T.eq(#g2, 5, "zwei Themen: je eine Zwischenueberschrift"); T.ok(g2[1].kopf and g2[1].titel == "X" and g2[4].kopf and g2[4].titel == "Y", "an der richtigen Stelle")
+frame.hwEntries = g2
+T.eq(frame:hwNextEntry(1), 2, "Auswahl ueberspringt die Zwischenueberschrift"); T.eq(frame:hwNextEntry(4), 5, "auch mitten in der Liste")
+cell = cellFake()
+frame:populateCellForItemInSection(frame.hwList, 1, 4, cell)
+T.eq(cell.a.group.text, "Y", "Zwischenueberschrift in der linken Liste"); T.eq(cell.a.title.text, "", "ohne Titel-Zelle")

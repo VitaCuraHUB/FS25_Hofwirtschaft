@@ -10,7 +10,9 @@ local function setup(o)
 end
 local function due(farmId, text, monat)
     for _, z in ipairs(HW.due.collect(farmId)) do
-        if z.text == text and (monat == nil or z.monat == monat) then return z end
+        -- ein einzelner Hofkredit hat seit 0.3.93 einen eigenen Text (Einzahl)
+        local t = z.text == "hw_bank_due_rate_1" and "hw_bank_due_raten" or z.text
+        if t == text and (monat == nil or z.monat == monat) then return z end
     end
     return nil
 end
@@ -114,17 +116,21 @@ WIRE_MENU = paket
 setup({ server = false })
 Stub.deliver(WIRE_MENU, Stub.serverConnection)
 local m = HW.menu.get(1)
-local konto, liq = nil, nil
+local konto, liq, sek = nil, nil, {}
 for _, s in ipairs(m.sections) do
     if s.key == "bank:konto" then konto = s end
+    sek[s.key] = s
     if s.key == "bank:liquiditaet" then liq = s end
 end
 T.eq(konto.reiter, "bank", "Abschnitt Konto im Reiter Bank"); T.eq(liq.reiter, "uebersicht", "Abschnitt Liquiditaet in der Uebersicht")
-T.eq(konto.actions[1].name, "dispo_antrag", "Knopf: Dispo beantragen"); T.eq(#konto.actions, 6, "sechs Knoepfe (Festgeld per Auswahl; Fahrzeuge werden im Kauffenster finanziert)")
-T.eq(Bank.zeile(konto.rows, "hw_bank_row_score").a, "51", "Zeile Score kommt an (eine puenktliche Rate)")
-T.eq(Bank.zeile(konto.rows, "hw_bank_row_hofkredite").b, 59000, "Zeile Hofkredite kommt an")
+T.eq(konto.actions[1].name, "dispo_antrag", "Knopf: Dispo beantragen"); T.eq(#konto.actions, 1, "beim Konto nur der Dispo-Antrag")
+T.eq(#sek["bank:festgeld"].actions, 2, "Festgeld: anlegen (Betrag und Laufzeit per Auswahl) und aufloesen"); T.eq(sek["bank:festgeld"].actions[1].name, "festgeld_neu", "anlegen zuerst")
+T.eq(#sek["bank:festgeld"].actions[1].wahl, 2, "zwei Fragen: Betrag, Laufzeit")
+T.eq(Bank.zeile(konto.rows, "hw_bank_row_score"), nil, "die Zahlungshistorie steht nicht mehr beim Konto")
+T.eq(Bank.zeile(sek["bank:historie"].rows, "hw_bank_row_score").a, "51", "Zeile Score kommt an (eine puenktliche Rate)")
+T.eq(Bank.zeile(sek["bank:hofkredite"].rows, "hw_bank_row_hofkredite").b, 59000, "Zeile Hofkredite kommt an")
 T.ok(Bank.zeile(liq.rows, "hw_bank_row_ampel_gruen") ~= nil, "Ampel kommt an")
-T.eq(m.due[1].text, "hw_bank_due_raten", "Faelligkeiten reisen mit")
+T.eq(m.due[1].text, "hw_bank_due_rate_1", "Faelligkeiten reisen mit (ein Hofkredit: Einzahl)")
 -- jeder Textschluessel, den das Modul verwendet, hat einen deutschen Text
 local texte = g_i18n.texts["FS25_Hofwirtschaft"]
 for _, s in ipairs(m.sections) do
@@ -132,7 +138,7 @@ for _, s in ipairs(m.sections) do
         T.ok(texte[s.titel] ~= nil, "Text vorhanden: " .. s.titel)
         for _, a in ipairs(s.actions) do T.ok(texte[a.titel] ~= nil, "Text vorhanden: " .. a.titel) end
         for _, z in ipairs(s.rows) do
-            T.ok(texte[z.text] ~= nil, "Text vorhanden: " .. tostring(z.text))
+            T.ok(texte[z.text or z[1]] ~= nil, "Text vorhanden: " .. tostring(z.text or z[1]))
             for _, feld in ipairs({ "a", "b", "c" }) do
                 if type(z[feld]) == "string" and string.sub(z[feld], 1, 3) == "hw_" then
                     T.ok(texte[z[feld]] ~= nil, "Text vorhanden: " .. z[feld])

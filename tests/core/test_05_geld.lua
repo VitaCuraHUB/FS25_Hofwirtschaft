@@ -58,6 +58,14 @@ local st = g_currentMission.RedTape.TaxSystem:statement(1)
 T.eq(st.totalTaxableIncome, 5000, "Auszahlung ist steuerpflichtige Einnahme")
 T.eq(st.totalExpenses, 1200 + 300, "Praemie (vorhandene Statistik) und Gebuehr sind Ausgaben")
 T.ok(not T.logHas("Uncategorised"), "kein Uncategorised im Log")
+-- BankCredits Tilgung ist eine Umbuchung: RedTape kennt die Statistik nicht, der Kern haelt die Warnzeile zurueck
+local ts = g_currentMission.RedTape.TaxSystem
+local leer = { totalExpenses = 0, totalTaxableIncome = 0, totalTaxedIncome = 0 }
+ts:categoriseLineItem({ statistic = "bankLoanPrincipal", amount = -4000 }, leer)
+T.ok(not T.logHas("Uncategorised"), "Tilgung von BankCredit: keine Warnzeile")
+T.eq(leer.totalExpenses + leer.totalTaxableIncome, 0, "und steuerlich nichts")
+ts:categoriseLineItem({ statistic = "ganzFremd", amount = -1 }, leer)
+T.ok(T.logHas("Uncategorised"), "andere unbekannte Statistiken meldet RedTape weiter selbst")
 -- Bonitaet bei BC
 T.eq(Stub.income[1], 700, "BC zaehlt nur die Art mit bonitaet=true")
 

@@ -80,12 +80,27 @@ local function geschuetzt(name, fn, ...)
     return ok
 end
 
+-- Erklaertexte der Planung (Lauf 0.3.91: "was deckt die Versicherung, was kostet sie?"). Laufen auf dem Spieler-PC;
+-- die Werte kommen aus den Einstellungen des Servers (reisen mit dem Abgleich), sonst gelten die Vorgaben.
+function HWBtr.versicherungText()
+    local function g(name) return HW.settings.get("V1", name) or 0 end
+    return { key = "hw_btr_plan_versicherung_text",
+        { geld = g("selbstbehaltBasis") },
+        { geld = g("hagelJeHa") }, { geld = g("hagelDeckel") }, { geld = g("tierJeTier") }, { geld = g("tierDeckel") },
+        { geld = g("selbstbehaltVoll") },
+        tostring(g("maschPromille")), { geld = g("minBasis") }, { geld = g("praemieHagelHa") }, { geld = g("praemieTier") } }
+end
+
+function HWBtr.zahlweiseText()
+    return { key = "hw_btr_plan_zahlweise_text", tostring(HW.settings.get("V5", "skontoProzent") or 0) }
+end
+
 local function onRegister(ctx)
     -- Jahresplanung (Kern zeigt sie im Reiter "Jahr")
     HW.plan.register("btr", { key = "btr_versicherung", optionen = { "keine", "basis", "voll" }, start = "keine",
-        titel = "hw_btr_plan_versicherung", optionTexte = { keine = "hw_btr_opt_keine", basis = "hw_btr_opt_basis", voll = "hw_btr_opt_voll" } })
+        titel = "hw_btr_plan_versicherung", beschreibung = HWBtr.versicherungText, optionTexte = { keine = "hw_btr_opt_keine", basis = "hw_btr_opt_basis", voll = "hw_btr_opt_voll" } })
     HW.plan.register("btr", { key = "btr_zahlweise", optionen = { "monatlich", "jaehrlich" }, start = "monatlich",
-        titel = "hw_btr_plan_zahlweise", optionTexte = { monatlich = "hw_btr_opt_monatlich", jaehrlich = "hw_btr_opt_jaehrlich" } })
+        titel = "hw_btr_plan_zahlweise", beschreibung = HWBtr.zahlweiseText, optionTexte = { monatlich = "hw_btr_opt_monatlich", jaehrlich = "hw_btr_opt_jaehrlich" } })
 
     -- Geld-Arten. Vorhandene Statistik: Wirkung bei RedTape/BankCredit wie dort vorgegeben (Betriebsausgabe).
     HW.money.registerKind("btr_praemie_masch", { stat = "vehicleRunningCost" })

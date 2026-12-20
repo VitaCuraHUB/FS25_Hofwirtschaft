@@ -155,7 +155,12 @@ function C.zeile(def, m, s, ctx)
         if gilt then
             local gesamt, schlecht = C.rtFruchtwechsel(m.felder, m.rtSkip)
             local info = infoVon(def, ctx)
-            z.stand = liste("hw_rl_stand_fruchtwechsel", C.fmtHa(schlecht), C.fmtHa(gesamt))
+            -- RedTape zaehlt nur Felder mit Erntegeschichte: "0.0 ha von 0.0 ha" sagt dem Spieler nichts (Lauf 0.3.91)
+            if gesamt <= 0 then
+                z.stand = liste("hw_rl_stand_fruchtwechsel_keine")
+            else
+                z.stand = liste("hw_rl_stand_fruchtwechsel", C.fmtHa(schlecht), C.fmtHa(gesamt))
+            end
             if schlecht > 0 then
                 achtung = true
                 z.drohtPunkte = math.floor((info.periodicPenalty or -200) * (schlecht / gesamt))

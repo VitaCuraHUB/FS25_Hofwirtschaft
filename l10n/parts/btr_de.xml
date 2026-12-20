@@ -56,5 +56,7 @@
         <text name="hw_btr_nachricht_inflation_ohne" text="Wirtschaftsnachricht: Die Preise steigen um %s %%. Löhne, Versicherungsprämien und Gebühren ziehen mit."/>
         <text name="hw_btr_row_vers_laufzeit" text="Der Vertrag läuft bis Ende %s. Kündigen oder wechseln: bis Ende %s in der Jahresplanung eintragen, sonst verlängert er sich um ein Jahr."/>
         <text name="hw_btr_vertrag_verlaengert_frist" text="Versicherung %s: Die Kündigung kam zu spät. Der Vertrag hat sich um ein Jahr verlängert, bis %s."/>
+        <text name="hw_btr_plan_versicherung_text" text="Die Versicherung zahlt, wenn ein Schaden eintritt. Basis: Maschinenbruch, du trägst je Schaden %s selbst. Voll: Maschinenbruch, dazu Hagel (Schaden %s je ha, höchstens %s) und Tierarztkosten (%s je Tier, höchstens %s), du trägst je Schaden nur %s selbst. Kosten im Jahr: %s Promille vom Zeitwert deiner Fahrzeuge, mindestens %s. Bei Voll kommen %s je ha bestellter Fläche und %s je Tier dazu. Der Vertrag läuft immer ein Jahr. Schäden können auch Höfe ohne Versicherung treffen."/>
+        <text name="hw_btr_plan_zahlweise_text" text="Monatlich: jeden Monat ein Teil. Jährlich im Voraus: alles auf einmal, dafür %s %% Nachlass."/>
     </texts>
 </l10n>

@@ -56,5 +56,7 @@
         <text name="hw_btr_nachricht_inflation_ohne" text="Economy news: prices rise by %s %%. Wages, insurance premiums and fees follow."/>
         <text name="hw_btr_row_vers_laufzeit" text="The contract runs until the end of %s. To cancel or switch, enter it in the annual planning by the end of %s, otherwise it renews for one year."/>
         <text name="hw_btr_vertrag_verlaengert_frist" text="Insurance %s: the cancellation came too late. The contract has renewed for one year, until %s."/>
+        <text name="hw_btr_plan_versicherung_text" text="The insurance pays when damage occurs. Basic: machinery breakdown, you pay %s of each claim yourself. Full: machinery breakdown plus hail (damage %s per ha, at most %s) and vet costs (%s per animal, at most %s), you pay only %s of each claim yourself. Cost per year: %s per mille of the current value of your vehicles, at least %s. Full adds %s per ha of cultivated area and %s per animal. The contract always runs for one year. Damage can also hit farms without insurance."/>
+        <text name="hw_btr_plan_zahlweise_text" text="Monthly: a part every month. Yearly in advance: everything at once, with %s %% discount."/>
     </texts>
 </l10n>

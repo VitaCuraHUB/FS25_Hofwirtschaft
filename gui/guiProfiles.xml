@@ -1,13 +1,21 @@
 <?xml version="1.0" encoding="utf-8" standalone="no" ?>
 <GUIProfiles>
     <!-- Eigene Profile der Hofwirtschaft; alle leiten von Profilen des Grundspiels ab. -->
-    <Profile name="hwHeading" extends="fs25_statisticsHeaderText" with="anchorTopLeft">
-        <textSize value="20px" />
+    <!-- Ueberschriften und Text des Detailfelds: eigene Textprofile ohne versteckten Einzug, alle links buendig -->
+    <Profile name="hwHeading" extends="baseReference" with="anchorTopLeft">
+        <size value="940px 30px"/>
+        <textSize value="22px"/>
+        <textBold value="true"/>
+        <textUpperCase value="true"/>
+        <textAlignment value="left"/>
+        <textColor value="$preset_fs25_colorMainLight"/>
     </Profile>
-    <Profile name="hwSubHeading" extends="fs25_statisticsHeaderText" with="anchorTopLeft" />
-    <Profile name="hwInfoText" extends="fs25_textGrey" with="anchorTopLeft">
-        <textMaxNumLines value="5"/>
-        <textVerticalAlignment value="top"/>
+    <Profile name="hwSubHeading" extends="hwHeading">
+        <size value="940px 24px"/>
+        <textSize value="16px"/>
+        <textBold value="false"/>
+        <textUpperCase value="false"/>
+        <textColor value="$preset_fs25_colorMainHighlight"/>
     </Profile>
     <Profile name="hwTable" extends="emptyPanel" with="anchorStretchingYLeft pivotTopLeft" />
     <Profile name="hwTableListItem" extends="baseReference" with="anchorTopStretchingX alternating">
@@ -26,6 +34,14 @@
     </Profile>
     <Profile name="hwCellRight" extends="hwCellLeft">
         <textAlignment value="right" />
+    </Profile>
+    <!-- Zwischenueberschrift in beiden Listen (Themen-Block) -->
+    <Profile name="hwCellHead" extends="hwCellLeft">
+        <textBold value="true" />
+        <textSize value="14px" />
+        <textUpperCase value="true" />
+        <textColor value="$preset_fs25_colorMainHighlight" />
+        <textSelectedColor value="$preset_fs25_colorMainHighlight" />
     </Profile>
     <Profile name="hwSliderBoxLeft" extends="fs25_listSliderBox" with="anchorTopLeft" />
 </GUIProfiles>

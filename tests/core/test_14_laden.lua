@@ -124,12 +124,12 @@ T.eq(#Stub.toServer, 1, "werfender Anbieter blockiert keinen Verkauf")
 local kaputt = ShopConfigScreen.new(); kaputt.buyButton = nil
 T.ok(pcall(kaputt.setStoreItem, kaputt, item), "fehlt der Kaufen-Knopf, laeuft das Fenster trotzdem")
 T.ok(T.logHas("Kaufen-Knopf nicht gefunden"), "und es steht im Log")
--- Laden-Probe liest nur in Testversionen mit und veraendert nichts
-T.ok(HWShopProbe.installed, "Laden-Probe aktiv (Testversion, Client)")
+-- die Laden-Probe (nur Mitlesen, viele Logzeilen) gibt es seit 0.3.93 nicht mehr
+T.eq(HWShopProbe, nil, "keine Laden-Probe mehr")
 
 -- Dedicated Server: kein Knopf, keine Probe
 setup()
-T.ok(not HW.shop.installed and not HWShopProbe.installed, "Server: Kauffenster unberuehrt")
+T.ok(not HW.shop.installed, "Server: Kauffenster unberuehrt")
 
 -- Server: Preis und Auslieferung
 g_storeManager.items[XML] = item

@@ -5,7 +5,7 @@
         <text name="hw_bank_fin_festgeld" text="Fixed deposit (transfer)"/>
 
         <text name="hw_bank_titel_liquiditaet" text="Is there enough money?"/>
-        <text name="hw_bank_titel_konto" text="Account, overdraft and fixed deposits"/>
+        <text name="hw_bank_titel_konto" text="Account and overdraft"/>
 
         <text name="hw_bank_btn_dispo_antrag" text="Apply for an overdraft facility"/>
         <text name="hw_bank_btn_festgeld_3" text="Open fixed deposit: 3 months"/>
@@ -60,7 +60,7 @@
         <text name="hw_bank_klasse_mittel" text="Average"/>
         <text name="hw_bank_klasse_schwach" text="Weak"/>
 
-        <text name="hw_bank_due_raten" text="Loan instalments (%s farm loans)"/>
+        <text name="hw_bank_due_raten" text="Instalments for %s farm loans (details: Bank and contracts)"/>
         <text name="hw_bank_due_fzraten" text="Instalments for financed vehicles (%s)"/>
         <text name="hw_bank_due_sollzins" text="Interest on the negative account balance"/>
         <text name="hw_bank_due_festgeld_zins" text="Fixed deposit interest (deposit renews)"/>
@@ -113,7 +113,7 @@
         <text name="hw_bank_antwort_fzk_laufzeit" text="The bank declines: the instalments would be too high for your farm right now. A longer term might work."/>
         <text name="hw_bank_antwort_fzk_betrag" text="The bank declines: your farm cannot carry more instalments at the moment. Try a smaller amount, or later when the farm earns more or a loan is paid off."/>
         <text name="hw_bank_antwort_fzk_sicherheit" text="The bank declines: your farm's collateral is not sufficient for that. Try a smaller amount."/>
-        <text name="hw_bank_btn_festgeld_neu" text="Open a fixed deposit (choose amount and term)"/>
+        <text name="hw_bank_btn_festgeld_neu" text="Open a fixed deposit"/>
         <text name="hw_bank_wahl_betrag" text="Which amount?"/>
         <text name="hw_bank_wahl_laufzeit" text="Which term?"/>
         <text name="hw_bank_wahl_monate" text="%d months"/>
@@ -130,8 +130,8 @@
         <text name="hw_bank_fin_z_kauf" text="Price and month of purchase"/>
         <text name="hw_bank_fin_z_anzahlung" text="Down payment"/>
         <text name="hw_bank_fin_z_verpasst" text="Instalments that could not be collected"/>
-        <text name="hw_bank_fin_z_verkauf_plus" text="If sold now: proceeds about %s, after settling about %s remain for you"/>
-        <text name="hw_bank_fin_z_verkauf_minus" text="If sold now: proceeds about %s, about %s more needed from your account"/>
+        <text name="hw_bank_fin_z_verkauf_plus" text="Left for you after settling about"/>
+        <text name="hw_bank_fin_z_verkauf_minus" text="Additionally needed from your account about"/>
         <text name="hw_bank_fin_btn_sonder" text="Extra repayment"/>
         <text name="hw_bank_fin_btn_abloesen" text="Pay off completely"/>
         <text name="hw_bank_fin_sonder_frage" text="How much extra do you want to repay?"/>
@@ -160,5 +160,15 @@
         <text name="hw_bank_fin_vf_konto" text="Your balance: %s"/>
         <text name="hw_bank_fin_vf_frage" text="Sell now and settle the financing?"/>
         <text name="hw_bank_fin_vf_fehlt" text="You are %s short. The sale is not possible right now - raise the money first or keep paying off the financing."/>
+        <text name="hw_bank_due_rate_1" text="Instalment for your farm loan (details: Bank and contracts)"/>
+        <text name="hw_bank_titel_historie" text="Payment history"/>
+        <text name="hw_bank_text_historie" text="The bank remembers how reliably you pay. Reliable payers get better terms."/>
+        <text name="hw_bank_titel_festgeld" text="Fixed deposit"/>
+        <text name="hw_bank_text_festgeld" text="Put money aside for a fixed term and earn interest. First choose the amount, then the term (3, 6 or 12 months). Ending it early loses the interest."/>
+        <text name="hw_bank_titel_hofkredite" text="Farm loans"/>
+        <text name="hw_bank_text_hofkredite" text="You take out and repay farm loans on the bank's loan page in the game menu. Here you only see the total."/>
+        <text name="hw_bank_row_hofkredite_keine" text="You have no farm loan."/>
+        <text name="hw_bank_fin_z_verkauf" text="Sale proceeds today about"/>
+        <text name="hw_bank_fin_keine" text="You have no financed vehicle. To finance one, pick a vehicle in the shop and click Finance in the purchase window."/>
     </texts>
 </l10n>

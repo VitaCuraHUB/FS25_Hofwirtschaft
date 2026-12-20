@@ -108,5 +108,6 @@
         <text name="hw_rl_due_r3" text="Crop diversity is checked"/>
         <text name="hw_rl_due_r4" text="Winter cover is checked"/>
         <text name="hw_rl_due_r6" text="Machine inspection"/>
+        <text name="hw_rl_stand_fruchtwechsel_keine" text="No field with a harvest history yet. A field only counts once it has been harvested."/>
     </texts>
 </l10n>

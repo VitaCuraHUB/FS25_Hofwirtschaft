@@ -371,7 +371,9 @@ function F.zeilen(farmId)
             local erloes = 0
             pcall(function() erloes = math.floor(tonumber(vehicle:getSellPrice()) or 0) end)
             local diff = erloes - f.rest
-            zeilen[#zeilen + 1] = { diff >= 0 and "hw_bank_fin_z_verkauf_plus" or "hw_bank_fin_z_verkauf_minus", { geld = erloes }, { geld = math.abs(diff) } }
+            -- Bezeichnung links, Betrag in der Spalte (Lauf 0.3.91: Platzhalter standen roh im Text)
+            zeilen[#zeilen + 1] = { "hw_bank_fin_z_verkauf", { geld = erloes }, "" }
+            zeilen[#zeilen + 1] = { diff >= 0 and "hw_bank_fin_z_verkauf_plus" or "hw_bank_fin_z_verkauf_minus", { geld = math.abs(diff) }, "" }
         end
         local aktionen = { { name = "fz_abloesen", titel = "hw_bank_fin_btn_abloesen", args = { id = f.id }, confirm = true } }
         if #sonder > 0 then
@@ -381,6 +383,8 @@ function F.zeilen(farmId)
         rows[#rows + 1] = { f.name, { key = "hw_bank_fin_kurz", { geld = f.rate }, restMonate }, "hw_bank_fin_text",
             eintrag = true, zeilen = zeilen, aktionen = aktionen }
     end
+    -- ohne Finanzierung: sagen, wo man eine bekommt
+    if st ~= nil and #rows == 0 then rows[1] = { "hw_bank_fin_keine", "", "" } end
     return rows
 end
 
@@ -449,5 +453,5 @@ function F.register()
     })
     HW.vehicles.setSellCheck(B.ID, F.verkaufErlaubt)
     HW.vehicles.setSellConfirm(B.ID, F.verkaufFenster)
-    HW.menu.registerSection(B.ID, { key = "bank:finanzierungen", reiter = "bank", titel = "hw_bank_fin_titel", rows = F.zeilen })
+    HW.menu.registerSection(B.ID, { key = "bank:finanzierungen", reiter = "bank", titel = "hw_bank_fin_titel", gruppe = "hw_bank_fin_titel", rows = F.zeilen })
 end

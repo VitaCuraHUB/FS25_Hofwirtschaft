@@ -5,8 +5,8 @@
 --   links die Liste der Eintraege, rechts das Detailfeld (Ueberschrift, Stand, Beschreibung, Bild, Tabelle)
 --   Aktionen des gewaehlten Eintrags als Knoepfe in der Fussleiste; mehr als drei -> "Weitere Aktionen"
 -- Die Eintraege selbst kommen aus HWMenu.lua (U.entries, offline getestet).
--- Im Spiel gelaufen (Lauf 0.2.92): Einhaengen, Liste, Fussleiste, Auswahldialog. UNGETESTET: Reiterleiste,
--- Kontostand, zweite Liste, Bild, Einsortieren vor den Einstellungen.
+-- Im Spiel gelaufen (Lauf 0.3.91): Einhaengen vor den Einstellungen, Reiterleiste, Kontostand, beide Listen,
+-- Fussleiste, Auswahldialog. UNGETESTET (0.3.93): Themen-Bloecke, Umbruch, neues Symbol, Reiterbreite.
 
 HWMenuFrame = { installed = false }
 
@@ -27,6 +27,7 @@ local function createFrame()
     frame.name = "hwMenuFrame"
     frame.hwTab = 1
     frame.hwEntries = {}
+    frame.hwShown = {}
     frame.hwSelected = 1
     frame.hwButtons = { { inputAction = InputAction.MENU_BACK } }
 
@@ -44,34 +45,53 @@ local function createFrame()
     function cls:getNumberOfSections() return 1 end
     function cls:getTitleForSectionHeader() return "" end
     function cls:getNumberOfItemsInSection(list)
-        if list == self.hwDetailList then
-            local e = self:hwEntry()
-            return e ~= nil and #e.rows or 0
-        end
+        if list == self.hwDetailList then return #self.hwShown end
         return #self.hwEntries
     end
     function cls:populateCellForItemInSection(list, section, index, cell)
         if list == self.hwDetailList then
-            local e = self:hwEntry()
-            local row = (e ~= nil and e.rows[index]) or {}
-            local c1, c2, c3 = tostring(row.c1 or ""), tostring(row.c2 or ""), tostring(row.c3 or "")
-            local breit = c2 == "" and c3 == ""       -- ganze Saetze duerfen die volle Breite nutzen
-            setText(cell:getAttribute("wide"), breit and c1 or "")
-            setText(cell:getAttribute("cell1"), breit and "" or c1)
-            setText(cell:getAttribute("cell2"), c2)
-            setText(cell:getAttribute("cell3"), c3)
+            -- Anzeigezeilen aus HW.menu.displayRows: Fliesstext, Zwischenueberschrift, Text+Betrag, drei Spalten, Leerzeile
+            local row = self.hwShown[index] or { kind = "leer" }
+            local k = row.kind
+            setText(cell:getAttribute("head"), k == "kopf" and row.c1 or "")
+            setText(cell:getAttribute("wide"), k == "text" and row.c1 or "")
+            setText(cell:getAttribute("long"), k == "betrag" and row.c1 or "")
+            setText(cell:getAttribute("cell1"), k == "zeile" and row.c1 or "")
+            setText(cell:getAttribute("cell2"), k == "zeile" and row.c2 or "")
+            setText(cell:getAttribute("cell3"), (k == "zeile" or k == "betrag") and row.c3 or "")
         else
             local e = self.hwEntries[index] or {}
-            setText(cell:getAttribute("title"), e.titel)
-            setText(cell:getAttribute("status"), e.status)
+            setText(cell:getAttribute("group"), e.kopf and e.titel or "")
+            setText(cell:getAttribute("title"), e.kopf and "" or e.titel)
+            setText(cell:getAttribute("status"), e.kopf and "" or e.status)
         end
     end
     function cls:onListSelectionChanged(list, section, index)
         if list == self.hwDetailList then return end
+        local e = self.hwEntries[index]
+        -- eine Zwischenueberschrift ist kein Eintrag: zum naechsten echten Eintrag springen
+        if e ~= nil and e.kopf then
+            local ziel = self:hwNextEntry(index)
+            if ziel ~= index then
+                pcall(function() self.hwList:setSelectedIndex(ziel) end)
+                index = ziel
+            end
+        end
         if index ~= self.hwSelected then
             self.hwSelected = index
             self:hwShowDetail()
         end
+    end
+
+    -- naechster echter Eintrag ab index (vorwaerts, sonst rueckwaerts)
+    function cls:hwNextEntry(index)
+        for i = index, #self.hwEntries do
+            if not self.hwEntries[i].kopf then return i end
+        end
+        for i = index, 1, -1 do
+            if not self.hwEntries[i].kopf then return i end
+        end
+        return index
     end
 
     -- ---------------------------------------------------------------- Anzeige
@@ -80,6 +100,7 @@ local function createFrame()
         local isAdmin = HW.menu.isAdminClient()
         self.hwEntries = HW.menu.entries(self:hwFarmId(), self:hwTabKey(), isAdmin)
         if self.hwSelected > #self.hwEntries then self.hwSelected = 1 end
+        self.hwSelected = self:hwNextEntry(self.hwSelected)
         setText(self.hwHeaderText, T("hw_core_titel"))
         if self.hwList ~= nil then
             self.hwList:reloadData()
@@ -92,7 +113,7 @@ local function createFrame()
         local e = self:hwEntry() or { titel = "", status = "", text = "", rows = {}, actions = {} }
         setText(self.hwDetailTitle, e.titel)
         setText(self.hwDetailStatus, e.status)
-        setText(self.hwDetailText, e.text)
+        self.hwShown = HW.menu.displayRows(e)
         local image = HW.menu.imageOf(e.bild)
         if self.hwDetailImage ~= nil then
             pcall(function()
@@ -100,9 +121,6 @@ local function createFrame()
                 if image ~= nil then self.hwDetailImage:setImageFilename(image) end
             end)
         end
-        local namen = {}
-        for _, a in ipairs(e.actions) do namen[#namen + 1] = a.titel end
-        setText(self.hwDetailActions, #namen > 0 and T("hw_core_e_moeglich", table.concat(namen, "  |  ")) or "")
         if self.hwDetailList ~= nil then self.hwDetailList:reloadData() end
         self:hwUpdateButtons()
     end
@@ -209,7 +227,7 @@ local function createFrame()
         if self.subCategoryTabs == nil or self.subCategoryPaging == nil then return end
         local texts = {}
         for i, tab in pairs(self.subCategoryTabs) do
-            setText(tab, T("hw_core_tab_" .. (TAB_KEYS[i] or "uebersicht")))
+            -- die Beschriftung steht schon im XML: nur so bekommt der Reiter (und seine Markierung) die Breite des Textes
             tab:setVisible(true)
             local function selected() return i == self.subCategoryPaging:getState() end
             local bg = tab:getDescendantByName("background")
@@ -324,7 +342,8 @@ function F.install()
         step = "registerPage"
         menu:registerPage(frame, nil, function() return true end)
         step = "addPageTab"
-        menu:addPageTab(frame, Utils.getFilename("icon_hofwirtschaft.dds", HW.dir), GuiUtils.getUVs({ 0, 0, 1024, 1024 }))
+        -- weisse Form auf durchsichtigem Grund (das Spiel faerbt Menue-Symbole selbst ein)
+        menu:addPageTab(frame, Utils.getFilename("images/menuIcon.dds", HW.dir), GuiUtils.getUVs({ 0, 0, 1024, 1024 }))
         step = "einsortieren2"
         pcall(function() sorted = moveBefore(menu, frame, menu.pageSettings) or sorted end)
         step = "rebuildTabList"

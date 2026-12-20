@@ -58,7 +58,7 @@ function U.collect(farmId)
             rows = type(rows) == "table" and rows or {}
             if #rows > 0 or #actions > 0 then     -- Abschnitte ohne Zeilen und ohne Aktionen reisen nicht mit
                 result[#result + 1] = { key = key, modul = def.modul, reiter = def.reiter, titel = def.titel,
-                    rows = rows, actions = actions, beschreibung = def.beschreibung, bild = def.bild }
+                    rows = rows, actions = actions, beschreibung = def.beschreibung, bild = def.bild, gruppe = def.gruppe }
             end
         end
     end
@@ -438,10 +438,14 @@ local function ruleEntry(list, r, monat)
     if not ok or type(t) ~= "table" then return false end
     local e = entry(t.name, t.status)
     e.text = tostring(t.warum or "")
-    e.rows[#e.rows + 1] = { c1 = T("hw_core_rl_ausloeser"), c2 = tostring(t.ausloeser or ""), c3 = "" }
-    e.rows[#e.rows + 1] = { c1 = T("hw_core_rl_stand"), c2 = tostring(t.stand or ""), c3 = "" }
+    -- "Wird aktiv" nur zeigen, solange die Richtlinie den Hof noch nicht betrifft (Lauf 0.3.91: Widerspruch)
+    if r.status == "nicht" then
+        e.rows[#e.rows + 1] = { c1 = T("hw_core_rl_ausloeser"), c2 = tostring(t.ausloeser or ""), c3 = "" }
+    else
+        e.rows[#e.rows + 1] = { c1 = T("hw_core_rl_stand"), c2 = tostring(t.stand or ""), c3 = "" }
+        e.rows[#e.rows + 1] = { c1 = T("hw_core_rl_droht"), c2 = tostring(t.droht or ""), c3 = "" }
+    end
     e.rows[#e.rows + 1] = { c1 = T("hw_core_rl_naechste"), c2 = tostring(t.naechste or ""), c3 = "" }
-    e.rows[#e.rows + 1] = { c1 = T("hw_core_rl_droht"), c2 = tostring(t.droht or ""), c3 = "" }
     if t.schonfrist ~= nil then e.rows[#e.rows + 1] = { c1 = T("hw_core_rl_schonfrist"), c2 = tostring(t.schonfrist), c3 = "" } end
     list[#list + 1] = e
     return true
@@ -450,8 +454,10 @@ end
 local function sectionEntries(list, data, tab, isAdmin)
     for _, sec in ipairs(data.sections or {}) do
         if sec.reiter == tab then
+            local gruppe = T(sec.gruppe or U.GRUPPE[sec.modul] or "hw_core_g_sonst")
             local e = entry(T(sec.titel), "")
-            if type(sec.beschreibung) == "string" then e.text = U.cell(sec.beschreibung) end
+            e.gruppe = gruppe
+            if sec.beschreibung ~= nil then e.text = U.cell(sec.beschreibung) end
             e.bild = sec.bild
             local einzeln = {}
             for _, r in ipairs(sec.rows or {}) do
@@ -486,35 +492,56 @@ local function sectionEntries(list, data, tab, isAdmin)
                 if isAdmin or not a.admin then addAction(e, T(a.titel), sec.modul, a.name, {}, a.confirm, a.wahl) end
             end
             if #e.rows > 0 or #e.actions > 0 then list[#list + 1] = e end
-            for _, own in ipairs(einzeln) do list[#list + 1] = own end
+            for _, own in ipairs(einzeln) do
+                own.gruppe = gruppe
+                list[#list + 1] = own
+            end
         end
     end
 end
 
 local function overviewEntries(list, data)
-    local e = entry(T("hw_core_e_stand"), U.monthText(data.monat or HW.month()))
+    local jetzt = data.monat or HW.month()
+    local e = entry(T("hw_core_e_stand"), U.monthText(jetzt))
+    e.gruppe = T("hw_core_g_ueberblick")
     if HW.state() ~= "normal" then
         e.text = T(HW.state() == "abgebaut" and "hw_core_abgebaut" or "hw_core_schutz", HW.stateReason())
     else
         e.text = T("hw_core_e_stand_text")
     end
+    -- je Monat ein Block mit Zwischenueberschrift und Summe
     local due = data.due or {}
-    for _, d in ipairs(due) do
-        e.rows[#e.rows + 1] = { c1 = U.monthText(d.monat or 0), c2 = U.dueText(d), c3 = U.cell({ geld = d.betrag or 0 }) }
+    local monat, summe, zahl = nil, 0, 0
+    local function abschluss()
+        if monat ~= nil and zahl > 1 then e.rows[#e.rows + 1] = { c1 = T("hw_core_due_summe"), c2 = "", c3 = U.cell({ geld = summe }) } end
     end
+    for _, d in ipairs(due) do
+        if d.monat ~= monat then
+            abschluss()
+            monat, summe, zahl = d.monat, 0, 0
+            local kopf = (d.monat or 0) <= jetzt + 1 and T("hw_core_due_jetzt", U.monthText(d.monat or 0)) or U.monthText(d.monat or 0)
+            e.rows[#e.rows + 1] = { head = true, c1 = kopf, c2 = "", c3 = "" }
+        end
+        e.rows[#e.rows + 1] = { c1 = U.dueText(d), c2 = "", c3 = U.cell({ geld = d.betrag or 0 }), betrag = true }
+        summe = summe + (d.betrag or 0)
+        zahl = zahl + 1
+    end
+    abschluss()
     if #due == 0 then e.rows[1] = { c1 = T("hw_core_nichts_faellig"), c2 = "", c3 = "" } end
     list[#list + 1] = e
 
     local m = entry(T("hw_core_meldungen"), "")
+    m.gruppe = e.gruppe
+    local anzahl = 0
     for i = #HW.net.notices, 1, -1 do
         local n = HW.net.notices[i]
         if n.stufe ~= "konsole" then
-            m.rows[#m.rows + 1] = { c1 = n.text, c2 = "", c3 = n.monat ~= nil and U.monthText(n.monat) or "" }
-            if #m.rows >= 30 then break end
+            m.rows[#m.rows + 1] = { c1 = n.text, c2 = "", c3 = n.monat ~= nil and U.monthText(n.monat) or "", betrag = true }
+            anzahl = anzahl + 1
+            if anzahl >= 30 then break end
         end
     end
-    if #m.rows == 0 then m.rows[1] = { c1 = T("hw_core_keine_meldungen"), c2 = "", c3 = "" } end
-    m.status = tostring(#m.rows)
+    if anzahl == 0 then m.text = T("hw_core_keine_meldungen") else m.status = tostring(anzahl) end
     list[#list + 1] = m
 end
 
@@ -528,7 +555,13 @@ local function planEntries(list, farmId)
             end
             local current = HW.plan.get(farmId, key)
             local e = entry(def.titel ~= nil and T(def.titel) or key, optText(current))
-            e.text = type(def.beschreibung) == "string" and U.cell(def.beschreibung) or T("hw_core_plan_text")
+            e.gruppe = T(def.gruppe or U.GRUPPE_PLAN[def.modul] or "hw_core_g_planung")
+            local besch = def.beschreibung
+            if type(besch) == "function" then
+                local okB, res = pcall(besch, farmId)
+                besch = okB and res or nil
+            end
+            e.text = besch ~= nil and (U.cell(besch) .. " " .. T("hw_core_plan_text")) or T("hw_core_plan_text")
             local texte = {}
             for i, o in ipairs(def.optionen) do
                 texte[i] = optText(o)
@@ -559,18 +592,21 @@ local function adminEntries(list, isAdmin)
     end
     addAction(s, T("hw_core_admin_status"), "core", "status")
     addAction(s, T("hw_core_admin_neuladen"), "core", "menu")
+    s.gruppe = T("hw_core_g_server")
     list[#list + 1] = s
 
     local z = entry(T("hw_core_e_zeit"), "")
     z.text = T("hw_core_e_zeit_text")
     addAction(z, T("hw_core_admin_zeitraffer"), "core", "zeitraffer", { 1 })
     addAction(z, T("hw_core_admin_zeitraffer_stop"), "core", "zeitraffer", { 0 })
+    z.gruppe = s.gruppe
     list[#list + 1] = z
 
     local intro = HW.settings.get("core", "introMonate") or 3
     local i = entry(T("hw_core_e_intro"), T("hw_core_admin_intro_stand", intro))
     i.text = T("hw_core_e_intro_text")
     addAction(i, T(intro > 0 and "hw_core_admin_intro_aus" or "hw_core_admin_intro_an"), "core", "wert", { "core", "introMonate", intro > 0 and 0 or 3 })
+    i.gruppe = s.gruppe
     list[#list + 1] = i
 
     for _, id in ipairs(HW.moduleOrder) do
@@ -597,12 +633,14 @@ local function adminEntries(list, isAdmin)
         for _, fall in ipairs(HW.modules[id].tests or {}) do
             addAction(e, T("hw_core_admin_test", id, tostring(fall)), "core", "test", { id, fall })
         end
+        e.gruppe = T("hw_core_g_module")
         list[#list + 1] = e
     end
 
     local a = entry(T("hw_core_admin_abbau_titel"), "")
     a.text = T("hw_core_e_abbau_text")
     addAction(a, T("hw_core_admin_abbau"), "core", "abbau", { "ja" }, true)
+    a.gruppe = T("hw_core_admin_abbau_titel")
     list[#list + 1] = a
 end
 
@@ -621,7 +659,92 @@ function U.entries(farmId, tab, isAdmin)
         local e = entry(T(U.get(farmId) == nil and "hw_core_laedt" or "hw_core_leer"), "")
         list[1] = e
     end
-    return list
+    return U.mitGruppen(list)
+end
+
+-- Themen-Bloecke in der linken Liste: vor jedem neuen Thema steht eine Zwischenueberschrift (kopf = true).
+-- Eine einzige Gruppe braucht keine Ueberschrift.
+function U.mitGruppen(list)
+    local gruppen, letzte = 0, nil
+    for _, e in ipairs(list) do
+        if e.gruppe ~= letzte then
+            gruppen = gruppen + 1
+            letzte = e.gruppe
+        end
+    end
+    if gruppen <= 1 then return list end
+    local out = {}
+    letzte = nil
+    for _, e in ipairs(list) do
+        if e.gruppe ~= letzte and e.gruppe ~= nil then
+            out[#out + 1] = { kopf = true, titel = tostring(e.gruppe), status = "", text = "", rows = {}, actions = {} }
+        end
+        letzte = e.gruppe
+        out[#out + 1] = e
+    end
+    return out
+end
+
+-- Themen je Modul (linke Liste) und je Wahl der Planung
+U.GRUPPE = { rl = "hw_core_g_richtlinien", pg = "hw_core_g_programme", amt = "hw_core_g_amt", bank = "hw_core_g_bank",
+    btr = "hw_core_g_vertraege", probe = "hw_core_g_test" }
+U.GRUPPE_PLAN = { btr = "hw_core_g_vertraege", amt = "hw_core_g_amt", bank = "hw_core_g_bank", pg = "hw_core_g_programme" }
+
+-- ------------------------------------------------------------------ Darstellung des Detailfelds (rein, offline getestet)
+-- Listenzeilen des Spiels sind einzeilig. Damit nichts mit "..." abgeschnitten wird (Lauf 0.3.91), bricht der Kern
+-- lange Texte selbst in mehrere Zeilen um und setzt Zwischenueberschriften mit einer Leerzeile davor.
+U.BREIT, U.SPALTE1, U.SPALTE2 = 112, 50, 40      -- Zeichen je Zeile: ganze Breite, erste und zweite Spalte
+
+function U.wrap(text, n)
+    local lines = {}
+    for absatz in string.gmatch(tostring(text or "") .. "\n", "(.-)\n") do
+        local line = ""
+        for wort in string.gmatch(absatz, "%S+") do
+            if line == "" then
+                line = wort
+            elseif #line + 1 + #wort <= n then
+                line = line .. " " .. wort
+            else
+                lines[#lines + 1] = line
+                line = wort
+            end
+        end
+        lines[#lines + 1] = line
+    end
+    while #lines > 1 and lines[#lines] == "" do table.remove(lines) end
+    return lines
+end
+
+-- Liefert die Anzeigezeilen eines Eintrags: { kind = "text"|"kopf"|"zeile"|"leer", c1, c2, c3 }
+function U.displayRows(e)
+    local out = {}
+    local function leer() if #out > 0 and out[#out].kind ~= "leer" then out[#out + 1] = { kind = "leer", c1 = "", c2 = "", c3 = "" } end end
+    if e.text ~= nil and e.text ~= "" then
+        for _, line in ipairs(U.wrap(e.text, U.BREIT)) do out[#out + 1] = { kind = "text", c1 = line, c2 = "", c3 = "" } end
+        leer()
+    end
+    for _, r in ipairs(e.rows or {}) do
+        local c1, c2, c3 = tostring(r.c1 or ""), tostring(r.c2 or ""), tostring(r.c3 or "")
+        if r.head then
+            leer()
+            out[#out + 1] = { kind = "kopf", c1 = c1, c2 = "", c3 = "" }
+        elseif c2 == "" and c3 == "" then
+            for _, line in ipairs(U.wrap(c1, U.BREIT)) do out[#out + 1] = { kind = "text", c1 = line, c2 = "", c3 = "" } end
+        elseif c2 == "" and r.betrag then
+            -- Text links, Betrag rechts: der Text darf fast die ganze Breite nutzen
+            local lines = U.wrap(c1, U.BREIT - 20)
+            for i, line in ipairs(lines) do out[#out + 1] = { kind = "betrag", c1 = line, c2 = "", c3 = i == 1 and c3 or "" } end
+        elseif #c1 <= U.SPALTE1 and #c2 <= U.SPALTE2 then
+            out[#out + 1] = { kind = "zeile", c1 = c1, c2 = c2, c3 = c3 }
+        else
+            -- zu lang fuer die Spalten: Bezeichnung als eigene Zeile, der lange Wert darunter ueber die ganze Breite
+            local kopf = U.wrap(c1, U.BREIT - 20)
+            for i, line in ipairs(kopf) do out[#out + 1] = { kind = "betrag", c1 = line, c2 = "", c3 = i == 1 and c3 or "" } end
+            for _, line in ipairs(U.wrap(c2, U.BREIT - 6)) do out[#out + 1] = { kind = "text", c1 = "      " .. line, c2 = "", c3 = "" } end
+        end
+    end
+    while #out > 0 and out[#out].kind == "leer" do table.remove(out) end
+    return out
 end
 
 -- C: Bilddatei zu einem Fahrzeug-XML (Shop-Bild) oder nil
