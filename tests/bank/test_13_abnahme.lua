@@ -1,6 +1,6 @@
 -- Bank: Abnahmetests der neuen Bonitaet - sechs Lebenslaeufe A bis F (Regelwerk Abschnitt 15).
 -- Verbindlich ist die ENTSCHEIDUNG der Bank; die Prozentzahl (Auslastung) dient der Kontrolle.
--- Annahmen: Bankzins 4,0; Verkaufswert direkt nach dem Kauf 80 % des Preises (im Spiel zu messen);
+-- Annahmen: Bankzins 4,0; Verkaufswert direkt nach dem Kauf 85 % des Preises (Recherche 20.12.2026: Formel belegt, 173.000 -> 146.784 gemessen);
 -- Rate des 500.000-Hofkredits 4.950; kein Dispo; Kaeufe direkt nacheinander. Zufall z1 = z2 = 0, wo nichts anderes steht
 -- (z1 = 0: keine Kulanz; z2 = 0: die Bank nennt ihr Gegenangebot).
 reloadMod{}
@@ -12,7 +12,7 @@ local LZ = { 12, 24, 36, 48, 60, 72, 84 }
 local function pruefe(a)
     a.anzahlungen, a.laufzeiten = ANZ, LZ
     a.basisZins = a.basisZins or 4
-    a.wertNeu = a.wertNeu or a.preis * 0.8
+    a.wertNeu = a.wertNeu or a.preis * 0.85
     a.z1, a.z2 = a.z1 or 0, a.z2 or 0
     return Q.pruefe(a, p)
 end
@@ -20,8 +20,8 @@ end
 -- laufender Vertrag direkt nach dem Kauf (Note = stufe beim Abschluss)
 local function vertrag(preis, pct, monate, stufe, gebraucht)
     local betrag = preis * (1 - pct / 100)
-    local zins = Q.zins(4, stufe, Q.sicherheit(preis * 0.8, p) / betrag, gebraucht, monate, p)
-    return { rest = betrag, wert = preis * 0.8, rate = Q.rate(betrag, zins, monate) }
+    local zins = Q.zins(4, stufe, Q.sicherheit(preis * 0.85, p) / betrag, gebraucht, monate, p)
+    return { rest = betrag, wert = preis * 0.85, rate = Q.rate(betrag, zins, monate) }
 end
 
 local function ist(r, art, pct, monate, text)

@@ -1,0 +1,355 @@
+-- Bank: Raten-Einzug, Rueckstand, Mahnleiter, Kuendigung, Rueckgabe, Bankgespraech, Pfaendung (BankVerzug.lua) und
+-- Dispo, Bankpost, Jahresgespraech, Steuerberater-Auskunft, Testhilfen (BankPost.lua, BankAkte.lua) - ab 0.4.90.
+local B, Q, A, V, P, F, mgr, f1, st, conn
+local XML = "data/vehicles/test/traktor.xml"
+local function aktion(farmId, name, args, c) return HW.net.runAction("bank", name, args or {}, farmId, false, c) end
+local function admin(fall) local _, text = HW.call("bank", "onAction", 1, "test", { fall }, true); return tostring(text) end
+local function setup(umsatz, stufe)
+    reloadMod{}
+    Stub.start()
+    B, Q, mgr, f1 = HWBank, HWBankBonitaet, Bank.mgr(), Bank.farm(1)
+    A, V, P, F = B.akte, B.verzug, B.post, B.finanz
+    HW.settings.setOn("B4", false)
+    Bank.ohneEinfuehrung()
+    g_storeManager.items[XML] = { xmlFilename = XML, price = 100000, name = "Testtraktor", species = "vehicle" }
+    st = B.hof(1)
+    Bank.kunde(1, umsatz or 40000, stufe or 3)
+    Bank.ohneGebuehr()
+    f1.money = 500000
+    conn = Stub.newConnection(1, false)
+end
+local function finanziere(pct, monate)
+    T.ok(aktion(1, "fz_antrag", { xml = XML, anzahlung = pct or 20, monate = monate or 48, cfg = {} }, conn), "Finanzierung laeuft")
+    local f = st.fz[#st.fz]
+    local v = HW.vehicles.find(1, f.uid)
+    v.sellPrice = 80000
+    return f, v
+end
+local function hat(key)
+    for _, pk in ipairs(conn.sent) do if pk.className == "HWNoticeEvent" and pk.event.textKey == key then return true end end
+    return false
+end
+local function gebucht(stat, betrag)
+    local n = 0
+    for _, b in ipairs(f1.booked) do if b.stat == stat and (betrag == nil or b.amount == betrag) then n = n + 1 end end
+    return n
+end
+local function brief(key)
+    for _, p in ipairs(st.post or {}) do if type(p.text) == "table" and p.text.key == key then return p end end
+end
+
+-- ------------------------------------------------------------------ Einzug bis zur Linie, dann Rueckstand; Mahnleiter
+setup()
+local f, v = finanziere()
+local rate = f.rate
+f1.money = -5000
+Stub.nextMonth(1)
+T.eq(f.gezahlt, 1, "Konto im Minus, aber innerhalb der Linie: die Rate wird eingezogen"); T.eq(f.rueck, 0, "kein Rueckstand")
+T.eq(V.stufe(st), 0, "kein Verzug"); T.ok(brief("hw_bank_post_monat") ~= nil, "Monatsbrief in der Bankpost")
+f1.money = -9500
+f1.booked = {}
+local restVor = f.rest
+Stub.nextMonth(1)
+T.eq(f.gezahlt, 1, "jenseits der Linie: die Rate platzt"); T.eq(f.rueck, rate, "sie ist Rueckstand in Euro"); T.ok(f.rest > restVor, "der Zins laeuft auf")
+T.eq(gebucht("bankLoanInterest", -50), 1, "Ruecklastgebuehr 50"); T.eq(V.stufe(st), 1, "Stufe 1: Erinnerung"); T.ok(hat("hw_bank_vz_1"), "Meldung an den Hof")
+T.ok(A.sperre(st), "solange der Rueckstand offen ist: kein neues Geschaeft"); T.eq(#st.bon.eintraege, 0, "kein Eintrag in der Akte")
+T.ok(not aktion(1, "fz_antrag", { xml = XML, anzahlung = 50, monate = 48, cfg = {} }, conn), "Antrag abgelehnt")
+T.eq(Bank.grund(conn), "hw_bank_bon_g_sperre", "Grund: Zahlungen offen")
+f1.money = -9500
+f1.booked = {}
+Stub.nextMonth(1)
+T.eq(V.stufe(st), 2, "Stufe 2: Mahnung"); T.eq(gebucht("bankLoanInterest", -250), 1, "Mahngebuehr 250"); T.ok(hat("hw_bank_vz_2"), "als Fenster")
+T.ok(f.rueck > 2 * rate, "Rueckstand: zwei Raten plus Verzugszins"); T.eq(#st.bon.eintraege, 0, "eine Mahnung hinterlaesst nichts in der Akte")
+local nVor = st.bon.n
+st.dispo.bewilligt, st.dispo.rahmen = true, 0
+f1.money = -9500
+Stub.nextMonth(1)
+T.eq(V.stufe(st), 3, "Stufe 3: letzte Warnung"); T.ok(not st.dispo.bewilligt, "Dispo gekuendigt"); T.ok(hat("hw_bank_vz_3"), "als Fenster")
+T.eq(#st.bon.eintraege, 0, "immer noch kein Eintrag")
+f1.money = -9500
+local rueckVor = f.rueck
+Stub.nextMonth(1)
+T.eq(V.stufe(st), 4, "Stufe 4: Kuendigung"); T.ok(v.deleted, "die Bank holt das Fahrzeug")
+T.ok(#st.bon.eintraege == 1 and st.bon.eintraege[1].art == "k", "JETZT steht ein Eintrag in der Akte"); T.eq(st.bon.serie, 0, "die Serie beginnt neu")
+T.ok(f.plan == 1 and f.uid == "" and f.rueck == 0, "der Rest ist ein Restschuldplan ohne Fahrzeug, der Rueckstand ist darin aufgegangen")
+T.ok(f.rest > 0 and f.rate == Q.rate(f.rest, f.zins100 / 100, 36), "feste Raten ueber 36 Monate"); T.ok(hat("hw_bank_fin_pfand"), "Meldung mit Erloes und Restschuld")
+T.ok(st.bon.stufe <= 1, "Einstufung faellt sofort (" .. st.bon.stufe .. ")")
+-- zurueck: der Hof zahlt wieder
+f1.money = 500000
+Stub.nextMonth(1)
+T.eq(V.stufe(st), 0, "kein Verzug mehr: Stufe sofort 0"); T.ok(hat("hw_bank_vz_0"), "Meldung: alles ausgeglichen")
+T.eq(st.bon.eintraege[1].t, 0, "der Eintrag beginnt zu verblassen")
+Stub.nextMonth(36)
+T.eq(#st.fz, 0, "Restschuldplan bezahlt"); T.eq(#st.bon.beendet, 1, "ein gekuendigter Vertrag zaehlt nicht als sauber beendet (nur der des Testkunden)")
+
+-- ------------------------------------------------------------------ Monat ohne Spieler: Stufe steigt nicht
+setup()
+f, v = finanziere()
+g_currentMission.connectionsToPlayer[conn] = nil
+f1.money = -9500
+Stub.nextMonth(1)
+T.ok(f.rueck > 0, "Rueckstand entsteht auch ohne Spieler"); T.eq(V.stufe(st), 0, "aber die Mahnstufe steigt nicht")
+T.ok(T.logHas("niemand vom Hof online"), "steht im Log")
+f1.money = -9500
+Stub.nextMonth(3)
+T.eq(V.stufe(st), 0, "auch nach Monaten nicht"); T.ok(not v.deleted, "niemand verliert in Abwesenheit sein Fahrzeug")
+g_currentMission.connectionsToPlayer[conn] = { farmId = 1 }
+f1.money = -9500
+Stub.nextMonth(1)
+T.eq(V.stufe(st), 1, "im ersten Monat mit Spieler: Stufe 1")
+
+-- ------------------------------------------------------------------ Festgeld: die Bank greift zu, bevor ein Rueckstand entsteht
+setup()
+f, v = finanziere()
+st.festgeld[1] = { id = 1, betrag = 30000, laufzeit = 12, start = 1, ende = 99, satz100 = 250 }
+st.festgeldNr = 1
+f1.money = -9500
+Stub.nextMonth(1)
+T.eq(f.rueck, 0, "kein Rueckstand"); T.eq(f.gezahlt, 1, "die Rate ist bezahlt"); T.eq(#st.festgeld, 0, "aus dem Festgeld")
+T.ok(hat("hw_bank_vz_festgeld") and brief("hw_bank_vz_festgeld") ~= nil, "Meldung und Brief"); T.eq(V.stufe(st), 0, "keine Mahnstufe")
+
+-- ------------------------------------------------------------------ Rueckstand jetzt zahlen
+setup()
+f, v = finanziere()
+f1.money = -9500
+Stub.nextMonth(2)
+T.eq(V.stufe(st), 2, "Ausgangslage: Mahnung")
+local rueck = f.rueck
+f1.money = 100
+T.ok(not aktion(1, "fz_rueckstand", { id = f.id }, conn), "ohne Guthaben geht es nicht"); T.ok(hat("hw_bank_vz_zahlen_geld"), "mit Grund")
+f1.money = 50000
+local rest = f.rest
+T.ok(aktion(1, "fz_rueckstand", {}, conn), "alle Rueckstaende zahlen")
+T.eq(f1.money, 50000 - rueck, "abgebucht: der Rueckstand"); T.eq(f.rueck, 0, "Rueckstand weg"); T.eq(f.rest, rest - rueck, "Restsumme sinkt mit")
+T.eq(V.stufe(st), 0, "Mahnstufe sofort 0"); T.ok(not A.sperre(st), "neues Geschaeft wieder moeglich"); T.eq(#st.bon.eintraege, 0, "Akte sauber")
+-- ohne Recht "Geld ueberweisen" nicht
+local ohne = Stub.newConnection(1, false)
+ohne.verboten = { [Farm.PERMISSION.TRANSFER_MONEY] = true }
+T.ok(not aktion(1, "fz_rueckgabe", { id = f.id }, ohne), "Rueckgabe ohne das Recht 'Geld ueberweisen': abgelehnt")
+T.ok(not v.deleted, "Fahrzeug bleibt")
+
+-- ------------------------------------------------------------------ freiwillige Rueckgabe
+setup()
+f, v = finanziere()
+v.getIsInUse = function() return true end
+T.ok(not aktion(1, "fz_rueckgabe", { id = f.id }, conn), "besetztes Fahrzeug nimmt die Bank nicht"); T.ok(hat("hw_bank_vz_rueckgabe_belegt"), "mit Grund")
+v.getIsInUse = function() return false end
+T.ok(aktion(1, "fz_rueckgabe", { id = f.id }, conn), "Rueckgabe angenommen")
+T.ok(v.deleted, "Fahrzeug weg"); T.eq(f.rest, 80000 - 56000, "angerechnet: 70 % vom Verkaufswert (80.000)")
+T.ok(f.plan == 1 and f.rate == Q.rate(24000, f.zins100 / 100, 36), "Rest als Plan mit festen Raten")
+T.ok(#st.bon.eintraege == 1 and st.bon.eintraege[1].art == "r" and st.bon.eintraege[1].t == 0, "leichter Eintrag, der sofort verblasst")
+T.ok(hat("hw_bank_vz_rueckgabe_rest") and brief("hw_bank_vz_rueckgabe_rest") ~= nil, "Fenster und Brief")
+-- Rueckgabe, die die Schuld deckt: Ueberschuss aufs Konto
+setup()
+f, v = finanziere(50, 48)
+v.sellPrice = 100000
+local geld = f1.money
+T.ok(aktion(1, "fz_rueckgabe", { id = f.id }, conn), "Rueckgabe")
+T.eq(#st.fz, 0, "Schuld gedeckt: Vertrag beendet"); T.eq(f1.money, geld + 20000, "Ueberschuss (70.000 - 50.000) aufs Konto")
+T.eq(#st.bon.beendet, 1, "zaehlt nicht als sauber beendet (nur der eine des Testkunden)")
+
+-- ------------------------------------------------------------------ Bankgespraech: Pause und Streckung, einmal je Vertrag
+setup()
+f, v = finanziere()
+rest, rate = f.rest, f.rate
+T.ok(aktion(1, "fz_pause", { id = f.id }, conn), "Tilgungspause bewilligt"); T.eq(f.pause, 3, "drei Monate"); T.eq(f.gespraech, 1, "vermerkt")
+f1.booked = {}
+Stub.nextMonth(1)
+T.eq(f.rest, rest, "in der Pause wird nicht getilgt"); T.eq(gebucht("bankLoanPrincipal"), 0, "keine Tilgung gebucht"); T.ok(gebucht("bankLoanInterest") >= 1, "nur der Zins")
+T.eq(f.pause, 2, "ein Monat der Pause ist um"); T.eq(V.stufe(st), 0, "kein Verzug")
+T.ok(not aktion(1, "fz_strecken", { id = f.id }, conn), "ein zweites Entgegenkommen fuer denselben Vertrag gibt es nicht")
+A.auffrischen(1)
+local hatSatz = false
+for _, key in ipairs(st.bon.saetze) do if key == "hw_bank_akte_aufschub" then hatSatz = true end end
+T.ok(hatSatz, "Akte: hat um Aufschub gebeten")
+Stub.nextMonth(3)
+T.ok(f.rest < rest, "nach der Pause wird wieder getilgt")
+-- Streckung mit Rueckstand
+setup()
+f, v = finanziere()
+f1.money = -9500
+Stub.nextMonth(1)
+T.ok(f.rueck > 0 and V.stufe(st) == 1, "Ausgangslage: Rueckstand, Erinnerung")
+T.ok(not aktion(1, "fz_pause", { id = f.id }, conn), "Pause gibt es mit Rueckstand nicht")
+rate = f.rate
+f1.money = -5000
+T.ok(aktion(1, "fz_strecken", { id = f.id }, conn), "Streckung bewilligt")
+T.ok(f.rate < rate, "kleinere Rate"); T.eq(f.rueck, 0, "der Rueckstand ist in der Restschuld aufgegangen"); T.eq(V.stufe(st), 0, "damit endet der Verzug")
+T.ok(hat("hw_bank_vz_strecken_ok"), "Fenster mit neuer Rate")
+
+-- ------------------------------------------------------------------ Pfaendung: Restschuldplan wird nicht bedient
+setup()
+st.fz = { { id = 1, uid = "", name = "Restschuld", preis = 0, anzahlung = 0, betrag = 20000, rest = 20000, rate = 600, zins100 = 600, monate = 36, start = 1,
+    gezahlt = 0, verpasst = 0, rueck = 5000, plan = 1, pfand = 2 } }
+st.mahn.stufe = 4
+st.einnahmen[HW.month()] = 10000        -- Einnahmen des Monats, der gleich abgeschlossen wird (aus BankCredits Zaehlung)
+Bank.mgr().incomeTracker.history[1] = Bank.mgr().incomeTracker.history[1] or {}
+Bank.mgr().incomeTracker.history[1][HW.month() + B.BC_INDEX_OFFSET] = 10000
+f1.money = -9990
+Stub.nextMonth(1)
+T.eq(V.stufe(st), 5, "Stufe 5: Pfaendung (kein Fahrzeug mehr zu holen)"); T.ok(hat("hw_bank_vz_5"), "als Fenster")
+T.ok(T.logHas("Pfaendung: 3000 von 10000 Einnahmen einbehalten"), "30 % der Einnahmen des abgelaufenen Monats, hoechstens der Rueckstand")
+
+-- ------------------------------------------------------------------ reiner Kontoverzug: endet bei Stufe 3; Verwertung nur mit Schalter
+setup()
+local eigen = Stub.vehicle(1, XML, 100000)
+eigen.sellPrice = 60000
+eigen.propertyState = VehiclePropertyState.OWNED
+f1.money = -30000
+Stub.nextMonth(5)
+T.eq(V.stufe(st), 3, "Konto weit ueberzogen, keine Finanzierung: hoechstens Stufe 3"); T.ok(not eigen.deleted, "die Bank nimmt nichts weg")
+T.ok(hat("hw_bank_vz_3_konto"), "letzte Warnung fuers Konto"); T.eq(#st.bon.eintraege, 0, "kein Eintrag")
+T.ok(HW.settings.set("B7", "verwertung", 1), "Schalter Verwertung an")
+f1.money = -30000
+Stub.nextMonth(1)
+T.eq(V.stufe(st), 4, "mit Schalter: Kuendigung"); T.ok(eigen.deleted, "ein nicht finanziertes Fahrzeug wird verwertet")
+T.eq(#st.bon.eintraege, 1, "Eintrag in der Akte"); T.ok(hat("hw_bank_vz_verwertung"), "Fenster"); T.ok(T.logHas("Verwertung wegen Kontoverzug"), "Log")
+
+-- ------------------------------------------------------------------ Dispo auf Antrag
+setup(40000, 2)
+T.eq(B.linie(st), 10000, "ohne Dispo: nur der geduldete Ueberzug")
+T.ok(aktion(1, "dispo_antrag", {}, conn), "Antrag")
+T.eq(st.antwort, "hw_bank_antwort_dispo_ja", "bewilligt"); T.eq(st.dispo.rahmen, 40000, "Rahmen: ein Monatsumsatz (Einstufung solide)")
+T.eq(B.linie(st), 50000, "Linie = Dispo + geduldeter Ueberzug"); T.ok(brief("hw_bank_post_dispo") ~= nil, "Brief")
+aktion(1, "dispo_antrag", {}, conn)
+T.eq(st.antwort, "hw_bank_antwort_dispo_sperrfrist", "nur ein Antrag je Monat")
+local luftMit = st.bon.hkLuft
+T.ok(aktion(1, "dispo_halbieren", {}, conn), "halbieren"); T.eq(st.dispo.rahmen, 20000, "Rahmen halbiert")
+A.auffrischen(1)
+T.ok(st.bon.hkLuft > luftMit, "weniger Dispo: mehr Spielraum fuer Kredite")
+f1.money = -25000
+aktion(1, "dispo_kuendigen", {}, conn)
+T.eq(st.antwort, "hw_bank_antwort_dispo_minus", "zurueckgeben geht nicht, solange das Konto tiefer im Minus ist als danach erlaubt")
+f1.money = 1000
+aktion(1, "dispo_kuendigen", {}, conn)
+T.ok(not st.dispo.bewilligt and st.antwort == "hw_bank_antwort_dispo_weg", "Dispo zurueckgegeben")
+-- Ablehnungen
+setup(40000, 1)
+aktion(1, "dispo_antrag", {}, conn)
+T.eq(st.antwort, "hw_bank_antwort_dispo_historie", "Einstufung unter solide: die Bank kennt den Hof noch nicht gut genug")
+setup(40000, 2)
+for m = HW.month() - 12, HW.month() - 1 do st.einnahmen[m] = (m % 4 == 0) and 160000 or 0 end
+aktion(1, "dispo_antrag", {}, conn)
+T.eq(st.antwort, "hw_bank_antwort_dispo_umsatz", "nur drei Monate mit Einnahmen: zu unregelmaessig")
+setup(40000, 2)
+for m = HW.month() - 12, HW.month() - 1 do st.einnahmen[m] = 20000 end
+aktion(1, "dispo_antrag", {}, conn)
+T.eq(st.antwort, "hw_bank_antwort_dispo_entwicklung", "Umsatz halbiert: Entwicklung zeigt nach unten")
+setup(40000, 2)
+st.mahn.stufe = 1
+aktion(1, "dispo_antrag", {}, conn)
+T.eq(st.antwort, "hw_bank_antwort_dispo_mahnung", "offene Erinnerung: kein Dispo")
+-- Sollzins: Dispo guenstig, geduldeter Bereich teuer
+setup(40000, 2)
+aktion(1, "dispo_antrag", {}, conn)
+f1.money = -45000
+f1.booked = {}
+Stub.nextMonth(1)
+local soll = 0
+for _, bk in ipairs(f1.booked) do if bk.stat == "bankLoanInterest" then soll = soll + bk.amount end end
+T.eq(st.zinsSoll, math.floor(40000 * (3.5 + 7) / 100 / 12 + 5000 * 25 / 100 / 12 + 0.5), "40.000 im Dispo zu Bankzins + 7, 5.000 geduldet zu 25 %")
+T.eq(V.stufe(st), 0, "innerhalb der Linie: kein Verzug")
+
+-- ------------------------------------------------------------------ Jahresgespraech, Abschluss, Auskunft des Steuerberaters
+setup(40000, 2)
+aktion(1, "dispo_antrag", {}, conn)
+local abschluss = { art = "kanzlei", gewinn = 300000, umsatz = 480000 }
+HW.facts.register("test", "abschluss", function(farmId) return farmId == 1 and abschluss or nil end)
+local zeilen = A.zeilen(1)
+T.ok(Bank.zeile(zeilen, "hw_bank_sb_mittel") ~= nil, "Steuerberater: grobe Einschaetzung (solide = mittel)")
+T.ok(Bank.zeile(zeilen, "hw_bank_sb_schwach") ~= nil, "Kanzlei: nennt den Punkt mit der meisten Luft nach oben")
+local luft = false
+for _, z in ipairs(zeilen) do
+    if string.sub(z.text, 1, 16) == "hw_bank_sb_luft_" then luft = true end
+    T.ok(string.find(g_i18n:getText(z.text, HW.modName), "Missing", 1, true) == nil, "Text vorhanden: " .. z.text)
+    if type(z.a) == "string" and string.sub(z.a, 1, 3) == "hw_" then T.ok(string.find(g_i18n:getText(z.a, HW.modName), "Missing", 1, true) == nil, "Text vorhanden: " .. z.a) end
+end
+T.ok(luft, "Kanzlei: Luft fuer neue Raten in Worten")
+while HW.monthOfYear(HW.month()) ~= 12 do Stub.nextMonth(1) end
+T.eq(st.bon.abschluss, nil, "vor dem Jahresgespraech kennt die Bank den Abschluss nicht")
+st.dispo.rahmen = 90000         -- mehr, als die Einstufung hergibt: wird mit Frist gekuerzt
+Stub.nextMonth(1)
+T.eq(HW.monthOfYear(HW.month()), 1, "Januar")
+T.eq(st.bon.abschluss, "kanzlei", "Jahresgespraech: Abschluss uebernommen"); T.eq(st.bon.gewinn, 300000, "mit Gewinn")
+T.ok(math.abs(A.lage(1, st, mgr, HW.month()).q - 0.625) < 1e-9, "die Bank rechnet mit der echten Gewinnquote (62,5 %)")
+T.ok(brief("hw_bank_post_jahr_gut") ~= nil or brief("hw_bank_post_jahr_schlecht") ~= nil, "Brief zum Jahresgespraech")
+T.ok(st.dispo.neu ~= nil and st.dispo.neu < 90000 and st.dispo.ab == HW.month() + 2, "Dispo-Kuerzung angekuendigt, wirksam in zwei Monaten")
+T.eq(st.dispo.rahmen, 90000, "bis dahin gilt der alte Rahmen")
+local _, _, _, x = A.rechne(1, st, mgr, HW.month(), false)
+T.eq(x.faktoren.unterlagen, 6, "Kanzlei und Gewinn zaehlen in der Einstufung")
+Stub.nextMonth(2)
+T.ok(st.dispo.rahmen < 90000 and st.dispo.neu == nil, "nach der Frist ist der Dispo gekuerzt")
+local jahr = st.bon.jahr
+Stub.nextMonth(1)
+T.eq(st.bon.jahr, jahr, "nur ein Jahresgespraech je Jahr")
+-- Bankpost: neueste zuerst, hoechstens zwoelf, jeder Text vorhanden
+local post = P.zeilen(1)
+T.ok(#post >= 2 and #post <= 12, "Bankpost: " .. #post .. " Briefe")
+for _, p in ipairs(st.post) do
+    T.ok(string.find(g_i18n:getText(p.text.key, HW.modName), "Missing", 1, true) == nil, "Brieftext vorhanden: " .. p.text.key)
+end
+-- Speichern und Laden: Post, Marken, Dispo-Kuerzung, Rueckstand
+st.fz = { { id = 3, uid = "", name = "Plan", preis = 0, anzahlung = 0, betrag = 9000, rest = 9000, rate = 300, zins100 = 600, monate = 36, start = 1, gezahlt = 2, verpasst = 1,
+    rueck = 450, plan = 1, pause = 2, gespraech = 1, brauchte = 1, pfand = 2, ausweg = 0, offen = 0 } }
+st.dispo.neu, st.dispo.ab = 30000, HW.month() + 2
+st.mahn.stufe = 4
+local briefe = #st.post
+Stub.save()
+local monatVorher = HW.month()
+reloadMod{ keepFiles = true }
+g_currentMission.environment.currentPeriod = ((monatVorher - 3) % 12) + 1
+g_currentMission.environment.currentYear = math.floor((monatVorher - 3) / 12) + 1
+Stub.start()
+st = HWBank.farms[1]
+T.eq(#st.post, briefe, "Bankpost geladen"); T.ok(type(st.post[1].text) == "table" and st.post[1].text.key ~= nil, "mit Text")
+T.ok(st.dispo.neu == 30000 and st.dispo.ab == monatVorher + 2, "angekuendigte Dispo-Kuerzung geladen"); T.eq(st.mahn.stufe, 4, "Mahnstufe 4 geladen")
+local g = st.fz[1]
+T.ok(g.rueck == 450 and g.plan == 1 and g.pause == 2 and g.gespraech == 1 and g.brauchte == 1, "Vertrag: Rueckstand, Plan, Pause, Gespraech, Ruecklage geladen")
+T.eq(HWBank.farms[1].bon.abschluss, "kanzlei", "Abschluss in der Akte geladen")
+
+-- ------------------------------------------------------------------ Ruecklage abgezogen
+setup(0, 2)
+st.festgeld[1] = { id = 1, betrag = 200000, laufzeit = 12, start = 1, ende = 99, satz100 = 250 }
+st.festgeldNr = 1
+for m = HW.month() - 5, HW.month() do st.bon.fg[m] = 200000 end
+T.ok(aktion(1, "fz_antrag", { xml = XML, anzahlung = 30, monate = 48, cfg = {} }, conn), "ohne Einnahmen, aber mit Festgeld: der Trecker geht")
+T.eq(st.fz[1].brauchte, 1, "der Vertrag merkt sich: ohne die Ruecklage haette die Bank abgelehnt")
+T.ok(aktion(1, "festgeld_aufloesen", { id = 1 }, conn), "Festgeld vorzeitig aufloesen")
+T.eq(st.bon.abzug, 0, "Vermerk: Ruecklage abgezogen"); T.ok(hat("hw_bank_post_abzug"), "Meldung")
+local _, _, _, y = A.rechne(1, st, mgr, HW.month(), false)
+T.eq(y.faktoren.abzug, -4, "kostet Punkte, die mit der Zeit verblassen")
+
+-- ------------------------------------------------------------------ Testhilfen im Reiter Verwaltung (nur Admin)
+setup(0, 1)
+HW.net.runAction("bank", "test", { "einnahmen" }, 1, false, conn)
+T.eq(st.einnahmen[HW.month() - 1], 0, "ohne Admin-Recht keine Testhilfe")
+T.eq(st.bon.stufe, 1, "Ausgangslage: vorsichtig, keine Einnahmen")
+T.ok(string.find(admin("einnahmen"), "TESTHILFE", 1, true) ~= nil, "Einnahmen eintragen: deutlich als Testhilfe gekennzeichnet")
+T.eq(st.einnahmen[HW.month() - 1], 20000, "12 Monate je 20.000"); admin("einnahmen")
+T.eq(st.einnahmen[HW.month() - 12], 40000, "jeder weitere Druck: 20.000 mehr")
+admin("alter"); admin("note")
+T.ok(st.bon.stufe >= 2, "Kundenalter + 12 und neu gerechnet: Einstufung steigt (" .. st.bon.stufe .. ")")
+admin("alter"); admin("note")
+T.ok(st.bon.stufe >= 3, "noch einmal: gut oder besser (" .. st.bon.stufe .. ")")
+T.ok(T.logHas("TEST: Hof 1: 12 Monate Einnahmen") and T.logHas("TEST: Hof 1: Kundenalter +12"), "jede Benutzung steht im Server-Log")
+T.ok(string.find(admin("verzug"), "kein finanziertes Fahrzeug", 1, true) ~= nil, "Rueckstand erzeugen braucht eine Finanzierung")
+f, v = finanziere(20, 48)
+admin("verzug")
+T.eq(f.rueck, f.rate, "Rueckstand erzeugt: eine Rate")
+admin("mahn"); T.eq(V.stufe(st), 1, "Mahnleiter per Knopf: 1")
+admin("mahn"); admin("mahn"); T.eq(V.stufe(st), 3, "3")
+admin("mahn"); T.eq(V.stufe(st), 4, "4"); T.ok(v.deleted, "Abholung ohne Zeitraffer testbar")
+admin("zurueck")
+T.ok(V.stufe(st) == 0 and V.rueckSumme(st) == 0 and #st.bon.eintraege <= 1, "zuruecksetzen: Mahnstufe und Rueckstaende weg")
+T.ok(string.find(admin("status"), "Einstufung", 1, true) ~= nil, "Status-Zeile")
+
+-- ------------------------------------------------------------------ Kreditlinie von BankCredit: bei offenen Zahlungen kein Ziehen
+setup()
+local linie = Bank.kredit(1, 100000, 0, 8.5, 3)
+linie.restAmount = 0
+geld = f1.money
+mgr.loanService:drawRevolving(linie, 5000)
+T.eq(linie.restAmount, 5000, "ohne Verzug: Ziehen aus der Kreditlinie geht")
+st.mahn.stufe = 2
+mgr.loanService:drawRevolving(linie, 5000)
+T.eq(linie.restAmount, 5000, "Mahnung offen: kein weiteres Geld aus der Kreditlinie"); T.ok(T.logHas("Ziehen aus der Kreditlinie abgelehnt"), "steht im Log")

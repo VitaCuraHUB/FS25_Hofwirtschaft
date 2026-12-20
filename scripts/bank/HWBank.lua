@@ -33,6 +33,8 @@ HW.include("bank", "BankMonat.lua")
 HW.include("bank", "BankAktionen.lua")
 HW.include("bank", "BankAnzeige.lua")
 HW.include("bank", "BankFinanz.lua")
+HW.include("bank", "BankVerzug.lua")       -- Raten-Einzug, Rueckstand, eine Mahnleiter je Hof (ab 0.4.90)
+HW.include("bank", "BankPost.lua")         -- Bankpost, Jahresgespraech, Dispo, Auskunft des Steuerberaters (ab 0.4.90)
 HW.include("bank", "BankAkte.lua")         -- Akte und Einstufung je Hof (ab 0.3.99)
 
 -- ------------------------------------------------------------------ Geld-Arten (Skript-Ladezeit)
@@ -60,7 +62,7 @@ HW.money.registerKind("bank_festgeld", { eigen = true, stat = "hwBankFestgeld", 
 
 HW.registerModule({
     id = B.ID,
-    tests = { "g10", "status" },       -- Zeilen im Reiter Verwaltung (nur Admin); g10 NUR auf einer Spielstand-Kopie
+    tests = { "status", "einnahmen", "alter", "note", "verzug", "mahn", "zurueck", "g10" },       -- Zeilen im Reiter Verwaltung (nur Admin); g10 NUR auf einer Spielstand-Kopie
     bausteine = { "B1", "B3", "B4", "B6", "B7", "B9", "B12" },
     needs = { redTape = false, bankCredit = true },
     saveVersion = B.SAVE_VERSION,
@@ -71,16 +73,29 @@ HW.registerModule({
         -- B3 geduldeter Ueberzug (Alex: ca. 10.000 Euro zu 25 %) und Dispo auf Antrag
         { "B3", "ueberzugMax", 10000, 0, 100000 },
         { "B3", "ueberzugZins", 25, 0, 60 },
-        { "B3", "dispoAufschlag", 5, 0, 20 },         -- Zins des bewilligten Dispos = Basiszins + Aufschlag
+        { "B3", "dispoAufschlag", 7, 0, 20 },         -- Zins des bewilligten Dispos = Basiszins + Aufschlag
         { "B3", "dispoFenster", 6, 3, 12 },           -- betrachtete Monate beim Antrag
-        { "B3", "dispoUmsatzMonate", 4, 1, 12 },      -- so viele davon brauchen Einnahmen
+        { "B3", "dispoUmsatzMonate", 6, 1, 12 },      -- so viele davon brauchen Einnahmen
         { "B3", "dispoFaktor", 1.5, 0.5, 6 },         -- Rahmen = durchschnittliche Monatseinnahmen mal Faktor
         { "B3", "dispoMax", 250000, 10000, 2000000 },
+        { "B3", "dispoMin", 10000, 0, 1000000 },          -- kleinster Rahmen eines bewilligten Dispos
+        { "B3", "dispoRuheMonate", 6, 0, 36, "server" },  -- so lange nach einer Kuendigung kein Dispo
+        { "B3", "dispoKuerzFrist", 2, 0, 12 },            -- Monate zwischen Ankuendigung und Kuerzung
         { "B3", "dispoSchrumpf", 10, 0, 100 },        -- Rahmen sinkt hoechstens um so viel Prozent je Monat
         { "B3", "dispoSperrfrist", 3, 0, 24 },        -- Monate bis zum naechsten Antrag nach einer Ablehnung
         { "B3", "dispoMinScore", 40, 0, 100 },
         -- B7 Mahnleiter
         { "B7", "mahnGebuehr", 250, 0, 5000 },
+        { "B7", "ruecklastGebuehr", 50, 0, 1000 },        -- je geplatzter Rate
+        { "B7", "verzugAufschlag", 5, 0, 20 },            -- Zinspunkte auf Rueckstand und auf das Minus jenseits der Linie
+        { "B7", "planMonate", 36, 6, 120 },               -- Restschuldplan nach Abholung oder Rueckgabe
+        { "B7", "rueckgabeAnteil", 70, 0, 100 },          -- freiwillige Rueckgabe: so viel Prozent vom Verkaufswert
+        { "B7", "pfandQuote", 30, 0, 100, "server" },     -- Pfaendung: Anteil der Monatseinnahmen
+        { "B7", "pauseMonate", 3, 1, 12 },                -- Bankgespraech: Tilgungspause
+        { "B7", "streckMonate", 24, 6, 60 },              -- Bankgespraech: laengere Laufzeit
+        { "B7", "streckZins", 0.5, 0, 3 },
+        { "B7", "verwertung", 0, 0, 1, "server" },        -- 1 = bei monatelangem Kontoverzug holt die Bank auch nicht finanzierte Fahrzeuge (wartet auf Alex, F-20)
+        { "B6", "jahresMonat", 1, 1, 12 },                -- Monat des Jahresgespraechs
         { "B7", "verzugZins", 12, 0, 40 },
         { "B7", "warnAb", 80, 50, 100 },
         { "B7", "scoreStufe2", 10, 0, 50 },
@@ -187,8 +202,8 @@ function B.onRegister(ctx)
     B.registerAnzeige()
     -- Tatsachen fuer andere Module (Kern-Dienst HW.facts / HW.dunning): Amt (A3-Nachweis), Betrieb (V1-Takt)
     B.finanz.register()
-    HW.facts.register(B.ID, "mahnstufe", function(farmId) return B.hof(farmId).mahn.stufe end)
-    HW.facts.register(B.ID, "kreditsperre", function(farmId) return B.hof(farmId).sperre == true end)
+    HW.facts.register(B.ID, "mahnstufe", function(farmId) return math.min(3, B.hof(farmId).mahn.stufe or 0) end)
+    HW.facts.register(B.ID, "kreditsperre", function(farmId) return B.akte.sperre(B.hof(farmId)) end)
 end
 
 -- SC Phase 3: Haken, die in Phase 1 noch fehlten, nachziehen; Zustand aller Hoefe zum Client.

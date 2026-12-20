@@ -41,7 +41,7 @@ Q.P = {
     -- Ueberschuss und Auslastung
     kostenQuote = 50, quoteMin = 45, quoteMax = 70,
     sockel = 4000, sockelKreditMax = 30000,
-    horizont = 24, sicherheitAnteil = 50, dispoBlanko = 50, festgeldBeleihung = 80,
+    horizont = 24, sicherheitAnteil = 47, dispoBlanko = 50, festgeldBeleihung = 80,
     auslastung = { 0, 50, 60, 65, 70 },
     -- Hausbank
     kulanzBasis = 2, kulanzMax = 8, gegenBasis = 50,

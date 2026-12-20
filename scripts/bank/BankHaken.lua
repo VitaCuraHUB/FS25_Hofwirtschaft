@@ -20,6 +20,7 @@ B.HAKEN = {
     { "CreditService", "getBorrowerLimit" },
     { "CreditService", "evaluateLoan" },
     { "LoanService", "canDisburse" },
+    { "LoanService", "drawRevolving" },
 }
 
 -- B6 wirkt auf Rahmen und Zins erst nach der Einfuehrungsphase
@@ -81,6 +82,20 @@ local function hakenZusage(orig, self, farmId, requestedAmount, loanType, durati
     return res
 end
 
+-- Ziehen aus einer Kreditlinie laeuft bei BankCredit OHNE canDisburse (Recherche 20.12.2026). Bei offenem Rueckstand
+-- oder Mahnung gibt die Bank auch darueber kein neues Geld. Nur auf dem Server wirksam (dort wird gebucht).
+local function hakenZiehen(orig, self, loan, amount, ...)
+    if HW.isServer() and B.an("B7") and type(loan) == "table" then
+        local s = B.sicht(loan.farmId)
+        if s ~= nil and s.sperre then
+            HW.log(B.ID, string.format("Hof %s: Ziehen aus der Kreditlinie abgelehnt (Zahlungen offen)", tostring(loan.farmId)))
+            HW.notify(loan.farmId, "wichtig", "hw_bank_bon_eins", { key = "hw_bank_bon_g_sperre" })
+            return
+        end
+    end
+    return orig(self, loan, amount, ...)
+end
+
 -- ------------------------------------------------------------------ Sicherheiten
 
 -- SC. BankCredit zaehlt Bargeld nur, wenn es positiv ist (CreditService.lua:94-105):
@@ -114,6 +129,7 @@ local HAKEN_FN = {
     ["CreditService.getBorrowerLimit"] = hakenRahmen,
     ["CreditService.evaluateLoan"] = hakenZins,
     ["LoanService.canDisburse"] = hakenZusage,
+    ["LoanService.drawRevolving"] = hakenZiehen,
 }
 
 -- SC, mehrfach aufrufbar (derselbe Besitzer ersetzt seinen Eintrag). Liefert die Zahl gesetzter Haken.

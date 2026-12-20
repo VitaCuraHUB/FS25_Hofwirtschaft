@@ -117,7 +117,7 @@ end
 -- Werte ausserhalb 0 < m <= max(1, EconomyManager.DIRECT_SELL_MULTIPLIER) zaehlen als 1.
 function V.sellMultiplier(event)
     local m = type(event) == "table" and (tonumber(event.multiplier) or tonumber(event.sellPriceMultiplier)) or nil
-    local max = math.max(1, (EconomyManager ~= nil and tonumber(EconomyManager.DIRECT_SELL_MULTIPLIER)) or 1.2)
+    local max = math.max(1, (EconomyManager ~= nil and tonumber(EconomyManager.DIRECT_SELL_MULTIPLIER)) or 1.1)
     if m == nil or m ~= m or m <= 0 or m > max then return 1 end
     return m
 end
@@ -464,11 +464,14 @@ end
 -- etwas daran). Liefert true/false und einen Grund fuers Log. Kennt das Spiel eine Abfrage nicht, zaehlt sie als
 -- "nein". UNGETESTET im Spiel (Namen der Abfragen wie in frueheren Spielversionen).
 function V.inUse(vehicle)
-    local function frage(name)
+    local function frage(name, ...)
         local res = nil
-        pcall(function() if type(vehicle[name]) == "function" then res = vehicle[name](vehicle) end end)
+        local args = { ... }
+        pcall(function() if type(vehicle[name]) == "function" then res = vehicle[name](vehicle, args[1]) end end)
         return res
     end
+    -- getIsInUse(nil) deckt Fahrer, Mitfahrer, Helfer und das Zugfahrzeug ab (belegt, Recherche 20.12.2026)
+    if frage("getIsInUse", nil) == true then return true, "in Benutzung" end
     if frage("getIsControlled") == true then return true, "besetzt" end
     if frage("getIsAIActive") == true then return true, "Helfer faehrt" end
     local zug = frage("getAttacherVehicle")
@@ -480,6 +483,9 @@ end
 
 -- S: Fahrzeug aus der Welt nehmen (so entfernt auch RedTape seine Leihmaschinen). Liefert true bei Erfolg.
 function V.remove(vehicle)
+    local schon = false
+    pcall(function() schon = vehicle:getIsBeingDeleted() == true end)
+    if schon then return true end
     return (pcall(function() vehicle:delete() end))
 end
 
@@ -719,16 +725,24 @@ function V.deliver(farmId, xmlFilename, configurations, cb, angebot)
                     for _, vehicle in ipairs(list) do pcall(function() vehicle:delete() end) end
                 end
                 if good and angebot ~= nil then
-                    local gesetzt = {}
+                    -- Mit setSaleItem setzt das Spiel Stunden, Alter, Schaden und Lack selbst (belegt: VehicleLoadingData,
+                    -- Wearable.onSaleItemSet) - dann nichts dazutun, sonst zaehlt es doppelt. Ohne die Uebergabe selbst setzen.
+                    -- setWearTotalAmount gibt es in LS25 nicht (Recherche 20.12.2026): Lack ueber addWearAmount.
                     for _, vehicle in ipairs(list) do
-                        local function setze(was, fn) if pcall(fn) then gesetzt[was] = true end end
-                        setze("Stunden", function() vehicle:setOperatingTime(tonumber(angebot.operatingTime) or 0) end)
-                        setze("Schaden", function() vehicle:setDamageAmount(tonumber(angebot.damage) or 0, true) end)
-                        setze("Lack", function() vehicle:setWearTotalAmount(tonumber(angebot.wear) or 0, true) end)
-                        setze("Alter", function() vehicle.age = tonumber(angebot.age) or 0 end)
+                        if not mitAngebot then
+                            pcall(function() vehicle.operatingTime = tonumber(angebot.operatingTime) or 0 end)
+                            pcall(function() vehicle.age = tonumber(angebot.age) or 0 end)
+                            pcall(function() vehicle:setDamageAmount(tonumber(angebot.damage) or 0, true) end)
+                            pcall(function() vehicle:addWearAmount(tonumber(angebot.wear) or 0, true) end)
+                        end
+                        local schaden, lack = nil, nil
+                        pcall(function() schaden = vehicle:getDamageAmount() end)
+                        pcall(function() lack = vehicle:getWearTotalAmount() end)
+                        HW.log("core", string.format("Gebrauchtfahrzeug ausgeliefert (%s): Stunden %s (Angebot %s), Alter %s (%s), Schaden %s (%s), Lack %s (%s)",
+                            mitAngebot and "Zustand vom Spiel gesetzt" or "Zustand selbst gesetzt",
+                            tostring(math.floor((tonumber(vehicle.operatingTime) or 0) / 3600000 * 10) / 10), tostring(math.floor((tonumber(angebot.operatingTime) or 0) / 3600000 * 10) / 10),
+                            tostring(vehicle.age), tostring(angebot.age), tostring(schaden), tostring(angebot.damage), tostring(lack), tostring(angebot.wear)))
                     end
-                    HW.log("core", string.format("Gebrauchtfahrzeug ausgeliefert, Zustand gesetzt: Stunden %s, Schaden %s, Lack %s, Alter %s",
-                        tostring(gesetzt.Stunden == true), tostring(gesetzt.Schaden == true), tostring(gesetzt.Lack == true), tostring(gesetzt.Alter == true)))
                 end
                 local okCb, errCb = pcall(cb, good, list)
                 if not okCb then HW.warnOnce("deliver", "Auslieferung: Rueckruf wirft: " .. tostring(errCb)) end
@@ -740,18 +754,34 @@ function V.deliver(farmId, xmlFilename, configurations, cb, angebot)
         return started
     end
     -- Gebrauchtangebot: kennt das Spiel eine eigene Uebergabe (setSaleItem), zuerst damit; wirft das, ohne sie
-    if angebot ~= nil and type(VehicleLoadingData.setSaleItem) == "function" then
+    if angebot ~= nil and type(VehicleLoadingData.setSaleItem) == "function" and type(angebot.boughtConfigurations) == "table" then
         if versuch(true) then return true end
     end
     return versuch(false)
 end
 
--- S: Ausstattung eines Gebrauchtangebots als Name -> Nummer. Das Angebot fuehrt sie in "configurations";
--- "boughtConfigurations" ist dagegen Name -> { Nummer = gekauft } und taugt nicht zum Laden (Lauf 0.3.95).
-function V.saleConfig(angebot)
+-- S: Ausstattung eines Gebrauchtangebots als Name -> Nummer (so laedt das Spiel). Ein Angebot fuehrt KEIN Feld
+-- "configurations" (Recherche 20.12.2026): Es hat "boughtConfigurations" (Name -> { Nummer = gekauft }) und
+-- "configSetIndex" (Ausstattungspaket des Artikels). Gebaut wie das Kauffenster des Spiels: erst das Paket, dann je
+-- Name die gekaufte Nummer (bei mehreren die kleinste, damit das Ergebnis feststeht).
+function V.saleConfig(angebot, item)
     local cfg = {}
-    for key, v in pairs(type(angebot) == "table" and type(angebot.configurations) == "table" and angebot.configurations or {}) do
-        if type(key) == "string" and type(v) == "number" and v >= 1 and v == math.floor(v) then cfg[key] = v end
+    if type(angebot) ~= "table" then return cfg end
+    local function nimm(quelle)
+        for key, v in pairs(type(quelle) == "table" and quelle or {}) do
+            if type(key) == "string" and type(v) == "number" and v >= 1 and v == math.floor(v) then cfg[key] = v end
+        end
+    end
+    pcall(function() nimm(item.configurationSets[angebot.configSetIndex].configurations) end)
+    nimm(angebot.configurations)        -- aeltere Spielversion oder Angebot einer anderen Mod
+    for key, gekauft in pairs(type(angebot.boughtConfigurations) == "table" and angebot.boughtConfigurations or {}) do
+        if type(key) == "string" and type(gekauft) == "table" then
+            local nummer = nil
+            for index, wert in pairs(gekauft) do
+                if wert and type(index) == "number" and index >= 1 and (nummer == nil or index < nummer) then nummer = index end
+            end
+            if nummer ~= nil then cfg[key] = nummer end
+        end
     end
     return cfg
 end

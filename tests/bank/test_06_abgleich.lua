@@ -89,11 +89,11 @@ T.ok(string.find(kern, "ueberzugMax", 1, true) ~= nil or next(HW.settings.values
 T.ok(string.find(menu, "quote", 1, true) == nil, "Menue-Zustand nennt keine Quote")
 
 -- Kreditsperre
-st.sperre = true
+st.mahn.stufe = 2
 B.sende(1)
 W.bank2, W.S2 = letztes(conn, "bank"), rechne()
 T.ok(W.S2.ok1 == false, "Server: Kreditsperre lehnt ab")
-st.sperre = false
+st.mahn.stufe = 0
 -- hwSet B6 aus (Zustand "core") - der Bank-Zustand bleibt, wie er ist
 B.sende(1)
 HW.settings.setOn("B6", false)

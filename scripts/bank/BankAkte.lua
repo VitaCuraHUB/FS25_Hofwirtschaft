@@ -52,7 +52,7 @@ function A.settings(list)
         end
     end
     -- Verkaufswert direkt nach dem Kauf in Prozent des Preises, falls das Spiel ihn nicht nennt
-    list[#list + 1] = { "B6", "bon_wertAnnahme", 80, 0, 100, "server" }
+    list[#list + 1] = { "B6", "bon_wertAnnahme", 85, 0, 100, "server" }
     return list
 end
 
@@ -96,10 +96,9 @@ local function wuerfeln()
     return z % 1000000000 + 4711
 end
 
--- Sperre fuer neues Geschaeft: die laufende Lage, kein Eintrag. Bis zur neuen Mahnleiter (naechste Stufe) aus den
--- bisherigen: Kreditsperre, Mahnstufe ab 2 beim Konto oder eine offene Rate einer Finanzierung.
+-- Sperre fuer neues Geschaeft: die laufende Lage, kein Eintrag. Rueckstand offen oder Mahnstufe ab 2.
 function A.sperre(st)
-    return st.sperre == true or (st.mahn ~= nil and (st.mahn.stufe or 0) >= 2) or B.finanz.offen(st) >= 1
+    return B.verzug.rueckSumme(st) > 0 or B.verzug.stufe(st) >= 2
 end
 
 -- Zustand der Akte; beim ersten Zugriff wird ein alter Stand uebernommen (einmalig).
@@ -118,6 +117,13 @@ function A.von(farmId, st)
             b.eintraege[1] = { art = "k", gewicht = p.gewichtKuendigung, frist = p.fristKuendigung, t = 0, gefangen = false }
         end
     end
+    -- alte Zaehler: ausgefallene Raten waren nach altem Recht nicht geschuldet; eine fruehere Versteigerung ist ein Restschuldplan
+    for _, f in ipairs(st.fz or {}) do
+        f.rueck, f.offen = 0, 0
+        if f.pfand == 2 then f.plan = 1 elseif f.pfand == 1 then f.pfand = 0 end
+    end
+    st.sperre = false
+    if (st.mahn.stufe or 0) > 3 then st.mahn.stufe = 3 end
     local festgeld = B.festgeldSumme(st)
     for m = monat - 5, monat do b.fg[m] = festgeld end
     st.bon = b
@@ -177,7 +183,7 @@ function A.lage(farmId, st, mgr, monat)
         R = Q.ruecklage(heute, summe / 6, p), fgRoh = math.min(heute, summe / 6),
         dispo = (B.an("B3") and st.dispo.bewilligt) and (st.dispo.rahmen or 0) or 0,
         umsatz = Q.umsatz(reihe, monat), umsatzAlt = Q.umsatzAlt(reihe, monat), einnahmeMonate = Q.einnahmeMonate(reihe, monat),
-        q = p.kostenQuote / 100,
+        q = Q.gewinnquote(b.gewinn, b.abUmsatz, p),
     }, p
 end
 
@@ -198,6 +204,12 @@ function A.saetze(f, b, n)
     for _, e in ipairs(b.eintraege) do
         if e.art == "k" then satz(e.t == nil and "kuendigung_offen" or "kuendigung") else satz("rueckgabe") end
     end
+    if b.abschluss ~= nil then
+        satz("unterlagen")
+        if type(b.gewinn) == "number" and b.gewinn > 0 then satz("gewinn") elseif type(b.gewinn) == "number" and b.gewinn < 0 then satz("verlust") end
+    end
+    if f.gespraech < 0 then satz("aufschub") end
+    if f.abzug < 0 then satz("abzug") end
     if f.serie >= 8 then satz("serie_lang") elseif f.serie >= 3 then satz("serie") end
     if f.beendet > 0 then satz("beendet") end
     if f.gefangen > 0 then satz("gefangen") end
@@ -232,6 +244,7 @@ function A.rechne(farmId, st, mgr, monat, wechsel)
         umsatz = l.umsatz, umsatzAlt = l.umsatzAlt, kontoMinus = minus, kontoUeber = ueber,
         neueVertraege = #liste(b.vertraege, monat - 11), ruecklageRoh = l.fgRoh, raten = l.H + raten,
         hkRest = l.hkRest, hkRestAlt = hkAlt, einnahmeMonate = l.einnahmeMonate,
+        abschluss = b.abschluss, gewinn = b.gewinn, gespraech = b.gespraech, abzug = b.abzug,
     }, p)
     local roh = Q.noteRoh(n, b.alter, beendetZahl(b, p), p)
     if not B.an("B6") then n, roh = 50, 2 end        -- Einstufung abgeschaltet: jeder Hof gilt als "solide"
@@ -308,15 +321,57 @@ function A.kuendigung(farmId, st)
     HW.log(B.ID, string.format("Hof %d: Eintrag in der Akte: Kuendigung", farmId))
 end
 
+-- freiwillige Rueckgabe eines Fahrzeugs: leichter Eintrag, erledigt (verblasst ab sofort)
+function A.rueckgabe(farmId, st)
+    local b = A.von(farmId, st)
+    local p = A.p()
+    b.eintraege[#b.eintraege + 1] = { art = "r", gewicht = p.gewichtRueckgabe, frist = p.fristRueckgabe, t = 0, gefangen = false }
+end
+
+-- Bankgespraech (Tilgungspause oder Streckung): kostet wenig Ansehen, verblasst
+function A.gespraech(farmId, st)
+    local b = A.von(farmId, st)
+    b.gespraech = b.gespraech or {}
+    b.gespraech[#b.gespraech + 1] = { t = 0 }
+end
+
+-- Festgeld vorzeitig aufgeloest, auf das sich die Bank bei einem jungen Vertrag gestuetzt hat
+function A.abzug(farmId, st)
+    local monat = HW.month()
+    for _, f in ipairs(st.fz or {}) do
+        if (f.brauchte or 0) == 1 and monat - (f.start or 0) < 12 then
+            A.von(farmId, st).abzug = 0
+            HW.log(B.ID, string.format("Hof %d: Ruecklage abgezogen, auf die sich die Bank bei Finanzierung %d gestuetzt hat", farmId, f.id))
+            return true
+        end
+    end
+    return false
+end
+
+-- S: war im laufenden Monat jemand vom Hof online? (Merker aus dem Minutenlauf oder gerade verbunden)
+function A.online(farmId)
+    for _, f in ipairs(HW.net.connectedFarms()) do
+        if f == farmId then return true end
+    end
+    -- das Spiel fuehrt die verbundenen Mitglieder je Hof selbst (farm.activeUsers, Recherche 20.12.2026)
+    local n = 0
+    pcall(function() n = #g_farmManager:getFarmById(farmId).activeUsers end)
+    return n > 0
+end
+
+function A.aktivMonat(farmId, st)
+    local b = A.von(farmId, st)
+    local aktiv = b.aktiv == true or A.online(farmId)
+    b.aktiv = false
+    return aktiv
+end
+
 -- S, jede Minute: Merker "Hof war online" und kleinster Kontostand des Monats
 function A.minute()
     if not HW.isServer() then return end
-    for _, farmId in ipairs(HW.net.connectedFarms()) do
-        local st = B.farms[farmId]
-        if st ~= nil and st.bon ~= nil then st.bon.aktiv = true end
-    end
     for farmId, st in pairs(B.farms) do
         if st.bon ~= nil then
+            if A.online(farmId) then st.bon.aktiv = true end
             local stand = B.kontostand(farmId)
             if st.bon.tief == nil or stand < st.bon.tief then st.bon.tief = stand end
         end
@@ -335,13 +390,8 @@ end
 
 -- ------------------------------------------------------------------ Monatslauf (nach allen Buchungen des Monats)
 
-function A.monat(farmId, st, mgr, monat)
+function A.monat(farmId, st, mgr, monat, aktiv)
     local b = A.von(farmId, st)
-    local aktiv = b.aktiv == true
-    for _, f in ipairs(HW.net.connectedFarms()) do
-        if f == farmId then aktiv = true end
-    end
-    b.aktiv = false
     local stand = B.kontostand(farmId)
     local l = A.lage(farmId, st, mgr, monat)
     if aktiv then
@@ -359,6 +409,16 @@ function A.monat(farmId, st, mgr, monat)
             if e.t == nil or e.t < e.frist then bleibt[#bleibt + 1] = e end
         end
         b.eintraege = bleibt
+        local gs = {}
+        for _, g in ipairs(b.gespraech or {}) do
+            g.t = (g.t or 0) + 1
+            if g.t < 12 then gs[#gs + 1] = g end
+        end
+        b.gespraech = gs
+        if b.abzug ~= nil then
+            b.abzug = b.abzug + 1
+            if b.abzug >= 12 then b.abzug = nil end
+        end
         -- Kontofuehrung des abgelaufenen Monats
         local tief = math.min(b.tief or stand, stand)
         local wert = 0
@@ -399,6 +459,11 @@ function A.zeilen(farmId)
     zeilen[#zeilen + 1] = { text = "hw_bank_row_hk_" .. (b.hkStatus or "zu") }
     zeilen[#zeilen + 1] = { text = "hw_bank_row_akte" }
     for _, key in ipairs(b.saetze or {}) do zeilen[#zeilen + 1] = { text = key } end
+    -- was der Steuerberater ueber die Bank sagt
+    local mgr = B.manager()
+    if mgr ~= nil then
+        for _, z in ipairs(B.post.auskunft(farmId, st, mgr)) do zeilen[#zeilen + 1] = z end
+    end
     return zeilen
 end
 
@@ -421,4 +486,49 @@ function A.load(xml, key, st)
     end
     if b.saat == 0 then b.saat = wuerfeln() end
     st.bon = b
+end
+
+-- ------------------------------------------------------------------ Testhilfen (nur Admin, Reiter Verwaltung)
+-- Setzen fuer den eigenen Hof eine Testlage, damit sich in einer Sitzung auch die hoeheren Stufen ansehen lassen.
+-- Jede Benutzung steht im Server-Log. NUR auf einer Spielstand-Kopie verwenden.
+
+-- "einnahmen": 12 Monate gute Einnahmen eintragen (je Aufruf 20.000 im Monat mehr, hoechstens 100.000)
+function A.testEinnahmen(farmId, st)
+    local b = A.von(farmId, st)
+    local monat = HW.month()
+    local je = math.min(100000, ((st.einnahmen[monat - 1] or 0) >= 20000 and (st.einnahmen[monat - 1] + 20000)) or 20000)
+    for m = monat - 12, monat - 1 do st.einnahmen[m] = je end
+    HW.log(B.ID, string.format("TEST: Hof %d: 12 Monate Einnahmen von je %d eingetragen", farmId, je))
+    return string.format("TESTHILFE: 12 Monate mit je %d Einnahmen eingetragen.", je)
+end
+
+-- "alter": Kundenalter und puenktliche Serie um 12 aktive Monate vor, dazu eine sauber beendete Finanzierung
+function A.testAlter(farmId, st)
+    local b = A.von(farmId, st)
+    b.alter, b.serie = b.alter + 12, b.serie + 12
+    b.beendet[#b.beendet + 1] = { betrag = 40000, raten = 24, monat = HW.month() }
+    for _, e in ipairs(b.eintraege) do
+        if e.t ~= nil then e.t = e.t + 12 end
+    end
+    HW.log(B.ID, string.format("TEST: Hof %d: Kundenalter +12 (jetzt %d), Serie +12, eine beendete Finanzierung eingetragen", farmId, b.alter))
+    return string.format("TESTHILFE: Kundenalter jetzt %d Monate, eine sauber beendete Finanzierung eingetragen.", b.alter)
+end
+
+-- "monat": Einstufung so rechnen, als waere ein Monatswechsel gewesen (die Note steigt sonst erst nach zwei Monatswechseln)
+function A.testNote(farmId, st, mgr)
+    local b = A.von(farmId, st)
+    A.rechne(farmId, st, mgr, HW.month(), true)
+    A.rechne(farmId, st, mgr, HW.month(), true)
+    HW.log(B.ID, string.format("TEST: Hof %d: Einstufung neu gerechnet: %s (Punkte %.1f)", farmId, Q.NOTEN[b.stufe + 1], b.n))
+    return "TESTHILFE: Einstufung neu gerechnet - siehe Bank und Vertraege."
+end
+
+-- "zurueck": Testlage zuruecknehmen (Akte neu aus dem Stand uebernehmen, Rueckstaende und Mahnstufe loeschen)
+function A.testZurueck(farmId, st)
+    st.bon = nil
+    for _, f in ipairs(st.fz or {}) do f.rueck = 0 end
+    st.mahn.stufe = 0
+    A.von(farmId, st)
+    HW.log(B.ID, string.format("TEST: Hof %d: Akte zurueckgesetzt, Rueckstaende und Mahnstufe geloescht (eingetragene Einnahmen bleiben)", farmId))
+    return "TESTHILFE: Akte zurueckgesetzt."
 end

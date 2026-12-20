@@ -82,40 +82,6 @@ T.ok(not aktion(1, "fz_antrag", { xml = XML, anzahlung = 50, monate = 24 }), "S5
 local g1, g2 = Bank.grund(c)
 T.ok(g1 == "hw_bank_bon_g_gross" and g2 == "hw_bank_bon_g_einnahmen", "S5: Gruende: zu gross, zu wenig Einnahmen")
 -- offene Raten: Mahnung, dann Sperre
-setup()
-f1.money = 500000
-c = Stub.newConnection(1, false)
-aktion(1, "fz_antrag", { xml = XML, anzahlung = 0, monate = 24 })
-local f = st.fz[1]
-f1.money = 10
-Stub.nextMonth(1)
-T.eq(f.offen, 1, "S5: erste offene Rate"); T.ok(not st.sperre, "noch keine Sperre")
-f1.money = 10
-Stub.nextMonth(1)
-T.eq(f.offen, 2, "S5: zweite offene Rate"); T.ok(hatMeldung(c, "hw_bank_fin_mahnung"), "S5: Mahnung an den Hof")
-f1.money = 500000
-T.ok(not aktion(1, "fz_antrag", { xml = XML, anzahlung = 50, monate = 24 }), "S5: mit zwei offenen Raten keine neue Finanzierung")
-T.eq(Bank.grund(c), "hw_bank_bon_g_sperre", "S5: mit Grund")
-f1.money = 10
-Stub.nextMonth(1)
-T.eq(f.offen, 3, "S5: dritte offene Rate"); T.ok(st.sperre, "S5: Kreditsperre"); T.ok(hatMeldung(c, "hw_bank_fin_sperre"), "S5: Meldung an den Hof")
-T.ok(T.logHas("Kreditsperre (drei Raten"), "S5: steht im Log")
-f1.money = 500000
-Stub.nextMonth(1)
-T.eq(f.offen, 0, "S5: Rate bezahlt: nichts mehr offen")
-Stub.nextMonth(1)
-T.ok(not st.sperre, "S5: danach hebt die Bank die Sperre auf")
--- offen uebersteht Speichern und Laden
-f.offen = 2
-local uidOffen = f.uid
-Stub.save()
-reloadMod{ keepFiles = true }
-g_storeManager.items[XML] = { xmlFilename = XML, price = 100000, name = "Testtraktor" }
-local vOffen = Stub.vehicle(1, XML, 100000); vOffen.uniqueId = uidOffen
-Stub.start()
-Bank.farm(1)
-T.eq((HWBank.hof(1).fz or {})[1] ~= nil and HWBank.hof(1).fz[1].offen, 2, "S5: offene Raten stehen im Spielstand")
-
 -- ------------------------------------------------------------------ S6: Hof-Recht und Serverregeln
 setup()
 f1.money = 500000

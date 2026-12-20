@@ -59,7 +59,7 @@ Bank.kunde(1, 50000, 2)
 Stub.assets[1] = 2000000
 local check = mgr.loanService:canDisburse(1, 100000, 1, 60)
 T.ok(check.ok, "ohne Sperre: Zusage")
-st.sperre = true
+st.mahn.stufe = 2
 check = mgr.loanService:canDisburse(1, 100000, 1, 60)
 T.ok(not check.ok, "Kreditsperre: abgelehnt"); T.eq(check.reason, "risk_refused", "in BankCredits Form (risk_refused)")
 T.eq(check.hw, "sperre", "Grund fuer eigene Aktionen"); T.ok(check.evaluation ~= nil, "Bewertung bleibt fuer die Anzeige erhalten")
@@ -67,7 +67,7 @@ T.eq(mgr.loanService:disburse(1, 100000, 1, 60), nil, "Kreditsperre: keine Ausza
 HW.settings.setOn("B7", false)
 T.ok(mgr.loanService:canDisburse(1, 100000, 1, 60).ok, "B7 aus: Sperre wirkt nicht")
 HW.settings.setOn("B7", true)
-st.sperre = false
+st.mahn.stufe = 0
 
 -- ------------------------------------------------------------------ B9 Auslastung: neue Hofkredit-Rate muss in die Luft passen
 local check
@@ -122,7 +122,7 @@ T.eq(mgr.creditService:getLiquidatedAssets(1, mgr.repository), 240000, "Festgeld
 st.festgeld = {}
 
 -- ------------------------------------------------------------------ Betriebszustand "schutz": alles reicht durch
-st.score, st.sperre = 90, true
+st.mahn.stufe = 2
 HW.setState("schutz", "Test")
 T.near(mgr.creditService:getBorrowerLimit(1, mgr.repository), 200000, "schutz: Rahmen wie BankCredit")
 T.eq(mgr.bankService:getConcentrationLimit(), 1250000, "schutz: Obergrenze wie BankCredit")

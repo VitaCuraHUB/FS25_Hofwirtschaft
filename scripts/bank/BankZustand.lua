@@ -175,9 +175,7 @@ end
 -- Geltende Grenze fuers Minus: bewilligter Dispo, sonst der geduldete Ueberzug. Oberhalb setzt die
 -- Mahnleiter (B7) an. Die Grenze gilt auch bei abgeschaltetem B3 - B3 schaltet nur Sollzins und Dispo.
 function B.grenze(st)
-    local geduldet = B.euroCfg("B3", "ueberzugMax")
-    if B.an("B3") and st.dispo.bewilligt then return math.max(geduldet, st.dispo.rahmen or 0) end
-    return geduldet
+    return B.linie(st)       -- Dispo plus geduldeter Ueberzug (BankVerzug.lua)
 end
 
 function B.scoreP()
@@ -311,6 +309,10 @@ function B.onSave(xml, key)
         setXMLInt(xml, k .. ".dispo#rahmen", st.dispo.rahmen)
         setXMLInt(xml, k .. ".dispo#seit", st.dispo.seit)
         setXMLInt(xml, k .. ".dispo#sperrBis", st.dispo.sperrBis)
+        setXMLInt(xml, k .. ".dispo#neu", st.dispo.neu or -1)
+        setXMLInt(xml, k .. ".dispo#ab", st.dispo.ab or 0)
+        setXMLInt(xml, k .. ".dispo#antragMonat", st.dispo.antragMonat or -1)
+        B.post.save(xml, k, st)
         setXMLInt(xml, k .. ".mahn#stufe", st.mahn.stufe)
         setXMLInt(xml, k .. ".mahn#minusMonate", st.mahn.minusMonate)
         setXMLInt(xml, k .. ".festgelder#naechsteNr", st.festgeldNr)
@@ -376,7 +378,12 @@ function B.onLoad(xml, key, version)
             st.dispo.rahmen = getXMLInt(xml, k .. ".dispo#rahmen") or 0
             st.dispo.seit = getXMLInt(xml, k .. ".dispo#seit") or 0
             st.dispo.sperrBis = getXMLInt(xml, k .. ".dispo#sperrBis") or 0
-            st.mahn.stufe = R.clamp(getXMLInt(xml, k .. ".mahn#stufe") or 0, 0, 3)
+            local dNeu = getXMLInt(xml, k .. ".dispo#neu") or -1
+            st.dispo.neu = dNeu >= 0 and dNeu or nil
+            st.dispo.ab = getXMLInt(xml, k .. ".dispo#ab") or 0
+            st.dispo.antragMonat = getXMLInt(xml, k .. ".dispo#antragMonat") or -1
+            B.post.load(xml, k, st)
+            st.mahn.stufe = R.clamp(getXMLInt(xml, k .. ".mahn#stufe") or 0, 0, 5)
             st.mahn.minusMonate = getXMLInt(xml, k .. ".mahn#minusMonate") or 0
             st.festgeldNr = getXMLInt(xml, k .. ".festgelder#naechsteNr") or 0
             local i = 0

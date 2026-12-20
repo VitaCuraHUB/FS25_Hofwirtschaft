@@ -45,74 +45,6 @@ Stub.nextMonth(1)
 T.eq(f1.money, vor, "B4 aus: kein Guthabenzins")
 HW.settings.setOn("B4", true)
 
--- ------------------------------------------------------------------ B6: Alex' Beispiel - 50.000 sauber abbezahlt
-reloadMod{}
-Stub.start()
-B, R = HWBank, HWBankRegeln
-mgr = Bank.mgr()
-f1, f2 = Bank.farm(1), Bank.farm(2)
-HW.settings.setOn("B4", false)      -- hier ohne Zinsbuchungen
-Bank.ohneEinfuehrung()
-Stub.assets[1] = 300000
-local vorherRahmen = mgr.creditService:getBorrowerLimit(1, mgr.repository)
-local traktor = Bank.kredit(1, 50000, 12)
-Stub.nextMonth(1)
-st = B.farms[1]
-T.eq(st.kredite[traktor.id].raten, 1, "erste Rate gezaehlt"); T.eq(st.score, 51, "puenktliche Rate: +1")
-Stub.nextMonth(5)
-T.eq(st.score, 56, "sechs puenktliche Raten: +6")
-Stub.nextMonth(3)
-T.eq(st.score, 56, "im selben Jahr hoechstens +6 fuer Raten"); T.eq(HW.yearOf(), 0, "noch Jahr 0 (Monat 12)")
-Stub.nextMonth(3)
-T.eq(HW.month(), 15, "Monat 15"); T.ok(traktor.paidOff, "Kredit nach 12 Raten getilgt")
-T.eq(st.kredite[traktor.id].raten, 12, "12 Raten gezaehlt"); T.ok(st.kredite[traktor.id].fertig, "als getilgt vermerkt")
-T.eq(st.score, 64, "neues Jahr: +3 fuer Raten, +5 fuer den sauber getilgten 50.000-Euro-Kredit")
-T.eq(st.getilgt, 1, "ein sauber getilgter Kredit")
-T.ok(T.logHas("Kredit ueber 50000 sauber getilgt"), "steht im Log")
--- ab 0.3.99: der Rahmen haengt nicht mehr an Punkten; angezeigt wird die Einstufung in Worten, nie ein Punktwert
-T.eq(mgr.creditService:getBorrowerLimit(1, mgr.repository), vorherRahmen, "der Rahmen bei BankCredit bleibt, wie BankCredit ihn rechnet")
-T.eq(Bank.zeile(B.zeilenKonto(1), "hw_bank_row_score"), nil, "Anzeige: kein Punktwert mehr")
-local zeile = Bank.zeile(B.akte.zeilen(1), "hw_bank_row_note")
-T.ok(zeile ~= nil and string.sub(zeile.a, 1, 13) == "hw_bank_note_" and string.sub(zeile.b, 1, 16) == "hw_bank_tendenz_", "Anzeige: Einstufung in Worten mit Tendenz")
-T.ok(Bank.zeile(B.akte.zeilen(1), "hw_bank_row_akte") ~= nil, "Anzeige: die Akte")
-T.ok(T.logHas("Hof 1: Einstufung "), "Monatslauf schreibt die Einstufung ins Server-Log")
-
--- aufnehmen und sofort tilgen: kein Schub
-local schnell = Bank.kredit(2, 50000, 60)
-Stub.nextMonth(1)
-T.eq(B.farms[2].score, 51, "Hof 2: eine puenktliche Rate")
-mgr.loanService:earlyRepayment(schnell, schnell.restAmount)
-T.ok(schnell.paidOff, "sofort getilgt")
-Stub.nextMonth(1)
-T.eq(B.farms[2].score, 51, "Sofort-Tilgung: kein Schub, auch kein Punkt fuer die Sondertilgung")
-T.eq(B.farms[2].getilgt, 0, "zaehlt nicht als sauber getilgt")
--- Rate aus dem Minus bezahlt: kein Punkt
-local knapp = Bank.kredit(2, 30000, 24)
-Bank.setzeKonto(2, 100)
-Stub.nextMonth(1)
-T.ok(f2.money < 0, "Hof 2 ist nach dem Einzug im Minus")
-T.eq(B.farms[2].score, 51, "Rate aus dem Minus: kein Punkt")
-T.eq(B.farms[2].kredite[knapp.id].raten, 1, "die Rate zaehlt aber als gezahlt")
--- grosser Kredit: +10; kleiner Kredit: nichts
-reloadMod{}
-Stub.start()
-B, mgr = HWBank, Bank.mgr()
-HW.settings.setOn("B4", false)
-local grossK, kleinK = Bank.kredit(1, 120000, 6), Bank.kredit(2, 10000, 6)
-Bank.setzeKonto(1, 500000)
-Stub.nextMonth(6)
-T.ok(grossK.paidOff and kleinK.paidOff, "beide Kredite nach 6 Raten getilgt")
-T.eq(B.farms[1].score, 50 + 6 + 10, "120.000 mit 6 Raten getilgt: +6 Raten, +10 Tilgung")
-T.eq(B.farms[2].score, 50 + 6, "10.000 getilgt: nur die Raten-Punkte")
--- B6 aus: Raten werden gezaehlt, der Score bleibt
-HW.settings.setOn("B6", false)
-local ohne = Bank.kredit(1, 50000, 6)
-Stub.nextMonth(2)
-T.eq(B.farms[1].score, 66, "B6 aus: Score unveraendert"); T.eq(B.farms[1].kredite[ohne.id].raten, 2, "Raten werden weiter gezaehlt")
--- getilgte Kredite verschwinden nach einem Jahr aus der Liste
-Stub.nextMonth(13)
-T.eq(B.farms[1].kredite[grossK.id], nil, "alter getilgter Kredit ist aus der Liste")
-
 -- ------------------------------------------------------------------ B4 Festgeld
 reloadMod{}
 Stub.start()
@@ -226,7 +158,7 @@ datei["hofwirtschaft.bank.hof(0)#schnitt"] = nil
 reloadMod{ keepFiles = true }
 Stub.start()
 T.eq(HW.state(), "normal", "kaputte Werte: Zustand bleibt normal")
-T.eq(HWBank.farms[1].score, 100, "Score auf 0..100 begrenzt"); T.eq(HWBank.farms[1].mahn.stufe, 3, "Mahnstufe auf 0..3 begrenzt")
+T.eq(HWBank.farms[1].score, 100, "Score auf 0..100 begrenzt"); T.eq(HWBank.farms[1].mahn.stufe, 5, "Mahnstufe auf 0..5 begrenzt")
 T.eq(HWBank.farms[1].schnitt, 0, "fehlendes Feld bekommt den Startwert")
 
 -- ------------------------------------------------------------------ ausgelassene Monate: nur Historie, keine Buchung

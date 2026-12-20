@@ -84,6 +84,10 @@ local function festgeldAufloesen(farmId, st, id)
     local gebucht = HW.money.book(farmId, fg.betrag, "bank_festgeld")
     if gebucht ~= fg.betrag then return antwort(st, "hw_bank_antwort_fehler") end
     table.remove(st.festgeld, pos)
+    if B.akte.abzug(farmId, st) then
+        HW.notify(farmId, "wichtig", "hw_bank_post_abzug")
+        B.post.brief(farmId, st, { key = "hw_bank_post_abzug" })
+    end
     HW.log(B.ID, string.format("Hof %d: Festgeld %d vorzeitig aufgeloest (%d, ohne Zins)", farmId, fg.id, fg.betrag))
     return antwort(st, "hw_bank_antwort_fg_aufgeloest")
 end
@@ -251,9 +255,10 @@ local function testG10(farmId)
 end
 
 local function testStatus(farmId, st)
-    local text = string.format("Hof %d: Score %d, Schnitt %d (%d Monate), Dispo %s %d, Mahnstufe %d (%d Monate im Minus), Sperre %s, Festgeld %d, Antwort %s",
-        farmId, st.score, st.schnitt, st.monate, st.dispo.bewilligt and "bewilligt" or "kein", st.dispo.rahmen, st.mahn.stufe,
-        st.mahn.minusMonate, tostring(st.sperre), B.festgeldSumme(st), st.antwort)
+    local b = B.akte.von(farmId, st)
+    local text = string.format("Hof %d: Einstufung %s (Punkte %.1f, Kundenalter %d, Serie %d), Mahnstufe %d, Rueckstand %d, Dispo %s %d, Linie %d, Festgeld %d, Hofkredit-Spielraum %s, Antwort %s",
+        farmId, HWBankBonitaet.NOTEN[(b.stufe or 1) + 1], b.n or 50, b.alter or 0, b.serie or 0, B.verzug.stufe(st), B.verzug.rueckSumme(st),
+        st.dispo.bewilligt and "bewilligt" or "kein", st.dispo.rahmen, B.linie(st), B.festgeldSumme(st), tostring(b.hkStatus), st.antwort)
     HW.log(B.ID, text)
     return text
 end
@@ -267,8 +272,26 @@ function B.onAction(farmId, name, args, isAdmin, connection)
     if mgr == nil or mgr.repository == nil or mgr.loanService == nil then return false end
     local st = B.hof(farmId)
     local ergebnis
+    if name == "dispo_antrag" or name == "dispo_kuendigen" or name == "dispo_halbieren" or name == "fz_rueckstand" or name == "fz_rueckgabe"
+        or name == "fz_pause" or name == "fz_strecken" or name == "festgeld_neu" or name == "festgeld_aufloesen" then
+        -- Geld und Vertraege des Hofs: nur mit dem Hof-Recht fuer Ueberweisungen
+        if not HW.net.hasPermission(connection, farmId, "TRANSFER_MONEY") then
+            HW.log(B.ID, string.format("Hof %d: %s abgelehnt (kein Recht 'Geld ueberweisen' im Hof)", farmId, name))
+            HW.notifyTo(connection, farmId, "hinweis", "hw_bank_fin_recht_geld")
+            return false
+        end
+    end
     if name == "dispo_antrag" then
-        ergebnis = dispoAntrag(farmId, st, mgr)
+        ergebnis = antwort(st, B.post.dispoAntrag(farmId, st, mgr))
+    elseif name == "dispo_kuendigen" or name == "dispo_halbieren" then
+        ergebnis = antwort(st, B.post.dispoWeniger(farmId, st, name == "dispo_halbieren" and "halbieren" or "kuendigen"))
+    elseif name == "fz_rueckstand" or name == "fz_rueckgabe" or name == "fz_pause" or name == "fz_strecken" then
+        local ok
+        if name == "fz_rueckstand" then ok = B.verzug.zahlen(farmId, st, args.id)
+        elseif name == "fz_rueckgabe" then ok = B.verzug.rueckgabe(farmId, st, args.id)
+        else ok = B.verzug.gespraech(farmId, st, args.id, name == "fz_pause" and "pause" or "strecken") end
+        B.sende(farmId)
+        return ok
     elseif name == "festgeld_neu" then
         ergebnis = festgeldNeu(farmId, st, mgr, args.betrag or args[1], args.laufzeit or args[2])
     elseif name == "festgeld_3" or name == "festgeld_6" or name == "festgeld_12" then
@@ -293,9 +316,18 @@ function B.onAction(farmId, name, args, isAdmin, connection)
     elseif name == "test" then
         if not isAdmin then return false end
         local fall = tostring(args[1] or args.fall or "")
-        if fall == "g10" then return testG10(farmId) end
-        if fall == "status" then return testStatus(farmId, st) end
-        return "unbekannter Fall (g10, status)"
+        local text = nil
+        if fall == "g10" then text = testG10(farmId)
+        elseif fall == "status" then text = testStatus(farmId, st)
+        elseif fall == "einnahmen" then text = B.akte.testEinnahmen(farmId, st)
+        elseif fall == "alter" then text = B.akte.testAlter(farmId, st)
+        elseif fall == "note" then text = B.akte.testNote(farmId, st, mgr)
+        elseif fall == "verzug" then text = B.verzug.testVerzug(farmId, st)
+        elseif fall == "mahn" then text = B.verzug.testMahn(farmId, st)
+        elseif fall == "zurueck" then text = B.akte.testZurueck(farmId, st) end
+        if text == nil then return "unbekannter Fall (status, einnahmen, alter, note, verzug, mahn, zurueck, g10)" end
+        B.sende(farmId)
+        return text
     else
         return false
     end

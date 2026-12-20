@@ -298,7 +298,9 @@ function Stub.vehicle(farmId, xml, price)
     function v:delete() self.deleted = true end
     function v:setOperatingTime(t) self.operatingTime = t end
     function v:setDamageAmount(d) self.damage = d end
-    function v:setWearTotalAmount(w) self.wear = w end
+    function v:addWearAmount(w) self.wear = (self.wear or 0) + w end
+    function v:getDamageAmount() return self.damage or 0 end
+    function v:getWearTotalAmount() return self.wear or 0 end
     table.insert(g_currentMission.vehicleSystem.vehicles, v)
     return v
 end
@@ -733,6 +735,12 @@ function Stub.loadBC()
     end
 
     E.LoanService = {}
+    -- gezogener Betrag einer Kreditlinie: laeuft bei BankCredit ohne canDisburse (LoanService.lua:389)
+    function E.LoanService:drawRevolving(loan, amount)
+        loan.restAmount = (loan.restAmount or 0) + amount
+        g_currentMission:addMoney(amount, loan.farmId, MoneyType.OTHER, true, true)
+        return true
+    end
     local LS_mt = Class(E.LoanService)
     function E.LoanService.new() return setmetatable({}, LS_mt) end
     function E.LoanService:collectAll()

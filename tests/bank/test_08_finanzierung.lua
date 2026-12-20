@@ -76,10 +76,10 @@ T.eq(letzteMeldung(), "hw_bank_fin_anzahlung", "Grund: Anzahlung"); T.eq(#st.fz,
 T.ok(not aktion(1, "fz_antrag", { xml = "gibts/nicht.xml", anzahlung = 0, monate = 24 }), "unbekanntes Fahrzeug: abgelehnt")
 T.ok(not aktion(1, "fz_antrag", { xml = XML, anzahlung = 7, monate = 24 }), "Anzahlung ausserhalb der Stufen: abgelehnt")
 T.ok(not aktion(1, "fz_antrag", { xml = XML, anzahlung = 0, monate = 25 }), "Laufzeit ausserhalb der Stufen: abgelehnt")
-st.sperre = true
+st.mahn.stufe = 2
 T.ok(not aktion(1, "fz_antrag", { xml = XML, anzahlung = 0, monate = 24 }), "Kreditsperre: abgelehnt")
 T.eq(Bank.grund(conn), "hw_bank_bon_g_sperre", "Grund ohne Zahl")
-st.sperre = false
+st.mahn.stufe = 0
 st.bon.stufe = 0
 T.ok(not aktion(1, "fz_antrag", { xml = XML, anzahlung = 0, monate = 24 }), "Einstufung kritisch: nichts Groesseres")
 T.eq(Bank.grund(conn), "hw_bank_bon_g_kritisch", "Grund: Vorfaelle")
@@ -113,11 +113,11 @@ T.ok(gebucht("bankLoanInterest") < 0, "Zinsanteil als Kreditzins (Betriebsausgab
 T.eq(f.rest, restVor + gebucht("bankLoanPrincipal"), "der Tilgungsanteil senkt die Restsumme")
 T.eq(f.gezahlt, 1, "eine Rate gezahlt")
 -- Konto reicht nicht: Rate faellt aus, Zins laeuft auf, Bonitaet sinkt
-f1.money = 100
+f1.money = -9500      -- knapp vor der Linie (10.000 geduldet): die Rate passt nicht mehr
 local restVor2 = f.rest
 f1.booked = {}
 Stub.nextMonth(1)
-T.eq(gebucht("bankLoanPrincipal"), 0, "keine Abbuchung ohne Deckung")
+T.eq(gebucht("bankLoanPrincipal"), 0, "keine Abbuchung jenseits der Linie"); T.ok(f.rueck > 0, "die Rate ist jetzt Rueckstand in Euro")
 T.ok(f.rest > restVor2, "der Zins laeuft auf die Restsumme auf")
 T.eq(#st.bon.eintraege, 0, "eine geplatzte Rate hinterlaesst keinen Eintrag in der Akte")
 T.ok(B.akte.sperre(st), "solange sie offen ist, gibt es aber kein neues Geschaeft")
@@ -204,7 +204,7 @@ for _, x in ipairs(HW.menu.entries(1, "bank", false)) do if string.find(x.titel,
 T.ok(e ~= nil, "Eintrag im Reiter Bank und Vertraege")
 T.ok(string.find(e.status, "Rate", 1, true) ~= nil and string.find(e.status, "Monate", 1, true) == nil, "Liste zeigt nur Name und Rate (0.3.95: Zeile war abgeschnitten): " .. tostring(e and e.status))
 T.eq(e.rows[1].c1, "Restsumme", "Detail: Restsumme"); T.eq(e.rows[1].c2, "80000 EUR", "mit Betrag")
-T.eq(#e.actions, 2, "zwei Knoepfe in der Fussleiste")
+T.eq(#e.actions, 5, "Knoepfe: Sondertilgung, Abloesen, zweimal Bankgespraech, Rueckgabe")
 for _, row in ipairs(e.rows) do T.ok(not string.find(row.c1 .. row.c2 .. row.c3, "Missing", 1, true), "kein fehlender Text: " .. row.c1) end
 -- 0.3.93: kein roher Platzhalter mehr; Verkaufserloes und Rest als eigene Zeilen mit Betrag in der Spalte
 local hatErloes = false
@@ -218,7 +218,7 @@ for _, x in ipairs(HW.menu.entries(1, "bank", false)) do if x.kopf then themen[#
 T.ok(string.find(table.concat(themen, "|"), "Bank|Fahrzeugfinanzierungen", 1, true) ~= nil, "linke Liste: Thema Bank, dann Fahrzeugfinanzierungen: " .. table.concat(themen, "|"))
 local titel = {}
 for _, x in ipairs(HW.menu.entries(1, "bank", false)) do if not x.kopf then titel[#titel + 1] = x.titel end end
-T.ok(string.find(table.concat(titel, "|"), "Konto und Dispo|Einstufung der Bank|Festgeld|Hofkredite", 1, true) ~= nil, "Bank in Themen geteilt: " .. table.concat(titel, "|"))
+T.ok(string.find(table.concat(titel, "|"), "Konto und Dispo|Bankpost|Einstufung der Bank|Festgeld|Hofkredite", 1, true) ~= nil, "Bank in Themen geteilt: " .. table.concat(titel, "|"))
 Stub.save()
 local restGespeichert, uid = st.fz[1].rest, st.fz[1].uid
 reloadMod{ keepFiles = true }

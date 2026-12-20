@@ -169,3 +169,15 @@ function P.provider(farmId, jahr)
     end
     return list
 end
+
+-- Tatsache fuer die Bank (Kern-Dienst HW.facts): Abschluss des letzten vollen Kalenderjahrs, wenn ein Steuerberater
+-- aktiv ist. Liefert { art = "amt" | "kanzlei", gewinn, umsatz } oder nil. Die Bank nimmt daraus die Gewinnquote.
+if HW.facts ~= nil then
+    HW.facts.register("amt", "abschluss", function(farmId)
+        if not A.beraterAktiv(farmId) then return nil end
+        local z = P.zahlen(farmId, HW.yearOf(HW.month()) - 1)
+        if type(z) ~= "table" or (z.monate or 0) <= 0 then return nil end
+        local stufe = A.beraterStufe(farmId) or "ja"
+        return { art = stufe == "kanzlei" and "kanzlei" or "amt", gewinn = z.ergebnis or 0, umsatz = z.umsatz or 0 }
+    end)
+end

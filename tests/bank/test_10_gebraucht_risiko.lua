@@ -42,7 +42,7 @@ T.eq(key, "hw_bank_bon_eins", "die Bank antwortet in ihren Worten")
 T.ok(type(args[1]) == "table" and args[1].key == "hw_bank_bon_a_anz" and args[1][1] == 50, "Gegenangebot: mit 50 % Anzahlung")
 T.eq(letzte(c).stufe, "fenster", "F2: die Antwort kommt als Fenster")
 T.eq(meldungen(kollege), 0, "F2: nur beim Anfrager, nicht bei den anderen im Hof")
-T.ok(T.logHas("-> gegen"), "die Entscheidung steht im Server-Log"); T.ok(T.logHas("Verkaufswert 138400 (80 % vom Preis, Quelle Annahme)"), "samt Verkaufswert (Messwert)")
+T.ok(T.logHas("-> gegen"), "die Entscheidung steht im Server-Log"); T.ok(T.logHas("Verkaufswert 147050 (85 % vom Preis, Quelle Annahme)"), "samt Verkaufswert (Messwert)")
 T.ok(aktion(1, "fz_antrag", { xml = TRECKER, anzahlung = 50, monate = 48 }, c), "mit dem Gegenangebot: angenommen")
 T.eq(letzte(c).textKey, "hw_bank_fin_ja", "Zusage"); T.eq(letzte(c).stufe, "fenster", "F2: auch die Zusage als Fenster")
 T.eq(f1.money, 500000 - 86500, "nur die Anzahlung ist weg")
@@ -112,7 +112,7 @@ g_currentMission.vehicleSaleSystem.items = { anderes, angebot }
 -- Rate und Zins, wie die Bank sie fuer diesen Hof rechnet (Verkaufswert ohne Spiel: 80 % vom Preis)
 local function rechne(preis, pct, monate, gebraucht)
     local Q, betrag = HWBankBonitaet, preis * (1 - pct / 100)
-    local zins = Q.zins(B.basisZins(mgr), st.bon.stufe, Q.sicherheit(preis * 0.8, Q.P) / betrag, gebraucht, monate, Q.P)
+    local zins = Q.zins(B.basisZins(mgr), st.bon.stufe, Q.sicherheit(preis * 0.85, Q.P) / betrag, gebraucht, monate, Q.P)
     return { zins = zins, rate = Q.rate(betrag, zins, monate) }
 end
 local neu = rechne(60000, 30, 24, false)
@@ -155,7 +155,7 @@ VehicleLoadingData.setSaleItem = nil
 local geladen
 T.ok(HW.vehicles.deliver(1, GERAET, { design = { [1] = true }, motor = 2 }, function(ok, liste) geladen = liste[1] end), "F1: Auslieferung mit einer Tabelle als Ausstattung startet")
 T.ok(geladen ~= nil and geladen.cfg.design == nil and geladen.cfg.motor == 2, "F1: die Tabelle wird weggelassen, Zahlen bleiben")
-T.eq(next(HW.vehicles.saleConfig({ boughtConfigurations = { motor = { [2] = true } } })), nil, "F1: aus boughtConfigurations wird keine Ausstattung gelesen")
+T.eq(HW.vehicles.saleConfig({ boughtConfigurations = { motor = { [2] = true, [5] = true } } }).motor, 2, "Recherche: die Ausstattung eines Angebots steht in boughtConfigurations (kleinste gekaufte Nummer)")
 -- Angebote ohne Nummer (andere Spielversion): ueber Preis und Betriebsstunden
 anderes.id = nil
 T.ok(HW.vehicles.findSale(g_storeManager.items[TRECKER], { preis = 80000, op = 100 }) == anderes, "ohne Nummer: Preis und Stunden reichen")

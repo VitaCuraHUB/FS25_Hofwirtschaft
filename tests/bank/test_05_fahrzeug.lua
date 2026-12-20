@@ -126,10 +126,10 @@ T.eq(st.antwort, "hw_bank_antwort_fzk_sicherheit", "Sicherheiten reichen nicht")
 aktion(1, "fahrzeugkredit", { betrag = 160000, jahre = 5 })
 T.eq(st.antwort, "hw_bank_antwort_fzk_sicherheit", "BankCredit wuerde nur die Haelfte auszahlen (Risiko kritisch): lieber ablehnen")
 T.eq(mgr.repository:getById(1), nil, "keine halbe Auszahlung")
-st.sperre = true
+st.mahn.stufe = 2
 aktion(1, "fahrzeugkredit", { betrag = 50000, jahre = 5 })
 T.eq(st.antwort, "hw_bank_antwort_fzk_sperre", "Kreditsperre")
-st.sperre = false
+st.mahn.stufe = 0
 aktion(1, "fahrzeugkredit", { betrag = 100, jahre = 5 }); T.eq(st.antwort, "hw_bank_antwort_fzk_eingabe", "Betrag zu klein")
 aktion(1, "fahrzeugkredit", { betrag = 50000, jahre = 30 }); T.eq(st.antwort, "hw_bank_antwort_fzk_eingabe", "Laufzeit zu lang")
 aktion(1, "fahrzeugkredit", {}); T.eq(st.antwort, "hw_bank_antwort_fzk_eingabe", "ohne Betrag")

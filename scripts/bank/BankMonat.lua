@@ -51,6 +51,7 @@ local function historieVorbelegen(st, hist, monat)
 end
 
 local function scoreAendern(st, farmId, delta, grund)
+    if true then return end      -- der alte Punktwert wird seit 0.4.90 nicht mehr fortgeschrieben (Einstufung: BankAkte.lua)
     if delta == 0 then return end
     local alt = st.score
     st.score = R.scoreAendern(st.score, delta)
@@ -183,86 +184,29 @@ local function dispoEntziehen(st, farmId, monat)
     HW.log(B.ID, string.format("Hof %d: Dispo entzogen (Mahnstufe 3)", farmId))
 end
 
+-- Sollzins aufs Minus. Die Mahnleiter laeuft seit 0.4.90 einheitlich in BankVerzug.lua.
 local function ueberzugMonat(st, farmId, mgr, monat, stand)
-    local grenze = B.grenze(st)
     if stand < 0 and not st.minusGesehen then
         st.minusGesehen = true
         HW.log(B.ID, string.format("G10: Hof %d hat am Monatswechsel einen negativen Kontostand (%d) - das Konto KANN ins Minus gehen", farmId, R.round(stand)))
     end
-
-    -- Mahnleiter
-    local ereignis = stand < 0 and "im_rahmen" or "ruhe"
-    local vorher = st.mahn.stufe
-    st.warn = false
-    if B.an("B7") then
-        local neu
-        neu, ereignis = R.mahnSchritt(st.mahn, { stand = stand, grenze = grenze, lagerwert = lagerwert(mgr, farmId),
-            einfuehrung = HW.intro("B7"), warnAb = B.cfg("B7", "warnAb") })
-        st.mahn = neu
-    elseif stand >= 0 then
-        st.mahn = { stufe = 0, minusMonate = 0 }
-    end
-    local ueber = math.max(0, -stand - grenze)
-    st.ueber = R.round(ueber)
-    -- drei offene Raten einer Fahrzeugfinanzierung halten die Sperre, auch wenn das Konto im Plus ist
-    if stand >= 0 and st.sperre and B.finanz.offen(st) < 3 then
-        st.sperre = false
-        HW.log(B.ID, string.format("Hof %d: Kreditsperre aufgehoben (Konto ausgeglichen)", farmId))
-    end
-    if ereignis == "frei" then
-        if vorher > 0 then HW.notify(farmId, "sammel", "hw_bank_msg_mahn_frei") end
-    elseif ereignis == "warn" then
+    st.zinsSoll, st.warn = 0, false
+    if not (B.an("B3") and stand < 0) then return end
+    -- im Dispo: Bankzins + Aufschlag; im geduldeten Bereich darueber: der hohe Ueberzugszins; jenseits der Linie dazu der Verzugsaufschlag
+    local geduldetZins = B.cfg("B3", "ueberzugZins") or 0
+    local dispo = st.dispo.bewilligt and (st.dispo.rahmen or 0) or 0
+    local minus = -stand
+    local imDispo = math.min(minus, dispo)
+    local geduldet = math.min(math.max(0, minus - dispo), B.euroCfg("B3", "ueberzugMax"))
+    local jenseits = math.max(0, minus - B.linie(st))
+    local zins = imDispo * (B.basisZins(mgr) + (B.cfg("B3", "dispoAufschlag") or 0)) / 100 / 12
+        + geduldet * geduldetZins / 100 / 12
+        + jenseits * (geduldetZins + (B.cfg("B7", "verzugAufschlag") or 0)) / 100 / 12
+    zins = math.max(1, R.round(zins))
+    st.zinsSoll = -HW.money.book(farmId, -zins, "bank_sollzins")
+    if minus >= B.linie(st) * (B.cfg("B7", "warnAb") or 80) / 100 and jenseits <= 0 then
         st.warn = true
-        HW.notify(farmId, "sammel", "hw_bank_msg_warn_grenze", B.euro(grenze))
-    elseif ereignis == "hinweis" then
-        HW.notify(farmId, "sammel", "hw_bank_msg_mahn_hinweis", B.euro(ueber), tostring(HW.settings.introEnd("B7")))
-    elseif ereignis == "stufe1" then
-        HW.notify(farmId, "wichtig", "hw_bank_msg_mahn_1", B.euro(ueber))
-    elseif ereignis == "stufe2" or ereignis == "stufe2_lager" then
-        local gebuehr = mahnGebuehr(farmId)
-        if vorher < 2 and B.an("B6") then scoreAendern(st, farmId, -(B.cfg("B7", "scoreStufe2") or 0), "Mahnstufe 2") end
-        HW.notify(farmId, "wichtig", ereignis == "stufe2" and "hw_bank_msg_mahn_2" or "hw_bank_msg_mahn_2_lager",
-            B.euro(ueber), B.euro(gebuehr))
-    elseif ereignis == "stufe3" or ereignis == "stufe3_weiter" then
-        local gebuehr = mahnGebuehr(farmId)
-        if ereignis == "stufe3" then
-            st.sperre = true
-            if B.an("B6") then scoreAendern(st, farmId, -(B.cfg("B7", "scoreStufe3") or 0), "Mahnstufe 3") end
-            dispoEntziehen(st, farmId, monat)
-            grenze = B.grenze(st)
-            ueber = math.max(0, -stand - grenze)
-            st.ueber = R.round(ueber)
-            HW.log(B.ID, string.format("Hof %d: Kreditsperre (Mahnstufe 3)", farmId))
-        end
-        HW.notify(farmId, "wichtig", "hw_bank_msg_mahn_3", B.euro(ueber), B.euro(gebuehr))
-    end
-
-    -- Sollzins aufs Minus
-    st.zinsSoll = 0
-    if B.an("B3") and stand < 0 then
-        local geduldetZins = B.cfg("B3", "ueberzugZins") or 0
-        local zinsRahmen = geduldetZins
-        if st.dispo.bewilligt then zinsRahmen = B.basisZins(mgr) + (B.cfg("B3", "dispoAufschlag") or 0) end
-        local zinsUeber = math.max(zinsRahmen, geduldetZins)
-        if st.mahn.stufe >= 2 then zinsUeber = zinsUeber + (B.cfg("B7", "verzugZins") or 0) end
-        local zins = R.sollzins(-stand, grenze, zinsRahmen, zinsUeber)
-        if HW.intro("B3") then
-            st.zinsSoll = zins      -- Einfuehrung: nur zeigen
-            HW.notify(farmId, "sammel", "hw_bank_msg_sollzins_hinweis", B.euro(zins), tostring(HW.settings.introEnd("B3")))
-        else
-            st.zinsSoll = -HW.money.book(farmId, -zins, "bank_sollzins")
-        end
-    end
-
-    -- bewilligter Dispo waechst mit der Wirtschaft des Hofs
-    if B.an("B3") and st.dispo.bewilligt then
-        local minimum = B.euroCfg("B3", "ueberzugMax")
-        local ziel = R.dispoRahmen(st.schnitt, B.cfg("B3", "dispoFaktor"), minimum, B.euroCfg("B3", "dispoMax"))
-        local neu = R.dispoNeuBemessen(st.dispo.rahmen, ziel, B.cfg("B3", "dispoSchrumpf"), minimum)
-        if neu ~= st.dispo.rahmen then
-            HW.notify(farmId, "sammel", neu > st.dispo.rahmen and "hw_bank_msg_dispo_mehr" or "hw_bank_msg_dispo_weniger", B.euro(neu))
-            st.dispo.rahmen = neu
-        end
+        HW.notify(farmId, "sammel", "hw_bank_msg_warn_grenze", B.euro(B.linie(st)))
     end
 end
 
@@ -304,15 +248,20 @@ function B.monatHof(mgr, farmId, monat, nachgeholt)
     st.schnitt, st.monate = R.einkommenSchnitt(st.einnahmen, monat, B.cfg("B9", "fenster"))
 
     local stand = B.kontostand(farmId)      -- nach BankCredits Einzug, vor den eigenen Buchungen
+    local b = B.akte.von(farmId, st)
+    local vorher = { stufe = b.stufe, saetze = b.saetze }
+    local aktiv = B.akte.aktivMonat(farmId, st)
     krediteBeobachten(st, farmId, mgr, monat, stand)
-    B.finanz.monat(farmId, st, monat)      -- Raten der Fahrzeugfinanzierungen (BankFinanz.lua)
     zusagenPruefen(st, farmId, monat)
+    ueberzugMonat(st, farmId, mgr, monat, stand)                 -- Zinsen aufs Minus
     festgeldFaellig(st, farmId, mgr, monat)
-    stand = B.kontostand(farmId)
-    ueberzugMonat(st, farmId, mgr, monat, stand)
-    guthabenMonat(st, farmId, mgr, stand)
-
-    B.akte.monat(farmId, st, mgr, monat)       -- Kundenalter, Serie, Eintraege, Einstufung (BankAkte.lua)
+    B.post.dispoMonat(farmId, st, monat)
+    local stat = B.verzug.einzug(farmId, st, monat)              -- Raten: bis zur Linie, sonst Festgeld, sonst Rueckstand
+    B.verzug.leiter(farmId, st, monat, aktiv)                    -- eine Mahnleiter je Hof
+    guthabenMonat(st, farmId, mgr, B.kontostand(farmId))
+    B.akte.monat(farmId, st, mgr, monat, aktiv)                  -- Kundenalter, Serie, Eintraege, Einstufung
+    if HW.monthOfYear(monat) == (B.cfg("B6", "jahresMonat") or 1) then B.post.jahr(farmId, st, mgr, monat) end
+    B.post.monat(farmId, st, mgr, monat, vorher, stat)
 
     st.netto[monat] = R.round(B.kontostand(farmId) - B.restschuld(farmId, mgr.repository) - B.finanz.restSumme(farmId) + B.festgeldSumme(st))
 

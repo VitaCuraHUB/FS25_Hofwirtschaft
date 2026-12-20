@@ -248,5 +248,95 @@
         <text name="hw_bank_akte_kuendigung_offen" text="– Vertrag gekündigt, Zahlungen noch offen"/>
         <text name="hw_bank_akte_kuendigung" text="– Vertrag gekündigt, inzwischen erledigt (verliert mit der Zeit an Gewicht)"/>
         <text name="hw_bank_akte_rueckgabe" text="– hat ein Fahrzeug zurückgegeben"/>
+        <!-- ab 0.4.90: Rueckstand, Mahnleiter, Rueckgabe, Bankgespraech, Bankpost, Jahresgespraech, Dispo, Steuerberater -->
+        <text name="hw_bank_vz_festgeld" text="Dein Konto reichte nicht. Die Bank hat %s aus deinem Festgeld genommen."/>
+        <text name="hw_bank_vz_plan_fertig" text="Restschuld für %s bezahlt. Damit ist das erledigt."/>
+        <text name="hw_bank_vz_0" text="Die Bank: Alles ausgeglichen. Es gibt wieder neues Geschäft."/>
+        <text name="hw_bank_vz_1" text="Die Bank: Eine Zahlung konnten wir nicht einziehen. Bitte sorgen Sie bis zum Monatsende für Deckung – dann bleibt das ohne Folgen."/>
+        <text name="hw_bank_vz_2" text="Mahnung der Bank.&#10;&#10;Es sind weiter Zahlungen offen. Wir berechnen eine Gebühr von %s und machen vorerst kein neues Geschäft.&#10;&#10;Reden Sie mit uns: Eine Pause oder eine längere Laufzeit ist besser als weiterer Rückstand. In Ihrer Akte steht davon nichts."/>
+        <text name="hw_bank_vz_3" text="Letzte Warnung der Bank.&#10;&#10;Ihr Dispo ist gekündigt. Gleichen Sie den Rückstand aus oder geben Sie das Fahrzeug freiwillig zurück.&#10;&#10;Sonst kündigen wir den Vertrag und holen das Fahrzeug – und das steht dann lange in Ihrer Akte."/>
+        <text name="hw_bank_vz_3_konto" text="Letzte Warnung der Bank.&#10;&#10;Ihr Konto ist seit Monaten weiter überzogen, als wir dulden. Ihr Dispo ist gekündigt. Bis das Konto wieder im erlaubten Bereich ist, machen wir kein neues Geschäft."/>
+        <text name="hw_bank_vz_5" text="Die Bank: Ihr Ratenplan wird nicht bedient. Wir haben %s Ihrer Einnahmen einbehalten und tun das weiter, bis der Rückstand weg ist."/>
+        <text name="hw_bank_vz_verwertung" text="Die Bank: Ihr Konto ist seit Monaten weit überzogen. Wir haben %s verwertet und %s gutgeschrieben."/>
+        <text name="hw_bank_vz_zahlen_geld" text="Für den Rückstand von %s ist nicht genug Guthaben auf dem Konto."/>
+        <text name="hw_bank_vz_zahlen_ok" text="Rückstand von %s bezahlt."/>
+        <text name="hw_bank_vz_rueckgabe_spaet" text="Die Bank hat den Vertrag schon gekündigt. Eine freiwillige Rückgabe geht nicht mehr."/>
+        <text name="hw_bank_vz_rueckgabe_belegt" text="%s wird gerade benutzt oder es hängt etwas daran. Stell es frei ab, dann nimmt die Bank es zurück."/>
+        <text name="hw_bank_vz_rueckgabe_ok" text="Die Bank hat %s zurückgenommen und %s angerechnet. Die Schuld ist damit bezahlt; %s gehen auf dein Konto."/>
+        <text name="hw_bank_vz_rueckgabe_rest" text="Die Bank hat %s zurückgenommen und %s angerechnet. Es bleibt eine Restschuld von %s, die du in festen Raten zahlst."/>
+        <text name="hw_bank_vz_gespraech_schon" text="Für diesen Vertrag ist die Bank dir schon einmal entgegengekommen."/>
+        <text name="hw_bank_vz_gespraech_spaet" text="Dafür ist es zu spät: Die Bank hat schon die letzte Warnung geschickt."/>
+        <text name="hw_bank_vz_pause_rueck" text="Eine Pause gibt es nur ohne Rückstand. Mit Rückstand hilft die längere Laufzeit."/>
+        <text name="hw_bank_vz_pause_ok" text="Die Bank: Einverstanden. Für %s zahlen Sie %d Monate lang nur die Zinsen. Die Laufzeit verlängert sich entsprechend."/>
+        <text name="hw_bank_vz_strecken_geld" text="Für die Gebühr von %s reicht das Konto nicht."/>
+        <text name="hw_bank_vz_strecken_ok" text="Die Bank: Einverstanden. Für %s gilt ab jetzt die Rate %s über etwa %d Monate, mit etwas höherem Zins. Ein Rückstand ist darin aufgegangen. Gebühr: %s."/>
+        <text name="hw_bank_fin_z_rueck" text="Rückstand (wird zuerst eingezogen)"/>
+        <text name="hw_bank_fin_z_plan" text="Restschuld ohne Fahrzeug, feste Raten"/>
+        <text name="hw_bank_fin_z_pause" text="Tilgungspause, Monate übrig"/>
+        <text name="hw_bank_fin_btn_rueckstand" text="Rückstand jetzt zahlen"/>
+        <text name="hw_bank_fin_btn_pause" text="Mit der Bank reden: Pause"/>
+        <text name="hw_bank_fin_btn_strecken" text="Mit der Bank reden: länger zahlen"/>
+        <text name="hw_bank_fin_btn_rueckgabe" text="Fahrzeug zurückgeben"/>
+        <text name="hw_bank_btn_rueckstand_alle" text="Alle Rückstände jetzt zahlen"/>
+        <text name="hw_bank_btn_dispo_halbieren" text="Dispo halbieren"/>
+        <text name="hw_bank_btn_dispo_kuendigen" text="Dispo zurückgeben"/>
+        <text name="hw_bank_antwort_dispo_keiner" text="Du hast keinen Dispo."/>
+        <text name="hw_bank_antwort_dispo_minus" text="Das geht erst, wenn dein Konto nicht tiefer im Minus ist, als danach erlaubt wäre."/>
+        <text name="hw_bank_antwort_dispo_weg" text="Dein Dispo ist zurückgegeben. Das gibt dir mehr Platz für Fahrzeugfinanzierungen."/>
+        <text name="hw_bank_antwort_dispo_halb" text="Dein Dispo ist halbiert. Das gibt dir mehr Platz für Fahrzeugfinanzierungen."/>
+        <text name="hw_bank_row_ueberzug_dazu" text="Darüber hinaus geduldet: %s zu %s %% Zins"/>
+        <text name="hw_bank_row_dispo_kuerzung" text="Angekündigt: Der Dispo sinkt auf %s (in %s Monaten)"/>
+        <text name="hw_bank_row_stufe_1" text="Erinnerung der Bank: %s offen. Wer bis zum Monatswechsel ausgleicht, hat keine Folgen."/>
+        <text name="hw_bank_row_stufe_2" text="Mahnung: %s offen. Kein neues Geschäft, bis das ausgeglichen ist."/>
+        <text name="hw_bank_row_stufe_3" text="Letzte Warnung: %s offen. Als Nächstes kündigt die Bank."/>
+        <text name="hw_bank_row_stufe_4" text="Vertrag gekündigt: %s offen. Die Bank holt Fahrzeuge."/>
+        <text name="hw_bank_row_stufe_5" text="Pfändung: %s offen. Die Bank behält einen Teil deiner Einnahmen ein."/>
+        <text name="hw_bank_titel_post" text="Bankpost"/>
+        <text name="hw_bank_text_post" text="Briefe der Bank, der neueste zuerst. Sie warten hier, auch wenn du nicht online warst."/>
+        <text name="hw_bank_post_zeile" text="%s: %s"/>
+        <text name="hw_bank_post_leer" text="Noch keine Post."/>
+        <text name="hw_bank_post_monat" text="Eingezogen: %d Raten, zusammen %s."/>
+        <text name="hw_bank_post_monat_geplatzt" text="Eingezogen: %d Raten, zusammen %s. Nicht einziehbar: %d – das ist jetzt Rückstand."/>
+        <text name="hw_bank_post_note_auf" text="Die Bank stuft dich besser ein: jetzt %s."/>
+        <text name="hw_bank_post_note_ab" text="Die Bank stuft dich schlechter ein: jetzt %s."/>
+        <text name="hw_bank_post_akte" text="Neu in deiner Akte: %s"/>
+        <text name="hw_bank_post_ende" text="Letzte Rate bezahlt – %s gehört jetzt dir. So etwas merkt sich die Bank."/>
+        <text name="hw_bank_post_gefangen" text="Die Bank: Nach der schwierigen Zeit haben Sie wieder einen Kredit sauber zurückgezahlt. Das zählt."/>
+        <text name="hw_bank_post_hk" text="Die Bank: Ihr Hofkredit ist spürbar kleiner geworden. Das gibt Ihnen wieder mehr Luft."/>
+        <text name="hw_bank_post_hk_fertig" text="Die Bank: Ihr Hofkredit ist abbezahlt. Glückwunsch."/>
+        <text name="hw_bank_post_dispo" text="Dispo eingerichtet: %s. Er wächst mit deinem Betrieb – oder schrumpft."/>
+        <text name="hw_bank_post_dispo_mehr" text="Jahresgespräch: Dein Dispo steigt auf %s."/>
+        <text name="hw_bank_post_dispo_weniger" text="Jahresgespräch: Dein Dispo sinkt auf %s, wirksam ab %s."/>
+        <text name="hw_bank_post_dispo_ende" text="Jahresgespräch: Die Bank kündigt deinen Dispo (%s), wirksam ab %s."/>
+        <text name="hw_bank_post_jahr_gut" text="Jahresgespräch mit der Bank.&#10;&#10;Ein gutes Jahr. Einstufung: %s.&#10;Uns gefällt: %s&#10;Uns stört noch: %s"/>
+        <text name="hw_bank_post_jahr_schlecht" text="Jahresgespräch mit der Bank.&#10;&#10;Kein leichtes Jahr. Einstufung: %s.&#10;Uns gefällt: %s&#10;Uns stört: %s"/>
+        <text name="hw_bank_post_jahr_nichts" text="– im Moment nichts Besonderes"/>
+        <text name="hw_bank_post_abzug" text="Die Bank: Sie haben Rücklagen abgezogen, auf die wir uns bei Ihrem Kredit gestützt haben. Das vermerken wir."/>
+        <text name="hw_bank_akte_unterlagen" text="– Unterlagen vollständig"/>
+        <text name="hw_bank_akte_gewinn" text="– schreibt Gewinn"/>
+        <text name="hw_bank_akte_verlust" text="– schreibt Verlust"/>
+        <text name="hw_bank_akte_aufschub" text="– hat um Aufschub gebeten"/>
+        <text name="hw_bank_akte_abzug" text="– hat Rücklagen abgezogen"/>
+        <text name="hw_bank_sb_ohne" text="Mit einem Steuerberater erfährst du hier, wie die Bank deinen Hof sieht."/>
+        <text name="hw_bank_sb_gut" text="Dein Steuerberater: Die Bank sieht dich eher gut."/>
+        <text name="hw_bank_sb_mittel" text="Dein Steuerberater: Die Bank sieht dich mittel."/>
+        <text name="hw_bank_sb_kritisch" text="Dein Steuerberater: Die Bank sieht dich eher kritisch."/>
+        <text name="hw_bank_sb_schwach" text="Dein Steuerberater: Am meisten Luft nach oben hast du hier: %s."/>
+        <text name="hw_bank_sb_p_eintraege" text="ein Eintrag in der Akte"/>
+        <text name="hw_bank_sb_p_serie" text="pünktliche Raten über längere Zeit"/>
+        <text name="hw_bank_sb_p_beendet" text="sauber zu Ende gebrachte Finanzierungen"/>
+        <text name="hw_bank_sb_p_alter" text="Dauer der Kundenbeziehung"/>
+        <text name="hw_bank_sb_p_umsatz" text="Entwicklung des Umsatzes"/>
+        <text name="hw_bank_sb_p_konto" text="Kontoführung"/>
+        <text name="hw_bank_sb_p_vertraege" text="zu viele neue Verträge"/>
+        <text name="hw_bank_sb_p_ruecklage" text="Rücklagen als Festgeld"/>
+        <text name="hw_bank_sb_p_hofkredit" text="Abbau des Hofkredits"/>
+        <text name="hw_bank_sb_p_unterlagen" text="Abschluss und Gewinn"/>
+        <text name="hw_bank_sb_p_stetig" text="regelmäßige Einnahmen"/>
+        <text name="hw_bank_sb_luft_reichlich" text="Dein Steuerberater: Für neue Raten ist reichlich Luft."/>
+        <text name="hw_bank_sb_luft_etwas" text="Dein Steuerberater: Für neue Raten ist etwas Luft."/>
+        <text name="hw_bank_sb_luft_kaum" text="Dein Steuerberater: Für neue Raten ist kaum noch Luft."/>
+        <text name="hw_bank_sb_luft_keine" text="Dein Steuerberater: Für neue Raten ist keine Luft."/>
+        <text name="hw_bank_sb_nah" text="Dein Steuerberater: Du stehst kurz vor der nächsten Stufe."/>
     </texts>
 </l10n>

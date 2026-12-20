@@ -248,5 +248,95 @@
         <text name="hw_bank_akte_kuendigung_offen" text="– agreement terminated, payments still outstanding"/>
         <text name="hw_bank_akte_kuendigung" text="– agreement terminated, settled since (loses weight over time)"/>
         <text name="hw_bank_akte_rueckgabe" text="– has returned a vehicle"/>
+        <!-- from 0.4.90: arrears, dunning ladder, return, bank talk, bank mail, annual review, overdraft, tax adviser -->
+        <text name="hw_bank_vz_festgeld" text="Your account was not enough. The bank took %s from your fixed deposit."/>
+        <text name="hw_bank_vz_plan_fertig" text="Remaining debt for %s paid. That is settled."/>
+        <text name="hw_bank_vz_0" text="The bank: Everything is settled. New business is possible again."/>
+        <text name="hw_bank_vz_1" text="The bank: We could not collect a payment. Please provide cover by the end of the month – then there are no consequences."/>
+        <text name="hw_bank_vz_2" text="Reminder from the bank.&#10;&#10;Payments are still outstanding. We charge a fee of %s and will not do new business for now.&#10;&#10;Talk to us: a pause or a longer term is better than further arrears. Nothing of this goes into your file."/>
+        <text name="hw_bank_vz_3" text="Final warning from the bank.&#10;&#10;Your overdraft is cancelled. Settle the arrears or return the vehicle voluntarily.&#10;&#10;Otherwise we terminate the agreement and collect the vehicle – and that stays in your file for a long time."/>
+        <text name="hw_bank_vz_3_konto" text="Final warning from the bank.&#10;&#10;Your account has been overdrawn beyond what we tolerate for months. Your overdraft is cancelled. Until the account is back within limits we will not do new business."/>
+        <text name="hw_bank_vz_5" text="The bank: Your repayment plan is not being served. We have withheld %s of your income and will continue until the arrears are gone."/>
+        <text name="hw_bank_vz_verwertung" text="The bank: Your account has been heavily overdrawn for months. We have sold %s and credited %s."/>
+        <text name="hw_bank_vz_zahlen_geld" text="There is not enough credit in the account for the arrears of %s."/>
+        <text name="hw_bank_vz_zahlen_ok" text="Arrears of %s paid."/>
+        <text name="hw_bank_vz_rueckgabe_spaet" text="The bank has already terminated the agreement. A voluntary return is no longer possible."/>
+        <text name="hw_bank_vz_rueckgabe_belegt" text="%s is in use or something is attached. Park it freely, then the bank takes it back."/>
+        <text name="hw_bank_vz_rueckgabe_ok" text="The bank took back %s and credited %s. The debt is paid; %s go to your account."/>
+        <text name="hw_bank_vz_rueckgabe_rest" text="The bank took back %s and credited %s. A remaining debt of %s is left, which you pay in fixed instalments."/>
+        <text name="hw_bank_vz_gespraech_schon" text="The bank has already accommodated you once for this agreement."/>
+        <text name="hw_bank_vz_gespraech_spaet" text="Too late for that: the bank has already sent the final warning."/>
+        <text name="hw_bank_vz_pause_rueck" text="A pause is only possible without arrears. With arrears the longer term helps."/>
+        <text name="hw_bank_vz_pause_ok" text="The bank: Agreed. For %s you pay only the interest for %d months. The term is extended accordingly."/>
+        <text name="hw_bank_vz_strecken_geld" text="The account is not enough for the fee of %s."/>
+        <text name="hw_bank_vz_strecken_ok" text="The bank: Agreed. For %s the instalment is now %s over about %d months, at slightly higher interest. Any arrears are included. Fee: %s."/>
+        <text name="hw_bank_fin_z_rueck" text="Arrears (collected first)"/>
+        <text name="hw_bank_fin_z_plan" text="Remaining debt without vehicle, fixed instalments"/>
+        <text name="hw_bank_fin_z_pause" text="Repayment pause, months left"/>
+        <text name="hw_bank_fin_btn_rueckstand" text="Pay arrears now"/>
+        <text name="hw_bank_fin_btn_pause" text="Talk to the bank: pause"/>
+        <text name="hw_bank_fin_btn_strecken" text="Talk to the bank: pay longer"/>
+        <text name="hw_bank_fin_btn_rueckgabe" text="Return vehicle"/>
+        <text name="hw_bank_btn_rueckstand_alle" text="Pay all arrears now"/>
+        <text name="hw_bank_btn_dispo_halbieren" text="Halve overdraft"/>
+        <text name="hw_bank_btn_dispo_kuendigen" text="Give back overdraft"/>
+        <text name="hw_bank_antwort_dispo_keiner" text="You have no overdraft facility."/>
+        <text name="hw_bank_antwort_dispo_minus" text="That only works once your account is not deeper in the red than would be allowed afterwards."/>
+        <text name="hw_bank_antwort_dispo_weg" text="Your overdraft is given back. That leaves more room for vehicle financing."/>
+        <text name="hw_bank_antwort_dispo_halb" text="Your overdraft is halved. That leaves more room for vehicle financing."/>
+        <text name="hw_bank_row_ueberzug_dazu" text="Tolerated beyond that: %s at %s %% interest"/>
+        <text name="hw_bank_row_dispo_kuerzung" text="Announced: the overdraft drops to %s (in %s months)"/>
+        <text name="hw_bank_row_stufe_1" text="Reminder from the bank: %s outstanding. Settle before the month ends and there are no consequences."/>
+        <text name="hw_bank_row_stufe_2" text="Dunning notice: %s outstanding. No new business until that is settled."/>
+        <text name="hw_bank_row_stufe_3" text="Final warning: %s outstanding. Next the bank terminates."/>
+        <text name="hw_bank_row_stufe_4" text="Agreement terminated: %s outstanding. The bank collects vehicles."/>
+        <text name="hw_bank_row_stufe_5" text="Garnishment: %s outstanding. The bank withholds part of your income."/>
+        <text name="hw_bank_titel_post" text="Bank mail"/>
+        <text name="hw_bank_text_post" text="Letters from the bank, newest first. They wait here even if you were not online."/>
+        <text name="hw_bank_post_zeile" text="%s: %s"/>
+        <text name="hw_bank_post_leer" text="No mail yet."/>
+        <text name="hw_bank_post_monat" text="Collected: %d instalments, %s in total."/>
+        <text name="hw_bank_post_monat_geplatzt" text="Collected: %d instalments, %s in total. Not collectable: %d – that is now arrears."/>
+        <text name="hw_bank_post_note_auf" text="The bank rates you better: now %s."/>
+        <text name="hw_bank_post_note_ab" text="The bank rates you worse: now %s."/>
+        <text name="hw_bank_post_akte" text="New in your file: %s"/>
+        <text name="hw_bank_post_ende" text="Last instalment paid – %s is yours now. The bank remembers that."/>
+        <text name="hw_bank_post_gefangen" text="The bank: After the difficult time you have repaid a loan properly again. That counts."/>
+        <text name="hw_bank_post_hk" text="The bank: Your farm loan has become noticeably smaller. That gives you more room again."/>
+        <text name="hw_bank_post_hk_fertig" text="The bank: Your farm loan is paid off. Congratulations."/>
+        <text name="hw_bank_post_dispo" text="Overdraft set up: %s. It grows with your business – or shrinks."/>
+        <text name="hw_bank_post_dispo_mehr" text="Annual review: your overdraft rises to %s."/>
+        <text name="hw_bank_post_dispo_weniger" text="Annual review: your overdraft drops to %s, effective %s."/>
+        <text name="hw_bank_post_dispo_ende" text="Annual review: the bank cancels your overdraft (%s), effective %s."/>
+        <text name="hw_bank_post_jahr_gut" text="Annual review with the bank.&#10;&#10;A good year. Rating: %s.&#10;We like: %s&#10;What still bothers us: %s"/>
+        <text name="hw_bank_post_jahr_schlecht" text="Annual review with the bank.&#10;&#10;Not an easy year. Rating: %s.&#10;We like: %s&#10;What bothers us: %s"/>
+        <text name="hw_bank_post_jahr_nichts" text="– nothing special at the moment"/>
+        <text name="hw_bank_post_abzug" text="The bank: You have withdrawn reserves we relied on for your loan. We note that."/>
+        <text name="hw_bank_akte_unterlagen" text="– documents complete"/>
+        <text name="hw_bank_akte_gewinn" text="– makes a profit"/>
+        <text name="hw_bank_akte_verlust" text="– makes a loss"/>
+        <text name="hw_bank_akte_aufschub" text="– has asked for a deferral"/>
+        <text name="hw_bank_akte_abzug" text="– has withdrawn reserves"/>
+        <text name="hw_bank_sb_ohne" text="With a tax adviser you learn here how the bank sees your farm."/>
+        <text name="hw_bank_sb_gut" text="Your tax adviser: the bank sees you rather well."/>
+        <text name="hw_bank_sb_mittel" text="Your tax adviser: the bank sees you as average."/>
+        <text name="hw_bank_sb_kritisch" text="Your tax adviser: the bank sees you rather critically."/>
+        <text name="hw_bank_sb_schwach" text="Your tax adviser: you have the most room to improve here: %s."/>
+        <text name="hw_bank_sb_p_eintraege" text="an entry in the file"/>
+        <text name="hw_bank_sb_p_serie" text="punctual instalments over a longer time"/>
+        <text name="hw_bank_sb_p_beendet" text="financings brought to a proper end"/>
+        <text name="hw_bank_sb_p_alter" text="length of the customer relationship"/>
+        <text name="hw_bank_sb_p_umsatz" text="revenue development"/>
+        <text name="hw_bank_sb_p_konto" text="account management"/>
+        <text name="hw_bank_sb_p_vertraege" text="too many new agreements"/>
+        <text name="hw_bank_sb_p_ruecklage" text="reserves as fixed deposit"/>
+        <text name="hw_bank_sb_p_hofkredit" text="paying down the farm loan"/>
+        <text name="hw_bank_sb_p_unterlagen" text="accounts and profit"/>
+        <text name="hw_bank_sb_p_stetig" text="regular income"/>
+        <text name="hw_bank_sb_luft_reichlich" text="Your tax adviser: there is plenty of room for new instalments."/>
+        <text name="hw_bank_sb_luft_etwas" text="Your tax adviser: there is some room for new instalments."/>
+        <text name="hw_bank_sb_luft_kaum" text="Your tax adviser: there is hardly any room for new instalments."/>
+        <text name="hw_bank_sb_luft_keine" text="Your tax adviser: there is no room for new instalments."/>
+        <text name="hw_bank_sb_nah" text="Your tax adviser: you are close to the next level."/>
     </texts>
 </l10n>

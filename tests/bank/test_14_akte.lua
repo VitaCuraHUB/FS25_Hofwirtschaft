@@ -128,8 +128,8 @@ T.eq(#b.eintraege, 1, "eine Verzugskette: ein Eintrag, auch bei zwei Fahrzeugen"
 A.auffrischen(1)
 T.ok(b.stufe < 3, "abwaerts sofort (Einstufung " .. b.stufe .. ")")
 T.ok(hatSatz(b, "kuendigung_offen"), "Akte: Vertrag gekuendigt, Zahlungen offen")
-st.fz = { { id = 1, uid = "", name = "Restschuld", rest = 5000, rate = 300, zins100 = 600, offen = 1, verpasst = 1, gezahlt = 3, pfand = 2 } }
-f1.money = 10           -- der Verzug besteht noch: die Rate laesst sich nicht einziehen
+st.fz = { { id = 1, uid = "", name = "Restschuld", rest = 5000, rate = 300, zins100 = 600, rueck = 300, plan = 1, verpasst = 1, gezahlt = 3, pfand = 2 } }
+f1.money = -9900           -- der Verzug besteht noch: die Rate laesst sich nicht einziehen
 Stub.nextMonth(1)
 T.eq(b.eintraege[1].t, nil, "solange der Verzug besteht, bleibt der Eintrag offen (volles Gewicht)")
 f1.money = 500000
@@ -244,7 +244,7 @@ local echt = HWBankBonitaet.zufall
 Bank.kunde(1, 12000, 2)
 HWBankBonitaet.zufall = echt
 local fzg = F.fahrzeug(1, { xml = XML, cfg = {} })
-T.ok(fzg ~= nil and fzg.wert == 80000 and fzg.wertQuelle == "Annahme", "ohne Auskunft des Spiels: Verkaufswert 80 % (Annahme)")
+T.ok(fzg ~= nil and fzg.wert == 85000 and fzg.wertQuelle == "Annahme", "ohne Auskunft des Spiels: Verkaufswert 85 % (Annahme)")
 local r1 = F.entscheide(1, st, fzg, 40, 48)
 local gleich = true
 for i = 1, 20 do
@@ -266,7 +266,7 @@ fzg = F.fahrzeug(1, { xml = XML, sale = { id = 5, preis = 40000, op = 100 } })
 T.ok(fzg.gebraucht and fzg.preis == 40000 and fzg.wert == 40000, "gebraucht: Wert aus Neupreis, Alter und Stunden, hoechstens der bezahlte Preis: " .. tostring(fzg.wert))
 Vehicle.calculateSellPrice = function() error("gibt es nicht") end
 fzg = F.fahrzeug(1, { xml = XML, cfg = {} })
-T.ok(fzg.wert == 80000 and fzg.wertQuelle == "Annahme", "wirft die Rechnung des Spiels: Annahme")
+T.ok(fzg.wert == 85000 and fzg.wertQuelle == "Annahme", "wirft die Rechnung des Spiels: Annahme")
 Vehicle.calculateSellPrice = altFn
 
 -- ------------------------------------------------------------------ Einstellungen der Bank bleiben auf dem Server

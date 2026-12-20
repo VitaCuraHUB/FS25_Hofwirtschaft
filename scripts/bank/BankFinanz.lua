@@ -105,11 +105,15 @@ local function schliessen(farmId, st, index, grund, sauber)
     HW.log(B.ID, string.format("Hof %d: Finanzierung %d (%s) beendet: %s", farmId, f.id, tostring(f.name), grund))
 end
 
--- hoechste Zahl hintereinander nicht bezahlter Raten ueber alle Finanzierungen des Hofs
+F.schliessen = schliessen
+
+-- Zahl der Finanzierungen mit Rueckstand
 function F.offen(st)
-    local max = 0
-    for _, f in ipairs((st and st.fz) or {}) do max = math.max(max, f.offen or 0) end
-    return max
+    local n = 0
+    for _, f in ipairs((st and st.fz) or {}) do
+        if (f.rueck or 0) > 0 then n = n + 1 end
+    end
+    return n
 end
 
 -- ------------------------------------------------------------------ Pruefung (Server, ab 0.3.99)
@@ -149,7 +153,7 @@ function F.fahrzeug(farmId, args)
         angebot = HW.vehicles.findSale(item, args.sale)
         if angebot == nil then return nil, "hw_bank_fin_angebot_weg", "Gebrauchtangebot nicht (mehr) da" end
         preis = round(angebot.price)
-        cfg = HW.vehicles.saleConfig(angebot)
+        cfg = HW.vehicles.saleConfig(angebot, item)
     else
         -- Neufahrzeug: Ausstattung der Form nach pruefen, Unbekanntes weglassen, Preis selbst rechnen
         local roh = type(args.cfg) == "table" and args.cfg or {}
@@ -173,7 +177,7 @@ function F.fahrzeug(farmId, args)
     if gebraucht then neupreis = HW.vehicles.priceOf(item.xmlFilename or args.xml, cfg) or tonumber(item.price) or preis end
     local wert, quelle = HW.vehicles.sellValue(item, neupreis, angebot), "Spiel"
     if wert == nil then
-        wert, quelle = preis * (B.cfg("B6", "bon_wertAnnahme") or 80) / 100, "Annahme"
+        wert, quelle = preis * (B.cfg("B6", "bon_wertAnnahme") or 85) / 100, "Annahme"
     end
     wert = math.min(round(wert), preis)
     return { item = item, xml = item.xmlFilename or args.xml, preis = preis, cfg = cfg, angebot = angebot, gebraucht = gebraucht,
@@ -308,6 +312,16 @@ function F.antragIntern(farmId, args, connection)
         return ablehnen(farmId, "hw_bank_bon_eins", r.art == "gegen" and "Gegenangebot" or "Ablehnung", F.antwortText(r))
     end
     local a = r
+    -- haette die Bank ohne die Ruecklage (Festgeld) abgelehnt? Dann merkt sich der Vertrag das (Regelwerk Abschnitt 9)
+    local brauchte = 0
+    if B.festgeldSumme(st) > 0 then
+        local alt = st.festgeld
+        st.festgeld = {}
+        local okO, ohne = pcall(F.entscheide, farmId, st, fzg, pct, monate)
+        st.festgeld = alt
+        if okO and ohne.art ~= "zusage" then brauchte = 1 end
+        B.akte.rechne(farmId, st, B.manager(), HW.month(), false)
+    end
     if B.kontostand(farmId) < a.anzahlung + a.gebuehr then return ablehnen(farmId, "hw_bank_fin_anzahlung", "Anzahlung und Gebuehr nicht gedeckt") end
 
     -- angenommen: Fahrzeug beim Haendler bereitstellen; gebucht wird erst, wenn es wirklich da ist
@@ -345,7 +359,7 @@ function F.antragIntern(farmId, args, connection)
         list[#list + 1] = { id = st.fzNr, uid = uid or "", name = name or tostring(args.xml), xml = xml, preis = preis,
             anzahlung = a.anzahlung, betrag = a.betrag, rest = a.betrag, zins100 = round(a.zins * 100), rate = a.rate,
             monate = monate, start = HW.month(), gezahlt = 0, verpasst = 0, offen = 0, ausweg = a.ausweg and 1 or 0,
-            wer = wer, werId = werId }
+            rueck = 0, plan = 0, pause = 0, gespraech = 0, brauchte = brauchte, wer = wer, werId = werId }
         B.akte.vertrag(farmId, st, a.ausweg)
         local gemessen = 0
         for _, vehicle in ipairs(vehicles) do gemessen = gemessen + HW.vehicles.valueOf(vehicle) end
@@ -365,64 +379,6 @@ function F.antragIntern(farmId, args, connection)
     return true
 end
 
--- ------------------------------------------------------------------ Monatslauf (Server)
-
-function F.monat(farmId, st, monat)
-    if not B.an("B9") then return end
-    local list = st.fz or {}
-    for i = #list, 1, -1 do
-        local f = list[i]
-        local zinsSatz = f.zins100 / 100
-        local z, tilgung, zahlung, neu = F.monatsschritt(f.rest, zinsSatz, f.rate)
-        if B.kontostand(farmId) >= zahlung then
-            -- die Restsumme sinkt nur, wenn wirklich gebucht wurde (Durchsicht M4)
-            local zOk = z <= 0 or HW.money.book(farmId, -z, "bank_fz_zins") ~= 0
-            local tOk = zOk and (tilgung <= 0 or HW.money.book(farmId, -tilgung, "bank_fz_tilgung") ~= 0)
-            if zOk and tOk then
-                f.rest = neu
-                f.gezahlt = (f.gezahlt or 0) + 1
-                f.offen = 0
-                if f.pfand == 1 then
-                    f.pfand = 0
-                    HW.log(B.ID, string.format("Hof %d: Rate der Finanzierung %d bezahlt - die Bank holt das Fahrzeug nicht mehr ab", farmId, f.id))
-                end
-                if f.rest <= 0 then
-                    HW.notify(farmId, "hinweis", "hw_bank_fin_fertig", tostring(f.name))
-                    schliessen(farmId, st, i, "abbezahlt", true)
-                end
-            else
-                HW.warnOnce("fzbuchung", string.format("Hof %d: Rate der Finanzierung %d nicht buchbar - Restsumme bleibt", farmId, f.id))
-            end
-        else
-            -- Rate nicht abbuchbar: Zins laeuft auf die Restsumme auf, die Bonitaet leidet
-            f.rest = f.rest + z
-            f.verpasst = (f.verpasst or 0) + 1
-            f.offen = (f.offen or 0) + 1
-            HW.log(B.ID, string.format("Hof %d: Rate der Finanzierung %d nicht abbuchbar (Konto %d, faellig %d, offen in Folge %d)", farmId, f.id,
-                round(B.kontostand(farmId)), zahlung, f.offen))
-            HW.notify(farmId, "wichtig", "hw_bank_fin_verpasst", tostring(f.name), { geld = zahlung })
-            -- Folgen wie auf der Mahnleiter (Durchsicht S5, Zwangsversteigerung nach Vorgabe Alex 20.12.2026):
-            -- zweite offene Rate in Folge = Mahnung und keine neue Finanzierung; dritte = Kreditsperre und letzte
-            -- Warnung als Fenster; vierte (fzPfandRaten) = die Bank holt das Fahrzeug und versteigert es.
-            local pfandAb = B.cfg("B9", "fzPfandRaten") or 4
-            if f.offen == 2 then
-                HW.notify(farmId, "wichtig", "hw_bank_fin_mahnung", tostring(f.name))
-            elseif f.offen == 3 then
-                if not st.sperre then
-                    st.sperre = true
-                    HW.log(B.ID, string.format("Hof %d: Kreditsperre (drei Raten der Finanzierung %d in Folge offen)", farmId, f.id))
-                end
-                HW.notify(farmId, "fenster", (pfandAb > 0 and f.uid ~= "") and "hw_bank_fin_sperre" or "hw_bank_fin_sperre_ohne", tostring(f.name))
-            end
-            if pfandAb > 0 and f.offen >= math.max(pfandAb, 3) and f.uid ~= "" and (f.pfand or 0) == 0 then
-                f.pfand = 1
-                HW.log(B.ID, string.format("Hof %d: Finanzierung %d: %d Raten in Folge offen - die Bank holt das Fahrzeug", farmId, f.id, f.offen))
-            end
-            if f.pfand == 1 then F.pfaenden(farmId, st, f) end
-        end
-    end
-end
-
 -- ------------------------------------------------------------------ Zwangsversteigerung (Server)
 -- Vorgabe Alex (20.12.2026): Wird eine Finanzierung nicht bedient, holt die Bank das Fahrzeug und versteigert es
 -- mit 50 % Verlust. Der Erloes wird gegen die Finanzierung gerechnet; der Rest bleibt als Schuld und wird mit
@@ -437,7 +393,8 @@ function F.pfaenden(farmId, st, f)
     local uid = f.uid
     local vehicle = uid ~= "" and HW.vehicles.find(farmId, uid) or nil
     if vehicle == nil then
-        f.uid, f.pfand = "", 2
+        f.uid, f.pfand, f.plan = "", 2, 1
+        B.akte.kuendigung(farmId, st)
         HW.log(B.ID, string.format("Hof %d: Finanzierung %d: Fahrzeug %s nicht mehr da - nichts zu versteigern, Restschuld %d bleibt", farmId, f.id, tostring(uid), f.rest))
         HW.notify(farmId, "fenster", "hw_bank_fin_pfand_weg", tostring(f.name), { geld = f.rest })
         B.sende(farmId)
@@ -462,21 +419,16 @@ function F.pfaenden(farmId, st, f)
         HW.warnOnce("pfand:" .. tostring(f.id), string.format("Hof %d: Finanzierung %d: Fahrzeug liess sich nicht entfernen - Versteigerung wird wiederholt", farmId, f.id))
         return false
     end
-    f.pfand, f.pfandGemeldet = 2, nil
-    local rest = f.rest
-    f.rest = rest - erloes
+    local name, restVor = tostring(f.name), f.rest
     B.akte.kuendigung(farmId, st)      -- erst die Kuendigung hinterlaesst einen Eintrag (Entscheidung Alex 20.12.2026)
-    HW.log(B.ID, string.format("Hof %d: Finanzierung %d: Fahrzeug versteigert: Wert %d, Erloes %d, Restschuld %d -> %d", farmId, f.id, wert, erloes, rest, math.max(0, f.rest)))
-    if f.rest <= 0 then
-        local ueber = -f.rest
-        f.rest = 0
-        if ueber > 0 then HW.money.book(farmId, ueber, "bank_fz_tilgung") end
-        HW.notify(farmId, "fenster", "hw_bank_fin_pfand_fertig", tostring(f.name), { geld = erloes }, { geld = ueber })
-        for i, g in ipairs(st.fz) do
-            if g == f then schliessen(farmId, st, i, "Fahrzeug versteigert, Schuld gedeckt") break end
-        end
+    local rest, ueber = B.verzug.nachVerwertung(farmId, st, f, erloes, "Fahrzeug versteigert")
+    HW.log(B.ID, string.format("Hof %d: Finanzierung %d: Fahrzeug versteigert: Wert %d, Erloes %d, Restschuld %d -> %d", farmId, f.id, wert, erloes, restVor, rest))
+    if rest <= 0 then
+        HW.notify(farmId, "fenster", "hw_bank_fin_pfand_fertig", name, { geld = erloes }, { geld = ueber })
+        B.post.brief(farmId, st, { key = "hw_bank_fin_pfand_fertig", name, { geld = erloes }, { geld = ueber } })
     else
-        HW.notify(farmId, "fenster", "hw_bank_fin_pfand", tostring(f.name), { geld = erloes }, { geld = f.rest })
+        HW.notify(farmId, "fenster", "hw_bank_fin_pfand", name, { geld = erloes }, { geld = rest })
+        B.post.brief(farmId, st, { key = "hw_bank_fin_pfand", name, { geld = erloes }, { geld = rest } })
     end
     B.sende(farmId)
     return true
@@ -636,6 +588,9 @@ function F.zeilen(farmId)
         }
         if (f.wer or "") ~= "" then zeilen[#zeilen + 1] = { "hw_bank_fin_z_wer", f.wer, "" } end
         if (f.ausweg or 0) == 1 then zeilen[#zeilen + 1] = { "hw_bank_fin_z_ausweg", "", "" } end
+        if (f.rueck or 0) > 0 then zeilen[#zeilen + 1] = { "hw_bank_fin_z_rueck", { geld = f.rueck }, "" } end
+        if (f.plan or 0) == 1 then zeilen[#zeilen + 1] = { "hw_bank_fin_z_plan", "", "" } end
+        if (f.pause or 0) > 0 then zeilen[#zeilen + 1] = { "hw_bank_fin_z_pause", f.pause, "" } end
         if (f.verpasst or 0) > 0 then zeilen[#zeilen + 1] = { "hw_bank_fin_z_verpasst", f.verpasst, "" } end
         if f.pfand == 2 then zeilen[#zeilen + 1] = { "hw_bank_fin_z_pfand", "", "" } end
         if f.pfand == 1 then zeilen[#zeilen + 1] = { "hw_bank_fin_z_pfand_wartet", "", "" } end
@@ -654,6 +609,17 @@ function F.zeilen(farmId)
             table.insert(aktionen, 1, { name = "fz_sonder", titel = "hw_bank_fin_btn_sonder", args = { id = f.id }, confirm = false,
                 wahl = { { name = "betrag", titel = "hw_bank_fin_sonder_frage", werte = sonder, geld = true } } })
         end
+        if (f.rueck or 0) > 0 then
+            table.insert(aktionen, 1, { name = "fz_rueckstand", titel = "hw_bank_fin_btn_rueckstand", args = { id = f.id }, confirm = true })
+        end
+        if (f.plan or 0) ~= 1 and (f.gespraech or 0) ~= 1 and B.verzug.stufe(st) <= 2 then
+            -- mit der Bank reden, einmal je Vertrag: Pause oder laengere Laufzeit
+            aktionen[#aktionen + 1] = { name = "fz_pause", titel = "hw_bank_fin_btn_pause", args = { id = f.id }, confirm = true }
+            aktionen[#aktionen + 1] = { name = "fz_strecken", titel = "hw_bank_fin_btn_strecken", args = { id = f.id }, confirm = true }
+        end
+        if (f.uid or "") ~= "" and B.verzug.stufe(st) <= 3 then
+            aktionen[#aktionen + 1] = { name = "fz_rueckgabe", titel = "hw_bank_fin_btn_rueckgabe", args = { id = f.id }, confirm = true }
+        end
         -- in der Zeile nur Name und Monatsrate (Lauf 0.3.95: mit der Restlaufzeit war sie abgeschnitten)
         rows[#rows + 1] = { f.name, { key = "hw_bank_fin_kurz", { geld = f.rate } }, "hw_bank_fin_text",
             eintrag = true, zeilen = zeilen, aktionen = aktionen }
@@ -665,7 +631,7 @@ end
 
 -- ------------------------------------------------------------------ Speichern, Laden, Abgleich, Abbau
 
-local FELDER = { "id", "preis", "anzahlung", "betrag", "rest", "zins100", "rate", "monate", "start", "gezahlt", "verpasst", "offen", "pfand", "ausweg" }
+local FELDER = { "id", "preis", "anzahlung", "betrag", "rest", "zins100", "rate", "monate", "start", "gezahlt", "verpasst", "offen", "pfand", "ausweg", "rueck", "plan", "pause", "gespraech", "brauchte" }
 
 function F.save(xml, key, st)
     setXMLInt(xml, key .. "#fzNr", st.fzNr or 0)

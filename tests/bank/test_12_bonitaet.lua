@@ -47,9 +47,9 @@ end
 
 -- ------------------------------------------------------------------ Auslastung
 do
-    T.eq(Q.sicherheit(80000, p), 40000, "Sicherheit = halber Verkaufswert")
+    T.eq(Q.sicherheit(80000, p), 37600, "Sicherheit = 47 % vom Verkaufswert (bei 85 % am Kauftag rund 40 % vom Preis)")
     local u, f, rest = Q.bestand({ { rest = 100000, wert = 120000, rate = 2000 }, { rest = 10000, wert = 0, rate = 300 } }, p)
-    T.eq(u, 50000, "ungedeckt: Rest minus Sicherheit, ohne Fahrzeug voll"); T.eq(f, 2300, "Raten summiert"); T.eq(rest, 110000, "Restsumme")
+    T.eq(u, 53600, "ungedeckt: Rest minus Sicherheit, ohne Fahrzeug voll"); T.eq(f, 2300, "Raten summiert"); T.eq(rest, 110000, "Restsumme")
     nah(Q.auslastung({ H = 5000, F = 2300, U = 48000, R = 0, ue = 20000 }, p), (5000 + 2300 + 2000) / 20000, 1e-9, "Auslastung ohne Ruecklage")
     -- Ruecklage deckt erst das Ungedeckte, der Rest staerkt den Nenner
     nah(Q.auslastung({ H = 0, F = 1000, U = 24000, R = 48000, ue = 4000 }, p), 1000 / (4000 + 1000), 1e-9, "Ruecklage deckt und staerkt")

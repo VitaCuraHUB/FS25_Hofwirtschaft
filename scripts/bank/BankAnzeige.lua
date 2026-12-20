@@ -118,10 +118,8 @@ function B.zeilenLiquiditaet(farmId)
     zeilen[#zeilen + 1] = { text = "hw_bank_row_faellig_3", a = R.faelligSumme(faellig, jetzt + 1, jetzt + 3) }
 
     -- Achtung
-    if st.sperre then
-        zeilen[#zeilen + 1] = { text = "hw_bank_row_achtung_sperre", a = R.round(math.max(0, -stand)), stil = "rot" }
-    elseif st.mahn.stufe > 0 then
-        zeilen[#zeilen + 1] = { text = "hw_bank_row_achtung_mahn_" .. st.mahn.stufe, a = st.ueber, stil = st.mahn.stufe >= 2 and "rot" or "warn" }
+    if st.mahn.stufe > 0 then
+        zeilen[#zeilen + 1] = { text = "hw_bank_row_stufe_" .. math.min(5, st.mahn.stufe), a = B.verzug.rueckSumme(st) + (st.ueber or 0), stil = st.mahn.stufe >= 2 and "rot" or "warn" }
     elseif st.warn then
         zeilen[#zeilen + 1] = { text = "hw_bank_row_achtung_grenze", a = B.grenze(st), stil = "warn" }
     end
@@ -153,8 +151,10 @@ function B.zeilenKonto(farmId)
     -- Ueberzug und Dispo (B3)
     if B.an("B3") then
         if st.dispo.bewilligt then
-            zeilen[#zeilen + 1] = { text = "hw_bank_row_dispo", a = B.grenze(st),
+            zeilen[#zeilen + 1] = { text = "hw_bank_row_dispo", a = st.dispo.rahmen,
                 b = B.prozent(B.basisZins(mgr) + (B.cfg("B3", "dispoAufschlag") or 0)), stil = "ok" }
+            zeilen[#zeilen + 1] = { text = "hw_bank_row_ueberzug_dazu", a = B.euroCfg("B3", "ueberzugMax"), b = B.prozent(B.cfg("B3", "ueberzugZins")) }
+            if st.dispo.neu ~= nil then zeilen[#zeilen + 1] = { text = "hw_bank_row_dispo_kuerzung", a = st.dispo.neu, b = tostring(math.max(0, (st.dispo.ab or 0) - jetzt)), stil = "warn" } end
         else
             zeilen[#zeilen + 1] = { text = "hw_bank_row_ueberzug", a = B.grenze(st), b = B.prozent(B.cfg("B3", "ueberzugZins")) }
             if st.dispo.sperrBis > jetzt then
@@ -264,7 +264,12 @@ function B.registerAnzeige()
     -- Reiter "Bank und Vertraege" (ab 0.3.93 in Themen geteilt, Lauf 0.3.91: "alles in einem Kasten")
     HW.menu.registerSection(B.ID, { key = "bank:konto", reiter = "bank", titel = "hw_bank_titel_konto",
         rows = function(farmId) return B.zeilenTeil(farmId, "konto") end,
-        actions = { { name = "dispo_antrag", titel = "hw_bank_btn_dispo_antrag", confirm = true } } })
+        actions = { { name = "dispo_antrag", titel = "hw_bank_btn_dispo_antrag", confirm = true },
+            { name = "dispo_halbieren", titel = "hw_bank_btn_dispo_halbieren", confirm = true },
+            { name = "dispo_kuendigen", titel = "hw_bank_btn_dispo_kuendigen", confirm = true },
+            { name = "fz_rueckstand", titel = "hw_bank_btn_rueckstand_alle", confirm = true } } })
+    HW.menu.registerSection(B.ID, { key = "bank:post", reiter = "bank", titel = "hw_bank_titel_post", beschreibung = "hw_bank_text_post",
+        rows = function(farmId) return B.post.zeilen(farmId) end, actions = {} })
     HW.menu.registerSection(B.ID, { key = "bank:historie", reiter = "bank", titel = "hw_bank_titel_historie",
         beschreibung = "hw_bank_text_historie",
         rows = function(farmId) return B.akte.zeilen(farmId) end, actions = {} })
