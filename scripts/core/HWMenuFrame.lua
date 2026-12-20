@@ -59,6 +59,11 @@ local function createFrame()
             setText(cell:getAttribute("cell1"), k == "zeile" and row.c1 or "")
             setText(cell:getAttribute("cell2"), k == "zeile" and row.c2 or "")
             setText(cell:getAttribute("cell3"), (k == "zeile" or k == "betrag") and row.c3 or "")
+            -- feine Linie unter Zeilen mit Wert und unter Ueberschriften
+            pcall(function()
+                local line = cell:getAttribute("line")
+                if line ~= nil then line:setVisible(k == "zeile" or k == "kopf" or k == "betrag") end
+            end)
         else
             local e = self.hwEntries[index] or {}
             setText(cell:getAttribute("group"), e.kopf and e.titel or "")

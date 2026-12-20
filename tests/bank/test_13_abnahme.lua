@@ -39,7 +39,7 @@ do
     -- A1 Monat 1, keine Einnahmen: nur das kleine Geschaeft (Alex: Start mit grossem Hofkredit nur ueber den Ausweg)
     local r = pruefe{ preis = 100000, pct = 30, monate = 48, stufe = 1, n = 50, H = H, umsatz = 0 }
     ist(r, "nein", nil, nil, "A1: Trecker 100.000 mit 30 % wird abgelehnt")
-    gruende(r, "hof", "einnahmen", "A1: Gruende Hofkredit und Einnahmen")
+    gruende(r, "hof", "ausweg_gross", "A1: Gruende Hofkredit und kleines Geschaeft zu teuer")
     T.eq(r.knapp, false, "A1: deutlich, nicht knapp")
     r = pruefe{ preis = 30000, pct = 30, monate = 48, stufe = 1, n = 50, H = H, umsatz = 0 }
     ist(r, "gegen", 50, 48, "A1: Geraet 30.000 mit 30 % -> Gegenangebot 50 %"); T.eq(r.ausweg, true, "A1: als kleines Geschaeft")
@@ -122,13 +122,13 @@ end
 do
     -- schuldenfreier Hof, Note solide, keine Einnahmen
     local r = pruefe{ preis = 170000, pct = 30, monate = 48, stufe = 2, n = 55, H = 0, umsatz = 0 }
-    ist(r, "nein", nil, nil, "C1: Trecker 170.000 ohne Einnahmen nein"); gruende(r, "gross", "einnahmen", "C1: Gruende Groesse und Einnahmen")
+    ist(r, "nein", nil, nil, "C1: Trecker 170.000 ohne Einnahmen nein"); gruende(r, "gross", "ausweg_gross", "C1: Gruende Groesse und kleines Geschaeft zu teuer")
     r = pruefe{ preis = 40000, pct = 30, monate = 48, stufe = 2, n = 55, H = 0, umsatz = 0 }
     ist(r, "zusage", 30, 48, "C2: Geraet 40.000 mit 30 % geht (kleiner Kredit)")
     -- Schwaeche aus der Gegenpruefung: KEIN grosser Trecker mit 50 % Anzahlung, auch nicht fuer den neuen Hof
     r = pruefe{ preis = 100000, pct = 50, monate = 48, stufe = 1, n = 50, H = 0, umsatz = 0 }
     ist(r, "nein", nil, nil, "C6: neuer schuldenfreier Hof ohne Einnahmen - Trecker 100.000 auch mit 50 % nein")
-    gruende(r, "einnahmen", "gross", "C6: Gruende Einnahmen und Groesse"); T.eq(r.knapp, false, "C6: nicht 'knapp'")
+    gruende(r, "ausweg_gross", "gross", "C6: Gruende kleines Geschaeft zu teuer und Groesse"); T.eq(r.knapp, false, "C6: nicht 'knapp'")
     r = pruefe{ preis = 235000, pct = 50, monate = 60, stufe = 2, n = 55, H = 0, umsatz = 0 }
     ist(r, "nein", nil, nil, "C7: Trecker 235.000 mit 50 % nein")
     r = pruefe{ preis = 60000, pct = 50, monate = 48, stufe = 2, n = 55, H = 0, umsatz = 0 }

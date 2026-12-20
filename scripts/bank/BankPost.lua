@@ -220,7 +220,9 @@ function P.auskunft(farmId, st, mgr)
     if b == nil or b.stufe == nil then return zeilen end
     local art = type(ab) == "table" and ab.art or b.abschluss
     if art == nil then
-        zeilen[1] = { text = "hw_bank_sb_ohne" }
+        -- bestellt, aber noch kein Abschluss (der Berater faengt im Januar an): das sagen, statt "mit einem Steuerberater ..."
+        local wahl = HW.plan.get(farmId, "steuerberater")
+        zeilen[1] = { text = (wahl == "ja" or wahl == "kanzlei") and "hw_bank_sb_bestellt" or "hw_bank_sb_ohne" }
         return zeilen
     end
     zeilen[#zeilen + 1] = { text = "hw_bank_sb_" .. (b.stufe >= 3 and "gut" or (b.stufe == 2 and "mittel" or "kritisch")) }

@@ -261,7 +261,7 @@
         <text name="hw_bank_vz_verwertung" text="Die Bank: Ihr Konto ist seit Monaten weit überzogen. Wir haben %s verwertet und %s gutgeschrieben."/>
         <text name="hw_bank_vz_zahlen_geld" text="Für den Rückstand von %s ist nicht genug Guthaben auf dem Konto."/>
         <text name="hw_bank_vz_rueckgabe_fehlt" text="%s ist gerade nicht auffindbar. Versuch es gleich noch einmal."/>
-        <text name="hw_bank_fin_z_rueckgabe_info" text="Bei freiwilliger Rückgabe rechnet die Bank etwa an"/>
+        <text name="hw_bank_fin_z_rueckgabe_info" text="Rückgabe: Bank rechnet etwa an"/>
         <text name="hw_bank_fin_z_gespraech_info" text="Mit der Bank reden: einmal je Vertrag. Länger zahlen kostet eine Gebühr und etwas mehr Zins."/>
         <text name="hw_bank_vz_zahlen_nichts" text="Es ist kein Rückstand offen."/>
         <text name="hw_bank_vz_zahlen_ok" text="Rückstand von %s bezahlt."/>
@@ -372,5 +372,7 @@
         <text name="hw_bank_row_zahlungen" text="Zahlungen"/>
         <text name="hw_bank_w_offen" text="offen"/>
         <text name="hw_bank_post_zusage" text="Finanzierung für %s zugesagt: Rate %s im Monat, %d Monate."/>
+        <text name="hw_bank_sb_bestellt" text="Dein Steuerberater ist bestellt. Sobald er den ersten Jahresabschluss für die Bank fertig hat (nach dem Jahreswechsel), erfährst du hier, wie die Bank deinen Hof sieht."/>
+        <text name="hw_bank_bon_g_ausweg_gross" text="Wir sehen bei Ihnen noch zu wenig regelmäßige Einnahmen. Das kleine, gut abgesicherte Geschäft gibt es nur für günstigere Geräte – dieses ist dafür zu teuer. Es hilft: ein günstigeres Gerät, Erträge über unser Konto zeigen oder Rücklagen bei uns fest anlegen."/>
     </texts>
 </l10n>

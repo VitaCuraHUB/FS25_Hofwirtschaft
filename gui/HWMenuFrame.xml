@@ -56,9 +56,10 @@
                             <Text profile="hwDetailHead" position="15px 0px" size="930px 32px" name="head"/>
                             <Text profile="hwDetailLeft" position="15px 0px" size="930px 32px" name="wide"/>
                             <Text profile="hwDetailLeft" position="15px 0px" size="760px 32px" name="long"/>
-                            <Text profile="hwDetailLeft" position="15px 0px" size="400px 32px" name="cell1"/>
-                            <Text profile="hwDetailLeft" position="425px 0px" size="330px 32px" name="cell2"/>
+                            <Text profile="hwDetailLeft" position="15px 0px" size="300px 32px" name="cell1"/>
+                            <Text profile="hwDetailLeft" position="330px 0px" size="430px 32px" name="cell2"/>
                             <Text profile="hwDetailRight" position="765px 0px" size="180px 32px" name="cell3"/>
+                            <RoundCorner profile="hwDetailLine" position="15px -31px" name="line"/>
                         </ListItem>
                     </SmoothList>
                     <ThreePartBitmap profile="hwSliderBoxLeft" position="970px -70px" size="6px 650px">

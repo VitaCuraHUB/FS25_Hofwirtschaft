@@ -164,3 +164,8 @@ Alle Zeilen im **Server**-Log (`[bank]`), sie enthalten Zahlen der Bank – nich
 - Server-Log je Brief: `Bankpost Hof 1: Brief hw_bank_post_zusage` usw. Fehlt die Zeile nach einer Zusage, wurde kein Brief geschrieben (Block B Schritt 4).
 - Testhilfen: `TEST: Hof 1: …` je Druck (wie bisher), dazu das Fenster. Neu: `Jahresgespraech jetzt gefuehrt`.
 - Darstellung: keine Logzeile. Bitte Bild der Einstufung und von Konto und Dispo schicken.
+
+## Nachtrag 0.4.93
+
+- Testhilfen schreiben weiter `TEST: Hof 1: …`; neu schreiben `einnahmen` und `alter` auch Briefe (`Bankpost Hof 1: Brief hw_bank_post_akte`), wenn sich die Akte ändert.
+- Keine Zeile zur Admin-Anmeldung mehr (Knopf entfernt).

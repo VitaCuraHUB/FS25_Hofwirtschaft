@@ -261,7 +261,7 @@
         <text name="hw_bank_vz_verwertung" text="The bank: Your account has been heavily overdrawn for months. We have sold %s and credited %s."/>
         <text name="hw_bank_vz_zahlen_geld" text="There is not enough credit in the account for the arrears of %s."/>
         <text name="hw_bank_vz_rueckgabe_fehlt" text="%s cannot be found right now. Try again in a moment."/>
-        <text name="hw_bank_fin_z_rueckgabe_info" text="On voluntary return the bank credits about"/>
+        <text name="hw_bank_fin_z_rueckgabe_info" text="Return: bank credits about"/>
         <text name="hw_bank_fin_z_gespraech_info" text="Talking to the bank: once per agreement. Paying longer costs a fee and slightly more interest."/>
         <text name="hw_bank_vz_zahlen_nichts" text="There are no arrears outstanding."/>
         <text name="hw_bank_vz_zahlen_ok" text="Arrears of %s paid."/>
@@ -372,5 +372,7 @@
         <text name="hw_bank_row_zahlungen" text="Payments"/>
         <text name="hw_bank_w_offen" text="outstanding"/>
         <text name="hw_bank_post_zusage" text="Financing for %s approved: instalment %s per month, %d months."/>
+        <text name="hw_bank_sb_bestellt" text="Your tax adviser is hired. Once he has the first annual accounts ready for the bank (after the turn of the year), you will learn here how the bank sees your farm."/>
+        <text name="hw_bank_bon_g_ausweg_gross" text="We don't yet see enough regular income from you. The small, well-secured deal is only available for cheaper machines – this one is too expensive for it. What helps: a cheaper machine, show income through our account, or place reserves with us as a fixed deposit."/>
     </texts>
 </l10n>

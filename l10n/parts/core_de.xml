@@ -80,7 +80,7 @@
         <text name="hw_core_btn_waehlen" text="Auswahl ändern"/>
         <text name="hw_core_btn_weitere" text="Weitere Aktionen"/>
         <text name="hw_core_admin_nur" text="Nur für Admins"/>
-        <text name="hw_core_admin_nur_text" text="Diese Seite ist für den Admin des Servers. Drück unten „Als Admin anmelden“ und gib das Passwort ein. Danach Menü schließen und neu öffnen."/>
+        <text name="hw_core_admin_nur_text" text="Diese Seite ist für den Admin des Servers. Melde dich in der Hofverwaltung des Spiels als Admin an (Spielmenü → Hofverwaltung, unten die Taste „Als Admin anmelden“, dann das Passwort). Danach Menü schließen und neu öffnen: Hier erscheinen die Testhilfen."/>
         <text name="hw_core_e_zeit" text="Zeitraffer"/>
         <text name="hw_core_e_zeit_text" text="Lässt die Zeit schnell bis zum nächsten Monatswechsel laufen und stellt danach das alte Tempo wieder ein. Nichts wird übersprungen."/>
         <text name="hw_core_e_intro" text="Einführungsphase"/>
@@ -140,7 +140,7 @@
         <text name="hw_core_admin_gesendet" text="Die Anmeldung ist abgeschickt. Schließe das Menü und öffne es neu. Bist du angemeldet, erscheinen hier die Testhilfen."/>
         <text name="hw_core_g_testhilfen" text="Testhilfen Bank (nur zum Testen)"/>
         <text name="hw_core_th_lage" text="Hof besser aussehen lassen"/>
-        <text name="hw_core_th_lage_text" text="Nur zum Testen. Mit den Knöpfen unten (Enter, Taste 1, Taste 2) trägst du für deinen Hof Dinge ein, die sonst Monate oder Jahre dauern würden. Nach jedem Druck kommt ein Fenster, das sagt, was sich geändert hat."/>
+        <text name="hw_core_th_lage_text" text="Nur zum Testen. Die Knöpfe unten tragen für deinen Hof ein, was sonst Monate oder Jahre dauern würde. Nach jedem Druck kommt ein Fenster, das sagt, was sich geändert hat. Für eine bessere Einstufung brauchst du BEIDES: gute Einnahmen UND „Ein Jahr länger Kunde sein“ – sonst bleibt die Bank bei „vorsichtig“, weil sie dich noch nicht lange kennt. Danach im Eintrag „Einstufung prüfen“ neu rechnen lassen."/>
         <text name="hw_core_th_einnahmen" text="12 Monate gute Einnahmen eintragen"/>
         <text name="hw_core_th_alter" text="Ein Jahr länger Kunde sein"/>
         <text name="hw_core_th_note" text="Einstufung jetzt neu rechnen"/>
@@ -148,10 +148,12 @@
         <text name="hw_core_th_ausfall_text" text="Nur zum Testen. Du brauchst eine laufende Fahrzeugfinanzierung. Erst „Eine Rate platzen lassen“, dann „Nächste Mahnstufe auslösen“ – viermal drücken: Erinnerung, Mahnung, letzte Warnung, Kündigung mit Abholung des Fahrzeugs. Die Mahnungen stehen nicht in der Akte, die Kündigung schon."/>
         <text name="hw_core_th_verzug" text="Eine Rate platzen lassen"/>
         <text name="hw_core_th_mahn" text="Nächste Mahnstufe auslösen"/>
-        <text name="hw_core_th_aufraeumen" text="Aufräumen und Lage ansehen"/>
-        <text name="hw_core_th_aufraeumen_text" text="Nur zum Testen. „Jahresgespräch jetzt führen“ spart dir das Warten bis Januar. „Alles zurücksetzen“ nimmt die Testlage zurück (Einnahmen, Akte, Rückstände, Mahnstufe, Dispo). Ein schon abgeholtes oder zurückgegebenes Fahrzeug und seine Restschuld bleiben. „Lage anzeigen“ sagt in Worten, wo dein Hof bei der Bank steht."/>
+        <text name="hw_core_th_aufraeumen" text="Jahresgespräch und Aufräumen"/>
+        <text name="hw_core_th_aufraeumen_text" text="Nur zum Testen. „Jahresgespräch jetzt führen“ spart dir das Warten bis Januar. „Alles zurücksetzen“ nimmt die Testlage zurück (Einnahmen, Akte, Rückstände, Mahnstufe, Dispo, Zähler für das kleine Geschäft). Ein schon abgeholtes oder zurückgegebenes Fahrzeug und seine Restschuld bleiben."/>
         <text name="hw_core_th_jahr" text="Jahresgespräch jetzt führen"/>
         <text name="hw_core_th_zurueck" text="Alles zurücksetzen"/>
         <text name="hw_core_th_status" text="Lage anzeigen"/>
+        <text name="hw_core_th_pruefen" text="Einstufung prüfen"/>
+        <text name="hw_core_th_pruefen_text" text="Nur zum Testen. „Einstufung jetzt neu rechnen“ lässt die Bank sofort neu rechnen und sagt dir im Fenster, ob und warum sich etwas ändert. „Lage anzeigen“ sagt in Worten, wo dein Hof bei der Bank steht."/>
     </texts>
 </l10n>

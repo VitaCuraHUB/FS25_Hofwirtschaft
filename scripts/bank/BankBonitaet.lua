@@ -430,7 +430,7 @@ function Q.pruefe(a, p)
     end
 
     -- Ausweg-Geschaeft: klein, hoch angezahlt, unabhaengig von Auslastung und Note
-    local auswegVerbraucht = false
+    local auswegVerbraucht, auswegGross = false, false
     do
         local monate = nil
         for _, m in ipairs(a.laufzeiten or {}) do
@@ -444,6 +444,8 @@ function Q.pruefe(a, p)
                 return antwort("gegen", w, { ausweg = true })
             end
             auswegVerbraucht = true
+        elseif w ~= nil and w.betrag > p.auswegKreditMax and (a.mahnStufe or 0) <= 1 and (a.auswegZahl or 0) < p.auswegJahr then
+            auswegGross = true      -- das kleine Geschaeft gaebe es, aber das Geraet ist dafuer zu teuer
         end
     end
 
@@ -474,6 +476,15 @@ function Q.pruefe(a, p)
                 gruende[#gruende + 1] = posten[2][1]
             end
         end
+    end
+    -- Hof ohne ausreichende Einnahmen und das Geraet ist fuer das kleine Geschaeft zu teuer: genau das sagen
+    -- (steht statt "zu wenig Einnahmen"; der Text nennt beides)
+    if auswegGross and stufe >= 1 then
+        local ersetzt = false
+        for i, g in ipairs(gruende) do
+            if g == "einnahmen" then gruende[i] = "ausweg_gross"; ersetzt = true end
+        end
+        if not ersetzt and #gruende < 2 then gruende[#gruende + 1] = "ausweg_gross" end
     end
     return antwort("nein", v, { gruende = gruende, knapp = stufe >= 1 and not v.deckel and v.A <= grenze + p.knapp / 100, stumm = stumm })
 end

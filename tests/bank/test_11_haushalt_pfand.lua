@@ -72,7 +72,7 @@ T.ok(aktion(1, "fz_antrag", { xml = KLEIN, anzahlung = 50, monate = 48 }, c), "m
 T.eq(st.fz[1].ausweg, 1, "als kleines Geschaeft vermerkt")
 T.ok(not aktion(1, "fz_antrag", { xml = TRECKER, anzahlung = 50, monate = 48 }, c), "ein Trecker fuer 100.000 nicht, auch nicht mit 50 %")
 local h1, h2 = Bank.grund(c)
-T.ok(h1 == "hw_bank_bon_g_hof" and h2 == "hw_bank_bon_g_einnahmen", "Gruende: Hofkredit und Einnahmen: " .. tostring(h1) .. ", " .. tostring(h2))
+T.ok(h1 == "hw_bank_bon_g_hof" and h2 == "hw_bank_bon_g_ausweg_gross", "Gruende: Hofkredit und kleines Geschaeft zu teuer: " .. tostring(h1) .. ", " .. tostring(h2))
 -- der Hof zeigt ordentlich Umsatz: die Tuer geht auf
 Bank.kunde(1, 30000, 2)
 T.ok(aktion(1, "fz_antrag", { xml = KLEIN, anzahlung = 30, monate = 48 }, c), "mit 30.000 Umsatz im Monat geht das Kleingeraet mit 30 %")

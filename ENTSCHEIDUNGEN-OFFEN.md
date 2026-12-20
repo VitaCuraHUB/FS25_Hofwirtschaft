@@ -186,3 +186,10 @@ Offen für Alex (Regelfrage, bewusst nicht geändert):
 
 - **F-22 Gebrauchte mit sehr niedrigem Verkaufswert (LEMKEN Juwel 6: Preis 8.100, Verkaufswert laut Spiel 465):** Die Bank rechnet ihre Sicherheit aus dem echten Verkaufswert (Quelle Spiel). Das kleine Geschäft (50 % Anzahlung, Kredit bis 20.000) gilt aber unabhängig von der Sicherheit; hier sind rund 4.000 so gut wie ungedeckt, und bei einem Verkauf muss der Hof den Rest aus der eigenen Kasse zahlen (Verkauf nur mit Ablösung). Vorschlag: Das kleine Geschäft nur, wenn der Verkaufswert mindestens ein Viertel des Kredits deckt; sonst Gegenangebot mit höherer Anzahlung oder Ablehnung mit „Das Gerät ist zu wenig wert". Entscheidung bei Alex.
 - **Bankpost war leer (Alex' Lauf):** Ursache nicht gefunden – der Monatsbrief entsteht nur bei eingezogenen Raten, und für Zusage und Dispo-Antwort gab es bis 0.4.91 keine Briefe. Beides steht jetzt in der Post; jeder Brief schreibt außerdem `Bankpost Hof n: Brief …` ins Server-Log.
+
+### Nachtrag 0.4.93 (nach Alex' Test von 0.4.92)
+
+- Admin-Anmeldung im Reiter Verwaltung entfernt (nicht belegbar, kein Eintrag im Server-Log); der Reiter nennt jetzt den Weg über die Hofverwaltung des Spiels.
+- Testhilfen: vier Einträge mit je zwei Knöpfen; das Fenster nach „Einstufung neu rechnen“ sagt, warum sich nichts bewegt (Alex hatte nur Einnahmen eingetragen, aber nicht „Ein Jahr länger Kunde sein“: die Bank kannte den Hof erst 3 Monate und setzt bis 6 Monate „vorsichtig“ als Obergrenze).
+- Briefe auch bei Testhilfen, wenn sich die Akte ändert. Steuerberater „bestellt“ steht jetzt in der Einstufung.
+- Ablehnung „kleines Geschäft zu teuer“ ist ein eigener Grund (Alex' REX 4 GT, 42.500 €: 50 % Anzahlung = 21.250 > Deckel 20.000). „Alles zurücksetzen“ leert den Zähler für das kleine Geschäft schon seit 0.4.91 (die Akte wird neu angelegt).

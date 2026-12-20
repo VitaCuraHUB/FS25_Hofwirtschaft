@@ -498,11 +498,11 @@ T.ok(T.logHas("Bankpost Hof 1: Brief hw_bank_post_zusage"), "und im Server-Log")
 local liste = HW.menu.entries(1, "admin", true)
 local th = {}
 for _, x in ipairs(liste) do if x.gruppe == "Testhilfen Bank (nur zum Testen)" then th[#th + 1] = x end end
-T.eq(#th, 3, "drei Eintraege 'Testhilfen Bank'")
+T.eq(#th, 4, "vier Eintraege Testhilfen Bank")
 T.eq(liste[1].kopf, true, "ganz oben, mit Ueberschrift"); T.eq(liste[1].titel, "Testhilfen Bank (nur zum Testen)", "Ueberschrift")
 local titel = {}
 for _, x in ipairs(th) do
-    T.ok(#x.actions <= 3, "hoechstens drei Knoepfe, kein verstecktes Menue: " .. x.titel)
+    T.ok(#x.actions <= 2, "hoechstens zwei Knoepfe, alle direkt in der Fussleiste: " .. x.titel)
     for _, a in ipairs(x.actions) do titel[#titel + 1] = a.titel end
 end
 local alle = table.concat(titel, "|")
@@ -510,8 +510,8 @@ T.ok(string.find(alle, "12 Monate gute Einnahmen eintragen", 1, true) and string
     and string.find(alle, "Nächste Mahnstufe auslösen", 1, true) and string.find(alle, "Alles zurücksetzen", 1, true), "Knoepfe in Alltagssprache: " .. alle)
 T.ok(string.find(alle, "einnahmen", 1, true) == nil and string.find(alle, "Modul", 1, true) == nil, "keine Kuerzel in den Knopfbeschriftungen")
 local nichtAdmin = HW.menu.entries(1, "admin", false)
-T.eq(#nichtAdmin, 1, "ohne Admin-Recht nur der Hinweis"); T.eq(nichtAdmin[1].actions[1].titel, "Als Admin anmelden", "mit Knopf zur Anmeldung")
-T.eq(nichtAdmin[1].actions[1].action.name, "admin_login", "der Knopf meldet an (lokal, geht nicht an den Server)")
+T.eq(#nichtAdmin, 1, "ohne Admin-Recht nur der Hinweis"); T.eq(#nichtAdmin[1].actions, 0, "kein Anmelde-Knopf mehr: der Hinweis nennt den Weg der Hofverwaltung")
+T.ok(string.find(nichtAdmin[1].text, "Hofverwaltung", 1, true) ~= nil, "Hinweis nennt die Hofverwaltung")
 -- Rueckmeldung nach dem Druck: Fenster mit Text und Lage
 local fenster = nil
 local altNotify = HW.notifyTo
@@ -524,3 +524,44 @@ admin("einnahmen"); admin("alter"); admin("note")
 st.bon.jahr = nil
 T.ok(string.find(admin("jahr"), "Jahresgespraech", 1, true) ~= nil and st.bon.jahr == HW.yearOf(HW.month()), "Testhilfe: Jahresgespraech jetzt fuehren")
 T.ok(brief("hw_bank_post_jahr_gut") ~= nil or brief("hw_bank_post_jahr_schlecht") ~= nil, "mit Brief in der Bankpost")
+
+-- ------------------------------------------------------------------ 0.4.93: Rueckmeldungen aus dem Test von 0.4.92
+-- Warum bewegt sich die Einstufung nicht? Punkte reichen, aber Kundenalter fehlt
+setup(0, 1)
+b = st.bon
+admin("einnahmen"); admin("einnahmen")
+local antwort = admin("note")
+T.ok(string.find(antwort, "Ein Jahr laenger Kunde sein", 1, true) ~= nil or b.stufe >= 2, "das Fenster sagt, was fehlt: " .. antwort)
+admin("alter"); admin("alter")
+antwort = admin("note")
+T.ok(b.stufe >= 2, "mit Einnahmen UND Kundenalter steigt die Einstufung (" .. b.stufe .. ")")
+-- Testhilfen schreiben Briefe, wenn sich die Akte aendert
+setup(0, 1)
+st.post = {}
+admin("einnahmen")
+local akteBrief = false
+for _, p in ipairs(st.post) do if p.text.key == "hw_bank_post_akte" then akteBrief = true end end
+T.ok(akteBrief, "neue Akte-Saetze: Brief 'Neu in deiner Akte'")
+-- Steuerberater bestellt
+setup(40000, 2)
+HW.plan.choices = HW.plan.choices or {}
+HW.plan.entries.steuerberater = HW.plan.entries.steuerberater or { key = "steuerberater", start = "nein", optionen = { "nein", "ja", "kanzlei" } }
+HW.plan.choices[1] = { steuerberater = "ja" }
+local sbz = P.auskunft(1, st, mgr)
+T.ok(sbz[1] ~= nil and sbz[1].text == "hw_bank_sb_bestellt", "Steuerberater bestellt, noch kein Abschluss: 'ist bestellt'")
+HW.plan.choices[1] = { steuerberater = "nein" }
+sbz = P.auskunft(1, st, mgr)
+T.ok(sbz[1] ~= nil and sbz[1].text == "hw_bank_sb_ohne", "ohne Steuerberater: der alte Hinweis")
+-- kleines Geschaeft: zu teures Geraet nennt genau diesen Grund; Zaehler wird von 'zurueck' geleert
+setup(0, 1)
+Bank.kredit(1, 500000, 120, 4)
+B.akte.auffrischen(1)
+g_storeManager.items["data/vehicles/test/rex.xml"] = { xmlFilename = "data/vehicles/test/rex.xml", price = 70000, name = "Rex", species = "vehicle" }
+g_storeManager.items["data/vehicles/test/klein.xml"] = { xmlFilename = "data/vehicles/test/klein.xml", price = 30000, name = "Klein", species = "vehicle" }
+T.ok(not aktion(1, "fz_antrag", { xml = "data/vehicles/test/rex.xml", anzahlung = 30, monate = 48, cfg = {} }, conn), "70.000 mit 30 %: abgelehnt")
+local g1, g2 = Bank.grund(conn)
+T.ok(g1 == "hw_bank_bon_g_hof" or g1 == "hw_bank_bon_g_ausweg_gross" or g2 == "hw_bank_bon_g_ausweg_gross", "ein Grund nennt das kleine Geschaeft: " .. tostring(g1) .. ", " .. tostring(g2))
+T.ok(aktion(1, "fz_antrag", { xml = "data/vehicles/test/klein.xml", anzahlung = 50, monate = 24, cfg = {} }, conn), "ein Geraet unter dem Deckel geht als kleines Geschaeft")
+T.eq(#st.bon.ausweg, 1, "der Zaehler steht auf 1")
+admin("zurueck")
+T.eq(#st.bon.ausweg, 0, "Alles zuruecksetzen leert den Zaehler fuer das kleine Geschaeft")

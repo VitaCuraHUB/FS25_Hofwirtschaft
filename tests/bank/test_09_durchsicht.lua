@@ -80,7 +80,7 @@ c = Stub.newConnection(1, false)
 T.ok(not aktion(1, "fz_antrag", { xml = XML, anzahlung = 0, monate = 24 }), "S5: Hof ohne Einnahmen, 0 % Anzahlung: abgelehnt")
 T.ok(not aktion(1, "fz_antrag", { xml = XML, anzahlung = 50, monate = 24 }), "S5: Trecker 100.000 auch mit 50 % nicht")
 local g1, g2 = Bank.grund(c)
-T.ok(g1 == "hw_bank_bon_g_gross" and g2 == "hw_bank_bon_g_einnahmen", "S5: Gruende: zu gross, zu wenig Einnahmen")
+T.ok(g1 == "hw_bank_bon_g_gross" and g2 == "hw_bank_bon_g_ausweg_gross", "S5: Gruende: zu gross, fuers kleine Geschaeft zu teuer")
 -- offene Raten: Mahnung, dann Sperre
 -- ------------------------------------------------------------------ S6: Hof-Recht und Serverregeln
 setup()

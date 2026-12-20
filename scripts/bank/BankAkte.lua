@@ -594,6 +594,38 @@ function A.testAlter(farmId, st)
 end
 
 -- "monat": Einstufung so rechnen, als waere ein Monatswechsel gewesen (die Note steigt sonst erst nach zwei Monatswechseln)
+-- Fuehrt eine Testhilfe aus und schreibt danach die Briefe, die auch ein Monatswechsel schriebe (neue Akte-Saetze,
+-- Wechsel der Einstufung) - sonst sieht der Tester in der Bankpost nichts von dem, was er eingetragen hat.
+function A.mitBrief(farmId, st, mgr, fn)
+    local b = A.von(farmId, st)
+    local vorher = { stufe = b.stufe, saetze = b.saetze }
+    local text = fn()
+    A.rechne(farmId, st, mgr, HW.month(), false)
+    B.post.monat(farmId, st, mgr, HW.month(), vorher, {})
+    return text
+end
+
+-- Warum bewegt sich die Einstufung nicht? In Worten, ohne Zahlen der Bank.
+function A.warumNicht(b, p)
+    local pot = 0
+    for s2 = 1, 4 do
+        if b.n >= p.schwellen[s2 + 1] then pot = s2 end
+    end
+    if pot > b.stufe then
+        if b.alter < p.alter[b.stufe + 2] then
+            return " Die Punkte reichen schon fuer eine bessere Einstufung, aber die Bank kennt dich erst kurz: Druecke im Eintrag 'Hof besser aussehen lassen' auch 'Ein Jahr laenger Kunde sein', dann hier noch einmal 'Einstufung pruefen'."
+        end
+        if pot >= 4 and #b.beendet == 0 then
+            return " Fuer die beste Einstufung fehlt noch ein sauber beendeter Kredit: 'Ein Jahr laenger Kunde sein' traegt einen ein."
+        end
+        return " Die bessere Einstufung kommt, sobald sie zwei Monatswechsel in Folge erreicht ist."
+    end
+    if b.stufe < 4 then
+        return " Es fehlen noch Punkte: gute Einnahmen eintragen und laenger Kunde sein."
+    end
+    return ""
+end
+
 function A.testNote(farmId, st, mgr)
     local b = A.von(farmId, st)
     local vorher = { stufe = b.stufe, saetze = b.saetze }
@@ -602,7 +634,7 @@ function A.testNote(farmId, st, mgr)
     -- dieselben Briefe wie am Monatswechsel (Durchsicht M8)
     B.post.monat(farmId, st, mgr, HW.month(), vorher, {})
     HW.log(B.ID, string.format("TEST: Hof %d: Einstufung neu gerechnet: %s (Punkte %.1f)", farmId, Q.NOTEN[b.stufe + 1], b.n))
-    return "TESTHILFE: Einstufung neu gerechnet - siehe Bank und Vertraege und die Bankpost."
+    return "TESTHILFE: Einstufung neu gerechnet." .. A.warumNicht(b, A.p())
 end
 
 -- "jahr": das Jahresgespraech jetzt fuehren, ohne bis Januar zu warten

@@ -50,6 +50,12 @@
         <imageColor value="0 0 0 0" />
         <imageSelectedColor value="0 0 0 0" />
     </Profile>
+    <!-- feine Linie unter Zeilen mit Wert und unter Ueberschriften (Bauart wie die Trennlinien in BankCredit) -->
+    <Profile name="hwDetailLine" extends="baseReference" with="anchorTopLeft">
+        <size value="930px 1px"/>
+        <color value="0.30 0.30 0.30 1"/>
+        <cornerSize value="0"/>
+    </Profile>
     <Profile name="hwDetailLeft" extends="hwCellLeft">
         <textSelectedColor value="$preset_fs25_colorMainLight" />
     </Profile>
