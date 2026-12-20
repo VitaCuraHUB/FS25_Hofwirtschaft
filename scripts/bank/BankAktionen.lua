@@ -257,7 +257,7 @@ end
 
 -- ------------------------------------------------------------------ Verteiler
 
-function B.onAction(farmId, name, args, isAdmin)
+function B.onAction(farmId, name, args, isAdmin, connection)
     if not HW.isServer() or farmId == nil or farmId <= 0 then return false end
     args = type(args) == "table" and args or {}
     local mgr = B.manager()
@@ -273,10 +273,15 @@ function B.onAction(farmId, name, args, isAdmin)
     elseif name == "festgeld_aufloesen" then
         ergebnis = festgeldAufloesen(farmId, st, args.id or args[1])
     elseif name == "fz_antrag" then
-        return B.finanz.antrag(farmId, args)
-    elseif name == "fz_sonder" then
-        return B.finanz.sonder(farmId, args.id, args.betrag)
-    elseif name == "fz_abloesen" then
+        return B.finanz.antrag(farmId, args, connection)
+    elseif name == "fz_sonder" or name == "fz_abloesen" then
+        -- Geld des Hofs an die Bank: nur mit dem Hof-Recht fuer Ueberweisungen (Durchsicht S6)
+        if not HW.net.hasPermission(connection, farmId, "TRANSFER_MONEY") then
+            HW.log(B.ID, string.format("Hof %d: %s abgelehnt (kein Recht 'Geld ueberweisen' im Hof)", farmId, name))
+            HW.notify(farmId, "hinweis", "hw_bank_fin_recht_geld")
+            return false
+        end
+        if name == "fz_sonder" then return B.finanz.sonder(farmId, args.id, args.betrag) end
         return B.finanz.abloesen(farmId, args.id)
     elseif name == "fahrzeugkredit" then
         ergebnis = fahrzeugkredit(farmId, st, mgr, args.betrag or args[1], args.jahre or args[2])

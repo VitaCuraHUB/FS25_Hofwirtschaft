@@ -170,5 +170,15 @@
         <text name="hw_bank_row_hofkredite_keine" text="You have no farm loan."/>
         <text name="hw_bank_fin_z_verkauf" text="Sale proceeds today about"/>
         <text name="hw_bank_fin_keine" text="You have no financed vehicle. To finance one, pick a vehicle in the shop and click Finance in the purchase window."/>
+        <text name="hw_bank_fin_recht" text="You do not have the right to buy vehicles in this farm. The farm owner can grant it."/>
+        <text name="hw_bank_fin_recht_geld" text="You do not have the right to transfer money in this farm. The farm owner can grant it."/>
+        <text name="hw_bank_fin_regeln" text="The server rules do not allow your farm to buy this vehicle - not by financing either."/>
+        <text name="hw_bank_fin_geaendert" text="The offer has changed. Please close the purchase window, open it again and ask once more."/>
+        <text name="hw_bank_fin_gross" text="The bank does not finance that much for a single vehicle (at most %s). A larger down payment helps."/>
+        <text name="hw_bank_fin_summe" text="With this financing your vehicle debt would be higher than the bank allows (at most %s). Repay first or pay more up front."/>
+        <text name="hw_bank_fin_neu" text="The bank has not known your farm long enough. For the first financing it asks for at least %s %% down payment."/>
+        <text name="hw_bank_fin_neu_eine" text="The bank has not known your farm long enough. Until then there is only one financing at a time."/>
+        <text name="hw_bank_fin_mahnung" text="Reminder from the bank: two instalments in a row are unpaid for %s. Until they are paid there is no new financing. At the third unpaid instalment the bank blocks all loans."/>
+        <text name="hw_bank_fin_sperre" text="Credit block: three instalments in a row are unpaid for %s. The bank grants no loans and no financing until an instalment is paid again."/>
     </texts>
 </l10n>

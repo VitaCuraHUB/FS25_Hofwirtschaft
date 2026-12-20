@@ -101,7 +101,9 @@ function B.ratenBestand(farmId, repository)
     for _, loan in pairs(B.kredite(farmId, repository)) do
         total = total + B.rateVon(loan, 1)
     end
-    -- Fahrzeugfinanzierungen der Hofwirtschaft zaehlen mit: beide Kreditarten sehen sich gegenseitig
+    -- Fahrzeugfinanzierungen der Hofwirtschaft zaehlen mit: beide Kreditarten sehen sich gegenseitig.
+    -- Auf dem Spieler-PC kommt die Summe aus dem Abgleich (sonst zeigt BankCredits Assistent dort "genehmigt",
+    -- waehrend der Server ablehnt - Durchsicht M1).
     if B.finanz ~= nil then total = total + B.finanz.raten(farmId) end
     return total
 end
@@ -194,7 +196,8 @@ function B.sicht(farmId)
     if farmId == nil or farmId <= 0 then return nil end
     if HW.isServer() then
         local st = B.hof(farmId)
-        return { score = st.score, sperre = st.sperre, festgeld = B.festgeldSumme(st), schnitt = st.schnitt, monate = st.monate }
+        return { score = st.score, sperre = st.sperre, festgeld = B.festgeldSumme(st), schnitt = st.schnitt, monate = st.monate,
+            fzRaten = B.finanz ~= nil and B.finanz.raten(farmId) or 0, fzRest = B.finanz ~= nil and B.finanz.restSumme(farmId) or 0 }
     end
     return B.client[farmId]
 end
@@ -206,12 +209,18 @@ function B.encodeState(farmId)
     local st = B.farms[farmId]
     if st == nil then return HW.codec.encode({ v = 1 }) end
     local fz = {}
+    local raten, restSumme = 0, 0
     for _, f in ipairs(st.fz or {}) do
-        if f.uid ~= nil and f.uid ~= "" then fz[f.uid] = { rest = f.rest, name = f.name } end
+        raten, restSumme = raten + (f.rate or 0), restSumme + (f.rest or 0)
+        if f.uid ~= nil and f.uid ~= "" then
+            -- oid = Objekt-Nummer im Netz: nur darueber findet der Spieler-PC das Fahrzeug sicher (Durchsicht S3)
+            local vehicle = HW.vehicles.find(farmId, f.uid)
+            fz[f.uid] = { rest = f.rest, name = f.name, oid = vehicle ~= nil and HW.vehicles.objectId(vehicle) or nil }
+        end
     end
     return HW.codec.encode({
         v = 1, score = st.score, sperre = st.sperre, festgeld = B.festgeldSumme(st),
-        schnitt = st.schnitt, monate = st.monate, fz = fz,
+        schnitt = st.schnitt, monate = st.monate, fz = fz, fzRaten = raten, fzRest = restSumme,
     })
 end
 
@@ -225,7 +234,8 @@ function B.applyState(farmId, text)
     B.client[farmId] = {
         score = data.score, sperre = data.sperre == true, festgeld = tonumber(data.festgeld) or 0,
         schnitt = tonumber(data.schnitt) or 0, monate = tonumber(data.monate) or 0,
-        fz = type(data.fz) == "table" and data.fz or {},      -- uid -> { rest, name }: fuer das Fenster vor dem Verkauf
+        fz = type(data.fz) == "table" and data.fz or {},      -- uid -> { rest, name, oid }: fuer das Fenster vor dem Verkauf
+        fzRaten = tonumber(data.fzRaten) or 0, fzRest = tonumber(data.fzRest) or 0,
     }
 end
 

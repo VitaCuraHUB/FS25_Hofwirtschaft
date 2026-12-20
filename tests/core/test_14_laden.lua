@@ -30,8 +30,18 @@ T.ok(HW.shop.setProvider("probe", provider()), "Anbieter angemeldet")
 screen:setStoreItem(item)
 T.eq(#screen.buyButton.parent.children, 1, "beim zweiten Fahrzeug kein zweiter Knopf")
 T.eq(btn.visible, true, "mit Anbieter sichtbar"); T.eq(btn.disabled, false, "und aktiv")
-screen:setStoreItem({ xmlFilename = XML, price = 5, species = "vehicle", saleItem = {} })
-T.eq(btn.disabled, true, "Gebrauchtmarkt-Angebot: keine Finanzierung")
+screen:setStoreItem({ xmlFilename = XML, price = 5, species = "vehicle" }, nil, { preis = 5 })
+T.eq(btn.disabled, true, "Gebrauchtmarkt-Angebot: keine Finanzierung"); T.eq(btn.visible, false, "Knopf dort gar nicht zu sehen")
+Stub.toServer, Stub.dialog, g_gui.shown = {}, nil, nil
+btn.onClickCallback()
+T.ok(g_gui.shown == nil and Stub.dialog == nil, "auch ein Klick oeffnet dort nichts")
+screen:setStoreItem(item, { configFileName = XML }, nil)
+T.eq(btn.disabled, true, "Umbau eines eigenen Fahrzeugs in der Werkstatt: keine Finanzierung"); T.eq(btn.visible, false, "Knopf nicht zu sehen")
+screen:setStoreItem(item)
+T.ok(btn.visible == true and btn.disabled == false, "Neukauf danach: Knopf wieder da")
+T.eq(screen:updateButtons(item, { configFileName = XML }, nil), "knoepfe", "Auffrischen der Knoepfe laeuft weiter")
+T.ok(btn.visible == false and screen.hwNeukauf == false, "Auffrischen im Umbau schaltet den Knopf ab")
+screen:setStoreItem(item)
 screen:setStoreItem({ xmlFilename = "x", price = 5, species = "handTool" })
 T.eq(btn.disabled, true, "kein Fahrzeug: keine Finanzierung")
 
@@ -60,8 +70,8 @@ T.eq(#Stub.toServer, 0, "vor dem Bestaetigen geht nichts zum Server")
 dlg:onClickOk()
 local sent = HW.codec.decode(Stub.toServer[1].event.argText)
 T.ok(sent.xml == XML and sent.anzahlung == 20 and sent.monate == 24, "Bestaetigen: Antrag mit Fahrzeug, Anzahlung und Laufzeit")
-T.ok(sent.cfg.motor == 2 and sent.cfg.farbe == "rot" and sent.cfg.objekt == nil, "gewaehlte Ausstattung reist mit (nur einfache Werte)")
-T.eq(sent.preis, nil, "kein Preis vom Spieler-PC - den rechnet der Server")
+T.ok(sent.cfg.motor == 2 and sent.cfg.farbe == nil and sent.cfg.objekt == nil, "gewaehlte Ausstattung reist mit (nur Name -> ganze Zahl)")
+T.ok(type(sent.preis) == "number" and type(sent.rate) == "number", "gezeigter Preis und gezeigte Rate reisen mit - der Server vergleicht sie mit seiner Rechnung")
 T.eq(dlg.closed, 1, "Fenster schliesst sich")
 Stub.toServer = {}
 btn.onClickCallback(); dlg:onClickBack()
@@ -84,6 +94,23 @@ fragen = {}; Stub.toServer = {}
 btn.onClickCallback(); fragen[1].cb(0)
 T.eq(#fragen, 1, "Abbruch bei der Anzahlung: keine weitere Frage"); T.eq(#Stub.toServer, 0, "nichts gesendet")
 Stub.dialogShowFails = false
+-- M7 der Durchsicht: das Spiel wirft bei einem kaputten Fenster nicht - showDialog liefert nur nichts
+Stub.dialogShowNil = true
+fragen = {}; Stub.toServer = {}
+Stub.log = {}
+btn.onClickCallback()
+T.eq(#fragen, 1, "showDialog liefert nichts: Rueckfall auf die Auswahllisten statt 'nichts passiert'")
+Stub.dialogShowNil = false
+-- und loadGui wirft bei einem Fehler im XML nicht: ohne Auswahlfelder gilt das Fenster als nicht geladen
+HW.shop.dialog = nil
+Stub.dialogLoadSilent = true
+T.ok(not HW.shop.loadDialog(), "Fenster ohne Auswahlfelder: nicht geladen")
+fragen = {}
+btn.onClickCallback()
+T.eq(#fragen, 1, "stiller Ladefehler: Rueckfall auf die Auswahllisten")
+Stub.dialogLoadSilent = false
+T.ok(HW.shop.loadDialog(), "danach laedt das Fenster wieder")
+fragen = {}
 -- Bestaetigungsfenster VOR dem Verkauf (alle Verkaufswege schicken auf dem Spieler-PC ein SellVehicleEvent)
 T.ok(HW.vehicles.confirmHooked, "Client: Huelle am Senden zum Server gesetzt")
 local sc = g_client:getServerConnection()

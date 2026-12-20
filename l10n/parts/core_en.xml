@@ -122,5 +122,6 @@
         <text name="hw_core_g_module" text="Modules"/>
         <text name="hw_core_due_summe" text="Total this month"/>
         <text name="hw_core_due_jetzt" text="%s (next month change)"/>
+        <text name="hw_core_fin_d_hinweis" text="Colour and licence plate come as standard. You can change both in the workshop afterwards."/>
     </texts>
 </l10n>

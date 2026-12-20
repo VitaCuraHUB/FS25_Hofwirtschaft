@@ -6,7 +6,7 @@
 -- S = nur Server, C = nur Client, SC = beide. Jeder Aufruf eines Moduls durch den Kern laeuft in pcall.
 
 HW = {
-    VERSION = "0.3.93",
+    VERSION = "0.3.94",
     API = 3,
     modules = {},       -- id -> Definition
     moduleOrder = {},   -- Reihenfolge der Anmeldung
@@ -421,7 +421,12 @@ local function dec(s, pos)
         local stop = string.find(s, ";", pos, true)
         if stop == nil then error("codec: ; fehlt") end
         local body = string.sub(s, pos + 1, stop - 1)
-        if c == "n" then return tonumber(body), stop + 1 end
+        if c == "n" then
+            -- nur endliche Zahlen: "nan" und "inf" kaemen sonst als Rechenwert bis in die Module (Durchsicht S4)
+            local zahl = tonumber(body)
+            if zahl == nil or zahl ~= zahl or zahl == math.huge or zahl == -math.huge then error("codec: ungueltige Zahl") end
+            return zahl, stop + 1
+        end
         if c == "b" then return body == "1", stop + 1 end
         local n = tonumber(body)
         local t = {}

@@ -170,5 +170,15 @@
         <text name="hw_bank_row_hofkredite_keine" text="Du hast keinen Hofkredit."/>
         <text name="hw_bank_fin_z_verkauf" text="Verkaufserlös heute etwa"/>
         <text name="hw_bank_fin_keine" text="Du hast kein finanziertes Fahrzeug. Finanzieren kannst du im Laden: Fahrzeug auswählen und im Kauffenster auf Finanzieren klicken."/>
+        <text name="hw_bank_fin_recht" text="Du hast in diesem Hof nicht das Recht, Fahrzeuge zu kaufen. Der Hofbesitzer kann es dir geben."/>
+        <text name="hw_bank_fin_recht_geld" text="Du hast in diesem Hof nicht das Recht, Geld zu überweisen. Der Hofbesitzer kann es dir geben."/>
+        <text name="hw_bank_fin_regeln" text="Die Serverregeln erlauben deinem Hof den Kauf dieses Fahrzeugs nicht – auch nicht per Finanzierung."/>
+        <text name="hw_bank_fin_geaendert" text="Das Angebot hat sich geändert. Bitte das Kauffenster schließen, neu öffnen und noch einmal anfragen."/>
+        <text name="hw_bank_fin_gross" text="So viel finanziert die Bank für ein einzelnes Fahrzeug nicht (höchstens %s). Mehr Anzahlung hilft."/>
+        <text name="hw_bank_fin_summe" text="Mit dieser Finanzierung wären deine Fahrzeugschulden höher, als die Bank erlaubt (höchstens %s). Erst tilgen oder mehr anzahlen."/>
+        <text name="hw_bank_fin_neu" text="Die Bank kennt deinen Hof noch nicht lange genug. Für die erste Finanzierung verlangt sie mindestens %s %% Anzahlung."/>
+        <text name="hw_bank_fin_neu_eine" text="Die Bank kennt deinen Hof noch nicht lange genug. Bis dahin gibt es nur eine Finanzierung auf einmal."/>
+        <text name="hw_bank_fin_mahnung" text="Mahnung der Bank: Für %s sind zwei Raten in Folge offen. Bis sie bezahlt sind, gibt es keine neue Finanzierung. Bei der dritten offenen Rate sperrt die Bank alle Kredite."/>
+        <text name="hw_bank_fin_sperre" text="Kreditsperre: Für %s sind drei Raten in Folge offen. Die Bank gibt keine Kredite und keine Finanzierung mehr, bis wieder eine Rate bezahlt ist."/>
     </texts>
 </l10n>

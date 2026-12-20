@@ -122,5 +122,6 @@
         <text name="hw_core_g_module" text="Module"/>
         <text name="hw_core_due_summe" text="Summe in diesem Monat"/>
         <text name="hw_core_due_jetzt" text="%s (nächster Monatswechsel)"/>
+        <text name="hw_core_fin_d_hinweis" text="Farbe und Kennzeichen kommen in Standard. Beides kannst du danach in der Werkstatt ändern."/>
     </texts>
 </l10n>

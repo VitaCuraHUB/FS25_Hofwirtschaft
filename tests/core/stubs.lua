@@ -164,8 +164,23 @@ function Stub.buy(farmId, preis, o)
 end
 SellVehicleEvent = {}
 local SellVehicleEvent_mt = Class(SellVehicleEvent)
-function SellVehicleEvent.new(vehicle, price) return setmetatable({ vehicle = vehicle, sellPrice = price }, SellVehicleEvent_mt) end
-function SellVehicleEvent:writeStream() end
+function SellVehicleEvent.new(vehicle, price, multiplier, isDirectSell) return setmetatable({ vehicle = vehicle, sellPrice = price, multiplier = multiplier, isDirectSell = isDirectSell }, SellVehicleEvent_mt) end
+SellVehicleEvent.SELL_NO_PERMISSION = 3
+-- wie im Spiel: fuenf Werte, sonst scheitert das Schreiben
+function SellVehicleEvent.newServerToClient(state, sellPrice, isDirectSell, isOwned, ownerFarmId)
+    local e = setmetatable({ state = state, sellPrice = sellPrice, isDirectSell = isDirectSell, isOwned = isOwned, ownerFarmId = ownerFarmId, antwort = true }, SellVehicleEvent_mt)
+    return e
+end
+EconomyManager = { DIRECT_SELL_MULTIPLIER = 1.2 }
+NetworkUtil = { getObjectId = function(v) return type(v) == "table" and v.objectId or nil end }
+Farm.PERMISSION = { BUY_VEHICLE = "buyVehicle", SELL_VEHICLE = "sellVehicle", TRANSFER_MONEY = "transferMoney" }
+function g_currentMission:getHasPlayerPermission(perm, connection, farmId)
+    if Stub.permThrows then error("Rechte kaputt") end
+    return not (type(connection) == "table" and connection.verboten ~= nil and connection.verboten[perm])
+end
+function SellVehicleEvent:writeStream()
+    if self.antwort and (self.sellPrice == nil or self.isDirectSell == nil or self.isOwned == nil or self.ownerFarmId == nil) then error("Antwort unvollstaendig") end
+end
 function SellVehicleEvent:run(connection)
     if Stub.sellThrows then error("Verkauf wirft") end
     if self.sellPrice ~= nil and self.sellPrice ~= 0 then
@@ -211,14 +226,17 @@ function MessageDialog:close() self.closed = (self.closed or 0) + 1 end
 function g_gui:showDialog(name)
     if Stub.dialogShowFails then error("Dialog nicht anzeigbar") end
     self.shown = name
+    if Stub.dialogShowNil then return nil end
     self.loaded[name]:onOpen()
+    return self.loaded[name]
 end
 function g_gui:loadGui(path, name, frame)
     self.loaded[name] = frame
     if name == "HWFinanzDialog" then
         if Stub.dialogLoadFails then error("XML kaputt") end
+        if Stub.dialogLoadSilent then return end       -- wie im Spiel: Fehler im XML, loadGui wirft nicht
         local function option() return { state = 1, setTexts = function(o, t) o.texts = t end, setState = function(o, i) o.state = i end, getState = function(o) return o.state end } end
-        for _, id in ipairs({ "hwfTitle", "hwfPrice", "hwfLabelAnz", "hwfLabelLz", "hwfLine1", "hwfLine2", "hwfLine3", "hwfLine4", "hwfLine5", "hwfOk", "hwfBack" }) do frame[id] = fakeText() end
+        for _, id in ipairs({ "hwfTitle", "hwfPrice", "hwfLabelAnz", "hwfLabelLz", "hwfLine1", "hwfLine2", "hwfLine3", "hwfLine4", "hwfLine5", "hwfLine6", "hwfOk", "hwfBack" }) do frame[id] = fakeText() end
         frame.hwfAnz, frame.hwfLz = option(), option()
         frame:onLoad()
         return
@@ -257,7 +275,7 @@ g_currentMission.vehicleSystem = { vehicles = {} }
 g_currentMission.storeSpawnPlaces, g_currentMission.usedStorePlaces = {}, {}
 function Stub.vehicle(farmId, xml, price)
     Stub.vehicleNr = (Stub.vehicleNr or 0) + 1
-    local v = { configFileName = xml, ownerFarmId = farmId, price = price, uniqueId = "fz" .. Stub.vehicleNr, sellPrice = math.floor(price * 0.8) }
+    local v = { configFileName = xml, ownerFarmId = farmId, price = price, uniqueId = "fz" .. Stub.vehicleNr, sellPrice = math.floor(price * 0.8), objectId = 500 + Stub.vehicleNr }
     function v:getSellPrice() return self.sellPrice end
     function v:getFullName() return "Fahrzeug " .. self.uniqueId end
     function v:getOwnerFarmId() return self.ownerFarmId end
@@ -295,7 +313,8 @@ function ShopConfigScreen.new()
     end
     return setmetatable({ buyButton = button("buyButton"), configurations = {} }, SCS_mt)
 end
-function ShopConfigScreen:setStoreItem(storeItem) self.storeItem = storeItem; return "orig" end
+function ShopConfigScreen:setStoreItem(storeItem, vehicle, saleItem) self.storeItem = storeItem; self.saleItem = saleItem; return "orig" end
+function ShopConfigScreen:updateButtons(storeItem, vehicle, saleItem) return "knoepfe" end
 InfoDialog = { show = function(text) Stub.info = text end }
 
 g_storeManager = { items = {} }

@@ -46,7 +46,8 @@ function S.screenConfig(screen)
     local cfg = {}
     pcall(function()
         for key, v in pairs(screen.configurations or {}) do
-            if type(key) == "string" and (type(v) == "number" or type(v) == "string") then cfg[key] = v end
+            -- nur Name -> ganze Zahl: so prueft und laedt der Server die Ausstattung (Farbdaten und Kennzeichen reisen nicht mit)
+            if type(key) == "string" and type(v) == "number" and v >= 1 and v == math.floor(v) then cfg[key] = v end
         end
     end)
     return cfg
@@ -77,7 +78,7 @@ local function createDialog()
     local cls = {}
     local mt = Class(cls, MessageDialog)
     local dlg = MessageDialog.new(nil, mt)
-    local IDS = { "hwfTitle", "hwfPrice", "hwfLabelAnz", "hwfAnz", "hwfLabelLz", "hwfLz", "hwfLine1", "hwfLine2", "hwfLine3", "hwfLine4", "hwfLine5", "hwfOk", "hwfBack" }
+    local IDS = { "hwfTitle", "hwfPrice", "hwfLabelAnz", "hwfAnz", "hwfLabelLz", "hwfLz", "hwfLine1", "hwfLine2", "hwfLine3", "hwfLine4", "hwfLine5", "hwfLine6", "hwfOk", "hwfBack" }
 
     function cls:onLoad()
         MessageDialog.onLoad(self)
@@ -111,6 +112,7 @@ local function createDialog()
         set(self.hwfLabelAnz, T("hw_core_fin_d_label_anz"))
         set(self.hwfLabelLz, T("hw_core_fin_d_label_lz"))
         set(self.hwfOk, T("hw_core_fin_d_ok"))
+        set(self.hwfLine6, T("hw_core_fin_d_hinweis"))
         local anz, lz = {}, {}
         for i, pct in ipairs(ctx.stufen.anzahlungen) do anz[i] = T("hw_core_fin_d_anz_wahl", pct, HW.menu.cell({ geld = math.floor(ctx.preis * pct / 100 + 0.5) })) end
         for i, m in ipairs(ctx.stufen.laufzeiten) do lz[i] = T("hw_core_fin_d_lz_wahl", m) end
@@ -139,10 +141,12 @@ local function createDialog()
 
     function cls:onClickOk()
         local ctx = self.hwCtx
-        local pct, monate = self:hwAngebot()
+        local pct, monate, a = self:hwAngebot()
         self:close()
         if ctx ~= nil then
-            HW.net.sendAction(ctx.provider.modul, ctx.provider.aktion, { xml = ctx.xml, anzahlung = pct, monate = monate, cfg = ctx.cfg or {} })
+            -- Preis und Rate, die der Spieler gesehen hat, reisen mit: weicht die Rechnung des Servers ab, lehnt er ab
+            HW.net.sendAction(ctx.provider.modul, ctx.provider.aktion, { xml = ctx.xml, anzahlung = pct, monate = monate, cfg = ctx.cfg or {},
+                preis = ctx.preis, rate = a.rate })
         end
     end
 
@@ -159,6 +163,8 @@ function S.loadDialog()
     local ok, err = pcall(function()
         local dlg = createDialog()
         g_gui:loadGui(HW.dir .. "gui/HWFinanzDialog.xml", "HWFinanzDialog", dlg)
+        -- loadGui wirft bei einem Fehler im XML nicht: ohne die Auswahlfelder ist das Fenster nicht brauchbar
+        if dlg.hwfAnz == nil or dlg.hwfLz == nil then error("Auswahlfelder fehlen nach dem Laden (Fehler im XML oder in einem Profil)") end
         S.dialog = dlg
     end)
     if not ok then
@@ -181,9 +187,11 @@ function S.start(storeItem, preis, cfg)
     if S.loadDialog() then
         S.dialog.hwCtx = { provider = p, farmId = farmId, preis = preis, stufen = stufen, xml = storeItem.xmlFilename,
             name = storeItem.name, cfg = cfg }
-        local ok, err = pcall(function() g_gui:showDialog("HWFinanzDialog") end)
-        if ok then return true end
-        HW.warnOnce("findialogshow", "Finanzierungsfenster nicht anzeigbar, Rueckfall auf Auswahllisten: " .. tostring(err))
+        -- showDialog wirft bei einem kaputten Fenster nicht, sondern liefert nil: deshalb den Rueckgabewert pruefen
+        local shown = nil
+        local ok, err = pcall(function() shown = g_gui:showDialog("HWFinanzDialog") end)
+        if ok and shown ~= nil then return true end
+        HW.warnOnce("findialogshow", "Finanzierungsfenster nicht anzeigbar, Rueckfall auf Auswahllisten: " .. tostring(ok and "showDialog liefert nichts" or err))
     end
     return S.startListen(storeItem, preis, cfg, stufen)
 end
@@ -211,7 +219,8 @@ function S.startListen(storeItem, preis, cfg, stufen)
             local monate = stufen.laufzeiten[i2]
             YesNoDialog.show(function(yes)
                 if not yes then return end
-                HW.net.sendAction(p.modul, p.aktion, { xml = storeItem.xmlFilename, anzahlung = pct, monate = monate, cfg = cfg or {} })
+                HW.net.sendAction(p.modul, p.aktion, { xml = storeItem.xmlFilename, anzahlung = pct, monate = monate, cfg = cfg or {},
+                    preis = preis, rate = a.rate })
             end, nil, T("hw_core_fin_zusammen", tostring(storeItem.name or ""), HW.menu.cell({ geld = preis }), HW.menu.cell({ geld = a.anzahlung }),
                 HW.menu.cell({ geld = a.betrag }), monate, string.format("%.2f", a.zins), HW.menu.cell({ geld = a.rate }), HW.menu.cell({ geld = a.gesamt })))
         end, T("hw_core_fin_titel"), T("hw_core_fin_lz_frage", pct), lzTexte)
@@ -220,7 +229,11 @@ function S.startListen(storeItem, preis, cfg, stufen)
 end
 
 -- Knopf am Kauffenster anlegen bzw. auffrischen (bei jedem Fahrzeugwechsel im Fenster)
-function S.refreshButton(screen, storeItem)
+-- vehicle ~= nil = Umbau eines eigenen Fahrzeugs in der Werkstatt, saleItem ~= nil = Gebrauchtangebot: In beiden
+-- Faellen zeigt das Fenster einen anderen Preis als den Neupreis - dort gibt es den Knopf nicht (Durchsicht S1).
+function S.refreshButton(screen, storeItem, vehicle, saleItem)
+    local neukauf = vehicle == nil and saleItem == nil and screen.saleItem == nil
+    screen.hwNeukauf = neukauf
     local buy = screen.buyButton
     if buy == nil then
         HW.warnOnce("shopbutton", "Kauffenster: Kaufen-Knopf nicht gefunden - kein Knopf 'Finanzieren'")
@@ -240,14 +253,15 @@ function S.refreshButton(screen, storeItem)
     button.text = T("hw_core_btn_finanzieren")
     pcall(function() button:setText(T("hw_core_btn_finanzieren")) end)
     local p = S.provider
-    local ok = providerOn() and storeItem ~= nil and storeItem.saleItem == nil
+    local ok = providerOn() and storeItem ~= nil and neukauf
     if ok and type(p.moeglich) == "function" then ok = p.moeglich(storeItem) == true end
     if ok and StoreSpecies ~= nil and storeItem.species ~= nil then ok = storeItem.species == StoreSpecies.VEHICLE end
     button.onClickCallback = function()
+        if not screen.hwNeukauf or screen.saleItem ~= nil then return end      -- Umbau oder Gebrauchtangebot: nie finanzieren
         local preis = S.screenPrice(screen, storeItem)
         S.start(storeItem, preis, S.screenConfig(screen))
     end
-    pcall(function() button:setVisible(providerOn()) end)
+    pcall(function() button:setVisible(providerOn() and neukauf) end)
     pcall(function() button:setDisabled(not ok) end)
     pcall(function() buy.parent:invalidateLayout() end)
     return true
@@ -260,12 +274,30 @@ function S.install()
         HW.warnOnce("shophook", "Kauffenster (ShopConfigScreen.setStoreItem) nicht gefunden - kein Knopf 'Finanzieren'")
         return false
     end
-    S.installed = HW.hooks.wrap(ShopConfigScreen, "setStoreItem", "shop", function(orig, self, storeItem, ...)
-        local res = { orig(self, storeItem, ...) }
-        local ok, err = pcall(S.refreshButton, self, storeItem)
+    S.installed = HW.hooks.wrap(ShopConfigScreen, "setStoreItem", "shop", function(orig, self, storeItem, vehicle, saleItem, ...)
+        local res = { orig(self, storeItem, vehicle, saleItem, ...) }
+        local ok, err = pcall(S.refreshButton, self, storeItem, vehicle, saleItem)
         if not ok then HW.warnOnce("shopbutton2", "Knopf 'Finanzieren': " .. tostring(err)) end
         local unpackFn = unpack or table.unpack
         return unpackFn(res)
     end, { label = "ShopConfigScreen.setStoreItem" }) == true
+    -- das Fenster frischt seine Knoepfe auch ohne Fahrzeugwechsel auf: dort denselben Zustand nachziehen
+    if type(ShopConfigScreen.updateButtons) == "function" then
+        HW.hooks.wrap(ShopConfigScreen, "updateButtons", "shop", function(orig, self, storeItem, vehicle, saleItem, ...)
+            local res = { orig(self, storeItem, vehicle, saleItem, ...) }
+            pcall(function()
+                local button = self.hwFinanceButton
+                if button == nil then return end
+                -- hier nur ABschalten: ob es ein Neukauf ist, entscheidet setStoreItem
+                if vehicle ~= nil or saleItem ~= nil or self.saleItem ~= nil then
+                    self.hwNeukauf = false
+                    button:setVisible(false)
+                    button:setDisabled(true)
+                end
+            end)
+            local unpackFn = unpack or table.unpack
+            return unpackFn(res)
+        end, { label = "ShopConfigScreen.updateButtons" })
+    end
     return S.installed
 end

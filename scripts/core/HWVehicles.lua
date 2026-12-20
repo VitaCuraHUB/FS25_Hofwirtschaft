@@ -113,6 +113,22 @@ local function findVehicle(event)
     return nil
 end
 
+-- SC: Faktor, mit dem das Spiel den Verkaufspreis malnimmt (am Haendler rund 1,2; sonst 1). Kommt mit dem Ereignis;
+-- Werte ausserhalb 0 < m <= max(1, EconomyManager.DIRECT_SELL_MULTIPLIER) zaehlen als 1.
+function V.sellMultiplier(event)
+    local m = type(event) == "table" and (tonumber(event.multiplier) or tonumber(event.sellPriceMultiplier)) or nil
+    local max = math.max(1, (EconomyManager ~= nil and tonumber(EconomyManager.DIRECT_SELL_MULTIPLIER)) or 1.2)
+    if m == nil or m ~= m or m <= 0 or m > max then return 1 end
+    return m
+end
+
+-- SC: geschaetzter Erloes eines Verkaufs (Preis des Fahrzeugs mal Faktor des Ereignisses)
+function V.sellEstimate(vehicle, event)
+    local preis = 0
+    pcall(function() preis = tonumber(vehicle:getSellPrice()) or 0 end)
+    return math.floor(preis * V.sellMultiplier(event))
+end
+
 -- Kern-Haken am Verkauf: Erloes = Buchungen mit Statistik soldVehicles waehrend SellVehicleEvent.run
 local function sellHook(orig, event, connection, ...)
     if not HW.isServer() then return orig(event, connection, ...) end
@@ -120,19 +136,25 @@ local function sellHook(orig, event, connection, ...)
     -- Verkauf nur mit Zustimmung (Bank: finanziertes Fahrzeug). Der Pruefer bekommt den geschaetzten Erloes.
     if vehicle ~= nil and V.sellCheck ~= nil and HW.state() == "normal" then
         local farmId = ownerOf(vehicle)
-        local schaetzung = 0
-        pcall(function() schaetzung = math.floor(tonumber(vehicle:getSellPrice()) or 0) end)
+        local schaetzung = V.sellEstimate(vehicle, event)
         local okC, erlaubt, textKey, a, b, c = pcall(V.sellCheck, farmId, vehicle, schaetzung)
         if okC and erlaubt == false then
             HW.log("core", string.format("Verkauf abgelehnt: Hof %s (%s)", tostring(farmId), tostring(textKey)))
             if textKey ~= nil then HW.notify(farmId, "wichtig", textKey, a, b, c) end
             -- dem Spieler-PC antworten, damit sein Verkaufsfenster nicht haengt (Bauart wie ServerRules beim Kauf; UNGETESTET)
-            pcall(function()
-                if connection ~= nil and SellVehicleEvent.newServerToClient ~= nil then
-                    local state = SellVehicleEvent.STATE_NO_PERMISSION or SellVehicleEvent.SELL_NO_PERMISSION or SellVehicleEvent.STATE_FAILED or 1
-                    connection:sendEvent(SellVehicleEvent.newServerToClient(state))
-                end
-            end)
+            -- Die Antwort braucht fuenf Werte (Zustand, Preis, Direktverkauf, Eigentum, Hof) - so baut sie auch
+            -- FS25_ObjectStorageVisuals. Fehlt der Zustand im Spiel, wird nichts geschickt (die Meldung oben reicht).
+            local state = SellVehicleEvent.SELL_NO_PERMISSION
+            if connection ~= nil and state ~= nil and type(SellVehicleEvent.newServerToClient) == "function" then
+                local okA, errA = pcall(function()
+                    local owned = VehiclePropertyState == nil or vehicle.propertyState == VehiclePropertyState.OWNED
+                    local antwort = SellVehicleEvent.newServerToClient(state, 0, event.isDirectSell == true, owned, farmId)
+                    connection:sendEvent(antwort)
+                end)
+                if not okA then HW.warnOnce("sellanswer", "Antwort auf abgelehnten Verkauf nicht sendbar: " .. tostring(errA)) end
+            else
+                HW.warnOnce("sellanswer2", "Abgelehnter Verkauf: keine Antwort an den Spieler-PC moeglich (SELL_NO_PERMISSION/newServerToClient fehlt)")
+            end
             return
         elseif not okC then
             HW.warnOnce("sellcheck", "Verkaufs-Pruefer wirft: " .. tostring(erlaubt))
@@ -247,9 +269,9 @@ end
 -- auf eine Antwort wartet.
 function V.setSellConfirm(modulId, fn)
     if type(fn) ~= "function" then return false end
-    V.sellConfirm = function(vehicle)
+    V.sellConfirm = function(vehicle, erloes)
         if HW.state() ~= "normal" or (HW.modules[modulId] ~= nil and not HW.isModuleOn(modulId)) then return nil end
-        return fn(vehicle)
+        return fn(vehicle, erloes)
     end
     return true
 end
@@ -277,24 +299,81 @@ function V.installSellConfirm()
         pcall(function() toServer = g_client ~= nil and conn == g_client:getServerConnection() end)
         if not toServer then return orig(conn, event, ...) end
         local vehicle = findVehicle(event)
-        local okI, info = pcall(V.sellConfirm, vehicle)
+        local okI, info = pcall(V.sellConfirm, vehicle, vehicle ~= nil and V.sellEstimate(vehicle, event) or 0)
+        -- einmal je Verkauf ins Log, was gefunden wurde (Durchsicht S3: findet der Spieler-PC die Finanzierung?)
+        local uid = vehicle ~= nil and V.identify(vehicle) or nil
+        HW.log("core", string.format("Verkauf abgefangen: Kennung %s, Objekt-Nr %s, Faktor %.2f, Finanzierung %s", tostring(uid),
+            tostring(vehicle ~= nil and V.objectId(vehicle) or nil), V.sellMultiplier(event),
+            (okI and type(info) == "table") and "gefunden" or (okI and "keine" or ("Fehler: " .. tostring(info)))))
         if not okI or type(info) ~= "table" then return orig(conn, event, ...) end      -- nicht finanziert: wie immer
-        local rest = { ... }
-        if info.erlaubt == false then
-            HW.log("core", "Verkauf angehalten: Geld reicht nicht fuer die Restsumme")
-            InfoDialog.show(tostring(info.text))
-            return
-        end
-        YesNoDialog.show(function(yes)
-            if not yes then
-                HW.log("core", "Verkauf abgebrochen (Bestaetigungsfenster)")
-                return
-            end
-            rawset(event, "hwBestaetigt", true)
-            orig(conn, event, unpackFn(rest))
-        end, nil, tostring(info.text))
+        V.confirmQueue[#V.confirmQueue + 1] = { orig = orig, conn = conn, event = event, rest = { ... }, info = info }
+        if not V.confirmOpen then V.confirmNext() end
     end, { label = "Connection.sendEvent" }) == true
     return V.confirmHooked
+end
+
+-- Zwei Verkaeufe im selben Augenblick (Sammelverkauf einer Mod) duerfen sich nicht ueberschreiben: Das Spiel hat
+-- nur EIN Ja/Nein-Fenster. Deshalb kommt das naechste Fenster erst nach der Antwort auf das vorige.
+V.confirmQueue = {}
+V.confirmOpen = false
+
+function V.confirmNext()
+    local e = table.remove(V.confirmQueue, 1)
+    if e == nil then
+        V.confirmOpen = false
+        return
+    end
+    V.confirmOpen = true
+    if e.info.erlaubt == false then
+        HW.log("core", "Verkauf angehalten: Geld reicht nicht fuer die Restsumme")
+        InfoDialog.show(tostring(e.info.text))
+        return V.confirmNext()
+    end
+    YesNoDialog.show(function(yes)
+        if not yes then
+            HW.log("core", "Verkauf abgebrochen (Bestaetigungsfenster)")
+        else
+            rawset(e.event, "hwBestaetigt", true)
+            local okS, errS = pcall(e.orig, e.conn, e.event, unpackFn(e.rest))
+            if not okS then HW.warnOnce("sellsend", "Verkauf nach der Bestaetigung nicht sendbar: " .. tostring(errS)) end
+        end
+        V.confirmNext()
+    end, nil, tostring(e.info.text))
+end
+
+-- SC: Objekt-Nummer eines Fahrzeugs im Netz (auf Server und Spieler-PC gleich, aendert sich nach einem Umbau in der
+-- Werkstatt). nil, wenn nicht ermittelbar.
+function V.objectId(vehicle)
+    local id = nil
+    pcall(function()
+        if NetworkUtil ~= nil and NetworkUtil.getObjectId ~= nil then id = NetworkUtil.getObjectId(vehicle) end
+    end)
+    return tonumber(id)
+end
+
+-- S: Erlauben die Serverregeln (FS25_ServerRules, wenn geladen) dem Hof den Kauf dieses Artikels?
+-- Nur lesend ueber dessen eigene Abfragen (getRoleOfFarm, canBuy, getMode) - dieselben, die es beim normalen Kauf
+-- benutzt. Nicht geladen: ja. Geladen, aber nicht lesbar: nein (lieber ablehnen als eine Sperre umgehen).
+-- UNGETESTET im Spiel.
+function V.rulesAllow(farmId, item)
+    local modName = "FS25_ServerRules"
+    if not HW.access.present(modName) then return true end
+    local roles = HW.access.env(modName, "ServerRulesRoles")
+    if type(roles) ~= "table" or type(roles.getRoleOfFarm) ~= "function" or type(roles.canBuy) ~= "function" then
+        HW.warnOnce("rules", "ServerRules ist geladen, aber die Kaufregeln sind nicht lesbar - Finanzierung wird abgelehnt")
+        return false
+    end
+    local ok, erlaubt = pcall(function()
+        local role = roles.getRoleOfFarm(farmId)
+        if role == nil or roles.canBuy(role, item) then return true end
+        local mode = type(roles.getMode) == "function" and roles.getMode() or "block"
+        return mode ~= "block"
+    end)
+    if not ok then
+        HW.warnOnce("rulescall", "ServerRules: Kaufregel nicht pruefbar (" .. tostring(erlaubt) .. ") - Finanzierung wird abgelehnt")
+        return false
+    end
+    return erlaubt == true
 end
 
 -- Kennung und Name eines Fahrzeugs (fuer Zuordnungen ueber Speichern und Laden hinweg)
@@ -324,18 +403,40 @@ end
 
 -- SC: Preis eines neuen Fahrzeugs laut Laden, mit der gewaehlten Ausstattung. nil, wenn es das Fahrzeug nicht gibt.
 -- Der Server rechnet immer selbst und nimmt nie einen Preis vom Spieler-PC.
-function V.priceOf(xmlFilename, configurations)
+-- streng = true (Server, vor einer Finanzierung): jede Ausstattung muss das Fahrzeug kennen (Name bekannt, ganze
+-- Zahl im Bereich), und ein Fehler der Preisberechnung fuehrt zu nil statt zum Grundpreis (Durchsicht M9).
+function V.priceOf(xmlFilename, configurations, streng)
     local item, price = nil, nil
     pcall(function() item = g_storeManager:getItemByXMLFilename(xmlFilename) end)
     if item == nil then return nil end
-    pcall(function()
+    if streng and not V.configOk(item, configurations) then return nil end
+    local okP = pcall(function()
         if StoreItemUtil ~= nil and StoreItemUtil.getDefaultPrice ~= nil then
             price = StoreItemUtil.getDefaultPrice(item, configurations or {})
         end
     end)
+    if streng and not okP and next(configurations or {}) ~= nil then return nil end
     price = tonumber(price) or tonumber(item.price)
     if price == nil then return nil end
     return math.floor(price + 0.5), item
+end
+
+-- S: Passt die Ausstattung zum Artikel? Schluessel = Text, Wert = ganze Zahl ab 1; kennt der Artikel seine
+-- Ausstattungen (item.configurations), muss der Name dort stehen und die Zahl im Bereich liegen.
+function V.configOk(item, configurations)
+    if configurations == nil then return true end
+    if type(configurations) ~= "table" then return false end
+    local bekannt = type(item.configurations) == "table" and item.configurations or nil
+    local zahl = 0
+    for key, v in pairs(configurations) do
+        zahl = zahl + 1
+        if zahl > 64 or type(key) ~= "string" or type(v) ~= "number" or v < 1 or v ~= math.floor(v) then return false end
+        if bekannt ~= nil then
+            local liste = bekannt[key]
+            if type(liste) ~= "table" or v > #liste then return false end
+        end
+    end
+    return true
 end
 
 -- S: ein neues Fahrzeug fuer den Hof am Haendler bereitstellen, OHNE Buchung (die macht der Aufrufer).

@@ -11,6 +11,7 @@ local function setup(o)
     Bank.ohneEinfuehrung()
     g_storeManager.items[XML] = { xmlFilename = XML, price = 100000, name = "Testtraktor", species = "vehicle" }
     st = B.hof(1)
+    st.monate, st.schnitt = 6, 1000000      -- die Bank kennt den Hof (sonst gelten die Regeln fuer neue Kunden, siehe unten)
 end
 local function aktion(farmId, name, args) return HW.net.runAction("bank", name, args or {}, farmId, false, nil) end
 local function gebucht(stat)
@@ -67,7 +68,9 @@ T.ok(ja, "der Hof erfaehrt: angenommen")
 T.eq(B.ratenBestand(1, mgr.repository), f.rate, "die Rate zaehlt bei der Haushaltspruefung fuer Hofkredite mit")
 
 -- Preis kommt vom Server, mit Ausstattung; ein Preis vom Spieler-PC wird nie benutzt
-aktion(1, "fz_antrag", { xml = XML, anzahlung = 0, monate = 24, cfg = { extra = 5000 }, preis = 1 })
+T.ok(not aktion(1, "fz_antrag", { xml = XML, anzahlung = 0, monate = 24, cfg = { extra = 5000 }, preis = 1 }), "gezeigter Preis weicht vom Server ab: abgelehnt")
+T.eq(#st.fz, 1, "nichts angelegt")
+aktion(1, "fz_antrag", { xml = XML, anzahlung = 0, monate = 24, cfg = { extra = 5000 }, preis = 105000 })
 T.eq(st.fz[2].preis, 105000, "Server rechnet den Preis selbst (Listenpreis + Ausstattung)")
 T.eq(f1.money, 10000, "0 % Anzahlung: nichts vom Konto")
 T.eq(g_currentMission.vehicleSystem.vehicles[2].cfg.extra, 5000, "die gewaehlte Ausstattung wird mitgeliefert")
@@ -95,7 +98,7 @@ local key = letzteMeldung()
 T.ok(key == "hw_bank_fin_nein" or key == "hw_bank_fin_nein_laufzeit", "Ablehnung nennt nur, was man tun kann: " .. tostring(key))
 local text = g_i18n:getText(key, "FS25_Hofwirtschaft")
 T.ok(string.find(text, "40", 1, true) == nil and string.find(text, "%%") == nil, "der Text verraet keine Zahl der Regel")
-st.schnitt, st.monate = 0, 0
+st.schnitt, st.monate = 1000000, 6
 -- kein Platz beim Haendler: nichts wird gebucht
 Stub.deliverFails = true
 local vorher, anzahl = f1.money, #st.fz
@@ -103,7 +106,7 @@ aktion(1, "fz_antrag", { xml = XML, anzahlung = 0, monate = 24 })
 T.eq(#st.fz, anzahl, "kein Platz: keine Finanzierung"); T.eq(f1.money, vorher, "und keine Buchung")
 T.eq(letzteMeldung(), "hw_bank_fin_kein_platz", "der Hof erfaehrt den Grund")
 Stub.deliverFails = false
-T.eq(F.laeuft, false, "die Bank ist danach wieder frei")
+T.eq(F.laeuft, nil, "die Bank ist danach wieder frei")
 
 -- ------------------------------------------------------------------ Monatsrate, verpasste Rate, Bonitaet
 setup()

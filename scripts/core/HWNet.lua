@@ -230,8 +230,27 @@ function N.runAction(modulId, name, args, farmId, isAdmin, connection)
         return HW.console.run(name, args, farmId, isAdmin, connection)
     end
     if HW.state() ~= "normal" or HW.modules[modulId] == nil or not HW.isModuleOn(modulId) then return false end
-    local ok, res = HW.call(modulId, "onAction", farmId, name, args, isAdmin)
+    local ok, res = HW.call(modulId, "onAction", farmId, name, args, isAdmin, connection)
     return ok and res ~= false
+end
+
+-- S: Hat der Spieler hinter der Verbindung im Hof das Recht name ("BUY_VEHICLE", "SELL_VEHICLE", "TRANSFER_MONEY")?
+-- Dasselbe Recht prueft das Spiel beim normalen Kauf. Ohne Verbindung (Server selbst, Einzelspieler, Test) gilt ja.
+-- Kennt das Spiel das Recht oder die Abfrage nicht, gilt ebenfalls ja und es steht einmal im Log.
+-- UNGETESTET im Spiel (Name der Rechte nach Farm.PERMISSION.SELL_VEHICLE, das eine Mod im Archiv benutzt).
+function N.hasPermission(connection, farmId, name)
+    if connection == nil then return true end
+    local perm = type(Farm) == "table" and type(Farm.PERMISSION) == "table" and Farm.PERMISSION[name] or nil
+    if perm == nil or g_currentMission == nil or type(g_currentMission.getHasPlayerPermission) ~= "function" then
+        HW.warnOnce("perm:" .. tostring(name), "Hof-Recht " .. tostring(name) .. " ist im Spiel nicht abfragbar - nicht geprueft")
+        return true
+    end
+    local ok, res = pcall(function() return g_currentMission:getHasPlayerPermission(perm, connection, farmId) end)
+    if not ok then
+        HW.warnOnce("permcall:" .. tostring(name), "Hof-Recht " .. tostring(name) .. ": Abfrage wirft: " .. tostring(res))
+        return true
+    end
+    return res == true
 end
 
 -- ------------------------------------------------------------------ Meldungen

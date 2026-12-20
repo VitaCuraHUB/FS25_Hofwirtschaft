@@ -152,6 +152,16 @@ function A:update(dt)
     HW.settings.update(dt)
     HW.net.update(dt)
     HW.monthRun.update(dt)
+    -- einmal je Minute (echte Zeit) duerfen Module auf dem Server etwas nachziehen: Callback onMinute()
+    if HW.isServer() and HW.state() == "normal" then
+        A.minute = (A.minute or 0) + (tonumber(dt) or 0)
+        if A.minute >= 60000 then
+            A.minute = 0
+            for _, id in ipairs(HW.moduleOrder) do
+                if HW.isModuleOn(id) and type(HW.modules[id].onMinute) == "function" then HW.call(id, "onMinute") end
+            end
+        end
+    end
 end
 
 -- ------------------------------------------------------------------ Speichern, Beitritt

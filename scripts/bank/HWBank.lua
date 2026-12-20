@@ -113,7 +113,10 @@ HW.registerModule({
         { "B9", "fzScoreFertig", 5, 0, 25 },          -- Punkte fuer eine sauber beendete Finanzierung
         { "B9", "fzScoreVerpasst", 10, 0, 50 },       -- Abzug je nicht abbuchbarer Rate
         { "B9", "fzAnzahlMax", 8, 1, 30 },            -- hoechstens so viele Finanzierungen je Hof
-        { "B9", "fzMax", 1000000, 10000, 16000000 },
+        { "B9", "fzMax", 1000000, 10000, 16000000 },  -- hoechster Kreditbetrag einer Finanzierung
+        { "B9", "fzSummeMax", 2500000, 0, 50000000 }, -- hoechste Summe aller Restschulden eines Hofs (0 = keine Grenze)
+        { "B9", "fzNeuAnzahlung", 30, 0, 50 },        -- neuer Kunde / Einfuehrung: Mindestanzahlung in Prozent
+        { "B9", "fzNeuAnzahl", 1, 1, 8 },             -- neuer Kunde / Einfuehrung: so viele Finanzierungen gleichzeitig
         { "B9", "zusageMonate", 1, 1, 6 },
         { "B9", "fzKaufAnteil", 50, 0, 100 },         -- Kaufpreis muss mindestens so viel Prozent des Kredits sein
         -- B4 Guthabenzins und Festgeld
@@ -135,7 +138,14 @@ HW.registerModule({
     reconcile = function(ctx) B.reconcile(ctx) end,
     encodeState = function(farmId) return B.encodeState(farmId) end,
     applyState = function(farmId, text) B.applyState(farmId, text) end,
-    onAction = function(farmId, name, args, isAdmin) return B.onAction(farmId, name, args, isAdmin) end,
+    onAction = function(farmId, name, args, isAdmin, connection) return B.onAction(farmId, name, args, isAdmin, connection) end,
+    -- nach einem Umbau in der Werkstatt hat ein Fahrzeug eine neue Objekt-Nummer: Sicht der Hoefe mit Finanzierung
+    -- nachziehen (es geht nur etwas ueber die Leitung, wenn sich der Stand geaendert hat)
+    onMinute = function()
+        for farmId, st in pairs(B.farms) do
+            if #(st.fz or {}) > 0 then HW.net.setState(B.ID, farmId) end
+        end
+    end,
     selfTest = function(ctx) return B.selfTest(ctx) end,
     teardown = function(ctx) B.teardown(ctx) end,
 })

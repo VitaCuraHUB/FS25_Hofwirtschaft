@@ -25,6 +25,7 @@
             <Text profile="hwfLine" id="hwfLine3" position="0px -306px" text=""/>
             <Text profile="hwfBig" id="hwfLine4" position="0px -340px" text=""/>
             <Text profile="hwfLine" id="hwfLine5" position="0px -374px" text=""/>
+            <Text profile="hwfLabel" id="hwfLine6" position="0px -404px" text=""/>
         </GuiElement>
 
         <BoxLayout profile="fs25_dialogButtonBox">
@@ -36,7 +37,7 @@
 
     <GUIProfiles>
         <Profile name="hwfDialogBg" extends="fs25_dialogBg">
-            <size value="720px 540px"/>
+            <size value="720px 570px"/>
         </Profile>
         <Profile name="hwfLine" extends="baseReference" with="anchorTopCenter">
             <size value="660px 26px"/>

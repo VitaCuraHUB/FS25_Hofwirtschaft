@@ -203,7 +203,8 @@ local function ueberzugMonat(st, farmId, mgr, monat, stand)
     end
     local ueber = math.max(0, -stand - grenze)
     st.ueber = R.round(ueber)
-    if stand >= 0 and st.sperre then
+    -- drei offene Raten einer Fahrzeugfinanzierung halten die Sperre, auch wenn das Konto im Plus ist
+    if stand >= 0 and st.sperre and B.finanz.offen(st) < 3 then
         st.sperre = false
         HW.log(B.ID, string.format("Hof %d: Kreditsperre aufgehoben (Konto ausgeglichen)", farmId))
     end
@@ -310,7 +311,7 @@ function B.monatHof(mgr, farmId, monat, nachgeholt)
     ueberzugMonat(st, farmId, mgr, monat, stand)
     guthabenMonat(st, farmId, mgr, stand)
 
-    st.netto[monat] = R.round(B.kontostand(farmId) - B.restschuld(farmId, mgr.repository) + B.festgeldSumme(st))
+    st.netto[monat] = R.round(B.kontostand(farmId) - B.restschuld(farmId, mgr.repository) - B.finanz.restSumme(farmId) + B.festgeldSumme(st))
 
     -- Vorwarnung einen Monat vor RedTapes Steuerabbuchung
     if B.an("B12") then

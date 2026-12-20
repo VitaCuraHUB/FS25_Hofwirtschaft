@@ -1,4 +1,4 @@
-# Testversion 0.3.93 – erwartete Logzeilen je Schritt (für die Hauptsitzung)
+# Testversion 0.3.94 – erwartete Logzeilen je Schritt (für die Hauptsitzung)
 
 Gehört zu `TESTANLEITUNG-ALEX.md`. Server-Log nach `[Hofwirtschaft]` filtern. **Alles im Spiel ungetestet**; die
 Zeilen stammen aus dem Offline-Lauf mit Attrappen. Jede Zeile `WARNUNG` ist ein Befund – bitte ganz melden.
@@ -59,7 +59,7 @@ Die Schrittnummern oben gehören zur Anleitung 0.2.92. Für die Anleitung 0.3.90
 |---|---|
 | 1 | Client: `[core] Menueseite Hofwirtschaft eingehaengt (vor den Einstellungen)`; sonst `… (am Ende - Einstellungen nicht gefunden)` oder `WARNUNG Menueseite nicht eingehaengt, Schritt '…'`; `WARNUNG Reiterleiste der Menueseite: …` wäre ein Befund |
 | 3/4 | Server: `[rl] Messung Acker Hof 1: Farmlands gesamt N, eigene 3, davon mit Feld n, Flaeche x ha (getAreaHa a, Feldwert b, RedTape c)`; nach „Test rl: messung" zusätzlich je eigenem Farmland `  Farmland 42: field=… getAreaHa=… areaHa=… fieldArea=…` – **das klärt Punkt 3c** |
-| 4 | `Hofwirtschaft 0.3.93 (API 3) Zustand=normal …` |
+| 4 | `Hofwirtschaft 0.3.94 (API 3) Zustand=normal …` |
 | 5 | `Einstellung core.introMonate = 0`, `Zeitraffer an (Tempo 6000, vorher …)`, `Zeitraffer aus (Monatswechsel erreicht) …`; je Monat **nur noch für Hof 1** `[probe] onMonth N: Hof 1 gebucht -100 (Lauf k)` – eine Zeile für Hof 14 wäre ein Befund |
 | 7 | `[bank] Hof 1: Festgeld n angelegt (…)` genau einmal je Bestätigung |
 | 10 | Client: `[laden] Laden-Probe liest mit: ShopController(…) …`, beim Kaufversuch ohne Geld `[laden] InfoDialog: '…' Weg: …` und davor die `[laden] <Klasse>.<Funktion>(…) -> …`-Zeilen – **daraus ergibt sich die Stelle für die Fahrzeugfinanzierung** |
@@ -90,3 +90,15 @@ Die Schritte 1 bis 6 sind reine Anzeige und schreiben keine eigenen Zeilen. Wora
 - Schritte 7 bis 9: Zeilen wie im Nachtrag 0.3.92 (Schritte 1 bis 3 und 6 bis 8 dort).
 - Monatswechsel: Server ohne `Warning: Uncategorised tax line item statistic 'bankLoanPrincipal'`.
 - Einmal je Sitzung auf dem Client, sobald RedTapes Liste „Aktive Richtlinien" offen war: `[rl] Kennzeichen in RedTapes Liste: Hof 1, Richtlinie N, Daten da (n Zeilen), Zeile aktiv|nicht|achtung|fehlt`. „Daten fehlen" oder „Zeile fehlt" erklärt, warum die Zeichen (+)/(-)/(!) nicht zu sehen sind; fehlt die Zeile ganz, wird RedTapes Liste nicht über unseren Haken gezeichnet.
+
+## Nachtrag 0.3.94 (Durchsicht der Finanzierung) – Schritte der Anleitung 0.3.94
+
+3. Server: `[bank] Hof 1: Finanzierung abgelehnt (neuer Kunde: Anzahlung zu klein)`.
+4. Server: `[bank] Hof 1: Finanzierung n angenommen: …` wie bisher.
+5. Server: `[bank] Hof 1: Finanzierung abgelehnt (neuer Kunde: schon eine Finanzierung)`.
+7./8. Keine Zeile. Ist der Knopf doch zu sehen und wird gedrückt, lehnt der Server ab: `[bank] Hof 1: Angebot weicht ab: gezeigt Preis … / Rate …, Server Preis … / Rate …`.
+9./10. Client, bei JEDEM Verkauf eines Fahrzeugs: `[core] Verkauf abgefangen: Kennung <uid oder nil>, Objekt-Nr <n>, Faktor <1.00 oder 1.20>, Finanzierung gefunden|keine`. Das ist die Antwort auf die Frage, ob der Spieler-PC die Finanzierung findet: „Kennung nil" und trotzdem „gefunden" heißt, die Suche über die Objekt-Nummer trägt. „keine" bei einem finanzierten Fahrzeug heißt: kein Fenster – dann greift nur die Server-Prüfung. Nach „Nein": `[core] Verkauf abgebrochen (Bestaetigungsfenster)`. Nach „Ja" auf dem Server: `[bank] Hof 1: finanziertes Fahrzeug verkauft (Finanzierung n): Erloes E, an die Bank R` – E mit dem Erlös aus dem Fenster vergleichen (Faktor am Händler).
+11. Client: `[core] Verkauf angehalten: Geld reicht nicht fuer die Restsumme`. Kommt stattdessen auf dem Server `[core] Verkauf abgelehnt: Hof 1 (hw_bank_fin_verkauf_nein)`, hat das Fenster nicht gegriffen; dann darf im Server-Log **keine** Zeile `Antwort auf abgelehnten Verkauf nicht sendbar` oder `keine Antwort an den Spieler-PC moeglich` stehen und im Client-Log kein Lesefehler.
+
+Neue Warnzeilen, die es nicht geben sollte: `Hof-Recht BUY_VEHICLE ist im Spiel nicht abfragbar - nicht geprueft` (dann heißt das Recht im Spiel anders), `Hof-Recht …: Abfrage wirft`, `ServerRules ist geladen, aber die Kaufregeln sind nicht lesbar - Finanzierung wird abgelehnt`, `Finanzierungsfenster nicht ladbar/anzeigbar, Rueckfall auf Auswahllisten`, `Auslieferung ohne Rueckmeldung seit ueber 60 Sekunden`.
+Monatswechsel mit offener Rate: `… nicht abbuchbar (Konto …, faellig …, offen in Folge n)`; bei drei in Folge `Kreditsperre (drei Raten der Finanzierung n in Folge offen)`.

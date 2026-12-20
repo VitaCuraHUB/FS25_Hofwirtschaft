@@ -1,6 +1,6 @@
 # Offene Entscheidungen für Alex (Hofwirtschaft)
 
-Stand 20.12.2026, Testversion 0.3.93. Alles hier ist **schon nach Empfehlung gebaut**. Du musst nichts sofort
+Stand 20.12.2026, Testversion 0.3.94. Alles hier ist **schon nach Empfehlung gebaut**. Du musst nichts sofort
 entscheiden – lies die Liste, wenn du getestet hast, und sag nur, was anders werden soll. Fast alles sind
 Einstellungen (`hofwirtschaft.xml` auf dem Server) und ohne Umbau änderbar.
 
@@ -74,6 +74,26 @@ Einstellungen (`hofwirtschaft.xml` auf dem Server) und ohne Umbau änderbar.
 | V-2 | Januar-Wirtschaftsnachricht | Kommt als ruhige Einblendung, nicht rot. |
 | V-3 | Kündigungsfrist der Versicherung | 1 Monat vor Ablauf (einstellbar 0 bis 6). Wer zu spät kündigt, bekommt eine Meldung und ist ein weiteres Jahr gebunden. Beim Einstieg zahlst du immer die volle Jahresprämie, auch mitten im Kalenderjahr. |
 | V-4 | Inflation ohne EconomyScale | EconomyScale ist nicht in Paket 6. Die Inflation läuft dann nur über den eigenen Jahresfaktor der Hofwirtschaft (eigene Beträge wachsen mit, die Preise im Spiel nicht). Aufnehmen hieße: Paketänderung mit Prüfung. |
+
+## Fahrzeugfinanzierung nach der Durchsicht (0.3.94) – gebaut nach Empfehlung, Zahlen sind Vorschläge
+
+| # | Frage | So ist es gebaut |
+|---|---|---|
+| F-1 | Höchstbetrag je Finanzierung | 1.000.000 € Kredit je Fahrzeug (Einstellung `fzMax`). Teurere Fahrzeuge brauchen mehr Anzahlung. |
+| F-2 | Höchstsumme aller Finanzierungen eines Hofs | 2.500.000 € Restschuld (`fzSummeMax`, 0 = keine Grenze), höchstens 8 Finanzierungen. |
+| F-3 | Neuer Hof oder Einführungsphase | Solange die Bank weniger als 3 Monate Einnahmen kennt (oder die Einführungsphase läuft): mindestens 30 % Anzahlung (`fzNeuAnzahlung`) und nur eine Finanzierung auf einmal (`fzNeuAnzahl`). Vorher gab es hier gar keine Grenze. Zu streng oder zu locker? |
+| F-4 | Nicht bezahlte Raten | Jede offene Rate kostet Punkte in der Zahlungshistorie. Zwei in Folge: Mahnung und keine neue Finanzierung. Drei in Folge: Kreditsperre, bis wieder eine Rate bezahlt ist. Das Fahrzeug wird **nicht** eingezogen – soll die Bank es nach z. B. sechs offenen Raten zurückholen dürfen? |
+| F-5 | Bonus fürs Abbezahlen | Wie beim Hofkredit: erst ab 6 gezahlten Raten, +5 Punkte ab 25.000 €, +10 ab 100.000 €. Sofort ablösen bringt keine Punkte mehr (sonst ließe sich Bonität kaufen). |
+| F-6 | Wer darf finanzieren und tilgen | Finanzieren nur mit dem Hof-Recht „Fahrzeuge kaufen", Sondertilgung und Ablösen nur mit „Geld überweisen" – wie beim normalen Kauf. Die Kaufsperren der Serverregeln gelten auch fürs Finanzieren. |
+| F-7 | Farbe und Kennzeichen | Ein finanziertes Fahrzeug kommt in Standardfarbe und ohne eigenes Kennzeichen; beides lässt sich danach in der Werkstatt ändern (steht im Fenster). Die Ausstattung (Motor, Reifen …) kommt mit. Mitliefern von Farbe und Kennzeichen ist möglich, aber ohne Spieltest zu riskant – später, wenn gewünscht. |
+| F-8 | Finanziertes Fahrzeug als Sicherheit | Die Restschuld wird bei den Sicherheiten für Hofkredite abgezogen: Ein mit 0 % finanzierter Drescher bringt keinen zusätzlichen Hofkredit mehr. |
+| F-9 | Abbau der Hofwirtschaft mit laufenden Finanzierungen | Unverändert: Alle Restsummen werden abgebucht, auch wenn das Konto dadurch tief ins Minus geht. Alternative: nur bis Kontostand 0 abbuchen und den Rest erlassen. Bitte entscheiden. |
+| F-10 | Bündel-Käufe | Bei einem Kauf mit mehreren Fahrzeugen ist nur das erste an die Finanzierung gebunden; die übrigen ließen sich frei verkaufen. Noch nicht geändert (kleiner Befund). |
+
+Nicht behoben, weil ohne Spiel nicht zu klären (stehen als Prüfpunkte in der Testanleitung und in TEST-LOGZEILEN.md):
+ob ein Verkaufsmenü nach „Nein" in unserem Fenster hängen bleibt; wie die Hof-Rechte im Spiel genau heißen (die Mod
+schreibt eine Warnzeile, wenn sie das Recht nicht findet, und blockiert dann nicht); Bedienung des
+Finanzierungsfensters mit Gamepad.
 
 ## Vorschlag (nicht gebaut): Versicherung an echtes Wetter koppeln
 

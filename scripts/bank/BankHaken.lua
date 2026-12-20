@@ -101,6 +101,9 @@ local function sicherheiten(farmId, wert)
         local geld = B.kontostand(farmId)
         if geld < 0 then wert = wert + geld end
     end
+    -- ein finanziertes Fahrzeug gehoert bis zur letzten Rate der Bank: seine Restschuld zaehlt nicht als Sicherheit
+    -- fuer einen Hofkredit (Durchsicht M6; auf Server und Spieler-PC gleich, aus derselben Sicht)
+    if s ~= nil and (s.fzRest or 0) > 0 then wert = wert - s.fzRest end
     local antrag = B.fzAntrag
     if antrag ~= nil and antrag.farmId == farmId then
         wert = wert + antrag.betrag * (B.cfg("B9", "fzBeleihung") or 0) / 100

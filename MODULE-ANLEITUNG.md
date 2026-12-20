@@ -67,7 +67,8 @@ HW.registerModule({
     reconcile   = function(ctx) end,        -- S  PFLICHT: Waisen auflösen und loggen
     encodeState = function(farmId) return "" end,       -- S  farmId 0 = global
     applyState  = function(farmId, text) end,           -- C
-    onAction    = function(farmId, name, args, isAdmin) end,  -- S, Hof/Admin vom Kern geprüft
+    onAction    = function(farmId, name, args, isAdmin, connection) end,  -- S, Hof/Admin vom Kern geprüft; connection (ab 0.3.94) für HW.net.hasPermission
+    onMinute    = function() end,           -- S  ab 0.3.94: einmal je Minute echter Zeit (nur kleine Nachzieh-Arbeiten)
     selfTest    = function(ctx) return true, "" end,
     teardown    = function(ctx) end,        -- S  hwAbbau: eigenen Zustand aus RT/BC entfernen
 })
@@ -271,3 +272,12 @@ Tests: `tests\run.py` lädt je Testordner nur den Kern und das eigene Modul samt
 
 Nachtrag 0.2.91: `bausteineAus = { "V3" }` in `HW.registerModule` – diese Bausteine starten ausgeschaltet. In Tests
 einschalten mit `reloadMod{ bausteineAn = "V3" }`.
+
+## 10. Nachtrag 0.3.94: Rechte, Serverregeln, Zahlen vom Spieler-PC
+
+- **Hof-Recht prüfen:** `HW.net.hasPermission(connection, farmId, "BUY_VEHICLE" | "SELL_VEHICLE" | "TRANSFER_MONEY")`. Jede Aktion, die Geld des Hofs bewegt oder etwas kauft, prüft das passende Recht. Ohne Verbindung (Server, Test) gilt ja.
+- **Serverregeln:** Wer etwas für einen Hof kauft oder bereitstellt, fragt vorher `HW.vehicles.rulesAllow(farmId, storeItem)`. ServerRules wird dabei nur gelesen.
+- **Zahlen vom Spieler-PC:** Der Kodierer verwirft `nan` und `inf` (die ganze Nachricht kommt dann als leere Argumente an). Trotzdem jede Zahl mit `tonumber` holen und den Bereich prüfen.
+- **Buchen:** `HW.money.book` liefert 0, wenn nichts gebucht wurde. Einen Zustand (Restschuld, Guthaben) erst ändern, wenn die Buchung geklappt hat.
+- **Fahrzeug auf dem Spieler-PC finden:** über `HW.vehicles.objectId(vehicle)`, nicht über die `uniqueId` (die gibt es dort meist nicht). Die Objekt-Nummer ändert sich nach einem Umbau in der Werkstatt – in `onMinute` nachziehen.
+- **Verkaufserlös:** `HW.vehicles.sellEstimate(vehicle, event)` rechnet den Faktor des Verkaufswegs ein (am Händler rund 1,2).
