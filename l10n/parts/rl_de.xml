@@ -68,7 +68,7 @@
         <text name="hw_rl_stand_r3" text="%s von %s Fruchtarten, größte Frucht %s %% (erlaubt %s %%)"/>
         <text name="hw_rl_stand_r4" text="%s %% kahl (erlaubt %s %%), %s ha ohne Bedeckung"/>
         <text name="hw_rl_stand_r4_ruhe" text="Wird erst im Herbst ausgewertet (ab Monat %s)."/>
-        <text name="hw_rl_stand_r6" text="Über der Schadensgrenze: %s von %s (Grenze %s %%)"/>
+        <text name="hw_rl_stand_r6" text="Zu beschädigt: %s von %s prüfpflichtigen (ab %s %%)"/>
         <!-- Berichtstabelle in RedTape -->
         <text name="hw_rl_rep_punkte" text="Punkte"/>
         <text name="hw_rl_rep_hinweis" text="Hinweis"/>

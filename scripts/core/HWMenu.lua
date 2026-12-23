@@ -619,13 +619,20 @@ local function standEintrag(farmId, data, jetzt)
     for _, m in ipairs(bloecke) do
         e.rows[#e.rows + 1] = { head = true, c1 = T(m == naechst and "hw_core_due_jetzt" or "hw_core_due_monat", U.monthText(m)), c2 = "", c3 = "" }
         local summe, zahl = 0, 0
+        -- erst die Buchungen mit Summe, darunter die reinen Termine
         for _, d in ipairs(nachMonat[m]) do
             local b = d.betrag or 0
-            e.rows[#e.rows + 1] = { c1 = U.dueText(d), c2 = "", c3 = b ~= 0 and betragText(b) or T("hw_core_due_termin"),
-                betrag = true, farbe = b > 0 and "gut" or (b == 0 and "grau" or nil) }
-            if b ~= 0 then summe, zahl = summe + b, zahl + 1 end
+            if b ~= 0 then
+                e.rows[#e.rows + 1] = { c1 = U.dueText(d), c2 = "", c3 = betragText(b), betrag = true, farbe = b > 0 and "gut" or nil }
+                summe, zahl = summe + b, zahl + 1
+            end
         end
         if zahl > 1 then e.rows[#e.rows + 1] = { c1 = T("hw_core_due_summe"), c2 = "", c3 = betragText(summe), betrag = true } end
+        for _, d in ipairs(nachMonat[m]) do
+            if (d.betrag or 0) == 0 then
+                e.rows[#e.rows + 1] = { c1 = U.dueText(d), c2 = "", c3 = T("hw_core_due_termin"), betrag = true, farbe = "grau" }
+            end
+        end
     end
     if #bloecke == 0 then e.rows[#e.rows + 1] = { c1 = T("hw_core_nichts_faellig"), c2 = "", c3 = "" } end
     return e

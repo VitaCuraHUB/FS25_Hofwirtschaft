@@ -6,7 +6,7 @@
 -- S = nur Server, C = nur Client, SC = beide. Jeder Aufruf eines Moduls durch den Kern laeuft in pcall.
 
 HW = {
-    VERSION = "0.5.90",
+    VERSION = "1.0.0",
     API = 3,
     modules = {},       -- id -> Definition
     moduleOrder = {},   -- Reihenfolge der Anmeldung

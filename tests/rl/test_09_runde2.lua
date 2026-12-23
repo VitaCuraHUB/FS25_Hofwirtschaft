@@ -20,3 +20,18 @@ for _, fall in ipairs({ { 14, 26 }, { 13, 14 } }) do       -- 14 = Februar (Prue
     T.eq(termin, fall[2], "HU-Termin in Monat " .. fall[1])
 end
 HW.month, HW.rl.daten.messung, HW.rl.calc.zweigGilt = monat, messung, gilt
+
+-- HU: ausserhalb der Pruefzeit steht da, was droht, ohne dass die Seite warnt
+do
+    local C = HW.rl.calc
+    local p = { schadenProzent = 50, minPreis = 20000, pruefmonat = 2, bussgeldProzent = 1, bussgeldMin = 250, bussgeldMax = 2500 }
+    local m = { fahrzeuge = { { uid = "a", preis = 100000, schaden = 0.9 }, { uid = "b", preis = 100000, schaden = 0 } }, monat = 18 }
+    local def
+    for _, d in ipairs(HW.rl.katalog) do if d.art == "r6" then def = d end end
+    T.ok(def ~= nil, "HU-Definition gefunden")
+    local z = C.zeile(def, m, { R6 = p }, {})
+    T.ok(z.droht > 0, "Juni: es droht ein Bussgeld (" .. tostring(z.droht) .. ")"); T.eq(z.status, "aktiv", "Juni: keine Warnung")
+    m.monat = 14
+    z = C.zeile(def, m, { R6 = p }, {})
+    T.ok(z.droht > 0, "Februar: es droht ein Bussgeld"); T.eq(z.status, "achtung", "Februar: Warnung")
+end

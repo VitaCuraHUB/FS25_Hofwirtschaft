@@ -608,7 +608,11 @@ function A.zeilen(farmId)
         zeilen[#zeilen + 1] = { text = "hw_bank_row_hk_hilft" }
     end
     zeilen[#zeilen + 1] = { text = "hw_bank_k_akte", kopf = true }
-    for _, key in ipairs(b.saetze or {}) do zeilen[#zeilen + 1] = { text = key } end
+    local schon = {}
+    for _, key in ipairs(b.saetze or {}) do
+        if not schon[key] then zeilen[#zeilen + 1] = { text = key } end
+        schon[key] = true
+    end
     -- was der Steuerberater ueber die Bank sagt
     local mgr = B.manager()
     if mgr ~= nil then

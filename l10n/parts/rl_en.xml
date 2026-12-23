@@ -63,7 +63,7 @@
         <text name="hw_rl_stand_r3" text="%s of %s crop types, largest crop %s %% (allowed %s %%)"/>
         <text name="hw_rl_stand_r4" text="%s %% bare (allowed %s %%), %s ha without cover"/>
         <text name="hw_rl_stand_r4_ruhe" text="Only checked in autumn (from month %s)."/>
-        <text name="hw_rl_stand_r6" text="Above the damage limit: %s of %s (limit %s %%)"/>
+        <text name="hw_rl_stand_r6" text="Too damaged: %s of %s due for inspection (from %s %%)"/>
         <text name="hw_rl_rep_punkte" text="Points"/>
         <text name="hw_rl_rep_hinweis" text="Notice"/>
         <text name="hw_rl_rep_bussgeld" text="Fine"/>

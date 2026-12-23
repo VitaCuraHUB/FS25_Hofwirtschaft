@@ -313,8 +313,8 @@ function C.zeile(def, m, s, ctx)
             local vorKal = ((pruef - 2) % 12) + 1
             local folgeKal = (pruef % 12) + 1
             local imFenster = (kal == vorKal or kal == pruef or kal == folgeKal)
-            if #schlecht > 0 and imFenster then
-                achtung = true
+            if #schlecht > 0 then
+                achtung = imFenster         -- ausserhalb der Pruefzeit nur ansagen, was droht
                 local summe = 0
                 for _, v in ipairs(schlecht) do summe = summe + C.euro(C.r6Bussgeld(v.preis, p), index) end
                 z.droht = C.bussgeldKappen(summe, nil, ctx.r6DeckelRest)

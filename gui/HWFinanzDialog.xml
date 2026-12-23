@@ -22,25 +22,25 @@
 
             <Text profile="hwfRowLabel" id="hwfL1" position="20px -176px" text=""/>
             <Text profile="hwfRowValue" id="hwfW1" position="-20px -176px" text=""/>
-            <RoundCorner profile="hwfSep" position="0px -204px"/>
+            <RoundCorner profile="hwfSep" position="20px -204px"/>
             <Text profile="hwfRowLabel" id="hwfL2" position="20px -207px" text=""/>
             <Text profile="hwfRowValue" id="hwfW2" position="-20px -207px" text=""/>
-            <RoundCorner profile="hwfSep" position="0px -235px"/>
+            <RoundCorner profile="hwfSep" position="20px -235px"/>
             <Text profile="hwfRowLabel" id="hwfL3" position="20px -238px" text=""/>
             <Text profile="hwfRowValue" id="hwfW3" position="-20px -238px" text=""/>
-            <RoundCorner profile="hwfSep" position="0px -266px"/>
+            <RoundCorner profile="hwfSep" position="20px -266px"/>
             <Text profile="hwfRowLabel" id="hwfL4" position="20px -269px" text=""/>
             <Text profile="hwfRowBig" id="hwfW4" position="-20px -269px" text=""/>
-            <RoundCorner profile="hwfSep" position="0px -297px"/>
+            <RoundCorner profile="hwfSep" position="20px -297px"/>
             <Text profile="hwfRowLabel" id="hwfL5" position="20px -300px" text=""/>
             <Text profile="hwfRowValue" id="hwfW5" position="-20px -300px" text=""/>
-            <RoundCorner profile="hwfSep" position="0px -328px"/>
+            <RoundCorner profile="hwfSep" position="20px -328px"/>
             <Text profile="hwfRowLabel" id="hwfL6" position="20px -331px" text=""/>
             <Text profile="hwfRowValue" id="hwfW6" position="-20px -331px" text=""/>
-            <RoundCorner profile="hwfSep" position="0px -359px"/>
+            <RoundCorner profile="hwfSep" position="20px -359px"/>
             <Text profile="hwfRowLabel" id="hwfL7" position="20px -362px" text=""/>
             <Text profile="hwfRowValue" id="hwfW7" position="-20px -362px" text=""/>
-            <RoundCorner profile="hwfSep" position="0px -390px"/>
+            <RoundCorner profile="hwfSep" position="20px -390px"/>
 
             <Text profile="hwfHint" id="hwfHint" position="0px -402px" text=""/>
             <Text profile="hwfAnswer" id="hwfAnswer" position="0px -452px" text=""/>
@@ -98,10 +98,10 @@
             <textColor value="$preset_fs25_colorMainHighlight"/>
         </Profile>
         <!-- Trennlinie ueber die ganze Zeile: vom Anfang der Beschriftung bis zum Ende der Wertspalte -->
-        <Profile name="hwfSep" extends="baseReference" with="anchorTopStretchingX">
-            <absoluteSizeOffset value="40px 0px"/>
-            <size value="0px 1px"/>
-            <color value="0.30 0.30 0.30 1"/>
+        <!-- feste Breite: mit anchorTopStretchingX war die Linie im Spiel 0 breit (gemessen 23.12.2026) -->
+        <Profile name="hwfSep" extends="baseReference" with="anchorTopLeft">
+            <size value="660px 1px"/>
+            <color value="0.09 0.09 0.09 1"/>
             <cornerSize value="0"/>
         </Profile>
         <!-- Hinweis und Antwort der Bank: mehrzeilig, brechen um -->

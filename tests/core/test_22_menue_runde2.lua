@@ -92,3 +92,18 @@ f = io.open(MOD_ROOT .. "gui/HWMenuFrame.xml", "r"); local xml = f:read("*a"); f
 for _, name in ipairs({ "absatz", "kopf", "zeile", "drei", "betrag", "wahl", "leer", "luft", "zeileEng", "dreiEng", "betragEng", "wahlEng" }) do
     T.ok(string.find(xml, 'name="' .. name .. '"', 1, true) ~= nil, "Zellenart in der XML: " .. name)
 end
+
+-- "Was steht an?": erst die Buchungen mit Summe, darunter die reinen Termine
+start()
+HW.due.add("probe", function() local n = HW.month() + 1
+    return { { monat = n, text = "hw_core_tab_hof", betrag = 0 }, { monat = n, text = "hw_core_tab_jahr", betrag = -100 },
+        { monat = n, text = "hw_core_tab_bank", betrag = -50 } } end)
+HW.menu.client[1] = HW.codec.decode(HW.menu.encode(1))
+local folge = {}
+for _, x in ipairs(HW.menu.entries(1, "uebersicht", false)) do
+    if x.titel == HW.menu.text("hw_core_e_stand") then
+        for _, r in ipairs(x.rows) do if r.betrag then folge[#folge + 1] = r.c1 end end
+    end
+end
+T.eq(table.concat(folge, "|"), table.concat({ HW.menu.text("hw_core_tab_jahr"), HW.menu.text("hw_core_tab_bank"),
+    HW.menu.text("hw_core_due_summe"), HW.menu.text("hw_core_tab_hof") }, "|"), "Buchungen, Summe, Termine")
