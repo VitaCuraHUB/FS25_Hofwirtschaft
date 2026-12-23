@@ -7,6 +7,7 @@
 -- Regeln: MODULE-ANLEITUNG.md. Alles hier ist im Spiel UNGETESTET.
 -- Nur ASCII (Umlaute stehen in l10n/parts/pg_*.xml).
 
+HW.include("btr", "HWPreis.lua")        -- gemeinsame Rundung mit Preisniveau
 HW.include("pg", "PGRechnen.lua")
 HW.include("pg", "PGLeihe.lua")
 HW.include("pg", "PGLogik.lua")
@@ -33,7 +34,7 @@ function PG.menueZeilen(farmId)
         local sch, prog = a.scheme, a.prog
         local ende = tonumber(sch.props.endMonth)
         local info = ""
-        if ende ~= nil then info = { key = "hw_pg_menu_bis", math.max(0, ende - HW.month()) } end
+        if ende ~= nil then info = { key = "hw_pg_menu_bis", PG.monate(math.max(0, ende - HW.month())) } end
         local status = sch.props.titel or sch.props.titelKultur or ""
         local farbe = nil
         if prog.art == "auflage" then
@@ -46,7 +47,7 @@ function PG.menueZeilen(farmId)
     end
     for _, h in ipairs(PG.hof(farmId).p8.halt) do
         local rueck = PGR.p8Rueckzahlung(h.zuschuss, PG.cfg("P8", "haltefrist"), HW.month() - (h.von or HW.month()))
-        rows[#rows + 1] = { "hw_pg_menu_halt", h.name, { key = "hw_pg_menu_halt_info", math.max(0, h.bis - HW.month()), { geld = rueck } } }
+        rows[#rows + 1] = { "hw_pg_menu_halt", h.name, { key = "hw_pg_menu_halt_info", PG.monate(math.max(0, h.bis - HW.month())), { geld = rueck } } }
     end
     if #rows == 0 then rows[1] = { "hw_pg_menu_leer" } end
     return rows
@@ -78,9 +79,9 @@ function PG.menueZuschuss(farmId)
     for _, k in ipairs(PG.hof(farmId).p8.kaeufe) do
         local z = PGR.p8Zuschuss(k.preis, PG.cfg("P8", "prozent"), PG.cfg("P8", "max"), HW.index())
         local rest = math.max(0, k.monat + PG.cfg("P8", "antragMonate") - 1 - HW.month())
-        rows[#rows + 1] = { k.name, { geld = z }, { key = "hw_pg_menu_p8_antrag_info", { geld = z }, rest }, eintrag = true,
+        rows[#rows + 1] = { k.name, { geld = z }, { key = "hw_pg_menu_p8_antrag_info", { geld = z }, PG.monate(rest) }, eintrag = true,
             aktion = "p8_beantragen", aktionTitel = "hw_pg_btn_zuschuss", args = { k.uid }, confirm = true,
-            folge = { key = "hw_pg_p8_folge_kurz", PG.cfg("P8", "haltefrist") } }
+            folge = { key = "hw_pg_p8_folge_kurz", PG.monate(PG.cfg("P8", "haltefrist")) } }
     end
     if #rows == 0 then rows[1] = { "hw_pg_menu_p8_leer" } end
     return rows
@@ -110,16 +111,6 @@ function PG.faelligkeiten(farmId)
     for _, k in ipairs(p8.kaeufe) do
         rows[#rows + 1] = { monat = k.monat + PG.cfg("P8", "antragMonate") - 1, text = { key = "hw_pg_due_p8_antrag", k.name }, betrag = 0 }
     end
-    return rows
-end
-
-function PG.jahresBericht(farmId, jahr)
-    local rows = {}
-    local z = PG.hof(farmId).jahr[jahr]
-    if z == nil then return rows end
-    if z.praemie ~= 0 then rows[#rows + 1] = { text = "hw_pg_bericht_jahr_praemie", betrag = z.praemie, hw = true } end
-    if z.gebuehr ~= 0 then rows[#rows + 1] = { text = "hw_pg_bericht_jahr_gebuehr", betrag = z.gebuehr, hw = true } end
-    if z.rueck ~= 0 then rows[#rows + 1] = { text = "hw_pg_bericht_jahr_rueck", betrag = z.rueck, hw = true } end
     return rows
 end
 
@@ -192,7 +183,6 @@ local function onRegister(ctx)
         HW.vehicles.onBought(function(farmId, vehicle, preis) PG.p8Gekauft(farmId, vehicle, preis) end)
         HW.vehicles.onSold(function(farmId, vehicle, erloes) PG.p8Verkauft(farmId, vehicle, erloes) end)
         HW.due.add("pg", PG.faelligkeiten)
-        HW.report.add("pg", PG.jahresBericht)
     end
     PG.menueAnmelden()
 end
@@ -225,6 +215,7 @@ local function onStart(ctx)
     HW.money.onCharge("pg", "purchaseFuel", PG.dieselBuchen)
     HW.money.onCharge("pg", "other", PG.dieselBuchen)          -- Zapfsaeulen buchen als "other" (finance_purchaseFuel)
     PG.deckelHaken()
+    PG.klickHaken()
     if HW.settings.isOn("P3") then PG.kulturFoerderungAus() end
 end
 

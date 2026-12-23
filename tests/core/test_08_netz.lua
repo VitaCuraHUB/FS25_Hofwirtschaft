@@ -117,7 +117,8 @@ Stub.deliver(WIRE.hof, Stub.serverConnection)
 T.eq(HW.plan.get(1, "paket"), "b", "Jahresplanung des eigenen Hofs vom Server (Zustand hof)")
 T.eq(HW.state(), "normal", "Zustand vom Server")
 Stub.deliver(WIRE.notice, Stub.serverConnection)
-T.eq(Stub.shown[#Stub.shown].text, "Ab Monat 6 gilt: Duengeobergrenze", "wichtige Meldung wird mit Text eingeblendet")
+T.eq(Stub.shown[#Stub.shown].text, "Neu ab 6. Näheres unter Hofwirtschaft.", "wichtige Meldung: am Bildschirm die Kurzfassung")
+T.eq(HW.net.notices[#HW.net.notices].text, "Ab Monat 6 gilt: Duengeobergrenze", "in der Liste der lange Text")
 T.eq(Stub.shown[#Stub.shown].kind, FSBaseMission.INGAME_NOTIFICATION_CRITICAL, "als wichtige Einblendung")
 
 -- ein Ereignis, das nicht vom Server kommt, wird ignoriert

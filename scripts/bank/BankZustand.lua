@@ -15,7 +15,7 @@ end
 
 -- Euro-Einstellung mit Preisniveau (V4)
 function B.euroCfg(baustein, name)
-    return R.round((B.cfg(baustein, name) or 0) * HW.index())
+    return HW.preis(B.cfg(baustein, name) or 0)
 end
 
 function B.an(baustein)
@@ -152,18 +152,6 @@ function B.ratenBestand(farmId, repository)
     -- waehrend der Server ablehnt - Durchsicht M1).
     if B.finanz ~= nil then total = total + B.finanz.raten(farmId) end
     return total
-end
-
--- "12.340" - Betraege in Meldungen (der Kern formatiert dort keine Zahlen)
-function B.euro(betrag)
-    local n = R.round(math.abs(betrag or 0))
-    local s = string.format("%d", n)
-    local out = ""
-    while #s > 3 do
-        out = "." .. string.sub(s, -3) .. out
-        s = string.sub(s, 1, -4)
-    end
-    return ((betrag or 0) < 0 and "-" or "") .. s .. out
 end
 
 -- "2,50" - Zinssatz in Meldungen und Zeilen

@@ -108,10 +108,10 @@ local function festgeldFaellig(st, farmId, mgr, monat)
             if satz ~= nil then
                 fg.start, fg.ende, fg.satz100 = monat, monat + fg.laufzeit, R.round(satz * 100)
                 bleibt[#bleibt + 1] = fg
-                HW.notify(farmId, "sammel", "hw_bank_msg_festgeld_verlaengert", B.euro(fg.betrag), B.euro(zins))
+                HW.notify(farmId, "sammel", "hw_bank_msg_festgeld_verlaengert", { geld = fg.betrag }, { geld = zins })
             else
                 HW.money.book(farmId, fg.betrag, "bank_festgeld")
-                HW.notify(farmId, "sammel", "hw_bank_msg_festgeld_frei", B.euro(fg.betrag), B.euro(zins))
+                HW.notify(farmId, "sammel", "hw_bank_msg_festgeld_frei", { geld = fg.betrag }, { geld = zins })
             end
         end
     end
@@ -146,7 +146,7 @@ local function ueberzugMonat(st, farmId, mgr, monat, stand)
     st.zinsSoll = -HW.money.book(farmId, -zins, "bank_sollzins")
     if minus >= B.linie(st) * (B.cfg("B7", "warnAb") or 80) / 100 and jenseits <= 0 then
         st.warn = true
-        HW.notify(farmId, "sammel", "hw_bank_msg_warn_grenze", B.euro(B.linie(st)))
+        HW.notify(farmId, "sammel", "hw_bank_msg_warn_grenze", { geld = B.linie(st) })
     end
 end
 
@@ -210,7 +210,7 @@ function B.monatHof(mgr, farmId, monat, nachgeholt)
         local steuer = B.steuerZeile(farmId)
         if steuer ~= nil and steuer.monat == monat + 1 and st.steuerGewarnt ~= steuer.monat then
             st.steuerGewarnt = steuer.monat
-            HW.sammel(farmId, "hw_bank_msg_steuer_vorwarnung", B.euro(-steuer.betrag))
+            HW.sammel(farmId, "hw_bank_msg_steuer_vorwarnung", { geld = -steuer.betrag })
         end
     end
 end

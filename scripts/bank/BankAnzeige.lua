@@ -265,22 +265,6 @@ function B.zeilenHofkredite(farmId)
     return zeilen
 end
 
--- ------------------------------------------------------------------ Jahreszeilen (S10)
-
-function B.jahreszeilen(farmId, jahr)
-    local zeilen = {}
-    local _, _, arten = HW.money.total(farmId, jahr)
-    local zins = (arten["bank_sollzins"] or 0) + (arten["bank_erstattung"] or 0)
-    if zins ~= 0 then zeilen[#zeilen + 1] = { text = "hw_bank_rep_sollzins", betrag = zins, hw = true } end
-    if (arten["bank_mahngebuehr"] or 0) ~= 0 then
-        zeilen[#zeilen + 1] = { text = "hw_bank_rep_mahngebuehr", betrag = arten["bank_mahngebuehr"], hw = true }
-    end
-    if (arten["bank_zinsertrag"] or 0) ~= 0 then
-        zeilen[#zeilen + 1] = { text = "hw_bank_rep_zinsertrag", betrag = arten["bank_zinsertrag"], hw = true }
-    end
-    return zeilen
-end
-
 -- ------------------------------------------------------------------ Aktionen: Folgen und Gruende
 
 local function ausDispoAntrag(farmId)
@@ -333,7 +317,6 @@ end
 
 function B.registerAnzeige()
     HW.due.add(B.ID, B.faellig)
-    HW.report.add(B.ID, B.jahreszeilen)
     HW.menu.registerSection(B.ID, { key = "bank:liquiditaet", reiter = "uebersicht", titel = "hw_bank_titel_liquiditaet",
         rows = B.zeilenLiquiditaet, actions = {} })
     -- Reiter "Bank und Vertraege" (ab 0.3.93 in Themen geteilt)

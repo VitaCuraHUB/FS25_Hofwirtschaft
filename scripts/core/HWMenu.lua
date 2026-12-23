@@ -12,6 +12,11 @@
 --       gruppe = "hw_x_gruppe",         -- Ueberschrift in der linken Liste (sonst die des Moduls)
 --       reihenfolge = 10,               -- Platz innerhalb der Gruppe (kleiner = weiter oben)
 --       nurAdmin = true })              -- nur fuer Admins sichtbar
+--   titel darf auch function(farmId) sein (Server), dann ist key = "..." Pflicht.
+--   Zwischenueberschrift: Zeile mit kopf = true (alle Zeilenformen).
+--   Tabelle mit Betrag rechts: { "hw_x_beschriftung", { geld = n } } oder { "hw_x", "", { geld = n } }.
+--   Wahlseiten (HW.plan.register): optionWert = function(farmId, option) -> Zelle (Spalte rechts),
+--       wertTitel = "hw_x" (Spaltenkopf), zeilen = function(farmId) -> Zeilen wie bei rows (unter der Wahl).
 --   Eine Zeile ist eine Liste von bis zu drei Zellen. Eine Zelle ist
 --       ein Text          "frei"            oder ein Textschluessel "hw_bank_x" (wird beim Client uebersetzt)
 --       eine Zahl         1234
@@ -50,7 +55,8 @@ U.RANG = {
 }
 
 function U.registerSection(modulId, def)
-    if type(def) ~= "table" or not U.REITER[def.reiter] or type(def.titel) ~= "string" or type(def.rows) ~= "function" then
+    if type(def) ~= "table" or not U.REITER[def.reiter] or type(def.rows) ~= "function"
+        or not (type(def.titel) == "string" or (type(def.titel) == "function" and type(def.key) == "string")) then
         HW.log(modulId, "Menue-Abschnitt abgelehnt (reiter, titel, rows noetig)")
         return false
     end
@@ -91,7 +97,7 @@ function U.collect(farmId)
             end
             rows = type(rows) == "table" and rows or {}
             if #rows > 0 or #actions > 0 then     -- Abschnitte ohne Zeilen und ohne Aktionen reisen nicht mit
-                result[#result + 1] = { key = key, modul = def.modul, reiter = def.reiter, titel = def.titel,
+                result[#result + 1] = { key = key, modul = def.modul, reiter = def.reiter, titel = serverValue(def.titel, farmId) or "",
                     rows = rows, actions = actions, beschreibung = serverValue(def.beschreibung, farmId), bild = def.bild,
                     gruppe = def.gruppe, reihenfolge = def.reihenfolge, nurAdmin = def.nurAdmin == true or nil }
             end
@@ -289,6 +295,7 @@ function U.rowTexts(r, monat)
         if #args > 0 then c1 = fill(c1, args) end
         -- das Ampelwort (c2) zeigt die Seite nicht an, sie faerbt stattdessen (wort = true)
         return { { c1 = c1, c2 = STIL[r.ampel] ~= nil and T(STIL[r.ampel]) or "", wort = STIL[r.ampel] ~= nil,
+            head = r.kopf == true or nil,
             c3 = r.betrag ~= nil and U.geld(r.betrag) or "", farbe = farbe } }
     elseif type(r.text) == "string" and r[1] == nil and r.status == nil then
         local args = {}
@@ -392,7 +399,8 @@ local function addAction(e, titel, modul, a)
     if aus == nil and not U.darf(a.recht) then aus = "hw_core_aus_recht" end
     local folge = a.folge
     if folge == "" then folge = nil end
-    e.actions[#e.actions + 1] = { titel = text, aus = aus ~= nil and U.cell(aus) or nil,
+    local ausKey = type(aus) == "table" and aus.key or aus
+    e.actions[#e.actions + 1] = { titel = text, aus = aus ~= nil and U.cell(aus) or nil, ausKey = ausKey,
         action = { modul = modul, name = a.name, args = a.args or {}, confirm = a.confirm == true or folge ~= nil,
             wahl = type(a.wahl) == "table" and #a.wahl > 0 and a.wahl or nil, folge = folge } }
 end
@@ -744,12 +752,25 @@ local function planEntries(list, farmId)
                 besch = okB and res or nil
             end
             e.text = besch ~= nil and (U.cell(besch) .. "\n" .. T("hw_core_plan_text")) or T("hw_core_plan_text")
-            e.rows[1] = { head = true, c1 = T("hw_core_plan_optionen"), c2 = "", c3 = "" }
+            local spalte = type(def.optionWert) == "function"
+            e.rows[1] = { head = true, c1 = T("hw_core_plan_optionen"), c2 = "",
+                c3 = spalte and def.wertTitel ~= nil and T(def.wertTitel) or "" }
             local texte = {}
             for i, o in ipairs(def.optionen) do
                 texte[i] = optText(o)
-                e.rows[#e.rows + 1] = { c1 = texte[i], c2 = o == current and T("hw_core_plan_gewaehlt") or "", c3 = "",
-                    wert = true, farbe = o == current and "gut" or nil }
+                local preis = ""
+                if spalte then
+                    local okW, res = pcall(def.optionWert, farmId, o)
+                    if okW and res ~= nil then preis = U.cell(res) end
+                end
+                e.rows[#e.rows + 1] = { c1 = texte[i], c2 = o == current and T("hw_core_plan_gewaehlt") or "", c3 = preis,
+                    wert = true, wahl = spalte or nil, farbe = o == current and "gut" or nil }
+            end
+            if type(def.zeilen) == "function" then
+                local okZ, zeilen = pcall(def.zeilen, farmId)
+                for _, z in ipairs(okZ and type(zeilen) == "table" and zeilen or {}) do
+                    for _, row in ipairs(U.rowTexts(z)) do copyRow(e, row) end
+                end
             end
             local folge = def.folge
             if type(folge) == "function" then
@@ -964,7 +985,8 @@ function U.entries(farmId, tab, isAdmin)
     if tab == "uebersicht" then overviewEntries(list, farmId, data, isAdmin) end
     if tab == "jahr" then planEntries(list, farmId) end
     ruheEintrag(list, tab)
-    sectionEntries(list, data, tab, isAdmin)
+    -- die Abschnitte der Uebersicht stehen in "Geldlage", nicht noch einmal als eigene Eintraege
+    if tab ~= "uebersicht" then sectionEntries(list, data, tab, isAdmin) end
     if #list == 0 then
         local laedt = U.get(farmId) == nil
         local e = entry(T(laedt and "hw_core_laedt" or "hw_core_leer"), "")
@@ -995,9 +1017,13 @@ end
 
 -- Spaltenbreiten und Schriftgroessen wie in gui/HWMenuFrame.xml (etwas Rand abgezogen)
 -- { Breite, Schriftgroesse, fett, Grossbuchstaben }; Titel der Liste fett gemessen, weil der markierte fett steht
-U.BREITE = { text = { 930, 17 }, kopf = { 930, 17, true, true }, label = { 400, 17 }, wert = { 510, 18 },
+U.BREITE = { text = { 930, 17 }, kopf = { 700, 17, true, true }, label = { 400, 17 }, wert = { 510, 18 },
     d1 = { 290, 17 }, d2 = { 400, 17 }, d3 = { 210, 18 }, blabel = { 710, 17 }, bwert = { 200, 18 },
-    titel = { 265, 18, true }, voll = { 420, 18, true }, status = { 140, 16 } }
+    titel = { 265, 18, true }, voll = { 420, 18, true }, status = { 140, 16, true },
+    wname = { 540, 17 }, wmarke = { 150, 17 }, wpreis = { 200, 18 } }
+
+-- Gruende, die nur wiederholen, was die Seite schon zeigt: der Knopf bleibt grau, ohne Satz dazu
+U.GRUND_TRIVIAL = { hw_bank_aus_kein_dispo = true, hw_bank_aus_kein_festgeld = true, hw_bank_aus_kein_rueckstand = true }
 
 -- Textbreite in Bezugs-Pixeln; ohne Messfunktion (Tests) eine vorsichtige Schaetzung
 function U.textWidth(text, size, bold)
@@ -1056,18 +1082,27 @@ end
 
 -- Liefert die Anzeigezeilen eines Eintrags: { kind, c1, c2, c3, farbe, linie }
 --   kind: "text" Fliesstext ohne Linie | "kopf" Zwischenueberschrift | "zeile" Bezeichnung + Wert |
---         "drei" drei Spalten | "betrag" langer Text + Wert rechts | "leer" Abstand
+--         "drei" drei Spalten | "betrag" langer Text + Wert rechts | "wahl" Moeglichkeit + Marke + Preis |
+--         "leer" Abstand | "luft" kleiner Abstand zwischen Linie und Fliesstext
+--   eng = true: Teilzeile einer umbrochenen Tabellenzeile (niedriger)
 function U.displayRows(e)
     local out = {}
     local function put(kind, c1, c2, c3, farbe, linie)
         out[#out + 1] = { kind = kind, c1 = c1 or "", c2 = c2 or "", c3 = c3 or "", farbe = farbe, linie = linie == true }
     end
     local function leer() if #out > 0 and out[#out].kind ~= "leer" then put("leer") end end
+    local TABELLE = { zeile = true, drei = true, betrag = true, wahl = true }
+    -- Fliesstext klebt nicht an der Linie darueber, eine Tabelle nicht am Text darueber
+    local function luft(kind)
+        local vor = out[#out]
+        if vor == nil then return end
+        if (kind == "text" and vor.linie) or (TABELLE[kind] and vor.kind == "text") then put("luft") end
+    end
     -- Fliesstext: Zustandsfarbe nur bei Warnung und Fehler, "gut" bleibt ruhig
     local function absatz(text, farbe)
         if farbe == "gut" then farbe = nil end
         for _, line in ipairs(U.umbruch(text, "text")) do
-            if line == "" then leer() else put("text", line, "", "", farbe) end
+            if line == "" then leer() else luft("text"); put("text", line, "", "", farbe) end
         end
     end
     -- mehrspaltige Zeile: jede Spalte fuer sich umbrechen; die Linie steht unter der letzten Teilzeile
@@ -1077,8 +1112,10 @@ function U.displayRows(e)
             teil[i] = (werte[i] ~= "" and arten[i] ~= nil) and U.umbruch(werte[i], arten[i]) or {}
             if #teil[i] > n then n = #teil[i] end
         end
+        luft(kind)
         for i = 1, n do
             put(kind, teil[1][i], teil[2][i], teil[3][i], farbe, i == n)
+            if i < n then out[#out].eng = true end
         end
     end
     if e.text ~= nil and e.text ~= "" then
@@ -1092,12 +1129,18 @@ function U.displayRows(e)
         if r.head then
             leer()
             for _, line in ipairs(U.umbruch(c1, "kopf")) do put("kopf", line, "", "", nil, true) end
+            out[#out].c3 = c3      -- Spaltenkopf rechts (Wahlseiten)
         elseif c2 == "" and c3 == "" and not r.wert then
             if vorText then leer() end      -- jede Aussage fuer sich
             absatz(c1, r.farbe)
             istText = true
+        elseif r.wahl then
+            spalten("wahl", { c1, c2, c3 }, { "wname", "wmarke", "wpreis" }, r.farbe)
         elseif c2 == "" and c3 ~= "" then
             spalten("betrag", { c1, "", c3 }, { "blabel", nil, "bwert" }, r.farbe)
+        elseif c3 == "" and not U.passt(c1, "label") and U.passt(c2, "bwert") then
+            -- kurzer Wert: die Beschriftung bekommt den Platz
+            spalten("betrag", { c1, "", c2 }, { "blabel", nil, "bwert" }, r.farbe)
         elseif c3 == "" then
             spalten("zeile", { c1, c2 }, { "label", "wert" }, r.farbe)
         else
@@ -1105,12 +1148,17 @@ function U.displayRows(e)
         end
         vorText = istText
     end
-    -- graue Knoepfe: sagen, warum
+    -- graue Knoepfe: ruhig sagen, warum - jeder Grund nur einmal, Selbstverstaendliches gar nicht
+    local gruende, knoepfe = {}, {}
     for _, a in ipairs(e.actions or {}) do
-        if a.aus ~= nil then
-            leer()
-            absatz(T("hw_core_knopf_aus", a.titel, a.aus), "warnung")
+        if a.aus ~= nil and not U.GRUND_TRIVIAL[a.ausKey or ""] then
+            if knoepfe[a.aus] == nil then gruende[#gruende + 1] = a.aus; knoepfe[a.aus] = {} end
+            knoepfe[a.aus][#knoepfe[a.aus] + 1] = a.titel
         end
+    end
+    for i, grund in ipairs(gruende) do
+        if i == 1 then leer() end
+        absatz(T("hw_core_knopf_aus", table.concat(knoepfe[grund], ", "), grund), "grau")
     end
     while #out > 0 and out[#out].kind == "leer" do table.remove(out) end
     return out

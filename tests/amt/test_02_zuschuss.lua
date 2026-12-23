@@ -245,7 +245,7 @@ for i, r in ipairs(rows) do
 end
 T.eq(rows[2].key, nil, "Zeilen sind Listen, keine benannten Felder")
 local text = {}
-for _, r in ipairs(rows) do text[#text + 1] = HW.menu.cell(r[1]) end
+for _, r in ipairs(rows) do text[#text + 1] = HW.menu.cell(r[1]) .. ": " .. HW.menu.cell(r[2]) end
 local all = table.concat(text, "|")
 T.ok(string.find(all, "Antragsfenster: offen bis Ende März", 1, true) ~= nil, "Fensterzeile uebersetzt")
 T.ok(string.find(all, "Maschinenhalle: wird im", 1, true) ~= nil, "laufender Antrag mit Pruefmonat")

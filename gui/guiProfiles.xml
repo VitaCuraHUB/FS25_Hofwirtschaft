@@ -42,7 +42,8 @@
     <Profile name="hwListStatus" extends="hwListTitel">
         <textSize value="16px" />
         <textAlignment value="right" />
-        <textSelectedBold value="false" />
+        <!-- fett wie der Titel: duenne schwarze Schrift wirkte auf dem Gruen grau -->
+        <textSelectedBold value="true" />
     </Profile>
     <Profile name="hwListStatusUnten" extends="hwListStatus">
         <textAlignment value="left" />
@@ -80,6 +81,14 @@
     </Profile>
     <Profile name="hwDetailLeerItem" extends="hwDetailItem">
         <height value="16px"/>
+    </Profile>
+    <!-- kleiner Abstand zwischen Linie und Fliesstext -->
+    <Profile name="hwDetailLuftItem" extends="hwDetailItem">
+        <height value="8px"/>
+    </Profile>
+    <!-- Teilzeile einer umbrochenen Tabellenzeile -->
+    <Profile name="hwDetailEngItem" extends="hwDetailItem">
+        <height value="24px"/>
     </Profile>
     <Profile name="hwAbsatz" extends="hwText" />
     <Profile name="hwKopf" extends="hwText">

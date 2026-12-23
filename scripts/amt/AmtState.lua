@@ -34,9 +34,7 @@ function A.text(key, ...)
 end
 
 function A.money(v)
-    local text = nil
-    pcall(function() text = g_i18n:formatMoney(v, 0, true, true) end)
-    return text or tostring(v)
+    return HW.money.text(v)
 end
 
 -- Menue-Zeile im Zellformat des Kerns (Vertrag v2): { Zelle1, Zelle2, Zelle3 }. Zelle 1 ist ein Textschluessel

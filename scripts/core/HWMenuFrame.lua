@@ -17,7 +17,7 @@ local TAB_KEYS = { "uebersicht", "hof", "bank", "jahr", "admin" }
 F.FARBEN = {
     gut = { 0.22323, 0.40724, 0.00368, 1 }, warnung = { 0.91000, 0.45000, 0.02000, 1 }, schlecht = { 0.80000, 0.06000, 0.04000, 1 },
     grau = { 0.26000, 0.26000, 0.26000, 1 }, weiss = { 1, 1, 1, 1 }, label = { 0.62000, 0.62000, 0.62000, 1 },
-    absatz = { 0.48000, 0.48000, 0.48000, 1 },
+    absatz = { 0.48000, 0.48000, 0.48000, 1 }, schwarz = { 0, 0, 0, 1 },
 }
 local C = F.FARBEN
 
@@ -55,9 +55,11 @@ function F.listenTyp(e)
     return "hoch"      -- Stand unter den Titel statt abschneiden
 end
 
-local DETAIL_TYP = { text = "absatz", kopf = "kopf", zeile = "zeile", drei = "drei", betrag = "betrag", leer = "leer" }
+local DETAIL_TYP = { text = "absatz", kopf = "kopf", zeile = "zeile", drei = "drei", betrag = "betrag", wahl = "wahl",
+    leer = "leer", luft = "luft" }
 function F.detailTyp(row)
-    return row ~= nil and DETAIL_TYP[row.kind] or "absatz"
+    local typ = row ~= nil and DETAIL_TYP[row.kind] or "absatz"
+    return row ~= nil and row.eng and (typ .. "Eng") or typ
 end
 
 -- Klasse erst auf dem Client anlegen (auf dem Dedicated Server wird sie nie gebraucht)
@@ -109,9 +111,14 @@ local function createFrame()
                 paint(c1, farbe or C.absatz, true)
             elseif k == "kopf" then
                 paint(c1, C.gut, true)
+                paint(c3, C.label, true)
             elseif k == "zeile" then
                 paint(c1, C.label, true)
                 paint(c2, farbe or C.weiss, true)
+            elseif k == "wahl" then
+                paint(c1, C.label, true)
+                paint(c2, farbe or C.weiss, true)
+                paint(c3, farbe or C.weiss, true)
             elseif k == "drei" then
                 paint(c1, C.label, true)
                 paint(c2, farbe or C.weiss, true)
@@ -131,6 +138,11 @@ local function createFrame()
             setText(titel, e.titel)
             setText(status, e.status)
             paint(status, e.statusFarbe ~= nil and C[e.statusFarbe] or C.label)
+            -- markiert: schwarz auf dem Gruen des Spiels
+            if status ~= nil then
+                status.textSelectedColor, status.textFocusedSelectedColor = C.schwarz, C.schwarz
+                status.textHighlightedSelectedColor = C.schwarz
+            end
         end
     end
 

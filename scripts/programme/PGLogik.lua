@@ -60,9 +60,12 @@ function PG.T(key, ...)
 end
 
 function PG.geld(betrag)
-    local text = nil
-    pcall(function() text = g_i18n:formatMoney(betrag, 0, true, true) end)
-    return text or string.format("%d EUR", PGR.runden(betrag))
+    return HW.money.text(betrag)
+end
+
+-- "1 Monat" / "3 Monate" als Argument fuer Texte, die der Client uebersetzt
+function PG.monate(n)
+    return HW.anzahl(n, "hw_pg_n_monat_1", "hw_pg_n_monate")
 end
 
 -- stufe: "sammel" (Monatsmeldung), "hinweis" (sofort), "still" (nur Liste). Zahlen und Zellen ({geld=},
@@ -136,6 +139,7 @@ end
 function PG.beende(scheme)
     PG.fahrzeugeNachladen(scheme)
     PG.s.run[scheme.id] = nil
+    PG.eigenesEnde[scheme.id] = true      -- unser eigenes Ende: keine Gebuehr, keine Rechtepruefung
     local ended = HW.access.env(HW.access.RT, "RTSchemeEndedEvent")
     if ended ~= nil and g_client ~= nil then
         g_client:getServerConnection():sendEvent(ended.new(scheme.id, scheme.farmId))
@@ -328,7 +332,7 @@ function PG.annehmenTest(prog, scheme)
     run.monate = monate
     scheme:spawnVehicles()
     HW.log("pg", string.format("Programm %s angenommen: Hof %s, %s, %d Monate", prog.prog, tostring(farmId), tostring(scheme.props.titel), monate))
-    PG.melde(farmId, "hinweis", "hw_pg_msg_angenommen", scheme.props.titel or "", monate)
+    PG.melde(farmId, "hinweis", "hw_pg_msg_angenommen", scheme.props.titel or "", PG.monate(monate))
     return true
 end
 
@@ -348,7 +352,7 @@ function PG.berichtTest(prog, scheme, run)
     local rest = math.max(0, ende - HW.month())
     local preis = PG.preisJetzt(scheme, prog, run)
     report[#report + 1] = { cell1 = PG.T("hw_pg_bericht_maschine"), cell2 = scheme.props.titel or "", cell3 = "" }
-    report[#report + 1] = { cell1 = PG.T("hw_pg_bericht_rest"), cell2 = PG.T("hw_pg_bericht_monate", rest), cell3 = "" }
+    report[#report + 1] = { cell1 = PG.T("hw_pg_bericht_rest"), cell2 = HW.anzahlText(rest, "hw_pg_n_monat_1", "hw_pg_n_monate"), cell3 = "" }
     if prog.art == "auflage" then
         local soll = tonumber(scheme.props.stunden) or 0
         local ist = run.stunden or 0
@@ -395,7 +399,7 @@ function PG.testEnde(prog, scheme, run)
                 local gebucht = HW.money.book(farmId, -gebuehr, "pg_gebuehr")
                 if gebucht ~= 0 then
                     PG.jahrZeile(farmId, HW.yearOf()).gebuehr = PG.jahrZeile(farmId, HW.yearOf()).gebuehr + gebucht
-                    PG.melde(farmId, "sammel", "hw_pg_msg_auflage_gebuehr", scheme.props.titel or "", PGR.stundenText(stunden, PGR.p2Stunden(monate, PG.cfg("P2", "stundenJeMonat"))), { geld = -gebucht })
+                    PG.melde(farmId, "sammel", "hw_pg_msg_auflage_gebuehr", scheme.props.titel or "", { geld = -gebucht }, PGR.stundenText(stunden, PGR.p2Stunden(monate, PG.cfg("P2", "stundenJeMonat"))))
                 end
             end
         else
@@ -404,6 +408,121 @@ function PG.testEnde(prog, scheme, run)
     end
     PG.melde(farmId, "still", "hw_pg_msg_abgeholt", scheme.props.titel or "")
     PG.beende(scheme)
+end
+
+-- ------------------------------------------------------------------ RedTapes Knoepfe (Server): Annehmen, Kauf, Beenden
+-- RedTape prueft selbst weder Hof noch Recht und nimmt beides aus dem, was der Spieler-PC schickt.
+
+PG.eigenesEnde = {}
+
+-- Hof des Spielers, der geklickt hat. nil = der Server selbst.
+function PG.absender(connection)
+    if connection == nil or (type(connection.getIsServer) == "function" and connection:getIsServer()) then return nil end
+    local player = nil
+    pcall(function()
+        player = g_currentMission.connectionsToPlayer ~= nil and g_currentMission.connectionsToPlayer[connection] or nil
+        if player == nil and g_currentMission.getPlayerByConnection ~= nil then
+            player = g_currentMission:getPlayerByConnection(connection)
+        end
+    end)
+    if player == nil then return nil end
+    return player.farmId or 0
+end
+
+-- Eigener Hof, und bei Programmen mit Maschine das Hofrecht "Fahrzeuge kaufen"
+function PG.darf(connection, von, farmId, mitMaschine)
+    if von ~= farmId or not HW.vehicles.isRealFarm(farmId) then
+        HW.log("pg", string.format("Klick abgelehnt: Spieler von Hof %s fuer Hof %s", tostring(von), tostring(farmId)))
+        return false
+    end
+    if mitMaschine and not HW.net.hasPermission(connection, farmId, "BUY_VEHICLE") then
+        HW.notifyTo(connection, farmId, "hinweis", "hw_pg_msg_recht")
+        return false
+    end
+    return true
+end
+
+local function aktivesProgramm(farmId, id)
+    for _, a in ipairs(PG.aktive(farmId)) do
+        if a.scheme.id == id then return a.scheme, a.prog end
+    end
+    return nil, nil
+end
+
+-- das offene Angebot des Servers zu dem, was der Spieler-PC angenommen hat
+function PG.angebotVomServer(wunsch)
+    local ss = PG.schemeSystem()
+    for _, liste in pairs(ss ~= nil and ss.availableSchemes or {}) do
+        for _, o in pairs(liste) do
+            if o.id == wunsch.id and o.schemeIndex == wunsch.schemeIndex then return o end
+        end
+    end
+    return nil
+end
+
+-- Dauertest vor Ablauf beendet: Gebuehr fuer die genutzten Monate. Sofort zurueck ohne Betriebsstunde kostet nichts.
+function PG.vorzeitig(prog, scheme)
+    local run = PG.s.run[scheme.id]
+    if prog.art ~= "auflage" or run == nil or scheme.failedToLoadVehicles or HW.intro("P2") then return end
+    local monate = tonumber(scheme.props.monate) or 1
+    local stunden = PG.messeStunden(scheme, prog.art)
+    if PGR.p2Erfuellt(stunden, monate, PG.cfg("P2", "stundenJeMonat")) then return end
+    local genutzt = HW.month() - (tonumber(run.start) or HW.month())
+    if genutzt <= 0 and stunden <= 0 then return end
+    genutzt = math.max(1, math.min(genutzt, monate))
+    local gebuehr = PGR.p2Gebuehr(tonumber(scheme.props.listenpreis) or 0, genutzt, PG.cfg("P2", "gebuehrProzent"), PG.cfg("P2", "gebuehrMax"), HW.index())
+    local gebucht = HW.money.book(scheme.farmId, -gebuehr, "pg_gebuehr")
+    if gebucht == 0 then return end
+    local zeile = PG.jahrZeile(scheme.farmId, HW.yearOf())
+    zeile.gebuehr = zeile.gebuehr + gebucht
+    PG.melde(scheme.farmId, "hinweis", "hw_pg_msg_auflage_gebuehr", scheme.props.titel or "", { geld = -gebucht },
+        PGR.stundenText(stunden, PGR.p2Stunden(monate, PG.cfg("P2", "stundenJeMonat"))))
+end
+
+function PG.klickHaken()
+    local function haken(name, fn)
+        local ev = HW.access.env(HW.access.RT, name)
+        if type(ev) ~= "table" then return false end
+        return HW.hooks.wrap(ev, "run", "pg", function(orig, self, connection, ...)
+            local von = PG.absender(connection)
+            if not HW.isServer() or von == nil then return orig(self, connection, ...) end
+            if fn(self, connection, von) == false then return end
+            return orig(self, connection, ...)
+        end, { label = name .. ".run" })
+    end
+    haken("RTSchemeSelectedEvent", function(self, connection, von)
+        local prog = self.scheme ~= nil and PG.progFuerIndex(self.scheme.schemeIndex) or nil
+        if prog == nil then return true end
+        local maschine = prog.art == "test" or prog.art == "auflage"
+            or (prog.art == "kultur" and HW.plan.get(self.farmId, "p3_maschine") == "mit")
+        if not PG.darf(connection, von, self.farmId, maschine) then return false end
+        local angebot = PG.angebotVomServer(self.scheme)
+        if angebot == nil then
+            HW.log("pg", "Annahme ohne offenes Angebot abgelehnt: Hof " .. tostring(self.farmId))
+            return false
+        end
+        self.scheme = angebot
+        return true
+    end)
+    haken("RTSchemeBuyVehiclesEvent", function(self, connection, von)
+        local scheme = aktivesProgramm(self.farmId, self.schemeId)
+        if scheme == nil then return true end
+        return PG.darf(connection, von, self.farmId, true)
+    end)
+    haken("RTSchemeEndedEvent", function(self, connection, von)
+        local scheme, prog = aktivesProgramm(self.farmId, self.id)
+        if scheme == nil then return true end
+        if PG.eigenesEnde[self.id] then
+            PG.eigenesEnde[self.id] = nil
+            return true
+        end
+        local maschine = prog.art == "test" or prog.art == "auflage" or (prog.art == "kultur" and scheme.props.mit == "1")
+        if not PG.darf(connection, von, self.farmId, maschine) then return false end
+        PG.fahrzeugeNachladen(scheme)
+        PG.vorzeitig(prog, scheme)
+        PG.s.run[self.id] = nil
+        return true
+    end)
 end
 
 -- Kaufoption (RedTape-Knopf "Aktion"): Text und Preis aus den Props, der Server entscheidet beim Bestaetigen
@@ -720,7 +839,7 @@ function PG.evaluateBluehstreifen(prog, scheme)
     local ende = tonumber(scheme.props.endMonth) or jetzt
     local farmId = scheme.farmId
     if jetzt < ende then
-        return { { cell1 = PG.T("hw_pg_bericht_bis"), cell2 = PG.T("hw_pg_bericht_monate", ende - jetzt), cell3 = "" } }
+        return { { cell1 = PG.T("hw_pg_bericht_bis"), cell2 = HW.anzahlText(ende - jetzt, "hw_pg_n_monat_1", "hw_pg_n_monate"), cell3 = "" } }
     end
     -- Pruefmonat: Mai bis August durchgehend Gras, kein Schnitt
     local liste, ids = PGR.grasFlaechen(PG.farmlands(farmId), PG.grasNamen(), jetzt - 4, jetzt - 1)
@@ -851,7 +970,7 @@ function PG.p8Gekauft(farmId, vehicle, preis)
     if not HW.settings.isOn("P8") or farmId == nil or not HW.vehicles.isRealFarm(farmId) then return false end
     local uid = vehicle ~= nil and vehicle.uniqueId or nil
     if uid == nil or PG.s.kaufteile[uid] then return false end
-    if (preis or 0) < PGR.mal(PG.cfg("P8", "minPreis"), HW.index()) then return false end
+    if (preis or 0) < HW.preis(PG.cfg("P8", "minPreis"), HW.index()) then return false end
     local name = "?"
     pcall(function() name = vehicle:getFullName() end)
     local liste = PG.hof(farmId).p8.kaeufe
@@ -884,7 +1003,7 @@ function PG.p8Antrag(farmId, uid, connection)
     end
     local z = PG.jahrZeile(farmId, jahr)
     z.praemie = z.praemie + gebucht
-    PG.antwort(connection, farmId, "hw_pg_msg_p8_bewilligt", kauf.name, { geld = gebucht }, PG.cfg("P8", "haltefrist"))
+    PG.antwort(connection, farmId, "hw_pg_msg_p8_bewilligt", kauf.name, { geld = gebucht }, PG.monate(PG.cfg("P8", "haltefrist")))
     HW.log("pg", string.format("P8 Zuschuss: Hof %d, %s, %d", farmId, tostring(kauf.name), gebucht))
     return true
 end
@@ -903,7 +1022,7 @@ function PG.p8Verkauft(farmId, vehicle, erloes)
                 local gebucht = HW.money.book(farmId, -rueck, "pg_rueckzahlung")
                 local z = PG.jahrZeile(farmId, HW.yearOf())
                 z.rueck = z.rueck + gebucht
-                PG.melde(farmId, "hinweis", "hw_pg_msg_p8_rueckzahlung", h.name, { geld = -gebucht }, PG.cfg("P8", "haltefrist") - gehalten)
+                PG.melde(farmId, "hinweis", "hw_pg_msg_p8_rueckzahlung", h.name, { geld = -gebucht }, PG.monate(PG.cfg("P8", "haltefrist") - gehalten))
             end
             return true
         end

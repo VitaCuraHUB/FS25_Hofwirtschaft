@@ -105,7 +105,9 @@ WIRE = { n = all }
 setup({ server = false, dedicated = false })
 for _, p in ipairs(WIRE.n) do Stub.deliver(p, Stub.serverConnection) end
 T.eq(#Stub.shown, 3, "eingeblendet werden hinweis, wichtig und die Sammelzeile - die stille Zeile nicht")
-T.eq(Stub.shown[1].text, "Ab Monat 6 gilt: 1234 EUR", "Geld-Argument in der Waehrung des Clients, Zahl bleibt Zahl")
+local lang = false
+for _, n in ipairs(HW.net.notices) do lang = lang or n.text == "Ab Monat 6 gilt: 1234 EUR" end
+T.ok(lang, "Geld-Argument in der Waehrung des Clients, Zahl bleibt Zahl")
 T.eq(Stub.shown[1].kind, FSBaseMission.INGAME_NOTIFICATION_INFO, "hinweis ist eine ruhige Einblendung")
 T.eq(Stub.shown[2].text, "Test bank: ja", "Textschluessel als Argument wird beim Client uebersetzt")
 T.eq(Stub.shown[2].kind, FSBaseMission.INGAME_NOTIFICATION_CRITICAL, "wichtig ist auffaellig")
@@ -118,7 +120,7 @@ T.ok(found, "stille Zeile steht mit uebersetzten Argumenten unter 'Letzte Meldun
 local r = HW.menu.rowTexts({ text = "hw_core_admin_test", a = "hw_core_ja", b = 1500, stil = "rot" })[1]
 T.eq(r.c1, "Test ja: 1500 EUR", "Bank-Format: Zahl = Geld, hw_-Text = Schluessel"); T.eq(r.c2, "", "keine Spalte Achtung mehr in der Zeile (ab 0.4.92)")
 r = HW.menu.rowTexts({ textKey = "hw_core_admin_test", args = { "12.340", "x" }, betrag = -500, ampel = "gelb" })[1]
-T.eq(r.c1, "Test 12.340: x", "Betrieb-Format"); T.eq(r.c2, "Achtung", "Ampel gelb"); T.eq(r.c3, "-500 EUR", "Betrag")
+T.eq(r.c1, "Test 12.340: x", "Betrieb-Format"); T.eq(r.c2, "Achtung", "Ampel gelb"); T.eq(r.c3, "- 500 EUR", "Betrag")
 r = HW.menu.rowTexts({ "hw_core_ja", { key = "hw_core_admin_test", "hw_core_nein", 2 }, 3 })[1]
 T.eq(r.c2, "Test nein: 2", "nackter Textschluessel als Argument einer Zelle wird uebersetzt")
 local action = { args = { uid = "v7" }, wahl = {
@@ -172,3 +174,8 @@ local okN, grundN = HW.vehicles.buyLoan(scheme, 100)
 T.ok(not okN and grundN == "keine_fahrzeuge", "ohne Fahrzeuge: abgelehnt")
 scheme.vehicles = { { uniqueId = "c" } }
 T.ok(HW.vehicles.buyLoan(scheme, 0), "Preis 0 = Geschenk"); T.eq(farm1.money, 40000, "Geschenk bucht nichts")
+-- der bewilligte Dispo zaehlt wie beim Kauf im Laden
+HW.dispo.setProvider("bank", function() return 30000 end)
+scheme.vehicles = { { uniqueId = "d" } }
+T.ok(not HW.vehicles.buyLoan(scheme, 70001), "ueber Konto plus Dispo: abgelehnt")
+T.ok(HW.vehicles.buyLoan(scheme, 70000), "Konto plus Dispo reicht"); T.eq(farm1.money, -30000, "Rest im Dispo")

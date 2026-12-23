@@ -112,7 +112,11 @@ end
 local function kaufHook(feld, preisVon, name)
     return function(orig, event, connection, ...)
         local data = type(event) == "table" and event[feld] or nil
-        if not HW.isServer() or not vomClient(connection) or type(data) ~= "table" then return orig(event, connection, ...) end
+        if not HW.isServer() or not vomClient(connection) then return orig(event, connection, ...) end
+        if type(data) ~= "table" then
+            HW.warnOnce("dispofeld:" .. feld, "Dispo: Kauf-Ereignis ohne Feld " .. feld .. " (" .. name .. ") - dort gilt nur das echte Geld")
+            return orig(event, connection, ...)
+        end
         local farmId = hofDerVerbindung(connection)
         if farmId == nil or (data.ownerFarmId ~= nil and data.ownerFarmId ~= farmId) then return orig(event, connection, ...) end
         local ok, preis = pcall(preisVon, data)
@@ -224,7 +228,7 @@ function D.install()
     if HW.isServer() then
         haken(BuyVehicleEvent, "run", kaufHook("vehicleBuyData", function(d) return d.price end, "Fahrzeug"), "BuyVehicleEvent.run")
         haken(BuyHandToolEvent, "run", kaufHook("handToolBuyData", function(d) return d.price end, "Handwerkzeug"), "BuyHandToolEvent.run")
-        haken(BuyPlaceableEvent, "run", kaufHook("buyData", function(d) return d.price + (tonumber(d.displacementCosts) or 0) end,
+        haken(BuyPlaceableEvent, "run", kaufHook("placeableBuyData", function(d) return d.price + (tonumber(d.displacementCosts) or 0) end,
             "Gebaeude"), "BuyPlaceableEvent.run")
         haken(ChangeVehicleConfigEvent, "run", configHook, "ChangeVehicleConfigEvent.run")
         haken(BuyExistingPlaceableEvent, "run", existingPlaceableHook, "BuyExistingPlaceableEvent.run")

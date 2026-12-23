@@ -65,18 +65,13 @@ T.eq(geld(rows, "hw_amt_r_ab_hw_kosten"), 0, "Kosten durch HW: Vorauszahlungen z
 T.eq(geld(rows, "hw_amt_r_ab_hw_einnahmen"), 0, "Einnahmen durch HW")
 T.ok(find(rows, "hw_amt_r_aus") == nil, "S10 an")
 
--- zwei Summen: Berater-Honorar und fremde Posten ueber HW.report
-HW.report.add("fremd", function(farmId, jahr) return { { text = "hw_core_titel", betrag = -750, hw = true } } end)
+-- zwei Summen: Berater-Honorar, als Einzelposten darunter
 HW.plan.set(1, "steuerberater", "ja")
 goto(49)                                            -- Januar Jahr 4: Honorar
 Stub.amt.item(1, 50, "harvestIncome", 10000)
 rows = HW.amt.report.rows(1)
 T.eq(geld(rows, "hw_amt_r_ab_hw_kosten", true), -1200, "Kosten durch Hofwirtschaft: Honorar 1.200 (aktuelles Jahr)")
-local fremd
-for _, r in ipairs(rows) do if r[1] == "hw_core_titel" then fremd = r end end
-T.ok(fremd ~= nil and fremd[2].geld == -750, "Posten anderer Module erscheinen unter 'durch Hofwirtschaft'")
-local prov = HW.amt.report.provider(1, 4)
-T.eq(#prov, 1, "eigener Posten: Honorar"); T.eq(prov[1].betrag, -1200, "Betrag"); T.ok(prov[1].hw, "als HW-Posten")
+T.eq(geld(rows, "hw_amt_hw_berater", true), -1200, "Posten: Steuerberater")
 -- Vorjahr (Jahr 3) wird zusaetzlich gezeigt, sobald es Daten hat
 local first = rows[1][1]
 T.eq(first.key, "hw_amt_r_ab_kopf", "zuerst das abgeschlossene Vorjahr"); T.eq(first[1], 4, "Jahr 3 heisst fuer RedTape 'Jahr 4'")

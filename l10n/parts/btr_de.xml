@@ -19,14 +19,9 @@
         <text name="hw_btr_row_vers_keine" text="Keine Versicherung. Wähle im Hofmanagement Basis oder Voll – der Schutz beginnt zum nächsten Monatswechsel und läuft immer ein Jahr."/>
         <text name="hw_btr_row_vers_start_basis" text="Versicherung Basis beginnt zum nächsten Monatswechsel."/>
         <text name="hw_btr_row_vers_start_voll" text="Versicherung Voll beginnt zum nächsten Monatswechsel."/>
-        <text name="hw_btr_row_vers_basis_monatlich" text="Versicherung Basis (Maschinenbruch): %s für das Vertragsjahr, monatlich gezahlt. Schadenfreiheit Klasse %s"/>
-        <text name="hw_btr_row_vers_basis_jaehrlich" text="Versicherung Basis (Maschinenbruch): %s für das Vertragsjahr, im Voraus bezahlt. Schadenfreiheit Klasse %s"/>
-        <text name="hw_btr_row_vers_voll_monatlich" text="Versicherung Voll (Maschinen, Hagel und Sturm, Tiere): %s für das Vertragsjahr, monatlich gezahlt. Schadenfreiheit Klasse %s"/>
-        <text name="hw_btr_row_vers_voll_jaehrlich" text="Versicherung Voll (Maschinen, Hagel und Sturm, Tiere): %s für das Vertragsjahr, im Voraus bezahlt. Schadenfreiheit Klasse %s"/>
         <text name="hw_btr_row_vers_wechsel_keine" text="Kündigung vorgemerkt: Die Versicherung endet zum Ende der Laufzeit. Bis dahin wird weiter gezahlt."/>
         <text name="hw_btr_row_vers_wechsel_basis" text="Wechsel auf Basis vorgemerkt, gilt ab dem Ende der Laufzeit."/>
         <text name="hw_btr_row_vers_wechsel_voll" text="Wechsel auf Voll vorgemerkt, gilt ab dem Ende der Laufzeit."/>
-        <text name="hw_btr_row_skonto" text="Skonto dieses Jahr gespart: %s"/>
         <text name="hw_btr_row_pacht" text="Pacht: %s Felder, etwa %s im Monat"/>
         <text name="hw_btr_row_pacht_vorab" text="Pacht: %s Felder, im Voraus bezahlt (etwa %s im Monat gedeckt)"/>
         <text name="hw_btr_row_pacht_sicherheit" text="Gepachtetes Land zählt bei der Bank nicht als Sicherheit."/>
@@ -36,13 +31,6 @@
         <text name="hw_btr_due_praemie" text="Versicherungsprämie"/>
         <text name="hw_btr_due_erneuerung" text="Versicherung wird erneuert (neue Jahresprämie)"/>
         <text name="hw_btr_due_pacht" text="Pacht (monatlich)"/>
-        <text name="hw_btr_bericht_praemie_masch" text="Versicherungsprämie Maschinen"/>
-        <text name="hw_btr_bericht_praemie_sach" text="Versicherungsprämie Hagel, Sturm und Tiere"/>
-        <text name="hw_btr_bericht_auszahlung" text="Versicherungsleistungen erhalten"/>
-        <text name="hw_btr_bericht_schaden" text="Schäden (Hagel, Tiere)"/>
-        <text name="hw_btr_bericht_lohn_neben" text="Lohnnebenkosten Helfer"/>
-        <text name="hw_btr_bericht_pacht_vorab" text="Pacht im Voraus bezahlt"/>
-        <text name="hw_btr_bericht_skonto" text="Skonto gespart"/>
         <text name="hw_btr_schaden_masch" text="Maschinenschaden an %s: Reparatur %s. Deine Versicherung zahlt %s (Selbstbehalt %s). Das Fahrzeug braucht in den nächsten Monaten keine Hauptuntersuchung."/>
         <text name="hw_btr_schaden_masch_klein" text="Maschinenschaden an %s: Reparatur %s. Das liegt unter dem Selbstbehalt, die Versicherung zahlt nichts."/>
         <text name="hw_btr_schaden_masch_ohne" text="Maschinenschaden an %s: Reparatur %s. Du hast keine Versicherung. Wähle im Hofmanagement ein Paket; es beginnt zum nächsten Monatswechsel."/>
@@ -54,9 +42,8 @@
         <text name="hw_btr_schaden_tier_ohne" text="%s: Schaden %s. Du hast keine Tierversicherung – das Paket Voll im Hofmanagement deckt solche Fälle."/>
         <text name="hw_btr_nachricht_inflation" text="Wirtschaftsnachricht: Die Kosten steigen um %s %%: Helferlohn, Versicherung und Gebühren. Leitzins der Bank: %s %%."/>
         <text name="hw_btr_nachricht_inflation_ohne" text="Wirtschaftsnachricht: Die Kosten steigen um %s %%: Helferlohn, Versicherung und Gebühren."/>
-        <text name="hw_btr_row_vers_laufzeit" text="Der Vertrag läuft bis Ende %s. Kündigen oder wechseln: bis Ende %s im Hofmanagement eintragen, sonst verlängert er sich um ein Jahr."/>
         <text name="hw_btr_vertrag_verlaengert_frist" text="Versicherung %s: Die Kündigung kam zu spät. Der Vertrag hat sich um ein Jahr verlängert, bis %s."/>
-        <text name="hw_btr_plan_versicherung_text" text="Der Vertrag läuft immer ein Jahr. Schäden treffen auch Höfe ohne Versicherung.&#10;Basis: Maschinenbruch. Du trägst je Schaden %s selbst.&#10;Voll: dazu Hagel (%s je ha, höchstens %s) und Tierfälle (%s je Tier, höchstens %s). Selbstbehalt je Schaden %s.&#10;Im Jahr: %s %% vom Wert deiner Fahrzeuge, mindestens %s. Voll kostet zusätzlich %s je ha bestellter Fläche und %s je Tier."/>
+        <text name="hw_btr_plan_versicherung_text" text="Der Vertrag läuft immer ein Jahr. Schäden treffen auch Höfe ohne Versicherung.&#10;Basis: Maschinenbruch, Selbstbehalt %s.&#10;Voll: dazu Hagel (%s je ha, höchstens %s) und Tierfälle (%s je Tier, höchstens %s), Selbstbehalt %s."/>
         <text name="hw_btr_plan_zahlweise_text" text="Monatlich: jeden Monat ein Teil. Jährlich im Voraus: alles auf einmal, dafür %s %% Nachlass."/>
         <text name="hw_btr_ursache_seuche" text="Seuchenfall im Bestand"/>
         <text name="hw_btr_ursache_brand" text="Stallbrand"/>
@@ -68,17 +55,46 @@
         <text name="hw_btr_wetter_sturm" text="Sturm: Ein Twister zog über %s deiner Felder mit Frucht und hat Ernte im Wert von etwa %s zerstört. Deine Versicherung zahlt %s (du trägst %s %%)."/>
         <text name="hw_btr_wetter_sturm_klein" text="Sturm: Ein Twister zog über %s deiner Felder mit Frucht und hat Ernte im Wert von etwa %s zerstört. Das ist zu wenig für eine Erstattung."/>
         <text name="hw_btr_wetter_sturm_ohne" text="Sturm: Ein Twister zog über %s deiner Felder mit Frucht und hat Ernte im Wert von etwa %s zerstört. Du hast keinen Schutz – das Paket Voll im Hofmanagement deckt Hagel und Sturm."/>
-        <text name="hw_btr_row_wetter_lage" text="Unwetter: Auf dieser Karte ist mit etwa %s Hagelschauern im Jahr zu rechnen, meist im Frühling und Sommer. Das Paket Voll ersetzt den Ertragsausfall nach Eigenanteil."/>
-        <text name="hw_btr_row_wetter_aus" text="Naturkatastrophen sind in diesem Spiel ausgeschaltet: Es gibt weder Hagel noch Sturm, und die Versicherung berechnet dafür nichts."/>
-        <text name="hw_btr_row_wetter_keinhagel" text="Auf dieser Karte gibt es keinen Hagel. Die Versicherung berechnet dafür nichts."/>
-        <text name="hw_btr_row_wetter_rueckfall" text="Auf dieser Karte gibt es kein Hagelwetter. Hagel wird deshalb mit etwa %s Fällen im Jahr gerechnet (Frühling und Sommer)."/>
         <text name="hw_btr_row_wetter_letztes_hagel" text="Letztes Unwetter: Hagel im %s, Schaden %s, erstattet %s."/>
         <text name="hw_btr_row_wetter_letztes_sturm" text="Letztes Unwetter: Sturm im %s, zerstörte Ernte %s, erstattet %s."/>
-        <text name="hw_btr_plan_versicherung_text_wetter" text="Der Vertrag läuft immer ein Jahr. Schäden treffen auch Höfe ohne Versicherung.&#10;Basis: Maschinenbruch. Du trägst je Schaden %s selbst.&#10;Voll: dazu Hagel und Sturm aus dem Wetter im Spiel (du trägst %s %% selbst) und Tierfälle wie Seuche oder Stallbrand (%s je Tier, höchstens %s). Selbstbehalt bei Maschinen und Tieren %s.&#10;Im Jahr: %s %% vom Wert deiner Fahrzeuge, mindestens %s. Voll kostet zusätzlich %s je ha Feld und %s je Tier."/>
-        <text name="hw_btr_plan_versicherung_text_ohnehagel" text="Der Vertrag läuft immer ein Jahr. Schäden treffen auch Höfe ohne Versicherung.&#10;Basis: Maschinenbruch. Du trägst je Schaden %s selbst.&#10;Voll: dazu Tierfälle wie Seuche oder Stallbrand (%s je Tier, höchstens %s). Selbstbehalt je Schaden %s. Hagel und Sturm gibt es in diesem Spiel nicht – dafür zahlst du nichts.&#10;Im Jahr: %s %% vom Wert deiner Fahrzeuge, mindestens %s. Voll kostet zusätzlich %s je Tier."/>
+        <text name="hw_btr_plan_versicherung_text_wetter" text="Der Vertrag läuft immer ein Jahr. Schäden treffen auch Höfe ohne Versicherung.&#10;Basis: Maschinenbruch, Selbstbehalt %s.&#10;Voll: dazu Hagel und Sturm aus dem Wetter (du trägst %s %%) und Tierfälle (%s je Tier, höchstens %s), Selbstbehalt %s."/>
+        <text name="hw_btr_plan_versicherung_text_ohnehagel" text="Der Vertrag läuft immer ein Jahr. Schäden treffen auch Höfe ohne Versicherung.&#10;Basis: Maschinenbruch, Selbstbehalt %s.&#10;Voll: dazu Tierfälle (%s je Tier, höchstens %s), Selbstbehalt %s. Hagel und Sturm gibt es hier nicht – dafür zahlst du nichts."/>
         <text name="hw_btr_g_laufend" text="Laufende Kosten"/>
-        <text name="hw_btr_folge_versicherung" text="Der Vertrag läuft ein Jahr ab Beginn; ein neuer beginnt zum nächsten Monatswechsel. Wechsel und Kündigung gelten erst zum Ende der Laufzeit und nur, wenn sie %s Monat vorher gewählt sind."/>
-        <text name="hw_btr_folge_versicherung_preis" text="Heute im Jahr: Basis etwa %s, Voll etwa %s. Der Vertrag läuft ein Jahr ab Beginn; ein neuer beginnt zum nächsten Monatswechsel. Wechsel und Kündigung gelten erst zum Ende der Laufzeit und nur, wenn sie %s Monat vorher gewählt sind."/>
+        <text name="hw_btr_folge_versicherung" text="Der Vertrag läuft ein Jahr ab Beginn; ein neuer beginnt zum nächsten Monatswechsel. Wechsel und Kündigung gelten erst zum Ende der Laufzeit und nur, wenn sie %s vorher gewählt sind."/>
+        <text name="hw_btr_folge_versicherung_preis" text="Heute im Jahr: Basis etwa %s, Voll etwa %s. Der Vertrag läuft ein Jahr ab Beginn; ein neuer beginnt zum nächsten Monatswechsel. Wechsel und Kündigung gelten erst zum Ende der Laufzeit und nur, wenn sie %s vorher gewählt sind."/>
         <text name="hw_btr_folge_zahlweise" text="Gilt ab dem nächsten Vertragsjahr. Jährlich im Voraus wird der ganze Jahresbeitrag zum Beginn auf einmal abgebucht, dafür mit %s %% Nachlass."/>
+        <text name="hw_btr_n_monat_1" text="1 Monat"/>
+        <text name="hw_btr_n_monate" text="%s Monate"/>
+        <text name="hw_btr_titel_versicherung" text="Versicherung"/>
+        <text name="hw_btr_wert_jahr" text="im Jahr"/>
+        <text name="hw_btr_l_paket" text="Paket"/>
+        <text name="hw_btr_l_beitrag" text="Beitrag im Vertragsjahr"/>
+        <text name="hw_btr_l_zahlweise" text="Zahlweise"/>
+        <text name="hw_btr_l_bis" text="Vertrag bis Ende"/>
+        <text name="hw_btr_l_frist" text="Kündigen oder wechseln bis Ende"/>
+        <text name="hw_btr_l_sf" text="Schadenfreiheit (Klasse)"/>
+        <text name="hw_btr_l_unwetter" text="Unwetter"/>
+        <text name="hw_btr_w_aus" text="in diesem Spiel aus"/>
+        <text name="hw_btr_w_keinhagel" text="kein Hagel auf dieser Karte"/>
+        <text name="hw_btr_w_hagel" text="Hagel etwa %s im Jahr"/>
+        <text name="hw_btr_due_erneuerung_monatlich" text="Versicherung wird erneuert (erste Monatsrate)"/>
+        <text name="hw_btr_lohn_hinweis_kurz" text="Hoher Helferlohn diesen Monat: %s."/>
+        <text name="hw_btr_vertrag_verlaengert_frist_kurz" text="Kündigung zu spät: %s läuft bis %s."/>
+        <text name="hw_btr_schaden_masch_kurz" text="Schaden an %s: %s, Erstattung %s."/>
+        <text name="hw_btr_schaden_masch_klein_kurz" text="Schaden an %s: %s, unter dem Selbstbehalt."/>
+        <text name="hw_btr_schaden_masch_ohne_kurz" text="Schaden an %s: %s, nicht versichert."/>
+        <text name="hw_btr_schaden_hagel_kurz" text="Hagelschaden %s, die Versicherung zahlt %s."/>
+        <text name="hw_btr_schaden_hagel_klein_kurz" text="Hagelschaden %s, unter dem Selbstbehalt."/>
+        <text name="hw_btr_schaden_hagel_ohne_kurz" text="Hagelschaden %s, nicht versichert."/>
+        <text name="hw_btr_schaden_tier_kurz" text="%s: Schaden %s, die Versicherung zahlt %s."/>
+        <text name="hw_btr_schaden_tier_klein_kurz" text="%s: Schaden %s, unter dem Selbstbehalt."/>
+        <text name="hw_btr_schaden_tier_ohne_kurz" text="%s: Schaden %s, nicht versichert."/>
+        <text name="hw_btr_wetter_hagel_kurz" text="Hagel: %s von %s Feldern, Schaden %s, erstattet %s."/>
+        <text name="hw_btr_wetter_hagel_klein_kurz" text="Hagel: %s von %s Feldern, Schaden %s, keine Erstattung."/>
+        <text name="hw_btr_wetter_hagel_ohne_kurz" text="Hagel: %s von %s Feldern, Schaden %s, nicht versichert."/>
+        <text name="hw_btr_wetter_sturm_kurz" text="Sturm traf %s deiner Felder: Schaden %s, erstattet %s."/>
+        <text name="hw_btr_wetter_sturm_klein_kurz" text="Sturm traf %s deiner Felder: Schaden %s, keine Erstattung."/>
+        <text name="hw_btr_wetter_sturm_ohne_kurz" text="Sturm traf %s deiner Felder: Schaden %s, nicht versichert."/>
+        <text name="hw_btr_l_skonto" text="Skonto dieses Jahr gespart"/>
     </texts>
 </l10n>

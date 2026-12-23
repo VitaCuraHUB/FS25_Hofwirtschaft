@@ -262,7 +262,9 @@ function V.buyLoan(scheme, preis)
     if #list == 0 then return false, "keine_fahrzeuge" end
     local farm = g_farmManager ~= nil and g_farmManager:getFarmById(farmId) or nil
     if farm == nil or not V.isRealFarm(farmId) then return false, "fehler" end
-    if preis > 0 and (tonumber(farm.money) or 0) < preis then return false, "geld" end
+    -- der bewilligte Dispo zaehlt wie beim Kauf im Laden
+    if preis > 0 and (tonumber(farm.money) or 0) < preis
+        and (HW.dispo == nil or HW.dispo.pruefe(farmId, preis).art == "zuwenig") then return false, "geld" end
     if preis > 0 then
         local moneyType = HW.money.findType("newVehiclesCost")
         if moneyType == nil then return false, "fehler" end
@@ -536,25 +538,62 @@ function V.objectId(vehicle)
     return tonumber(id)
 end
 
--- S: Ist das Fahrzeug gerade in Benutzung? (besetzt, von einem Helfer gefahren, an etwas angehaengt, oder es haengt
--- etwas daran). Liefert true/false und einen Grund fuers Log. Kennt das Spiel eine Abfrage nicht, zaehlt sie als
--- "nein". UNGETESTET im Spiel (Namen der Abfragen wie in frueheren Spielversionen).
-function V.inUse(vehicle)
-    local function frage(name, ...)
-        local res = nil
-        local args = { ... }
-        pcall(function() if type(vehicle[name]) == "function" then res = vehicle[name](vehicle, args[1]) end end)
-        return res
+local function frage(vehicle, name, arg)
+    local res = nil
+    pcall(function() if type(vehicle[name]) == "function" then res = vehicle[name](vehicle, arg) end end)
+    return res
+end
+
+-- alles, was zusammenhaengt: das Fahrzeug selbst, die Zugfahrzeuge darueber und alles, was daran haengt
+local function gespann(vehicle)
+    local liste, seen = {}, {}
+    local function add(v)
+        if type(v) ~= "table" or seen[v] or #liste >= 40 then return end
+        seen[v] = true
+        liste[#liste + 1] = v
+        add(frage(v, "getAttacherVehicle"))
+        local dran = frage(v, "getAttachedImplements")
+        if type(dran) == "table" then
+            for _, impl in pairs(dran) do
+                if type(impl) == "table" then add(impl.object) end
+            end
+        end
     end
-    -- getIsInUse(nil) deckt Fahrer, Mitfahrer, Helfer und das Zugfahrzeug ab (belegt, Recherche 20.12.2026)
-    if frage("getIsInUse", nil) == true then return true, "in Benutzung" end
-    if frage("getIsControlled") == true then return true, "besetzt" end
-    if frage("getIsAIActive") == true then return true, "Helfer faehrt" end
-    local zug = frage("getAttacherVehicle")
-    if type(zug) == "table" then return true, "angehaengt" end
-    local dran = frage("getAttachedImplements")
-    if type(dran) == "table" and next(dran) ~= nil then return true, "Geraet haengt daran" end
+    add(vehicle)
+    return liste
+end
+
+-- S: Sitzt jemand drin (auch ein anderer Spieler) oder faehrt ein Helfer - hier oder irgendwo im Gespann? Liefert
+-- true/false und einen Grund fuers Log. Angehaengt allein ist KEIN Schutz (sonst liesse sich die Bank aushebeln).
+-- getIsControlled gilt auf dem Server fuer jeden Spieler; getIsInUse(nil) deckt Mitfahrer und Helfer ab.
+function V.inUse(vehicle)
+    for _, v in ipairs(gespann(vehicle)) do
+        if frage(v, "getIsControlled") == true then return true, "besetzt" end
+        if frage(v, "getIsAIActive") == true then return true, "Helfer faehrt" end
+        if frage(v, "getIsInUse", nil) == true then return true, "in Benutzung" end
+    end
     return false
+end
+
+-- S: vor dem Entfernen abkuppeln - alles, was am Fahrzeug haengt, und das Fahrzeug von seinem Zugfahrzeug. Die
+-- Geraete bleiben stehen und gehoeren weiter dem Hof. Liefert die Zahl der geloesten Kupplungen.
+function V.freimachen(vehicle)
+    local n = 0
+    local function loesen(zug, geraet)
+        local ok, err = pcall(function() zug:detachImplementByObject(geraet) end)
+        if ok then n = n + 1 else HW.warnOnce("detach", "Abkuppeln gescheitert: " .. tostring(err)) end
+    end
+    local dran = frage(vehicle, "getAttachedImplements")
+    if type(dran) == "table" then
+        local objekte = {}      -- Kopie: das Spiel aendert die Liste beim Abkuppeln
+        for _, impl in pairs(dran) do
+            if type(impl) == "table" and impl.object ~= nil then objekte[#objekte + 1] = impl.object end
+        end
+        for _, geraet in ipairs(objekte) do loesen(vehicle, geraet) end
+    end
+    local zug = frage(vehicle, "getAttacherVehicle")
+    if type(zug) == "table" then loesen(zug, vehicle) end
+    return n
 end
 
 -- S: Fahrzeug aus der Welt nehmen (so entfernt auch RedTape seine Leihmaschinen). Liefert true bei Erfolg.

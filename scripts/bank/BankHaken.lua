@@ -95,7 +95,7 @@ local function hakenZiehen(orig, self, loan, amount, ...)
         local s = B.sicht(loan.farmId)
         if B.an("B7") and s ~= nil and s.sperre then
             HW.log(B.ID, string.format("Hof %s: Ziehen aus der Kreditlinie abgelehnt (Zahlungen offen)", tostring(loan.farmId)))
-            HW.notify(loan.farmId, "hinweis", "hw_bank_bon_eins", { key = "hw_bank_bon_g_sperre" })
+            HW.notify(loan.farmId, "hinweis", "hw_bank_bon_g_sperre")
             return
         end
     end

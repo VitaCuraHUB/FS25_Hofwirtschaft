@@ -1,13 +1,14 @@
-# Prueft install-test.ps1 und uninstall-test.ps1 in einem Wegwerf-Profil (der echte Mod-Ordner dieses PCs
+# Prueft install-test.ps1 und uninstall-test.ps1 (mit -Release: install.ps1 und uninstall.ps1) in einem Wegwerf-Profil (der echte Mod-Ordner dieses PCs
 # bleibt unberuehrt). Muster: check-installer.ps1 von FS25_Auftragsketten.
 #   .\tools\check-installer-test.ps1 [-Zip <Pfad>]   ohne Netz (Vorgabe: dist\FS25_Hofwirtschaft.zip): die zwei Web-Aufrufe werden
 #                                                                         durch lokale Attrappen ersetzt
 #   .\tools\check-installer-test.ps1 -Online                            echt: Skripte von GitHub main, echte Version
-param([switch]$Online, [string]$Zip)
+param([switch]$Online, [string]$Zip, [switch]$Release)
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $raw = 'https://raw.githubusercontent.com/VitaCuraHUB/FS25_Hofwirtschaft/main/'
 function Hole([string]$datei) {
+    if ($Release) { $datei = $datei -replace '-test\.ps1$', '.ps1' }
     if ($Online) { return [string](Invoke-WebRequest -Uri ($raw + $datei) -UseBasicParsing).Content }
     return [IO.File]::ReadAllText((Join-Path $PSScriptRoot ('..\' + $datei)))
 }
@@ -33,7 +34,7 @@ try {
     $inst = Hole 'install-test.ps1'
     if ($inst -notmatch "\`$soll = '([0-9A-F]{64})'") { throw 'Hash-Zeile im Installer nicht gefunden.' }
     $soll = $Matches[1]
-    if ($inst -notmatch "\`$tag = '(test-[0-9.]+)'") { throw 'Tag-Zeile im Installer nicht gefunden.' }
+    if ($inst -notmatch "\`$tag = '((?:test-|v)[0-9.]+)'") { throw 'Tag-Zeile im Installer nicht gefunden.' }
     "Installer erwartet $($Matches[1]), SHA-256 $soll"
     if (-not $Online -and (Get-FileHash $Zip -Algorithm SHA256).Hash -ne $soll) { throw "Die Zip $Zip passt nicht zum Hash im Installer - erst tools\build.ps1 laufen lassen." }
     $ziel = Join-Path $test 'mods\FS25_Hofwirtschaft.zip'

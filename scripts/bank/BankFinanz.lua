@@ -380,8 +380,8 @@ end
 -- die Finanzierung gerechnet; der Rest bleibt als Schuld in festen Raten (ohne Fahrzeug als Sicherheit).
 -- f.pfand: 0 = nichts, 1 = die Bank will das Fahrzeug holen (wartet ggf., bis es frei ist), 2 = versteigert.
 -- Nie das letzte Zugfahrzeug und nichts Unverkaeufliches: dann wird aus dem Rueckstand ein Ratenplan, das Fahrzeug bleibt.
--- Besetzt, von einem Helfer gefahren, angehaengt oder mit angehaengtem Geraet: Die Bank wartet und versucht es jede
--- Minute wieder. Kein "verkauft" an die Programme (kein Zurueckholen von Zuschuessen).
+-- Sitzt jemand drin oder faehrt ein Helfer (auch im ziehenden Fahrzeug), wartet die Bank und versucht es jede Minute
+-- wieder. Angehaengtes wird vorher abgekuppelt. Kein "verkauft" an die Programme (kein Zurueckholen von Zuschuessen).
 -- Liefert true, wenn der Fall erledigt ist. UNGETESTET im Spiel.
 function F.pfaenden(farmId, st, f)
     if f.pfand ~= 1 then return true end
@@ -433,6 +433,7 @@ function F.pfaenden(farmId, st, f)
     local wert = HW.vehicles.valueOf(vehicle)
     local erloes = round(wert * (100 - (B.cfg("B9", "fzPfandVerlust") or 50)) / 100)
     f.uid = ""
+    HW.vehicles.freimachen(vehicle)      -- angehaengte Geraete bleiben stehen und gehoeren weiter dem Hof
     if not HW.vehicles.remove(vehicle) then
         f.uid = uid
         HW.warnOnce("pfand:" .. tostring(f.id), string.format("Hof %d: Finanzierung %d: Fahrzeug liess sich nicht entfernen - Versteigerung wird wiederholt", farmId, f.id))

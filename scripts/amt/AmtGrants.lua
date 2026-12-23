@@ -360,7 +360,7 @@ function G.fensterHinweise(monat)
         if intro then
             if A.einmal(farmId, "intro:A1", monat) then
                 HW.sammel(farmId, "hw_core_einfuehrung", "hw_amt_monat_" .. R.moyOf(HW.settings.introEnd("A1")),
-                    { key = "hw_amt_intro_a1", A.cfg("A1", "zusageMonate", 6) })
+                    { key = "hw_amt_intro_a1", HW.anzahl(A.cfg("A1", "zusageMonate", 6), "hw_amt_n_monaten_1", "hw_amt_n_monaten") })
             end
         end
         -- Fenster auf/zu nur in die Meldungsliste: die Seite Bau-Zuschuesse zeigt es dauerhaft
@@ -386,25 +386,32 @@ function G.rows(farmId)
     local moy = HW.monthOfYear()
     if R.fensterOffen(moy) then
         local letzter = (moy <= 3) and 3 or 9
-        rows[#rows + 1] = row("hw_amt_r_fenster_offen", { A.monthCell(letzter) })
+        rows[#rows + 1] = row("hw_amt_r_fenster", {}, { key = "hw_amt_r_fenster_offen", A.monthCell(letzter) })
     else
-        rows[#rows + 1] = row("hw_amt_r_fenster_zu", { A.monthCell(R.naechsteOeffnung(moy)) })
+        rows[#rows + 1] = row("hw_amt_r_fenster", {}, { key = "hw_amt_r_fenster_zu", A.monthCell(R.naechsteOeffnung(moy)) })
     end
-    rows[#rows + 1] = row("hw_amt_r_fenster_info", { A.cfg("A1", "zusageMonate", 6) })
+    rows[#rows + 1] = row("hw_amt_r_fenster_info", { HW.anzahl(A.cfg("A1", "zusageMonate", 6), "hw_amt_n_monat_1", "hw_amt_n_monate") })
 
     -- Nachweise vorab (ohne Bausumme): was das Amt vor einer Zusage prueft; rechts erfuellt / nicht erfuellt
     local inp = G.gather(farmId, 0)
     local cfg = G.cfgNachweise()
     local checks = R.nachweise(inp, cfg)
     rows[#rows + 1] = row("hw_amt_r_nachweise")
+    rows[#rows].kopf = true
     local c1, c2, c3 = checks[1], checks[2], checks[3]
     local function pruefzeile(ok, key, args)
         local r = row(key, args, ok and "hw_amt_erfuellt" or "hw_amt_nicht_erfuellt")
         r.farbe = ok and "gut" or "schlecht"
         return r
     end
-    rows[#rows + 1] = pruefzeile(c1.ok, c1.ok and "hw_amt_r_nw_verwarnung_ok" or "hw_amt_r_nw_verwarnung_offen",
-        c1.ok and {} or { c1.verwarnungen, c1.mahnstufe })
+    local nwKey, nwArgs = "hw_amt_r_nw_verwarnung_ok", {}
+    if not c1.ok then
+        local w, m = c1.verwarnungen or 0, c1.mahnstufe or 0
+        if m <= 0 then nwKey, nwArgs = "hw_amt_r_nw_verwarnung_offen", { w }
+        elseif w <= 0 then nwKey, nwArgs = "hw_amt_r_nw_mahnung_offen", { m }
+        else nwKey, nwArgs = "hw_amt_r_nw_beides_offen", { w, m } end
+    end
+    rows[#rows + 1] = pruefzeile(c1.ok, nwKey, nwArgs)
     local anteil = row("hw_amt_r_nw_eigenanteil", { cfg.anteilProzent }, "hw_amt_beim_antrag")
     anteil.farbe = "grau"
     rows[#rows + 1] = anteil
@@ -419,7 +426,10 @@ function G.rows(farmId)
             if grant.farmId == farmId and (grant.status == st.PENDING or grant.status == st.APPROVED) then ids[#ids + 1] = id end
         end
         table.sort(ids)
-        if #ids > 0 then rows[#rows + 1] = row("hw_amt_r_laufend") end
+        if #ids > 0 then
+            rows[#rows + 1] = row("hw_amt_r_laufend")
+            rows[#rows].kopf = true
+        end
         for _, id in ipairs(ids) do
             local grant, s = gs.grants[id], S.grants[id] or {}
             local name = A.storeName(grant.xmlFile)

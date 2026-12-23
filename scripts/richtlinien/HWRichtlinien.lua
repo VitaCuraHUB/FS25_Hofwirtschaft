@@ -5,6 +5,7 @@
 -- Regeln: MODULE-ANLEITUNG.md. Bauplan: docs/HOFWIRTSCHAFT-BAUPLAN.md Abschnitt 3 "Modul 1".
 
 
+HW.include("btr", "HWPreis.lua")        -- gemeinsame Rundung mit Preisniveau
 HW.include("rl", "RLRechnen.lua")
 HW.include("rl", "RLStatus.lua")
 HW.include("rl", "RLTexte.lua")

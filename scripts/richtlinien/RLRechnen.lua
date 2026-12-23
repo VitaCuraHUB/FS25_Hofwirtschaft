@@ -47,9 +47,9 @@ function C.prozent(wert, grenze)
     return wert / grenze * 100
 end
 
--- Euro-Betrag mit Preisniveau, ganzzahlig
+-- Euro-Betrag mit Preisniveau, bei Teuerung glatt gerundet
 function C.euro(basis, index)
-    return math.floor((basis or 0) * (index or 1) + 0.5)
+    return HW.preis(basis or 0, index or 1)
 end
 
 -- ------------------------------------------------------------------ Betriebszweige, Einstieg, Schonfrist (R1)

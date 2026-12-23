@@ -22,14 +22,14 @@
         <text name="hw_rl_col_naechste" text="Nächste Prüfung"/>
         <text name="hw_rl_col_stand" text="Stand"/>
         <text name="hw_rl_col_droht" text="Droht"/>
-        <text name="hw_rl_st_aktiv" text="gilt für meinen Hof"/>
+        <text name="hw_rl_st_aktiv" text="Gilt für meinen Hof"/>
         <text name="hw_rl_st_nicht" text="nicht betroffen"/>
         <text name="hw_rl_st_achtung" text="Achtung"/>
         <text name="hw_rl_st_aus" text="abgeschaltet"/>
         <text name="hw_rl_schon" text="Schonfrist bis %s: Verstöße werden nur angezeigt, es wird nichts abgezogen."/>
         <text name="hw_rl_stand_keiner" text="nichts zu zählen"/>
         <text name="hw_rl_droht_nichts" text="nichts"/>
-        <text name="hw_rl_droht_euro" text="%s Euro"/>
+        <text name="hw_rl_droht_euro" text="%s"/>
         <text name="hw_rl_droht_punkte" text="%s Punkte"/>
         <text name="hw_rl_naechste_keine" text="noch nicht angesetzt"/>
         <text name="hw_rl_naechste_jetzt" text="in diesem Monat (%s)"/>
@@ -37,17 +37,17 @@
         <text name="hw_rl_naechste_n" text="in %s Monaten (%s)"/>
         <!-- Warum -->
         <text name="hw_rl_w_aus" text="Diese Richtlinie ist abgeschaltet."/>
-        <text name="hw_rl_w_tiere" text="gilt, weil du %s Tiere in %s Ställen hältst"/>
+        <text name="hw_rl_w_tiere" text="Gilt wegen deiner Tierhaltung (Tiere: %s, Ställe: %s)"/>
         <text name="hw_rl_w_tiere_nicht" text="Du hältst keine Tiere."/>
-        <text name="hw_rl_w_acker" text="gilt, weil du %s Äcker mit zusammen %s ha bewirtschaftest"/>
+        <text name="hw_rl_w_acker" text="Gilt wegen deiner Äcker (Anzahl: %s, zusammen %s ha)"/>
         <text name="hw_rl_w_acker_nicht" text="Du hast noch keinen eigenen Acker."/>
-        <text name="hw_rl_w_mist" text="gilt, weil %s l Mist auf dem Hof liegen"/>
+        <text name="hw_rl_w_mist" text="Gilt, weil %s l Mist auf dem Hof liegen"/>
         <text name="hw_rl_w_mist_nicht" text="Auf deinem Hof liegt kein Mist."/>
-        <text name="hw_rl_w_wald" text="gilt, weil du in diesem Halbjahr %s Bäume gepflanzt und %s gefällt hast"/>
+        <text name="hw_rl_w_wald" text="Gilt wegen deiner Waldarbeit (Bäume in diesem Halbjahr gepflanzt: %s, gefällt: %s)"/>
         <text name="hw_rl_w_wald_nicht" text="In diesem Halbjahr hast du keine Bäume gepflanzt oder gefällt."/>
-        <text name="hw_rl_w_maschinen" text="gilt, weil du %s eigene Maschinen ab %s Euro Neupreis hast"/>
-        <text name="hw_rl_w_maschinen_nicht" text="Du hast keine eigene Maschine ab %s Euro Neupreis."/>
-        <text name="hw_rl_w_r3" text="gilt, weil du %s ha Acker hast (ab %s ha)"/>
+        <text name="hw_rl_w_maschinen" text="Gilt für deine eigenen Maschinen (Anzahl: %s, Neupreis ab %s)"/>
+        <text name="hw_rl_w_maschinen_nicht" text="Du hast keine eigene Maschine ab %s Neupreis."/>
+        <text name="hw_rl_w_r3" text="Gilt, weil du %s ha Acker hast (ab %s ha)"/>
         <text name="hw_rl_w_r3_bald" text="Bald betroffen: Du hast %s ha Acker, ab %s ha gilt die Regel."/>
         <text name="hw_rl_w_r3_nicht" text="Du hast %s ha Acker, die Regel gilt ab %s ha."/>
         <!-- Auslöser -->
@@ -55,20 +55,20 @@
         <text name="hw_rl_a_acker" text="Gilt, sobald du einen eigenen Acker hast."/>
         <text name="hw_rl_a_mist" text="Gilt, sobald Mist auf deinem Hof liegt, nicht nur bei Tieren."/>
         <text name="hw_rl_a_wald" text="Gilt, sobald du Bäume pflanzt oder fällst."/>
-        <text name="hw_rl_a_maschinen" text="Gilt, sobald du eine eigene Maschine ab %s Euro Neupreis hast."/>
+        <text name="hw_rl_a_maschinen" text="Gilt, sobald du eine eigene Maschine ab %s Neupreis hast."/>
         <text name="hw_rl_a_r2" text="Gilt ab 1 ha eigenem Acker."/>
         <text name="hw_rl_a_r3" text="Gilt ab %s ha eigenem Acker."/>
         <text name="hw_rl_a_r4" text="Gilt ab 1 ha eigenem Acker, ausgewertet im Spätherbst."/>
         <!-- Stand -->
         <text name="hw_rl_stand_fruchtwechsel" text="%s ha von %s ha ohne Fruchtwechsel"/>
-        <text name="hw_rl_stand_monat" text="%s Verstöße in diesem Monat (ab %s sofort Bußgeld), Verwarnungen: %s von %s"/>
+        <text name="hw_rl_stand_monat" text="Verstöße in diesem Monat: %s (ab %s sofort Bußgeld), Verwarnungen: %s von %s"/>
         <text name="hw_rl_stand_mist" text="%s l Mist, erlaubt sind %s l"/>
-        <text name="hw_rl_stand_wald" text="%s Bäume gepflanzt, %s gefällt"/>
+        <text name="hw_rl_stand_wald" text="Bäume gepflanzt: %s, gefällt: %s"/>
         <text name="hw_rl_stand_r2" text="%s l Mineraldünger in 12 Monaten, erlaubt sind %s l (%s %% der Grenze)"/>
         <text name="hw_rl_stand_r3" text="%s von %s Fruchtarten, größte Frucht %s %% (erlaubt %s %%)"/>
         <text name="hw_rl_stand_r4" text="%s %% kahl (erlaubt %s %%), %s ha ohne Bedeckung"/>
         <text name="hw_rl_stand_r4_ruhe" text="Wird erst im Herbst ausgewertet (ab Monat %s)."/>
-        <text name="hw_rl_stand_r6" text="%s von %s Maschinen über der Schadensgrenze von %s %%"/>
+        <text name="hw_rl_stand_r6" text="Über der Schadensgrenze: %s von %s (Grenze %s %%)"/>
         <!-- Berichtstabelle in RedTape -->
         <text name="hw_rl_rep_punkte" text="Punkte"/>
         <text name="hw_rl_rep_hinweis" text="Hinweis"/>
@@ -92,8 +92,7 @@
         <text name="hw_rl_rep_r4_felder" text="Betroffene Felder"/>
         <text name="hw_rl_rep_r6_fahrzeuge" text="Geprüfte Maschinen"/>
         <text name="hw_rl_rep_r6_ueber" text="%s %% Schaden oder mehr: %s"/>
-        <text name="hw_rl_rep_r6_verwarnt" text="%s Maschinen verwarnt"/>
-        <text name="hw_rl_rep_r6_fahrzeuge_n" text="%s Maschinen"/>
+        <text name="hw_rl_rep_r6_verwarnt" text="Verwarnte Maschinen: %s"/>
         <text name="hw_rl_rep_r6_deckel" text="Jahresgrenze für Bußgelder erreicht, nichts mehr berechnet"/>
         <text name="hw_rl_rep_r6_bestanden" text="Hauptuntersuchung"/>
         <text name="hw_rl_rep_r6_bestanden_text" text="bestanden, alle Maschinen in Ordnung"/>
@@ -105,10 +104,10 @@
         <text name="hw_rl_n_einstieg_wald" text="Du bewirtschaftest jetzt Wald: Die Richtlinie Nr. %s gilt ab %s voll."/>
         <text name="hw_rl_n_einstieg_maschinen" text="Deine Maschinen fallen jetzt unter die Hauptuntersuchung: Richtlinie Nr. %s gilt ab %s voll."/>
         <text name="hw_rl_n_r2_achtung" text="Düngeobergrenze: %s Prozent der erlaubten Mineraldüngermenge verbraucht."/>
-        <text name="hw_rl_n_r4_vor" text="Vorwarnung Winterbedeckung: %s Felder sind noch kahl (%s). Frist: %s."/>
-        <text name="hw_rl_n_r6_vor" text="Vorwarnung Hauptuntersuchung: %s Maschinen zu stark beschädigt (%s). Bis %s reparieren."/>
-        <text name="hw_rl_n_r6_verwarnt" text="Hauptuntersuchung nicht bestanden: %s Maschinen verwarnt (%s). Bis nächsten Monat reparieren."/>
-        <text name="hw_rl_n_r6_bussgeld" text="Bußgeld Hauptuntersuchung: %s Maschinen, zusammen %s"/>
+        <text name="hw_rl_n_r4_vor" text="Vorwarnung Winterbedeckung: noch kahl sind %s, Frist %s (%s)."/>
+        <text name="hw_rl_n_r6_vor" text="Vorwarnung Hauptuntersuchung: %s zu stark beschädigt, bis %s reparieren (%s)."/>
+        <text name="hw_rl_n_r6_verwarnt" text="Hauptuntersuchung nicht bestanden: Verwarnung für %s (%s). Bis nächsten Monat reparieren."/>
+        <text name="hw_rl_n_r6_bussgeld" text="Bußgeld Hauptuntersuchung: %s, zusammen %s"/>
         <text name="hw_rl_n_verwarnung" text="Verwarnung: %s. Beim nächsten Verstoß wird es teurer."/>
         <text name="hw_rl_n_bussgeld" text="Bußgeld %s: %s"/>
         <!-- Fälligkeiten -->
@@ -118,11 +117,20 @@
         <text name="hw_rl_due_r6" text="Hauptuntersuchung der Maschinen"/>
         <text name="hw_rl_stand_fruchtwechsel_keine" text="Noch kein Feld mit Erntegeschichte. Gezählt wird ein Feld erst, wenn darauf schon einmal geerntet wurde."/>
         <text name="hw_rl_w_r3_gruen" text="Dein Hof ist überwiegend Grünland, die Regel gilt nicht."/>
-        <text name="hw_rl_stand_r3_kurz" text="Aufzeichnung erst %s Monate, geurteilt wird ab 12."/>
-        <text name="hw_rl_rep_r3_kurz" text="Die Aufzeichnung reicht erst %s Monate zurück. Geurteilt wird ab 12 Monaten."/>
+        <text name="hw_rl_stand_r3_kurz" text="Aufgezeichnete Monate: %s, geurteilt wird ab 12."/>
+        <text name="hw_rl_rep_r3_kurz" text="Aufgezeichnete Monate: %s. Geurteilt wird ab 12."/>
         <text name="hw_rl_rep_r3_gruen" text="Grünland (zählt nicht)"/>
         <text name="hw_rl_rep_geschont" text="Kein Bußgeld, weil niemand vom Hof da war"/>
         <text name="hw_rl_liste_mehr" text="%s und %s weitere"/>
         <text name="hw_rl_n_geschont" text="Verwarnung statt Bußgeld (%s): Vom Hof war länger niemand da."/>
+        <text name="hw_rl_n_maschine_1" text="1 Maschine"/>
+        <text name="hw_rl_n_maschinen" text="%s Maschinen"/>
+        <text name="hw_rl_n_feld_1" text="1 Feld"/>
+        <text name="hw_rl_n_felder" text="%s Felder"/>
+        <text name="hw_rl_n_r4_vor_kurz" text="Winterbedeckung: noch kahl sind %s, Frist %s."/>
+        <text name="hw_rl_n_r6_vor_kurz" text="Hauptuntersuchung: %s beschädigt, bis %s reparieren."/>
+        <text name="hw_rl_n_r6_verwarnt_kurz" text="Hauptuntersuchung: Verwarnung für %s, bitte reparieren."/>
+        <text name="hw_rl_n_geschont_kurz" text="Verwarnung statt Bußgeld (%s)."/>
+        <text name="hw_rl_n_verwarnung_kurz" text="Verwarnung: %s."/>
     </texts>
 </l10n>

@@ -108,22 +108,16 @@ T.eq(#reiter.uebersicht.rows, 1, "eine Lohn-Zeile in der Uebersicht")
 local text = HW.codec.encode(menu)
 T.ok(HW.codec.decode(text) ~= nil, "Menue-Zeilen sind kodierbar")
 local zeile = reiter.bank.rows[1]
-T.eq(zeile.textKey, "hw_btr_row_vers_basis_monatlich", "Versicherungszeile")
-local satz = HW.menu.rowTexts(zeile, HW.month())[1].c1      -- so bildet der Spieler-PC den Satz
-T.ok(string.find(satz, "3000 EUR", 1, true) ~= nil, "Zeile nennt die Praemie: " .. satz)
+T.eq(zeile[2], "hw_btr_opt_basis", "Versicherungszeile")
+local satz = HW.menu.rowTexts(reiter.bank.rows[2], HW.month())[1].c2      -- so bildet der Spieler-PC den Wert
+T.ok(string.find(satz, "3000 EUR", 1, true) ~= nil, "Tabelle nennt die Praemie: " .. satz)
 local due = HW.due.collect(1)
 local praemie, erneuerung = false, false
 for _, r in ipairs(due) do
     if r.text == "hw_btr_due_praemie" then praemie = true; T.eq(r.betrag, -250, "naechste Rate") end
-    if r.text == "hw_btr_due_erneuerung" then erneuerung = true; T.eq(r.monat, 16, "ab-10: Erneuerung am Ende des Vertragsjahrs (Beginn Monat 4)") end
+    if r.text == "hw_btr_due_erneuerung_monatlich" then erneuerung = true; T.eq(r.monat, 16, "ab-10: Erneuerung am Ende des Vertragsjahrs (Beginn Monat 4)") end
 end
 T.ok(praemie and erneuerung, "Praemie und Erneuerung stehen in den Faelligkeiten")
-local bericht = HW.report.collect(1, 0)
-local keys = {}
-for _, r in ipairs(bericht) do keys[r.text] = r.betrag end
-T.eq(keys.hw_btr_bericht_praemie_masch, -250, "Jahresbericht: Praemie"); T.eq(keys.hw_btr_bericht_auszahlung, 14000, "Jahresbericht: Auszahlung")
-T.ok(keys.hw_btr_bericht_praemie_sach == nil, "leere Zeilen werden nicht ausgegeben")
-
 -- ------------------------------------------------------------------ hwTest-Faelle (Abnahme im Spiel)
 neu()
 Stub.fuhrpark()
@@ -169,12 +163,11 @@ for _, k in ipairs({ "hw_btr_fin_auszahlung", "hw_btr_fin_schaden", "hw_btr_fin_
     "hw_btr_opt_keine", "hw_btr_opt_basis", "hw_btr_opt_voll", "hw_btr_opt_monatlich", "hw_btr_opt_jaehrlich",
     "hw_btr_titel_lohn", "hw_btr_titel_vertraege", "hw_btr_titel_wirtschaft",
     "hw_btr_row_lohn", "hw_btr_row_lohn_einfuehrung", "hw_btr_row_vers_keine", "hw_btr_row_vers_start_basis", "hw_btr_row_vers_start_voll",
-    "hw_btr_row_vers_basis_monatlich", "hw_btr_row_vers_basis_jaehrlich", "hw_btr_row_vers_voll_monatlich", "hw_btr_row_vers_voll_jaehrlich",
-    "hw_btr_row_vers_wechsel_keine", "hw_btr_row_vers_wechsel_basis", "hw_btr_row_vers_wechsel_voll", "hw_btr_row_skonto",
+    "hw_btr_l_beitrag", "hw_btr_l_zahlweise", "hw_btr_l_bis", "hw_btr_l_sf", "hw_btr_l_frist",
+    "hw_btr_row_vers_wechsel_keine", "hw_btr_row_vers_wechsel_basis", "hw_btr_row_vers_wechsel_voll", "hw_btr_l_skonto",
     "hw_btr_row_pacht", "hw_btr_row_pacht_vorab", "hw_btr_row_pacht_sicherheit", "hw_btr_row_inflation", "hw_btr_row_leitzins",
     "hw_btr_lohn_hinweis", "hw_btr_due_praemie", "hw_btr_due_erneuerung", "hw_btr_due_pacht",
-    "hw_btr_bericht_praemie_masch", "hw_btr_bericht_praemie_sach", "hw_btr_bericht_auszahlung", "hw_btr_bericht_schaden",
-    "hw_btr_bericht_lohn_neben", "hw_btr_bericht_pacht_vorab", "hw_btr_bericht_skonto",
+    
     "hw_btr_schaden_masch", "hw_btr_schaden_masch_klein", "hw_btr_schaden_masch_ohne",
     "hw_btr_schaden_hagel", "hw_btr_schaden_hagel_klein", "hw_btr_schaden_hagel_ohne",
     "hw_btr_schaden_tier", "hw_btr_schaden_tier_klein", "hw_btr_schaden_tier_ohne",
@@ -188,8 +181,8 @@ local erwartet = { hw_btr_schaden_masch = 4, hw_btr_schaden_masch_klein = 2, hw_
     hw_btr_schaden_hagel = 2, hw_btr_schaden_hagel_klein = 1, hw_btr_schaden_hagel_ohne = 1,
     hw_btr_schaden_tier = 3, hw_btr_schaden_tier_klein = 2, hw_btr_schaden_tier_ohne = 2,
     hw_btr_nachricht_inflation = 2, hw_btr_nachricht_inflation_ohne = 1, hw_btr_lohn_hinweis = 1,
-    hw_btr_row_lohn = 3, hw_btr_row_lohn_einfuehrung = 1, hw_btr_row_vers_basis_monatlich = 2, hw_btr_row_vers_basis_jaehrlich = 2,
-    hw_btr_row_vers_voll_monatlich = 2, hw_btr_row_vers_voll_jaehrlich = 2, hw_btr_row_skonto = 1, hw_btr_row_pacht = 2,
+    hw_btr_row_lohn = 3, hw_btr_row_lohn_einfuehrung = 1,
+     hw_btr_row_pacht = 2,
     hw_btr_row_pacht_vorab = 2, hw_btr_row_pacht_sicherheit = 0, hw_btr_row_inflation = 1, hw_btr_row_leitzins = 1,
     hw_btr_row_vers_keine = 0, hw_btr_row_vers_start_basis = 0, hw_btr_row_vers_wechsel_keine = 0 }
 for key, n in pairs(erwartet) do T.eq(platzhalter(key), n, "Platzhalter in " .. key) end

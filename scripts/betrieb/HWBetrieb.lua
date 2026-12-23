@@ -10,6 +10,7 @@
 
 HWBtr = HWBtr or {}
 
+HW.include("btr", "HWPreis.lua")
 HW.include("btr", "BtrCalc.lua")
 HW.include("btr", "BtrWetterCalc.lua")
 HW.include("btr", "BtrGame.lua")
@@ -101,23 +102,22 @@ end
 -- kommen aus den Einstellungen des Servers (reisen mit dem Abgleich), sonst gelten die Vorgaben.
 function HWBtr.versicherungText()
     local function g(name) return HW.settings.get("V1", name) or 0 end
-    local function geld(name) return { geld = g(name) } end
-    local prozent = BtrCalc.zinsText(g("maschPromille") / 10)     -- Promille als Prozent mit Komma
-    -- Hagel und Sturm kommen aus dem Wetter des Spiels; gibt es sie hier nicht, sagt der Text es ehrlich
+    -- feste Betraege mit Preisniveau, wie die Rechnung sie nimmt
+    local function geld(name) return { geld = HW.preis(g(name)) } end
+    local function satz(name) return { geld = BtrCalc.rund(g(name) * HW.index()) } end      -- Satz je Tier / je ha
+    -- Hagel und Sturm kommen aus dem Wetter des Spiels; gibt es sie hier nicht, sagt der Text es ehrlich.
+    -- Die Jahrespreise stehen rechts in der Auswahltabelle, hier nur, was gedeckt ist.
     local ok, lage = pcall(HWBtr.Wetter.lage)
     local modus = ok and lage.hagel or "wuerfel"
     if modus == "wetter" or modus == "rueckfall" then
-        return { key = "hw_btr_plan_versicherung_text_wetter",
-            geld("selbstbehaltBasis"), tostring(g("wetterEigenanteil")), geld("tierJeTier"), geld("tierDeckel"),
-            geld("selbstbehaltVoll"), prozent, geld("minBasis"), geld("praemieHagelHa"), geld("praemieTier") }
+        return { key = "hw_btr_plan_versicherung_text_wetter", geld("selbstbehaltBasis"), tostring(g("wetterEigenanteil")),
+            satz("tierJeTier"), geld("tierDeckel"), geld("selbstbehaltVoll") }
     elseif modus == "keiner" then
-        return { key = "hw_btr_plan_versicherung_text_ohnehagel",
-            geld("selbstbehaltBasis"), geld("tierJeTier"), geld("tierDeckel"), geld("selbstbehaltVoll"),
-            prozent, geld("minBasis"), geld("praemieTier") }
+        return { key = "hw_btr_plan_versicherung_text_ohnehagel", geld("selbstbehaltBasis"), satz("tierJeTier"),
+            geld("tierDeckel"), geld("selbstbehaltVoll") }
     end
-    return { key = "hw_btr_plan_versicherung_text",
-        geld("selbstbehaltBasis"), geld("hagelJeHa"), geld("hagelDeckel"), geld("tierJeTier"), geld("tierDeckel"),
-        geld("selbstbehaltVoll"), prozent, geld("minBasis"), geld("praemieHagelHa"), geld("praemieTier") }
+    return { key = "hw_btr_plan_versicherung_text", geld("selbstbehaltBasis"), satz("hagelJeHa"), geld("hagelDeckel"),
+        satz("tierJeTier"), geld("tierDeckel"), geld("selbstbehaltVoll") }
 end
 
 function HWBtr.zahlweiseText()
@@ -132,6 +132,22 @@ function HWBtr.angebot(farmId)
     return basis, voll
 end
 
+-- Jahrespreis je Moeglichkeit (rechte Spalte der Auswahltabelle); auf dem Spieler-PC aus dem btr-Zustand
+function HWBtr.optionWert(farmId, option)
+    if option == "keine" then return { geld = 0 } end
+    local basis, voll
+    if HW.isServer() then
+        basis, voll = HWBtr.angebot(farmId)
+    else
+        local c = HWBtr.Z.client[farmId]
+        if c ~= nil then basis, voll = c.angebotBasis, c.angebotVoll end
+    end
+    local preis = voll
+    if option == "basis" then preis = basis end
+    if preis == nil then return "" end
+    return { geld = preis }
+end
+
 -- Folge in der Rueckfrage der Planung: Laufzeit, Fristen und was es fuer diesen Hof kostet
 function HWBtr.versicherungFolge(farmId)
     local frist = HW.settings.get("V1", "kuendigungsfrist") or 1
@@ -143,22 +159,18 @@ function HWBtr.versicherungFolge(farmId)
         if c ~= nil then basis, voll = c.angebotBasis, c.angebotVoll end
     end
     if basis ~= nil and voll ~= nil then
-        return { key = "hw_btr_folge_versicherung_preis", { geld = basis }, { geld = voll }, tostring(frist) }
+        return { key = "hw_btr_folge_versicherung_preis", { geld = basis }, { geld = voll }, HW.anzahl(frist, "hw_btr_n_monat_1", "hw_btr_n_monate") }
     end
-    return { key = "hw_btr_folge_versicherung", tostring(frist) }
+    return { key = "hw_btr_folge_versicherung", HW.anzahl(frist, "hw_btr_n_monat_1", "hw_btr_n_monate") }
 end
 
 function HWBtr.zahlweiseFolge()
     return { key = "hw_btr_folge_zahlweise", tostring(HW.settings.get("V5", "skontoProzent") or 0) }
 end
 
-local function onRegister(ctx)
-    -- Jahresplanung (Kern zeigt sie im Reiter "Jahr")
-    HW.plan.register("btr", { key = "btr_versicherung", optionen = { "keine", "basis", "voll" }, start = "keine",
-        titel = "hw_btr_plan_versicherung", beschreibung = HWBtr.versicherungText, folge = HWBtr.versicherungFolge, optionTexte = { keine = "hw_btr_opt_keine", basis = "hw_btr_opt_basis", voll = "hw_btr_opt_voll" } })
-    HW.plan.register("btr", { key = "btr_zahlweise", optionen = { "monatlich", "jaehrlich" }, start = "monatlich",
-        titel = "hw_btr_plan_zahlweise", beschreibung = HWBtr.zahlweiseText, folge = HWBtr.zahlweiseFolge, optionTexte = { monatlich = "hw_btr_opt_monatlich", jaehrlich = "hw_btr_opt_jaehrlich" } })
-
+-- Schon beim Laden anmelden, auch bei abgeschaltetem Modul: der Spieler-PC kennt die Einstellung nicht, und
+-- Server und Spieler muessen dieselben Finanz-Statistiken und MoneyTypes haben.
+function HWBtr.geldArten()
     -- Geld-Arten. Vorhandene Statistik: Wirkung bei RedTape/BankCredit wie dort vorgegeben (Betriebsausgabe).
     HW.money.registerKind("btr_praemie_masch", { stat = "vehicleRunningCost" })
     HW.money.registerKind("btr_praemie_sach", { stat = "propertyMaintenance" })
@@ -171,6 +183,17 @@ local function onRegister(ctx)
     if BtrGame.flVorhanden() then
         HW.money.registerKind("btr_pacht_vorab", { eigen = true, stat = "statisticFieldLease", tax = "ausgabe", bonitaet = false, textKey = "hw_btr_fin_pacht" })
     end
+end
+HWBtr.geldArten()
+
+local function onRegister(ctx)
+    -- Jahresplanung (Kern zeigt sie im Reiter "Jahr")
+    HW.plan.register("btr", { key = "btr_versicherung", optionen = { "keine", "basis", "voll" }, start = "keine",
+        titel = "hw_btr_plan_versicherung", beschreibung = HWBtr.versicherungText, folge = HWBtr.versicherungFolge, optionWert = HWBtr.optionWert, wertTitel = "hw_btr_wert_jahr", optionTexte = { keine = "hw_btr_opt_keine", basis = "hw_btr_opt_basis", voll = "hw_btr_opt_voll" } })
+    HW.plan.register("btr", { key = "btr_zahlweise", optionen = { "monatlich", "jaehrlich" }, start = "monatlich",
+        titel = "hw_btr_plan_zahlweise", beschreibung = HWBtr.zahlweiseText, folge = HWBtr.zahlweiseFolge, optionTexte = { monatlich = "hw_btr_opt_monatlich", jaehrlich = "hw_btr_opt_jaehrlich" } })
+
+    HWBtr.geldArten()
 
     -- Bank: Pachtland ist keine Sicherheit (Server und Client gleich)
     HW.collateral.addAdjuster("btr", HWBtr.Pacht.sicherheit)
@@ -182,7 +205,6 @@ local function onRegister(ctx)
         for _, r in ipairs(HWBtr.Pacht.faellig(farmId)) do rows[#rows + 1] = r end
         return rows
     end)
-    HW.report.add("btr", HWBtr.Vers.bericht)
 end
 
 local function onBankReady(ctx)

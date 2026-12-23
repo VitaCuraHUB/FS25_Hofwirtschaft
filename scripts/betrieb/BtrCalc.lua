@@ -143,21 +143,21 @@ end
 
 function C.selbstbehalt(paket, s, index)
     local sb = (paket == "voll") and s.selbstbehaltVoll or s.selbstbehaltBasis
-    return C.rund(sb * (index or 1))
+    return HW.preis(sb, index or 1)
 end
 
 -- Hagel: Geldschaden je ha bestellter Flaeche, Deckel; beides mit Preisniveau
 function C.hagelSchaden(ha, jeHa, deckel, index)
     if ha == nil or ha <= 0 then return 0 end
     index = index or 1
-    return math.min(C.rund(ha * jeHa * index), C.rund(deckel * index))
+    return math.min(C.rund(ha * jeHa * index), HW.preis(deckel, index))
 end
 
 -- Tier: Tierarztrechnung je Tier, Deckel
 function C.tierSchaden(anzahl, jeTier, deckel, index)
     if anzahl == nil or anzahl <= 0 then return 0 end
     index = index or 1
-    return math.min(C.rund(anzahl * jeTier * index), C.rund(deckel * index))
+    return math.min(C.rund(anzahl * jeTier * index), HW.preis(deckel, index))
 end
 
 -- Kalendermonate (1..12) mit stehender Frucht: April bis September

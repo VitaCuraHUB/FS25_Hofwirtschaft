@@ -63,7 +63,7 @@ end
 -- ------------------------------------------------------------------ Praemie
 
 -- Jahrespraemie fuer ein Paket heute: Eingangswerte aus dem Spiel
-function V.praemie(farmId, paket)
+function V.praemie(farmId, paket, sf)
     local f = HWBtr.Z.farm(farmId)
     local p = {
         flottenwert = BtrGame.flottenwert(farmId),
@@ -71,7 +71,7 @@ function V.praemie(farmId, paket)
         -- keinen Hagel (Katastrophen aus, Karte ohne Hagelwetter, kein Rueckfall), wird er auch nicht berechnet.
         hektar = (HWBtr.Wetter.lage().hagel ~= "keiner") and BtrGame.feldHa(farmId) or 0,
         tiere = BtrGame.tiere(farmId),
-        sfKlasse = f.sf,
+        sfKlasse = sf or f.sf,
         huBonus = tuev("bestanden", farmId) == true,
         index = HW.index(),
     }
@@ -288,13 +288,18 @@ end
 -- sie stehen auch in der Meldungsliste des Hofs. Betraege setzt der Client ({ geld = n }).
 function V.melde(farmId, res, paket)
     local schaden, erstattung = { geld = res.schaden }, { geld = res.erstattung }
+    -- ausserhalb des Monatslaufs gibt es keine Sammelmeldung: dann sofort als wichtige Einblendung
+    local function sende(key, ...)
+        HW.sammel(farmId, key, ...)
+        if HW.monthRun == nil or (HW.monthRun.running or 0) <= 0 then HW.notifyTo(nil, farmId, "wichtig", key, ...) end
+    end
     if res.art == "maschine" then
         if paket ~= "keine" and res.erstattung > 0 then
-            HW.sammel(farmId, "hw_btr_schaden_masch", res.fahrzeug or "?", schaden, erstattung, { geld = res.selbstbehalt })
+            sende("hw_btr_schaden_masch", res.fahrzeug or "?", schaden, erstattung, { geld = res.selbstbehalt })
         elseif paket ~= "keine" then
-            HW.sammel(farmId, "hw_btr_schaden_masch_klein", res.fahrzeug or "?", schaden)
+            sende("hw_btr_schaden_masch_klein", res.fahrzeug or "?", schaden)
         else
-            HW.sammel(farmId, "hw_btr_schaden_masch_ohne", res.fahrzeug or "?", schaden)
+            sende("hw_btr_schaden_masch_ohne", res.fahrzeug or "?", schaden)
         end
         return
     end
@@ -309,10 +314,10 @@ function V.melde(farmId, res, paket)
     else
         key = key .. "_ohne"
     end
-    HW.sammel(farmId, key, unpack(args))
+    sende(key, unpack(args))
 end
 
--- ------------------------------------------------------------------ Faelligkeiten und Bericht
+-- ------------------------------------------------------------------ Faelligkeiten
 
 -- naechster Januar als fortlaufender Monat
 function V.naechsterJanuar(monat)
@@ -344,30 +349,16 @@ function V.faellig(farmId)
     if f.paket ~= "keine" and (f.vertragBis or 0) > 0 then
         local naechstes = V.paketNachLaufzeit(farmId, f)
         if naechstes ~= "keine" then
-            rows[#rows + 1] = { monat = math.max(f.vertragBis, monat + 1), text = "hw_btr_due_erneuerung",
-                betrag = -(select(1, V.praemie(farmId, naechstes))) }
+            -- genau das, was im Erneuerungsmonat gebucht wird: neue Klasse, bei Monatszahlung nur die erste Rate
+            local sf = BtrCalc.sfNeu(f.sf, true, f.schadenImJahr, s("sfMax"))
+            local jahresbeitrag = V.praemie(farmId, naechstes, sf)
+            local key, faellig = "hw_btr_due_erneuerung_monatlich", BtrCalc.rund(jahresbeitrag / 12)
+            if V.planZahlweise(farmId) == "jaehrlich" then
+                local pct = (HW.settings.isOn("V5") and HW.settings.get("V5", "skontoProzent")) or 0
+                key, faellig = "hw_btr_due_erneuerung", (BtrCalc.skonto(jahresbeitrag, pct))
+            end
+            rows[#rows + 1] = { monat = math.max(f.vertragBis, monat + 1), text = key, betrag = -faellig }
         end
-    end
-    return rows
-end
-
--- Jahreszeilen fuer S10: gezahlte Praemien, erhaltene Leistungen, Schaeden, Skonto
-function V.bericht(farmId, jahr)
-    local rows = {}
-    local arten = ((HW.money.jahr[farmId] or {})[jahr]) or {}
-    local function zeile(art, textKey)
-        local v = arten[art]
-        if v ~= nil and v ~= 0 then rows[#rows + 1] = { text = textKey, betrag = v, hw = true } end
-    end
-    zeile("btr_praemie_masch", "hw_btr_bericht_praemie_masch")
-    zeile("btr_praemie_sach", "hw_btr_bericht_praemie_sach")
-    zeile("btr_auszahlung", "hw_btr_bericht_auszahlung")
-    zeile("btr_schaden", "hw_btr_bericht_schaden")
-    zeile("btr_lohn_neben", "hw_btr_bericht_lohn_neben")
-    zeile("btr_pacht_vorab", "hw_btr_bericht_pacht_vorab")
-    local f = HWBtr.Z.farms[farmId]
-    if f ~= nil and f.ersparnisJahr == jahr and f.ersparnis > 0 then
-        rows[#rows + 1] = { text = "hw_btr_bericht_skonto", betrag = f.ersparnis, hw = true }
     end
     return rows
 end

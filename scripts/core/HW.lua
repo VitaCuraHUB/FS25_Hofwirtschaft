@@ -237,10 +237,9 @@ function HW.setIndex(modulId, wert)
     return true
 end
 
--- ------------------------------------------------------------------ Faelligkeiten (B12) und Jahresbericht (S10)
+-- ------------------------------------------------------------------ Faelligkeiten (B12)
 
 HW.due = { providers = {}, order = {} }
-HW.report = { providers = {}, order = {} }
 
 local function addProvider(reg, modulId, fn)
     if type(fn) ~= "function" then return false end
@@ -288,10 +287,6 @@ function HW.due.collect(farmId)
     table.sort(rows, function(a, b) return (a.monat or 0) < (b.monat or 0) end)
     return rows
 end
-
--- S: fn(farmId, jahr) -> { {text=, betrag=, hw=true} }
-function HW.report.add(modulId, fn) return addProvider(HW.report, modulId, fn) end
-function HW.report.collect(farmId, jahr) return collect(HW.report, farmId, jahr) end
 
 -- ------------------------------------------------------------------ Sicherheiten (BC getLiquidatedAssets)
 

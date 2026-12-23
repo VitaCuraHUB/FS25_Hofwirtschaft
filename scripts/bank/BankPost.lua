@@ -115,7 +115,7 @@ function P.monat(farmId, st, mgr, monat, vorher, stat)
         local zelle = { key = b.stufe > vorher.stufe and "hw_bank_post_note_auf" or "hw_bank_post_note_ab",
             "hw_bank_note_" .. b.stufe, "hw_bank_note_" .. vorher.stufe }
         P.brief(farmId, st, zelle)
-        HW.notify(farmId, "sammel", "hw_bank_bon_eins", zelle)
+        HW.notify(farmId, "sammel", zelle.key, zelle[1], zelle[2])
         if b.stufe > vorher.stufe then
             st.marken = st.marken or {}
             st.marken["note:" .. b.stufe] = true
@@ -140,10 +140,17 @@ function P.monat(farmId, st, mgr, monat, vorher, stat)
     -- Hofkredit-Marken: nur, wenn der Hof ueber der Marke angefangen hat
     local rest, altRest = b.hk[monat], b.hk[monat - 1]
     if type(rest) == "number" and type(altRest) == "number" then
-        for _, marke in ipairs(HK_MARKEN) do
+        -- eine grosse Sondertilgung ueberspringt mehrere Marken: alle gelten als gemeldet, ein Brief nur fuer die letzte
+        st.marken = st.marken or {}
+        local letzte = nil
+        for _, marke in ipairs(HK_MARKEN) do      -- absteigend
             if altRest > marke and rest <= marke then
-                P.meilenstein(farmId, st, "hk:" .. marke, { key = marke == 0 and "hw_bank_post_hk_fertig" or "hw_bank_post_hk" })
+                if letzte ~= nil then st.marken["hk:" .. letzte] = true end
+                letzte = marke
             end
+        end
+        if letzte ~= nil then
+            P.meilenstein(farmId, st, "hk:" .. letzte, { key = letzte == 0 and "hw_bank_post_hk_fertig" or "hw_bank_post_hk" })
         end
     end
 end
@@ -214,8 +221,8 @@ function P.dispoMonat(farmId, st, monat)
     if st.dispo.bewilligt and st.dispo.neu ~= nil and monat >= (st.dispo.ab or 0) then
         st.dispo.rahmen, st.dispo.neu = st.dispo.neu, nil
         if st.dispo.rahmen <= 0 then st.dispo.bewilligt = false end
-        P.brief(farmId, st, { key = "hw_bank_msg_dispo_weniger", B.euro(st.dispo.rahmen) })
-        HW.notify(farmId, "sammel", "hw_bank_msg_dispo_weniger", B.euro(st.dispo.rahmen))
+        P.brief(farmId, st, { key = "hw_bank_msg_dispo_weniger", { geld = st.dispo.rahmen } })
+        HW.notify(farmId, "sammel", "hw_bank_msg_dispo_weniger", { geld = st.dispo.rahmen })
     end
 end
 

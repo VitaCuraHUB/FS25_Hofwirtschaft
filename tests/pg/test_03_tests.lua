@@ -198,7 +198,6 @@ local gebuehr = math.floor(40000 * 0.01 * mo + 0.5)
 T.eq(farm1().money, 100000 - gebuehr, "Gebuehr " .. gebuehr .. " abgebucht (Auflage nicht erfuellt)")
 T.ok(string.find(meldungen(), "sammel:hw_pg_msg_auflage_gebuehr", 1, true) ~= nil, "Meldung nennt Stunden, Gebuehr und Loesung")
 T.eq(PG.hof(1).jahr[HW.yearOf()].gebuehr, -gebuehr, "Jahreszeile Gebuehr (negativ, S10)")
-T.eq(HW.report.collect(1, HW.yearOf())[1].betrag, -gebuehr, "Jahresbericht (S10) zeigt die Gebuehr als Minus")
 T.eq(lebende(), 0, "Maschine zurueck")
 
 -- Auflage erfuellt: keine Gebuehr, Kauf zu 35 Prozent

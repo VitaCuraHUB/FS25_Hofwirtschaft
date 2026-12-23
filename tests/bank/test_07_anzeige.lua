@@ -191,7 +191,6 @@ T.eq(g_i18n:getText("finance_hwBankFestgeld"), texte.hw_bank_fin_festgeld, "Fina
 -- Meldungstexte lassen sich mit den gelieferten Platzhaltern bilden
 T.ok(pcall(string.format, texte.hw_bankv_vz_gebuehr, "250"), "Mahntext mit der Gebuehr")
 T.ok(pcall(string.format, texte.hw_bank_w_ueberzug, "10.000", "25,00 %"), "Wert mit Betrag und Zins")
-T.eq(B.euro(1234567), "1.234.567", "Betrag mit Tausenderpunkten"); T.eq(B.euro(-950), "-950", "negativ"); T.eq(B.euro(0), "0", "null")
 T.eq(B.prozent(8.5), "8,50", "Zinssatz mit Komma")
 
 -- ------------------------------------------------------------------ Abbau

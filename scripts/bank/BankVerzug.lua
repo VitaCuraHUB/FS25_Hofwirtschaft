@@ -376,7 +376,7 @@ function V.leiter(farmId, st, monat, aktiv)
     if rueck > 0 then
         neu = math.min(alt + 1, 4)
         -- wartet die Bank auf ein besetztes Fahrzeug, pfaendet sie inzwischen (Durchsicht M6: sonst liess sich die
-        -- Abholung mit einem angehaengten Geraet auf Dauer aufhalten)
+        -- Abholung durch Sitzenbleiben auf Dauer aufhalten)
         if alt >= 4 and mitFahrzeug(farmId, st) == nil then neu = 5 end
     elseif verwertung and alt >= 3 then
         neu = 4
@@ -467,8 +467,9 @@ function V.verwerten(farmId, st, luecke)
     end
     local _, name = HW.vehicles.identify(wahl.v)
     name = tostring(name)
+    HW.vehicles.freimachen(wahl.v)
     if not HW.vehicles.remove(wahl.v) then return false end
-    HW.money.book(farmId, wahl.erloes, "bank_fz_tilgung")
+    HW.money.book(farmId, wahl.erloes, "bank_fz_erloes")
     HW.log(B.ID, string.format("Hof %d: Verwertung wegen Kontoverzug: %s versteigert, %d gutgeschrieben (Luecke war %d)", farmId, name, wahl.erloes, round(luecke)))
     V.melde(farmId, st, { key = "hw_bankv_vz_verwertung", name, { geld = wahl.erloes } }, "hw_bankv_s_verwertung", name)
     -- im Monatswechsel nicht in derselben Meldung "alles ausgeglichen" hinterherschicken
@@ -527,7 +528,7 @@ function V.nachVerwertung(farmId, st, f, erloes, grund, abholung)
     f.uid, f.pfand, f.pfandGemeldet, f.pause = "", abholung and 2 or 0, nil, 0
     if rest <= 0 then
         f.rest, f.rueck, f.rueckZins = 0, 0, 0
-        if rest < 0 then HW.money.book(farmId, -rest, "bank_fz_tilgung") end
+        if rest < 0 then HW.money.book(farmId, -rest, abholung and "bank_fz_erloes" or "bank_fz_tilgung") end
         local i = index(st, f)
         if i ~= nil then B.finanz.schliessen(farmId, st, i, grund .. ", Schuld gedeckt", false) end
         return 0, -rest
@@ -560,6 +561,7 @@ function V.rueckgabe(farmId, st, id, connection)
     local erloes = round(wert * (B.cfg("B7", "rueckgabeAnteil") or 70) / 100)
     local uid = f.uid
     f.uid = ""
+    HW.vehicles.freimachen(vehicle)
     if not HW.vehicles.remove(vehicle) then
         f.uid = uid
         return false

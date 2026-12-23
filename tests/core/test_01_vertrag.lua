@@ -15,7 +15,7 @@ for _, n in ipairs(names) do T.eq(type(HW[n]), "function", "HW." .. n) end
 local services = { settings = { "get", "isOn" }, access = { "rt", "bc", "env" }, hooks = { "wrap" },
     rt = { "registerPolicy", "registerScheme", "wrapEvaluate" }, money = { "registerKind", "book" },
     collateral = { "addAdjuster" }, vehicles = { "onBought", "onSold", "checkLoanList" },
-    net = { "setState", "sendAction" }, due = { "add", "collect" }, report = { "add", "collect" },
+    net = { "setState", "sendAction" }, due = { "add", "collect" },
     menu = { "registerSection" }, plan = { "register" } }
 for s, fns in pairs(services) do
     for _, n in ipairs(fns) do T.eq(type(HW[s] and HW[s][n]), "function", "HW." .. s .. "." .. n) end
@@ -54,15 +54,12 @@ T.ok(string.find(order, "onRegister,onBankReady,reconcile,onStart", 1, true) ~= 
 T.eq(HW.month(), 3, "HW.month zaehlt wie RedTape (Periode 1 = Monat 3)")
 T.eq(HW.monthOfYear(15), 3, "Kalendermonat"); T.eq(HW.yearOf(12), 0, "Jahr 0 bis Monat 12"); T.eq(HW.yearOf(13), 1, "Jahr 1 ab Monat 13")
 
--- Faelligkeiten und Bericht: Fehler eines Lieferanten stoert die anderen nicht
+-- Faelligkeiten: Fehler eines Lieferanten stoert die anderen nicht
 HW.due.add("probe", function(farmId) return { { monat = 9, text = "Steuer", betrag = -500 }, { monat = 4, text = "Rate", betrag = -100 } } end)
 HW.due.add("bank", function() error("kaputt") end)
 local due = HW.due.collect(1)
 T.eq(#due, 2, "zwei Faelligkeiten trotz Fehler im zweiten Lieferanten")
 T.eq(due[1].monat, 4, "Faelligkeiten nach Monat sortiert"); T.eq(due[1].modul, "probe", "Modul steht an der Zeile")
-HW.report.add("probe", function(farmId, jahr) return { { text = "x", betrag = 5, hw = true } } end)
-T.eq(#HW.report.collect(1, 0), 1, "Berichtszeile")
-
 -- Jahresplanung: ohne Wahl gilt Startwert, danach bleibt die Wahl ("wie Vorjahr")
 T.ok(HW.plan.register("probe", { key = "versicherung", optionen = { "keine", "basis", "voll" }, start = "keine" }), "Plan angemeldet")
 T.eq(HW.plan.get(1, "versicherung"), "keine", "Startwert")

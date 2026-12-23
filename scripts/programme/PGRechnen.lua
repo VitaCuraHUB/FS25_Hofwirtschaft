@@ -13,9 +13,9 @@ function PGR.runden(x)
     return -floor(-x + 0.5)
 end
 
--- Euro-Wert mit Preisniveau (Index) multiplizieren, auf ganze Euro
+-- Euro-Wert mit Preisniveau (Index) multiplizieren; bei Teuerung glatt gerundet (HW.preis)
 function PGR.mal(wert, index)
-    return PGR.runden((tonumber(wert) or 0) * (tonumber(index) or 1))
+    return HW.preis(tonumber(wert) or 0, tonumber(index) or 1)
 end
 
 -- ------------------------------------------------------------------ Stufen (RedTape: A beste ... D unterste)

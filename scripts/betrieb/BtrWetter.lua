@@ -65,10 +65,10 @@ end
 local function eur(n) return BtrCalc.eur(n) end
 
 -- Meldungen (Bauauftrag A7): die Zeile steht in der Sammelmeldung am Monatswechsel und in der Liste des Hofs.
--- Ein echtes, groesseres Unwetter kommt zusaetzlich sofort als ruhige Einblendung (nicht gespeichert).
+-- Ein echtes, groesseres Unwetter kommt zusaetzlich sofort als wichtige Einblendung (nicht gespeichert).
 local function melden(farmId, sofort, key, ...)
     HW.sammel(farmId, key, ...)
-    if sofort then HW.notifyTo(nil, farmId, "hinweis", key, ...) end
+    if sofort then HW.notifyTo(nil, farmId, "wichtig", key, ...) end
 end
 
 local function meldeHagel(farmId, paket, n, anzahlFelder, schaden, erstattung)

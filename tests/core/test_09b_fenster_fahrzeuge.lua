@@ -11,7 +11,7 @@ local function texte()
         g_i18n.texts.FS25_Hofwirtschaft[name] = (string.gsub(text, "&#10;", "\n"))
     end
 end
-local function el() return { setText = function(e, t) e.text = t end, setDisabled = function(e, d) e.disabled = d end,
+local function el() return { setText = function(e, t) e.text = t end, setDisabled = function(e, d) e.disabled = d end, setVisible = function(e, v) e.visible = v end,
     setTextColor = function(e, r) e.rot = r end } end
 local function setup(o)
     o = o or {}
@@ -71,6 +71,7 @@ antworte({ ampel = "rot", text = { key = "hw_core_fin_nicht" } })
 T.eq(dlg.hwfOk.text, "Nicht möglich", "Nein: keine Hauptaktion"); T.eq(dlg.hwfOk.disabled, true, "gesperrt"); T.eq(dlg.hwfW4.text, "-", "keine Zahlen ohne Angebot")
 antworte({ ampel = "gelb", text = { key = "hw_core_fin_nicht" } })
 T.eq(dlg.hwfOk.disabled, true, "gelb ohne uebernehmbaren Vorschlag: gesperrt")
+T.eq(dlg.hwfHint.visible, false, "D3: bei Nein kein Hinweis zu Farbe und Kennzeichen")
 antworte({ ampel = "gruen", text = { key = "hw_core_fin_nicht" }, anzahlung = 30000, betrag = 70000, zins = 8, rate = 1700, gebuehr = 0, gesamt = 111600 })
 T.eq(dlg.hwfOk.text, "Finanzierung abschließen", "Zusage: abschliessen")
 Stub.toServer = {}

@@ -43,6 +43,25 @@ function Stub.loadRT()
         return { writeStream = function() end }
     end
 
+    -- wie events/SchemeEndedEvent.lua, SchemeSelectedEvent.lua, SchemeBuyVehiclesEvent.lua: run(connection) auf dem Server
+    function E.RTSchemeEndedEvent.run(self, connection)
+        g_currentMission.RedTape.SchemeSystem:endActiveScheme(self.id, self.farmId)
+    end
+    E.RTSchemeSelectedEvent = {}
+    function E.RTSchemeSelectedEvent.run(self, connection)
+        Stub.pgAnnehmen(self.scheme, self.farmId)
+    end
+    E.RTSchemeBuyVehiclesEvent = {}
+    function E.RTSchemeBuyVehiclesEvent.run(self, connection)
+        for _, scheme in ipairs(Stub.pgAktive(self.farmId)) do
+            if scheme.id == self.schemeId then
+                local info = E.RTSchemes[scheme.schemeIndex]
+                info.action.confirm(info, scheme, self.price)
+                return
+            end
+        end
+    end
+
     -- vollstaendigeres Scheme
     E.RTScheme = {}
     local mt = { __index = E.RTScheme }

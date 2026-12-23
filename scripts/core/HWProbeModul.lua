@@ -93,10 +93,6 @@ function def.onRegister(ctx)
     HW.due.add(ID, function(farmId)
         return { { monat = HW.month() + 1, text = "hw_core_probe_kosten", betrag = -HW.settings.get("K0", "monatsKosten") } }
     end)
-    HW.report.add(ID, function(farmId, jahr)
-        local kosten, einnahmen = HW.money.total(farmId, jahr)
-        return { { text = "hw_core_probe_kosten", betrag = -kosten, hw = true }, { text = "hw_core_probe_gutschrift", betrag = einnahmen, hw = true } }
-    end)
     HW.menu.registerSection(ID, {
         reiter = "uebersicht", titel = "hw_core_probe_titel",
         rows = function(farmId)

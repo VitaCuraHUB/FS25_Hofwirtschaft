@@ -69,7 +69,7 @@ end
 -- Platzhalter fuer Auflage und Folge je Programmart
 local function werte(p, pr)
     if p.art == "auflage" then
-        return { tostring(pr.stunden or "?"), tostring(pr.monate or "?") },
+        return { tostring(pr.stunden or "?"), HW.anzahlText(tonumber(pr.monate) or "?", "hw_pg_n_monat_1", "hw_pg_n_monate") },
             { zahl("P2", "rabattErfuellt"), zahl("P2", "gebuehrProzent"), euro("P2", "gebuehrMax") }
     elseif p.art == "kultur" then
         return { zahl("P3", "minHa"), zahl("P3", "maxHa") },
@@ -99,7 +99,7 @@ local function beschreibung(p, scheme)
     local key = "hw_pg_" .. (p.art == "kultur" and "p3_kultur" or p.prog)
     if p.art == "test" or p.art == "auflage" then
         if pr.titel ~= nil then
-            zusatz[#zusatz + 1] = txt("hw_pg_zeile_maschine", pr.namen or pr.titel, tostring(pr.monate or "?"), PG.geld(tonumber(pr.listenpreis) or 0),
+            zusatz[#zusatz + 1] = txt("hw_pg_zeile_maschine", pr.namen or pr.titel, HW.anzahlText(tonumber(pr.monate) or "?", "hw_pg_n_monat_1", "hw_pg_n_monate"), PG.geld(tonumber(pr.listenpreis) or 0),
                 tostring(pr.rabatt or "?"))
         end
     elseif p.art == "kultur" then

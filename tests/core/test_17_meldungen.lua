@@ -41,8 +41,8 @@ T.eq(#notices(conn, "sammel"), 1, "genau EINE Sammelmeldung je Hof und Monat")
 T.eq(#notices(other), 0, "Hof 2: nichts")
 local a = args(notices(conn, "sammel")[1])
 T.eq(a[1], -500, "Summe nur aus dem Monatswechsel (nicht die Buchung davor)"); T.eq(a[2], 2, "Posten")
-T.eq(#a[3], 2, "hoechstens zwei Zeilen"); T.eq(a[3][1].key, "hw_x_mahnung", "Wichtiges steht vorn"); T.ok(a[3][1].rot, "als rot markiert")
-T.eq(a[4], 1, "eine weitere Zeile"); T.eq(a[5], 1, "ein stiller neuer Hinweis")
+T.eq(#a[3], 1, "nur die eine wichtigste Zeile"); T.eq(a[3][1].key, "hw_x_mahnung", "Wichtiges steht vorn"); T.ok(a[3][1].rot, "als rot markiert")
+T.eq(a[4], 2, "zwei weitere Zeilen"); T.eq(a[5], 1, "ein stiller neuer Hinweis")
 T.eq(#notices(conn, "info"), 4, "alle Zeilen reisen zusaetzlich still in die Liste (3 Sammelzeilen + 1 still)")
 local liste = HW.notices(1)
 T.eq(#liste, 4, "vier Eintraege gespeichert")
@@ -63,9 +63,9 @@ setup({ server = false, dedicated = false })
 local texte = g_i18n.texts["FS25_Hofwirtschaft"]
 texte.hw_x_mahnung, texte.hw_x_leih_zurueck = "Die Bank hat gemahnt", "Die Leihmaschine geht zurück."
 Stub.deliver(paket, Stub.serverConnection)
-T.eq(Stub.shown[#Stub.shown].text, "Achtung zum Monatswechsel: 500 EUR wurden abgebucht. Die Bank hat gemahnt. Ab Monat Maerz, Jahr 3 gilt: Bank und Verträge. Dazu 1 weiterer Punkt. 1 neuer Hinweis. Mehr unter Hofwirtschaft.", "Text der Sammelmeldung")
+T.eq(Stub.shown[#Stub.shown].text, "Achtung, Monatswechsel: Hofwirtschaft hat 500 EUR abgebucht. Die Bank hat gemahnt. + 3 weitere", "Text der Sammelmeldung")
 T.eq(Stub.shown[#Stub.shown].kind, FSBaseMission.INGAME_NOTIFICATION_CRITICAL, "Achtung: auffaellig")
-T.eq((HW.net.formatSammel({ 250, 1, {}, 0, 0 })), "Monatswechsel: 250 EUR wurden gutgeschrieben. Mehr unter Hofwirtschaft.", "nur Geld")
+T.eq((HW.net.formatSammel({ 250, 1, {}, 0, 0 })), "Monatswechsel: Hofwirtschaft hat 250 EUR gutgeschrieben.", "nur Geld")
 
 -- ------------------------------------------------------------------ gespeicherte Liste
 setup()

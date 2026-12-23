@@ -170,7 +170,7 @@ T.ok(string.find(HW.menu.confirmText(e.actions[2]), "Test a: b", 1, true), "Folg
 local zeilen = HW.menu.displayRows(e)
 local warn = nil
 for _, z in ipairs(zeilen) do if z.kind == "text" and string.find(z.c1, "Gerade nicht möglich", 1, true) then warn = z end end
-T.ok(warn ~= nil and warn.farbe == "warnung", "die Seite sagt, warum der Knopf grau ist")
+T.ok(warn ~= nil and warn.farbe == "grau", "die Seite sagt ruhig, warum der Knopf grau ist")
 
 -- ohne das Hof-Recht "Geld ueberweisen" ist die Jahresplanung grau (MP-03, Darstellung)
 g_currentMission.getHasPlayerPermission = function() return false end
@@ -254,7 +254,7 @@ local lang = string.rep("Bezeichnung ", 30)
 local dr = HW.menu.displayRows({ text = string.rep("Erklaerung ", 30), rows = {
     { head = true, c1 = "Kopf" }, { c1 = "kurz", c2 = "wert", c3 = "" }, { c1 = "a", c2 = "b", c3 = "c" },
     { c1 = "Text", c2 = "", c3 = "5 EUR", betrag = true }, { c1 = "Bezeichnung", c2 = string.rep("lang ", 40), c3 = "" },
-    { c1 = lang, c2 = "", c3 = "" }, { c1 = "Kurzer Satz.", c2 = "", c3 = "" }, { c1 = string.rep("X", 200), c2 = "1", c3 = "" } } })
+    { c1 = lang, c2 = "", c3 = "" }, { c1 = "Kurzer Satz.", c2 = "", c3 = "" }, { c1 = string.rep("X", 200), c2 = "ein Wert, der nicht kurz ist", c3 = "" } } })
 local kinds = {}
 for i, z in ipairs(dr) do kinds[i] = z.kind end
 local folge = table.concat(kinds, ",")
@@ -262,7 +262,7 @@ T.ok(string.find(folge, "^text,text,.*leer,kopf,zeile,drei,betrag,zeile") ~= nil
 T.ok(dr[1].kind == "text" and not dr[1].linie and not dr[2].linie, "Fliesstext ohne Linien")
 for _, z in ipairs(dr) do
     local art = { text = { { z.c1, "text" } }, kopf = { { z.c1, "kopf" } }, zeile = { { z.c1, "label" }, { z.c2, "wert" } },
-        drei = { { z.c1, "d1" }, { z.c2, "d2" }, { z.c3, "d3" } }, betrag = { { z.c1, "blabel" }, { z.c3, "bwert" } }, leer = {} }
+        drei = { { z.c1, "d1" }, { z.c2, "d2" }, { z.c3, "d3" } }, betrag = { { z.c1, "blabel" }, { z.c3, "bwert" } }, leer = {}, luft = {} }
     for _, p in ipairs(art[z.kind]) do
         T.ok(HW.menu.passt(p[1], p[2]) or #p[1] < 2, "Text passt in seine Spalte (" .. p[2] .. "): " .. p[1])
     end

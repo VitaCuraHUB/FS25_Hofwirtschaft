@@ -224,7 +224,7 @@ W.pruefe(); W.onHour(); Stub.update(61000)
 T.eq(-summe(farm, "hwBtrDamage"), schaden, "dasselbe Unwetter wird nicht zweimal gebucht")
 -- Meldung: eine ruhige Einblendung an den Hof
 local n1 = 0
-for _, g in ipairs(gesendet) do if g.farmId == 1 and string.find(g.key, "hw_btr_wetter_hagel", 1, true) then n1 = n1 + 1; T.eq(g.stufe, "hinweis", "Hagelmeldung ist eine ruhige Einblendung") end end
+for _, g in ipairs(gesendet) do if g.farmId == 1 and string.find(g.key, "hw_btr_wetter_hagel", 1, true) then n1 = n1 + 1; T.eq(g.stufe, "wichtig", "Hagelmeldung ist eine wichtige Einblendung") end end
 T.ok(n1 <= 1, "hoechstens eine Hagelmeldung")
 for _, g in ipairs(gesendet) do
     local text = HW.menu.cell({ key = g.key, unpack(g.args) })
@@ -429,15 +429,23 @@ neu({ ohneTwister = true })
 T.eq(W.lage().sturm, "keiner", "Karte ohne Twister: kein Sturm")
 
 -- ------------------------------------------------------------------ Menue und Texte
+local function wetter(text)
+    for _, r in ipairs(HWBtr.Menu.bankRows(1)) do
+        if r[1] == "hw_btr_l_unwetter" then
+            if r[2] == text or (type(r[2]) == "table" and r[2].key == text) then return r end
+        end
+    end
+    return nil
+end
 neu(); felderHof1(); HW.plan.set(1, "btr_versicherung", "voll"); Stub.nextMonth(1)
 local function hatZeile(key)
     for _, r in ipairs(HWBtr.Menu.bankRows(1)) do if r.textKey == key then return r end end
     return nil
 end
-T.ok(hatZeile("hw_btr_row_wetter_lage") ~= nil, "Menue: Wetterzeile mit Haeufigkeit")
-neu({ katastrophen = "DISABLED" }); T.ok(hatZeile("hw_btr_row_wetter_aus") ~= nil, "Menue: Naturkatastrophen aus")
-neu({ ohneHagel = true }); T.ok(hatZeile("hw_btr_row_wetter_keinhagel") ~= nil, "Menue: Karte ohne Hagel")
-neu({ ohneHagel = true }); HW.settings.set("V1", "hagelRueckfall", 1); T.ok(hatZeile("hw_btr_row_wetter_rueckfall") ~= nil, "Menue: Rueckfall")
+T.ok(wetter("hw_btr_w_hagel") ~= nil, "Menue: Wetterzeile mit Haeufigkeit")
+neu({ katastrophen = "DISABLED" }); T.ok(wetter("hw_btr_w_aus") ~= nil, "Menue: Naturkatastrophen aus")
+neu({ ohneHagel = true }); T.ok(wetter("hw_btr_w_keinhagel") ~= nil, "Menue: Karte ohne Hagel")
+neu({ ohneHagel = true }); HW.settings.set("V1", "hagelRueckfall", 1); T.ok(wetter("hw_btr_w_hagel") ~= nil, "Menue: Rueckfall")
 neu(); felderHof1(); HW.plan.set(1, "btr_versicherung", "voll"); Stub.nextMonth(1); HW.settings.introStart["V1"] = -100
 Stub.wetterStandard(); Stub.wetterZeit(10, 8); W.start(); stundeVor(14.5)
 local z = hatZeile("hw_btr_row_wetter_letztes_hagel")
@@ -456,9 +464,9 @@ local texte = g_i18n.texts["FS25_Hofwirtschaft"]
 local erwartet = {
     hw_btr_wetter_hagel = 5, hw_btr_wetter_hagel_klein = 3, hw_btr_wetter_hagel_ohne = 3, hw_btr_wetter_hagel_verschont = 0, hw_btr_wetter_schonzeit = 0,
     hw_btr_wetter_sturm = 4, hw_btr_wetter_sturm_klein = 2, hw_btr_wetter_sturm_ohne = 2,
-    hw_btr_row_wetter_lage = 1, hw_btr_row_wetter_aus = 0, hw_btr_row_wetter_keinhagel = 0, hw_btr_row_wetter_rueckfall = 1,
+    hw_btr_w_hagel = 1, hw_btr_w_aus = 0, hw_btr_w_keinhagel = 0,
     hw_btr_row_wetter_letztes_hagel = 3, hw_btr_row_wetter_letztes_sturm = 3, hw_btr_ursache_seuche = 0, hw_btr_ursache_brand = 0,
-    hw_btr_plan_versicherung_text_wetter = 9, hw_btr_plan_versicherung_text_ohnehagel = 7,
+    hw_btr_plan_versicherung_text_wetter = 5, hw_btr_plan_versicherung_text_ohnehagel = 4,
 }
 for key, n in pairs(erwartet) do
     T.ok(texte[key] ~= nil, "Text vorhanden: " .. key)

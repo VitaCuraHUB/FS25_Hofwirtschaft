@@ -67,7 +67,7 @@ T.eq(table.concat(fehlt, ","), "", "alle Textschluessel haben de und en")
 -- und umgekehrt: keine ungenutzten Schluessel in de
 local unused = {}
 for k in string.gmatch(de, 'name="(hw_rl_[a-z0-9_]+)"') do
-    if not keys[k] then unused[#unused + 1] = k end
+    if not keys[k] and not keys[(string.gsub(k, "_kurz$", ""))] then unused[#unused + 1] = k end
 end
 T.eq(table.concat(unused, ","), "", "keine ungenutzten Textschluessel")
 
@@ -98,7 +98,7 @@ byNr = {}
 for _, z in ipairs(rows) do byNr[z.nr] = z end
 for _, nr in ipairs({ 3, 4, 5, 6, 7, 9 }) do T.eq(byNr[nr].status, "aktiv", "mit Tieren: Richtlinie " .. nr .. " gilt") end
 T.eq(byNr[8].status, "nicht", "Mist-Richtlinie gilt nicht ohne Mist")
-T.ok(string.find(HW.rl.text(byNr[3].warum), "20 Tiere in 2 St", 1, true) ~= nil, "Warum nennt Tiere und Staelle: " .. HW.rl.text(byNr[3].warum))
+T.ok(string.find(HW.rl.text(byNr[3].warum), "Tiere: 20, St", 1, true) ~= nil, "Warum nennt Tiere und Staelle: " .. HW.rl.text(byNr[3].warum))
 Stub.rl.farm(1).currentManureLevel = 3000
 rows = HW.rl.zeilenFuer(1)
 byNr = {}
@@ -128,7 +128,7 @@ rows = HW.rl.zeilenFuer(1)
 byNr = {}
 for _, z in ipairs(rows) do byNr[z.nr] = z end
 T.eq(byNr[3].droht, 250, "nach Verwarnung: 5 x 50 Euro")
-T.ok(string.find(HW.rl.text(byNr[3].stand), "5 Verst", 1, true) ~= nil and string.find(HW.rl.text(byNr[3].stand), "Verwarnungen: 1 von 1", 1, true) ~= nil, "Stand lesbar: " .. HW.rl.text(byNr[3].stand))
+T.ok(string.find(HW.rl.text(byNr[3].stand), "in diesem Monat: 5 ", 1, true) ~= nil and string.find(HW.rl.text(byNr[3].stand), "Verwarnungen: 1 von 1", 1, true) ~= nil, "Stand lesbar: " .. HW.rl.text(byNr[3].stand))
 
 -- eigene Richtlinien in der Tabelle
 setup()

@@ -26,7 +26,8 @@ steht in `ENTSCHEIDUNGEN-OFFEN.md`.
 Fehlt eine Mod oder ist ihre Version nicht freigegeben, ruhen die Teile, die sie brauchen; das Menü nennt den
 Grund. Freigaben, Module und Bausteine stehen in `modSettings\FS25_Hofwirtschaft\hofwirtschaft.xml` auf dem Server;
 Module und Bausteine lassen sich auch im Reiter „Verwaltung" schalten (nur Admins). Server und alle Spieler brauchen
-dieselbe Datei der Mod. Spielstände ab 0.4.93 werden ohne Verlust übernommen.
+dieselbe Datei der Mod. Spielstände ab 0.4.93 werden ohne Verlust übernommen. Kann die Mod einmal nicht speichern,
+bleibt der zuletzt gute Stand im Spielstand.
 
 Vor dem Entfernen der Mod: Reiter „Verwaltung" → „Mod abschalten", speichern, dann `tools\pruef-abbau.ps1` auf den
 Spielstandordner.

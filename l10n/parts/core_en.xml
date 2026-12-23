@@ -6,6 +6,7 @@
         <text name="hw_core_konsole" text="%s"/>
         <text name="hw_core_schutz" text="Farm Economy runs with its safety layer only: %s"/>
         <text name="hw_core_einfuehrung" text="From month %s on: %s"/>
+        <text name="hw_core_einfuehrung_kurz" text="New from %s. Details under Farm Management."/>
         <text name="hw_core_abgebaut" text="Farm Economy has been dismantled (%s)"/>
         <text name="hw_core_monat" text="%s, year %d"/>
         <text name="hw_core_ja" text="yes"/>
@@ -123,18 +124,22 @@
         <text name="hw_core_th_status" text="Show status"/>
         <text name="hw_core_th_pruefen" text="Check rating"/>
         <text name="hw_core_th_pruefen_text" text="For testing only. &quot;Recalculate rating now&quot; makes the bank recalculate immediately and tells you in the window whether and why something changes. &quot;Show status&quot; says in words where your farm stands."/>
-        <text name="hw_core_sammel_kopf" text="New month: %s More under Farm Economy."/>
-        <text name="hw_core_sammel_achtung" text="Attention, new month: %s More under Farm Economy."/>
-        <text name="hw_core_sammel_ab" text="%s were charged."/>
-        <text name="hw_core_sammel_zu" text="%s were credited."/>
-        <text name="hw_core_sammel_rest1" text="Plus 1 more item."/>
-        <text name="hw_core_sammel_rest" text="Plus %d more items."/>
+        <text name="hw_core_sammel_kopf" text="Month end: %s"/>
+        <text name="hw_core_sammel_achtung" text="Attention, month end: %s"/>
+        <text name="hw_core_sammel_ab" text="Farm Management charged %s."/>
+        <text name="hw_core_sammel_ab_kurz" text="%s charged."/>
+        <text name="hw_core_sammel_zu" text="Farm Management paid in %s."/>
+        <text name="hw_core_sammel_zu_kurz" text="%s paid in."/>
+        <text name="hw_core_sammel_rest1" text="+ 1 more"/>
+        <text name="hw_core_sammel_rest" text="+ %d more"/>
         <text name="hw_core_sammel_neu1" text="1 new note."/>
         <text name="hw_core_sammel_neu" text="%d new notes."/>
         <text name="hw_core_fenster_rest1" text="Also 1 more message: see Farm Economy, Overview tab."/>
         <text name="hw_core_fenster_rest" text="Also %d more messages: see Farm Economy, Overview tab."/>
         <text name="hw_core_seit_besuch1" text="Since your last visit: %d note. You find it under Farm Economy, Overview tab."/>
+        <text name="hw_core_seit_besuch1_kurz" text="Since your last visit: %d notice (Farm Management, overview)."/>
         <text name="hw_core_seit_besuch" text="Since your last visit: %d notes. You find them under Farm Economy, Overview tab."/>
+        <text name="hw_core_seit_besuch_kurz" text="Since your last visit: %d notices (Farm Management, overview)."/>
         <text name="hw_core_recht_plan" text="Yearly planning needs the permission „transfer money“. The farm manager can grant it in the farm management."/>
         <text name="hw_core_speichern_fehler" text="Farm Economy could not save! Please check the server log before quitting the game."/>
         <text name="hw_core_grund_fehlt" text="The mod %s is missing on the server."/>
@@ -157,8 +162,8 @@
         <text name="hw_core_e_geld" text="Money"/>
         <text name="hw_core_e_geld_text" text="Your account and what is booked at the next change of month."/>
         <text name="hw_core_geld_konto" text="Balance"/>
-        <text name="hw_core_geld_ab" text="Going out at the change of month"/>
-        <text name="hw_core_geld_zu" text="Coming in at the change of month"/>
+        <text name="hw_core_geld_ab" text="Charged at the next month end"/>
+        <text name="hw_core_geld_zu" text="Paid in at the next month end"/>
         <text name="hw_core_e_hinweise" text="Notes"/>
         <text name="hw_core_e_hinweise_text" text="Newest first."/>
         <text name="hw_core_hinweise_wichtig" text="Your farm"/>

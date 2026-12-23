@@ -20,6 +20,8 @@ absichtlich nicht (Regelwerk: `C:\AlexGameserver\docs\HOFWIRTSCHAFT-BONITAET-REG
 | O-2 | RedTapes Grasprämie ist je Hektar sehr hoch. Deckeln oder seltener anbieten? | unverändert; erst im Spiel nachmessen |
 | O-3 | Eigenes Symbol der Mod in der Mod-Liste? | noch das der Auftragsketten |
 | O-4 | Guthabenzins, Berater-Preise, Punkte für Stufe C: passen die Werte? | wie gebaut, alles in `hofwirtschaft.xml` änderbar |
+| O-5 | Programme mit Maschine annehmen, kaufen, beenden: wer darf das? | nur mit dem Hofrecht „Fahrzeuge kaufen“ |
+| O-6 | Dauertest vorzeitig beenden: kostet das etwas? | ja, Leihgebühr für die genutzten Monate; sofort zurück ohne Betriebsstunde ist frei |
 
 ## Bekannte Grenzen
 
@@ -44,6 +46,8 @@ absichtlich nicht (Regelwerk: `C:\AlexGameserver\docs\HOFWIRTSCHAFT-BONITAET-REG
 8. Frischer Spielstand mit Startdarlehen: BankCredits Umgang mit Konto und Fenster beim Beitritt.
 9. Leihmaschinen samt Vorsatz auf der Karte.
 10. Nach Neuverbinden: keine Flut von Einblendungen, genau eine Monatsabrechnung.
+11. RedTapes Knöpfe (Annehmen, Kaufen, Beenden) auf dem Server, mit und ohne Hofrecht.
+12. Kann die Mod einmal nicht speichern, liegt danach trotzdem die alte `hofwirtschaft.xml` im Spielstand.
 
 ## Vor der Veröffentlichung von 1.0
 

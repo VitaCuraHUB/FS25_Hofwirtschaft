@@ -189,6 +189,15 @@ local function buche(farmId, betrag, art, rueck)
     return betrag
 end
 
+-- SC: DIE Geldformatierung fuer Texte: Waehrung des Spielers, Minus immer vorn ("- EUR 5.200", nie "EUR -5.200")
+function M.text(betrag)
+    local v = tonumber(betrag) or 0
+    local text = tostring(math.abs(v))
+    pcall(function() text = g_i18n:formatMoney(math.abs(v), 0, true, true) end)
+    if v <= -0.5 then return "- " .. text end
+    return text
+end
+
 -- S: bucht betrag (negativ = Kosten) auf den Hof. Liefert den wirklich gebuchten Betrag (0 = nichts).
 function M.book(farmId, betrag, art)
     return buche(farmId, betrag, art, false)
@@ -268,8 +277,8 @@ function M.installChargeHook()
 end
 
 -- S: die EINE Sammelmeldung je Hof ausgeben und die Monatszaehler leeren (HWMonth ruft das am Ende des Monatslaufs).
--- Argumente: Summe, Posten, bis zu zwei Zeilen { {key, args, rot} }, weitere Zeilen, weitere neue Hinweise
-M.SAMMEL_ZEILEN = 2
+-- Argumente: Summe, Posten, die wichtigste Zeile { {key, args, rot} }, weitere Zeilen, weitere neue Hinweise
+M.SAMMEL_ZEILEN = 1     -- der Bildschirm hat nur eine Zeile: die wichtigste, der Rest als "+ n weitere"
 function M.flushSammel()
     local farms, seen = {}, {}
     for _, map in ipairs({ HW.sammelListe, M.sammel, HW.noteStore.monatNeu }) do

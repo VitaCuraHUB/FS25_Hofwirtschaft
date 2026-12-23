@@ -43,18 +43,18 @@
         <text name="hw_pg_p1_lader_bericht" text="Hof- und Ladehelfer"/>
         <text name="hw_pg_p2_schlepper_name" text="Dauertest Schlepper"/>
         <text name="hw_pg_p2_schlepper_beschr" text="Der Hersteller sucht Betriebe für einen echten Dauertest: Er stellt dir einen Schlepper, und du fährst ihn ordentlich ein. Dafür bekommst du ihn am Ende deutlich günstiger."/>
-        <text name="hw_pg_p2_schlepper_auflage" text="Auflage: %s Betriebsstunden in %s Monat(en). Helferstunden zählen mit."/>
-        <text name="hw_pg_p2_schlepper_folge" text="Auflage erfüllt: Kaufrabatt %s Prozent. Nicht erfüllt: Leihgebühr von %s Prozent des Listenpreises je Monat (höchstens %s) – kaufen kannst du trotzdem zum normalen Testpreis."/>
+        <text name="hw_pg_p2_schlepper_auflage" text="Auflage: %s Betriebsstunden, Zeit dafür: %s. Helferstunden zählen mit."/>
+        <text name="hw_pg_p2_schlepper_folge" text="Auflage erfüllt: Kaufrabatt %s Prozent. Nicht erfüllt: Leihgebühr von %s Prozent des Listenpreises je Monat (höchstens %s), auch wenn du vorher beendest – kaufen kannst du trotzdem zum normalen Testpreis."/>
         <text name="hw_pg_p2_schlepper_bericht" text="Dauertest Schlepper"/>
         <text name="hw_pg_p2_ernte_name" text="Dauertest Erntetechnik"/>
         <text name="hw_pg_p2_ernte_beschr" text="Die Testabteilung braucht Erntestunden: Drescher, Häcksler oder Roder werden dir mit Vorsatz gestellt, du sammelst die Betriebsstunden. Je mehr Ernte du schaffst, desto günstiger wird der Kauf."/>
-        <text name="hw_pg_p2_ernte_auflage" text="Auflage: %s Betriebsstunden in %s Monaten. Helferstunden zählen mit."/>
-        <text name="hw_pg_p2_ernte_folge" text="Auflage erfüllt: Kaufrabatt %s Prozent. Nicht erfüllt: Leihgebühr von %s Prozent des Listenpreises je Monat (höchstens %s) – kaufen kannst du trotzdem zum normalen Testpreis."/>
+        <text name="hw_pg_p2_ernte_auflage" text="Auflage: %s Betriebsstunden, Zeit dafür: %s. Helferstunden zählen mit."/>
+        <text name="hw_pg_p2_ernte_folge" text="Auflage erfüllt: Kaufrabatt %s Prozent. Nicht erfüllt: Leihgebühr von %s Prozent des Listenpreises je Monat (höchstens %s), auch wenn du vorher beendest – kaufen kannst du trotzdem zum normalen Testpreis."/>
         <text name="hw_pg_p2_ernte_bericht" text="Dauertest Erntetechnik"/>
         <text name="hw_pg_p2_boden_name" text="Dauertest Bodenbearbeitung"/>
         <text name="hw_pg_p2_boden_beschr" text="Pflug, Grubber oder Egge im Dauertest: Der Hersteller will sehen, wie sich sein Gerät auf echten Äckern schlägt. Du bearbeitest, er bekommt Betriebsstunden – und du einen Preis, der sich sehen lassen kann."/>
-        <text name="hw_pg_p2_boden_auflage" text="Auflage: %s Betriebsstunden in %s Monat(en). Helferstunden zählen mit."/>
-        <text name="hw_pg_p2_boden_folge" text="Auflage erfüllt: Kaufrabatt %s Prozent. Nicht erfüllt: Leihgebühr von %s Prozent des Listenpreises je Monat (höchstens %s) – kaufen kannst du trotzdem zum normalen Testpreis."/>
+        <text name="hw_pg_p2_boden_auflage" text="Auflage: %s Betriebsstunden, Zeit dafür: %s. Helferstunden zählen mit."/>
+        <text name="hw_pg_p2_boden_folge" text="Auflage erfüllt: Kaufrabatt %s Prozent. Nicht erfüllt: Leihgebühr von %s Prozent des Listenpreises je Monat (höchstens %s), auch wenn du vorher beendest – kaufen kannst du trotzdem zum normalen Testpreis."/>
         <text name="hw_pg_p2_boden_bericht" text="Dauertest Bodenbearbeitung"/>
         <text name="hw_pg_p3_kultur_name" text="Kultur des Jahres"/>
         <text name="hw_pg_p3_kultur_beschr" text="Jedes Jahr ruft das Landwirtschaftsamt eine andere Feldfrucht aus – bis alle Früchte der Karte einmal dran waren. Wer sie anbaut, bekommt eine Prämie je Hektar. Wahlweise stellt dir der Händler zur Ernte eine passende Maschine."/>
@@ -79,7 +79,7 @@
         <text name="hw_pg_p11_diesel_folge" text="%s Prozent deiner Kraftstoffkosten der letzten zwölf Monate, höchstens %s im Jahr. Gezählt wird ab der Annahme."/>
         <text name="hw_pg_p11_diesel_bericht" text="Agrardiesel-Erstattung"/>
         <text name="hw_pg_plan_p3" text="Kultur des Jahres: Leihmaschine zur Ernte"/>
-        <text name="hw_pg_zeile_maschine" text="Angebot: %s für %s Monat(e). Listenpreis %s, Kaufrabatt %s Prozent."/>
+        <text name="hw_pg_zeile_maschine" text="Angebot: %s für %s. Listenpreis %s, Kaufrabatt %s Prozent."/>
         <text name="hw_pg_zeile_kultur" text="Kultur des Jahres: %s"/>
         <text name="hw_pg_zeile_kultur_maschine" text="Dazu wahlweise zur Ernte die Leihmaschine: %s"/>
         <text name="hw_pg_kauf_frage_test" text="%s jetzt kaufen für %s (Testrabatt %s Prozent)? Die Maschine bleibt dann auf deinem Hof."/>
@@ -87,7 +87,6 @@
         <text name="hw_pg_kauf_frage_kultur" text="%s kaufen? Bei erfüllter Auflage %s, sonst %s. Der Preis wird beim Kauf festgelegt."/>
         <text name="hw_pg_bericht_maschine" text="Maschine"/>
         <text name="hw_pg_bericht_rest" text="Noch"/>
-        <text name="hw_pg_bericht_monate" text="%s Monat(e)"/>
         <text name="hw_pg_bericht_stunden" text="Betriebsstunden"/>
         <text name="hw_pg_bericht_erfuellt" text="erfüllt"/>
         <text name="hw_pg_bericht_offen" text="noch offen"/>
@@ -102,9 +101,6 @@
         <text name="hw_pg_bericht_tierwohl_monate" text="Tierwohl-Monate"/>
         <text name="hw_pg_bericht_diesel_kosten" text="Kraftstoffkosten (12 Monate)"/>
         <text name="hw_pg_bericht_diesel_erst" text="Erstattung im Dezember"/>
-        <text name="hw_pg_bericht_jahr_praemie" text="Prämien aus Programmen"/>
-        <text name="hw_pg_bericht_jahr_gebuehr" text="Leihgebühren aus Programmen"/>
-        <text name="hw_pg_bericht_jahr_rueck" text="Rückzahlungen Maschinen-Zuschuss"/>
         <text name="hw_pg_msg_abbruch_ruht" text="Die Programme ruhen gerade. Probier es später noch einmal."/>
         <text name="hw_pg_msg_abbruch_liste" text="Dieses Angebot ist nicht mehr gültig, der Händler hat die Maschine nicht mehr. Wähle ein anderes Angebot."/>
         <text name="hw_pg_msg_abbruch_limit_test" text="Du hast schon eine Leihmaschine im Test (%s). Gib sie zurück oder kaufe sie, dann kannst du die nächste nehmen."/>
@@ -112,9 +108,10 @@
         <text name="hw_pg_msg_abbruch_laden" text="Die Maschine ist nicht angekommen, das Programm wurde beendet. Es wurde nichts gebucht. Wähle ein anderes Angebot."/>
         <text name="hw_pg_msg_abbruch_kultur" text="Die Kultur des Jahres hat sich geändert, das Angebot ist veraltet. Sieh dir die Förderprogramme noch einmal an."/>
         <text name="hw_pg_msg_abbruch_limit_kultur" text="Du nimmst schon an der Kultur des Jahres teil. Pro Jahr geht nur eine."/>
-        <text name="hw_pg_msg_angenommen" text="Die Leihmaschine %s steht für %s Monat(e) auf der Shop-Fläche bereit."/>
+        <text name="hw_pg_msg_angenommen" text="Die Leihmaschine %s steht für %s auf der Shop-Fläche bereit."/>
         <text name="hw_pg_msg_abholung" text="%s wird in einem Monat abgeholt, Kaufpreis bis dahin %s"/>
-        <text name="hw_pg_msg_auflage_gebuehr" text="Leihgebühr für %s (Auflage nicht erfüllt, %s Stunden): %s"/>
+        <text name="hw_pg_msg_recht" text="Dafür brauchst du im Hof das Recht „Fahrzeuge kaufen“."/>
+        <text name="hw_pg_msg_auflage_gebuehr" text="Leihgebühr für %s (Auflage nicht erfüllt): %s. Betriebsstunden: %s"/>
         <text name="hw_pg_msg_auflage_einfuehrung" text="Auflage für %s nicht ganz erfüllt – in der Einführung ohne Gebühr, ab %s mit."/>
         <text name="hw_pg_msg_auflage_erfuellt" text="Auflage für %s erfüllt – der günstige Kaufpreis galt bis zuletzt."/>
         <text name="hw_pg_msg_abgeholt" text="%s wurde vom Händler abgeholt."/>
@@ -133,7 +130,7 @@
         <text name="hw_pg_msg_kultur_verfehlt" text="Kultur des Jahres %s: nur %s Hektar, nötig sind %s. Keine Prämie, keine Strafe."/>
         <text name="hw_pg_msg_bluehstreifen_ok" text="Blühstreifen: %s Hektar anerkannt, Prämie %s"/>
         <text name="hw_pg_msg_bluehstreifen_nichts" text="Blühstreifen: Kein ganzes Feld war durchgehend Gras. Dieses Jahr keine Prämie."/>
-        <text name="hw_pg_msg_tierwohl_ok" text="Tierwohl-Prämie: %s gute Monate, %s"/>
+        <text name="hw_pg_msg_tierwohl_ok" text="Tierwohl-Prämie (gute Monate: %s): %s"/>
         <text name="hw_pg_msg_tierwohl_nichts" text="Tierwohl-Prämie: In diesem Jahr kein einziger Monat ohne Mangel. Achte auf Stroh, Futter und Platz."/>
         <text name="hw_pg_msg_diesel_ok" text="Agrardiesel: Bei %s Dieselkosten gibt es %s zurück."/>
         <text name="hw_pg_msg_p8_moeglich" text="%s gekauft: Zuschuss von %s möglich (Mein Hof, Maschinen-Zuschuss)."/>
@@ -142,15 +139,15 @@
         <text name="hw_pg_msg_p8_unbekannt" text="Für diese Maschine gibt es keinen Zuschuss-Antrag. Gilt nur für gekaufte Maschinen, nicht für Leihmaschinen."/>
         <text name="hw_pg_msg_p8_frist" text="Die Frist für diesen Antrag ist abgelaufen."/>
         <text name="hw_pg_msg_p8_deckel" text="Die Jahres-Obergrenze für Prämien ist erreicht – für diesen Zuschuss ist nichts mehr übrig. Im neuen Jahr wieder möglich."/>
-        <text name="hw_pg_msg_p8_bewilligt" text="Zuschuss für %s bewilligt: %s. Behalte die Maschine %s Monate, sonst zahlst du anteilig zurück."/>
-        <text name="hw_pg_msg_p8_rueckzahlung" text="%s verkauft vor Ende der Haltefrist: %s Zuschuss anteilig zurückgezahlt (noch %s Monate Haltefrist)."/>
+        <text name="hw_pg_msg_p8_bewilligt" text="Zuschuss für %s bewilligt: %s. Haltefrist: %s. Verkaufst du früher, zahlst du anteilig zurück."/>
+        <text name="hw_pg_msg_p8_rueckzahlung" text="%s vor Ende der Haltefrist verkauft: %s Zuschuss anteilig zurückgezahlt (Haltefrist noch: %s)."/>
         <text name="hw_pg_menu_titel" text="Laufende Programme"/>
         <text name="hw_pg_menu_kultur" text="Kultur des Jahres"/>
         <text name="hw_pg_menu_kultur_info" text="Mitmachen bei RedTape unter Förderprogramme. Die Leihmaschine wählst du im Hofmanagement."/>
-        <text name="hw_pg_menu_bis" text="noch %s Monat(e)"/>
-        <text name="hw_pg_menu_p8_antrag_info" text="Zuschuss möglich: %s, Antrag noch %s Monat(e)"/>
+        <text name="hw_pg_menu_bis" text="noch %s"/>
+        <text name="hw_pg_menu_p8_antrag_info" text="Zuschuss möglich: %s, Antrag noch %s möglich"/>
         <text name="hw_pg_menu_halt" text="Haltefrist Maschine"/>
-        <text name="hw_pg_menu_halt_info" text="noch %s Monat(e); bei Verkauf heute zurückzahlen: %s"/>
+        <text name="hw_pg_menu_halt_info" text="noch %s; bei Verkauf heute zurückzahlen: %s"/>
         <text name="hw_pg_due_abholung" text="Leihmaschine %s wird beim Monatswechsel abgeholt, Kaufpreis %s"/>
         <text name="hw_pg_due_bluehstreifen" text="Blühstreifen: Auswertung und Prämie"/>
         <text name="hw_pg_due_haltefrist" text="Haltefrist für %s endet"/>
@@ -166,6 +163,36 @@
         <text name="hw_pg_menu_vorbei" text="für dieses Jahr vorbei"/>
         <text name="hw_pg_menu_p8_leer" text="Kein Antrag offen. Nach dem Kauf einer Maschine erscheint sie hier."/>
         <text name="hw_pg_btn_zuschuss" text="Zuschuss beantragen"/>
-        <text name="hw_pg_p8_folge_kurz" text="Du musst die Maschine %s Monate behalten, sonst zahlst du anteilig zurück."/>
+        <text name="hw_pg_p8_folge_kurz" text="Haltefrist: %s. Verkaufst du früher, zahlst du anteilig zurück."/>
+        <text name="hw_pg_n_monat_1" text="1 Monat"/>
+        <text name="hw_pg_n_monate" text="%s Monate"/>
+        <text name="hw_pg_msg_angenommen_kurz" text="Leihmaschine %s steht für %s bereit."/>
+        <text name="hw_pg_msg_abholung_kurz" text="%s wird bald abgeholt. Kaufpreis %s"/>
+        <text name="hw_pg_msg_auflage_gebuehr_kurz" text="Leihgebühr für %s: %s"/>
+        <text name="hw_pg_msg_auflage_einfuehrung_kurz" text="Auflage für %s verfehlt, noch ohne Gebühr."/>
+        <text name="hw_pg_msg_auflage_erfuellt_kurz" text="Auflage für %s erfüllt."/>
+        <text name="hw_pg_msg_abgeholt_kurz" text="%s wurde abgeholt."/>
+        <text name="hw_pg_msg_geschenkt_kurz" text="%s ist ein Geschenk des Händlers!"/>
+        <text name="hw_pg_msg_gekauft_kurz" text="%s gekauft für %s."/>
+        <text name="hw_pg_msg_abbruch_limit_test_kurz" text="Du testest schon eine Maschine: %s."/>
+        <text name="hw_pg_msg_abbruch_liste_kurz" text="Angebot nicht mehr gültig. Wähle ein anderes."/>
+        <text name="hw_pg_msg_abbruch_fahrzeug_kurz" text="Maschine nicht lieferbar, nichts gebucht."/>
+        <text name="hw_pg_msg_abbruch_laden_kurz" text="Maschine nicht angekommen, nichts gebucht."/>
+        <text name="hw_pg_msg_abbruch_kultur_kurz" text="Angebot veraltet, sieh die Programme neu an."/>
+        <text name="hw_pg_msg_kauf_abgelehnt_kurz" text="Kauf fehlgeschlagen (%s), nichts gebucht."/>
+        <text name="hw_pg_msg_kauf_geld_kurz" text="Zu wenig Geld für den Kauf (%s)."/>
+        <text name="hw_pg_msg_kauf_sperre_kurz" text="Kauf gesperrt (%s). Frag den Admin."/>
+        <text name="hw_pg_msg_kultur_des_jahres_kurz" text="Kultur des Jahres: %s. Jetzt mitmachen."/>
+        <text name="hw_pg_msg_kultur_angenommen_kurz" text="Kultur des Jahres angenommen: %s."/>
+        <text name="hw_pg_msg_kultur_ohne_maschine_kurz" text="Keine Leihmaschine für diese Kultur: volle Prämie."/>
+        <text name="hw_pg_msg_kultur_maschine_kurz" text="Deine Erntemaschine ist da: %s."/>
+        <text name="hw_pg_msg_tierwohl_nichts_kurz" text="Tierwohl-Prämie: dieses Jahr kein Monat ohne Mangel."/>
+        <text name="hw_pg_msg_bluehstreifen_nichts_kurz" text="Blühstreifen: dieses Jahr keine Prämie."/>
+        <text name="hw_pg_msg_p8_moeglich_kurz" text="%s: Zuschuss %s möglich."/>
+        <text name="hw_pg_msg_p8_jahr_kurz" text="Dieses Jahr gab es schon einen Maschinen-Zuschuss."/>
+        <text name="hw_pg_msg_p8_unbekannt_kurz" text="Für diese Maschine gibt es keinen Zuschuss."/>
+        <text name="hw_pg_msg_p8_deckel_kurz" text="Prämien-Obergrenze für dieses Jahr erreicht."/>
+        <text name="hw_pg_msg_p8_bewilligt_kurz" text="Zuschuss für %s: %s."/>
+        <text name="hw_pg_msg_p8_rueckzahlung_kurz" text="%s verkauft: %s Zuschuss zurückgezahlt."/>
     </texts>
 </l10n>

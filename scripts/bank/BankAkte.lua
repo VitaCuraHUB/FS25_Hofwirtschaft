@@ -64,7 +64,7 @@ function A.p()
         if type(v) == "number" then
             local w = B.cfg("B6", "bon_" .. key)
             if w == nil then w = v end
-            if EURO[key] then w = round(w * index) end
+            if EURO[key] then w = HW.preis(w, index) end
             p[key] = w
         else
             local t = {}

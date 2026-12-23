@@ -40,6 +40,7 @@
         <text name="hw_bankv_fz_kein_kauf" text="Der Kauf ist nicht zustande gekommen. Die Gutschrift der Bank wurde zurückgebucht; es gibt keinen Vertrag."/>
         <text name="hw_bankv_fz_vertrag" text="Finanzierung für %s abgeschlossen: %s im Monat, %d Monate."/>
         <text name="hw_bankv_fz_abbau" text="Die Hofwirtschaft wird entfernt. Für die Finanzierung von %s wurden %s abgebucht; %s erlässt die Bank."/>
+        <text name="hw_bankv_fz_abbau_kurz" text="Hofwirtschaft wird entfernt: Finanzierung %s mit %s abgelöst."/>
         <text name="hw_bankv_fz_z_plan_fz" text="Restschuld in festen Raten, das Fahrzeug bleibt beim Hof"/>
         <text name="hw_bankv_recht_verkauf" text="Zum Zurückgeben brauchst du im Hof das Recht, Fahrzeuge zu verkaufen. Der Hofleiter kann es dir geben."/>
         <text name="hw_bankv_aus_geld" text="Dafür ist nicht genug Geld auf dem Konto."/>
@@ -58,6 +59,7 @@
         <text name="hw_bankv_hk_neu" text="Neuer Hofkredit"/>
         <text name="hw_bankv_hk_neu_text" text="Du wählst Zweck, Betrag und Laufzeit. Die Bank prüft deinen Hof und macht ein Angebot. Nichts wird gebucht, bevor du annimmst."/>
         <text name="hw_bankv_hk_row_spielraum" text="Spielraum für einen Hofkredit"/>
+        <text name="hw_bankv_hk_zu_grund" text="Einnahmen und laufende Raten lassen gerade keine weitere Rate zu – es hilft, Schulden abzubauen oder höhere Erträge zu zeigen."/>
         <text name="hw_bankv_hk_btn_antrag" text="Hofkredit beantragen"/>
         <text name="hw_bankv_hk_wahl_zweck" text="Wofür brauchst du das Geld?"/>
         <text name="hw_bankv_hk_zweck_1" text="Land und Gebäude"/>
@@ -112,6 +114,7 @@
         <text name="hw_bankv_hk_linie_ok" text="%s auf die Kreditlinie zurückgezahlt. Noch gezogen: %s."/>
         <text name="hw_bankv_hk_linie_zu" text="Die Kreditlinie ist geschlossen."/>
         <text name="hw_bankv_hk_linie_gesperrt" text="Aus einer alten Kreditlinie wird nicht mehr gezogen. Zurückzahlen und schließen geht unter Bank und Verträge bei den Hofkrediten."/>
+        <text name="hw_bankv_hk_linie_gesperrt_kurz" text="Aus der alten Kreditlinie wird nicht mehr gezogen."/>
         <text name="hw_bankv_hk_bc_hinweis" text="Neue Kredite beantragst du jetzt bei der Hofwirtschaft: Menü Hofwirtschaft, Bank und Verträge, Hofkredite."/>
         <text name="hw_bankv_post_zusage" text="Finanzierung für %s zugesagt: Rate %s im Monat, %d Monate, Zins %s %% im Jahr."/>
     </texts>

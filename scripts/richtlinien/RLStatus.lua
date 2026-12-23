@@ -95,12 +95,12 @@ local function zweigWarum(zweig, m, s, gilt)
         if gilt then return liste("hw_rl_w_wald", w.gepflanzt or 0, w.gefaellt or 0) end
         return liste("hw_rl_w_wald_nicht")
     end
-    return liste("hw_rl_w_maschinen_nicht", ((s.R6 or {}).minPreis or 20000))
+    return liste("hw_rl_w_maschinen_nicht", { geld = (s.R6 or {}).minPreis or 20000 })
 end
 
 local function zweigAusloeser(def, s)
     if def.art == "r3" then return liste("hw_rl_a_r3", (s.R3 or {}).minHa or 30) end
-    if def.art == "r6" or def.zweig == "maschinen" then return liste("hw_rl_a_maschinen", (s.R6 or {}).minPreis or 20000) end
+    if def.art == "r6" or def.zweig == "maschinen" then return liste("hw_rl_a_maschinen", { geld = (s.R6 or {}).minPreis or 20000 }) end
     if def.art == "r2" then return liste("hw_rl_a_r2") end
     if def.art == "r4" then return liste("hw_rl_a_r4") end
     return liste("hw_rl_a_" .. def.zweig)
@@ -302,9 +302,9 @@ function C.zeile(def, m, s, ctx)
         local gilt = #alle > 0
         z.gilt = gilt
         if not gilt then
-            z.warum = liste("hw_rl_w_maschinen_nicht", p.minPreis or 20000)
+            z.warum = liste("hw_rl_w_maschinen_nicht", { geld = p.minPreis or 20000 })
         else
-            z.warum = liste("hw_rl_w_maschinen", #alle, p.minPreis or 20000)
+            z.warum = liste("hw_rl_w_maschinen", #alle, { geld = p.minPreis or 20000 })
             local kand = C.r6Kandidaten(m.fahrzeuge, st, m.monat, p)
             local schlecht = C.r6Schlecht(kand, p)
             z.stand = liste("hw_rl_stand_r6", #schlecht, #kand, p.schadenProzent or 50)

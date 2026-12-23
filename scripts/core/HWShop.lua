@@ -70,6 +70,10 @@ S.dialog = nil
 local AMPEL_FARBE = { gruen = { 0.45, 0.85, 0.35, 1 }, gelb = { 1, 0.8, 0.2, 1 }, rot = { 1, 0.4, 0.35, 1 } }
 S.ZEILEN = { "preis", "anzahlung", "bank", "rate", "zins", "gebuehr", "gesamt" }
 
+-- Betraege im Menue und in Meldungen laufen ueber DIE eine Geldformatierung (HW.money.text). Hier gesetzt, weil
+-- diese Datei nach HWMenu.lua geladen wird.
+HW.menu.geld = HW.money.text
+
 local function geld(n) return HW.menu.cell({ geld = n }) end
 
 -- reine Anzeige-Logik (offline getestet): Werte der Zeilen, Antwort der Bank und Hauptknopf.
@@ -102,6 +106,7 @@ function S.zeilen(preis, monate, a, mitAuskunft)
         t.ok, t.okAktiv, t.vorschlag = T("hw_core_fin_ok_gelb"), true, true
     else
         t.ok = T("hw_core_fin_ok_rot")
+        t.abgelehnt = true      -- dann ohne den Hinweis zu Farbe und Kennzeichen
     end
     return t
 end
@@ -151,6 +156,7 @@ local function createDialog()
         local t = S.zeilen(ctx.preis, monate, a, ctx.provider.auskunft ~= nil)
         for i, key in ipairs(S.ZEILEN) do set(self["hwfW" .. i], t.werte[key]) end
         set(self.hwfAnswer, t.antwort)
+        pcall(function() if self.hwfHint.setVisible ~= nil then self.hwfHint:setVisible(not t.abgelehnt) end end)
         pcall(function()
             if t.farbe ~= nil and self.hwfAnswer.setTextColor ~= nil then self.hwfAnswer:setTextColor(t.farbe[1], t.farbe[2], t.farbe[3], t.farbe[4]) end
         end)

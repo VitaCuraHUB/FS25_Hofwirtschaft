@@ -26,6 +26,7 @@ HWBank = {
 
 local B = HWBank
 
+HW.include("btr", "HWPreis.lua")         -- gemeinsame Rundung mit Preisniveau
 HW.include("bank", "BankRegeln.lua")
 HW.include("bank", "BankBonitaet.lua")      -- reine Rechenlogik der neuen Bonitaet (ab 0.3.99); bis dahin nur von Tests benutzt
 HW.include("bank", "BankZustand.lua")
@@ -58,6 +59,9 @@ HW.money.registerKind("bank_zinsertrag", { eigen = true, stat = "hwBankZinsertra
 HW.money.registerKind("bank_fz_anzahlung", { stat = "newVehiclesCost" })
 HW.money.registerKind("bank_fz_zins", { stat = "bankLoanInterest" })
 HW.money.registerKind("bank_fz_tilgung", { stat = "bankLoanPrincipal" })
+-- Erloes einer Versteigerung: eigene Zeile, damit er nicht als "Darlehenskapital" erscheint; keine Betriebseinnahme
+HW.money.registerKind("bank_fz_erloes", { eigen = true, stat = "hwBankVersteigerung", tax = "neutral", bonitaet = false,
+    textKey = "hw_bank_fin_versteigerung" })
 -- Vertragsgebuehr einer Finanzierung (ab 0.3.99): Kreditkosten wie der Zins
 HW.money.registerKind("bank_fz_gebuehr", { stat = "bankLoanInterest" })
 -- Auszahlung eines Fahrzeugkredits (der Kauf selbst geht ueber den Laden des Spiels): reine Umbuchung

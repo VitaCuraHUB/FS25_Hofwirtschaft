@@ -37,7 +37,7 @@ T.ok(string.find(HW.menu.cell(text), "%s", 1, true) == nil, "Erklaertext ohne of
 neu()
 HW.plan.set(1, "btr_versicherung", "basis"); Stub.nextMonth(1)
 local function erneuerung()
-    for _, r in ipairs(HWBtr.Vers.faellig(1)) do if r.text == "hw_btr_due_erneuerung" then return r end end
+    for _, r in ipairs(HWBtr.Vers.faellig(1)) do if r.text == "hw_btr_due_erneuerung_monatlich" then return r end end
     return nil
 end
 local r = erneuerung()

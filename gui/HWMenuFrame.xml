@@ -66,7 +66,8 @@
                             <Text profile="hwAbsatz" position="15px 0px" size="930px 28px" name="c1"/>
                         </ListItem>
                         <ListItem profile="hwDetailKopfItem" name="kopf">
-                            <Text profile="hwKopf" position="15px -12px" size="930px 34px" name="c1"/>
+                            <Text profile="hwKopf" position="15px -12px" size="710px 34px" name="c1"/>
+                            <Text profile="hwWert" position="740px -12px" size="205px 34px" name="c3"/>
                             <RoundCorner profile="hwKopfLine" position="15px -46px" name="line"/>
                         </ListItem>
                         <ListItem profile="hwDetailItem" name="zeile">
@@ -85,6 +86,31 @@
                             <Text profile="hwWert" position="740px 0px" size="205px 35px" name="c3"/>
                             <RoundCorner profile="hwDetailLine" position="15px -35px" name="line"/>
                         </ListItem>
+                        <ListItem profile="hwDetailItem" name="wahl">
+                            <Text profile="hwLabel" position="15px 0px" size="545px 35px" name="c1"/>
+                            <Text profile="hwWert" position="570px 0px" size="155px 35px" name="c2"/>
+                            <Text profile="hwWert" position="740px 0px" size="205px 35px" name="c3"/>
+                            <RoundCorner profile="hwDetailLine" position="15px -35px" name="line"/>
+                        </ListItem>
+                        <ListItem profile="hwDetailEngItem" name="zeileEng">
+                            <Text profile="hwLabel" position="15px 0px" size="405px 24px" name="c1"/>
+                            <Text profile="hwWert" position="430px 0px" size="515px 24px" name="c2"/>
+                        </ListItem>
+                        <ListItem profile="hwDetailEngItem" name="dreiEng">
+                            <Text profile="hwLabel" position="15px 0px" size="295px 24px" name="c1"/>
+                            <Text profile="hwWert" position="320px 0px" size="405px 24px" name="c2"/>
+                            <Text profile="hwWert" position="730px 0px" size="215px 24px" name="c3"/>
+                        </ListItem>
+                        <ListItem profile="hwDetailEngItem" name="betragEng">
+                            <Text profile="hwLabel" position="15px 0px" size="715px 24px" name="c1"/>
+                            <Text profile="hwWert" position="740px 0px" size="205px 24px" name="c3"/>
+                        </ListItem>
+                        <ListItem profile="hwDetailEngItem" name="wahlEng">
+                            <Text profile="hwLabel" position="15px 0px" size="545px 24px" name="c1"/>
+                            <Text profile="hwWert" position="570px 0px" size="155px 24px" name="c2"/>
+                            <Text profile="hwWert" position="740px 0px" size="205px 24px" name="c3"/>
+                        </ListItem>
+                        <ListItem profile="hwDetailLuftItem" name="luft"/>
                         <ListItem profile="hwDetailLeerItem" name="leer"/>
                     </SmoothList>
                     <ThreePartBitmap profile="hwSliderBoxLeft" position="968px -78px" size="6px 652px">

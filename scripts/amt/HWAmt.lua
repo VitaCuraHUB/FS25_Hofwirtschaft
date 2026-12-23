@@ -9,6 +9,7 @@
 
 HW.amt = HW.amt or {}
 
+HW.include("btr", "HWPreis.lua")
 HW.include("amt", "AmtRules.lua")
 HW.include("amt", "AmtState.lua")
 HW.include("amt", "AmtGrants.lua")
@@ -27,14 +28,13 @@ local function onRegister(ctx)
 
     HW.plan.register("amt", { key = "steuerberater", titel = "hw_amt_plan_steuerberater", optionen = { "nein", "ja", "kanzlei" },
         optionTexte = { nein = "hw_amt_opt_nein", ja = "hw_amt_opt_ja", kanzlei = "hw_amt_opt_kanzlei" }, start = "nein", vorgabe = "wie_vorjahr",
-        beschreibung = A.tax.planText, folge = A.tax.planFolge })
+        beschreibung = A.tax.planText, folge = A.tax.planFolge, optionWert = A.tax.optionWert, wertTitel = "hw_amt_wert_jahr" })
 
     HW.due.add("amt", function(farmId)
         local list = A.grants.due(farmId)
         for _, r in ipairs(A.tax.due(farmId)) do list[#list + 1] = r end
         return list
     end)
-    HW.report.add("amt", A.report.provider)
 
     HW.menu.registerSection("amt", { key = "amt:antraege", reiter = "hof", titel = "hw_amt_sec_antraege", rows = A.grants.rows })
     HW.menu.registerSection("amt", { key = "amt:steuer", reiter = "hof", titel = "hw_amt_sec_steuer", rows = A.tax.rows })

@@ -6,6 +6,7 @@
         <text name="hw_core_konsole" text="%s"/>
         <text name="hw_core_schutz" text="Hofwirtschaft läuft nur mit Schutzschicht: %s"/>
         <text name="hw_core_einfuehrung" text="Ab Monat %s gilt: %s"/>
+        <text name="hw_core_einfuehrung_kurz" text="Neu ab %s. Näheres unter Hofwirtschaft."/>
         <text name="hw_core_abgebaut" text="Hofwirtschaft ist abgebaut (%s)"/>
         <text name="hw_core_monat" text="%s, Jahr %d"/>
         <text name="hw_core_ja" text="ja"/>
@@ -123,18 +124,22 @@
         <text name="hw_core_th_status" text="Lage anzeigen"/>
         <text name="hw_core_th_pruefen" text="Einstufung prüfen"/>
         <text name="hw_core_th_pruefen_text" text="Nur zum Testen. „Einstufung jetzt neu rechnen“ lässt die Bank sofort neu rechnen und sagt dir im Fenster, ob und warum sich etwas ändert. „Lage anzeigen“ sagt in Worten, wo dein Hof bei der Bank steht."/>
-        <text name="hw_core_sammel_kopf" text="Monatswechsel: %s Mehr unter Hofwirtschaft."/>
-        <text name="hw_core_sammel_achtung" text="Achtung zum Monatswechsel: %s Mehr unter Hofwirtschaft."/>
-        <text name="hw_core_sammel_ab" text="%s wurden abgebucht."/>
-        <text name="hw_core_sammel_zu" text="%s wurden gutgeschrieben."/>
-        <text name="hw_core_sammel_rest1" text="Dazu 1 weiterer Punkt."/>
-        <text name="hw_core_sammel_rest" text="Dazu %d weitere Punkte."/>
+        <text name="hw_core_sammel_kopf" text="Monatswechsel: %s"/>
+        <text name="hw_core_sammel_achtung" text="Achtung, Monatswechsel: %s"/>
+        <text name="hw_core_sammel_ab" text="Hofwirtschaft hat %s abgebucht."/>
+        <text name="hw_core_sammel_ab_kurz" text="%s abgebucht."/>
+        <text name="hw_core_sammel_zu" text="Hofwirtschaft hat %s gutgeschrieben."/>
+        <text name="hw_core_sammel_zu_kurz" text="%s gutgeschrieben."/>
+        <text name="hw_core_sammel_rest1" text="+ 1 weitere"/>
+        <text name="hw_core_sammel_rest" text="+ %d weitere"/>
         <text name="hw_core_sammel_neu1" text="1 neuer Hinweis."/>
         <text name="hw_core_sammel_neu" text="%d neue Hinweise."/>
         <text name="hw_core_fenster_rest1" text="Außerdem 1 weitere Nachricht: siehe Hofwirtschaft, Reiter Übersicht."/>
         <text name="hw_core_fenster_rest" text="Außerdem %d weitere Nachrichten: siehe Hofwirtschaft, Reiter Übersicht."/>
         <text name="hw_core_seit_besuch1" text="Seit deinem letzten Besuch: %d Hinweis. Du findest ihn unter Hofwirtschaft im Reiter Übersicht."/>
+        <text name="hw_core_seit_besuch1_kurz" text="Seit deinem letzten Besuch: %d Hinweis (Hofwirtschaft, Übersicht)."/>
         <text name="hw_core_seit_besuch" text="Seit deinem letzten Besuch: %d Hinweise. Du findest sie unter Hofwirtschaft im Reiter Übersicht."/>
+        <text name="hw_core_seit_besuch_kurz" text="Seit deinem letzten Besuch: %d Hinweise (Hofwirtschaft, Übersicht)."/>
         <text name="hw_core_recht_plan" text="Für die Jahresplanung brauchst du das Recht „Geld überweisen“. Der Hofleiter kann es dir in der Hofverwaltung geben."/>
         <text name="hw_core_speichern_fehler" text="Hofwirtschaft konnte nicht speichern! Bitte ins Server-Log schauen, bevor das Spiel beendet wird."/>
         <text name="hw_core_grund_fehlt" text="Dafür fehlt die Mod %s auf dem Server."/>
@@ -157,8 +162,8 @@
         <text name="hw_core_e_geld" text="Geldlage"/>
         <text name="hw_core_e_geld_text" text="Dein Konto und was mit dem nächsten Monatswechsel gebucht wird."/>
         <text name="hw_core_geld_konto" text="Kontostand"/>
-        <text name="hw_core_geld_ab" text="Beim Monatswechsel ab"/>
-        <text name="hw_core_geld_zu" text="Beim Monatswechsel dazu"/>
+        <text name="hw_core_geld_ab" text="Geht beim nächsten Monatswechsel ab"/>
+        <text name="hw_core_geld_zu" text="Kommt beim nächsten Monatswechsel dazu"/>
         <text name="hw_core_e_hinweise" text="Hinweise"/>
         <text name="hw_core_e_hinweise_text" text="Die neuesten stehen oben."/>
         <text name="hw_core_hinweise_wichtig" text="Dein Hof"/>

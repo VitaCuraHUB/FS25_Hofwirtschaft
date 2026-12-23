@@ -26,7 +26,7 @@ local function spielAttrappe()
     end
     ereignis("BuyVehicleEvent", "vehicleBuyData", function(d) return d.price end)
     ereignis("BuyHandToolEvent", "handToolBuyData", function(d) return d.price end)
-    ereignis("BuyPlaceableEvent", "buyData", function(d) return d.price + d.displacementCosts end)
+    ereignis("BuyPlaceableEvent", "placeableBuyData", function(d) return d.price + d.displacementCosts end)
     ChangeVehicleConfigEvent = {}
     function ChangeVehicleConfigEvent:run(connection)
         local farmId = self.vehicle:getOwnerFarmId()
@@ -100,7 +100,7 @@ T.ok(not kauf(BuyVehicleEvent, "vehicleBuyData", { price = 25000, ownerFarmId = 
 g_farmManager:getFarmById(1).money = 10000
 T.ok(kauf(BuyHandToolEvent, "handToolBuyData", { price = 12000, ownerFarmId = 1 }, c1), "Handwerkzeug")
 g_farmManager:getFarmById(1).money = 10000
-T.ok(kauf(BuyPlaceableEvent, "buyData", { price = 25000, displacementCosts = 4000, ownerFarmId = 1 }, c1), "Gebaeude mit Erdarbeiten")
+T.ok(kauf(BuyPlaceableEvent, "placeableBuyData", { price = 25000, displacementCosts = 4000, ownerFarmId = 1 }, c1), "Gebaeude mit Erdarbeiten")
 g_farmManager:getFarmById(1).money = 10000
 local umbau = { vehicle = Stub.vehicle(1, "x", 1), preis = 25000 }
 ChangeVehicleConfigEvent.run(umbau, c1); T.ok(umbau.ok, "Umbau in der Werkstatt")

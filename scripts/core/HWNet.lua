@@ -552,35 +552,92 @@ function N.formatNotice(textKey, args)
     for i, a in pairs(args or {}) do
         if type(i) == "number" then
             if i > n then n = i end
-            if type(a) == "number" then shown[i] = a else shown[i] = HW.menu.cell(a) end
+            if type(a) == "number" then shown[i] = a
+            else shown[i] = HW.menu.cell(a) end
         end
     end
     for i = 1, n do if shown[i] == nil then shown[i] = "" end end
     return string.format(raw, unpackFn(shown, 1, n))
 end
 
+-- ------------------------------------------------------------------ Bildschirm: EINE Zeile
+-- Einblendungen brechen nicht um. Gibt es zu <key> einen Text <key>_kurz, zeigt der Bildschirm (hinweis, wichtig,
+-- sammel) die Kurzfassung mit denselben Argumenten; Menue und Hinweisliste zeigen weiter den langen Text.
+N.MAX_ZEICHEN = 110
+
+local function zeichen(text)
+    local _, n = string.gsub(text, "[^\128-\191]", "")
+    return n
+end
+N.zeichen = zeichen
+
+-- am Wortende kuerzen (nie mitten in einem Umlaut)
+local function kuerze(text, max)
+    if zeichen(text) <= max then return text end
+    local out, len = "", 0
+    for wort in string.gmatch(text, "%S+") do
+        local n = zeichen(wort) + (len > 0 and 1 or 0)
+        if len + n > max - 2 then break end
+        out = len > 0 and (out .. " " .. wort) or wort
+        len = len + n
+    end
+    return (string.gsub(out, "[%.,;:]+$", "")) .. " \226\128\166"
+end
+
+local function hatText(key)
+    local ok, text = pcall(function() return g_i18n:getText(key, HW.modName) end)
+    return ok and type(text) == "string" and text ~= "" and text ~= key and string.sub(text, 1, 7) ~= "Missing"
+end
+
+-- C: Schluessel fuer den Bildschirm
+function N.kurzKey(textKey)
+    if type(textKey) == "string" and hatText(textKey .. "_kurz") then return textKey .. "_kurz" end
+    return textKey
+end
+
 -- Die eine Sammelmeldung zum Monatswechsel: args = { summe, posten, zeilen, weitere, neueHinweise }
+-- Kopf mit Betrag, dahinter die EINE wichtigste Zeile (kurz), dann "+ n weitere". Alles zusammen eine Zeile.
 function N.formatSammel(args)
     local T = HW.menu.text
     local summe, zeilen = tonumber(args[1]) or 0, args[3] or {}
-    local teile, rot = {}, false
-    if (tonumber(args[2]) or 0) > 0 and summe ~= 0 then
-        local geld = tostring(math.abs(summe))
-        pcall(function() geld = g_i18n:formatMoney(math.abs(summe), 0, true, true) end)
-        teile[#teile + 1] = T(summe < 0 and "hw_core_sammel_ab" or "hw_core_sammel_zu", geld)
-    end
-    for i = 1, #zeilen do
-        local z = zeilen[i]
-        local ok, text = pcall(N.formatNotice, z.key, z.args)
+    local z = zeilen[1]
+    local rot = false
+    for i = 1, #zeilen do rot = rot or zeilen[i].rot == true end
+    local rest, neu = (tonumber(args[4]) or 0) + math.max(0, #zeilen - 1), tonumber(args[5]) or 0
+
+    local zeile = nil
+    if z ~= nil then
+        local ok, text = pcall(N.formatNotice, N.kurzKey(z.key), z.args)
         if not ok then text = tostring(z.key) end
         if not string.find(text, "[%.%!%?]$") then text = text .. "." end
-        teile[#teile + 1] = text
-        rot = rot or z.rot == true
+        zeile = text
     end
-    local rest, neu = tonumber(args[4]) or 0, tonumber(args[5]) or 0
-    if rest > 0 then teile[#teile + 1] = T(rest == 1 and "hw_core_sammel_rest1" or "hw_core_sammel_rest", rest) end
-    if neu > 0 then teile[#teile + 1] = T(neu == 1 and "hw_core_sammel_neu1" or "hw_core_sammel_neu", neu) end
-    return T(rot and "hw_core_sammel_achtung" or "hw_core_sammel_kopf", table.concat(teile, " ")), rot
+    local ende = nil
+    if zeile ~= nil then
+        if rest + neu > 0 then ende = T(rest + neu == 1 and "hw_core_sammel_rest1" or "hw_core_sammel_rest", rest + neu) end
+    elseif neu > 0 then
+        ende = T(neu == 1 and "hw_core_sammel_neu1" or "hw_core_sammel_neu", neu)
+    end
+
+    local kopf = rot and "hw_core_sammel_achtung" or "hw_core_sammel_kopf"
+    local function bauen(geldKey, mitte)
+        local teile = {}
+        if geldKey ~= nil then teile[#teile + 1] = T(geldKey, HW.money.text(math.abs(summe))) end
+        if mitte ~= nil then teile[#teile + 1] = mitte end
+        if ende ~= nil then teile[#teile + 1] = ende end
+        return T(kopf, table.concat(teile, " "))
+    end
+    local lang, knapp = nil, nil
+    if (tonumber(args[2]) or 0) > 0 and summe ~= 0 then
+        lang = summe < 0 and "hw_core_sammel_ab" or "hw_core_sammel_zu"
+        knapp = lang .. "_kurz"
+    end
+    local text = bauen(lang, zeile)
+    if zeichen(text) > N.MAX_ZEICHEN then text = bauen(knapp, zeile) end      -- erst der Kopf kuerzer
+    if zeichen(text) > N.MAX_ZEICHEN and zeile ~= nil then                    -- dann die Zeile
+        text = bauen(knapp, kuerze(zeile, N.MAX_ZEICHEN - zeichen(bauen(knapp, "")) - 1))
+    end
+    return text, rot
 end
 
 -- C: Text bilden und zeigen. UNGETESTET im Spiel (Einblendung).
@@ -616,7 +673,11 @@ function N.receiveNotice(farmId, stufe, textKey, argText)
         N.queueWindow(text, farmId)
         return text
     end
-    notification(text, stufe == "wichtig" or rot)
+    local bild = text
+    if stufe ~= "sammel" and N.kurzKey(textKey) ~= textKey then
+        pcall(function() bild = N.formatNotice(N.kurzKey(textKey), args) end)
+    end
+    notification(bild, stufe == "wichtig" or rot)
     return text
 end
 

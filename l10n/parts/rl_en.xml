@@ -20,50 +20,50 @@
         <text name="hw_rl_col_naechste" text="Next check"/>
         <text name="hw_rl_col_stand" text="Current state"/>
         <text name="hw_rl_col_droht" text="At risk"/>
-        <text name="hw_rl_st_aktiv" text="applies to my farm"/>
+        <text name="hw_rl_st_aktiv" text="Applies to my farm"/>
         <text name="hw_rl_st_nicht" text="not affected"/>
         <text name="hw_rl_st_achtung" text="Attention"/>
         <text name="hw_rl_st_aus" text="switched off"/>
         <text name="hw_rl_schon" text="Grace period until %s: violations are only shown, nothing is deducted."/>
         <text name="hw_rl_stand_keiner" text="nothing to count"/>
         <text name="hw_rl_droht_nichts" text="nothing"/>
-        <text name="hw_rl_droht_euro" text="%s euro"/>
+        <text name="hw_rl_droht_euro" text="%s"/>
         <text name="hw_rl_droht_punkte" text="%s points"/>
         <text name="hw_rl_naechste_keine" text="not scheduled yet"/>
         <text name="hw_rl_naechste_jetzt" text="this month (%s)"/>
         <text name="hw_rl_naechste_eins" text="next month (%s)"/>
         <text name="hw_rl_naechste_n" text="in %s months (%s)"/>
         <text name="hw_rl_w_aus" text="This regulation is switched off."/>
-        <text name="hw_rl_w_tiere" text="applies because you keep %s animals in %s buildings"/>
+        <text name="hw_rl_w_tiere" text="Applies because you keep animals (animals: %s, barns: %s)"/>
         <text name="hw_rl_w_tiere_nicht" text="You keep no animals."/>
-        <text name="hw_rl_w_acker" text="applies because you farm %s fields with %s ha in total"/>
+        <text name="hw_rl_w_acker" text="Applies because of your fields (count: %s, %s ha in total)"/>
         <text name="hw_rl_w_acker_nicht" text="You have no arable land of your own yet."/>
-        <text name="hw_rl_w_mist" text="applies because %s l of manure are on the farm"/>
+        <text name="hw_rl_w_mist" text="Applies because %s l of manure are on the farm"/>
         <text name="hw_rl_w_mist_nicht" text="There is no manure on your farm."/>
-        <text name="hw_rl_w_wald" text="applies because this half-year you planted %s trees and felled %s"/>
+        <text name="hw_rl_w_wald" text="Applies because of your forestry (trees planted this half year: %s, felled: %s)"/>
         <text name="hw_rl_w_wald_nicht" text="You have not planted or felled any trees this half year."/>
-        <text name="hw_rl_w_maschinen" text="applies because you own %s machines worth %s euro or more when new"/>
-        <text name="hw_rl_w_maschinen_nicht" text="You own no machine with a new price of %s Euro or more."/>
-        <text name="hw_rl_w_r3" text="applies because you have %s ha of arable land (from %s ha)"/>
+        <text name="hw_rl_w_maschinen" text="Applies to your own machines (count: %s, new price from %s)"/>
+        <text name="hw_rl_w_maschinen_nicht" text="You own no machine with a new price of %s or more."/>
+        <text name="hw_rl_w_r3" text="Applies because you have %s ha of arable land (from %s ha)"/>
         <text name="hw_rl_w_r3_bald" text="Soon affected: you have %s ha of arable land, the rule applies from %s ha."/>
         <text name="hw_rl_w_r3_nicht" text="You have %s ha of arable land, the rule applies from %s ha."/>
         <text name="hw_rl_a_tiere" text="Applies as soon as you keep animals (for example after buying your first animals)."/>
         <text name="hw_rl_a_acker" text="Applies as soon as you have a field of your own."/>
         <text name="hw_rl_a_mist" text="Applies as soon as manure lies on your farm, not only with animals."/>
         <text name="hw_rl_a_wald" text="Applies as soon as you plant or fell trees."/>
-        <text name="hw_rl_a_maschinen" text="Applies as soon as you own a machine worth %s euro or more when new."/>
+        <text name="hw_rl_a_maschinen" text="Applies once you own a machine with a new price of %s or more."/>
         <text name="hw_rl_a_r2" text="Applies from 1 ha of your own arable land."/>
         <text name="hw_rl_a_r3" text="Applies from %s ha of your own arable land."/>
         <text name="hw_rl_a_r4" text="Applies from 1 ha of your own arable land, checked in late autumn."/>
         <text name="hw_rl_stand_fruchtwechsel" text="%s ha of %s ha without crop change"/>
-        <text name="hw_rl_stand_monat" text="%s violations this month (immediate fine from %s), warnings: %s of %s"/>
+        <text name="hw_rl_stand_monat" text="Violations this month: %s (fine at once from %s), warnings: %s of %s"/>
         <text name="hw_rl_stand_mist" text="%s l of manure, %s l allowed"/>
-        <text name="hw_rl_stand_wald" text="%s trees planted, %s felled"/>
+        <text name="hw_rl_stand_wald" text="Trees planted: %s, felled: %s"/>
         <text name="hw_rl_stand_r2" text="%s l mineral fertiliser in 12 months, %s l allowed (%s %% of the limit)"/>
         <text name="hw_rl_stand_r3" text="%s of %s crop types, largest crop %s %% (allowed %s %%)"/>
         <text name="hw_rl_stand_r4" text="%s %% bare (allowed %s %%), %s ha without cover"/>
         <text name="hw_rl_stand_r4_ruhe" text="Only checked in autumn (from month %s)."/>
-        <text name="hw_rl_stand_r6" text="%s of %s machines above the damage limit of %s %%"/>
+        <text name="hw_rl_stand_r6" text="Above the damage limit: %s of %s (limit %s %%)"/>
         <text name="hw_rl_rep_punkte" text="Points"/>
         <text name="hw_rl_rep_hinweis" text="Notice"/>
         <text name="hw_rl_rep_bussgeld" text="Fine"/>
@@ -86,8 +86,7 @@
         <text name="hw_rl_rep_r4_felder" text="Affected fields"/>
         <text name="hw_rl_rep_r6_fahrzeuge" text="Inspected machines"/>
         <text name="hw_rl_rep_r6_ueber" text="%s %% damage or more: %s"/>
-        <text name="hw_rl_rep_r6_verwarnt" text="%s machines warned"/>
-        <text name="hw_rl_rep_r6_fahrzeuge_n" text="%s machines"/>
+        <text name="hw_rl_rep_r6_verwarnt" text="Machines warned: %s"/>
         <text name="hw_rl_rep_r6_deckel" text="Yearly fine limit reached, nothing more charged"/>
         <text name="hw_rl_rep_r6_bestanden" text="Inspection"/>
         <text name="hw_rl_rep_r6_bestanden_text" text="passed, all machines in order"/>
@@ -98,10 +97,10 @@
         <text name="hw_rl_n_einstieg_wald" text="You work forest now: policy no. %s applies fully from %s."/>
         <text name="hw_rl_n_einstieg_maschinen" text="Your machines now fall under the inspection: policy no. %s applies fully from %s."/>
         <text name="hw_rl_n_r2_achtung" text="Fertiliser limit: %s percent of the allowed mineral fertiliser used."/>
-        <text name="hw_rl_n_r4_vor" text="Early warning winter cover: %s fields are still bare (%s). Deadline: %s."/>
-        <text name="hw_rl_n_r6_vor" text="Early warning inspection: %s machines badly damaged (%s). Repair by %s."/>
-        <text name="hw_rl_n_r6_verwarnt" text="Inspection failed: %s machines warned (%s). Repair by next month."/>
-        <text name="hw_rl_n_r6_bussgeld" text="Inspection fine: %s machines, total %s"/>
+        <text name="hw_rl_n_r4_vor" text="Winter cover warning: still bare: %s, deadline %s (%s)."/>
+        <text name="hw_rl_n_r6_vor" text="Inspection warning: %s damaged too heavily, repair by %s (%s)."/>
+        <text name="hw_rl_n_r6_verwarnt" text="Inspection failed: warning for %s (%s). Repair by next month."/>
+        <text name="hw_rl_n_r6_bussgeld" text="Inspection fine: %s, %s in total"/>
         <text name="hw_rl_n_verwarnung" text="Warning: %s. The next breach gets more expensive."/>
         <text name="hw_rl_n_bussgeld" text="Fine %s: %s"/>
         <text name="hw_rl_due_r2" text="Fertiliser limit is checked"/>
@@ -110,11 +109,20 @@
         <text name="hw_rl_due_r6" text="Machine inspection"/>
         <text name="hw_rl_stand_fruchtwechsel_keine" text="No field with a harvest history yet. A field only counts once it has been harvested."/>
         <text name="hw_rl_w_r3_gruen" text="Your farm is mostly grassland, the rule does not apply."/>
-        <text name="hw_rl_stand_r3_kurz" text="Records only %s months long, judged from 12."/>
-        <text name="hw_rl_rep_r3_kurz" text="The records only reach back %s months. Judging starts at 12 months."/>
+        <text name="hw_rl_stand_r3_kurz" text="Months on record: %s, judged from 12."/>
+        <text name="hw_rl_rep_r3_kurz" text="Months on record: %s. Judged from 12."/>
         <text name="hw_rl_rep_r3_gruen" text="Grassland (not counted)"/>
         <text name="hw_rl_rep_geschont" text="No fine, nobody from the farm was around"/>
         <text name="hw_rl_liste_mehr" text="%s and %s more"/>
         <text name="hw_rl_n_geschont" text="Warning instead of a fine (%s): nobody from the farm has been around for a while."/>
+        <text name="hw_rl_n_maschine_1" text="1 machine"/>
+        <text name="hw_rl_n_maschinen" text="%s machines"/>
+        <text name="hw_rl_n_feld_1" text="1 field"/>
+        <text name="hw_rl_n_felder" text="%s fields"/>
+        <text name="hw_rl_n_r4_vor_kurz" text="Winter cover: still bare: %s, deadline %s."/>
+        <text name="hw_rl_n_r6_vor_kurz" text="Inspection: %s damaged, repair by %s."/>
+        <text name="hw_rl_n_r6_verwarnt_kurz" text="Inspection: warning for %s, please repair."/>
+        <text name="hw_rl_n_geschont_kurz" text="Warning instead of a fine (%s)."/>
+        <text name="hw_rl_n_verwarnung_kurz" text="Warning: %s."/>
     </texts>
 </l10n>

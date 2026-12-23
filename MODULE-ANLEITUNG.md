@@ -92,7 +92,7 @@ für ausgelassene Monate.
 | `HW.vehicles.onBought/onSold/checkLoanList` | Kauf abgeschlossen / Verkauf (nur Server), Leihlisten-Prüfung |
 | `HW.index()` / `HW.month()` / `HW.monthOfYear()` / `HW.yearOf()` | Preisniveau; fortlaufender Monat wie RedTape; Kalendermonat; Jahr |
 | `HW.net.setState("<id>", farmId)` / `HW.net.sendAction("<id>", name, args)` | Zustand zum Client; Aktion zum Server |
-| `HW.due.add` / `HW.report.add` | Fälligkeiten (B12) und Jahreszeilen (S10) liefern |
+| `HW.due.add` | Fälligkeiten (B12) liefern |
 | `HW.menu.registerSection("<id>", { reiter, titel, rows, actions })` / `HW.menu.push(farmId)` | Zeilen werden auf dem Server berechnet; Reiter `uebersicht`, `hof`, `bank`, `jahr`. Zellen- und Aktionsformat: Abschnitt 8 |
 | `HW.rt.override("<id>", "RTSchemes", 5, "availabilityProbability", 0)` | einen RedTape-Wert ändern; der Kern stellt ihn beim Abbau wieder her |
 | `HW.plan.register` / `HW.plan.get(farmId, key)` | Jahresplanung; ohne neue Wahl bleibt der Vorjahresstand |
@@ -112,7 +112,8 @@ Wichtige Regeln dahinter:
   (`"einnahme"`, `"ausgabe"`, `"neutral"`), `bonitaet`, `textKey`. Mit `leitplanke = "bussgeld"` bzw.
   `"praemie"` kürzt der Kern auf die Jahresdeckel (einzelnes Bußgeld 5.000; Bußgelder 25.000/Jahr; Prämien
   60.000/Jahr) – `book` liefert dann weniger oder 0. Alle Euro-Werte mit `HW.index()` multiplizieren.
-  `registerKind` gehört in die Skript-Ladezeit oder `onRegister` (eigene Statistiken müssen vor Phase 2
+  `registerKind` gehört in die Skript-Ladezeit (eigene Statistiken immer dort, auch bei abgeschaltetem Modul; sonst
+  haben Server und Spieler-PC verschiedene Listen) oder `onRegister` (eigene Statistiken müssen vor Phase 2
   bekannt sein).
 - **Client rechnet mit:** BankCredit rechnet Limit, Zins und Zusage auf dem Client. Alles, was diese Werte
   ändert, muss auf beiden Seiten gleich wirken – also Werte über `HW.settings.get` bzw. `encodeState` /
@@ -304,6 +305,17 @@ Anfrage und die letzte Warnung der Bank)
   `"TRANSFER_MONEY"` usw.; `args` = Werte, die mitgeschickt werden (z. B. der Stand, den der Spieler gesehen hat).
   `folge`, `aus` und `args` dürfen Funktionen `function(farmId)` sein.
 - Zeile: `farbe = "gut" | "warnung" | "schlecht" | "grau"`.
+- **Zwischenüberschrift:** Zeile mit `kopf = true`, z. B. `{ "hw_x_kopf", kopf = true }` oder
+  `{ textKey = "hw_x_kopf", args = {…}, kopf = true }`.
+- **Tabelle mit Betrag rechts:** `{ "hw_x_beschriftung", { geld = n } }`; der Wert darf auch Text, Zahl oder
+  `{ monat = n }` sein. Eine Zeile mit nur einer Zelle ist Fließtext. Ist der Wert kurz, bekommt eine lange
+  Beschriftung von selbst mehr Platz.
+- **Seitentitel je Hof:** `titel = function(farmId) return "hw_x" end` (Server; dann ist `key` Pflicht).
+- **Wahlseiten** (`HW.plan.register`): `optionWert = function(farmId, option) return { geld = n } end` setzt je
+  Möglichkeit rechts einen Wert, `wertTitel = "hw_x"` ist der Spaltenkopf (z. B. „im Jahr"),
+  `zeilen = function(farmId) return { … } end` hängt eine Tabelle unter die Wahl. Alle drei laufen auf dem
+  **Spieler-PC** wie `beschreibung` und `folge`: Werte vom Server müssen im Modul-Zustand liegen.
+- Gründe an grauen Knöpfen (`aus`) stehen grau und je Grund einmal unter der Tabelle.
 - `HW.plan.register`: zusätzlich `folge`.
 
 **Dienste**
@@ -324,3 +336,4 @@ Anfrage und die letzte Warnung der Bank)
 - Testhilfen, Selbsttests und Zeitraffer nur, wenn `HW.isTestVersion()`.
 - Jeder Schlüssel in einer Tabelle nur einmal (in Lua gewinnt stillschweigend der letzte).
 - Keine Zahlen der Bank-Regeln in Texten, Menü, Client-Zustand oder Meldungen.
+- Euro-Werte mit Preisniveau immer über `HW.preis(betrag)` (glatt gerundet), in Rechnung und Anzeige.

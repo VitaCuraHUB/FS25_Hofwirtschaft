@@ -165,9 +165,9 @@ T.eq(noteKeys("hw_rl_n_r4_vor"), 1, "R4: Vorwarnung im September")
 local vor
 for _, n in ipairs(notes) do if n.key == "hw_rl_n_r4_vor" then vor = n end end
 T.eq(vor.stufe, "sammel", "R4: Vorwarnung in der Sammelmeldung")
-T.eq(vor.args[1], 1, "R4: ein kahles Feld")
-T.eq(vor.args[2], "3", "R4: nennt das Feld")
-T.eq(HW.monthOfYear(vor.args[3].monat), 12, "R4: nennt den Pruefmonat Dezember")
+T.eq(vor.args[1].key, "hw_rl_n_feld_1", "R4: ein kahles Feld")
+T.eq(vor.args[3], "3", "R4: nennt das Feld")
+T.eq(HW.monthOfYear(vor.args[2].monat), 12, "R4: nennt den Pruefmonat Dezember")
 Stub.nextMonth(1)           -- Oktober: keine neue Meldung
 T.eq(noteKeys("hw_rl_n_r4_vor"), 1, "R4: im Oktober keine weitere Meldung")
 Stub.nextMonth(1)           -- November: Erinnerung einen Monat vorher
@@ -230,9 +230,9 @@ T.eq(HW.month(), 13, "Monat 13")
 T.eq(noteKeys("hw_rl_n_r6_vor"), 1, "R6: Vorwarnung einen Monat vorher")
 local rv
 for _, n in ipairs(notes) do if n.key == "hw_rl_n_r6_vor" and n.farmId == 1 then rv = n end end
-T.eq(rv.args[1], 2, "R6: zwei Maschinen betroffen (nur eigene ab 20000, ohne Leihgeraete)")
-T.ok(string.find(rv.args[2], "Traktor", 1, true) ~= nil and string.find(rv.args[2], "Maehdrescher", 1, true) ~= nil, "R6: Vorwarnung nennt die Fahrzeuge: " .. rv.args[2])
-T.eq(HW.monthOfYear(rv.args[3].monat), 2, "R6: nennt den Pruefmonat Februar")
+T.eq(rv.args[1][1], 2, "R6: zwei Maschinen betroffen (nur eigene ab 20000, ohne Leihgeraete)")
+T.ok(string.find(rv.args[3], "Traktor", 1, true) ~= nil and string.find(rv.args[3], "Maehdrescher", 1, true) ~= nil, "R6: Vorwarnung nennt die Fahrzeuge: " .. rv.args[3])
+T.eq(HW.monthOfYear(rv.args[2].monat), 2, "R6: nennt den Pruefmonat Februar")
 T.eq(#events("warning", 1, "R6"), 0, "R6: im Januar noch keine Verwarnung")
 Stub.nextMonth(1)           -- Februar: Pruefmonat
 T.eq(#events("warning", 1, "R6"), 1, "R6: Verwarnung im Pruefmonat")

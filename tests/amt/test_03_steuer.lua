@@ -227,7 +227,7 @@ HW.net.runAction("core", "plan", { "steuerberater", "ja" }, 1, false, nil)
 T.eq(HW.plan.get(1, "steuerberater"), "ja", "Wahl gespeichert")
 m48 = farmMoney()
 goto(49)
-T.eq(m48 - farmMoney(), 1440, "Honorar 1.200 mal Preisniveau 1,2")
+T.eq(m48 - farmMoney(), 1450, "Honorar 1.200 mal Preisniveau 1,2, glatt")
 
 -- S9 aus: kein Nachlass, kein Honorar
 setup()

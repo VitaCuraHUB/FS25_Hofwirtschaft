@@ -57,7 +57,7 @@ local rows = HWBtr.Menu.bankRows(1)
 local gefunden, laufzeit = false, false
 for _, r in ipairs(rows) do
     if r.textKey == "hw_btr_row_vers_wechsel_voll" then gefunden = true end
-    if r.textKey == "hw_btr_row_vers_laufzeit" then laufzeit = true end
+    if r[1] == "hw_btr_l_bis" then laufzeit = true end
 end
 T.ok(gefunden, "Menue zeigt den vorgemerkten Wechsel"); T.ok(laufzeit, "Menue zeigt Laufzeit und Kuendigungstermin")
 Stub.nextMonth(8)    -- Monat 15: noch im alten Vertragsjahr
@@ -363,11 +363,11 @@ T.eq(HWBtr.Z.farms[1].jahrespraemie, 3600, "Januar: 3.000 Maschinen + 40 ha x 15
 -- Hagel und Sturm aus dem Spielwetter (Vorgabe): der Text nennt Eigenanteil statt Hagel je ha
 local vt = HW.menu.cell(HWBtr.versicherungText())
 T.ok(string.find(vt, "Maschinenbruch", 1, true) ~= nil and string.find(vt, "1000 EUR", 1, true) ~= nil and string.find(vt, "500 EUR", 1, true) ~= nil, "Deckung und beide Selbstbehalte: " .. vt)
-T.ok(string.find(vt, "Hagel und Sturm", 1, true) ~= nil and string.find(vt, "10 %", 1, true) ~= nil and string.find(vt, "1,00 %", 1, true) ~= nil and string.find(vt, "600 EUR", 1, true) ~= nil, "Wetter-Text: Eigenanteil und Kosten: " .. vt)
+T.ok(string.find(vt, "Hagel und Sturm", 1, true) ~= nil and string.find(vt, "10 %", 1, true) ~= nil and string.find(vt, "Tier", 1, true) ~= nil, "Wetter-Text: Eigenanteil: " .. vt)
 -- alter Wuerfel-Text (wetterAn = 0)
 HW.settings.set("V1", "wetterAn", 0)
 vt = HW.menu.cell(HWBtr.versicherungText())
-T.ok(string.find(vt, "1,00 %", 1, true) ~= nil and string.find(vt, "600 EUR", 1, true) ~= nil and string.find(vt, "15000 EUR", 1, true) ~= nil, "Kosten und Deckel (Wuerfel-Text)")
+T.ok(string.find(vt, "15000 EUR", 1, true) ~= nil, "Deckel (Wuerfel-Text)")
 HW.settings.set("V1", "wetterAn", 1)
 vt = HW.menu.cell(HWBtr.versicherungText())
 T.ok(string.find(vt, "%s", 1, true) == nil, "kein offener Platzhalter")

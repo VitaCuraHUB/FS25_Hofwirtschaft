@@ -373,7 +373,8 @@ local function neuEintrag(st)
     local zwecke = {}
     for i = 1, #K.ZWECKE do zwecke[i] = "hw_bankv_hk_zweck_" .. K.ZWECKE[i] end
     return { "hw_bankv_hk_neu", { key = "hw_bank_w_hk_" .. status }, "hw_bankv_hk_neu_text", eintrag = true,
-        zeilen = { { text = "hw_bankv_hk_row_spielraum", w = { key = "hw_bank_w_hk_" .. status } } },
+        zeilen = { { text = "hw_bankv_hk_row_spielraum", w = { key = "hw_bank_w_hk_" .. status } },
+            status == "zu" and { text = "hw_bankv_hk_zu_grund" } or nil },
         aktionen = { { name = "hk_antrag", titel = "hw_bankv_hk_btn_antrag", recht = "TRANSFER_MONEY",
             aus = not B.an("B9") and "hw_bankv_hk_aus" or nil,
             wahl = {

@@ -131,7 +131,7 @@ function T.vorauszahlungen(monat)
             S.vz[farmId] = S.vz[farmId] or {}
             local v = S.vz[farmId][jahr]
             if v == nil then
-                local freibetrag = A.cfg("S7", "freibetrag", 10000) * A.index()
+                local freibetrag = HW.preis(A.cfg("S7", "freibetrag", 10000), A.index())
                 local basis = st.totalTax or 0
                 local rate = R.vzRate(basis, A.cfg("S7", "quartalProzent", 20), freibetrag)
                 v = { basis = basis, rate = rate, befreit = rate == 0, summe = 0, gezahlt = {}, abgerechnet = false }
@@ -245,7 +245,7 @@ end
 
 function T.honorar(stufe)
     local d = A.BERATER[stufe] or A.BERATER.ja
-    return math.floor(A.cfg("S9", d.honorar, d.honorarVorgabe) * A.index() + 0.5)
+    return HW.preis(A.cfg("S9", d.honorar, d.honorarVorgabe), A.index())
 end
 
 -- ab welcher Jahressteuer sich eine Stufe rechnet (Honorar = Ersparnis), auf volle 1.000
@@ -258,9 +258,14 @@ end
 
 -- Erklaertext der Auswahl im Hofmanagement (laeuft auf dem Spieler-PC, Werte aus den Server-Einstellungen)
 function T.planText()
-    return { key = "hw_amt_plan_berater_text",
-        { geld = T.honorar("ja") }, A.cfg("S9", "rabattProzent", 5), { geld = T.lohntAb("ja") or 0 },
-        { geld = T.honorar("kanzlei") }, A.cfg("S9", "kanzleiRabatt", 10), { geld = T.lohntAb("kanzlei") or 0 } }
+    return { key = "hw_amt_plan_berater_text", A.cfg("S9", "rabattProzent", 5), { geld = T.lohntAb("ja") or 0 },
+        A.cfg("S9", "kanzleiRabatt", 10), { geld = T.lohntAb("kanzlei") or 0 } }
+end
+
+-- Jahrespreis je Wahl (rechte Tabellenspalte im Hofmanagement)
+function T.optionWert(farmId, option)
+    if A.BERATER[option] == nil then return { geld = 0 } end
+    return { geld = T.honorar(option) }
 end
 
 -- Folge in der Rueckfrage: wann gebucht, wann wirksam
@@ -294,7 +299,7 @@ function T.rows(farmId)
         local st = T.statementOf(farmId)
         if v ~= nil then
             if v.befreit then
-                rows[#rows + 1] = row("hw_amt_r_vz_befreit", { { geld = A.cfg("S7", "freibetrag", 10000) * A.index() } })
+                rows[#rows + 1] = row("hw_amt_r_vz_befreit", { { geld = HW.preis(A.cfg("S7", "freibetrag", 10000), A.index()) } })
             else
                 rows[#rows + 1] = row("hw_amt_r_vz_rate", { A.cfg("S7", "quartalProzent", 20) }, { geld = v.rate })
                 rows[#rows + 1] = row("hw_amt_r_vz_bisher", {}, { geld = v.summe or 0 })
@@ -308,7 +313,7 @@ function T.rows(farmId)
         if st ~= nil and not st.paid then
             local ab = R.vzAbrechnung(st.totalTax or 0, A.vzGezahlt(farmId, R.statementTaxYear(st.month or 0)))
             if ab.rest >= 0 then
-                rows[#rows + 1] = row("hw_amt_r_sept_zahlen", { A.monthCell(9) }, { geld = -ab.zahlen })
+                rows[#rows + 1] = row("hw_amt_r_sept_zahlen", { A.monthCell(9) }, { geld = ab.zahlen })
             else
                 rows[#rows + 1] = row("hw_amt_r_sept_erstattung", { A.monthCell(9) }, { geld = ab.erstattung })
             end
@@ -335,7 +340,7 @@ function T.due(farmId)
             local rate = v ~= nil and v.rate or nil
             local befreit = v ~= nil and v.befreit
             if v == nil and R.statementTaxYear(st.month or 0) == R.taxYear(nm) - 1 then
-                rate = R.vzRate(st.totalTax or 0, A.cfg("S7", "quartalProzent", 20), A.cfg("S7", "freibetrag", 10000) * A.index())
+                rate = R.vzRate(st.totalTax or 0, A.cfg("S7", "quartalProzent", 20), HW.preis(A.cfg("S7", "freibetrag", 10000), A.index()))
                 befreit = rate == 0
             end
             if rate ~= nil and rate > 0 and not befreit and not (v ~= nil and v.gezahlt[R.moyOf(nm)] ~= nil) then

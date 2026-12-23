@@ -62,17 +62,31 @@ local function loadMap(xml, base, isInt, numericKeys)
     return map
 end
 
+-- Das Spiel speichert in einen neuen Ordner, der den Spielstand ersetzt: was dort nicht liegt, ist weg.
+-- Schreiben wir nicht selbst, wird deshalb die zuletzt gueltige Datei unveraendert mitgenommen.
+local function behalteAlte(dir)
+    local quelle = V.quelle
+    if dir == nil or quelle == nil or quelle == dir .. V.FILE or not fileExists(quelle) then return end
+    if type(copyFile) ~= "function" or not pcall(copyFile, quelle, dir .. V.FILE, true) or not fileExists(dir .. V.FILE) then
+        HW.log("core", "Alte hofwirtschaft.xml liess sich nicht mitnehmen: " .. quelle)
+    end
+end
+
 -- S: schreibt die Datei. Liefert true oder false, Grund.
 function V.save()
     if not HW.isServer() then return false, "client" end
     if V.blocked then
         HW.warnOnce("saveblocked", "Speichern uebersprungen: hofwirtschaft.xml war unlesbar und bleibt unangetastet")
+        behalteAlte(V.dir())
         return false, "gesperrt"
     end
     local dir = V.dir()
     if dir == nil then return false, "kein Spielstandordner" end
     local xml = createXMLFile("HWSave", dir .. V.FILE, "hofwirtschaft")
-    if xml == nil or xml == 0 then return false, "nicht schreibbar" end
+    if xml == nil or xml == 0 then
+        behalteAlte(dir)
+        return false, "nicht schreibbar"
+    end
     setXMLInt(xml, "hofwirtschaft#version", V.FILE_VERSION)
     setXMLString(xml, "hofwirtschaft#modVersion", HW.VERSION)
     setXMLString(xml, "hofwirtschaft#zustand", HW.state() == "abgebaut" and "abgebaut" or "normal")
@@ -109,11 +123,15 @@ function V.save()
     end
     if kaputt ~= nil then    -- eine halbe Datei wuerde Vertraege verlieren: die alte bleibt stehen
         delete(xml)
+        behalteAlte(dir)
         return false, "Modul " .. kaputt .. " konnte nicht speichern"
     end
     local saved = saveXMLFile(xml)
     delete(xml)
-    if saved == false then return false, "Schreiben gescheitert" end
+    if saved == false then
+        behalteAlte(dir)
+        return false, "Schreiben gescheitert"
+    end
     return true
 end
 
@@ -122,6 +140,7 @@ function V.load()
     if not HW.isServer() then return "client" end
     V.loaded = true
     local dir = V.dir()
+    V.quelle = dir ~= nil and dir .. V.FILE or nil     -- der Spielstand selbst, nicht der Zwischenordner beim Speichern
     if dir == nil or not fileExists(dir .. V.FILE) then
         V.existed = false
         HW.log("core", "kein Spielstand-Zustand vorhanden (erster Lauf)")

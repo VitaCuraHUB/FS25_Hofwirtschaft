@@ -355,7 +355,7 @@ local function urteilAnwenden(farmId, baustein, u, verstoss, policyInfo, policy,
     elseif betrag > 0 then
         X.bussgeld(farmId, betrag, policyInfo, policy)
         bussgeldBuchen(farmId, betrag, baustein)
-        report[#report + 1] = bericht(RL.t("hw_rl_rep_bussgeld"), betrag)
+        report[#report + 1] = bericht(RL.t("hw_rl_rep_bussgeld"), HW.money.text(betrag))
         melden(farmId, "sammel", "hw_rl_n_bussgeld", name, { geld = betrag })
     else
         X.warnen(farmId, policyInfo, policy)
@@ -485,7 +485,8 @@ function RL.evaluateR4(policyInfo, policy, farmId, tier)
         if ueber and (kal == vor or kal == pruef - 1) then
             local nrs = {}
             for _, f in ipairs(mess.nackt) do nrs[#nrs + 1] = tostring(f.nr) end
-            melden(farmId, "sammel", "hw_rl_n_r4_vor", #mess.nackt, namenArg(nrs, 4), { monat = m.monat + (pruef - kal) })
+            melden(farmId, "sammel", "hw_rl_n_r4_vor", HW.anzahl(#mess.nackt, "hw_rl_n_feld_1", "hw_rl_n_felder"),
+                { monat = m.monat + (pruef - kal) }, namenArg(nrs, 4))
         end
         return report
     end
@@ -519,6 +520,8 @@ local function fahrzeugArg(liste)
     return namenArg(namen, 3)
 end
 
+local function maschinen(n) return HW.anzahl(n, "hw_rl_n_maschine_1", "hw_rl_n_maschinen") end
+
 function RL.evaluateR6(policyInfo, policy, farmId, tier)
     local s = RL.einstellungen()
     local p6 = s.R6
@@ -540,7 +543,7 @@ function RL.evaluateR6(policyInfo, policy, farmId, tier)
     report[#report + 1] = bericht(RL.t("hw_rl_rep_r6_fahrzeuge"), #kand, RL.t("hw_rl_rep_r6_ueber", p6.schadenProzent, #schlecht))
     for i, v in ipairs(schlecht) do
         if i > 6 then break end
-        report[#report + 1] = bericht(v.name, C.round(v.schaden * 100) .. " %", v.reparatur ~= nil and RL.zahlText(C.round(v.reparatur)) or "")
+        report[#report + 1] = bericht(v.name, C.round(v.schaden * 100) .. " %", v.reparatur ~= nil and HW.money.text(C.round(v.reparatur)) or "")
     end
     if #kand == 0 then return report end
 
@@ -558,12 +561,12 @@ function RL.evaluateR6(policyInfo, policy, farmId, tier)
 
     local res = C.r6Lauf(m.fahrzeuge, st, m.monat, lauf)
     if #res.vorwarnung > 0 then
-        melden(farmId, "sammel", "hw_rl_n_r6_vor", #res.vorwarnung, fahrzeugArg(res.vorwarnung), { monat = m.monat + 1 })
+        melden(farmId, "sammel", "hw_rl_n_r6_vor", maschinen(#res.vorwarnung), { monat = m.monat + 1 }, fahrzeugArg(res.vorwarnung))
     end
     if #res.verwarnt > 0 then
         X.warnen(farmId, policyInfo, policy)
         report[#report + 1] = bericht(RL.t("hw_rl_rep_verwarnung"), RL.t("hw_rl_rep_r6_verwarnt", #res.verwarnt), fahrzeugNamen(res.verwarnt))
-        melden(farmId, "sammel", "hw_rl_n_r6_verwarnt", #res.verwarnt, fahrzeugArg(res.verwarnt))
+        melden(farmId, "sammel", "hw_rl_n_r6_verwarnt", maschinen(#res.verwarnt), fahrzeugArg(res.verwarnt))
     end
     if (res.geschont or 0) > 0 then
         report[#report + 1] = bericht(RL.t("hw_rl_rep_verwarnung"), RL.t("hw_rl_rep_geschont"))
@@ -576,8 +579,8 @@ function RL.evaluateR6(policyInfo, policy, farmId, tier)
         for _, betrag in ipairs(stuecke) do X.bussgeld(farmId, betrag, policyInfo, policy) end
         if res.summe > 0 then
             bussgeldBuchen(farmId, res.summe, "r6")
-            report[#report + 1] = bericht(RL.t("hw_rl_rep_bussgeld"), res.summe, RL.t("hw_rl_rep_r6_fahrzeuge_n", #res.gebuesst))
-            melden(farmId, "sammel", "hw_rl_n_r6_bussgeld", #res.gebuesst, { geld = res.summe })
+            report[#report + 1] = bericht(RL.t("hw_rl_rep_bussgeld"), HW.money.text(res.summe), HW.anzahlText(#res.gebuesst, "hw_rl_n_maschine_1", "hw_rl_n_maschinen"))
+            melden(farmId, "sammel", "hw_rl_n_r6_bussgeld", maschinen(#res.gebuesst), { geld = res.summe })
         else
             report[#report + 1] = hinweisZeile(RL.t("hw_rl_rep_r6_deckel"))
         end
@@ -741,7 +744,8 @@ function RL.menueAnmelden()
         local m = D.messung(farmId, { fahrzeuge = true })
         local jetzt = HW.month()
         local function eintrag(baustein, key, kalMonat, betrag)
-            local monat = C.naechsterPruefMonat(jetzt - 1, { kalMonat })
+            -- HW.due: monat = Monatswechsel, bei dem geprueft wird; der laufende Monat ist schon vorbei
+            local monat = C.naechsterPruefMonat(jetzt, { kalMonat })
             if monat ~= nil and HW.settings.isOn(baustein) then
                 rows[#rows + 1] = { monat = monat, text = RL.t(key), betrag = betrag or 0 }
             end

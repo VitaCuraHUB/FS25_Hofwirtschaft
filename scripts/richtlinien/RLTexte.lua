@@ -34,7 +34,12 @@ function RL.t(key, ...)
     local n = select("#", ...)
     if n == 0 then return raw end
     local args = { ... }
-    for i = 1, n do args[i] = zahlText(args[i]) end
+    for i = 1, n do
+        local a = args[i]
+        if type(a) == "table" and a.geld ~= nil then args[i] = HW.money.text(a.geld)
+        elseif type(a) == "table" and a.key ~= nil then args[i] = RL.t(a.key, unpackFn(a))
+        else args[i] = zahlText(a) end
+    end
     local fine, text = pcall(string.format, raw, unpackFn(args, 1, n))
     if fine then return text end
     return raw
@@ -72,7 +77,7 @@ end
 -- Droht: "-" oder "250 Euro" / "-20 Punkte" / beides
 function RL.drohtText(z)
     local teile = {}
-    if (z.droht or 0) > 0 then teile[#teile + 1] = RL.t("hw_rl_droht_euro", z.droht) end
+    if (z.droht or 0) > 0 then teile[#teile + 1] = RL.t("hw_rl_droht_euro", { geld = z.droht }) end
     if (z.drohtPunkte or 0) < 0 then teile[#teile + 1] = RL.t("hw_rl_droht_punkte", z.drohtPunkte) end
     if #teile == 0 then return RL.t("hw_rl_droht_nichts") end
     return table.concat(teile, ", ")
