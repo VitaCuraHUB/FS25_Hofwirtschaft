@@ -2,7 +2,8 @@
 -- Alles wird auf dem SERVER berechnet und reist als Menue-Zustand zum Client.
 --
 -- Zeilenformat: { text = "hw_bank_...", a = ..., b = ..., c = ..., stil = "ok" | "warn" | "rot" | nil }
---   text ist ein Textschluessel mit %s-Platzhaltern fuer a, b, c.
+--   text ist ein Textschluessel mit %s-Platzhaltern fuer a, b, c. Mit w (und w3) steht die Bezeichnung links und
+--   der Wert rechts; kopf = true ist eine Ueberschrift. Die Farbe sagt die Lage, kein Wort wie "Gelb".
 --   Platzhalter als ZAHL = Geldbetrag in ganzen Euro (der Client formatiert), als TEXT = wird eingesetzt;
 --   beginnt der Text mit "hw_", ist er selbst ein Textschluessel.
 --
@@ -36,6 +37,42 @@ function B.steuerZeile(farmId)
     return nil
 end
 
+-- ------------------------------------------------------------------ Raten der naechsten Monatswechsel
+
+-- Was die Bank an den naechsten n Monatswechseln einzieht: je Monat { hk, nHk, fz, nFz }. Hofkredite stehen bei
+-- BankCredit, Fahrzeugfinanzierungen bei uns (in der Tilgungspause nur der Zins, am Ende die Schlussrate).
+function B.ratenPlan(farmId, st, n)
+    local plan = {}
+    for v = 1, n do plan[v] = { hk = 0, nHk = 0, fz = 0, nFz = 0 } end
+    local mgr = B.manager()
+    for _, loan in pairs(B.kredite(farmId, mgr ~= nil and mgr.repository or nil)) do
+        for v = 1, n do
+            local rate = B.rateVon(loan, v)
+            if rate > 0 then plan[v].hk, plan[v].nHk = plan[v].hk + rate, plan[v].nHk + 1 end
+        end
+    end
+    for _, f in ipairs((st and st.fz) or {}) do
+        local rest, pause = f.rest or 0, f.pause or 0
+        for v = 1, n do
+            if rest > 0 then
+                local zins, _, zahlung, neu = B.finanz.monatsschritt(rest, (f.zins100 or 0) / 100, f.rate or 0)
+                if pause > 0 then zahlung, neu, pause = zins, rest, pause - 1 end
+                if zahlung > 0 then plan[v].fz, plan[v].nFz = plan[v].fz + zahlung, plan[v].nFz + 1 end
+                rest = neu
+            end
+        end
+    end
+    return plan
+end
+
+-- Summe des naechsten Monatswechsels samt offenem Rueckstand (fuer die Kaufkraft aus dem Dispo)
+function B.naechsteRaten(farmId)
+    local st = B.farms[farmId]
+    if st == nil then return 0 end
+    local m = B.ratenPlan(farmId, st, 1)[1]
+    return R.round(m.hk + m.fz + B.verzug.rueckSumme(st))
+end
+
 -- ------------------------------------------------------------------ Faelligkeiten (B12)
 
 function B.faellig(farmId)
@@ -46,27 +83,18 @@ function B.faellig(farmId)
     if mgr == nil or st == nil then return zeilen end
     local jetzt = HW.month()
 
-    -- Kreditraten der naechsten drei Monatswechsel (BankCredit bucht stumm, LoanService.lua:276-279)
-    for voraus = 1, 3 do
-        local hof, fz, nHof, nFz = 0, 0, 0, 0
-        for _, loan in pairs(B.kredite(farmId, mgr.repository)) do
-            local rate = B.rateVon(loan, voraus)
-            if rate > 0 then
-                local kr = st.kredite[loan.id]
-                if kr ~= nil and kr.fz then
-                    fz, nFz = fz + rate, nFz + 1
-                else
-                    hof, nHof = hof + rate, nHof + 1
-                end
-            end
+    -- Raten der naechsten drei Monatswechsel (BankCredit bucht stumm, LoanService.lua:276-279)
+    for voraus, m in ipairs(B.ratenPlan(farmId, st, 3)) do
+        if m.nHk > 0 then
+            zeilen[#zeilen + 1] = { monat = jetzt + voraus, text = m.nHk == 1 and "hw_bank_due_rate_1" or "hw_bank_due_raten", betrag = -R.round(m.hk), a = tostring(m.nHk) }
         end
-        if nHof > 0 then
-            zeilen[#zeilen + 1] = { monat = jetzt + voraus, text = nHof == 1 and "hw_bank_due_rate_1" or "hw_bank_due_raten", betrag = -R.round(hof), a = tostring(nHof) }
-        end
-        if nFz > 0 then
-            zeilen[#zeilen + 1] = { monat = jetzt + voraus, text = "hw_bank_due_fzraten", betrag = -R.round(fz), a = tostring(nFz), kenn = "fahrzeug" }
+        if m.nFz > 0 then
+            zeilen[#zeilen + 1] = { monat = jetzt + voraus, text = m.nFz == 1 and "hw_bank_due_fzrate_1" or "hw_bank_due_fzraten", betrag = -R.round(m.fz),
+                a = tostring(m.nFz), kenn = "fahrzeug" }
         end
     end
+    local rueck = R.round(B.verzug.rueckSumme(st))
+    if rueck > 0 then zeilen[#zeilen + 1] = { monat = jetzt + 1, text = "hw_bank_due_rueck", betrag = -rueck } end
 
     -- Sollzins, wenn das Konto jetzt im Minus ist
     local stand = B.kontostand(farmId)
@@ -88,13 +116,6 @@ function B.faellig(farmId)
         end
     end
 
-    -- Finanzierungszusage laeuft ab
-    for _, kr in pairs(st.kredite) do
-        if kr.fz and not kr.fertig and kr.uid == nil and (kr.bis or 0) > 0 then
-            zeilen[#zeilen + 1] = { monat = kr.bis + 1, text = "hw_bank_due_zusage", betrag = 0 }
-        end
-    end
-
     local steuer = B.steuerZeile(farmId)
     if steuer ~= nil then zeilen[#zeilen + 1] = steuer end
     return zeilen
@@ -103,6 +124,11 @@ end
 -- ------------------------------------------------------------------ Reiter "Uebersicht": Liquiditaet
 
 local AMPEL_STIL = { gruen = "ok", gelb = "warn", rot = "rot" }
+
+local function abbuchung(zeilen, faellig, von, bis, text, textPlus)
+    local summe = R.faelligSumme(faellig, von, bis)
+    zeilen[#zeilen + 1] = { text = summe > 0 and textPlus or text, w = { geld = math.abs(summe) } }
+end
 
 function B.zeilenLiquiditaet(farmId)
     local zeilen = {}
@@ -113,16 +139,17 @@ function B.zeilenLiquiditaet(farmId)
     local faellig = HW.due.collect(farmId)      -- alle Module
     local stand = B.kontostand(farmId)
     local farbe, rest = R.ampel(stand, faellig, jetzt + 1, jetzt + 3, B.cfg("B12", "puffer"))
-    zeilen[#zeilen + 1] = { text = "hw_bank_row_ampel_" .. farbe, a = R.round(math.abs(rest)), stil = AMPEL_STIL[farbe] }
-    zeilen[#zeilen + 1] = { text = "hw_bank_row_faellig_monat", a = R.faelligSumme(faellig, jetzt + 1, jetzt + 1) }
-    zeilen[#zeilen + 1] = { text = "hw_bank_row_faellig_3", a = R.faelligSumme(faellig, jetzt + 1, jetzt + 3) }
 
-    -- Achtung
+    -- offene Zahlungen zuerst
     if st.mahn.stufe > 0 then
         zeilen[#zeilen + 1] = { text = "hw_bank_row_stufe_" .. math.min(5, st.mahn.stufe), a = B.verzug.rueckSumme(st) + (st.ueber or 0), stil = st.mahn.stufe >= 2 and "rot" or "warn" }
     elseif st.warn then
         zeilen[#zeilen + 1] = { text = "hw_bank_row_achtung_grenze", a = B.grenze(st), stil = "warn" }
     end
+    zeilen[#zeilen + 1] = { text = "hw_bank_row_ampel_" .. farbe, a = R.round(math.abs(rest)), stil = AMPEL_STIL[farbe] }
+    abbuchung(zeilen, faellig, jetzt + 1, jetzt + 1, "hw_bank_row_faellig_monat", "hw_bank_row_zufluss_monat")
+    abbuchung(zeilen, faellig, jetzt + 1, jetzt + 3, "hw_bank_row_faellig_3", "hw_bank_row_zufluss_3")
+    zeilen[#zeilen + 1] = { text = "hw_bank_text_ampel" }
     for _, z in ipairs(faellig) do
         if z.modul == B.ID and z.monat == jetzt + 1 and z.text == "hw_bank_due_steuer" then
             zeilen[#zeilen + 1] = { text = "hw_bank_row_achtung_steuer", a = -z.betrag, stil = "warn" }
@@ -131,10 +158,21 @@ function B.zeilenLiquiditaet(farmId)
     return zeilen
 end
 
--- ------------------------------------------------------------------ Reiter "Bank & Vertraege": Konto
+-- ------------------------------------------------------------------ Reiter "Bank & Vertraege": Konto und Festgeld
 
-local KLASSE_TEXT = { sehrgut = "hw_bank_klasse_sehrgut", gut = "hw_bank_klasse_gut", mittel = "hw_bank_klasse_mittel",
-    schwach = "hw_bank_klasse_schwach" }
+local function prozent(satz) return B.prozent(satz) .. " %" end
+
+local function istFestgeldAntwort(key)
+    return string.sub(key or "", 1, 20) == "hw_bank_antwort_fg_"
+end
+
+-- letzte Antwort der Bank auf einen Antrag (drei Monate lang), je Seite nur die passenden
+local function antwortZeilen(zeilen, st, festgeld)
+    if st.antwort ~= "" and HW.month() - st.antwortMonat <= 3 and istFestgeldAntwort(st.antwort) == festgeld then
+        zeilen[#zeilen + 1] = { text = "hw_bank_k_antwort", kopf = true }
+        zeilen[#zeilen + 1] = { text = "hw_bank_row_antwort", a = st.antwort }
+    end
+end
 
 function B.zeilenKonto(farmId)
     local zeilen = {}
@@ -142,108 +180,88 @@ function B.zeilenKonto(farmId)
     local mgr = B.manager()
     if st == nil or mgr == nil then return zeilen end
     local jetzt = HW.month()
+    antwortZeilen(zeilen, st, false)
 
-    -- letzte Antwort der Bank auf einen Antrag (drei Monate lang): Ueberschrift, darunter der Satz
-    if st.antwort ~= "" and jetzt - st.antwortMonat <= 3 then
-        zeilen[#zeilen + 1] = { text = "hw_bank_k_antwort", kopf = true }
-        zeilen[#zeilen + 1] = { text = "hw_bank_row_antwort", a = st.antwort }
-    end
-
-    -- Dispo und Ueberzug (B3): links die Bezeichnung, rechts der Wert (ab 0.4.92)
+    local stand = R.round(B.kontostand(farmId))
+    local linie = B.grenze(st)
+    zeilen[#zeilen + 1] = { text = "hw_bank_k_konto", kopf = true }
+    zeilen[#zeilen + 1] = { text = "hw_bank_row_stand", w = { geld = stand }, stil = stand < -linie and "rot" or (stand < 0 and "warn" or nil) }
     if B.an("B3") then
-        zeilen[#zeilen + 1] = { text = "hw_bank_k_dispo", kopf = true }
-        local zinsUeber = B.prozent(B.cfg("B3", "ueberzugZins"))
+        local zinsUeber = prozent(B.cfg("B3", "ueberzugZins") or 0)
         if st.dispo.bewilligt then
-            local zinsDispo = B.prozent(B.basisZins(mgr) + (B.cfg("B3", "dispoAufschlag") or 0))
-            zeilen[#zeilen + 1] = { text = "hw_bank_row_dispo", a = st.dispo.rahmen, b = zinsDispo,
-                w = { key = "hw_bank_w_dispo", { geld = st.dispo.rahmen }, zinsDispo } }
-            zeilen[#zeilen + 1] = { text = "hw_bank_row_ueberzug_dazu", a = B.euroCfg("B3", "ueberzugMax"), b = zinsUeber,
-                w = { key = "hw_bank_w_ueberzug", { geld = B.euroCfg("B3", "ueberzugMax") }, zinsUeber } }
+            local zinsDispo = prozent(B.basisZins(mgr) + (B.cfg("B3", "dispoAufschlag") or 0))
+            zeilen[#zeilen + 1] = { text = "hw_bank_row_dispo", w = { key = "hw_bank_w_dispo", { geld = st.dispo.rahmen }, zinsDispo } }
+            if stand < 0 then zeilen[#zeilen + 1] = { text = "hw_bank_row_genutzt", w = { geld = -stand }, stil = "warn" } end
+            zeilen[#zeilen + 1] = { text = "hw_bank_row_ueberzug_dazu", w = { key = "hw_bank_w_ueberzug", { geld = B.euroCfg("B3", "ueberzugMax") }, zinsUeber } }
             if st.dispo.neu ~= nil then
-                zeilen[#zeilen + 1] = { text = "hw_bank_row_dispo_kuerzung", a = st.dispo.neu, b = tostring(math.max(0, (st.dispo.ab or 0) - jetzt)),
-                    w = { key = "hw_bank_w_kuerzung", { geld = st.dispo.neu }, tostring(math.max(0, (st.dispo.ab or 0) - jetzt)) } }
+                zeilen[#zeilen + 1] = { text = "hw_bank_row_dispo_kuerzung", w = { key = "hw_bank_w_kuerzung", { geld = st.dispo.neu }, { monat = st.dispo.ab or jetzt } },
+                    stil = "warn" }
             end
+            zeilen[#zeilen + 1] = { text = "hw_bank_row_einkaufen", w = { geld = math.max(0, stand + B.dispoKaufkraft(farmId)) } }
         else
-            zeilen[#zeilen + 1] = { text = "hw_bank_row_dispo_keiner", w = "hw_bank_w_keiner" }
-            zeilen[#zeilen + 1] = { text = "hw_bank_row_ueberzug", a = B.grenze(st), b = zinsUeber,
-                w = { key = "hw_bank_w_ueberzug", { geld = B.grenze(st) }, zinsUeber } }
+            zeilen[#zeilen + 1] = { text = "hw_bank_row_dispo", w = "hw_bank_w_keiner" }
+            zeilen[#zeilen + 1] = { text = "hw_bank_row_ueberzug", w = { key = "hw_bank_w_ueberzug", { geld = linie }, zinsUeber } }
             if st.dispo.sperrBis > jetzt then
-                zeilen[#zeilen + 1] = { text = "hw_bank_row_dispo_sperrfrist", a = tostring(st.dispo.sperrBis - jetzt),
-                    w = { key = "hw_bank_w_sperrfrist", tostring(st.dispo.sperrBis - jetzt) } }
+                zeilen[#zeilen + 1] = { text = "hw_bank_row_dispo_sperrfrist", w = { monat = st.dispo.sperrBis } }
             end
         end
-        if st.zinsSoll > 0 then
-            zeilen[#zeilen + 1] = { text = HW.intro("B3") and "hw_bank_row_sollzins_hinweis" or "hw_bank_row_sollzins", a = st.zinsSoll, w = { geld = st.zinsSoll } }
+        if st.zinsSoll > 0 and not HW.intro("B3") then
+            zeilen[#zeilen + 1] = { text = "hw_bank_row_sollzins", w = { geld = st.zinsSoll }, stil = "warn" }
         end
     end
 
-    -- Guthabenzins (B4): dieselbe Bezeichnung, rechts der Betrag oder der kurze Grund
+    -- Guthabenzins (B4): rechts der Betrag oder der kurze Grund
     if B.an("B4") then
-        zeilen[#zeilen + 1] = { text = "hw_bank_k_guthaben", kopf = true }
-        if st.zinsHaben > 0 then
-            zeilen[#zeilen + 1] = { text = "hw_bank_row_guthabenzins", a = st.zinsHaben, w = { geld = st.zinsHaben } }
-        elseif st.zinsHabenGrund == "schulden" then
-            zeilen[#zeilen + 1] = { text = "hw_bank_row_guthabenzins_schulden", w = "hw_bank_w_gz_schulden" }
-        elseif st.zinsHabenGrund == "satz" then
-            zeilen[#zeilen + 1] = { text = "hw_bank_row_guthabenzins_satz", w = "hw_bank_w_gz_satz" }
-        else
-            zeilen[#zeilen + 1] = { text = "hw_bank_row_guthabenzins_null", w = "hw_bank_w_gz_null" }
-        end
+        local w = "hw_bank_w_gz_null"
+        if st.zinsHaben > 0 then w = { geld = st.zinsHaben }
+        elseif st.zinsHabenGrund == "schulden" then w = "hw_bank_w_gz_schulden"
+        elseif st.zinsHabenGrund == "satz" then w = "hw_bank_w_gz_satz" end
+        zeilen[#zeilen + 1] = { text = "hw_bank_row_guthabenzins", w = w }
     end
-    for _, fg in ipairs(st.festgeld) do
-        local zins = B.prozent(fg.satz100 / 100)
-        zeilen[#zeilen + 1] = { text = "hw_bank_row_festgeld", a = fg.betrag, b = zins, c = tostring(math.max(0, fg.ende - jetzt)), nr = fg.id,
-            w = { key = "hw_bank_w_festgeld", { geld = fg.betrag }, zins }, w3 = { key = "hw_bank_w_monate", tostring(math.max(0, fg.ende - jetzt)) } }
+    -- statt eines Briefs jeden Monat: was zuletzt eingezogen wurde
+    local e = st.einzug
+    if type(e) == "table" and (e.raten or 0) > 0 and jetzt - (e.monat or 0) <= 1 then
+        zeilen[#zeilen + 1] = { text = "hw_bank_row_einzug", w = { key = "hw_bank_w_einzug", tostring(e.raten), { geld = e.summe or 0 } } }
     end
-    if #st.festgeld > 0 then
-        zeilen[#zeilen + 1] = { text = HW.plan.get(farmId, "bank_festgeld") == "auslaufen" and "hw_bank_row_festgeld_auslaufen"
-            or "hw_bank_row_festgeld_verlaengern" }
-    end
-
-    -- Kredite: Fahrzeugkredite einzeln, Hofkredite als Summe
-    local hofRest, hofZahl = 0, 0
-    for _, loan in pairs(B.kredite(farmId, mgr.repository)) do
-        if not loan.paidOff then
-            local kr = st.kredite[loan.id]
-            if kr ~= nil and kr.fz then
-                if kr.uid ~= nil then
-                    zeilen[#zeilen + 1] = { text = "hw_bank_row_fzk", a = kr.name or "?", b = R.round(loan.restAmount or 0),
-                        c = tostring(loan.restDuration or 0), nr = loan.id }
-                else
-                    zeilen[#zeilen + 1] = { text = "hw_bank_row_fzk_zusage", a = R.round(loan.amount or 0),
-                        b = tostring(math.max(0, (kr.bis or 0) + 1 - jetzt)), nr = loan.id, stil = "warn" }
-                end
-            else
-                hofRest, hofZahl = hofRest + (loan.restAmount or 0), hofZahl + 1
-            end
-        end
-    end
-    if hofZahl > 0 then
-        zeilen[#zeilen + 1] = { text = "hw_bank_row_hofkredite", a = tostring(hofZahl), b = R.round(hofRest),
-            w = { key = "hw_bank_w_hofkredite", tostring(hofZahl), { geld = R.round(hofRest) } } }
-    end
+    if B.an("B3") then zeilen[#zeilen + 1] = { text = "hw_bank_text_dispo" } end
     return zeilen
 end
 
--- Die Zeilen des Kontos nach Thema (0.3.93): "konto" | "historie" | "festgeld" | "kredite"
-local TEIL = { { "hw_bank_row_score", "historie" }, { "hw_bank_row_festgeld", "festgeld" },
-    { "hw_bank_row_hofkredite", "kredite" }, { "hw_bank_row_fzk", "kredite" } }
-
-function B.teilVon(text)
-    for _, t in ipairs(TEIL) do
-        if string.sub(tostring(text), 1, #t[1]) == t[1] then return t[2] end
+function B.zeilenFestgeld(farmId)
+    local zeilen = {}
+    local st = B.farms[farmId]
+    if st == nil then return zeilen end
+    local jetzt = HW.month()
+    antwortZeilen(zeilen, st, true)
+    if #st.festgeld == 0 then
+        zeilen[#zeilen + 1] = { text = "hw_bank_row_festgeld_keins" }
+        return zeilen
     end
-    return "konto"
+    zeilen[#zeilen + 1] = { text = "hw_bank_k_festgeld", kopf = true }
+    for _, fg in ipairs(st.festgeld) do
+        zeilen[#zeilen + 1] = { text = "hw_bank_row_festgeld", nr = fg.id,
+            w = { key = "hw_bank_w_festgeld", { geld = fg.betrag }, prozent(fg.satz100 / 100) }, w3 = { monat = fg.ende } }
+    end
+    zeilen[#zeilen + 1] = { text = HW.plan.get(farmId, "bank_festgeld") == "auslaufen" and "hw_bank_row_festgeld_auslaufen"
+        or "hw_bank_row_festgeld_verlaengern" }
+    return zeilen
 end
 
-function B.zeilenTeil(farmId, teil)
+-- Hofkredite als Uebersicht, solange BankHofkredit.lua keine eigenen Eintraege liefert
+function B.zeilenHofkredite(farmId)
     local zeilen = {}
-    for _, z in ipairs(B.zeilenKonto(farmId)) do
-        if B.teilVon(z.text) == teil then zeilen[#zeilen + 1] = z end
+    local st = B.farms[farmId]
+    local mgr = B.manager()
+    if st == nil or mgr == nil then return zeilen end
+    local rest, zahl, raten = 0, 0, 0
+    for _, loan in pairs(B.kredite(farmId, mgr.repository)) do
+        if not loan.paidOff then
+            rest, zahl, raten = rest + (loan.restAmount or 0), zahl + 1, raten + B.rateVon(loan, 1)
+        end
     end
-    if teil == "kredite" and #zeilen == 0 and B.farms[farmId] ~= nil then
-        zeilen[1] = { text = "hw_bank_row_hofkredite_keine" }
-    end
+    if zahl == 0 then return { { text = "hw_bank_row_hofkredite_keine" } } end
+    zeilen[1] = { text = "hw_bank_row_hofkredite", w = { key = "hw_bank_w_hofkredite", tostring(zahl), { geld = R.round(rest) } } }
+    zeilen[2] = { text = "hw_bank_row_hofraten", w = { geld = R.round(raten) } }
     return zeilen
 end
 
@@ -263,6 +281,54 @@ function B.jahreszeilen(farmId, jahr)
     return zeilen
 end
 
+-- ------------------------------------------------------------------ Aktionen: Folgen und Gruende
+
+local function ausDispoAntrag(farmId)
+    if not B.an("B3") then return "hw_bank_antwort_aus" end
+    local st = B.farms[farmId]
+    if st == nil then return nil end
+    local monat = HW.month()
+    if monat < (st.dispo.sperrBis or 0) then return { key = "hw_bank_aus_dispo_bis", { monat = st.dispo.sperrBis } } end
+    if (st.dispo.antragMonat or -1) == monat then return "hw_bank_aus_dispo_frist" end
+    return nil
+end
+
+local function ausOhneDispo(farmId)
+    local st = B.farms[farmId]
+    if st == nil or not st.dispo.bewilligt then return "hw_bank_aus_kein_dispo" end
+    return nil
+end
+
+-- MP-05: der Knopf schickt mit, was der Spieler gesehen hat
+local function argsDispo(farmId)
+    local st = B.farms[farmId]
+    return st ~= nil and { stand = st.dispo.rahmen } or nil
+end
+
+local function argsFestgeld(farmId)
+    local st = B.farms[farmId]
+    local fg = st ~= nil and st.festgeld[#st.festgeld] or nil
+    return fg ~= nil and { id = fg.id } or nil
+end
+
+local function ausRueckstand(farmId)
+    local st = B.farms[farmId]
+    if st == nil or B.verzug.rueckSumme(st) <= 0 then return "hw_bank_aus_kein_rueckstand" end
+    return nil
+end
+
+local function ausFestgeldNeu()
+    if not B.an("B4") then return "hw_bank_antwort_aus" end
+    return nil
+end
+
+local function ausFestgeldAuf(farmId)
+    local st = B.farms[farmId]
+    if st == nil or #st.festgeld == 0 then return "hw_bank_aus_kein_festgeld" end
+    if B.akte.gebunden(st) then return "hw_bank_aus_gebunden" end
+    return nil
+end
+
 -- ------------------------------------------------------------------ Anmeldung beim Kern
 
 function B.registerAnzeige()
@@ -270,30 +336,30 @@ function B.registerAnzeige()
     HW.report.add(B.ID, B.jahreszeilen)
     HW.menu.registerSection(B.ID, { key = "bank:liquiditaet", reiter = "uebersicht", titel = "hw_bank_titel_liquiditaet",
         rows = B.zeilenLiquiditaet, actions = {} })
-    -- Reiter "Bank und Vertraege" (ab 0.3.93 in Themen geteilt, Lauf 0.3.91: "alles in einem Kasten")
-    HW.menu.registerSection(B.ID, { key = "bank:konto", reiter = "bank", titel = "hw_bank_titel_konto",
-        rows = function(farmId) return B.zeilenTeil(farmId, "konto") end,
-        actions = { { name = "dispo_antrag", titel = "hw_bank_btn_dispo_antrag", confirm = true },
-            { name = "dispo_halbieren", titel = "hw_bank_btn_dispo_halbieren", confirm = true },
-            { name = "dispo_kuendigen", titel = "hw_bank_btn_dispo_kuendigen", confirm = true },
-            { name = "fz_rueckstand", titel = "hw_bank_btn_rueckstand_alle", confirm = true } } })
+    -- Reiter "Bank und Vertraege" (ab 0.3.93 in Themen geteilt)
+    local geld = "TRANSFER_MONEY"
+    HW.menu.registerSection(B.ID, { key = "bank:konto", reiter = "bank", titel = "hw_bank_titel_konto", reihenfolge = 10,
+        rows = B.zeilenKonto,
+        actions = {
+            { name = "dispo_antrag", titel = "hw_bank_btn_dispo_antrag", folge = "hw_bank_folge_dispo_antrag", aus = ausDispoAntrag, recht = geld },
+            { name = "dispo_halbieren", titel = "hw_bank_btn_dispo_halbieren", folge = "hw_bank_folge_dispo_weniger", aus = ausOhneDispo, recht = geld, args = argsDispo },
+            { name = "dispo_kuendigen", titel = "hw_bank_btn_dispo_kuendigen", folge = "hw_bank_folge_dispo_weniger", aus = ausOhneDispo, recht = geld, args = argsDispo },
+            { name = "fz_rueckstand", titel = "hw_bank_btn_rueckstand_alle", folge = "hw_bank_folge_rueckstand", aus = ausRueckstand, recht = geld } } })
     HW.menu.registerSection(B.ID, { key = "bank:post", reiter = "bank", titel = "hw_bank_titel_post", beschreibung = "hw_bank_text_post",
-        rows = function(farmId) return B.post.zeilen(farmId) end, actions = {} })
+        reihenfolge = 20, rows = function(farmId) return B.post.zeilen(farmId) end, actions = {} })
     HW.menu.registerSection(B.ID, { key = "bank:historie", reiter = "bank", titel = "hw_bank_titel_historie",
-        beschreibung = "hw_bank_text_historie",
+        beschreibung = "hw_bank_text_historie", reihenfolge = 30,
         rows = function(farmId) return B.akte.zeilen(farmId) end, actions = {} })
     HW.menu.registerSection(B.ID, { key = "bank:festgeld", reiter = "bank", titel = "hw_bank_titel_festgeld",
-        beschreibung = "hw_bank_text_festgeld",
-        rows = function(farmId) return B.zeilenTeil(farmId, "festgeld") end,
+        beschreibung = "hw_bank_text_festgeld", reihenfolge = 40,
+        rows = B.zeilenFestgeld,
         actions = {
-            -- ein Knopf: Betrag und Laufzeit werden nacheinander gewaehlt (die drei festen Knoepfe gibt es seit 0.3.93 nicht mehr)
-            { name = "festgeld_neu", titel = "hw_bank_btn_festgeld_neu", confirm = false, wahl = {
+            -- ein Knopf: Betrag und Laufzeit werden nacheinander gewaehlt
+            { name = "festgeld_neu", titel = "hw_bank_btn_festgeld_neu", folge = "hw_bank_folge_festgeld_neu", aus = ausFestgeldNeu, recht = geld, wahl = {
                 { name = "betrag", titel = "hw_bank_wahl_betrag", werte = { 25000, 50000, 100000, 250000, 500000 }, geld = true },
                 { name = "laufzeit", titel = "hw_bank_wahl_laufzeit", werte = { 3, 6, 12 }, einheit = "hw_bank_wahl_monate" } } },
-            { name = "festgeld_aufloesen", titel = "hw_bank_btn_festgeld_aufloesen", confirm = true },
+            { name = "festgeld_aufloesen", titel = "hw_bank_btn_festgeld_aufloesen", folge = "hw_bank_folge_festgeld_auf", aus = ausFestgeldAuf, recht = geld, args = argsFestgeld },
         } })
-    HW.menu.registerSection(B.ID, { key = "bank:hofkredite", reiter = "bank", titel = "hw_bank_titel_hofkredite",
-        beschreibung = "hw_bank_text_hofkredite",
-        rows = function(farmId) return B.zeilenTeil(farmId, "kredite") end, actions = {} })
+    -- Seite "Hofkredite": BankHofkredit.lua (nutzt B.zeilenHofkredite fuer die Summenzeilen)
     -- Fahrzeuge werden seit 0.3.91 im Kauffenster des Ladens finanziert (BankFinanz.lua)
 end

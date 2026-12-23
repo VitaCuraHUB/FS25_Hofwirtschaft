@@ -27,6 +27,8 @@ HW.registerModule({
     onStart = RL.onStart,
     onMonth = RL.onMonth,
     onHour = RL.onHour,
+    onMinute = RL.onMinute,
+    onFarmDeleted = RL.onFarmDeleted,
     onSave = RL.onSave,
     onLoad = RL.onLoad,
     reconcile = RL.reconcile,

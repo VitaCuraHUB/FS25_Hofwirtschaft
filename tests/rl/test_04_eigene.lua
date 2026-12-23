@@ -164,10 +164,10 @@ T.eq(HW.month(), 9, "Monat 9")
 T.eq(noteKeys("hw_rl_n_r4_vor"), 1, "R4: Vorwarnung im September")
 local vor
 for _, n in ipairs(notes) do if n.key == "hw_rl_n_r4_vor" then vor = n end end
-T.eq(vor.stufe, "wichtig", "R4: Vorwarnung ist wichtig")
+T.eq(vor.stufe, "sammel", "R4: Vorwarnung in der Sammelmeldung")
 T.eq(vor.args[1], 1, "R4: ein kahles Feld")
 T.eq(vor.args[2], "3", "R4: nennt das Feld")
-T.eq(vor.args[3], "Dezember", "R4: nennt den Pruefmonat")
+T.eq(HW.monthOfYear(vor.args[3].monat), 12, "R4: nennt den Pruefmonat Dezember")
 Stub.nextMonth(1)           -- Oktober: keine neue Meldung
 T.eq(noteKeys("hw_rl_n_r4_vor"), 1, "R4: im Oktober keine weitere Meldung")
 Stub.nextMonth(1)           -- November: Erinnerung einen Monat vorher
@@ -232,7 +232,7 @@ local rv
 for _, n in ipairs(notes) do if n.key == "hw_rl_n_r6_vor" and n.farmId == 1 then rv = n end end
 T.eq(rv.args[1], 2, "R6: zwei Maschinen betroffen (nur eigene ab 20000, ohne Leihgeraete)")
 T.ok(string.find(rv.args[2], "Traktor", 1, true) ~= nil and string.find(rv.args[2], "Maehdrescher", 1, true) ~= nil, "R6: Vorwarnung nennt die Fahrzeuge: " .. rv.args[2])
-T.eq(rv.args[3], "Februar", "R6: nennt den Pruefmonat")
+T.eq(HW.monthOfYear(rv.args[3].monat), 2, "R6: nennt den Pruefmonat Februar")
 T.eq(#events("warning", 1, "R6"), 0, "R6: im Januar noch keine Verwarnung")
 Stub.nextMonth(1)           -- Februar: Pruefmonat
 T.eq(#events("warning", 1, "R6"), 1, "R6: Verwarnung im Pruefmonat")
@@ -270,7 +270,7 @@ flotte()
 Stub.start()
 Stub.rl.keineEinfuehrung()
 Stub.nextMonth(13)
-T.eq(sumFines(1, "R6"), 3500, "R6: beide unrepariert, 1000 + 2500, in einem Ereignis")
+T.eq(sumFines(1, "R6"), 4500, "R6 (2 Prozent): beide unrepariert, 2000 + 2500, in einem Ereignis")
 T.eq(#events("fine", 1, "R6"), 1, "R6: ein Bussgeld-Ereignis (unter dem Einzelmaximum)")
 -- HU-frei nach einem Schadensereignis
 setup()
@@ -291,7 +291,7 @@ Stub.start()
 Stub.rl.keineEinfuehrung()
 HW.setIndex("btr", 2.0)
 Stub.nextMonth(13)
-T.eq(sumFines(1, "R6"), 7000, "R6: Preisniveau 2,0: 2000 + 5000 (2500 x 2), in Stuecken bis 5000")
+T.eq(sumFines(1, "R6"), 9000, "R6: Preisniveau 2,0: 4000 + 5000 (2500 x 2), in Stuecken bis 5000")
 -- Einfuehrung/Schonfrist: kein Bussgeld
 setup()
 Stub.start()

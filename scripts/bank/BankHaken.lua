@@ -9,7 +9,9 @@
 --   BankService.getConcentrationLimit   B1  Obergrenze je Hof (BankService.lua:125-127)
 --   CreditService.getBorrowerLimit      B6  Kreditrahmen nach Zahlungshistorie (CreditService.lua:224-229)
 --   CreditService.evaluateLoan          B6  Zins nach Zahlungshistorie (CreditService.lua:259-276)
---   LoanService.canDisburse             B7  Kreditsperre, B9 Haushaltspruefung (LoanService.lua:85-133)
+--   LoanService.canDisburse             neue Kredite nur bei unserer Bank; Freigabe unserer Auszahlung; B7 Sperre
+--   LoanService.drawRevolving           alte Kreditlinien: nur noch zurueckzahlen
+--   BankFrame.onClickNewLoan            Hinweis auf unsere Seite statt BankCredits Assistent (nicht Teil des Selbsttests)
 -- Sicherheiten (CreditService.getLiquidatedAssets) gehoeren dem Kern: HW.collateral.addAdjuster.
 
 local B = HWBank
@@ -22,11 +24,6 @@ B.HAKEN = {
     { "LoanService", "canDisburse" },
     { "LoanService", "drawRevolving" },
 }
-
--- B6 wirkt auf Rahmen und Zins erst nach der Einfuehrungsphase
-function B.b6Wirkt()
-    return B.an("B6")
-end
 
 -- ------------------------------------------------------------------ die vier Haken
 
@@ -63,34 +60,42 @@ local function abgelehnt(res, grund)
     return { ok = false, reason = "risk_refused", evaluation = res.evaluation, hw = grund }
 end
 
+-- Freigabe B.hkFreigabe = { farmId, betrag, monate, zins, risiko }: gesetzt nur, waehrend der Server seinen eigenen
+-- Hofkredit auszahlt (BankHofkredit.lua). Dann gilt unsere Pruefung samt Zins; BankCredit prueft nur noch seine Kasse.
 local function hakenZusage(orig, self, farmId, requestedAmount, loanType, durationMonths, ...)
+    local t = B.hkFreigabe
+    if HW.isServer() and t ~= nil and t.farmId == farmId and t.betrag == requestedAmount and t.monate == durationMonths and loanType == 1 then
+        if self.bankService:getAvailableCapacity() < requestedAmount
+            or self.bankService:getFarmExposure(farmId, self.repository) + requestedAmount > self.bankService:getConcentrationLimit() then
+            return { ok = false, reason = "concentration_exceeded", hw = "bank_voll" }
+        end
+        return { ok = true, evaluation = { effectiveAmount = requestedAmount, effectiveRate = t.zins,
+            risk = { level = t.risiko, amountCapRatio = 1 }, dscr = 0, ltv = 0 } }
+    end
     local res = orig(self, farmId, requestedAmount, loanType, durationMonths, ...)
     if type(res) ~= "table" or res.ok ~= true then return res end
+    -- neue Kredite gibt es nur noch auf unserer Seite "Hofkredite"
+    if B.an("B9") then return abgelehnt(res, "neu_gesperrt") end
     local s = B.sicht(farmId)
     if s == nil then return res end
     -- offener Rueckstand, Mahnung, Kreditsperre: kein neuer Hofkredit
     if B.an("B7") and s.sperre then return abgelehnt(res, "sperre") end
-    -- Auslastung des ganzen Hofs: die zusaetzliche Rate muss in die Luft passen, die die Bank dem Hof laesst
-    -- (am Monatswechsel und nach jeder Bank-Aktion vom Server gerechnet, auf beiden Seiten dieselbe Zahl)
-    if B.an("B9") then
-        local ev = res.evaluation or {}
-        local betrag = ev.effectiveAmount or requestedAmount
-        local zins = ev.effectiveRate or B.basisZins()
-        -- kalkulatorisch aus dem Betrag (Norm-Laufzeit), unabhaengig von Kreditart und gewaehlter Laufzeit (Durchsicht S1)
-        local rateNeu = B.akte.hkRate(betrag, zins)
-        if type(rateNeu) == "number" and rateNeu > (tonumber(s.hkLuft) or 0) then return abgelehnt(res, "haushalt") end
-    end
     return res
 end
 
--- Ziehen aus einer Kreditlinie laeuft bei BankCredit OHNE canDisburse (Recherche 20.12.2026). Bei offenem Rueckstand
--- oder Mahnung gibt die Bank auch darueber kein neues Geld. Nur auf dem Server wirksam (dort wird gebucht).
+-- Ziehen aus einer Kreditlinie laeuft bei BankCredit OHNE canDisburse (Recherche 20.12.2026). Mit unserem Hofkredit
+-- werden alte Linien nur noch zurueckgezahlt; sonst gilt wenigstens die Sperre bei offenen Zahlungen.
 local function hakenZiehen(orig, self, loan, amount, ...)
-    if HW.isServer() and B.an("B7") and type(loan) == "table" then
+    if HW.isServer() and type(loan) == "table" then
+        if B.an("B9") then
+            HW.log(B.ID, string.format("Hof %s: Ziehen aus der Kreditlinie abgelehnt (nur noch Rueckzahlung)", tostring(loan.farmId)))
+            HW.notify(loan.farmId, "hinweis", "hw_bankv_hk_linie_gesperrt")
+            return
+        end
         local s = B.sicht(loan.farmId)
-        if s ~= nil and s.sperre then
+        if B.an("B7") and s ~= nil and s.sperre then
             HW.log(B.ID, string.format("Hof %s: Ziehen aus der Kreditlinie abgelehnt (Zahlungen offen)", tostring(loan.farmId)))
-            HW.notify(loan.farmId, "wichtig", "hw_bank_bon_eins", { key = "hw_bank_bon_g_sperre" })
+            HW.notify(loan.farmId, "hinweis", "hw_bank_bon_eins", { key = "hw_bank_bon_g_sperre" })
             return
         end
     end
@@ -102,7 +107,7 @@ end
 -- SC. BankCredit zaehlt Bargeld nur, wenn es positiv ist (CreditService.lua:94-105):
 --   - ein negativer Kontostand wird hier von den Sicherheiten abgezogen (B3),
 --   - Festgeld zaehlt als Sicherheit (B4),
---   - waehrend der Server einen Fahrzeugkredit prueft, sichert das Fahrzeug einen Teil seines Kredits (B9).
+--   - die Restschuld der Fahrzeugfinanzierungen zaehlt ab.
 local function sicherheiten(farmId, wert)
     local s = B.sicht(farmId)
     if s ~= nil and (s.festgeld or 0) > 0 then
@@ -116,10 +121,6 @@ local function sicherheiten(farmId, wert)
     -- ein finanziertes Fahrzeug gehoert bis zur letzten Rate der Bank: seine Restschuld zaehlt nicht als Sicherheit
     -- fuer einen Hofkredit (Durchsicht M6; auf Server und Spieler-PC gleich, aus derselben Sicht)
     if s ~= nil and (s.fzRest or 0) > 0 then wert = wert - s.fzRest end
-    local antrag = B.fzAntrag
-    if antrag ~= nil and antrag.farmId == farmId then
-        wert = wert + antrag.betrag * (B.cfg("B9", "fzBeleihung") or 0) / 100
-    end
     return math.max(0, wert)
 end
 
@@ -144,6 +145,17 @@ function B.installHooks()
         else
             HW.warnOnce("bankhaken:" .. label, "Bank: Zielfunktion nicht erreichbar: " .. label)
         end
+    end
+    -- BankCredits Knopf "Neuer Kredit": Hinweis auf unsere Seite (nur Spieler-PC; der Server lehnt ohnehin ab)
+    local seite = HW.access.env(HW.access.BC, "BankFrame")
+    if type(seite) == "table" and type(seite.onClickNewLoan) == "function" then
+        HW.hooks.wrap(seite, "onClickNewLoan", B.ID, function(orig, self, ...)
+            if B.an("B9") then
+                HW.net.receiveNotice(HW.net.ownFarmId(), "fenster", "hw_bankv_hk_bc_hinweis", "")
+                return
+            end
+            return orig(self, ...)
+        end, { label = "BankFrame.onClickNewLoan" })
     end
     HW.collateral.addAdjuster(B.ID, sicherheiten)
     -- Tierverkaeufe mitzaehlen: Haken an BankCredits Einkommenszaehlung (nur beobachten, nichts veraendern)

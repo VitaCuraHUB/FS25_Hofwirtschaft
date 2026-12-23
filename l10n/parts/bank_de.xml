@@ -8,111 +8,65 @@
         <text name="hw_bank_titel_konto" text="Konto und Dispo"/>
 
         <text name="hw_bank_btn_dispo_antrag" text="Dispo beantragen"/>
-        <text name="hw_bank_btn_festgeld_3" text="Festgeld anlegen: 3 Monate"/>
-        <text name="hw_bank_btn_festgeld_6" text="Festgeld anlegen: 6 Monate"/>
-        <text name="hw_bank_btn_festgeld_12" text="Festgeld anlegen: 12 Monate"/>
         <text name="hw_bank_btn_festgeld_aufloesen" text="Letztes Festgeld vorzeitig auflösen"/>
-        <text name="hw_bank_btn_fahrzeugkredit" text="Fahrzeug finanzieren"/>
 
         <text name="hw_bank_plan_festgeld" text="Festgeld am Ende der Laufzeit"/>
         <text name="hw_bank_plan_verlaengern" text="automatisch verlängern"/>
         <text name="hw_bank_plan_auslaufen" text="auszahlen"/>
 
-        <text name="hw_bank_row_ampel_gruen" text="Grün: Das Konto reicht für die nächsten 3 Monate. Danach bleiben voraussichtlich %s."/>
-        <text name="hw_bank_row_ampel_gelb" text="Gelb: Es wird knapp. Nach den nächsten 3 Monaten bleiben voraussichtlich nur %s."/>
-        <text name="hw_bank_row_ampel_rot" text="Rot: Das Konto reicht nicht für die nächsten 3 Monate. Es fehlen voraussichtlich %s. Jetzt Ware verkaufen oder Ausgaben verschieben."/>
-        <text name="hw_bank_row_faellig_monat" text="Diesen Monat fällig (wird am Monatswechsel gebucht): %s"/>
-        <text name="hw_bank_row_faellig_3" text="Nächste 3 Monate zusammen: %s"/>
-        <text name="hw_bank_row_achtung_sperre" text="Achtung: Kreditsperre. Gleiche das Konto aus (es fehlen %s), dann hebt die Bank die Sperre auf."/>
-        <text name="hw_bank_row_achtung_mahn_1" text="Achtung: Die Bank hat erinnert. Das Konto ist %s über dem erlaubten Minus. Gleiche es bis zum Monatswechsel aus oder verkaufe Ware."/>
-        <text name="hw_bank_row_achtung_mahn_2" text="Achtung: Mahnung. Das Konto ist %s über dem erlaubten Minus. Jeder weitere Monat kostet Mahngebühr und Verzugszins. Gleiche das Konto aus oder verkaufe Ware."/>
-        <text name="hw_bank_row_achtung_mahn_3" text="Achtung: Kreditsperre. Das Konto ist %s über dem erlaubten Minus. Sobald das Konto wieder im Plus ist, ist alles erledigt."/>
+        <text name="hw_bank_row_ampel_gruen" text="Das Konto reicht für die nächsten 3 Monate. Danach bleiben voraussichtlich %s."/>
+        <text name="hw_bank_row_ampel_gelb" text="Es wird knapp: Nach den nächsten 3 Monaten bleiben voraussichtlich nur %s."/>
+        <text name="hw_bank_row_ampel_rot" text="Das Konto reicht nicht für die nächsten 3 Monate. Es fehlen voraussichtlich %s. Jetzt Ware verkaufen oder Ausgaben verschieben."/>
+        <text name="hw_bank_row_faellig_monat" text="Abbuchungen am nächsten Monatswechsel"/>
+        <text name="hw_bank_row_faellig_3" text="Abbuchungen in den nächsten 3 Monaten"/>
         <text name="hw_bank_row_achtung_grenze" text="Achtung: Das Konto ist fast am erlaubten Minus von %s. Darüber mahnt die Bank."/>
         <text name="hw_bank_row_achtung_steuer" text="Achtung: Am nächsten Monatswechsel bucht das Finanzamt %s Steuer ab."/>
 
         <text name="hw_bank_row_antwort" text="%s"/>
-        <text name="hw_bank_row_ueberzug" text="Geduldeter Überzug"/>
+        <text name="hw_bank_row_ueberzug" text="Minus ohne Dispo (geduldet)"/>
         <text name="hw_bank_row_dispo" text="Dispo"/>
-        <text name="hw_bank_row_dispo_sperrfrist" text="Nächster Antrag möglich"/>
+        <text name="hw_bank_row_dispo_sperrfrist" text="Nächster Dispo-Antrag möglich ab"/>
         <text name="hw_bank_row_sollzins" text="Zins fürs Minus (letzter Monat)"/>
-        <text name="hw_bank_row_sollzins_hinweis" text="Zins fürs Minus (nur zur Ansicht)"/>
-        <text name="hw_bank_row_score" text="Zahlungshistorie: %s von 100 Punkten (%s)"/>
-        <text name="hw_bank_row_score_schritt" text="Noch %s Punkte bis %s. Punkte gibt es für pünktlich bezahlte Raten und für sauber abbezahlte Kredite."/>
-        <text name="hw_bank_row_score_rahmen_plus" text="Dank guter Zahlungshistorie ist dein Kreditrahmen %s höher."/>
-        <text name="hw_bank_row_score_rahmen_minus" text="Wegen schwacher Zahlungshistorie ist dein Kreditrahmen %s niedriger."/>
-        <text name="hw_bank_row_score_zins_minus" text="Neue Kredite sind für dich %s Zinspunkte günstiger."/>
-        <text name="hw_bank_row_score_zins_plus" text="Neue Kredite sind für dich %s Zinspunkte teurer."/>
-        <text name="hw_bank_row_score_einfuehrung" text="Einführungsphase: Die Zahlungshistorie wirkt ab Monat %s auf Kreditrahmen und Zins."/>
-        <text name="hw_bank_row_sperre" text="Kreditsperre: Die Bank gibt keinen neuen Kredit, bis das Konto wieder im Plus ist."/>
         <text name="hw_bank_row_guthabenzins" text="Guthabenzins (letzter Monat)"/>
-        <text name="hw_bank_row_guthabenzins_schulden" text="Guthabenzins (letzter Monat)"/>
-        <text name="hw_bank_row_guthabenzins_satz" text="Guthabenzins (letzter Monat)"/>
-        <text name="hw_bank_row_guthabenzins_null" text="Guthabenzins (letzter Monat)"/>
         <text name="hw_bank_row_festgeld" text="Festgeld"/>
-        <text name="hw_bank_row_festgeld_verlaengern" text="Festgeld verlängert sich am Ende von selbst, die Zinsen kommen aufs Konto. Ändern in der Jahresplanung."/>
-        <text name="hw_bank_row_festgeld_auslaufen" text="Festgeld wird am Ende ausgezahlt. Ändern in der Jahresplanung."/>
-        <text name="hw_bank_row_fzk" text="Fahrzeugkredit %s: Rest %s, noch %s Monate"/>
-        <text name="hw_bank_row_fzk_zusage" text="Finanzierungszusage über %s: Das Geld ist auf dem Konto. Kaufe das Fahrzeug in den nächsten %s Monaten, sonst wird daraus ein normaler Hofkredit."/>
+        <text name="hw_bank_row_festgeld_verlaengern" text="Festgeld verlängert sich am Ende von selbst, die Zinsen kommen aufs Konto. Ändern im Hofmanagement."/>
+        <text name="hw_bank_row_festgeld_auslaufen" text="Festgeld wird am Ende ausgezahlt. Ändern im Hofmanagement."/>
         <text name="hw_bank_row_hofkredite" text="Hofkredite"/>
 
-        <text name="hw_bank_klasse_sehrgut" text="Sehr gut"/>
-        <text name="hw_bank_klasse_gut" text="Gut"/>
-        <text name="hw_bank_klasse_mittel" text="Mittel"/>
-        <text name="hw_bank_klasse_schwach" text="Schwach"/>
 
-        <text name="hw_bank_due_raten" text="Raten für %s Hofkredite (Einzelheiten: Bank und Verträge)"/>
-        <text name="hw_bank_due_fzraten" text="Raten für finanzierte Fahrzeuge (%s)"/>
+        <text name="hw_bank_due_raten" text="Raten für %s Hofkredite"/>
+        <text name="hw_bank_due_fzraten" text="Raten für %s finanzierte Fahrzeuge"/>
         <text name="hw_bank_due_sollzins" text="Zins fürs Minus auf dem Konto"/>
         <text name="hw_bank_due_festgeld_zins" text="Festgeld-Zinsen (Festgeld verlängert sich)"/>
         <text name="hw_bank_due_festgeld_frei" text="Festgeld wird frei (mit Zinsen)"/>
-        <text name="hw_bank_due_zusage" text="Finanzierungszusage läuft ab"/>
         <text name="hw_bank_due_steuer" text="Steuer laut Bescheid (Finanzamt)"/>
 
         <text name="hw_bank_rep_sollzins" text="Zinsen fürs Minus auf dem Konto"/>
         <text name="hw_bank_rep_mahngebuehr" text="Mahngebühren der Bank"/>
         <text name="hw_bank_rep_zinsertrag" text="Guthaben- und Festgeldzinsen"/>
 
-        <text name="hw_bank_msg_getilgt" text="Kredit über %s € sauber abbezahlt. Die Bank merkt sich das: deine Zahlungshistorie ist besser geworden."/>
-        <text name="hw_bank_msg_zusage_abgelaufen" text="Die Finanzierungszusage ist ohne Kauf abgelaufen. Der Kredit läuft als normaler Hofkredit weiter."/>
         <text name="hw_bank_msg_festgeld_verlaengert" text="Festgeld über %s € verlängert, %s € Zinsen gutgeschrieben."/>
         <text name="hw_bank_msg_festgeld_frei" text="Festgeld über %s € ausgezahlt, dazu %s € Zinsen."/>
-        <text name="hw_bank_msg_mahn_frei" text="Konto ausgeglichen. Mahnung und Kreditsperre sind erledigt."/>
         <text name="hw_bank_msg_warn_grenze" text="Das Konto ist fast am erlaubten Minus von %s €. Darüber mahnt die Bank. Tipp: Ware verkaufen."/>
-        <text name="hw_bank_msg_mahn_hinweis" text="Hinweis: Das Konto ist %s € über dem erlaubten Minus. Ab Monat %s würde die Bank dafür mahnen."/>
-        <text name="hw_bank_msg_mahn_1" text="Die Bank erinnert: Das Konto ist %s € über dem erlaubten Minus. Gleiche es bis zum nächsten Monatswechsel aus oder verkaufe Ware, dann passiert nichts weiter."/>
-        <text name="hw_bank_msg_mahn_2" text="Mahnung der Bank: Das Konto ist immer noch %s € über dem erlaubten Minus. Mahngebühr %s €, dazu Verzugszins. Gleiche das Konto aus oder verkaufe Ware."/>
-        <text name="hw_bank_msg_mahn_2_lager" text="Mahnung der Bank: Das Konto ist %s € über dem erlaubten Minus, Mahngebühr %s €. Deine Lager sind voll, deshalb gibt es keine Kreditsperre. Verkaufe Ware, dann ist das Konto wieder in Ordnung."/>
-        <text name="hw_bank_msg_mahn_3" text="Kreditsperre: Das Konto ist seit Monaten %s € über dem erlaubten Minus. Mahngebühr %s €. Die Bank gibt keinen neuen Kredit, bis das Konto wieder im Plus ist. Es wird nichts gepfändet."/>
-        <text name="hw_bank_msg_sollzins_hinweis" text="Hinweis: Fürs Minus auf dem Konto wären %s € Zins fällig. Ab Monat %s wird das wirklich gebucht."/>
-        <text name="hw_bank_msg_dispo_mehr" text="Dein Hof wächst: Die Bank erhöht den Dispo auf %s €."/>
-        <text name="hw_bank_msg_dispo_weniger" text="Dein Hof nimmt weniger ein: Die Bank senkt den Dispo auf %s €."/>
+        <text name="hw_bank_msg_dispo_weniger" text="Ihr Hof nimmt weniger ein: Wir senken den Dispo auf %s €."/>
         <text name="hw_bank_msg_steuer_vorwarnung" text="Vorwarnung: Am nächsten Monatswechsel bucht das Finanzamt %s € Steuer ab. Sorge dafür, dass genug Geld auf dem Konto ist."/>
-        <text name="hw_bank_msg_fzk_abgeloest" text="Fahrzeug verkauft: %s € gingen an die Bank, der Fahrzeugkredit ist abgelöst. Ohne Gebühr."/>
-        <text name="hw_bank_msg_fzk_rest" text="Fahrzeug verkauft: %s € gingen an die Bank, ohne Gebühr. Der Rest von %s € läuft als normaler Hofkredit weiter."/>
 
         <text name="hw_bank_antwort_aus" text="Das bietet die Bank im Moment nicht an."/>
         <text name="hw_bank_antwort_fehler" text="Das hat nicht geklappt. Es wurde nichts gebucht. Bitte später noch einmal versuchen."/>
-        <text name="hw_bank_antwort_dispo_ja" text="Dispo bewilligt. Der Rahmen steht oben und wächst mit deinem Hof."/>
-        <text name="hw_bank_antwort_dispo_schon" text="Du hast schon einen Dispo."/>
-        <text name="hw_bank_antwort_dispo_sperrfrist" text="Dispo abgelehnt: Dein letzter Antrag ist noch nicht lange her. Versuch es in ein paar Monaten wieder."/>
-        <text name="hw_bank_antwort_dispo_mahnung" text="Dispo abgelehnt: Die Bank ist mit deinem Zahlungsverhalten im Moment nicht zufrieden. Gleiche das Konto aus, zahle deine Raten pünktlich und versuch es später wieder."/>
-        <text name="hw_bank_antwort_dispo_historie" text="Dispo abgelehnt: Die Bank kennt deinen Hof noch nicht lange genug. Versuch es in einigen Monaten wieder."/>
-        <text name="hw_bank_antwort_dispo_umsatz" text="Dispo abgelehnt: Die Bank sieht zu selten Geld hereinkommen. Verkaufe regelmäßiger und versuch es später wieder."/>
-        <text name="hw_bank_antwort_dispo_entwicklung" text="Dispo abgelehnt: Dein Hof steht heute schlechter da als vor einigen Monaten. Wenn es wieder aufwärts geht, versuch es noch einmal."/>
-        <text name="hw_bank_antwort_fg_ja" text="Festgeld angelegt. Es steht in der Liste oben."/>
+        <text name="hw_bank_antwort_dispo_ja" text="Ihr Dispo ist eingerichtet. Den Rahmen sehen Sie bei Konto und Dispo."/>
+        <text name="hw_bank_antwort_dispo_schon" text="Sie haben bereits einen Dispo."/>
+        <text name="hw_bank_antwort_dispo_sperrfrist" text="Wir haben diesen Monat schon über Ihren Antrag entschieden. Fragen Sie nächsten Monat noch einmal."/>
+        <text name="hw_bank_antwort_dispo_mahnung" text="Solange Zahlungen offen sind oder waren, geben wir keinen Dispo. Gleichen Sie das Konto aus und zahlen Sie pünktlich."/>
+        <text name="hw_bank_antwort_dispo_historie" text="Für einen Dispo braucht Ihr Hof mindestens die Einstufung solide. Zahlen Sie pünktlich und fragen Sie später wieder."/>
+        <text name="hw_bank_antwort_dispo_umsatz" text="Wir sehen bei Ihnen zu selten Geld hereinkommen. Verkaufen Sie regelmäßiger und fragen Sie später wieder."/>
+        <text name="hw_bank_antwort_dispo_entwicklung" text="Ihr Hof steht schlechter da als vor einigen Monaten. Wenn es wieder aufwärts geht, fragen Sie noch einmal."/>
+        <text name="hw_bank_antwort_fg_ja" text="Ihr Festgeld ist angelegt."/>
         <text name="hw_bank_antwort_fg_laufzeit" text="Festgeld gibt es für 3, 6 oder 12 Monate."/>
         <text name="hw_bank_antwort_fg_min" text="Der Betrag ist der Bank für ein Festgeld zu klein."/>
-        <text name="hw_bank_antwort_fg_viele" text="Du hast schon sehr viele Festgelder. Löse erst eines auf."/>
+        <text name="hw_bank_antwort_fg_viele" text="Sie haben schon sehr viele Festgelder. Lösen Sie erst eines auf."/>
         <text name="hw_bank_antwort_fg_geld" text="Dafür ist nicht genug Geld auf dem Konto."/>
-        <text name="hw_bank_antwort_fg_keins" text="Es gibt kein Festgeld, das aufgelöst werden könnte."/>
-        <text name="hw_bank_antwort_fg_aufgeloest" text="Festgeld vorzeitig aufgelöst. Das Geld ist wieder auf dem Konto, Zinsen gibt es dafür keine."/>
-        <text name="hw_bank_antwort_fzk_ja" text="Finanzierung zugesagt. Das Geld ist auf dem Konto. Kaufe jetzt das Fahrzeug."/>
-        <text name="hw_bank_antwort_fzk_eingabe" text="Mit diesem Betrag oder dieser Laufzeit macht die Bank keine Fahrzeugfinanzierung."/>
-        <text name="hw_bank_antwort_fzk_offen" text="Du hast schon eine offene Finanzierungszusage. Kaufe erst dieses Fahrzeug."/>
-        <text name="hw_bank_antwort_fzk_sperre" text="Die Bank lehnt ab: Es gilt eine Kreditsperre. Gleiche erst das Konto aus."/>
-        <text name="hw_bank_antwort_fzk_laufzeit" text="Die Bank lehnt ab: Die Raten wären für deinen Hof im Moment zu hoch. Mit einer längeren Laufzeit könnte es klappen."/>
-        <text name="hw_bank_antwort_fzk_betrag" text="Die Bank lehnt ab: Dein Hof trägt gerade nicht noch mehr Raten. Versuch es mit einem kleineren Betrag oder später, wenn der Hof mehr einnimmt oder ein Kredit abbezahlt ist."/>
-        <text name="hw_bank_antwort_fzk_sicherheit" text="Die Bank lehnt ab: Die Sicherheiten deines Hofs reichen dafür nicht. Versuch es mit einem kleineren Betrag."/>
+        <text name="hw_bank_antwort_fg_keins" text="Dieses Festgeld gibt es nicht (mehr). Es wurde nichts aufgelöst."/>
+        <text name="hw_bank_antwort_fg_aufgeloest" text="Festgeld vorzeitig aufgelöst. Das Geld ist wieder auf Ihrem Konto, Zinsen gibt es dafür keine."/>
         <text name="hw_bank_btn_festgeld_neu" text="Festgeld anlegen"/>
         <text name="hw_bank_wahl_betrag" text="Welcher Betrag?"/>
         <text name="hw_bank_wahl_laufzeit" text="Welche Laufzeit?"/>
@@ -130,69 +84,49 @@
         <text name="hw_bank_fin_z_kauf" text="Kaufpreis und Kaufmonat"/>
         <text name="hw_bank_fin_z_anzahlung" text="Anzahlung"/>
         <text name="hw_bank_fin_z_verpasst" text="Nicht abbuchbare Raten"/>
-        <text name="hw_bank_fin_z_verkauf_plus" text="Davon bleiben dir nach der Ablösung etwa"/>
+        <text name="hw_bank_fin_z_verkauf_plus" text="Nach Ablösung bleiben dir etwa"/>
         <text name="hw_bank_fin_z_verkauf_minus" text="Zusätzlich vom Konto nötig etwa"/>
         <text name="hw_bank_fin_btn_sonder" text="Sondertilgung"/>
         <text name="hw_bank_fin_btn_abloesen" text="Komplett ablösen"/>
         <text name="hw_bank_fin_sonder_frage" text="Wie viel möchtest du zusätzlich tilgen?"/>
-        <text name="hw_bank_fin_ja" text="Die Bank hat die Finanzierung angenommen.&#10;&#10;%s steht beim Händler bereit.&#10;Anzahlung %s wurde abgebucht.&#10;Rate %s im Monat, %d Monate.&#10;Vertragsgebühr %s.&#10;&#10;Die Bank: %s"/>
-        <text name="hw_bank_fin_nein" text="Die Bank lehnt ab: Deine Zahlungshistorie ist ihr zurzeit zu schwach. Zahl deine Raten und Rechnungen eine Weile pünktlich, dann sieht es besser aus."/>
-        <text name="hw_bank_fin_nein_laufzeit" text="Die Bank lehnt so ab: Sie hat deine laufenden Raten für Hofkredit und Fahrzeugfinanzierungen und diese neue Rate zusammengerechnet. Im Vergleich zu den Einnahmen deines Hofs ist ihr das zu viel. Mit einer längeren Laufzeit oder mehr Anzahlung wird die Rate kleiner; dann könnte es klappen."/>
-        <text name="hw_bank_fin_nein_mahnung" text="Die Bank finanziert zurzeit nichts: Erst das Konto ausgleichen und die Mahnung erledigen."/>
+        <text name="hw_bank_fin_nein" text="Die Bank finanziert dieses Gerät mit diesen Angaben nicht. Mehr Anzahlung oder ein günstigeres Gerät helfen."/>
         <text name="hw_bank_fin_anzahlung" text="Für Anzahlung und Vertragsgebühr ist nicht genug Geld auf dem Konto."/>
-        <text name="hw_bank_fin_klein" text="Der Betrag ist der Bank zu klein für eine Finanzierung. Bitte normal kaufen."/>
-        <text name="hw_bank_fin_viele" text="Du hast schon so viele Finanzierungen, wie die Bank erlaubt. Löse erst eine ab."/>
         <text name="hw_bank_fin_aus" text="Fahrzeugfinanzierung ist auf diesem Server abgeschaltet."/>
         <text name="hw_bank_fin_fehler" text="Bei der Bank ist etwas schiefgegangen – das liegt nicht an dir. Es wurde nichts abgebucht. Bitte das Kauffenster neu öffnen und noch einmal anfragen; wenn es wieder passiert, sag dem Server-Betreiber Bescheid."/>
         <text name="hw_bank_fin_wartet" text="Die Bank bearbeitet gerade eine andere Finanzierung. Bitte gleich noch einmal versuchen."/>
-        <text name="hw_bank_fin_kein_platz" text="Finanzierung angenommen, aber beim Händler ist kein Platz frei. Es wurde nichts abgebucht. Bitte Platz schaffen und noch einmal finanzieren."/>
         <text name="hw_bank_fin_fertig" text="Finanzierung abbezahlt: %s gehört jetzt ganz dir."/>
-        <text name="hw_bank_fin_verpasst" text="Die Rate für %s (%s) konnte nicht abgebucht werden. Das verschlechtert deine Zahlungshistorie. Bitte für Guthaben sorgen."/>
         <text name="hw_bank_fin_sonder_ok" text="Sondertilgung %s gebucht. Restsumme %s, noch %d Monate bei gleicher Rate."/>
         <text name="hw_bank_fin_sonder_geld" text="Für diese Sondertilgung ist nicht genug Geld auf dem Konto."/>
         <text name="hw_bank_fin_verkauf_nein" text="Verkauf nicht möglich: Das Fahrzeug ist finanziert. Restsumme %s, Erlös etwa %s – es fehlen %s. Erst Geld beschaffen oder die Finanzierung zu Ende zahlen."/>
         <text name="hw_bank_fin_verkauf_ok" text="Finanziertes Fahrzeug verkauft: Erlös %s, davon %s an die Bank. Dir bleiben %s."/>
         <text name="hw_bank_fin_verkauf_diff" text="Finanziertes Fahrzeug verkauft: Erlös %s, Restsumme %s an die Bank. Die Differenz von %s wurde vom Konto abgebucht."/>
-        <text name="hw_bank_fin_abbau" text="Hofwirtschaft wird abgebaut: Die Restsumme der Finanzierung für %s (%s) wurde abgebucht."/>
         <text name="hw_bank_fin_vf_kopf" text="Dieses Fahrzeug ist finanziert.&#10;Offene Finanzierung: %s&#10;Verkaufserlös: %s"/>
         <text name="hw_bank_fin_vf_plus" text="Die Bank bekommt ihre Restsumme, du bekommst %s ausgezahlt."/>
         <text name="hw_bank_fin_vf_minus" text="Der Erlös reicht nicht: Du zahlst %s Differenz von deinem Konto."/>
         <text name="hw_bank_fin_vf_konto" text="Dein Kontostand: %s"/>
         <text name="hw_bank_fin_vf_frage" text="Jetzt verkaufen und die Finanzierung ablösen?"/>
         <text name="hw_bank_fin_vf_fehlt" text="Dafür fehlen dir %s. Der Verkauf ist jetzt nicht möglich – erst Geld beschaffen oder die Finanzierung weiter abzahlen."/>
-        <text name="hw_bank_due_rate_1" text="Rate für deinen Hofkredit (Einzelheiten: Bank und Verträge)"/>
+        <text name="hw_bank_due_rate_1" text="Rate für deinen Hofkredit"/>
         <text name="hw_bank_titel_historie" text="Einstufung der Bank"/>
-        <text name="hw_bank_text_historie" text="Die Bank führt über deinen Hof eine Akte. Daraus und aus deinen Zahlen ergibt sich, was sie dir zutraut. Schlechtes verblasst mit der Zeit."/>
+        <text name="hw_bank_text_historie" text="Die Bank führt über deinen Hof eine Akte. Daraus und aus deinen Zahlen ergibt sich, was sie dir zutraut. Sie rechnet mit den letzten zwölf Monaten; Schlechtes verblasst mit der Zeit."/>
         <text name="hw_bank_titel_festgeld" text="Festgeld"/>
-        <text name="hw_bank_text_festgeld" text="Geld fest anlegen und Zinsen bekommen. Du wählst erst den Betrag, dann die Laufzeit (3, 6 oder 12 Monate). Wer vorzeitig auflöst, verliert die Zinsen."/>
+        <text name="hw_bank_text_festgeld" text="Geld fest anlegen und Zinsen bekommen. Du wählst erst den Betrag, dann die Laufzeit (3, 6 oder 12 Monate). Wer vorzeitig auflöst, verliert die Zinsen. Für die Bank zählt nur Festgeld als Rücklage, nicht das Geld auf dem Konto."/>
         <text name="hw_bank_titel_hofkredite" text="Hofkredite"/>
-        <text name="hw_bank_text_hofkredite" text="Hofkredite nimmst du auf der Kredit-Seite der Bank im Spielmenü auf und zahlst sie dort zurück. Hier siehst du nur die Summe."/>
         <text name="hw_bank_row_hofkredite_keine" text="Du hast keinen Hofkredit."/>
         <text name="hw_bank_fin_z_verkauf" text="Verkaufserlös heute etwa"/>
         <text name="hw_bank_fin_keine" text="Du hast kein finanziertes Fahrzeug. Finanzieren kannst du im Laden: Fahrzeug auswählen und im Kauffenster auf Finanzieren klicken."/>
-        <text name="hw_bank_fin_recht" text="Du hast in diesem Hof nicht das Recht, Fahrzeuge zu kaufen. Der Hofbesitzer kann es dir geben."/>
-        <text name="hw_bank_fin_recht_geld" text="Du hast in diesem Hof nicht das Recht, Geld zu überweisen. Der Hofbesitzer kann es dir geben."/>
+        <text name="hw_bank_fin_recht" text="Du hast in diesem Hof nicht das Recht, Fahrzeuge zu kaufen. Der Hofleiter kann es dir geben."/>
+        <text name="hw_bank_fin_recht_geld" text="Du hast in diesem Hof nicht das Recht, Geld zu überweisen. Der Hofleiter kann es dir geben."/>
         <text name="hw_bank_fin_regeln" text="Die Serverregeln erlauben deinem Hof den Kauf dieses Fahrzeugs nicht – auch nicht per Finanzierung."/>
         <text name="hw_bank_fin_geaendert" text="Preis oder Ausstattung haben sich geändert – die Bank rechnet anders als dein Fenster. Es wurde nichts abgebucht. Bitte das Kauffenster schließen, neu öffnen und noch einmal anfragen."/>
-        <text name="hw_bank_fin_gross" text="So viel finanziert die Bank für ein einzelnes Fahrzeug nicht (höchstens %s). Mehr Anzahlung hilft."/>
-        <text name="hw_bank_fin_summe" text="Mit dieser Finanzierung wären deine Fahrzeugschulden höher, als die Bank erlaubt (höchstens %s). Erst tilgen oder mehr anzahlen."/>
-        <text name="hw_bank_fin_neu" text="Die Bank kennt deinen Hof noch nicht lange genug. Bis dahin verlangt sie bei jeder Finanzierung mindestens %s %% Anzahlung."/>
-        <text name="hw_bank_fin_risiko" text="Die Bank lehnt ab: Zusammen mit deinen laufenden Finanzierungen wäre ihr das Risiko zu hoch, falls dein Hof nicht mehr zahlen kann. Das hilft: mehr Anzahlung, ein günstigeres Fahrzeug – oder erst mehr von den laufenden Finanzierungen abzahlen."/>
-        <text name="hw_bank_fin_risiko_erste" text="Die Bank lehnt ab: Für deinen Hof ist ihr dieser Betrag ohne mehr Sicherheit zu riskant. Das hilft: mehr Anzahlung oder ein günstigeres Fahrzeug."/>
-        <text name="hw_bank_fin_nein_raten" text="Die Bank lehnt ab: Sie hat deine laufenden Raten für Hofkredit und Fahrzeugfinanzierungen und diese neue Rate zusammengerechnet. Im Vergleich zu den Einnahmen deines Hofs ist ihr das zu viel. Das hilft: mehr Anzahlung, ein günstigeres Fahrzeug, erst etwas tilgen – oder später noch einmal anfragen, wenn der Hof mehr einnimmt."/>
         <text name="hw_bank_fin_unbekannt" text="Die Bank kann dieses Fahrzeug nicht finanzieren: Der Server findet es in seinem Laden nicht. Bitte normal kaufen und dem Server-Betreiber Bescheid sagen."/>
         <text name="hw_bank_fin_angebot_weg" text="Dieses Gebrauchtangebot gibt es nicht mehr oder es hat sich geändert. Bitte die Gebrauchtangebote neu öffnen."/>
-        <text name="hw_bank_fin_mahnung" text="Mahnung der Bank: Für %s sind zwei Raten in Folge offen. Bis sie bezahlt sind, gibt es keine neue Finanzierung. Bei der dritten offenen Rate sperrt die Bank alle Kredite, bei der vierten holt sie das Fahrzeug ab und versteigert es."/>
-        <text name="hw_bank_fin_sperre" text="Letzte Warnung der Bank: Für %s sind drei Raten in Folge offen. Die Bank gibt dir keine Kredite und keine Finanzierung mehr.&#10;&#10;Ist beim nächsten Monatswechsel wieder keine Rate bezahlt, holt die Bank das Fahrzeug ab und versteigert es weit unter Wert – mit allem, was geladen ist. Was dann von der Finanzierung noch offen ist, musst du weiter abzahlen.&#10;&#10;Sorg jetzt für Geld auf dem Konto."/>
-        <text name="hw_bank_fin_sperre_ohne" text="Kreditsperre: Für %s sind drei Raten in Folge offen. Die Bank gibt keine Kredite und keine Finanzierung mehr, bis wieder eine Rate bezahlt ist."/>
         <text name="hw_bank_fin_pfand" text="Die Bank hat %s abgeholt und versteigert.&#10;&#10;Erlös der Versteigerung: %s. Er wurde von deiner Finanzierung abgezogen.&#10;Es bleiben %s Schulden – die Raten laufen weiter, bis alles bezahlt ist."/>
         <text name="hw_bank_fin_pfand_fertig" text="Die Bank hat %s abgeholt und versteigert.&#10;&#10;Erlös der Versteigerung: %s. Damit ist die Finanzierung bezahlt; %s wurden dir ausgezahlt."/>
         <text name="hw_bank_fin_pfand_wartet" text="Die Bank holt %s ab, weil die Raten nicht bezahlt wurden. Stell das Fahrzeug ab, steig aus und häng alle Geräte ab – die Bank nimmt es mit, sobald es frei ist."/>
         <text name="hw_bank_fin_pfand_weg" text="Die Bank wollte %s abholen, aber das Fahrzeug gibt es nicht mehr. Die Schulden von %s bleiben bestehen – die Raten laufen weiter, bis alles bezahlt ist."/>
         <text name="hw_bank_fin_z_pfand" text="Von der Bank versteigert – nur noch Restschuld"/>
         <text name="hw_bank_fin_z_pfand_wartet" text="Die Bank holt das Fahrzeug, sobald es frei ist"/>
-        <text name="hw_bank_fin_nein_neu_raten" text="Die Bank lehnt ab: Sie kennt die Einnahmen deines Hofs noch nicht. Bis dahin rechnet sie nur deine Fahrzeugfinanzierungen zusammen – die laufenden und diese neue – und erlaubt dafür nur eine begrenzte Summe an Monatsraten. Die wäre hiermit überschritten. Das hilft: mehr Anzahlung, ein günstigeres Fahrzeug oder erst eine laufende Finanzierung ablösen."/>
-        <text name="hw_bank_fin_nein_neu_laufzeit" text="Die Bank lehnt so ab: Sie kennt die Einnahmen deines Hofs noch nicht. Bis dahin rechnet sie nur deine Fahrzeugfinanzierungen zusammen – die laufenden und diese neue – und erlaubt dafür nur eine begrenzte Summe an Monatsraten. Mit einer längeren Laufzeit oder mehr Anzahlung wird die Rate kleiner; dann könnte es klappen."/>
         <!-- neue Bonitaet (ab 0.3.99): Antworten der Bank, Einstufung, Akte. Keine Zahl der Bank. -->
         <text name="hw_bank_bon_eins" text="%s"/>
         <text name="hw_bank_bon_zwei" text="%s&#10;&#10;%s"/>
@@ -209,9 +143,9 @@
         <text name="hw_bank_bon_g_min" text="Für so kleine Beträge lohnt kein Kreditvertrag. Zahlen Sie das Gerät bar."/>
         <text name="hw_bank_bon_g_max" text="So große Beträge finanzieren wir nicht in einem Vertrag. Es hilft: mehr anzahlen."/>
         <text name="hw_bank_bon_g_hof" text="Ihr Hofkredit lastet den Betrieb %s zu stark aus. Es hilft: den Hofkredit abbauen oder einige Monate höhere Erträge zeigen."/>
-        <text name="hw_bank_bon_g_raten" text="Ihre laufenden Finanzierungen lassen dafür %s keinen Platz. Es hilft: eine davon zuerst abzahlen oder ein kleineres Gerät wählen."/>
+        <text name="hw_bank_bon_g_raten" text="Ihre laufenden Finanzierungen füllen den Spielraum Ihres Betriebs bereits. Es hilft: eine davon zuerst abzahlen oder ein kleineres Gerät wählen."/>
         <text name="hw_bank_bon_g_gross" text="Dieses Gerät ist für Ihren Betrieb derzeit %s zu groß. Es hilft: mehr anzahlen oder kleiner kaufen."/>
-        <text name="hw_bank_bon_g_einnahmen" text="Wir sehen bei Ihnen noch zu wenig regelmäßige Einnahmen. Es hilft: Erträge über unser Konto zeigen – oder Rücklagen bei uns fest anlegen."/>
+        <text name="hw_bank_bon_g_einnahmen" text="Wir sehen bei Ihnen noch zu wenig regelmäßige Einnahmen. Es hilft: Erträge über unser Konto zeigen oder Rücklagen als Festgeld bei uns anlegen. Geld auf dem Konto allein zählt nicht als Rücklage."/>
         <text name="hw_bank_bon_g_kritisch" text="Nach dem, was vorgefallen ist, sind wir vorsichtig. Kleine, gut angezahlte Geschäfte machen wir weiterhin – darüber bauen Sie Vertrauen wieder auf."/>
         <text name="hw_bank_bon_g_ausweg" text="Wir sind Ihnen zuletzt schon mehrfach entgegengekommen. Im Moment ist das genug. Es hilft: Zeit und pünktliche Raten."/>
         <text name="hw_bank_fin_z_wer" text="Abgeschlossen von"/>
@@ -226,39 +160,29 @@
         <text name="hw_bank_tendenz_haelt" text="hält"/>
         <text name="hw_bank_tendenz_faellt" text="fällt"/>
         <text name="hw_bank_row_sonder" text="Bis das ausgeglichen ist, macht die Bank kein neues Geschäft."/>
-        <text name="hw_bank_row_hk_frei" text="Hofkredit-Spielraum: frei."/>
-        <text name="hw_bank_row_hk_eng" text="Hofkredit-Spielraum: eng."/>
-        <text name="hw_bank_row_hk_zu" text="Hofkredit-Spielraum: ausgeschöpft. Es hilft: Schulden abbauen oder höhere Erträge."/>
-        <text name="hw_bank_row_akte" text="Aus deiner Akte bei der Bank:"/>
-        <text name="hw_bank_akte_leer" text="– Die Akte ist noch dünn. Die Bank kennt dich kaum."/>
-        <text name="hw_bank_akte_serie" text="– zahlt pünktlich"/>
-        <text name="hw_bank_akte_serie_lang" text="– zahlt seit Langem verlässlich"/>
-        <text name="hw_bank_akte_beendet" text="– hat einen Kredit sauber zurückgezahlt"/>
-        <text name="hw_bank_akte_gefangen" text="– hat sich nach einer schwierigen Zeit gefangen"/>
-        <text name="hw_bank_akte_alter" text="– langjähriger Kunde"/>
-        <text name="hw_bank_akte_kennen" text="– wir kennen uns"/>
-        <text name="hw_bank_akte_waechst" text="– der Betrieb wächst"/>
-        <text name="hw_bank_akte_sinkt" text="– die Umsätze gehen zurück"/>
-        <text name="hw_bank_akte_stetig" text="– regelmäßige Einnahmen"/>
-        <text name="hw_bank_akte_konto" text="– Konto oft im Minus"/>
-        <text name="hw_bank_akte_viele" text="– viele neue Verträge in kurzer Zeit"/>
-        <text name="hw_bank_akte_ruecklage" text="– hat Rücklagen bei uns"/>
-        <text name="hw_bank_akte_hk_ab" text="– baut den Hofkredit ab"/>
-        <text name="hw_bank_akte_hk_auf" text="– hat den Hofkredit aufgestockt"/>
-        <text name="hw_bank_akte_kuendigung_offen" text="– Vertrag gekündigt, Zahlungen noch offen"/>
-        <text name="hw_bank_akte_kuendigung" text="– Vertrag gekündigt, inzwischen erledigt (verliert mit der Zeit an Gewicht)"/>
-        <text name="hw_bank_akte_rueckgabe" text="– hat ein Fahrzeug zurückgegeben"/>
+        <text name="hw_bank_akte_leer" text="Die Akte ist noch dünn. Die Bank kennt den Hof kaum."/>
+        <text name="hw_bank_akte_serie" text="zahlt pünktlich"/>
+        <text name="hw_bank_akte_serie_lang" text="zahlt seit Langem verlässlich"/>
+        <text name="hw_bank_akte_beendet" text="hat einen Kredit sauber zurückgezahlt"/>
+        <text name="hw_bank_akte_gefangen" text="hat sich nach einer schwierigen Zeit gefangen"/>
+        <text name="hw_bank_akte_alter" text="langjähriger Kunde"/>
+        <text name="hw_bank_akte_kennen" text="die Bank kennt den Hof schon länger"/>
+        <text name="hw_bank_akte_waechst" text="der Betrieb wächst"/>
+        <text name="hw_bank_akte_sinkt" text="die Umsätze gehen zurück"/>
+        <text name="hw_bank_akte_stetig" text="regelmäßige Einnahmen"/>
+        <text name="hw_bank_akte_konto" text="Konto oft im Minus"/>
+        <text name="hw_bank_akte_viele" text="viele neue Verträge in kurzer Zeit"/>
+        <text name="hw_bank_akte_ruecklage" text="hat Rücklagen bei uns"/>
+        <text name="hw_bank_akte_hk_ab" text="baut den Hofkredit ab"/>
+        <text name="hw_bank_akte_hk_auf" text="hat den Hofkredit aufgestockt"/>
+        <text name="hw_bank_akte_kuendigung_offen" text="Vertrag gekündigt, Zahlungen noch offen"/>
+        <text name="hw_bank_akte_kuendigung" text="Vertrag gekündigt, inzwischen erledigt (verliert mit der Zeit an Gewicht)"/>
+        <text name="hw_bank_akte_rueckgabe" text="hat ein Fahrzeug zurückgegeben"/>
         <!-- ab 0.4.90: Rueckstand, Mahnleiter, Rueckgabe, Bankgespraech, Bankpost, Jahresgespraech, Dispo, Steuerberater -->
-        <text name="hw_bank_antwort_fg_gebunden" text="Dieses Festgeld ist gebunden: Die Bank hat sich bei einer deiner Finanzierungen darauf gestützt. Es wird frei, wenn dieser Vertrag bezahlt ist."/>
+        <text name="hw_bank_antwort_fg_gebunden" text="Dieses Festgeld ist gebunden: Wir haben uns bei einer Ihrer Finanzierungen darauf gestützt. Es wird frei, wenn dieser Vertrag bezahlt ist."/>
         <text name="hw_bank_vz_festgeld" text="Dein Konto reichte nicht. Die Bank hat %s aus deinem Festgeld genommen."/>
         <text name="hw_bank_vz_plan_fertig" text="Restschuld für %s bezahlt. Damit ist das erledigt."/>
         <text name="hw_bank_vz_0" text="Die Bank: Alles ausgeglichen. Es gibt wieder neues Geschäft."/>
-        <text name="hw_bank_vz_1" text="Die Bank: Eine Zahlung konnten wir nicht einziehen. Bitte sorgen Sie bis zum Monatsende für Deckung – dann bleibt das ohne Folgen."/>
-        <text name="hw_bank_vz_2" text="Mahnung der Bank.&#10;&#10;Es sind weiter Zahlungen offen. Wir berechnen eine Gebühr von %s und machen vorerst kein neues Geschäft.&#10;&#10;Reden Sie mit uns: Eine Pause oder eine längere Laufzeit ist besser als weiterer Rückstand. In Ihrer Akte steht davon nichts."/>
-        <text name="hw_bank_vz_3" text="Letzte Warnung der Bank.&#10;&#10;Ihr Dispo ist gekündigt. Gleichen Sie den Rückstand aus oder geben Sie das Fahrzeug freiwillig zurück.&#10;&#10;Sonst kündigen wir den Vertrag und holen das Fahrzeug – und das steht dann lange in Ihrer Akte."/>
-        <text name="hw_bank_vz_3_konto" text="Letzte Warnung der Bank.&#10;&#10;Ihr Konto ist seit Monaten weiter überzogen, als wir dulden. Ihr Dispo ist gekündigt. Bis das Konto wieder im erlaubten Bereich ist, machen wir kein neues Geschäft."/>
-        <text name="hw_bank_vz_5" text="Die Bank: Ihr Ratenplan wird nicht bedient. Wir haben %s Ihrer Einnahmen einbehalten und tun das weiter, bis der Rückstand weg ist."/>
-        <text name="hw_bank_vz_verwertung" text="Die Bank: Ihr Konto ist seit Monaten weit überzogen. Wir haben %s verwertet und %s gutgeschrieben."/>
         <text name="hw_bank_vz_zahlen_geld" text="Für den Rückstand von %s ist nicht genug Guthaben auf dem Konto."/>
         <text name="hw_bank_vz_rueckgabe_fehlt" text="%s ist gerade nicht auffindbar. Versuch es gleich noch einmal."/>
         <text name="hw_bank_fin_z_rueckgabe_info" text="Rückgabe: Bank rechnet etwa an"/>
@@ -273,8 +197,6 @@
         <text name="hw_bank_vz_gespraech_spaet" text="Dafür ist es zu spät: Die Bank hat schon die letzte Warnung geschickt."/>
         <text name="hw_bank_vz_pause_rueck" text="Eine Pause gibt es nur ohne Rückstand. Mit Rückstand hilft die längere Laufzeit."/>
         <text name="hw_bank_vz_pause_ok" text="Die Bank: Einverstanden. Für %s zahlen Sie %d Monate lang nur die Zinsen. Die Laufzeit verlängert sich entsprechend."/>
-        <text name="hw_bank_vz_strecken_geld" text="Für die Gebühr von %s reicht das Konto nicht."/>
-        <text name="hw_bank_vz_strecken_ok" text="Die Bank: Einverstanden. Für %s gilt ab jetzt die Rate %s über etwa %d Monate, mit etwas höherem Zins. Ein Rückstand ist darin aufgegangen. Gebühr: %s."/>
         <text name="hw_bank_fin_z_rueck" text="Rückstand (wird zuerst eingezogen)"/>
         <text name="hw_bank_fin_z_plan" text="Restschuld ohne Fahrzeug, feste Raten"/>
         <text name="hw_bank_fin_z_pause" text="Tilgungspause, Monate übrig"/>
@@ -285,11 +207,11 @@
         <text name="hw_bank_btn_rueckstand_alle" text="Alle Rückstände jetzt zahlen"/>
         <text name="hw_bank_btn_dispo_halbieren" text="Dispo halbieren"/>
         <text name="hw_bank_btn_dispo_kuendigen" text="Dispo zurückgeben"/>
-        <text name="hw_bank_antwort_dispo_keiner" text="Du hast keinen Dispo."/>
-        <text name="hw_bank_antwort_dispo_minus" text="Das geht erst, wenn dein Konto nicht tiefer im Minus ist, als danach erlaubt wäre."/>
-        <text name="hw_bank_antwort_dispo_weg" text="Dein Dispo ist zurückgegeben. Das gibt dir mehr Platz für Fahrzeugfinanzierungen."/>
-        <text name="hw_bank_antwort_dispo_halb" text="Dein Dispo ist halbiert. Das gibt dir mehr Platz für Fahrzeugfinanzierungen."/>
-        <text name="hw_bank_row_ueberzug_dazu" text="Darüber hinaus geduldet"/>
+        <text name="hw_bank_antwort_dispo_keiner" text="Sie haben keinen Dispo."/>
+        <text name="hw_bank_antwort_dispo_minus" text="Das geht erst, wenn Ihr Konto nicht tiefer im Minus ist, als danach erlaubt wäre."/>
+        <text name="hw_bank_antwort_dispo_weg" text="Ihr Dispo ist zurückgegeben. Das gibt Ihnen mehr Platz für Finanzierungen."/>
+        <text name="hw_bank_antwort_dispo_halb" text="Ihr Dispo ist halbiert. Das gibt Ihnen mehr Platz für Finanzierungen."/>
+        <text name="hw_bank_row_ueberzug_dazu" text="Minus darüber hinaus (geduldet)"/>
         <text name="hw_bank_row_dispo_kuerzung" text="Angekündigte Kürzung"/>
         <text name="hw_bank_row_stufe_1" text="Erinnerung der Bank: %s offen. Wer bis zum Monatswechsel ausgleicht, hat keine Folgen."/>
         <text name="hw_bank_row_stufe_2" text="Mahnung: %s offen. Kein neues Geschäft, bis das ausgeglichen ist."/>
@@ -301,27 +223,27 @@
         <text name="hw_bank_post_zeile" text="%s"/>
         <text name="hw_bank_post_leer" text="Noch keine Post."/>
         <text name="hw_bank_post_monat" text="Eingezogen: %d Raten, zusammen %s."/>
-        <text name="hw_bank_post_monat_geplatzt" text="Eingezogen: %d Raten, zusammen %s. Nicht einziehbar: %d – das ist jetzt Rückstand."/>
-        <text name="hw_bank_post_note_auf" text="Die Bank stuft dich besser ein: jetzt %s."/>
-        <text name="hw_bank_post_note_ab" text="Die Bank stuft dich schlechter ein: jetzt %s."/>
-        <text name="hw_bank_post_akte" text="Neu in deiner Akte: %s"/>
-        <text name="hw_bank_post_ende" text="Letzte Rate bezahlt – %s gehört jetzt dir. So etwas merkt sich die Bank."/>
+        <text name="hw_bank_post_monat_geplatzt" text="Wir konnten nicht alles einziehen: %s Zahlungen sind jetzt Rückstand. Eingezogen wurden %s Raten, zusammen %s."/>
+        <text name="hw_bank_post_note_auf" text="Wir stufen Sie jetzt besser ein: %s (vorher %s)."/>
+        <text name="hw_bank_post_note_ab" text="Wir stufen Sie jetzt schlechter ein: %s (vorher %s)."/>
+        <text name="hw_bank_post_akte" text="Neu in Ihrer Akte: %s."/>
+        <text name="hw_bank_post_ende" text="Letzte Rate bezahlt – %s gehört jetzt Ihnen. So etwas merken wir uns."/>
         <text name="hw_bank_post_gefangen" text="Die Bank: Nach der schwierigen Zeit haben Sie wieder einen Kredit sauber zurückgezahlt. Das zählt."/>
         <text name="hw_bank_post_hk" text="Die Bank: Ihr Hofkredit ist spürbar kleiner geworden. Das gibt Ihnen wieder mehr Luft."/>
         <text name="hw_bank_post_hk_fertig" text="Die Bank: Ihr Hofkredit ist abbezahlt. Glückwunsch."/>
-        <text name="hw_bank_post_dispo" text="Dispo eingerichtet: %s. Er wächst mit deinem Betrieb – oder schrumpft."/>
-        <text name="hw_bank_post_dispo_mehr" text="Jahresgespräch: Dein Dispo steigt auf %s."/>
-        <text name="hw_bank_post_dispo_weniger" text="Jahresgespräch: Dein Dispo sinkt auf %s, wirksam ab %s."/>
-        <text name="hw_bank_post_dispo_ende" text="Jahresgespräch: Die Bank kündigt deinen Dispo (%s), wirksam ab %s."/>
+        <text name="hw_bank_post_dispo" text="Ihr Dispo ist eingerichtet: %s, Zins %s im Jahr. Er wächst mit Ihrem Betrieb – oder schrumpft."/>
+        <text name="hw_bank_post_dispo_mehr" text="Jahresgespräch: Ihr Dispo steigt auf %s."/>
+        <text name="hw_bank_post_dispo_weniger" text="Jahresgespräch: Ihr Dispo sinkt auf %s, wirksam ab %s."/>
+        <text name="hw_bank_post_dispo_ende" text="Jahresgespräch: Wir kündigen Ihren Dispo (%s), wirksam ab %s."/>
         <text name="hw_bank_post_jahr_gut" text="Jahresgespräch mit der Bank.&#10;&#10;Ein gutes Jahr. Einstufung: %s.&#10;Uns gefällt:&#10;%s&#10;Uns stört noch:&#10;%s"/>
         <text name="hw_bank_post_jahr_schlecht" text="Jahresgespräch mit der Bank.&#10;&#10;Kein leichtes Jahr. Einstufung: %s.&#10;Uns gefällt:&#10;%s&#10;Uns stört:&#10;%s"/>
         <text name="hw_bank_post_jahr_nichts" text="– im Moment nichts Besonderes"/>
         <text name="hw_bank_post_abzug" text="Die Bank: Sie haben Rücklagen abgezogen, auf die wir uns bei Ihrem Kredit gestützt haben. Das vermerken wir."/>
-        <text name="hw_bank_akte_unterlagen" text="– Unterlagen vollständig"/>
-        <text name="hw_bank_akte_gewinn" text="– schreibt Gewinn"/>
-        <text name="hw_bank_akte_verlust" text="– schreibt Verlust"/>
-        <text name="hw_bank_akte_aufschub" text="– hat um Aufschub gebeten"/>
-        <text name="hw_bank_akte_abzug" text="– hat Rücklagen abgezogen"/>
+        <text name="hw_bank_akte_unterlagen" text="Unterlagen vollständig"/>
+        <text name="hw_bank_akte_gewinn" text="schreibt Gewinn"/>
+        <text name="hw_bank_akte_verlust" text="schreibt Verlust"/>
+        <text name="hw_bank_akte_aufschub" text="hat um Aufschub gebeten"/>
+        <text name="hw_bank_akte_abzug" text="hat Rücklagen abgezogen"/>
         <text name="hw_bank_sb_ohne" text="Mit einem Steuerberater erfährst du hier, wie die Bank deinen Hof sieht."/>
         <text name="hw_bank_sb_gut" text="Die Bank sieht dich eher gut."/>
         <text name="hw_bank_sb_mittel" text="Die Bank sieht dich mittel."/>
@@ -344,24 +266,18 @@
         <text name="hw_bank_sb_luft_keine" text="Für neue Raten ist keine Luft."/>
         <text name="hw_bank_sb_nah" text="Du stehst kurz vor der nächsten Stufe."/>
         <text name="hw_bank_k_antwort" text="Letzte Antwort der Bank"/>
-        <text name="hw_bank_k_dispo" text="Dispo und Überziehen"/>
-        <text name="hw_bank_k_guthaben" text="Zinsen auf dein Guthaben"/>
         <text name="hw_bank_k_einstufung" text="Deine Einstufung"/>
         <text name="hw_bank_k_akte" text="Aus deiner Akte"/>
         <text name="hw_bank_k_sb" text="Dein Steuerberater"/>
         <text name="hw_bank_k_verkauf" text="Bei Verkauf oder Rückgabe"/>
-        <text name="hw_bank_post_kopf" text="%s"/>
-        <text name="hw_bank_row_dispo_keiner" text="Dispo"/>
-        <text name="hw_bank_w_dispo" text="bis %s, %s %% Zins"/>
-        <text name="hw_bank_w_ueberzug" text="bis %s, %s %% Zins"/>
-        <text name="hw_bank_w_kuerzung" text="%s (in %s Monaten)"/>
+        <text name="hw_bank_w_dispo" text="bis %s, Zins %s"/>
+        <text name="hw_bank_w_ueberzug" text="bis %s, Zins %s"/>
+        <text name="hw_bank_w_kuerzung" text="auf %s ab %s"/>
         <text name="hw_bank_w_keiner" text="keiner – du kannst einen beantragen"/>
-        <text name="hw_bank_w_sperrfrist" text="in %s Monaten"/>
         <text name="hw_bank_w_gz_schulden" text="keiner – Schulden höher als Guthaben"/>
         <text name="hw_bank_w_gz_satz" text="keiner – Zinsniveau zu niedrig"/>
         <text name="hw_bank_w_gz_null" text="keiner"/>
-        <text name="hw_bank_w_festgeld" text="%s zu %s %% Zins"/>
-        <text name="hw_bank_w_monate" text="noch %s Monate"/>
+        <text name="hw_bank_w_festgeld" text="%s, Zins %s"/>
         <text name="hw_bank_w_hofkredite" text="%s Stück, Restschuld %s"/>
         <text name="hw_bank_row_tendenz" text="Tendenz"/>
         <text name="hw_bank_row_hk" text="Hofkredit-Spielraum"/>
@@ -374,5 +290,54 @@
         <text name="hw_bank_post_zusage" text="Finanzierung für %s zugesagt: Rate %s im Monat, %d Monate."/>
         <text name="hw_bank_sb_bestellt" text="Dein Steuerberater ist bestellt. Sobald er den ersten Jahresabschluss für die Bank fertig hat (nach dem Jahreswechsel), erfährst du hier, wie die Bank deinen Hof sieht."/>
         <text name="hw_bank_bon_g_ausweg_gross" text="Wir sehen bei Ihnen noch zu wenig regelmäßige Einnahmen. Das kleine, gut abgesicherte Geschäft gibt es nur für günstigere Geräte – dieses ist dafür zu teuer. Es hilft: ein günstigeres Gerät, Erträge über unser Konto zeigen oder Rücklagen bei uns fest anlegen."/>
+        <text name="hw_bank_due_fzrate_1" text="Rate für dein finanziertes Fahrzeug"/>
+        <text name="hw_bank_due_rueck" text="Offener Rückstand bei der Bank"/>
+        <text name="hw_bank_row_zufluss_monat" text="Gutschriften am nächsten Monatswechsel (mehr als Abbuchungen)"/>
+        <text name="hw_bank_row_zufluss_3" text="Gutschriften in den nächsten 3 Monaten (mehr als Abbuchungen)"/>
+        <text name="hw_bank_text_ampel" text="Gerechnet sind nur die bekannten Buchungen wie Raten, Zinsen, Festgeld und Steuer. Deine Verkäufe und Einkäufe sind nicht dabei."/>
+        <text name="hw_bank_k_konto" text="Konto"/>
+        <text name="hw_bank_row_stand" text="Kontostand"/>
+        <text name="hw_bank_row_genutzt" text="Davon genutzt"/>
+        <text name="hw_bank_row_einkaufen" text="Zum Einkaufen verfügbar"/>
+        <text name="hw_bank_row_einzug" text="Zuletzt eingezogene Raten"/>
+        <text name="hw_bank_w_einzug" text="%s Raten, zusammen %s"/>
+        <text name="hw_bank_text_dispo" text="Mit Dispo kannst du auch einkaufen, wenn das Konto leer ist. Die Raten der nächsten Buchung und eine kleine Reserve bleiben dabei frei. Land, Tiere und Überweisungen gehen nicht auf Dispo. Zinsen zahlst du nur auf das Minus."/>
+        <text name="hw_bank_k_festgeld" text="Dein Festgeld"/>
+        <text name="hw_bank_row_festgeld_keins" text="Du hast kein Festgeld."/>
+        <text name="hw_bank_aus_dispo_bis" text="Nächster Antrag möglich ab %s."/>
+        <text name="hw_bank_aus_dispo_frist" text="Nur ein Antrag pro Monat."/>
+        <text name="hw_bank_aus_kein_dispo" text="Du hast keinen Dispo."/>
+        <text name="hw_bank_aus_kein_rueckstand" text="Es ist nichts offen."/>
+        <text name="hw_bank_aus_kein_festgeld" text="Du hast kein Festgeld."/>
+        <text name="hw_bank_aus_gebunden" text="Festgeld ist an eine Finanzierung gebunden."/>
+        <text name="hw_bank_folge_dispo_antrag" text="Die Bank prüft jetzt deinen Hof. Pro Monat ist nur ein Antrag möglich."/>
+        <text name="hw_bank_folge_dispo_weniger" text="Danach nimmt die Bank sechs Monate lang keinen neuen Dispo-Antrag an."/>
+        <text name="hw_bank_folge_rueckstand" text="Der ganze Rückstand wird sofort vom Konto abgebucht."/>
+        <text name="hw_bank_folge_festgeld_neu" text="Das Geld ist bis zum Ende der Laufzeit gebunden. Wer früher auflöst, verliert die Zinsen."/>
+        <text name="hw_bank_folge_festgeld_auf" text="Aufgelöst wird das zuletzt angelegte Festgeld. Die Zinsen darauf gehen verloren."/>
+        <text name="hw_bank_antwort_dispo_gesperrt" text="Sie haben Ihren Dispo erst vor Kurzem zurückgegeben oder verloren. Einen neuen Antrag nehmen wir später wieder an."/>
+        <text name="hw_bank_row_hilft" text="Es hilft: pünktlich zahlen, regelmäßig verkaufen und das Konto im Plus halten."/>
+        <text name="hw_bank_post_akte2" text="Neu in Ihrer Akte: %s; %s."/>
+        <text name="hw_bank_post_akte3" text="Neu in Ihrer Akte: %s; %s; %s."/>
+        <text name="hw_bank_post_k_konto" text="Konto, %s"/>
+        <text name="hw_bank_post_k_mahnung" text="Zahlungen, %s"/>
+        <text name="hw_bank_post_k_finanzierung" text="Finanzierung, %s"/>
+        <text name="hw_bank_post_k_jahr" text="Jahresgespräch, %s"/>
+        <text name="hw_bank_post_k_einstufung" text="Einstufung, %s"/>
+        <text name="hw_bank_post_k_dispo" text="Dispo, %s"/>
+        <text name="hw_bank_post_k_kredit" text="Hofkredit, %s"/>
+        <text name="hw_bank_msg_jahr" text="Das Jahresgespräch mit der Bank liegt in der Bankpost."/>
+        <text name="hw_bank_bon_g_wert" text="Für ein kleines, gut abgesichertes Geschäft ist der Wiederverkaufswert dieses Geräts zu gering. Es hilft: mehr anzahlen oder ein wertbeständigeres Gerät wählen."/>
+        <text name="hw_bank_bon_g_sicherheit" text="Für diesen Betrag haben Sie uns zu wenig Sicherheiten: Land, Gebäude und Maschinen, die Ihnen gehören und nicht finanziert sind. Es hilft: ein kleinerer Betrag oder erst Schulden abbauen."/>
+        <text name="hw_bank_bon_g_hk_raten" text="Ihre laufenden Verträge lassen dafür keinen Platz. Es hilft: einen davon zuerst abzahlen oder einen kleineren Betrag wählen."/>
+        <text name="hw_bank_bon_g_hk_gross" text="Dieser Kredit ist für Ihren Betrieb derzeit zu groß. Es hilft: einen kleineren Betrag wählen."/>
+        <text name="hw_bank_bon_g_hk_umsatz" text="Gemessen an dem, was Ihr Hof im Jahr einnimmt, ist das zusammen mit Ihren Hofkrediten zu viel. Es hilft: ein kleinerer Betrag oder erst einen Kredit ablösen."/>
+        <text name="hw_bank_bon_g_hk_min" text="Für so einen kleinen Betrag lohnt kein Kreditvertrag. Es hilft: ein größerer Betrag oder das Konto nutzen."/>
+        <text name="hw_bank_bon_g_hk_max" text="So große Beträge geben wir nicht in einem Vertrag. Es hilft: einen kleineren Betrag wählen."/>
+        <text name="hw_bank_bon_g_hk_viele" text="Sie haben schon mehrere Hofkredite bei uns. Es hilft: einen davon zuerst ablösen."/>
+        <text name="hw_bank_bon_g_hk_kritisch" text="Nach dem, was vorgefallen ist, geben wir Ihnen im Moment keinen neuen Hofkredit. Es hilft: Zeit und pünktliche Raten."/>
+        <text name="hw_bank_fin_auszahlung" text="Fahrzeugkredit der Bank"/>
+        <text name="hw_bank_row_hofraten" text="Raten im Monat"/>
+        <text name="hw_bank_antwort_stand" text="Der Stand hat sich inzwischen geändert. Bitte sieh dir die Seite neu an; es wurde nichts ausgeführt."/>
     </texts>
 </l10n>

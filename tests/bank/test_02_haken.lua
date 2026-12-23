@@ -1,5 +1,5 @@
--- Bank: Haken in BankCredit auf dem Server - B1 Obergrenze, B6 Rahmen und Zins, B7 Sperre, B9 Haushaltspruefung,
--- Sicherheiten; Abschalten je Baustein; Einfuehrungsphase
+-- Bank: Haken in BankCredit auf dem Server - B1 Obergrenze, B6 Rahmen und Zins, B7 Sperre, neue Kredite nur noch bei
+-- unserer Bank (B9, Freigabe B.hkFreigabe), alte Kreditlinien, Sicherheiten; Abschalten je Baustein
 reloadMod{}
 Stub.start()
 local B, R = HWBank, HWBankRegeln
@@ -47,7 +47,8 @@ Bank.kunde(1, 50000, 4)
 mgr.rateModel.currentRate = 1.25
 T.near(zins(), 0.5, "Zins nie unter 0,5 %")
 mgr.rateModel.currentRate = 3.5
--- der Zins wirkt bis in die Auszahlung
+-- der Zins wirkt bis in die Auszahlung (BankCredits eigener Antrag: nur noch mit abgeschaltetem B9)
+HW.settings.setOn("B9", false)
 local loan = mgr.loanService:disburse(1, 40000, 1, 60)
 T.near(loan.interestRate, 2.5, "ausgezahlter Kredit traegt den Zins der Einstufung")
 T.near(loan.monthlyPayment, R.annuitaet(40000, 2.5, 60), "Rate passt zum Zins")
@@ -55,7 +56,7 @@ loan.paidOff = true
 mgr.ledger.totalOutstanding = 0
 Bank.kunde(1, 50000, 2)
 
--- ------------------------------------------------------------------ B7 Kreditsperre
+-- ------------------------------------------------------------------ B7 Kreditsperre (BankCredits Antrag, B9 aus)
 Stub.assets[1] = 2000000
 local check = mgr.loanService:canDisburse(1, 100000, 1, 60)
 T.ok(check.ok, "ohne Sperre: Zusage")
@@ -68,18 +69,28 @@ HW.settings.setOn("B7", false)
 T.ok(mgr.loanService:canDisburse(1, 100000, 1, 60).ok, "B7 aus: Sperre wirkt nicht")
 HW.settings.setOn("B7", true)
 st.mahn.stufe = 0
+HW.settings.setOn("B9", true)
 
--- ------------------------------------------------------------------ B9 Auslastung: neue Hofkredit-Rate muss in die Luft passen
+-- ------------------------------------------------------------------ B9: neue Kredite nur bei unserer Bank
 local check
 Bank.kunde(1, 16000, 2)         -- Ueberschuss 8.000 im Monat, solide: 60 % davon darf fuer Raten weggehen
-T.eq(st.bon.hkLuft, 4800, "Luft fuer neue Hofkredit-Raten"); T.eq(B.sicht(1).hkLuft, 4800, "steht in der Sicht, mit der die Haken rechnen")
--- der neue Kredit zaehlt kalkulatorisch: Betrag ueber 120 Monate, egal welche Laufzeit oder Art gewaehlt ist (Durchsicht S1)
-T.ok(mgr.loanService:canDisburse(1, 100000, 1, 60).ok, "100.000 (kalkulatorisch 989 im Monat): passt")
-check = mgr.loanService:canDisburse(1, 500000, 1, 120)
-T.ok(not check.ok, "500.000 (kalkulatorisch 4.944): abgelehnt"); T.eq(check.hw, "haushalt", "Grund Auslastung")
+T.eq(st.bon.hkLuft, 4800, "Luft fuer neue Hofkredit-Raten"); T.eq(B.sicht(1).hkLuft, 4800, "steht in der Sicht")
+check = mgr.loanService:canDisburse(1, 100000, 1, 60)
+T.ok(not check.ok, "BankCredits Antrag ist gesperrt, auch wenn er passen wuerde"); T.eq(check.hw, "neu_gesperrt", "Grund")
 T.eq(check.reason, "risk_refused", "nach aussen nur 'abgelehnt'")
-T.ok(not mgr.loanService:canDisburse(1, 500000, 2, 240).ok, "auch endfaellig ueber 20 Jahre nicht: es zaehlt die Schuld, nicht die Rate")
-T.ok(mgr.loanService:canDisburse(1, 300000, 1, 60).ok, "300.000 (kalkulatorisch 2.967): passt, auch auf 5 Jahre")
+T.eq(mgr.loanService:disburse(1, 100000, 1, 60), nil, "keine Auszahlung ueber BankCredits Antrag")
+-- unsere Freigabe: genau dieser Betrag, diese Laufzeit, dieser Hof; unser Zins
+B.hkFreigabe = { farmId = 1, betrag = 100000, monate = 60, zins = 4.25, risiko = 2 }
+check = mgr.loanService:canDisburse(1, 100000, 1, 60)
+T.ok(check.ok, "mit Freigabe: Zusage"); T.near(check.evaluation.effectiveRate, 4.25, "unser Zins"); T.eq(check.evaluation.effectiveAmount, 100000, "ganzer Betrag")
+T.ok(not mgr.loanService:canDisburse(1, 100001, 1, 60).ok, "anderer Betrag: keine Freigabe")
+T.ok(not mgr.loanService:canDisburse(2, 100000, 1, 60).ok, "anderer Hof: keine Freigabe")
+T.ok(not mgr.loanService:canDisburse(1, 100000, 2, 60).ok, "andere Kreditart: keine Freigabe")
+B.hkFreigabe = { farmId = 1, betrag = 9000000, monate = 60, zins = 4.25, risiko = 2 }
+check = mgr.loanService:canDisburse(1, 9000000, 1, 60)
+T.ok(not check.ok and check.hw == "bank_voll", "die Kasse von BankCredit gilt auch fuer uns")
+B.hkFreigabe = nil
+-- die Luft rechnet die Akte weiter (Anzeige "frei / eng / zu")
 local alt = Bank.kredit(1, 150000, 60)       -- laufender Hofkredit
 T.near(B.ratenBestand(1, mgr.repository), alt.monthlyPayment, "laufende Raten des Hofs (tatsaechlich)")
 B.akte.auffrischen(1)
@@ -89,22 +100,25 @@ B.akte.auffrischen(1)
 T.eq(st.bon.hkLuft, math.floor(4800 - B.akte.hkRate(75000, alt.interestRate)), "Sondertilgung oeffnet: halbe Restschuld, halbe Last")
 alt.restAmount = 150000
 B.akte.auffrischen(1)
-check = mgr.loanService:canDisburse(1, 400000, 1, 60)
-T.ok(not check.ok and check.hw == "haushalt", "mit laufendem Hofkredit: weitere 400.000 abgelehnt")
-T.ok(mgr.loanService:canDisburse(1, 100000, 1, 60).ok, "kleinerer Betrag: geht")
 HW.settings.setOn("B9", false)
-T.ok(mgr.loanService:canDisburse(1, 400000, 1, 60).ok, "B9 aus: keine Pruefung der Auslastung")
+T.ok(mgr.loanService:canDisburse(1, 400000, 1, 60).ok, "B9 aus: BankCredit wie von Haus aus")
 HW.settings.setOn("B9", true)
-T.ok(not mgr.loanService:canDisburse(1, 400000, 1, 60).ok, "B9 wieder an: gilt sofort (keine Einfuehrungsphase mehr)")
+T.ok(not mgr.loanService:canDisburse(1, 400000, 1, 60).ok, "B9 wieder an: gilt sofort")
 Bank.kunde(1, 0, 1)
 T.eq(st.bon.hkLuft, 0, "ohne Einnahmen und mit Hofkredit: ausgeschoepft"); T.eq(st.bon.hkStatus, "zu", "Anzeige: ausgeschoepft")
-T.ok(not mgr.loanService:canDisburse(1, 50000, 1, 60).ok, "dann gibt es keinen weiteren Hofkredit")
 Bank.kunde(1, 16000, 0)
 T.eq(st.bon.hkLuft, 0, "Einstufung kritisch: kein neuer Hofkredit")
 Bank.kunde(1, 16000, 2)
 -- BankCredits eigene Ablehnung bleibt BankCredits
 check = mgr.loanService:canDisburse(1, 4000000, 1, 240)
 T.ok(not check.ok and check.hw == nil, "BankCredits eigene Ablehnung traegt keinen HW-Grund"); T.eq(check.reason, "limit_exceeded", "limit_exceeded bleibt")
+-- alte Kreditlinie: ziehen gibt es nicht mehr
+local linie = Bank.kredit(1, 100000, 0, 8.5, 3)
+linie.restAmount = 10000
+local geldVorher = Bank.farm(1).money
+mgr.loanService:drawRevolving(linie, 5000)
+T.eq(linie.restAmount, 10000, "Linie: nichts mehr gezogen"); T.eq(Bank.farm(1).money, geldVorher, "Linie: kein Geld")
+linie.paidOff = true
 -- revolvierende Linie: Zins auf den gezogenen Betrag zaehlt als Rate
 alt.paidOff = true
 local rev = Bank.kredit(1, 100000, 0, 8.5, 3)

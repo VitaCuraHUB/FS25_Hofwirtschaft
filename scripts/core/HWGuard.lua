@@ -328,6 +328,44 @@ function G.wrapEvaluate(policyIndex, modulId, fn)
     return HW.hooks.wrap(info, "evaluate", modulId, fn, { ensureTable = true, label = "RTPolicies[" .. tostring(policyIndex) .. "].evaluate" })
 end
 
+-- ------------------------------------------------------------------ Reste der Testversionen
+-- S: Das Probe-Modul (Richtlinie 1099, Programm 1199) gibt es nur in Testversionen. Alte Spielstaende tragen seine
+-- Eintraege in RedTapes Zustand; sie werden beim Start einmal herausgenommen. Liefert Anzahl entfernt.
+function G.purgeProbe()
+    local rt = g_currentMission ~= nil and g_currentMission.RedTape or nil
+    if type(rt) ~= "table" then return 0 end
+    local ids = {}
+    for _, e in ipairs(HWIds.list) do
+        if e.modul == "probe" then ids[e.id] = true end
+    end
+    local n = 0
+    local function sweep(list)
+        for i = #list, 1, -1 do
+            if ids[list[i].policyIndex or list[i].schemeIndex] then
+                table.remove(list, i)
+                n = n + 1
+            end
+        end
+    end
+    pcall(function() sweep(rt.PolicySystem.policies) end)
+    pcall(function() for _, schemes in pairs(rt.SchemeSystem.availableSchemes) do sweep(schemes) end end)
+    pcall(function()
+        for _, schemes in pairs(rt.SchemeSystem.activeSchemesByFarm) do
+            local keys = {}
+            for key, scheme in pairs(schemes) do
+                if ids[scheme.schemeIndex] then keys[#keys + 1] = key end
+            end
+            table.sort(keys, function(a, b) return tostring(a) > tostring(b) end)
+            for _, key in ipairs(keys) do
+                if type(key) == "number" then table.remove(schemes, key) else schemes[key] = nil end
+                n = n + 1
+            end
+        end
+    end)
+    if n > 0 then HW.log("core", "Reste der Testversion aus RedTape entfernt: " .. n) end
+    return n
+end
+
 -- ------------------------------------------------------------------ fremde Werte aendern (mit Rueckweg)
 
 -- SC: Einen Wert in einer RT-Tabelle aendern, z. B. RedTapes eigene Kulturfoerderung stilllegen:

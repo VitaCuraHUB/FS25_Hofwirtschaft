@@ -5,7 +5,7 @@
 --   AmtGrants.lua  A1 Zuschuss-Verfahren, A3-light Nachweise mit Nachfrist
 --   AmtTax.lua     S7 Vorauszahlungen, S9 Steuerberater
 --   AmtReport.lua  S10 Jahresabschluss, Steuerprognose
--- Regeln: MODULE-ANLEITUNG.md. Nichts davon ist im Spiel getestet.
+-- Regeln: MODULE-ANLEITUNG.md. Offline getestet, im Spiel noch nicht geprueft.
 
 HW.amt = HW.amt or {}
 
@@ -26,7 +26,8 @@ local function onRegister(ctx)
     A.tax.install()
 
     HW.plan.register("amt", { key = "steuerberater", titel = "hw_amt_plan_steuerberater", optionen = { "nein", "ja", "kanzlei" },
-        optionTexte = { nein = "hw_amt_opt_nein", ja = "hw_amt_opt_ja", kanzlei = "hw_amt_opt_kanzlei" }, start = "nein", vorgabe = "wie_vorjahr" })
+        optionTexte = { nein = "hw_amt_opt_nein", ja = "hw_amt_opt_ja", kanzlei = "hw_amt_opt_kanzlei" }, start = "nein", vorgabe = "wie_vorjahr",
+        beschreibung = A.tax.planText, folge = A.tax.planFolge })
 
     HW.due.add("amt", function(farmId)
         local list = A.grants.due(farmId)
@@ -36,12 +37,11 @@ local function onRegister(ctx)
     HW.report.add("amt", A.report.provider)
 
     HW.menu.registerSection("amt", { key = "amt:antraege", reiter = "hof", titel = "hw_amt_sec_antraege", rows = A.grants.rows })
-    HW.menu.registerSection("amt", { key = "amt:steuer", reiter = "hof", titel = "hw_amt_sec_steuer", rows = A.tax.rows,
-        actions = { { name = "berater_ja", titel = "hw_amt_btn_berater_ja", confirm = true },
-            { name = "berater_kanzlei", titel = "hw_amt_btn_berater_kanzlei", confirm = true },
-            { name = "berater_nein", titel = "hw_amt_btn_berater_nein" } } })
-    HW.menu.registerSection("amt", { key = "amt:prognose", reiter = "jahr", titel = "hw_amt_sec_prognose", rows = A.report.prognoseRows })
-    HW.menu.registerSection("amt", { key = "amt:abschluss", reiter = "jahr", titel = "hw_amt_sec_abschluss", rows = A.report.rows })
+    HW.menu.registerSection("amt", { key = "amt:steuer", reiter = "hof", titel = "hw_amt_sec_steuer", rows = A.tax.rows })
+    HW.menu.registerSection("amt", { key = "amt:prognose", reiter = "jahr", titel = "hw_amt_sec_prognose",
+        gruppe = "hw_amt_g_berichte", rows = A.report.prognoseRows })
+    HW.menu.registerSection("amt", { key = "amt:abschluss", reiter = "jahr", titel = "hw_amt_sec_abschluss",
+        gruppe = "hw_amt_g_berichte", rows = A.report.rows })
 end
 
 -- Waisen in beide Richtungen aufloesen (RedTape.xml und hofwirtschaft.xml sind getrennte Dateien)
@@ -69,6 +69,17 @@ local function reconcile(ctx)
             A.grants.neuerZustand(grant)    -- zusage = 0: onMonth setzt die Frist
         end
     end
+    -- Staende von Hoefen, die es nicht gibt (geloescht, Rundgang-Hof aus 0.4.x, ab-01)
+    local fremd = {}
+    for _, map in ipairs({ S.vz, S.berater, S.hinweis }) do
+        for farmId in pairs(map) do
+            if not A.hofExistiert(farmId) then fremd[farmId] = true end
+        end
+    end
+    for farmId in pairs(fremd) do
+        HW.log("amt", string.format("reconcile: Stand von Hof %s ohne Hof - entfernt", tostring(farmId)))
+        A.hofVergessen(farmId)
+    end
     -- Vorauszahlungen eines Steuerjahres, dessen Bescheid nicht mehr da ist, bleiben stehen (reine Anzeige)
 end
 
@@ -80,19 +91,9 @@ local function onMonth(ctx, monat)
     for _, farmId in ipairs(A.farmIds()) do A.push(farmId) end
 end
 
+-- Der Steuerberater wird allein im Hofmanagement gewaehlt (Kern-Aktion "plan", Recht "Geld ueberweisen").
 local function onAction(farmId, name, args, isAdmin)
-    if name == "berater_ja" or name == "berater_nein" or name == "berater_kanzlei" then
-        if not HW.settings.isOn("S9") then return false end
-        HW.plan.set(farmId, "steuerberater", (name == "berater_ja" and "ja") or (name == "berater_kanzlei" and "kanzlei") or "nein")
-        A.tax.beraterSync(farmId, HW.month())
-        if HW.monthOfYear() ~= 1 then
-            HW.notify(farmId, "sammel", "hw_amt_berater_ab_januar")
-        end
-        A.push(farmId)
-        return true
-    elseif name == "test" and isAdmin then
-        return A.selfAction(farmId, args)
-    end
+    if name == "test" and isAdmin then return A.selfAction(farmId, args) end
     return false
 end
 
@@ -123,7 +124,8 @@ HW.registerModule({
     bausteine = { "A1", "A3", "S7", "S9", "S10" },
     needs = { redTape = true, bankCredit = false },
     saveVersion = 1,
-    tests = { "zeilen" },
+    tests = HW.isTestVersion() and { "zeilen" } or {},
+    onFarmDeleted = function(farmId) A.hofVergessen(farmId) end,
     settings = {
         { "A1", "zusageMonate", 6, 1, 24 },
         { "A3", "eigenanteilProzent", 50, 0, 100 },
@@ -131,9 +133,9 @@ HW.registerModule({
         { "A3", "nachfristMonate", 1, 0, 3 },
         { "S7", "quartalProzent", 20, 0, 50 },
         { "S7", "freibetrag", 10000, 0, 1000000 },
-        { "S9", "honorar", 2500, 0, 100000 },
+        { "S9", "honorar", 1200, 0, 100000 },
         { "S9", "rabattProzent", 5, 0, 30 },
-        { "S9", "kanzleiHonorar", 6000, 0, 200000 },      -- zweite, teurere Stufe (Idee Alex): mehr Nachlass
+        { "S9", "kanzleiHonorar", 3000, 0, 200000 },      -- zweite, teurere Stufe (Idee Alex): mehr Nachlass
         { "S9", "kanzleiRabatt", 10, 0, 30 },
     },
     onRegister = onRegister,

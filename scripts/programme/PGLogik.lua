@@ -10,7 +10,8 @@ local unpack = unpack or table.unpack
 
 function PG.neuerZustand()
     return {
-        p3 = { drawn = {}, cur = nil, jahr = nil, letzte = nil, durchgang = 1 },
+        p3 = { drawn = {}, cur = nil, jahr = nil, letzte = nil, durchgang = 1, gemeldet = nil },
+        diesel = {},     -- farmId -> fortlaufender Monat -> selbst gezaehlte Tankkosten (P11)
         run = {},        -- scheme.id -> { art, stunden, base = { uid = ms }, erfuellt, monate, start }
         zuletzt = {},    -- prog -> { leihId, ... } zuletzt angebotene Eintraege
         farm = {},       -- farmId -> { p8 = { halt = {}, kaeufe = {}, jahr = nil }, p9 = { monate = {} }, jahr = {} }
@@ -64,14 +65,16 @@ function PG.geld(betrag)
     return text or string.format("%d EUR", PGR.runden(betrag))
 end
 
+-- stufe: "sammel" (Monatsmeldung), "hinweis" (sofort), "still" (nur Liste). Zahlen und Zellen ({geld=},
+-- {monat=}, "fillType_x") uebersetzt der Client.
 function PG.melde(farmId, stufe, textKey, ...)
-    local args = {}
-    for i = 1, select("#", ...) do args[#args + 1] = tostring((select(i, ...))) end
-    return HW.notify(farmId, stufe, textKey, unpack(args))
+    return HW.notify(farmId, stufe, textKey, ...)
 end
 
-function PG.istServer()
-    return HW.isServer()
+-- Antwort auf eine Aktion: nur an den Spieler, der geklickt hat (ohne Verbindung an den Hof)
+function PG.antwort(connection, farmId, textKey, ...)
+    if connection ~= nil and HW.notifyTo ~= nil then return HW.notifyTo(connection, farmId, "hinweis", textKey, ...) end
+    return HW.notify(farmId, "hinweis", textKey, ...)
 end
 
 -- RedTape-Stufen: Tabelle A=1 .. D=4 (aus RT, sonst Standard)
@@ -121,8 +124,17 @@ function PG.alleAktiven()
     return liste
 end
 
+-- Nach einem Neustart stehen die Leihfahrzeuge im Programm erst als IDs (pendingVehicleUniqueIds). Ohne Aufloesung
+-- bliebe die Maschine beim Ende auf dem Hof haengen.
+function PG.fahrzeugeNachladen(scheme)
+    if scheme.pendingVehicleUniqueIds ~= nil and type(scheme.checkPendingVehicles) == "function" then
+        pcall(scheme.checkPendingVehicles, scheme)
+    end
+end
+
 -- Programm sauber beenden (RedTape entfernt die Leihfahrzeuge in endScheme)
 function PG.beende(scheme)
+    PG.fahrzeugeNachladen(scheme)
     PG.s.run[scheme.id] = nil
     local ended = HW.access.env(HW.access.RT, "RTSchemeEndedEvent")
     if ended ~= nil and g_client ~= nil then
@@ -132,10 +144,10 @@ function PG.beende(scheme)
     return false
 end
 
--- Abbruch mit Meldung (Loesung steht im Text)
-function PG.abbruch(scheme, grundKey, ...)
+-- Abbruch mit Meldung (Loesung steht im Text). Beim Annehmen sofort, im Monatslauf in der Monatsmeldung.
+function PG.abbruch(scheme, grundKey, stufe, ...)
     HW.log("pg", string.format("Programm %s von Hof %s abgebrochen: %s", tostring(scheme.schemeIndex), tostring(scheme.farmId), grundKey))
-    PG.melde(scheme.farmId, "wichtig", grundKey, ...)
+    PG.melde(scheme.farmId, stufe or "hinweis", grundKey, ...)
     PG.beende(scheme)
 end
 
@@ -152,7 +164,6 @@ end
 function PG.lauf(scheme, art)
     local run = PG.s.run[scheme.id]
     if run == nil then
-        if PG.menueAnmelden ~= nil then PG.menueAnmelden() end
         run = { art = art or "test", stunden = 0, base = {}, start = HW.month() }
         PG.s.run[scheme.id] = run
     end
@@ -162,6 +173,7 @@ end
 -- Betriebsstunden der Leihmaschine seit Annahme (die Basis wird erst gesetzt, wenn RedTape die Fahrzeug-
 -- Betriebsstunden gesetzt hat, also sobald das Fahrzeug in scheme.vehicles steht). Helferstunden zaehlen mit.
 function PG.messeStunden(scheme, art)
+    PG.fahrzeugeNachladen(scheme)
     local run = PG.lauf(scheme, art)
     local bestes = 0
     for _, v in ipairs(scheme.vehicles or {}) do
@@ -196,19 +208,20 @@ function PG.preisJetzt(scheme, prog, run)
 end
 
 -- Kauf der Leihmaschine (Server). Alles Eigentliche macht HW.vehicles.buyLoan (Kern, siehe KERN-WUNSCH.md).
-function PG.kaufen(scheme)
+function PG.kaufen(scheme, stufe)
     if not HW.isServer() or HW.state() ~= "normal" then return false end
     local prog = PG.progFuerIndex(scheme.schemeIndex)
     if prog == nil or (prog.art ~= "test" and prog.art ~= "auflage" and prog.art ~= "kultur") then return false end
+    PG.fahrzeugeNachladen(scheme)
     if #(scheme.vehicles or {}) == 0 then
-        PG.melde(scheme.farmId, "wichtig", "hw_pg_msg_kauf_keine_maschine")
+        PG.melde(scheme.farmId, "hinweis", "hw_pg_msg_kauf_keine_maschine")
         return false
     end
     local run = PG.lauf(scheme, prog.art)
     local preis = PG.preisJetzt(scheme, prog, run)
     if type(HW.vehicles.buyLoan) ~= "function" then
         HW.warnOnce("pg:buyLoan", "HW.vehicles.buyLoan fehlt im Kern - Kauf der Leihmaschine nicht moeglich (KERN-WUNSCH.md)")
-        PG.melde(scheme.farmId, "wichtig", "hw_pg_msg_kauf_nicht_moeglich")
+        PG.melde(scheme.farmId, "hinweis", "hw_pg_msg_kauf_nicht_moeglich")
         return false
     end
     PG.s.kaufteile = {}
@@ -220,14 +233,14 @@ function PG.kaufen(scheme)
     if not ok then
         local key = "hw_pg_msg_kauf_abgelehnt"
         if grund == "geld" then key = "hw_pg_msg_kauf_geld" elseif grund == "sperre" then key = "hw_pg_msg_kauf_sperre" end
-        PG.melde(scheme.farmId, "wichtig", key, PG.geld(preis))
+        PG.melde(scheme.farmId, "hinweis", key, { geld = preis })
         return false
     end
     HW.log("pg", string.format("Leihmaschine gekauft: Hof %s, Programm %s, Preis %d", tostring(scheme.farmId), prog.prog, preis))
     if preis == 0 then
-        PG.melde(scheme.farmId, "wichtig", "hw_pg_msg_geschenkt", scheme.props.titel or "")
+        PG.melde(scheme.farmId, stufe or "hinweis", "hw_pg_msg_geschenkt", scheme.props.titel or "")
     else
-        PG.melde(scheme.farmId, "wichtig", "hw_pg_msg_gekauft", scheme.props.titel or "", PG.geld(preis))
+        PG.melde(scheme.farmId, stufe or "hinweis", "hw_pg_msg_gekauft", scheme.props.titel or "", { geld = preis })
     end
     PG.beende(scheme)
     return true
@@ -242,6 +255,7 @@ end
 
 -- initialise (Server): ein Eintrag aus der Leihliste, Dauer und Rabatt nach Stufe
 function PG.angebotTest(prog, scheme)
+    PGL.sicher()
     local stufe = PG.stufe(scheme.tier)
     PG.s.zuletzt[prog.prog] = PG.s.zuletzt[prog.prog] or {}
     local e = PGR.waehle(PGL.eintraege, prog.kategorien, stufe, PG.s.zuletzt[prog.prog], PG.rnd, PGL.istGueltig)
@@ -250,8 +264,7 @@ function PG.angebotTest(prog, scheme)
         HW.log("pg", string.format("Kein Leihmaschinen-Eintrag fuer %s in Stufe %s", prog.prog, stufe))
         return false
     end
-    local vorsatz = e.selbstfahrer and "getreide" or nil
-    local pfade, namen = PGL.pfade(e, vorsatz)
+    local _, namen = PGL.pfade(e)
     local zl = PG.s.zuletzt[prog.prog]
     zl[#zl + 1] = e.id
     while #zl > 4 do table.remove(zl, 1) end
@@ -260,7 +273,7 @@ function PG.angebotTest(prog, scheme)
     local titel = namen[1] or e.name
     scheme:setProp("titel", titel)
     scheme:setProp("namen", table.concat(namen, " + "))
-    scheme:setProp("listenpreis", PGL.preis(e, vorsatz))
+    scheme:setProp("listenpreis", PGL.preis(e))
     scheme:setProp("monate", monate)
     scheme:setProp("rabatt", PGR.RABATT[stufe] or 15)
     scheme:setProp("stufe", stufe)
@@ -275,6 +288,7 @@ end
 function PG.annehmenTest(prog, scheme)
     local farmId = scheme.farmId
     if HW.state() ~= "normal" then return PG.abbruch(scheme, "hw_pg_msg_abbruch_ruht") end
+    PGL.sicher()
     local e = PGL.byId[scheme.props.leihId]
     if e == nil or not PGL.istGueltig(e) then
         return PG.abbruch(scheme, "hw_pg_msg_abbruch_liste")
@@ -282,7 +296,7 @@ function PG.annehmenTest(prog, scheme)
     -- hoechstens 1 Test (P1/P2) je Hof
     for _, a in ipairs(PG.aktive(farmId)) do
         if a.scheme ~= scheme and (a.prog.art == "test" or a.prog.art == "auflage") then
-            return PG.abbruch(scheme, "hw_pg_msg_abbruch_limit_test", a.scheme.props.titel or "")
+            return PG.abbruch(scheme, "hw_pg_msg_abbruch_limit_test", nil, a.scheme.props.titel or "")
         end
     end
     -- die Props kamen vom Client: Kategorie, Stufe, Dauer, Rabatt und Stunden werden hier vom Server neu bestimmt
@@ -294,13 +308,13 @@ function PG.annehmenTest(prog, scheme)
     if not kategorieOk or not PGR.stufeErlaubt(e, stufe) then
         return PG.abbruch(scheme, "hw_pg_msg_abbruch_liste")
     end
-    local vorsatz = e.selbstfahrer and "getreide" or nil
-    local pfade, namen, fehlt = PGL.pfade(e, vorsatz)
+    local pfade, namen, fehlt = PGL.pfade(e)
     local ok, fehlend = HW.vehicles.checkLoanList(pfade)
     if fehlt or not ok then
         HW.log("pg", "Leihmaschine nicht im Shop: " .. table.concat(fehlend or {}, ", "))
         return PG.abbruch(scheme, "hw_pg_msg_abbruch_fahrzeug")
     end
+    if not PG.rolleErlaubt(farmId, e) then return PG.abbruch(scheme, "hw_pg_msg_abbruch_rolle") end
     setzeFahrzeugProps(scheme, pfade)
     local monate = tonumber(scheme.props.monate) or 1
     if not PGR.dauerErlaubt(stufe, prog.minMonate, monate) then monate = math.max(prog.minMonate, 1) end
@@ -308,14 +322,23 @@ function PG.annehmenTest(prog, scheme)
     scheme:setProp("rabatt", PGR.RABATT[stufe] or 15)
     if prog.art == "auflage" then scheme:setProp("stunden", PGR.p2Stunden(monate, PG.cfg("P2", "stundenJeMonat"))) end
     scheme:setProp("titel", namen[1] or e.name)
-    scheme:setProp("listenpreis", PGL.preis(e, vorsatz))
+    scheme:setProp("listenpreis", PGL.preis(e))
     scheme:setProp("endMonth", HW.month() + monate)
     local run = PG.lauf(scheme, prog.art)
     run.monate = monate
     scheme:spawnVehicles()
     HW.log("pg", string.format("Programm %s angenommen: Hof %s, %s, %d Monate", prog.prog, tostring(farmId), tostring(scheme.props.titel), monate))
-    PG.melde(farmId, "sammel", "hw_pg_msg_angenommen", scheme.props.titel or "", monate)
+    PG.melde(farmId, "hinweis", "hw_pg_msg_angenommen", scheme.props.titel or "", monate)
     return true
+end
+
+-- Serverregeln (Betriebsrollen) gelten auch fuer Leihmaschinen
+function PG.rolleErlaubt(farmId, e)
+    if type(HW.vehicles.rulesAllow) ~= "function" then return true end
+    local item = nil
+    pcall(function() item = g_storeManager:getItemByXMLFilename(e.pfad) end)
+    if item == nil then return true end
+    return HW.vehicles.rulesAllow(farmId, item)
 end
 
 -- Berichtszeilen fuer den Client (spaetere setProp erreichen den Client nicht - der Stand steht deshalb hier)
@@ -338,7 +361,7 @@ end
 
 function PG.evaluateTest(prog, scheme)
     if scheme.failedToLoadVehicles then
-        PG.abbruch(scheme, "hw_pg_msg_abbruch_laden")
+        PG.abbruch(scheme, "hw_pg_msg_abbruch_laden", "sammel")
         return {}
     end
     local run = PG.lauf(scheme, prog.art)
@@ -351,7 +374,7 @@ function PG.evaluateTest(prog, scheme)
         return {}
     end
     if PGR.vorwarnung(ende, jetzt) then
-        PG.melde(scheme.farmId, "wichtig", "hw_pg_msg_abholung", scheme.props.titel or "", PG.geld(PG.preisJetzt(scheme, prog, run)))
+        PG.melde(scheme.farmId, "sammel", "hw_pg_msg_abholung", scheme.props.titel or "", { geld = PG.preisJetzt(scheme, prog, run) })
     end
     return PG.berichtTest(prog, scheme, run)
 end
@@ -366,20 +389,20 @@ function PG.testEnde(prog, scheme, run)
         local lp = tonumber(scheme.props.listenpreis) or 0
         if not erfuellt then
             if HW.intro("P2") then
-                PG.melde(farmId, "wichtig", "hw_pg_msg_auflage_einfuehrung", scheme.props.titel or "", HW.settings.introEnd("P2"))
+                PG.melde(farmId, "sammel", "hw_pg_msg_auflage_einfuehrung", scheme.props.titel or "", { monat = HW.settings.introEnd("P2") })
             else
                 local gebuehr = PGR.p2Gebuehr(lp, monate, PG.cfg("P2", "gebuehrProzent"), PG.cfg("P2", "gebuehrMax"), HW.index())
                 local gebucht = HW.money.book(farmId, -gebuehr, "pg_gebuehr")
                 if gebucht ~= 0 then
                     PG.jahrZeile(farmId, HW.yearOf()).gebuehr = PG.jahrZeile(farmId, HW.yearOf()).gebuehr + gebucht
-                    PG.melde(farmId, "wichtig", "hw_pg_msg_auflage_gebuehr", scheme.props.titel or "", PGR.stundenText(stunden, PGR.p2Stunden(monate, PG.cfg("P2", "stundenJeMonat"))), PG.geld(-gebucht))
+                    PG.melde(farmId, "sammel", "hw_pg_msg_auflage_gebuehr", scheme.props.titel or "", PGR.stundenText(stunden, PGR.p2Stunden(monate, PG.cfg("P2", "stundenJeMonat"))), { geld = -gebucht })
                 end
             end
         else
-            PG.melde(farmId, "sammel", "hw_pg_msg_auflage_erfuellt", scheme.props.titel or "")
+            PG.melde(farmId, "still", "hw_pg_msg_auflage_erfuellt", scheme.props.titel or "")
         end
     end
-    PG.melde(farmId, "sammel", "hw_pg_msg_abgeholt", scheme.props.titel or "")
+    PG.melde(farmId, "still", "hw_pg_msg_abgeholt", scheme.props.titel or "")
     PG.beende(scheme)
 end
 
@@ -435,12 +458,13 @@ end
 
 -- ------------------------------------------------------------------ P3 Kulturpraemie
 
--- Feldfruechte der Karte (Name, allowsSeeding). UNGETESTET im Spiel.
+-- Feldfruechte der Karte. UNGETESTET im Spiel.
 function PG.kulturPoolSpiel()
     local fruechte = {}
     pcall(function()
         for _, ft in pairs(g_fruitTypeManager.fruitTypes) do
-            fruechte[#fruechte + 1] = { name = ft.name, allowsSeeding = ft.allowsSeeding }
+            fruechte[#fruechte + 1] = { name = ft.name, allowsSeeding = ft.allowsSeeding,
+                useForFieldMissions = ft.useForFieldMissions, seedRequiredFieldType = ft.seedRequiredFieldType }
         end
     end)
     return PGR.kulturPool(fruechte)
@@ -451,10 +475,16 @@ function PG.p3Jahresziehung(jahr, pool)
     local p3 = PG.s.p3
     if p3.jahr == jahr and p3.cur ~= nil then return p3.cur, false end
     pool = pool or PG.kulturPoolSpiel()
-    local kultur, drawn, neu = PGR.ziehung(pool, p3.drawn, p3.letzte, PG.rnd)
+    -- spaete Ziehung (Januar verpasst): nur Fruechte, die man jetzt noch saeen kann
+    local moeglich = nil
+    local mj = HW.monthOfYear()
+    if jahr == HW.yearOf() and mj > 1 then
+        moeglich = function(name) return PGR.kulturInfo(name).saatEnde >= mj end
+    end
+    local kultur, drawn, neu = PGR.ziehung(pool, p3.drawn, p3.letzte, PG.rnd, moeglich)
     if kultur == nil then return nil, false end
     p3.drawn, p3.cur, p3.jahr, p3.letzte = drawn, kultur, jahr, kultur
-    if PG.menueAnmelden ~= nil then PG.menueAnmelden() end
+    p3.gemeldet = p3.gemeldet or 0
     if neu then p3.durchgang = (p3.durchgang or 1) + 1 end
     HW.log("pg", string.format("Kultur des Jahres %d: %s (Durchgang %d, %d von %d gezogen)", jahr, kultur, p3.durchgang or 1, #drawn, #pool))
     return kultur, true
@@ -469,11 +499,40 @@ function PG.kulturTitel(name)
     return titel or name
 end
 
+-- Textschluessel der Frucht: der Client zeigt den Namen in seiner Sprache
+function PG.kulturKey(name)
+    local fill = name
+    pcall(function()
+        local ft = g_fruitTypeManager.nameToFruitType[string.upper(name)]
+        if ft ~= nil and ft.fillType ~= nil and ft.fillType.name ~= nil then fill = ft.fillType.name end
+    end)
+    return "fillType_" .. string.lower(tostring(fill))
+end
+
+-- Leihmaschine zur Kultur: passende Kategorie und ein Geraet, das die Frucht wirklich erntet. Unbekannte Fruechte
+-- nur, wenn Schneidwerk oder Roder sie ausdruecklich nennen.
+function PG.kulturMaschinen(kultur)
+    local info = PGR.kulturInfo(kultur)
+    if info.maschine ~= nil then return { info.maschine }, false end
+    return { "drescher", "ruebenroder", "kartoffelroder" }, true
+end
+
+function PG.kulturPasst(e, kultur, streng)
+    if not streng then return PGL.kannFrucht(e, kultur) end
+    local frucht = string.upper(tostring(kultur))
+    if not e.selbstfahrer then return e.fruechte ~= nil and e.fruechte[frucht] == true end
+    for _, p in ipairs(e.partner or {}) do
+        if p.fruechte ~= nil and p.fruechte[frucht] == true then return true end
+    end
+    return false
+end
+
 -- initialise (Server): Kultur des Jahres, Maschine (falls es fuer die Frucht eine Leihmaschine gibt)
 function PG.angebotKultur(prog, scheme)
     local jahr = HW.yearOf()
     local kultur = PG.p3Jahresziehung(jahr)
     if kultur == nil then scheme:setProp("leer", "1"); return false end
+    PGL.sicher()
     local info = PGR.kulturInfo(kultur)
     local mj = HW.monthOfYear()
     scheme:setProp("fruitType", kultur)
@@ -481,26 +540,22 @@ function PG.angebotKultur(prog, scheme)
     scheme:setProp("jahr", jahr)
     scheme:setProp("maschine", "0")
     scheme:setProp("expiryMonth", PGR.p3Annahmeschluss(HW.month(), mj, info.saatEnde))
-    if info.maschine ~= nil then
-        local stufe = PG.stufe(scheme.tier)
-        PG.s.zuletzt[prog.prog] = PG.s.zuletzt[prog.prog] or {}
-        local nurMitVorsatz = function(e)
-            if not PGL.istGueltig(e) then return false end
-            if info.vorsatz == "mais" then return PGL.hatVorsatz(e, "mais") end
-            return true
-        end
-        local e = PGR.waehle(PGL.eintraege, { info.maschine }, stufe, PG.s.zuletzt[prog.prog], PG.rnd, nurMitVorsatz)
-        if e ~= nil then
-            scheme:setProp("maschine", "1")
-            local _, namenK = PGL.pfade(e, info.vorsatz)
-            scheme:setProp("leihId", e.id)
-            scheme:setProp("titel", namenK[1] or e.name)
-            scheme:setProp("listenpreis", PGL.preis(e, info.vorsatz))
-            scheme:setProp("rabatt", PGR.RABATT[stufe] or 15)
-            local zl = PG.s.zuletzt[prog.prog]
-            zl[#zl + 1] = e.id
-            while #zl > 4 do table.remove(zl, 1) end
-        end
+    local stufe = PG.stufe(scheme.tier)
+    PG.s.zuletzt[prog.prog] = PG.s.zuletzt[prog.prog] or {}
+    local kategorien, streng = PG.kulturMaschinen(kultur)
+    local e = PGR.waehle(PGL.eintraege, kategorien, stufe, PG.s.zuletzt[prog.prog], PG.rnd, function(x)
+        return PGL.istGueltig(x) and PG.kulturPasst(x, kultur, streng)
+    end)
+    if e ~= nil then
+        scheme:setProp("maschine", "1")
+        local _, namen = PGL.pfade(e, kultur)
+        scheme:setProp("leihId", e.id)
+        scheme:setProp("titel", namen[1] or e.name)
+        scheme:setProp("listenpreis", PGL.preis(e, kultur))
+        scheme:setProp("rabatt", PGR.RABATT[stufe] or 15)
+        local zl = PG.s.zuletzt[prog.prog]
+        zl[#zl + 1] = e.id
+        while #zl > 4 do table.remove(zl, 1) end
     end
     return true
 end
@@ -520,13 +575,18 @@ function PG.annehmenKultur(prog, scheme)
             return PG.abbruch(scheme, "hw_pg_msg_abbruch_limit_kultur")
         end
     end
+    PGL.sicher()
     local wahl = HW.plan.get(farmId, "p3_maschine")
     local mit = (wahl == "mit") and scheme.props.maschine == "1"
     if mit then
         -- Maschine muss zur Kultur und zur Stufe des Hofs passen (die Props kamen vom Client)
         local e0 = PGL.byId[scheme.props.leihId]
-        local kinfo = PGR.kulturInfo(kultur)
-        if e0 == nil or e0.kategorie ~= kinfo.maschine or not PGR.stufeErlaubt(e0, PG.stufe(scheme.tier)) then
+        local kategorien, streng = PG.kulturMaschinen(kultur)
+        local passt = false
+        for _, k in ipairs(kategorien) do
+            if e0 ~= nil and e0.kategorie == k then passt = true end
+        end
+        if not passt or not PG.kulturPasst(e0, kultur, streng) or not PGR.stufeErlaubt(e0, PG.stufe(scheme.tier)) then
             mit = false
             scheme:setProp("maschine", "0")
         else
@@ -536,7 +596,6 @@ function PG.annehmenKultur(prog, scheme)
     local mj = HW.monthOfYear()
     local bisJanuar = ((1 - mj) % 12)
     if bisJanuar == 0 then bisJanuar = 12 end
-    local info = PGR.kulturInfo(kultur)
     scheme:setProp("mit", mit and "1" or "0")
     scheme:setProp("endMonth", HW.month() + bisJanuar)
     local run = PG.lauf(scheme, "kultur")
@@ -544,45 +603,39 @@ function PG.annehmenKultur(prog, scheme)
     run.monate = bisJanuar
     if mit then
         local e = PGL.byId[scheme.props.leihId]
-        if e == nil or not PGL.istGueltig(e) then
-            PG.melde(farmId, "wichtig", "hw_pg_msg_kultur_ohne_maschine")
-            mit = false
+        local pfade, _, fehlt = {}, nil, true
+        if e ~= nil and PGL.istGueltig(e) then pfade, _, fehlt = PGL.pfade(e, kultur) end
+        if fehlt or not HW.vehicles.checkLoanList(pfade) or not PG.rolleErlaubt(farmId, e) then
+            PG.melde(farmId, "hinweis", "hw_pg_msg_kultur_ohne_maschine")
             scheme:setProp("mit", "0")
             run.mit = false
+            mit = false
         else
-            local pfade = PGL.pfade(e, info.vorsatz)
-            local ok = HW.vehicles.checkLoanList(pfade)
-            if not ok then
-                PG.melde(farmId, "wichtig", "hw_pg_msg_kultur_ohne_maschine")
-                scheme:setProp("mit", "0")
-                run.mit = false
-                mit = false
-            else
-                setzeFahrzeugProps(scheme, pfade)
-                scheme:setProp("listenpreis", PGL.preis(e, info.vorsatz))
-                if PG.cfg("P3", "maschineBeiAnnahme") >= 1 then
-                    scheme:spawnVehicles()
-                    run.gestellt = true
-                end
+            setzeFahrzeugProps(scheme, pfade)
+            scheme:setProp("listenpreis", PGL.preis(e, kultur))
+            if PG.cfg("P3", "maschineBeiAnnahme") >= 1 then
+                scheme:spawnVehicles()
+                run.gestellt = true
             end
         end
     end
     HW.log("pg", string.format("Kulturpraemie angenommen: Hof %s, %s, %s", tostring(farmId), kultur, mit and "mit Maschine" or "ohne Maschine"))
-    PG.melde(farmId, "sammel", "hw_pg_msg_kultur_angenommen", scheme.props.titelKultur or kultur)
+    PG.melde(farmId, "hinweis", "hw_pg_msg_kultur_angenommen", PG.kulturKey(kultur))
     return true
 end
 
--- Monatsbeginn (Server): Maschinen der Kultur-Wahl B kommen im ersten Erntemonat
+-- Monatsbeginn (Server): Maschinen der Kultur-Wahl B kommen im ersten Erntemonat (verpasst: beim naechsten Lauf)
 function PG.kulturMaschinenStellen()
     for _, a in ipairs(PG.alleAktiven()) do
         local scheme, prog = a.scheme, a.prog
         if prog.art == "kultur" and scheme.props.mit == "1" then
             local run = PG.lauf(scheme, "kultur")
             local info = PGR.kulturInfo(scheme.props.fruitType)
-            if not run.gestellt and HW.monthOfYear() == info.ernte then
+            local mj = HW.monthOfYear()
+            if not run.gestellt and mj >= info.ernte and mj < 12 then
                 scheme:spawnVehicles()
                 run.gestellt = true
-                PG.melde(scheme.farmId, "wichtig", "hw_pg_msg_kultur_maschine", scheme.props.titel or "")
+                PG.melde(scheme.farmId, "sammel", "hw_pg_msg_kultur_maschine", scheme.props.titel or "")
                 HW.log("pg", "Kultur-Maschine gestellt: Hof " .. tostring(scheme.farmId))
             end
         end
@@ -591,7 +644,7 @@ end
 
 function PG.evaluateKultur(prog, scheme)
     if scheme.failedToLoadVehicles then
-        PG.abbruch(scheme, "hw_pg_msg_abbruch_laden")
+        PG.abbruch(scheme, "hw_pg_msg_abbruch_laden", "sammel")
         return {}
     end
     local run = PG.lauf(scheme, "kultur")
@@ -616,9 +669,9 @@ function PG.evaluateKultur(prog, scheme)
         end
         run.praemie = gebucht
         if erfuellt then
-            PG.melde(farmId, "wichtig", "hw_pg_msg_kultur_erfuellt", PG.kulturTitel(kultur), string.format("%.1f", flaeche), PG.geld(gebucht))
+            PG.melde(farmId, "sammel", "hw_pg_msg_kultur_erfuellt", PG.kulturKey(kultur), PGR.komma(flaeche), { geld = gebucht })
         else
-            PG.melde(farmId, "wichtig", "hw_pg_msg_kultur_verfehlt", PG.kulturTitel(kultur), string.format("%.1f", flaeche), PG.cfg("P3", "minHa"))
+            PG.melde(farmId, "sammel", "hw_pg_msg_kultur_verfehlt", PG.kulturKey(kultur), PGR.komma(flaeche), PG.cfg("P3", "minHa"))
         end
     end
     if jetzt >= ende then
@@ -626,21 +679,21 @@ function PG.evaluateKultur(prog, scheme)
         if run.erfuellt and run.mit and #(scheme.vehicles or {}) > 0 then
             local preis, geschenkt = PGR.p3Kaufpreis(tonumber(scheme.props.listenpreis) or 0, PG.cfg("P3", "kaufProzent"), PG.cfg("P3", "schenkungUnter"), HW.index())
             if geschenkt then
-                PG.kaufen(scheme)
+                PG.kaufen(scheme, "sammel")
                 return {}
             end
         end
-        PG.melde(farmId, "sammel", "hw_pg_msg_abgeholt", scheme.props.titel or scheme.props.titelKultur or "")
+        if run.mit then PG.melde(farmId, "still", "hw_pg_msg_abgeholt", scheme.props.titel or "") end
         PG.beende(scheme)
         return {}
     end
     if PGR.vorwarnung(ende, jetzt) and run.mit and #(scheme.vehicles or {}) > 0 then
-        PG.melde(farmId, "wichtig", "hw_pg_msg_abholung", scheme.props.titel or "", PG.geld(PG.preisJetzt(scheme, prog, run)))
+        PG.melde(farmId, "sammel", "hw_pg_msg_abholung", scheme.props.titel or "", { geld = PG.preisJetzt(scheme, prog, run) })
     end
     report[#report + 1] = { cell1 = PG.T("hw_pg_bericht_kultur"), cell2 = PG.kulturTitel(kultur), cell3 = "" }
     report[#report + 1] = { cell1 = PG.T("hw_pg_bericht_wahl"), cell2 = run.mit and PG.T("hw_pg_bericht_mit") or PG.T("hw_pg_bericht_ohne"), cell3 = "" }
     if run.ausgewertet then
-        report[#report + 1] = { cell1 = PG.T("hw_pg_bericht_flaeche"), cell2 = string.format("%.1f ha", run.flaeche or 0),
+        report[#report + 1] = { cell1 = PG.T("hw_pg_bericht_flaeche"), cell2 = PGR.komma(run.flaeche or 0) .. " ha",
             cell3 = run.erfuellt and PG.T("hw_pg_bericht_erfuellt") or PG.T("hw_pg_bericht_offen") }
         report[#report + 1] = { cell1 = PG.T("hw_pg_bericht_praemie"), cell2 = PG.geld(run.praemie or 0), cell3 = "" }
     end
@@ -679,9 +732,9 @@ function PG.evaluateBluehstreifen(prog, scheme)
         z.praemie = z.praemie + gebucht
     end
     if gebucht > 0 then
-        PG.melde(farmId, "wichtig", "hw_pg_msg_bluehstreifen_ok", string.format("%.1f", ha), PG.geld(gebucht))
+        PG.melde(farmId, "sammel", "hw_pg_msg_bluehstreifen_ok", PGR.komma(ha), { geld = gebucht })
     else
-        PG.melde(farmId, "wichtig", "hw_pg_msg_bluehstreifen_nichts")
+        PG.melde(farmId, "still", "hw_pg_msg_bluehstreifen_nichts")
     end
     PG.beende(scheme)
     return {}
@@ -702,7 +755,7 @@ function PG.tierZaehler(farmId)
     local stunden = 24 * 30
     pcall(function()
         local env = g_currentMission.environment
-        stunden = 24 * (env.plannedDaysPerPeriod or env.daysPerPeriod or 30)
+        stunden = 24 * (env.daysPerPeriod or env.plannedDaysPerPeriod or 30)
     end)
     return { tierStunden = d.monthlyAnimalHours or 0, leerStroh = d.monthlyEmptyStrawCount or 0, leerFutter = d.monthlyEmptyFoodCount or 0,
         wenigLeistung = d.monthlyLowProductivityHusbandry or 0, platzMangel = d.monthlyAnimalSpaceViolations or 0, stundenImMonat = stunden }
@@ -715,7 +768,7 @@ function PG.p9Erfassen(farmId, monat)
     for _, m in ipairs(liste) do
         if m.monat == monat then return false end      -- schon erfasst
     end
-    liste[#liste + 1] = { monat = monat, gut = PGR.tierwohlMonat(daten), schnitt = PGR.tierSchnitt(daten.tierStunden, daten.stundenImMonat),
+    liste[#liste + 1] = { monat = monat, gut = PGR.tierwohlMonat(daten, PG.cfg("P9", "mangelStunden")), schnitt = PGR.tierSchnitt(daten.tierStunden, daten.stundenImMonat),
         tiere = daten.tierStunden > 0 }
     while #liste > 12 do table.remove(liste, 1) end
     return true
@@ -743,9 +796,9 @@ function PG.evaluateTierwohl(prog, scheme)
         end
         z.monate = {}
         if gebucht > 0 then
-            PG.melde(farmId, "wichtig", "hw_pg_msg_tierwohl_ok", tostring(guteMonate), PG.geld(gebucht))
-        else
-            PG.melde(farmId, "sammel", "hw_pg_msg_tierwohl_nichts")
+            PG.melde(farmId, "sammel", "hw_pg_msg_tierwohl_ok", guteMonate, { geld = gebucht })
+        elseif mitTieren > 0 then
+            PG.melde(farmId, "still", "hw_pg_msg_tierwohl_nichts")
         end
     end
     return { { cell1 = PG.T("hw_pg_bericht_tierwohl_monate"), cell2 = string.format("%d / %d", gut, mitTieren), cell3 = "" } }
@@ -753,15 +806,32 @@ end
 
 -- ------------------------------------------------------------------ P11 Agrardiesel
 
+-- Jede Tankrechnung wird beim Bezahlen gezaehlt (RedTapes Aufstellung erfasst Tankstellen-Kaeufe nicht sauber)
+function PG.dieselBuchen(farmId, betrag, moneyType)
+    if not HW.settings.isOn("P11") or not HW.vehicles.isRealFarm(farmId) then return end
+    if moneyType.statistic ~= "purchaseFuel" and moneyType.title ~= "finance_purchaseFuel" then return end
+    local hof = PG.s.diesel[farmId]
+    if hof == nil then
+        hof = {}
+        PG.s.diesel[farmId] = hof
+    end
+    local monat = HW.month()
+    hof[monat] = (hof[monat] or 0) + math.abs(betrag)
+end
+
+-- Zaehlfenster: ab Annahme, hoechstens zwoelf Monate
+function PG.dieselKosten(farmId, run, bis)
+    return PGR.dieselSumme(PG.s.diesel[farmId], math.max(run.start or bis, bis - 11), bis)
+end
+
 function PG.evaluateDiesel(prog, scheme)
     local farmId = scheme.farmId
     local jetzt = HW.month()
-    local rt = HW.access.rt()
-    local lineItems = rt ~= nil and rt.TaxSystem ~= nil and rt.TaxSystem.lineItems ~= nil and rt.TaxSystem.lineItems[farmId] or nil
-    local kosten = PGR.kraftstoffKosten(lineItems, jetzt - 11, jetzt)
-    local erst = PGR.p11Erstattung(kosten, PG.cfg("P11", "prozent"), PG.cfg("P11", "max"), HW.index())
     local run = PG.lauf(scheme, "diesel")
-    if HW.monthOfYear() == 12 and run.bezahltJahr ~= HW.yearOf() then
+    local zahltag = HW.monthOfYear() == 12 and run.bezahltJahr ~= HW.yearOf()
+    local kosten = PG.dieselKosten(farmId, run, zahltag and jetzt - 1 or jetzt)
+    local erst = PGR.p11Erstattung(kosten, PG.cfg("P11", "prozent"), PG.cfg("P11", "max"), HW.index())
+    if zahltag then
         run.bezahltJahr = HW.yearOf()           -- je Jahr genau einmal
         local gebucht = 0
         if erst > 0 then
@@ -769,7 +839,7 @@ function PG.evaluateDiesel(prog, scheme)
             local zz = PG.jahrZeile(farmId, HW.yearOf())
             zz.praemie = zz.praemie + gebucht
         end
-        if gebucht > 0 then PG.melde(farmId, "wichtig", "hw_pg_msg_diesel_ok", PG.geld(kosten), PG.geld(gebucht)) end
+        if gebucht > 0 then PG.melde(farmId, "sammel", "hw_pg_msg_diesel_ok", { geld = kosten }, { geld = gebucht }) end
     end
     return { { cell1 = PG.T("hw_pg_bericht_diesel_kosten"), cell2 = PG.geld(kosten), cell3 = "" },
              { cell1 = PG.T("hw_pg_bericht_diesel_erst"), cell2 = PG.geld(erst), cell3 = "" } }
@@ -778,22 +848,21 @@ end
 -- ------------------------------------------------------------------ P8 Maschinen-Investitionszuschuss
 
 function PG.p8Gekauft(farmId, vehicle, preis)
-    if not HW.settings.isOn("P8") or farmId == nil or farmId == 0 then return false end
+    if not HW.settings.isOn("P8") or farmId == nil or not HW.vehicles.isRealFarm(farmId) then return false end
     local uid = vehicle ~= nil and vehicle.uniqueId or nil
     if uid == nil or PG.s.kaufteile[uid] then return false end
     if (preis or 0) < PGR.mal(PG.cfg("P8", "minPreis"), HW.index()) then return false end
     local name = "?"
     pcall(function() name = vehicle:getFullName() end)
     local liste = PG.hof(farmId).p8.kaeufe
-    if PG.menueAnmelden ~= nil then PG.menueAnmelden() end
     liste[#liste + 1] = { uid = uid, name = name, preis = preis, monat = HW.month() }
     while #liste > 6 do table.remove(liste, 1) end
-    PG.melde(farmId, "sammel", "hw_pg_msg_p8_moeglich", name, PG.geld(PGR.p8Zuschuss(preis, PG.cfg("P8", "prozent"), PG.cfg("P8", "max"), HW.index())))
+    PG.melde(farmId, "hinweis", "hw_pg_msg_p8_moeglich", name, { geld = PGR.p8Zuschuss(preis, PG.cfg("P8", "prozent"), PG.cfg("P8", "max"), HW.index()) })
     return true
 end
 
 -- Antrag (Aktion vom Menue). Liefert ok, grundKey
-function PG.p8Antrag(farmId, uid)
+function PG.p8Antrag(farmId, uid, connection)
     if not HW.isServer() or HW.state() ~= "normal" then return false, "hw_pg_msg_abbruch_ruht" end
     if not HW.settings.isOn("P8") then return false, "hw_pg_msg_p8_aus" end
     local p8 = PG.hof(farmId).p8
@@ -815,7 +884,7 @@ function PG.p8Antrag(farmId, uid)
     end
     local z = PG.jahrZeile(farmId, jahr)
     z.praemie = z.praemie + gebucht
-    PG.melde(farmId, "wichtig", "hw_pg_msg_p8_bewilligt", kauf.name, PG.geld(gebucht), PG.cfg("P8", "haltefrist"))
+    PG.antwort(connection, farmId, "hw_pg_msg_p8_bewilligt", kauf.name, { geld = gebucht }, PG.cfg("P8", "haltefrist"))
     HW.log("pg", string.format("P8 Zuschuss: Hof %d, %s, %d", farmId, tostring(kauf.name), gebucht))
     return true
 end
@@ -834,7 +903,7 @@ function PG.p8Verkauft(farmId, vehicle, erloes)
                 local gebucht = HW.money.book(farmId, -rueck, "pg_rueckzahlung")
                 local z = PG.jahrZeile(farmId, HW.yearOf())
                 z.rueck = z.rueck + gebucht
-                PG.melde(farmId, "wichtig", "hw_pg_msg_p8_rueckzahlung", h.name, PG.geld(-gebucht), PG.cfg("P8", "haltefrist") - gehalten)
+                PG.melde(farmId, "hinweis", "hw_pg_msg_p8_rueckzahlung", h.name, { geld = -gebucht }, PG.cfg("P8", "haltefrist") - gehalten)
             end
             return true
         end
@@ -856,4 +925,56 @@ function PG.p8Pflege(monat)
             if not PGR.p8AntragOffen(f.p8.kaeufe[i].monat, monat, PG.cfg("P8", "antragMonate")) then table.remove(f.p8.kaeufe, i) end
         end
     end
+    for _, hof in pairs(PG.s.diesel) do          -- aeltere Tankmonate braucht niemand mehr
+        local alt = {}
+        for m in pairs(hof) do
+            if m < monat - 13 then alt[#alt + 1] = m end
+        end
+        for _, m in ipairs(alt) do hof[m] = nil end
+    end
+end
+
+-- ------------------------------------------------------------------ Angebote nach einem Neustart, Hof geloescht
+
+-- Offene Angebote, deren Geraet es im Haendler nicht mehr gibt (anderes Mod-Paket, Stand 0.4.x), neu fuellen.
+-- Laeuft beim Start, bevor jemand verbunden ist.
+function PG.angeboteAuffrischen()
+    local ss = PG.schemeSystem()
+    if ss == nil or not PGL.geladen then return 0 end
+    local n = 0
+    for _, offene in pairs(ss.availableSchemes or {}) do
+        for _, scheme in ipairs(offene) do
+            local prog = PG.progFuerIndex(scheme.schemeIndex)
+            local props = scheme.props or {}
+            if prog ~= nil and (prog.art == "test" or prog.art == "auflage" or prog.art == "kultur")
+                and (props.leer == "1" or (props.leihId ~= nil and PGL.byId[props.leihId] == nil)) then
+                local ablauf = props.expiryMonth
+                props.leer, props.leihId, props.titel, props.namen = nil, nil, nil, nil
+                if prog.art == "kultur" then PG.angebotKultur(prog, scheme) else PG.angebotTest(prog, scheme) end
+                if ablauf ~= nil then props.expiryMonth = ablauf end
+                n = n + 1
+            end
+        end
+    end
+    if n > 0 then HW.log("pg", string.format("%d offene Angebote neu aus dem Haendlerbestand gefuellt", n)) end
+    return n
+end
+
+-- der Hof ist weg: seine Programme und Vormerkungen auch (die Nummer wird neu vergeben)
+function PG.hofGeloescht(farmId)
+    local ss = PG.schemeSystem()
+    local liste = ss ~= nil and ss.activeSchemesByFarm ~= nil and ss.activeSchemesByFarm[farmId] or nil
+    if liste ~= nil then
+        for i = #liste, 1, -1 do
+            if PG.progFuerIndex(liste[i].schemeIndex) ~= nil then
+                local scheme = liste[i]
+                PG.fahrzeugeNachladen(scheme)
+                PG.s.run[scheme.id] = nil
+                pcall(function() scheme:endScheme() end)
+                table.remove(liste, i)
+            end
+        end
+    end
+    PG.s.farm[farmId] = nil
+    PG.s.diesel[farmId] = nil
 end

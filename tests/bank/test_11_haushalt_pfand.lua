@@ -17,7 +17,8 @@ local function setup(o)
     Bank.ohneGebuehr()
     f1.money = 1000000
 end
-local function aktion(farmId, name, args, conn) return HW.net.runAction("bank", name, args or {}, farmId, false, conn) end
+loadFileFn(MOD_ROOT .. "tests/bank/kauf_attrappe.lua")
+local function aktion(farmId, name, args, conn) return AktionMitKauf(farmId, name, args, conn) end
 local function letzte(conn)
     for i = #conn.sent, 1, -1 do if conn.sent[i].className == "HWNoticeEvent" then return conn.sent[i].event end end
 end

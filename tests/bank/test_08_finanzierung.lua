@@ -15,7 +15,8 @@ local function setup(o)
     Bank.kunde(1, 1000000, 4)
     Bank.ohneGebuehr()
 end
-local function aktion(farmId, name, args) return HW.net.runAction("bank", name, args or {}, farmId, false, nil) end
+loadFileFn(MOD_ROOT .. "tests/bank/kauf_attrappe.lua")
+local function aktion(farmId, name, args, conn) return AktionMitKauf(farmId, name, args, conn) end
 local function gebucht(stat)
     local s = 0
     for _, b in ipairs(f1.booked) do if b.stat == stat then s = s + b.amount end end
@@ -47,7 +48,7 @@ local list = st.fz
 T.eq(#list, 1, "eine laufende Finanzierung")
 local f = list[1]
 T.eq(f1.money, 10000, "vom Konto geht NUR die Anzahlung (20.000), nicht der Kaufpreis")
-T.eq(gebucht("newVehiclesCost"), -20000, "Anzahlung als Fahrzeugkauf gebucht")
+T.eq(gebucht("newVehiclesCost"), -100000, "der Haendler bekommt den ganzen Preis (normaler Kauf, die Bank schreibt vorher ihren Teil gut)")
 T.eq(f.rest, 80000, "Restsumme = Kaufpreis minus Anzahlung"); T.eq(f.monate, 48, "Laufzeit"); T.ok(f.rate > 1800 and f.rate < 2000, "Rate: " .. f.rate)
 T.eq(#g_currentMission.vehicleSystem.vehicles, 1, "das Fahrzeug steht beim Haendler")
 local veh = g_currentMission.vehicleSystem.vehicles[1]
@@ -55,7 +56,7 @@ T.eq(veh.ownerFarmId, 1, "es gehoert dem Hof"); T.eq(veh.propertyState, VehicleP
 T.eq(f.uid, veh.uniqueId, "die Finanzierung ist an dieses Fahrzeug gebunden")
 T.eq(mgr.repository:getById(1), nil, "KEIN Kredit bei BankCredit - der Fahrzeugkredit gehoert der Hofwirtschaft")
 local ja = false
-for _, pk in ipairs(conn.sent) do if pk.className == "HWNoticeEvent" and pk.event.textKey == "hw_bank_fin_ja" then ja = true end end
+for _, pk in ipairs(conn.sent) do if pk.className == "HWNoticeEvent" and pk.event.textKey == "hw_bankv_fz_vertrag" then ja = true end end
 T.ok(ja, "der Hof erfaehrt: angenommen")
 T.eq(B.ratenBestand(1, mgr.repository), f.rate, "die Rate zaehlt bei der Haushaltspruefung fuer Hofkredite mit")
 
@@ -65,7 +66,6 @@ T.eq(#st.fz, 1, "nichts angelegt")
 aktion(1, "fz_antrag", { xml = XML, anzahlung = 0, monate = 24, cfg = { extra = 5000 }, preis = 105000 })
 T.eq(st.fz[2].preis, 105000, "Server rechnet den Preis selbst (Listenpreis + Ausstattung)")
 T.eq(f1.money, 10000, "0 % Anzahlung: nichts vom Konto")
-T.eq(g_currentMission.vehicleSystem.vehicles[2].cfg.extra, 5000, "die gewaehlte Ausstattung wird mitgeliefert")
 
 -- Ablehnungen: nie eine Zahl der Regel
 local function letzteMeldung()
@@ -96,7 +96,7 @@ Stub.deliverFails = true
 local vorher, anzahl = f1.money, #st.fz
 aktion(1, "fz_antrag", { xml = XML, anzahlung = 0, monate = 24 })
 T.eq(#st.fz, anzahl, "kein Platz: keine Finanzierung"); T.eq(f1.money, vorher, "und keine Buchung")
-T.eq(letzteMeldung(), "hw_bank_fin_kein_platz", "der Hof erfaehrt den Grund")
+T.eq(letzteMeldung(), "hw_bankv_fz_kein_kauf", "der Hof erfaehrt den Grund")
 Stub.deliverFails = false
 T.eq(F.laeuft, nil, "die Bank ist danach wieder frei")
 
@@ -200,7 +200,7 @@ T.eq(rows[1].aktionen[1].name, "fz_sonder", "Knopf Sondertilgung"); T.eq(rows[1]
 T.ok(rows[1].aktionen[2].confirm, "Abloesen mit Rueckfrage")
 HW.menu.client[1] = HW.codec.decode(HW.menu.encode(1))
 local e
-for _, x in ipairs(HW.menu.entries(1, "bank", false)) do if string.find(x.titel, "Fahrzeug fz", 1, true) then e = x end end
+for _, x in ipairs(HW.menu.entries(1, "bank", false)) do if string.find(x.titel, "Testtraktor", 1, true) then e = x end end
 T.ok(e ~= nil, "Eintrag im Reiter Bank und Vertraege")
 T.ok(string.find(e.status, "Rate", 1, true) ~= nil and string.find(e.status, "Monate", 1, true) == nil, "Liste zeigt nur Name und Rate (0.3.95: Zeile war abgeschnitten): " .. tostring(e and e.status))
 T.eq(e.rows[1].c1, "Restsumme", "Detail: Restsumme"); T.eq(e.rows[1].c2, "80000 EUR", "mit Betrag")
@@ -232,8 +232,14 @@ T.eq(#st.fz, 1, "Finanzierung nach dem Laden da"); T.eq(st.fz[1].rest, restGespe
 reloadMod{ keepFiles = true }
 Stub.start()
 st = HWBank.hof(1)
+HW.modules.bank.onMinute(); HW.modules.bank.onMinute(); HW.modules.bank.onMinute()
+T.eq(st.fz[1].uid, uid, "solange gar keine Fahrzeuge geladen sind, wird nichts geloest")
+Stub.vehicle(1, XML, 5)        -- die Fahrzeugliste ist da, das finanzierte fehlt
+HW.modules.bank.onMinute(); HW.modules.bank.onMinute()
+T.eq(st.fz[1].uid, uid, "erst zweimal nicht gefunden: noch gebunden")
+HW.modules.bank.onMinute()
 T.eq(#st.fz, 1, "ohne Fahrzeug laeuft der Kredit weiter"); T.eq(st.fz[1].uid, "", "aber ohne Sicherheit")
-T.ok(T.logHas("reconcile: Hof 1, Finanzierung 1"), "die Aufloesung steht im Log")
+T.ok(T.logHas("Hof 1, Finanzierung 1"), "die Aufloesung steht im Log")
 -- Abbau bucht die Restsumme ab
 f1 = Bank.farm(1)
 f1.money = 300000

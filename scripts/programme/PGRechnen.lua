@@ -84,13 +84,6 @@ function PGR.waehle(eintraege, kategorien, stufe, zuletzt, rnd, gueltig)
     return pool[rnd(#pool)]
 end
 
--- Gesamtpreis eines Eintrags: Hauptfahrzeug plus feste Partner
-function PGR.listenpreis(eintrag, partner)
-    local summe = tonumber(eintrag.preis) or 0
-    for _, p in ipairs(partner or eintrag.partner or {}) do summe = summe + (tonumber(p.preis) or 0) end
-    return summe
-end
-
 -- ------------------------------------------------------------------ P1/P2 Maschinentest
 
 -- Kaufpreis nach Rabatt in Prozent
@@ -120,9 +113,14 @@ function PGR.p2Gebuehr(listenpreis, monate, prozentJeMonat, gebuehrMax, index)
     return PGR.runden(min(roh, PGR.mal(gebuehrMax or 5000, index)))
 end
 
--- Stunden in der Berichtszeile: "1,3 von 4"
+-- eine Nachkommastelle mit Dezimalkomma
+function PGR.komma(x)
+    return (string.format("%.1f", tonumber(x) or 0):gsub("%.", ","))
+end
+
+-- Stunden in der Berichtszeile: "1,3 / 4"
 function PGR.stundenText(ist, soll)
-    return string.format("%.1f", ist or 0) .. " / " .. string.format("%d", soll or 0)
+    return PGR.komma(ist) .. " / " .. string.format("%d", soll or 0)
 end
 
 -- ------------------------------------------------------------------ P3 Kulturpraemie
@@ -140,7 +138,7 @@ end
 -- Ziehung OHNE Zuruecklegen. pool = Liste der Feldfruechte (Namen) der Karte, drawn = schon gezogene dieses
 -- Durchgangs, letzte = zuletzt gezogene Kultur (damit nach dem Neumischen nicht dieselbe zweimal hintereinander kommt).
 -- Rueckgabe: kultur, neueDrawn, neuerDurchgang (true, wenn alle dran waren und neu gemischt wurde)
-function PGR.ziehung(pool, drawn, letzte, rnd)
+function PGR.ziehung(pool, drawn, letzte, rnd, moeglich)
     local sortiert = {}
     local inPool = {}
     for _, name in ipairs(pool) do
@@ -164,6 +162,13 @@ function PGR.ziehung(pool, drawn, letzte, rnd)
         for _, name in ipairs(sortiert) do
             if not (name == letzte and #sortiert > 1) then rest[#rest + 1] = name end
         end
+    end
+    if moeglich ~= nil then       -- spaete Ziehung: wenn moeglich nur Fruechte, die jetzt noch gehen
+        local geht = {}
+        for _, name in ipairs(rest) do
+            if moeglich(name) then geht[#geht + 1] = name end
+        end
+        if #geht > 0 then rest = geht end
     end
     local kultur = rest[rnd(#rest)]
     neuGezogen[#neuGezogen + 1] = kultur
@@ -202,16 +207,21 @@ PGR.KULTUR = {
 }
 PGR.KULTUR_STANDARD = { ernte = 9, saatEnde = 6, maschine = nil }
 
--- Frucht, die RedTape/Spiel kennen, aber keine Feldfrucht fuer P3 ist (Gras, Zwischenfrucht, Baeume)
+-- Frucht, die RedTape/Spiel kennen, aber keine Feldfrucht fuer P3 ist (Gras, Zwischenfrucht, Baeume, Reben) oder
+-- die besondere Technik braucht (Reis, Zuckerrohr)
 PGR.KEINE_KULTUR = { GRASS = true, MEADOW = true, OILSEEDRADISH = true, POPLAR = true, ALFALFA = true, CLOVER = true,
-    TREE = true, WEED = true }
+    TREE = true, WEED = true, GRAPE = true, OLIVE = true, RICE = true, RICELONGGRAIN = true, SUGARCANE = true }
 
--- Feldfruechte der Karte aus einer Liste von { name = "WHEAT", allowsSeeding = true }
+-- Feldfruechte der Karte aus einer Liste von { name, allowsSeeding, useForFieldMissions, seedRequiredFieldType }
 function PGR.kulturPool(fruechte)
     local pool = {}
     for _, f in ipairs(fruechte or {}) do
         local name = string.upper(tostring(f.name or ""))
-        if name ~= "" and f.allowsSeeding ~= false and not PGR.KEINE_KULTUR[name] then pool[#pool + 1] = name end
+        -- nur normale Ackerfruechte: man kann sie saeen, das Spiel vergibt dafuer Feldauftraege, kein Sonderfeld
+        if name ~= "" and f.allowsSeeding ~= false and f.useForFieldMissions ~= false and f.seedRequiredFieldType == nil
+            and not PGR.KEINE_KULTUR[name] then
+            pool[#pool + 1] = name
+        end
     end
     table.sort(pool)
     return pool
@@ -276,11 +286,12 @@ end
 
 -- ------------------------------------------------------------------ P9 Tierwohl, P11 Agrardiesel
 
--- Ein Monat zaehlt als Tierwohl-Monat, wenn Tiere da waren und kein Mangel gezaehlt wurde.
--- m = { tierStunden, leerStroh, leerFutter, wenigLeistung, platzMangel }
-function PGR.tierwohlMonat(m)
+-- Ein Monat zaehlt als Tierwohl-Monat, wenn Tiere da waren und hoechstens "mangelStunden" Stunden etwas gefehlt hat
+-- (ein kurz leerer Trog ist kein Versaeumnis). m = { tierStunden, leerStroh, leerFutter, wenigLeistung, platzMangel }
+function PGR.tierwohlMonat(m, mangelStunden)
     if type(m) ~= "table" or (m.tierStunden or 0) <= 0 then return false end
-    return (m.leerStroh or 0) + (m.leerFutter or 0) + (m.wenigLeistung or 0) + (m.platzMangel or 0) == 0
+    local mangel = (m.leerStroh or 0) + (m.leerFutter or 0) + (m.wenigLeistung or 0) + (m.platzMangel or 0)
+    return mangel <= (tonumber(mangelStunden) or 0)
 end
 
 -- Durchschnittliche Tierzahl eines Monats aus den Tierstunden
@@ -302,32 +313,17 @@ function PGR.p9Praemie(monate, proTierMonat, maxBetrag, index)
     return min(PGR.mal(summe, index), PGR.mal(maxBetrag or 6000, index)), gut
 end
 
--- P11: 15 % der Kraftstoffkosten der letzten 12 Monate, hoechstens 5.000.
--- zeilenJeMonat = { [fortlaufenderMonat] = { {statistic=, amount=}, ... } } (RedTape: taxSystem.lineItems[farmId])
-function PGR.kraftstoffKosten(zeilenJeMonat, vonMonat, bisMonat)
+-- P11: ein Anteil der Kraftstoffkosten der letzten 12 Monate. jeMonat = { [fortlaufenderMonat] = Betrag }
+-- (selbst gezaehlt: jede Tankrechnung beim Bezahlen)
+function PGR.dieselSumme(jeMonat, vonMonat, bisMonat)
     local summe = 0
-    if type(zeilenJeMonat) ~= "table" then return 0 end
-    for monat = vonMonat, bisMonat do
-        for _, z in ipairs(zeilenJeMonat[monat] or {}) do
-            if type(z) == "table" and z.statistic == "purchaseFuel" then summe = summe + math.abs(tonumber(z.amount) or 0) end
-        end
-    end
-    return summe
+    if type(jeMonat) ~= "table" then return 0 end
+    for monat = vonMonat, bisMonat do summe = summe + (tonumber(jeMonat[monat]) or 0) end
+    return PGR.runden(summe)
 end
 
 function PGR.p11Erstattung(kosten, prozent, maxBetrag, index)
     return min(PGR.runden((kosten or 0) * (prozent or 15) / 100), PGR.mal(maxBetrag or 5000, index))
-end
-
--- ------------------------------------------------------------------ Gleichzeitigkeit
-
--- Hoechstens 1 Test (P1/P2) plus 1 P3-Leihe gleichzeitig je Hof.
--- aktive = Liste von Arten ("test" | "kultur") der schon laufenden Leihprogramme des Hofs
-function PGR.leiheErlaubt(art, aktive)
-    for _, a in ipairs(aktive or {}) do
-        if a == art then return false end
-    end
-    return true
 end
 
 -- Monats-Vorwarnung: genau ein Monat vor dem Ende

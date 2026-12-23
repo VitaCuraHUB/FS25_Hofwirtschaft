@@ -25,6 +25,14 @@ function L.onLohn(farmId, amount)
     return neu
 end
 
+-- Grundlohn je Stunde Helferarbeit (nur fuer die Stundenschaetzung): wie das Spiel rechnet (AIJobFieldWork
+-- 0,0005 je Millisekunde, gebucht mit EconomyManager.getCostMultiplier), sonst der eingestellte Wert.
+function L.grundlohnStunde()
+    local ok, faktor = pcall(function() return EconomyManager.getCostMultiplier() end)
+    if ok and type(faktor) == "number" and faktor > 0 then return 0.0005 * 3600000 * faktor end
+    return s("grundlohnStunde") or 1800
+end
+
 -- laufende Zahlen fuer die Anzeige
 function L.anzeige(farmId)
     local f = HWBtr.Z.farms[farmId]
@@ -33,7 +41,7 @@ function L.anzeige(farmId)
     if f ~= nil then basis, zuschlag, vor = f.lohn.basis, f.lohn.zuschlag, f.vor end
     local gesamt = basis + zuschlag
     local faktor = L.faktor()
-    local grund = s("grundlohnStunde") or 1500
+    local grund = L.grundlohnStunde()
     return {
         lohn = BtrCalc.rund(gesamt),
         stunden = BtrCalc.stunden(basis, grund),
@@ -62,7 +70,7 @@ function L.monatslauf(farmId, monat)
     f.lohn = { basis = 0, zuschlag = 0 }
     local grenze = s("lohnHinweis") or 10000
     if grenze > 0 and gesamt + neben >= grenze then
-        HW.notify(farmId, "sammel", "hw_btr_lohn_hinweis", BtrCalc.eur(gesamt + neben))
+        HW.sammel(farmId, "hw_btr_lohn_hinweis", { geld = BtrCalc.rund(gesamt + neben) })
         HW.log("btr", string.format("Hof %d: Helferlohn im Monat %s Euro (ueber der Hinweisgrenze)", farmId, BtrCalc.eur(gesamt + neben)))
     end
 end

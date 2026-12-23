@@ -57,7 +57,7 @@ T.eq(geld(rows, "hw_amt_r_ab_steuern"), -4000, "Steuern")
 T.eq(geld(rows, "hw_amt_r_ab_gewinn"), 66800, "Gewinn nach Steuern")
 T.eq(geld(rows, "hw_amt_r_ab_zinsen"), -2000, "Zinsen")
 T.eq(geld(rows, "hw_amt_r_ab_schulden"), -250000, "Schulden laut BankCredit")
-T.eq(geld(rows, "hw_amt_r_ab_rahmen"), 400000, "freier Kreditrahmen")
+T.ok(find(rows, "hw_amt_r_ab_rahmen") == nil, "keine Zahl der Bank (Kreditrahmen) im Menue (A9)")
 T.eq(find(rows, "hw_amt_r_ab_quote")[1][1], "250", "Schulden zum Umsatz in Prozent")
 T.eq(geld(rows, "hw_amt_r_ab_konto"), farmMoney(), "Kontostand")
 T.ok(find(rows, "hw_amt_r_ab_hw") ~= nil, "Block 'Durch Hofwirtschaft'")
@@ -71,12 +71,12 @@ HW.plan.set(1, "steuerberater", "ja")
 goto(49)                                            -- Januar Jahr 4: Honorar
 Stub.amt.item(1, 50, "harvestIncome", 10000)
 rows = HW.amt.report.rows(1)
-T.eq(geld(rows, "hw_amt_r_ab_hw_kosten", true), -2500, "Kosten durch Hofwirtschaft: Honorar 2.500 (aktuelles Jahr)")
+T.eq(geld(rows, "hw_amt_r_ab_hw_kosten", true), -1200, "Kosten durch Hofwirtschaft: Honorar 1.200 (aktuelles Jahr)")
 local fremd
 for _, r in ipairs(rows) do if r[1] == "hw_core_titel" then fremd = r end end
 T.ok(fremd ~= nil and fremd[2].geld == -750, "Posten anderer Module erscheinen unter 'durch Hofwirtschaft'")
 local prov = HW.amt.report.provider(1, 4)
-T.eq(#prov, 1, "eigener Posten: Honorar"); T.eq(prov[1].betrag, -2500, "Betrag"); T.ok(prov[1].hw, "als HW-Posten")
+T.eq(#prov, 1, "eigener Posten: Honorar"); T.eq(prov[1].betrag, -1200, "Betrag"); T.ok(prov[1].hw, "als HW-Posten")
 -- Vorjahr (Jahr 3) wird zusaetzlich gezeigt, sobald es Daten hat
 local first = rows[1][1]
 T.eq(first.key, "hw_amt_r_ab_kopf", "zuerst das abgeschlossene Vorjahr"); T.eq(first[1], 4, "Jahr 3 heisst fuer RedTape 'Jahr 4'")

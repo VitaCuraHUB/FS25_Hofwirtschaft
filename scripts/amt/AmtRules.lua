@@ -196,8 +196,10 @@ for _, n in ipairs({ "soldVehicles", "soldBuildings", "soldHandtools", "soldMilk
 R.INTEREST = { bankLoanInterest = true, loanInterest = true }
 
 -- lineItems = { [monat] = { {statistic=, amount=}, ... } } eines Hofs, von/bis = fortlaufende Monate (einschliesslich)
+-- eigene = { statistik = "einnahme"|"ausgabe"|"neutral" }: die eigenen Statistiken der Hofwirtschaft (Versicherung,
+-- Schaeden, Guthabenzins, Pacht), die RedTape nicht kennt
 -- Ergebnis: { umsatz, kosten, praemien, bussgeld, steuern (gezahlt, netto), zinsen, monate = Anzahl Monate mit Daten }
-function R.abschluss(lineItems, von, bis)
+function R.abschluss(lineItems, von, bis, eigene)
     local s = { umsatz = 0, kosten = 0, praemien = 0, bussgeld = 0, steuern = 0, zinsen = 0, monate = 0 }
     for month, items in pairs(lineItems or {}) do
         if type(month) == "number" and month >= von and month <= bis and type(items) == "table" then
@@ -205,7 +207,14 @@ function R.abschluss(lineItems, von, bis)
             for _, item in ipairs(items) do
                 local stat, amount = item.statistic, item.amount or 0
                 any = true
-                if stat == "other" then
+                local eigen = eigene ~= nil and eigene[stat] or nil
+                if eigen == "einnahme" then
+                    s.umsatz = s.umsatz + math.abs(amount)
+                elseif eigen == "ausgabe" then
+                    s.kosten = s.kosten + math.abs(amount)
+                elseif eigen == "neutral" then
+                    any = true      -- Geldumschichtung (z. B. Kreditauszahlung): kein Gewinn, keine Kosten
+                elseif stat == "other" then
                     if amount >= 0 then s.umsatz = s.umsatz + amount else s.kosten = s.kosten - amount end
                 elseif R.EXPENSE[stat] then
                     s.kosten = s.kosten - amount

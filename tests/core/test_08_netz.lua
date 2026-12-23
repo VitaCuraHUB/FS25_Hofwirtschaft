@@ -47,13 +47,14 @@ local function request(conn, known)
 end
 local n = #c3.sent
 local coreRev = HW.net.states.core[0].rev
-request(c3, { { "core", 0, coreRev }, { "probe", 0, 1 }, { "probe", 1, 2 } })
+local hofRev = HW.net.states.hof[1].rev
+request(c3, { { "core", 0, coreRev }, { "probe", 0, 1 }, { "probe", 1, 2 }, { "hof", 1, hofRev } })
 T.eq(#c3.sent, n + 1, "gleicher Stand: genau eine Antwort")
 T.eq(c3.sent[#c3.sent].event.modulId, "_ok", "Antwort ist die Bestaetigung")
 request(c3, {})
 T.eq(#c3.sent, n + 1, "zweite Nachfrage innerhalb von 5 s wird ignoriert")
 Stub.update(5001)
-request(c3, { { "core", 0, coreRev }, { "probe", 0, 1 }, { "probe", 1, 1 } })
+request(c3, { { "core", 0, coreRev }, { "probe", 0, 1 }, { "probe", 1, 1 }, { "hof", 1, hofRev } })
 T.eq(#c3.sent, n + 2, "nach 5 s: Antwort")
 T.eq(c3.sent[#c3.sent].event.rev, 2, "veralteter Stand: aktueller Zustand kommt")
 
@@ -98,7 +99,8 @@ local corePacket = corePackets[#corePackets]
 local noticePacket = nil
 HW.net.sendNotice(1, "wichtig", "hw_core_einfuehrung", { 6, "Duengeobergrenze" })
 noticePacket = events(conn, "HWNoticeEvent")[#events(conn, "HWNoticeEvent")]
-WIRE = { probe = packet, core = corePacket, notice = noticePacket, long = long }
+local hofPackets = events(conn, "HWStateEvent", "hof")
+WIRE = { probe = packet, core = corePacket, notice = noticePacket, long = long, hof = hofPackets[#hofPackets] }
 
 -- Client-Seite
 setup({ server = false, keepFiles = true })
@@ -111,7 +113,8 @@ T.ok(not HW.settings.isOn("K0"), "hwSet wirkt auf dem Client ohne Neuverbinden")
 T.eq(HW.settings.get("K0", "betrag"), 333, "Einstellungswert vom Server")
 T.eq(HW.plan.get(1, "paket"), nil, "Plan-Eintrag ist auf diesem Client nicht angemeldet")
 HW.plan.register("probe", { key = "paket", optionen = { "a", "b" } })
-T.eq(HW.plan.get(1, "paket"), "b", "Jahresplanung vom Server")
+Stub.deliver(WIRE.hof, Stub.serverConnection)
+T.eq(HW.plan.get(1, "paket"), "b", "Jahresplanung des eigenen Hofs vom Server (Zustand hof)")
 T.eq(HW.state(), "normal", "Zustand vom Server")
 Stub.deliver(WIRE.notice, Stub.serverConnection)
 T.eq(Stub.shown[#Stub.shown].text, "Ab Monat 6 gilt: Duengeobergrenze", "wichtige Meldung wird mit Text eingeblendet")
@@ -129,7 +132,7 @@ T.eq(#Stub.toServer, 0, "vor 10 s keine Nachfrage")
 Stub.update(1500)
 T.eq(#Stub.toServer, 1, "nach 10 s Nachfrage")
 T.eq(Stub.toServer[1].className, "HWRequestEvent", "Nachfrage-Ereignis")
-T.eq(#Stub.toServer[1].event.known, 2, "meldet bekannte Staende (core global, probe Hof 1)")
+T.eq(#Stub.toServer[1].event.known, 3, "meldet bekannte Staende (core global, probe und hof von Hof 1)")
 HW.net.receiveState("_ok", 0, 0, "")
 Stub.update(30000)
 T.eq(#Stub.toServer, 1, "nach der Bestaetigung keine weitere Nachfrage")

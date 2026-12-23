@@ -15,7 +15,9 @@ local function zahlText(v)
         end
         return text or string.format("%d", v)
     end
-    return string.format("%.1f", v)
+    local text = string.format("%.1f", v)
+    if g_languageShort ~= "en" then text = string.gsub(text, "%.", ",") end
+    return text
 end
 RL.zahlText = zahlText
 

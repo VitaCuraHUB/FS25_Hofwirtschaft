@@ -58,7 +58,7 @@ C.PAKETE = { "keine", "basis", "voll" }
 C.DECKUNG = {
     keine = {},
     basis = { maschine = true },
-    voll = { maschine = true, hagel = true, tier = true },
+    voll = { maschine = true, hagel = true, tier = true, sturm = true },
 }
 
 function C.istPaket(name)

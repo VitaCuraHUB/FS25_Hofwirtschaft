@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="no" ?>
-<!-- Fenster "Fahrzeug finanzieren": Anzahlung und Laufzeit als Auswahlfelder, darunter Zins, Rate und Gesamtzahlung.
-     Aufbau wie die Dialoge des Grundspiels (Hintergrund, Inhalt, Knopfleiste); eigene Profile leiten von Spielprofilen ab. -->
+<!-- Fenster "Fahrzeug finanzieren": zwei Auswahlfelder (Anzahlung, Laufzeit), darunter je Wert eine Zeile mit Linie
+     (links Bezeichnung, rechts Betrag), Hinweis zu Farbe/Kennzeichen, Antwort der Bank und eine Hauptaktion.
+     Aufbau wie die Dialoge des Grundspiels; eigene Profile leiten von Spielprofilen ab. -->
 <GUI onOpen="onOpen" onClose="onClose">
     <GuiElement profile="newLayer"/>
     <Bitmap profile="dialogFullscreenBg" id="dialogBg"/>
@@ -11,21 +12,38 @@
         <ThreePartBitmap profile="fs25_dialogBgBottom"/>
 
         <GuiElement profile="fs25_dialogContentContainer">
-            <Text profile="hwfTitle" id="hwfTitle" position="0px -10px" text=""/>
-            <Text profile="hwfLine" id="hwfPrice" position="0px -50px" text=""/>
+            <Text profile="hwfTitle" id="hwfTitle" position="0px -6px" text=""/>
 
-            <Text profile="hwfLabel" id="hwfLabelAnz" position="0px -92px" text=""/>
-            <MultiTextOption profile="hwfOption" id="hwfAnz" position="0px -118px" wrap="false" onClick="onChangeAnz"/>
+            <Text profile="hwfLabel" id="hwfLabelAnz" position="0px -42px" text=""/>
+            <MultiTextOption profile="hwfOption" id="hwfAnz" position="0px -66px" wrap="false" onClick="onChangeAnz"/>
 
-            <Text profile="hwfLabel" id="hwfLabelLz" position="0px -168px" text=""/>
-            <MultiTextOption profile="hwfOption" id="hwfLz" position="0px -194px" wrap="false" onClick="onChangeLz"/>
+            <Text profile="hwfLabel" id="hwfLabelLz" position="0px -108px" text=""/>
+            <MultiTextOption profile="hwfOption" id="hwfLz" position="0px -132px" wrap="false" onClick="onChangeLz"/>
 
-            <Text profile="hwfLine" id="hwfLine1" position="0px -250px" text=""/>
-            <Text profile="hwfLine" id="hwfLine2" position="0px -278px" text=""/>
-            <Text profile="hwfLine" id="hwfLine3" position="0px -306px" text=""/>
-            <Text profile="hwfBig" id="hwfLine4" position="0px -340px" text=""/>
-            <Text profile="hwfLine" id="hwfLine5" position="0px -374px" text=""/>
-            <Text profile="hwfAnswer" id="hwfLine6" position="0px -408px" text=""/>
+            <Text profile="hwfRowLabel" id="hwfL1" position="20px -176px" text=""/>
+            <Text profile="hwfRowValue" id="hwfW1" position="-20px -176px" text=""/>
+            <RoundCorner profile="hwfSep" position="20px -204px"/>
+            <Text profile="hwfRowLabel" id="hwfL2" position="20px -207px" text=""/>
+            <Text profile="hwfRowValue" id="hwfW2" position="-20px -207px" text=""/>
+            <RoundCorner profile="hwfSep" position="20px -235px"/>
+            <Text profile="hwfRowLabel" id="hwfL3" position="20px -238px" text=""/>
+            <Text profile="hwfRowValue" id="hwfW3" position="-20px -238px" text=""/>
+            <RoundCorner profile="hwfSep" position="20px -266px"/>
+            <Text profile="hwfRowLabel" id="hwfL4" position="20px -269px" text=""/>
+            <Text profile="hwfRowBig" id="hwfW4" position="-20px -269px" text=""/>
+            <RoundCorner profile="hwfSep" position="20px -297px"/>
+            <Text profile="hwfRowLabel" id="hwfL5" position="20px -300px" text=""/>
+            <Text profile="hwfRowValue" id="hwfW5" position="-20px -300px" text=""/>
+            <RoundCorner profile="hwfSep" position="20px -328px"/>
+            <Text profile="hwfRowLabel" id="hwfL6" position="20px -331px" text=""/>
+            <Text profile="hwfRowValue" id="hwfW6" position="-20px -331px" text=""/>
+            <RoundCorner profile="hwfSep" position="20px -359px"/>
+            <Text profile="hwfRowLabel" id="hwfL7" position="20px -362px" text=""/>
+            <Text profile="hwfRowValue" id="hwfW7" position="-20px -362px" text=""/>
+            <RoundCorner profile="hwfSep" position="20px -390px"/>
+
+            <Text profile="hwfHint" id="hwfHint" position="0px -402px" text=""/>
+            <Text profile="hwfAnswer" id="hwfAnswer" position="0px -452px" text=""/>
         </GuiElement>
 
         <BoxLayout profile="fs25_dialogButtonBox">
@@ -37,10 +55,10 @@
 
     <GUIProfiles>
         <Profile name="hwfDialogBg" extends="fs25_dialogBg">
-            <size value="720px 650px"/>
+            <size value="720px 690px"/>
         </Profile>
-        <Profile name="hwfLine" extends="baseReference" with="anchorTopCenter">
-            <size value="660px 26px"/>
+        <Profile name="hwfCenter" extends="baseReference" with="anchorTopCenter">
+            <size value="660px 24px"/>
             <textMaxWidth value="660px"/>
             <textSize value="16px"/>
             <textBold value="false"/>
@@ -48,29 +66,57 @@
             <textAlignment value="center"/>
             <textVerticalAlignment value="middle"/>
         </Profile>
-        <Profile name="hwfTitle" extends="hwfLine">
+        <Profile name="hwfTitle" extends="hwfCenter">
             <textSize value="20px"/>
             <textBold value="true"/>
         </Profile>
-        <Profile name="hwfBig" extends="hwfLine">
-            <textSize value="20px"/>
-            <textBold value="true"/>
-            <textColor value="$preset_fs25_colorMainHighlight"/>
-        </Profile>
-        <Profile name="hwfLabel" extends="hwfLine">
+        <Profile name="hwfLabel" extends="hwfCenter">
             <textSize value="14px"/>
             <textColor value="$preset_colorWhite_50"/>
         </Profile>
-        <!-- Antwort der Bank: mehrzeilig, bricht um (ab 0.3.99) -->
-        <Profile name="hwfAnswer" extends="baseReference" with="anchorTopCenter">
-            <size value="640px 110px"/>
-            <textSize value="15px"/>
+        <Profile name="hwfRowLabel" extends="baseReference" with="anchorTopLeft">
+            <size value="260px 26px"/>
+            <textMaxWidth value="260px"/>
+            <textSize value="16px"/>
+            <textBold value="false"/>
+            <textColor value="$preset_colorWhite_50"/>
+            <textAlignment value="left"/>
+            <textVerticalAlignment value="middle"/>
+        </Profile>
+        <Profile name="hwfRowValue" extends="baseReference" with="anchorTopRight">
+            <size value="380px 26px"/>
+            <textMaxWidth value="380px"/>
+            <textSize value="16px"/>
             <textBold value="false"/>
             <textColor value="$preset_fs25_colorMainLight"/>
-            <textAlignment value="center"/>
-            <textVerticalAlignment value="top"/>
+            <textAlignment value="right"/>
+            <textVerticalAlignment value="middle"/>
+        </Profile>
+        <Profile name="hwfRowBig" extends="hwfRowValue">
+            <textSize value="19px"/>
+            <textBold value="true"/>
+            <textColor value="$preset_fs25_colorMainHighlight"/>
+        </Profile>
+        <Profile name="hwfSep" extends="baseReference" with="anchorTopLeft">
+            <size value="640px 1px"/>
+            <color value="0.30 0.30 0.30 1"/>
+            <cornerSize value="0"/>
+        </Profile>
+        <!-- Hinweis und Antwort der Bank: mehrzeilig, brechen um -->
+        <Profile name="hwfHint" extends="hwfCenter">
+            <size value="640px 44px"/>
             <textMaxWidth value="640px"/>
-            <textMaxNumLines value="6"/>
+            <textSize value="13px"/>
+            <textColor value="$preset_colorWhite_50"/>
+            <textMaxNumLines value="3"/>
+            <textVerticalAlignment value="top"/>
+        </Profile>
+        <Profile name="hwfAnswer" extends="hwfCenter">
+            <size value="640px 84px"/>
+            <textMaxWidth value="640px"/>
+            <textSize value="15px"/>
+            <textMaxNumLines value="5"/>
+            <textVerticalAlignment value="top"/>
         </Profile>
         <Profile name="hwfOption" extends="fs25_multiTextOption" with="anchorTopCenter">
             <size value="520px 36px"/>

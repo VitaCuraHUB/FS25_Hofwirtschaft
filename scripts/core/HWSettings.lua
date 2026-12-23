@@ -5,6 +5,7 @@
 
 HW.settings = {
     FILE_VERSION = 1,
+    STAND = 2,          -- Stand der Vorgaben: Dateien davor (Testversionen 0.4.x) bekommen einmalig die neuen Werte
     RELOAD_MS = 60000,
     declared = {},      -- "baustein|name" -> { baustein, name, vorgabe, min, max, modul }
     declaredOrder = {},
@@ -32,9 +33,6 @@ local S = HW.settings
 local function k(baustein, name) return tostring(baustein) .. "|" .. tostring(name) end
 
 -- nurServer = true: der Wert bleibt auf dem Server und reist nie zum Spieler-PC (Regeln der Bank, ab 0.3.99)
--- Vorgaben frueherer Versionen, deren Einstellungsdatei das Feld "vorgabe" noch nicht kannte (bis 0.3.98)
-S.ALTE_VORGABEN = { ["B3|dispoAufschlag"] = 5, ["B3|dispoUmsatzMonate"] = 4 }
-
 function S.declare(baustein, name, vorgabe, min, max, modul, nurServer)
     local key = k(baustein, name)
     if type(vorgabe) ~= "number" then
@@ -131,6 +129,7 @@ local function readFile(path)
         return nil
     end
     local data = { values = {}, vorgaben = {}, on = {}, released = {}, modOff = {} }
+    data.stand = getXMLInt(xml, "hofwirtschaft#stand") or 1
     local m = 0
     while true do
         local key = string.format("hofwirtschaft.module.modul(%d)", m)
@@ -197,6 +196,7 @@ function S.write()
         return false
     end
     setXMLInt(xml, "hofwirtschaft#version", S.FILE_VERSION)
+    setXMLInt(xml, "hofwirtschaft#stand", S.STAND)
     local i = 0
     for _, name in ipairs(sortedKeys(S.released)) do
         local key = string.format("hofwirtschaft.freigegeben.mod(%d)", i)
@@ -270,14 +270,20 @@ function S.load()
     end
     HW._warned["settingsbroken"] = nil
     local missing = false
+    -- Uebergang von den Testversionen: dort gesetzte Zahlenwerte (z. B. Einfuehrung 0 Monate) wandern nicht mit.
+    -- An/Aus der Module und Bausteine und die freigegebenen Fremd-Versionen bleiben.
+    if data.stand < S.STAND then
+        data.values, data.vorgaben = {}, {}
+        missing = true
+        HW.log("core", "Einstellungsdatei aus einer Testversion: alle Werte einmalig auf die neuen Vorgaben gesetzt"
+            .. " (An/Aus der Module und Bausteine bleibt)")
+    end
     local values = {}
     for _, dk in ipairs(S.declaredOrder) do
         local d = S.declared[dk]
         -- Die Datei haelt jeden Wert fest. Steht dort noch die ALTE Vorgabe (niemand hat den Wert veraendert) und die
-        -- Mod bringt eine neue mit, gilt die neue (Durchsicht M5). Dateien aus Versionen ohne das Feld "vorgabe":
-        -- die bekannten alten Vorgaben aus S.ALTE_VORGABEN.
+        -- Mod bringt eine neue mit, gilt die neue. Ein Wert, der von seiner Vorgabe abweicht, wurde bewusst geaendert.
         local alt = data.vorgaben[dk]
-        if alt == nil then alt = S.ALTE_VORGABEN[dk] end
         local unveraendert = data.values[dk] ~= nil and alt ~= nil and math.abs(data.values[dk] - alt) < 1e-6 and math.abs(alt - d.vorgabe) > 1e-6
         if unveraendert then
             HW.log("core", string.format("Einstellung %s: Vorgabe hat sich geaendert (%s -> %s), der Wert war nie veraendert - neue Vorgabe gilt", dk, tostring(alt), tostring(d.vorgabe)))
@@ -387,7 +393,7 @@ function S.encodeCore()
     return HW.codec.encode({
         api = HW.API, version = HW.VERSION, state = HW.state(), grund = HW.stateReason(),
         index = HW.index(), values = S.publicValues(), on = S.on, intro = S.introStart,
-        usable = rel, status = HW.moduleStatus, plan = HW.plan.choices, modOff = S.modOff,
+        usable = rel, status = HW.moduleStatus, gruende = HW.moduleReason, modOff = S.modOff,
     })
 end
 
@@ -400,7 +406,7 @@ function S.applyCore(text)
     S.clientUsable = data.usable or {}
     S.modOff = data.modOff or {}
     HW._index = tonumber(data.index) or 1.0
-    HW.plan.choices = data.plan or {}
+    if type(data.gruende) == "table" then HW.moduleReason = data.gruende end
     if type(data.status) == "table" then
         for id, st in pairs(data.status) do
             HW.moduleStatus[id] = st

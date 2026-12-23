@@ -20,7 +20,7 @@ Q.NOTEN = { "kritisch", "vorsichtig", "solide", "gut", "ausgezeichnet" }     -- 
 -- Startzahlen (Regelwerk Abschnitt 14). Felder mit fuenf Werten gelten fuer die Stufen 0..4.
 Q.P = {
     -- Note
-    schwellen = { 0, 25, 45, 65, 82 },      -- ab so vielen Punkten
+    schwellen = { 0, 25, 45, 65, 77 },      -- ab so vielen Punkten
     alter = { 0, 0, 6, 12, 24 },            -- fruehestens ab so vielen aktiven Monaten
     topBraucht = 1,                         -- "ausgezeichnet" braucht so viele sauber beendete Finanzierungen
     seriePlus = 0.5, serieMax = 10,
@@ -31,7 +31,7 @@ Q.P = {
     kontoMinus = 0.5, kontoUeber = 1, kontoDispoVoll = 2, kontoMax = 8,
     vertragMinus = 2, vertragMax = 8,
     ruecklageTeiler = 3, ruecklageBasis = 2000, ruecklageMax = 5,
-    hkSchritt = 5, hkMax = 5,
+    hkSchritt = 5, hkVerlaufMax = 5,        -- Punkte, nicht mit hkMax (Kreditbetrag in Euro) verwechseln
     abschlussAmt = 2, abschlussKanzlei = 3, gewinnPlus = 3, gewinnMinus = 3, steuerOffen = 2,
     stetig9 = 2, stetig6 = 1,
     gespraech = 2, gespraechFrist = 12,
@@ -40,11 +40,11 @@ Q.P = {
     gewichtRueckgabe = 10, fristRueckgabe = 12,
     -- Ueberschuss und Auslastung
     kostenQuote = 50, quoteMin = 45, quoteMax = 70,
-    sockel = 4000, sockelKreditMax = 30000,
-    horizont = 24, sicherheitAnteil = 47, dispoBlanko = 50, festgeldBeleihung = 80,
+    sockel = 4000, sockelKreditMax = 30000, deckelSteigung = 14,
+    horizont = 24, sicherheitAnteil = 47, dispoBlanko = 25, festgeldBeleihung = 80,
     auslastung = { 0, 50, 60, 65, 70 },
     -- Hausbank
-    kulanzBasis = 0, kulanzMax = 8, gegenBasis = 50,
+    kulanzBasis = 0, kulanzMax = 8, gegenBasis = 70,
     -- Vertrag
     anzMin = { 50, 30, 20, 10, 0 },
     laufzeit = { 36, 48, 60, 72, 84 },
@@ -55,9 +55,17 @@ Q.P = {
     fzMin = 2500, fzMax = 1000000,
     gebuehr = 1, gebuehrMin = 100,
     auswegAnzahlung = 50, auswegKreditMax = 20000, auswegJahr = 2,
+    auswegWertAnteil = 25,      -- Verkaufswert des Geraets: mindestens so viel Prozent des Kredits beim kleinen Geschaeft
     knapp = 10,
     -- Hofkredit (Huelle um BankCredit)
     hkZins = { 1.0, 0.5, 0, -0.5, -1.0 },
+    -- Hofkredit direkt bei unserer Bank (Q.pruefeHof). Zweck 1 Land/Gebaeude, 2 Maschinen, 3 Betriebsmittel.
+    hkAufschlag = { 3.0, 2.5, 1.75, 1.0, 0.5 }, hkDeckungMax = 1.5, hkZinsMin = 0.5,
+    hkZweckZins = { 0, 0.5, 1.5 }, hkZweckLaufzeit = { 240, 120, 36 },
+    hkLaufzeit = { 0, 120, 180, 240, 240 }, hkLangAb = 120, hkLangAufschlag = 0.25, hkNorm = 120,
+    hkMin = 10000, hkMax = 1500000, hkUmsatzFach = 2.0, hkAnzahlMax = 5,
+    hkGebuehr = 0.5, hkGebuehrMin = 250, hkSonderGebuehr = 0,
+    hkLand = 60, hkGebaeude = 50, hkMaschinen = 40,
 }
 
 local function round(x) return math.floor(x + 0.5) end
@@ -163,6 +171,14 @@ function Q.auslastung(l, p)
     return ((l.H or 0) + (l.F or 0) + un / p.horizont) / nenner
 end
 
+-- Kredit-Deckel fuer Hoefe mit wenig nachgewiesenen Einnahmen: am Sockel gilt sockelKreditMax, darueber waechst er
+-- gleichmaessig und entfaellt beim doppelten Sockel (Durchsicht M1). nil = kein Deckel.
+function Q.deckelMax(umsatz, q, p)
+    local echt = (umsatz or 0) / 12 * q
+    if echt >= 2 * p.sockel then return nil end
+    return p.sockelKreditMax * (1 + p.deckelSteigung * math.max(0, echt / p.sockel - 1))
+end
+
 -- ------------------------------------------------------------------ Punkte und Note
 
 -- akte = {
@@ -226,10 +242,10 @@ function Q.punkte(akte, p)
     -- 10 Hofkredit-Verlauf
     f.hofkredit = 0
     if type(akte.hkRestAlt) == "number" and akte.hkRestAlt <= 0 and (akte.hkRest or 0) > 0 then
-        f.hofkredit = -p.hkMax      -- vor einem Jahr schuldenfrei, heute Hofkredit: voller Abzug (Durchsicht K4)
+        f.hofkredit = -p.hkVerlaufMax      -- vor einem Jahr schuldenfrei, heute Hofkredit: voller Abzug (Durchsicht K4)
     elseif type(akte.hkRestAlt) == "number" and akte.hkRestAlt > 0 then
         local prozent = ((akte.hkRest or 0) - akte.hkRestAlt) / akte.hkRestAlt * 100
-        f.hofkredit = clamp(-prozent / p.hkSchritt, -p.hkMax, p.hkMax)
+        f.hofkredit = clamp(-prozent / p.hkSchritt, -p.hkVerlaufMax, p.hkVerlaufMax)
     end
     -- 11 Unterlagen und Gewinn
     local u = 0
@@ -343,11 +359,7 @@ function Q.pruefe(a, p)
     local stufe = a.stufe or 1
     local uBest, fBest, restBest = Q.bestand(a.vertraege, p)
     local ue, sockelModus = Q.ueberschuss(a.umsatz, a.q or p.kostenQuote / 100, p)
-    -- Kredit-Deckel fuer Hoefe mit wenig nachgewiesenen Einnahmen: am Sockel gilt sockelKreditMax, darueber waechst er
-    -- gleichmaessig und entfaellt beim doppelten Sockel (Durchsicht M1: sonst verdreifachte ein Euro Umsatz den Kredit)
-    local echt = (a.umsatz or 0) / 12 * (a.q or p.kostenQuote / 100)
-    local deckelMax = nil
-    if echt < 2 * p.sockel then deckelMax = p.sockelKreditMax * (1 + 4 * math.max(0, echt / p.sockel - 1)) end
+    local deckelMax = Q.deckelMax(a.umsatz, a.q or p.kostenQuote / 100, p)
     local grenze = p.auslastung[stufe + 1] / 100
     local zuschlag = 0
     if stufe >= 1 then zuschlag = (a.z1 or 0) * (p.kulanzBasis + p.kulanzMax * Q.vertrauen(a.n)) / 100 end
@@ -391,9 +403,13 @@ function Q.pruefe(a, p)
 
     -- passt die Wahl selbst als kleines Geschaeft, wird sie zugesagt - vor jedem Gegenangebot (Durchsicht M5: sonst
     -- bekam der staerkere Hof seine kurze Laufzeit nicht, die der schwaechere bekam)
+    -- das Geraet muss als Sicherheit etwas taugen: ein Kredit fuer etwas fast Wertloses ist kein kleines Geschaeft
+    local function wertReicht(w)
+        return a.wertNeu == nil or a.wertNeu >= w.betrag * p.auswegWertAnteil / 100
+    end
     local function alsAusweg(w)
         return w.pct >= p.auswegAnzahlung and w.betrag >= p.fzMin and w.betrag <= p.auswegKreditMax and (a.mahnStufe or 0) <= 1
-            and w.monate <= lzMax
+            and w.monate <= lzMax and wertReicht(w)
     end
     if alsAusweg(v) and (a.auswegZahl or 0) < p.auswegJahr then return antwort("zusage", v, { ausweg = true }) end
 
@@ -430,22 +446,38 @@ function Q.pruefe(a, p)
     end
 
     -- Ausweg-Geschaeft: klein, hoch angezahlt, unabhaengig von Auslastung und Note
-    local auswegVerbraucht, auswegGross = false, false
+    local auswegVerbraucht, auswegGross, auswegWert = false, false, false
     do
         local monate = nil
         for _, m in ipairs(a.laufzeiten or {}) do
             if m <= lzMax and m <= a.monate then monate = m end
         end
         if monate == nil then monate = (a.laufzeiten or {})[1] end
-        local w = monate ~= nil and vertrag(math.max(a.pct, p.auswegAnzahlung), monate) or nil
-        if w ~= nil and w.pct <= 100 and w.betrag >= p.fzMin and w.betrag <= p.auswegKreditMax and (a.mahnStufe or 0) <= 1 then
-            if (a.auswegZahl or 0) < p.auswegJahr then
-                if w.pct == a.pct and w.monate == a.monate then return antwort("zusage", w, { ausweg = true }) end
-                return antwort("gegen", w, { ausweg = true })
+        local basis = math.max(a.pct, p.auswegAnzahlung)
+        local w = monate ~= nil and basis <= 100 and vertrag(basis, monate) or nil
+        if w ~= nil and w.betrag >= p.fzMin and (a.mahnStufe or 0) <= 1 then
+            local frei = (a.auswegZahl or 0) < p.auswegJahr
+            if w.betrag <= p.auswegKreditMax and not wertReicht(w) then
+                -- zu wenig Verkaufswert: zuerst mit mehr Anzahlung versuchen, sonst deutlich ablehnen
+                local mehr = nil
+                for _, pct in ipairs(a.anzahlungen or {}) do
+                    if mehr == nil and pct > basis then
+                        local x = vertrag(pct, monate)
+                        if x.betrag >= p.fzMin and wertReicht(x) then mehr = x end
+                    end
+                end
+                if mehr == nil then auswegWert = true end
+                w = mehr
             end
-            auswegVerbraucht = true
-        elseif w ~= nil and w.betrag > p.auswegKreditMax and (a.mahnStufe or 0) <= 1 and (a.auswegZahl or 0) < p.auswegJahr then
-            auswegGross = true      -- das kleine Geschaeft gaebe es, aber das Geraet ist dafuer zu teuer
+            if w ~= nil and w.betrag <= p.auswegKreditMax then
+                if frei then
+                    if w.pct == a.pct and w.monate == a.monate then return antwort("zusage", w, { ausweg = true }) end
+                    return antwort("gegen", w, { ausweg = true })
+                end
+                auswegVerbraucht = true
+            elseif w ~= nil and frei then
+                auswegGross = true      -- das kleine Geschaeft gaebe es, aber das Geraet ist dafuer zu teuer
+            end
         end
     end
 
@@ -462,14 +494,15 @@ function Q.pruefe(a, p)
             { "gross", v.rate + v.uNeu / p.horizont },
         }
         table.sort(posten, function(x, y) return x[2] > y[2] end)
-        if v.deckel and v.A <= grenze + zuschlag then
-            -- der Hof zeigt noch zu wenig Einnahmen: der Sockel traegt nur wenig Kredit
+        local nurDeckel = v.deckel and v.A <= grenze + zuschlag
+        if nurDeckel then
+            -- der Hof zeigt noch zu wenig Einnahmen: der Sockel traegt nur wenig Kredit. Kein zweiter Grund -
+            -- "das Geraet ist zu gross" waere hier falsch, die Rate passte.
             gruende[#gruende + 1] = "einnahmen"
-            if #gruende < 2 then gruende[#gruende + 1] = "gross" end
         else
             gruende[#gruende + 1] = posten[1][1]
         end
-        if #gruende < 2 then
+        if not nurDeckel and #gruende < 2 then
             if sockelModus then
                 gruende[#gruende + 1] = "einnahmen"
             elseif posten[2][2] >= posten[1][2] / 3 then
@@ -477,19 +510,174 @@ function Q.pruefe(a, p)
             end
         end
     end
-    -- Hof ohne ausreichende Einnahmen und das Geraet ist fuer das kleine Geschaeft zu teuer: genau das sagen
-    -- (steht statt "zu wenig Einnahmen"; der Text nennt beides)
-    if auswegGross and stufe >= 1 then
+    -- Hof ohne ausreichende Einnahmen und das Geraet ist fuer das kleine Geschaeft zu teuer (oder zu wenig wert):
+    -- genau das sagen (steht statt "zu wenig Einnahmen"; der Text nennt beides)
+    local hinweis = (auswegWert and "wert") or (auswegGross and "ausweg_gross") or nil
+    if hinweis ~= nil and stufe >= 1 then
         local ersetzt = false
         for i, g in ipairs(gruende) do
-            if g == "einnahmen" then gruende[i] = "ausweg_gross"; ersetzt = true end
+            if g == "einnahmen" then gruende[i] = hinweis; ersetzt = true end
         end
-        if not ersetzt and #gruende < 2 then gruende[#gruende + 1] = "ausweg_gross" end
+        if not ersetzt and #gruende < 2 then gruende[#gruende + 1] = hinweis end
     end
     return antwort("nein", v, { gruende = gruende, knapp = stufe >= 1 and not v.deckel and v.A <= grenze + p.knapp / 100, stumm = stumm })
 end
 
--- ------------------------------------------------------------------ Hofkredit (Huelle um BankCredit)
+-- ------------------------------------------------------------------ Hofkredit direkt bei unserer Bank
+
+-- Annuitaet ungerundet (BankCredit bucht auf den Cent; angezeigt wird die gerundete Rate)
+function Q.annuitaet(betrag, zins, monate)
+    if betrag <= 0 or monate <= 0 then return 0 end
+    local i = zins / 100 / 12
+    if i <= 0 then return betrag / monate end
+    return betrag * i / (1 - (1 + i) ^ (-monate))
+end
+
+-- Zins eines Hofkredits in Prozent: Basiszins + Note + Sicherheiten + Zweck + lange Laufzeit.
+-- deckung = gedeckter Anteil des Betrags (0..1)
+function Q.hkZins(basis, stufe, deckung, zweck, monate, p)
+    local z = (basis or 0) + p.hkAufschlag[(stufe or 1) + 1]
+    z = z + p.hkDeckungMax * clamp((1 - (deckung or 0)) / p.zinsDeckungSpanne, 0, 1)
+    z = z + (p.hkZweckZins[zweck or 1] or 0)
+    if (monate or 0) > p.hkLangAb then z = z + p.hkLangAufschlag end
+    return math.floor(math.max(p.hkZinsMin, z) * 100 + 0.5) / 100
+end
+
+-- hoechste Laufzeit (Monate) fuer Note und Zweck
+function Q.hkLaufzeitMax(stufe, zweck, p)
+    return math.min(p.hkLaufzeit[(stufe or 1) + 1] or 0, p.hkZweckLaufzeit[zweck or 1] or 0)
+end
+
+function Q.hkGebuehr(betrag, p)
+    if betrag <= 0 then return 0 end
+    return math.max(p.hkGebuehrMin, round(betrag * p.hkGebuehr / 100))
+end
+
+-- Textschluessel eines Ablehnungsgrundes von Q.pruefeHof
+Q.HK_GRUND = { sperre = "hw_bank_bon_g_sperre", min = "hw_bank_bon_g_hk_min", max = "hw_bank_bon_g_hk_max",
+    viele = "hw_bank_bon_g_hk_viele", kritisch = "hw_bank_bon_g_hk_kritisch", hof = "hw_bank_bon_g_hof",
+    raten = "hw_bank_bon_g_hk_raten", gross = "hw_bank_bon_g_hk_gross", sicherheit = "hw_bank_bon_g_sicherheit",
+    einnahmen = "hw_bank_bon_g_einnahmen", umsatz = "hw_bank_bon_g_hk_umsatz" }
+
+-- a = {
+--   zweck (1..3), betrag, monate
+--   stufe, n, sperre, mahnStufe, basisZins
+--   anzahl           laufende Hofkredite
+--   hkRest           Restschuld der bei uns aufgenommenen Hofkredite (fuer die Grenze nach Jahresumsatz)
+--   H                Norm-Raten aller bisherigen Hofkredite (BankAkte.lage)
+--   vertraege, R, dispo, umsatz, q    wie bei Q.pruefe
+--   sicherFrei       freie Sicherheiten (Land, Gebaeude, Maschinen; Wert nach Abschlag)
+--   z1, z2           feste Zufallszahlen: Kulanz / Gegenangebot
+--   betraege, jahre  waehlbare Betraege und Laufzeiten in Jahren (aufsteigend)
+-- }
+-- Liefert r = { art = "zusage" | "gegen" | "nein", zweck, betrag, monate, zins, rate, gebuehr, gedeckt, uNeu,
+--               A, grenze, kulanz, stumm, knapp, gruende, wahl = { die gewaehlte Kombination } }
+--   gruende: "sperre" | "min" | "max" | "viele" | "kritisch" | "hof" | "raten" | "gross" | "sicherheit" |
+--            "einnahmen" | "umsatz"   (Text: Q.HK_GRUND)
+function Q.pruefeHof(a, p)
+    local stufe = a.stufe or 1
+    local zweck = a.zweck or 1
+    local betrag, monate = a.betrag or 0, a.monate or 0
+    local uBest, fBest, restBest = Q.bestand(a.vertraege, p)
+    local q = a.q or p.kostenQuote / 100
+    local ue, sockelModus = Q.ueberschuss(a.umsatz, q, p)
+    local deckelMax = Q.deckelMax(a.umsatz, q, p)
+    local grenze = p.auslastung[stufe + 1] / 100
+    local zuschlag = 0
+    if stufe >= 1 then zuschlag = (a.z1 or 0) * (p.kulanzBasis + p.kulanzMax * Q.vertrauen(a.n)) / 100 end
+    local lzMax = Q.hkLaufzeitMax(stufe, zweck, p)
+    local frei = math.max(0, a.sicherFrei or 0)
+    local umsatzMax = math.max(p.sockelKreditMax, p.hkUmsatzFach * (a.umsatz or 0))
+
+    local function vertrag(b, m)
+        local gedeckt = math.min(b, frei)
+        local uNeu = b - gedeckt
+        local zins = Q.hkZins(a.basisZins, stufe, b > 0 and gedeckt / b or 1, zweck, m, p)
+        local echt = Q.annuitaet(b, zins, m)
+        -- kurze Laufzeit zaehlt mit der echten Rate, lange mit der Norm-Rate: niemand rechnet sich "klein"
+        local hRate = math.max(echt, Q.annuitaet(b, zins, p.hkNorm))
+        local A = Q.auslastung({ H = (a.H or 0) + hRate, F = fBest, U = uBest + uNeu, R = a.R, ue = ue, dispo = a.dispo }, p)
+        return { zweck = zweck, betrag = b, monate = m, zins = zins, rate = round(echt), gebuehr = Q.hkGebuehr(b, p),
+            gedeckt = gedeckt, uNeu = uNeu, A = A, hRate = hRate,
+            deckel = deckelMax ~= nil and uNeu > 0 and (restBest + uNeu - (a.R or 0)) > deckelMax,
+            zuviel = (a.hkRest or 0) + b > umsatzMax }
+    end
+
+    local v = vertrag(betrag, monate)
+    local function antwort(art, w, extra)
+        local r = { art = art, zweck = zweck, betrag = w.betrag, monate = w.monate, zins = w.zins, rate = w.rate,
+            gebuehr = w.gebuehr, gedeckt = w.gedeckt, uNeu = w.uNeu, A = v.A, grenze = grenze, gruende = {},
+            kulanz = false, stumm = false, knapp = false,
+            wahl = { betrag = v.betrag, monate = v.monate, zins = v.zins, rate = v.rate, gebuehr = v.gebuehr } }
+        for k, x in pairs(extra or {}) do r[k] = x end
+        return r
+    end
+
+    if a.sperre then return antwort("nein", v, { gruende = { "sperre" } }) end
+    if betrag < p.hkMin then return antwort("nein", v, { gruende = { "min" } }) end
+    if betrag > p.hkMax then return antwort("nein", v, { gruende = { "max" } }) end
+    if (a.anzahl or 0) >= p.hkAnzahlMax then return antwort("nein", v, { gruende = { "viele" } }) end
+    if stufe <= 0 then return antwort("nein", v, { gruende = { "kritisch" } }) end
+
+    local function passt(w, extra)
+        return w.betrag >= p.hkMin and not w.deckel and not w.zuviel and w.A <= grenze + extra
+    end
+    if monate <= lzMax then
+        if passt(v, 0) then return antwort("zusage", v) end
+        if passt(v, zuschlag) then return antwort("zusage", v, { kulanz = true }) end
+    end
+
+    -- Gegenangebot: gleiche Summe ueber die laengste erlaubte Laufzeit, sonst weniger Geld ueber diese Laufzeit
+    local lang = nil
+    for _, j in ipairs(a.jahre or {}) do
+        if j * 12 <= lzMax then lang = j * 12 end
+    end
+    local treffer = nil
+    if lang ~= nil then
+        if lang ~= monate then
+            local w = vertrag(betrag, lang)
+            if passt(w, zuschlag) then treffer = w end
+        end
+        local liste = a.betraege or {}
+        for i = #liste, 1, -1 do
+            if treffer == nil and liste[i] < betrag then
+                local w = vertrag(liste[i], lang)
+                if passt(w, zuschlag) then treffer = w end
+            end
+        end
+    end
+    local stumm = false
+    if treffer ~= nil then
+        local pGegen = (p.gegenBasis + (100 - p.gegenBasis) * Q.vertrauen(a.n)) / 100
+        -- nur die Form stimmt nicht (Laufzeit zu lang): dann nennt die Bank das Angebot immer
+        if monate > lzMax or (a.z2 or 0) < pGegen then return antwort("gegen", treffer, { kulanz = treffer.A > grenze }) end
+        stumm = true
+    end
+
+    local gruende = {}
+    if v.deckel and v.A <= grenze + zuschlag then
+        gruende[1] = "einnahmen"
+    elseif v.zuviel and v.A <= grenze + zuschlag then
+        gruende[1] = "umsatz"
+    else
+        local posten = {
+            { "hof", a.H or 0 },
+            { "raten", fBest + math.max(0, uBest - (a.R or 0)) / p.horizont },
+            { v.uNeu / p.horizont >= v.hRate and "sicherheit" or "gross", v.hRate + v.uNeu / p.horizont },
+        }
+        table.sort(posten, function(x, y) return x[2] > y[2] end)
+        gruende[1] = posten[1][1]
+        if sockelModus then
+            gruende[2] = "einnahmen"
+        elseif posten[2][2] >= posten[1][2] / 3 then
+            gruende[2] = posten[2][1]
+        end
+    end
+    local knapp = not v.deckel and not v.zuviel and v.A <= grenze + p.knapp / 100
+    return antwort("nein", v, { gruende = gruende, knapp = knapp, stumm = stumm })
+end
+
+-- ------------------------------------------------------------------ Hofkredit: Spielraum fuer die Anzeige
 
 -- So viel zusaetzliche Monatsrate eines Hofkredits traegt der Hof noch. l wie bei Q.auslastung, dazu stufe.
 function Q.hofkreditLuft(l, stufe, p)

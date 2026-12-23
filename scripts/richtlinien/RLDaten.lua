@@ -63,7 +63,7 @@ local function feldFrucht(field)
     if idx == nil then return nil end
     local ft = try(g_fruitTypeManager.getFruitTypeByIndex, g_fruitTypeManager, idx)
     if ft == nil then return nil end
-    return ft.name, state, ft.maxHarvestingGrowthState
+    return ft.name, state, ft.maxHarvestingGrowthState, ft.witheredState
 end
 
 -- Aecker des Hofs. winter = true: zusaetzlich die Frucht auf dem Feld jetzt bestimmen (R4)
@@ -107,9 +107,9 @@ function D.felder(farmId, rt, winter)
             if h[1] ~= nil then f.ernten[1] = h[1].name end
             if h[2] ~= nil then f.ernten[2] = h[2].name end
             if winter then
-                local name, state, maxErnte = feldFrucht(farmland.field)
+                local name, state, maxErnte, verdorrt = feldFrucht(farmland.field)
                 f.aktuell = name
-                f.bedeckt = C.istWinterbedeckung(name, state, maxErnte)
+                f.bedeckt = C.istWinterbedeckung(name, state, maxErnte, verdorrt)
             end
             felder[#felder + 1] = f
             ackerHa = ackerHa + ha

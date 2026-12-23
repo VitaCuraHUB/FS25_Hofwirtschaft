@@ -1,0 +1,340 @@
+﻿<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<hofwirtschaft version="1">
+    <freigegeben>
+        <mod name="FS25_BankCredit" versionen="1.1.0.1"/>
+        <mod name="FS25_FieldLeasing" versionen="1.0.0.1"/>
+        <mod name="FS25_RedTape" versionen="1.0.3.0"/>
+    </freigegeben>
+    <module>
+        <modul name="rl" an="true"/>
+        <modul name="pg" an="true"/>
+        <modul name="amt" an="true"/>
+        <modul name="bank" an="true"/>
+        <modul name="btr" an="true"/>
+        <modul name="probe" an="true"/>
+    </module>
+    <bausteine>
+        <baustein name="R1" an="true"/>
+        <baustein name="R2" an="false"/>
+        <baustein name="R3" an="true"/>
+        <baustein name="R4" an="true"/>
+        <baustein name="R6" an="true"/>
+        <baustein name="P1" an="true"/>
+        <baustein name="P2" an="true"/>
+        <baustein name="P3" an="true"/>
+        <baustein name="P4" an="true"/>
+        <baustein name="P8" an="true"/>
+        <baustein name="P9" an="true"/>
+        <baustein name="P11" an="true"/>
+        <baustein name="A1" an="true"/>
+        <baustein name="A3" an="true"/>
+        <baustein name="S7" an="true"/>
+        <baustein name="S9" an="true"/>
+        <baustein name="S10" an="true"/>
+        <baustein name="B1" an="true"/>
+        <baustein name="B3" an="true"/>
+        <baustein name="B4" an="true"/>
+        <baustein name="B6" an="true"/>
+        <baustein name="B7" an="true"/>
+        <baustein name="B9" an="true"/>
+        <baustein name="B12" an="true"/>
+        <baustein name="V1" an="true"/>
+        <baustein name="V2" an="true"/>
+        <baustein name="V3" an="false"/>
+        <baustein name="V4" an="true"/>
+        <baustein name="V5" an="true"/>
+        <baustein name="K0" an="true"/>
+    </bausteine>
+    <werte>
+        <wert baustein="core" name="introMonate" wert="0.000000" vorgabe="3.000000"/>
+        <wert baustein="core" name="bussgeldMax" wert="5000.000000" vorgabe="5000.000000"/>
+        <wert baustein="core" name="bussgeldJahrMax" wert="25000.000000" vorgabe="25000.000000"/>
+        <wert baustein="core" name="praemienJahrMax" wert="60000.000000" vorgabe="60000.000000"/>
+        <wert baustein="R1" name="achtungProzent" wert="80.000000" vorgabe="80.000000"/>
+        <wert baustein="R1" name="schonMonate" wert="3.000000" vorgabe="3.000000"/>
+        <wert baustein="R2" name="gabenProHa" wert="1.500000" vorgabe="1.500000"/>
+        <wert baustein="R2" name="literProGabe" wert="160.000000" vorgabe="160.000000"/>
+        <wert baustein="R2" name="pruefmonat" wert="10.000000" vorgabe="10.000000"/>
+        <wert baustein="R2" name="punkteBelohnung" wert="20.000000" vorgabe="20.000000"/>
+        <wert baustein="R2" name="punkteAbzug" wert="20.000000" vorgabe="20.000000"/>
+        <wert baustein="R2" name="bussgeld" wert="0.000000" vorgabe="0.000000"/>
+        <wert baustein="R2" name="bussgeldAb" wert="2.000000" vorgabe="2.000000"/>
+        <wert baustein="R3" name="minHa" wert="30.000000" vorgabe="30.000000"/>
+        <wert baustein="R3" name="minArten" wert="3.000000" vorgabe="3.000000"/>
+        <wert baustein="R3" name="maxAnteilProzent" wert="75.000000" vorgabe="75.000000"/>
+        <wert baustein="R3" name="pruefmonat" wert="7.000000" vorgabe="7.000000"/>
+        <wert baustein="R3" name="punkteBelohnung" wert="50.000000" vorgabe="50.000000"/>
+        <wert baustein="R3" name="punkteAbzug" wert="30.000000" vorgabe="30.000000"/>
+        <wert baustein="R3" name="bussgeld" wert="2000.000000" vorgabe="2000.000000"/>
+        <wert baustein="R3" name="bussgeldAb" wert="2.000000" vorgabe="2.000000"/>
+        <wert baustein="R4" name="maxNacktProzent" wert="40.000000" vorgabe="40.000000"/>
+        <wert baustein="R4" name="vorwarnMonat" wert="9.000000" vorgabe="9.000000"/>
+        <wert baustein="R4" name="pruefmonat" wert="12.000000" vorgabe="12.000000"/>
+        <wert baustein="R4" name="punkteBelohnung" wert="20.000000" vorgabe="20.000000"/>
+        <wert baustein="R4" name="punkteAbzug" wert="20.000000" vorgabe="20.000000"/>
+        <wert baustein="R4" name="bussgeldProHa" wert="100.000000" vorgabe="100.000000"/>
+        <wert baustein="R4" name="bussgeldAb" wert="2.000000" vorgabe="2.000000"/>
+        <wert baustein="R6" name="schadenProzent" wert="50.000000" vorgabe="50.000000"/>
+        <wert baustein="R6" name="minPreis" wert="20000.000000" vorgabe="20000.000000"/>
+        <wert baustein="R6" name="pruefmonat" wert="2.000000" vorgabe="2.000000"/>
+        <wert baustein="R6" name="bussgeldProzent" wert="1.000000" vorgabe="1.000000"/>
+        <wert baustein="R6" name="bussgeldMin" wert="250.000000" vorgabe="250.000000"/>
+        <wert baustein="R6" name="bussgeldMax" wert="2500.000000" vorgabe="2500.000000"/>
+        <wert baustein="R6" name="jahresDeckel" wert="10000.000000" vorgabe="10000.000000"/>
+        <wert baustein="R6" name="huFreiMonate" wert="2.000000" vorgabe="2.000000"/>
+        <wert baustein="R6" name="punkteBelohnung" wert="50.000000" vorgabe="50.000000"/>
+        <wert baustein="P1" name="rabattD" wert="15.000000" vorgabe="15.000000"/>
+        <wert baustein="P1" name="rabattC" wert="18.000000" vorgabe="18.000000"/>
+        <wert baustein="P1" name="rabattB" wert="21.000000" vorgabe="21.000000"/>
+        <wert baustein="P1" name="rabattA" wert="25.000000" vorgabe="25.000000"/>
+        <wert baustein="P2" name="rabattErfuellt" wert="35.000000" vorgabe="35.000000"/>
+        <wert baustein="P2" name="stundenJeMonat" wert="2.000000" vorgabe="2.000000"/>
+        <wert baustein="P2" name="gebuehrProzent" wert="1.000000" vorgabe="1.000000"/>
+        <wert baustein="P2" name="gebuehrMax" wert="5000.000000" vorgabe="5000.000000"/>
+        <wert baustein="P3" name="praemieHa" wert="1000.000000" vorgabe="1000.000000"/>
+        <wert baustein="P3" name="mitMaschineProzent" wert="60.000000" vorgabe="60.000000"/>
+        <wert baustein="P3" name="minHa" wert="3.000000" vorgabe="3.000000"/>
+        <wert baustein="P3" name="maxHa" wert="30.000000" vorgabe="30.000000"/>
+        <wert baustein="P3" name="kaufProzent" wert="30.000000" vorgabe="30.000000"/>
+        <wert baustein="P3" name="schenkungUnter" wert="50000.000000" vorgabe="50000.000000"/>
+        <wert baustein="P3" name="maschineBeiAnnahme" wert="0.000000" vorgabe="0.000000"/>
+        <wert baustein="P4" name="praemieHa" wert="800.000000" vorgabe="800.000000"/>
+        <wert baustein="P4" name="maxHa" wert="5.000000" vorgabe="5.000000"/>
+        <wert baustein="P8" name="prozent" wert="20.000000" vorgabe="20.000000"/>
+        <wert baustein="P8" name="max" wert="40000.000000" vorgabe="40000.000000"/>
+        <wert baustein="P8" name="haltefrist" wert="24.000000" vorgabe="24.000000"/>
+        <wert baustein="P8" name="antragMonate" wert="2.000000" vorgabe="2.000000"/>
+        <wert baustein="P8" name="minPreis" wert="5000.000000" vorgabe="5000.000000"/>
+        <wert baustein="P9" name="proTierMonat" wert="6.000000" vorgabe="6.000000"/>
+        <wert baustein="P9" name="max" wert="6000.000000" vorgabe="6000.000000"/>
+        <wert baustein="P11" name="prozent" wert="15.000000" vorgabe="15.000000"/>
+        <wert baustein="P11" name="max" wert="5000.000000" vorgabe="5000.000000"/>
+        <wert baustein="A1" name="zusageMonate" wert="6.000000" vorgabe="6.000000"/>
+        <wert baustein="A3" name="eigenanteilProzent" wert="50.000000" vorgabe="50.000000"/>
+        <wert baustein="A3" name="mindestflaecheHa" wert="5.000000" vorgabe="5.000000"/>
+        <wert baustein="A3" name="nachfristMonate" wert="1.000000" vorgabe="1.000000"/>
+        <wert baustein="S7" name="quartalProzent" wert="20.000000" vorgabe="20.000000"/>
+        <wert baustein="S7" name="freibetrag" wert="10000.000000" vorgabe="10000.000000"/>
+        <wert baustein="S9" name="honorar" wert="2500.000000" vorgabe="2500.000000"/>
+        <wert baustein="S9" name="rabattProzent" wert="5.000000" vorgabe="5.000000"/>
+        <wert baustein="S9" name="kanzleiHonorar" wert="6000.000000" vorgabe="6000.000000"/>
+        <wert baustein="S9" name="kanzleiRabatt" wert="10.000000" vorgabe="10.000000"/>
+        <wert baustein="B1" name="hofAnteil" wert="100.000000" vorgabe="100.000000"/>
+        <wert baustein="B1" name="hofMax" wert="16000000.000000" vorgabe="16000000.000000"/>
+        <wert baustein="B3" name="ueberzugMax" wert="10000.000000" vorgabe="10000.000000"/>
+        <wert baustein="B3" name="ueberzugZins" wert="25.000000" vorgabe="25.000000"/>
+        <wert baustein="B3" name="dispoAufschlag" wert="7.000000" vorgabe="7.000000"/>
+        <wert baustein="B3" name="dispoFenster" wert="6.000000" vorgabe="6.000000"/>
+        <wert baustein="B3" name="dispoUmsatzMonate" wert="6.000000" vorgabe="6.000000"/>
+        <wert baustein="B3" name="dispoFaktor" wert="1.500000" vorgabe="1.500000"/>
+        <wert baustein="B3" name="dispoMax" wert="250000.000000" vorgabe="250000.000000"/>
+        <wert baustein="B3" name="dispoMin" wert="10000.000000" vorgabe="10000.000000"/>
+        <wert baustein="B3" name="dispoRuheMonate" wert="6.000000" vorgabe="6.000000"/>
+        <wert baustein="B3" name="dispoKuerzFrist" wert="2.000000" vorgabe="2.000000"/>
+        <wert baustein="B3" name="dispoSchrumpf" wert="10.000000" vorgabe="10.000000"/>
+        <wert baustein="B3" name="dispoSperrfrist" wert="3.000000" vorgabe="3.000000"/>
+        <wert baustein="B3" name="dispoMinScore" wert="40.000000" vorgabe="40.000000"/>
+        <wert baustein="B7" name="mahnGebuehr" wert="250.000000" vorgabe="250.000000"/>
+        <wert baustein="B7" name="ruecklastGebuehr" wert="50.000000" vorgabe="50.000000"/>
+        <wert baustein="B7" name="verzugAufschlag" wert="5.000000" vorgabe="5.000000"/>
+        <wert baustein="B7" name="planMonate" wert="36.000000" vorgabe="36.000000"/>
+        <wert baustein="B7" name="rueckgabeAnteil" wert="70.000000" vorgabe="70.000000"/>
+        <wert baustein="B7" name="pfandQuote" wert="30.000000" vorgabe="30.000000"/>
+        <wert baustein="B7" name="pauseMonate" wert="3.000000" vorgabe="3.000000"/>
+        <wert baustein="B7" name="streckMonate" wert="24.000000" vorgabe="24.000000"/>
+        <wert baustein="B7" name="streckZins" wert="0.500000" vorgabe="0.500000"/>
+        <wert baustein="B7" name="schonungRaten" wert="3.000000" vorgabe="3.000000"/>
+        <wert baustein="B7" name="verwertung" wert="0.000000" vorgabe="0.000000"/>
+        <wert baustein="B6" name="jahresMonat" wert="1.000000" vorgabe="1.000000"/>
+        <wert baustein="B7" name="verzugZins" wert="12.000000" vorgabe="12.000000"/>
+        <wert baustein="B7" name="warnAb" wert="80.000000" vorgabe="80.000000"/>
+        <wert baustein="B7" name="scoreStufe2" wert="10.000000" vorgabe="10.000000"/>
+        <wert baustein="B7" name="scoreStufe3" wert="25.000000" vorgabe="25.000000"/>
+        <wert baustein="B6" name="gut" wert="70.000000" vorgabe="70.000000"/>
+        <wert baustein="B6" name="sehrGut" wert="85.000000" vorgabe="85.000000"/>
+        <wert baustein="B6" name="schwach" wert="30.000000" vorgabe="30.000000"/>
+        <wert baustein="B6" name="rahmenGut" wert="15.000000" vorgabe="15.000000"/>
+        <wert baustein="B6" name="rahmenSehrGut" wert="30.000000" vorgabe="30.000000"/>
+        <wert baustein="B6" name="rahmenSchwach" wert="25.000000" vorgabe="25.000000"/>
+        <wert baustein="B6" name="zinsGut" wert="0.500000" vorgabe="0.500000"/>
+        <wert baustein="B6" name="zinsSehrGut" wert="1.000000" vorgabe="1.000000"/>
+        <wert baustein="B6" name="zinsSchwach" wert="1.000000" vorgabe="1.000000"/>
+        <wert baustein="B6" name="stufenlos" wert="1.000000" vorgabe="1.000000"/>
+        <wert baustein="B6" name="ratenPlusJahr" wert="6.000000" vorgabe="6.000000"/>
+        <wert baustein="B6" name="tilgKlein" wert="25000.000000" vorgabe="25000.000000"/>
+        <wert baustein="B6" name="tilgGross" wert="100000.000000" vorgabe="100000.000000"/>
+        <wert baustein="B6" name="tilgPlusKlein" wert="5.000000" vorgabe="5.000000"/>
+        <wert baustein="B6" name="tilgPlusGross" wert="10.000000" vorgabe="10.000000"/>
+        <wert baustein="B6" name="tilgMinRaten" wert="6.000000" vorgabe="6.000000"/>
+        <wert baustein="B9" name="quote" wert="40.000000" vorgabe="40.000000"/>
+        <wert baustein="B9" name="minMonate" wert="3.000000" vorgabe="3.000000"/>
+        <wert baustein="B9" name="fenster" wert="12.000000" vorgabe="12.000000"/>
+        <wert baustein="B9" name="fzBeleihung" wert="45.000000" vorgabe="45.000000"/>
+        <wert baustein="B9" name="fzMin" wert="5000.000000" vorgabe="5000.000000"/>
+        <wert baustein="B9" name="fzAufschlag" wert="2.000000" vorgabe="2.000000"/>
+        <wert baustein="B9" name="fzAnzBonus" wert="0.500000" vorgabe="0.500000"/>
+        <wert baustein="B9" name="fzAnzBonusMax" wert="1.500000" vorgabe="1.500000"/>
+        <wert baustein="B9" name="fzLzAufschlag" wert="0.250000" vorgabe="0.250000"/>
+        <wert baustein="B9" name="fzMinScore" wert="30.000000" vorgabe="30.000000"/>
+        <wert baustein="B9" name="fzScoreFertig" wert="5.000000" vorgabe="5.000000"/>
+        <wert baustein="B9" name="fzScoreVerpasst" wert="10.000000" vorgabe="10.000000"/>
+        <wert baustein="B9" name="fzAnzahlMax" wert="8.000000" vorgabe="8.000000"/>
+        <wert baustein="B9" name="fzMax" wert="1000000.000000" vorgabe="1000000.000000"/>
+        <wert baustein="B9" name="fzSummeMax" wert="2500000.000000" vorgabe="2500000.000000"/>
+        <wert baustein="B9" name="fzNeuAnzahlung" wert="30.000000" vorgabe="30.000000"/>
+        <wert baustein="B9" name="fzRatenNeu" wert="3500.000000" vorgabe="3500.000000"/>
+        <wert baustein="B9" name="fzPfandRaten" wert="4.000000" vorgabe="4.000000"/>
+        <wert baustein="B9" name="fzPfandVerlust" wert="50.000000" vorgabe="50.000000"/>
+        <wert baustein="B9" name="fzScorePfand" wert="20.000000" vorgabe="20.000000"/>
+        <wert baustein="B9" name="fzGebrauchtAufschlag" wert="1.000000" vorgabe="1.000000"/>
+        <wert baustein="B9" name="fzSicherheit" wert="60.000000" vorgabe="60.000000"/>
+        <wert baustein="B9" name="fzSicherheitMonat" wert="1.000000" vorgabe="1.000000"/>
+        <wert baustein="B9" name="fzRisikoBasis" wert="20000.000000" vorgabe="20000.000000"/>
+        <wert baustein="B9" name="fzRisikoMonate" wert="4.000000" vorgabe="4.000000"/>
+        <wert baustein="B9" name="zusageMonate" wert="1.000000" vorgabe="1.000000"/>
+        <wert baustein="B9" name="fzKaufAnteil" wert="50.000000" vorgabe="50.000000"/>
+        <wert baustein="B4" name="abschlag" wert="2.500000" vorgabe="2.500000"/>
+        <wert baustein="B4" name="bonus3" wert="0.500000" vorgabe="0.500000"/>
+        <wert baustein="B4" name="bonus6" wert="1.000000" vorgabe="1.000000"/>
+        <wert baustein="B4" name="bonus12" wert="1.500000" vorgabe="1.500000"/>
+        <wert baustein="B4" name="festgeldMin" wert="25000.000000" vorgabe="25000.000000"/>
+        <wert baustein="B4" name="festgeldBeleihung" wert="80.000000" vorgabe="80.000000"/>
+        <wert baustein="B12" name="puffer" wert="33.000000" vorgabe="33.000000"/>
+        <wert baustein="B6" name="bon_abschlussAmt" wert="2.000000" vorgabe="2.000000"/>
+        <wert baustein="B6" name="bon_abschlussKanzlei" wert="3.000000" vorgabe="3.000000"/>
+        <wert baustein="B6" name="bon_abzug" wert="4.000000" vorgabe="4.000000"/>
+        <wert baustein="B6" name="bon_abzugFrist" wert="12.000000" vorgabe="12.000000"/>
+        <wert baustein="B6" name="bon_alter1" wert="0.000000" vorgabe="0.000000"/>
+        <wert baustein="B6" name="bon_alter2" wert="0.000000" vorgabe="0.000000"/>
+        <wert baustein="B6" name="bon_alter3" wert="6.000000" vorgabe="6.000000"/>
+        <wert baustein="B6" name="bon_alter4" wert="12.000000" vorgabe="12.000000"/>
+        <wert baustein="B6" name="bon_alter5" wert="24.000000" vorgabe="24.000000"/>
+        <wert baustein="B6" name="bon_alterMax" wert="6.000000" vorgabe="6.000000"/>
+        <wert baustein="B6" name="bon_alterPlus" wert="0.250000" vorgabe="0.250000"/>
+        <wert baustein="B6" name="bon_anzMin1" wert="50.000000" vorgabe="50.000000"/>
+        <wert baustein="B6" name="bon_anzMin2" wert="30.000000" vorgabe="30.000000"/>
+        <wert baustein="B6" name="bon_anzMin3" wert="20.000000" vorgabe="20.000000"/>
+        <wert baustein="B6" name="bon_anzMin4" wert="10.000000" vorgabe="10.000000"/>
+        <wert baustein="B6" name="bon_anzMin5" wert="0.000000" vorgabe="0.000000"/>
+        <wert baustein="B6" name="bon_auslastung1" wert="0.000000" vorgabe="0.000000"/>
+        <wert baustein="B6" name="bon_auslastung2" wert="50.000000" vorgabe="50.000000"/>
+        <wert baustein="B6" name="bon_auslastung3" wert="60.000000" vorgabe="60.000000"/>
+        <wert baustein="B6" name="bon_auslastung4" wert="65.000000" vorgabe="65.000000"/>
+        <wert baustein="B6" name="bon_auslastung5" wert="70.000000" vorgabe="70.000000"/>
+        <wert baustein="B6" name="bon_auswegAnzahlung" wert="50.000000" vorgabe="50.000000"/>
+        <wert baustein="B6" name="bon_auswegJahr" wert="2.000000" vorgabe="2.000000"/>
+        <wert baustein="B6" name="bon_auswegKreditMax" wert="20000.000000" vorgabe="20000.000000"/>
+        <wert baustein="B6" name="bon_dispoBlanko" wert="50.000000" vorgabe="50.000000"/>
+        <wert baustein="B6" name="bon_festgeldBeleihung" wert="80.000000" vorgabe="80.000000"/>
+        <wert baustein="B6" name="bon_fristKuendigung" wert="36.000000" vorgabe="36.000000"/>
+        <wert baustein="B6" name="bon_fristRueckgabe" wert="12.000000" vorgabe="12.000000"/>
+        <wert baustein="B6" name="bon_fzMax" wert="1000000.000000" vorgabe="1000000.000000"/>
+        <wert baustein="B6" name="bon_fzMin" wert="2500.000000" vorgabe="2500.000000"/>
+        <wert baustein="B6" name="bon_gebrauchtAufschlag" wert="1.000000" vorgabe="1.000000"/>
+        <wert baustein="B6" name="bon_gebrauchtLaufzeit" wert="48.000000" vorgabe="48.000000"/>
+        <wert baustein="B6" name="bon_gebuehr" wert="1.000000" vorgabe="1.000000"/>
+        <wert baustein="B6" name="bon_gebuehrMin" wert="100.000000" vorgabe="100.000000"/>
+        <wert baustein="B6" name="bon_gefangenPlus" wert="6.000000" vorgabe="6.000000"/>
+        <wert baustein="B6" name="bon_gegenBasis" wert="50.000000" vorgabe="50.000000"/>
+        <wert baustein="B6" name="bon_gespraech" wert="2.000000" vorgabe="2.000000"/>
+        <wert baustein="B6" name="bon_gespraechFrist" wert="12.000000" vorgabe="12.000000"/>
+        <wert baustein="B6" name="bon_gewichtKuendigung" wert="45.000000" vorgabe="45.000000"/>
+        <wert baustein="B6" name="bon_gewichtRueckgabe" wert="10.000000" vorgabe="10.000000"/>
+        <wert baustein="B6" name="bon_gewinnMinus" wert="3.000000" vorgabe="3.000000"/>
+        <wert baustein="B6" name="bon_gewinnPlus" wert="3.000000" vorgabe="3.000000"/>
+        <wert baustein="B6" name="bon_hkMax" wert="5.000000" vorgabe="5.000000"/>
+        <wert baustein="B6" name="bon_hkSchritt" wert="5.000000" vorgabe="5.000000"/>
+        <wert baustein="B6" name="bon_hkZins1" wert="1.000000" vorgabe="1.000000"/>
+        <wert baustein="B6" name="bon_hkZins2" wert="0.500000" vorgabe="0.500000"/>
+        <wert baustein="B6" name="bon_hkZins3" wert="0.000000" vorgabe="0.000000"/>
+        <wert baustein="B6" name="bon_hkZins4" wert="-0.500000" vorgabe="-0.500000"/>
+        <wert baustein="B6" name="bon_hkZins5" wert="-1.000000" vorgabe="-1.000000"/>
+        <wert baustein="B6" name="bon_horizont" wert="24.000000" vorgabe="24.000000"/>
+        <wert baustein="B6" name="bon_knapp" wert="10.000000" vorgabe="10.000000"/>
+        <wert baustein="B6" name="bon_kontoDispoVoll" wert="2.000000" vorgabe="2.000000"/>
+        <wert baustein="B6" name="bon_kontoMax" wert="8.000000" vorgabe="8.000000"/>
+        <wert baustein="B6" name="bon_kontoMinus" wert="0.500000" vorgabe="0.500000"/>
+        <wert baustein="B6" name="bon_kontoUeber" wert="1.000000" vorgabe="1.000000"/>
+        <wert baustein="B6" name="bon_kostenQuote" wert="50.000000" vorgabe="50.000000"/>
+        <wert baustein="B6" name="bon_kulanzBasis" wert="0.000000" vorgabe="0.000000"/>
+        <wert baustein="B6" name="bon_kulanzMax" wert="8.000000" vorgabe="8.000000"/>
+        <wert baustein="B6" name="bon_langAb" wert="60.000000" vorgabe="60.000000"/>
+        <wert baustein="B6" name="bon_langAufschlag" wert="0.500000" vorgabe="0.500000"/>
+        <wert baustein="B6" name="bon_laufzeit1" wert="36.000000" vorgabe="36.000000"/>
+        <wert baustein="B6" name="bon_laufzeit2" wert="48.000000" vorgabe="48.000000"/>
+        <wert baustein="B6" name="bon_laufzeit3" wert="60.000000" vorgabe="60.000000"/>
+        <wert baustein="B6" name="bon_laufzeit4" wert="72.000000" vorgabe="72.000000"/>
+        <wert baustein="B6" name="bon_laufzeit5" wert="84.000000" vorgabe="84.000000"/>
+        <wert baustein="B6" name="bon_quoteMax" wert="70.000000" vorgabe="70.000000"/>
+        <wert baustein="B6" name="bon_quoteMin" wert="45.000000" vorgabe="45.000000"/>
+        <wert baustein="B6" name="bon_ruecklageBasis" wert="2000.000000" vorgabe="2000.000000"/>
+        <wert baustein="B6" name="bon_ruecklageMax" wert="5.000000" vorgabe="5.000000"/>
+        <wert baustein="B6" name="bon_ruecklageTeiler" wert="3.000000" vorgabe="3.000000"/>
+        <wert baustein="B6" name="bon_schwellen1" wert="0.000000" vorgabe="0.000000"/>
+        <wert baustein="B6" name="bon_schwellen2" wert="25.000000" vorgabe="25.000000"/>
+        <wert baustein="B6" name="bon_schwellen3" wert="45.000000" vorgabe="45.000000"/>
+        <wert baustein="B6" name="bon_schwellen4" wert="65.000000" vorgabe="65.000000"/>
+        <wert baustein="B6" name="bon_schwellen5" wert="82.000000" vorgabe="82.000000"/>
+        <wert baustein="B6" name="bon_serieMax" wert="10.000000" vorgabe="10.000000"/>
+        <wert baustein="B6" name="bon_seriePlus" wert="0.500000" vorgabe="0.500000"/>
+        <wert baustein="B6" name="bon_sicherheitAnteil" wert="47.000000" vorgabe="47.000000"/>
+        <wert baustein="B6" name="bon_sockel" wert="4000.000000" vorgabe="4000.000000"/>
+        <wert baustein="B6" name="bon_sockelKreditMax" wert="30000.000000" vorgabe="30000.000000"/>
+        <wert baustein="B6" name="bon_stetig6" wert="1.000000" vorgabe="1.000000"/>
+        <wert baustein="B6" name="bon_stetig9" wert="2.000000" vorgabe="2.000000"/>
+        <wert baustein="B6" name="bon_steuerOffen" wert="2.000000" vorgabe="2.000000"/>
+        <wert baustein="B6" name="bon_tilgJe" wert="8000.000000" vorgabe="8000.000000"/>
+        <wert baustein="B6" name="bon_tilgMax" wert="8.000000" vorgabe="8.000000"/>
+        <wert baustein="B6" name="bon_tilgMinRaten" wert="12.000000" vorgabe="12.000000"/>
+        <wert baustein="B6" name="bon_tilgSummeMax" wert="16.000000" vorgabe="16.000000"/>
+        <wert baustein="B6" name="bon_tilgVoll" wert="24.000000" vorgabe="24.000000"/>
+        <wert baustein="B6" name="bon_topBraucht" wert="1.000000" vorgabe="1.000000"/>
+        <wert baustein="B6" name="bon_umsatzBasis" wert="60000.000000" vorgabe="60000.000000"/>
+        <wert baustein="B6" name="bon_umsatzHub" wert="20.000000" vorgabe="20.000000"/>
+        <wert baustein="B6" name="bon_umsatzMin" wert="72000.000000" vorgabe="72000.000000"/>
+        <wert baustein="B6" name="bon_umsatzMinus" wert="6.000000" vorgabe="6.000000"/>
+        <wert baustein="B6" name="bon_umsatzPlus" wert="6.000000" vorgabe="6.000000"/>
+        <wert baustein="B6" name="bon_vertragMax" wert="8.000000" vorgabe="8.000000"/>
+        <wert baustein="B6" name="bon_vertragMinus" wert="2.000000" vorgabe="2.000000"/>
+        <wert baustein="B6" name="bon_zins1" wert="4.000000" vorgabe="4.000000"/>
+        <wert baustein="B6" name="bon_zins2" wert="3.500000" vorgabe="3.500000"/>
+        <wert baustein="B6" name="bon_zins3" wert="2.500000" vorgabe="2.500000"/>
+        <wert baustein="B6" name="bon_zins4" wert="1.500000" vorgabe="1.500000"/>
+        <wert baustein="B6" name="bon_zins5" wert="0.750000" vorgabe="0.750000"/>
+        <wert baustein="B6" name="bon_zinsDeckungMax" wert="1.500000" vorgabe="1.500000"/>
+        <wert baustein="B6" name="bon_zinsDeckungSpanne" wert="0.600000" vorgabe="0.600000"/>
+        <wert baustein="B6" name="bon_wertAnnahme" wert="85.000000" vorgabe="85.000000"/>
+        <wert baustein="V1" name="maschPromille" wert="10.000000" vorgabe="10.000000"/>
+        <wert baustein="V1" name="minBasis" wert="600.000000" vorgabe="600.000000"/>
+        <wert baustein="V1" name="praemieHagelHa" wert="15.000000" vorgabe="15.000000"/>
+        <wert baustein="V1" name="praemieTier" wert="5.000000" vorgabe="5.000000"/>
+        <wert baustein="V1" name="sfProKlasse" wert="8.000000" vorgabe="8.000000"/>
+        <wert baustein="V1" name="sfMax" wert="5.000000" vorgabe="5.000000"/>
+        <wert baustein="V1" name="huRabatt" wert="10.000000" vorgabe="10.000000"/>
+        <wert baustein="V1" name="selbstbehaltBasis" wert="1000.000000" vorgabe="1000.000000"/>
+        <wert baustein="V1" name="selbstbehaltVoll" wert="500.000000" vorgabe="500.000000"/>
+        <wert baustein="V1" name="hagelJeHa" wert="150.000000" vorgabe="150.000000"/>
+        <wert baustein="V1" name="hagelDeckel" wert="15000.000000" vorgabe="15000.000000"/>
+        <wert baustein="V1" name="tierJeTier" wert="25.000000" vorgabe="25.000000"/>
+        <wert baustein="V1" name="tierDeckel" wert="8000.000000" vorgabe="8000.000000"/>
+        <wert baustein="V1" name="ereignisChance" wert="20.000000" vorgabe="20.000000"/>
+        <wert baustein="V1" name="ereignisSperre" wert="6.000000" vorgabe="6.000000"/>
+        <wert baustein="V1" name="ereignisAbstand" wert="3.000000" vorgabe="3.000000"/>
+        <wert baustein="V1" name="ereignisOhne" wert="1.000000" vorgabe="1.000000"/>
+        <wert baustein="V1" name="schadenMinPct" wert="15.000000" vorgabe="15.000000"/>
+        <wert baustein="V1" name="schadenMaxPct" wert="35.000000" vorgabe="35.000000"/>
+        <wert baustein="V1" name="huFreiMonate" wert="2.000000" vorgabe="2.000000"/>
+        <wert baustein="V1" name="kuendigungsfrist" wert="1.000000" vorgabe="1.000000"/>
+        <wert baustein="V2" name="lohnFaktor" wert="2.000000" vorgabe="2.000000"/>
+        <wert baustein="V2" name="lohnNeben" wert="20.000000" vorgabe="20.000000"/>
+        <wert baustein="V2" name="lohnHinweis" wert="10000.000000" vorgabe="10000.000000"/>
+        <wert baustein="V2" name="grundlohnStunde" wert="1500.000000" vorgabe="1500.000000"/>
+        <wert baustein="V3" name="pachtMinMonate" wert="12.000000" vorgabe="12.000000"/>
+        <wert baustein="V4" name="inflationProzent" wert="2.000000" vorgabe="2.000000"/>
+        <wert baustein="V4" name="inflationSchwankung" wert="0.500000" vorgabe="0.500000"/>
+        <wert baustein="V4" name="inflationMax" wert="4.000000" vorgabe="4.000000"/>
+        <wert baustein="V5" name="skontoProzent" wert="3.000000" vorgabe="3.000000"/>
+        <wert baustein="K0" name="monatsKosten" wert="100.000000" vorgabe="100.000000"/>
+        <wert baustein="K0" name="bankGutschrift" wert="40.000000" vorgabe="40.000000"/>
+    </werte>
+</hofwirtschaft>

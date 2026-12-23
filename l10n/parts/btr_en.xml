@@ -5,58 +5,80 @@
         <text name="hw_btr_fin_schaden" text="Damage"/>
         <text name="hw_btr_fin_pacht" text="Lease"/>
         <text name="hw_btr_plan_versicherung" text="Insurance"/>
-        <text name="hw_btr_plan_zahlweise" text="Payment method for insurance and leases"/>
+        <text name="hw_btr_plan_zahlweise" text="Payment method for insurance"/>
         <text name="hw_btr_opt_keine" text="No insurance"/>
         <text name="hw_btr_opt_basis" text="Basic (machine breakdown)"/>
-        <text name="hw_btr_opt_voll" text="Full (machines, hail, animals)"/>
+        <text name="hw_btr_opt_voll" text="Full (machinery, hail and storm, animals)"/>
         <text name="hw_btr_opt_monatlich" text="Monthly"/>
         <text name="hw_btr_opt_jaehrlich" text="Yearly in advance (with discount)"/>
         <text name="hw_btr_titel_lohn" text="Helper wages"/>
         <text name="hw_btr_titel_vertraege" text="Insurance and leases"/>
         <text name="hw_btr_titel_wirtschaft" text="Economy"/>
-        <text name="hw_btr_row_lohn" text="Helper wages this month: %s euros (about %s hours, hourly rate about %s euros)"/>
-        <text name="hw_btr_row_lohn_einfuehrung" text="Helper wages this month: %s euros. Still at the normal rate – from month %s the higher wage applies."/>
-        <text name="hw_btr_row_vers_keine" text="No insurance. Choose Basic or Full in the annual planning - cover starts at the next month change and always runs for one year."/>
+        <text name="hw_btr_row_lohn" text="Helper wages this month: %s (about %s hours, roughly %s per hour)"/>
+        <text name="hw_btr_row_lohn_einfuehrung" text="Helper wages this month: %s (still at the normal rate)"/>
+        <text name="hw_btr_row_vers_keine" text="No insurance. Choose Basic or Full in Farm Management – cover starts at the next month change and always runs for one year."/>
         <text name="hw_btr_row_vers_start_basis" text="Basic insurance starts at the next month change."/>
         <text name="hw_btr_row_vers_start_voll" text="Full insurance starts at the next month change."/>
-        <text name="hw_btr_row_vers_basis_monatlich" text="Basic insurance (machine breakdown): premium %s euros for the period, paid monthly, claim-free class %s"/>
-        <text name="hw_btr_row_vers_basis_jaehrlich" text="Basic insurance (machine breakdown): premium %s euros for the period, paid in advance, claim-free class %s"/>
-        <text name="hw_btr_row_vers_voll_monatlich" text="Full insurance (machines, hail, animals): premium %s euros for the period, paid monthly, claim-free class %s"/>
-        <text name="hw_btr_row_vers_voll_jaehrlich" text="Full insurance (machines, hail, animals): premium %s euros for the period, paid in advance, claim-free class %s"/>
+        <text name="hw_btr_row_vers_basis_monatlich" text="Basic insurance (machine breakdown): %s for the contract year, paid monthly. No-claims class %s"/>
+        <text name="hw_btr_row_vers_basis_jaehrlich" text="Basic insurance (machine breakdown): %s for the contract year, paid in advance. No-claims class %s"/>
+        <text name="hw_btr_row_vers_voll_monatlich" text="Full insurance (machinery, hail and storm, animals): %s for the contract year, paid monthly. No-claims class %s"/>
+        <text name="hw_btr_row_vers_voll_jaehrlich" text="Full insurance (machinery, hail and storm, animals): %s for the contract year, paid in advance. No-claims class %s"/>
         <text name="hw_btr_row_vers_wechsel_keine" text="Cancellation noted: the insurance ends at the end of the term. Payments continue until then."/>
         <text name="hw_btr_row_vers_wechsel_basis" text="Switch to Basic noted, applies from the end of the term."/>
         <text name="hw_btr_row_vers_wechsel_voll" text="Switch to Full noted, applies from the end of the term."/>
-        <text name="hw_btr_row_skonto" text="Discount saved this year: %s euros"/>
-        <text name="hw_btr_row_pacht" text="Leases: %s fields, about %s euros per month"/>
-        <text name="hw_btr_row_pacht_vorab" text="Leases: %s fields, paid in advance (about %s euros per month covered)"/>
-        <text name="hw_btr_row_pacht_sicherheit" text="Leased land does not count as collateral at the bank (%s euros less credit limit)."/>
-        <text name="hw_btr_row_inflation" text="Price level this year: +%s %% (factor now %s)"/>
+        <text name="hw_btr_row_skonto" text="Discount saved this year: %s"/>
+        <text name="hw_btr_row_pacht" text="Leases: %s fields, about %s per month"/>
+        <text name="hw_btr_row_pacht_vorab" text="Leases: %s fields, paid in advance (about %s per month covered)"/>
+        <text name="hw_btr_row_pacht_sicherheit" text="Leased land does not count as collateral at the bank."/>
+        <text name="hw_btr_row_inflation" text="Prices this year: +%s %%"/>
         <text name="hw_btr_row_leitzins" text="Bank base rate: %s %%"/>
-        <text name="hw_btr_lohn_hinweis" text="Helper wages are high this month: %s euros. Doing the work yourself saves wages."/>
+        <text name="hw_btr_lohn_hinweis" text="Helper wages were high this month: %s. Doing the work yourself saves wages."/>
         <text name="hw_btr_due_praemie" text="Insurance premium"/>
         <text name="hw_btr_due_erneuerung" text="Insurance renews (new yearly premium)"/>
         <text name="hw_btr_due_pacht" text="Lease (monthly)"/>
         <text name="hw_btr_bericht_praemie_masch" text="Insurance premium machines"/>
-        <text name="hw_btr_bericht_praemie_sach" text="Insurance premium hail and animals"/>
+        <text name="hw_btr_bericht_praemie_sach" text="Insurance premium hail, storm and animals"/>
         <text name="hw_btr_bericht_auszahlung" text="Insurance payouts received"/>
         <text name="hw_btr_bericht_schaden" text="Damage (hail, animals)"/>
         <text name="hw_btr_bericht_lohn_neben" text="Helper wage extras"/>
         <text name="hw_btr_bericht_pacht_vorab" text="Leases paid in advance"/>
         <text name="hw_btr_bericht_skonto" text="Discount saved"/>
-        <text name="hw_btr_schaden_masch" text="Machine damage to %s: repair %s euros. Your insurance pays %s euros (deductible %s euros). The vehicle needs no inspection in the next months."/>
-        <text name="hw_btr_schaden_masch_klein" text="Machine damage to %s: repair %s euros. That is below the deductible, the insurance pays nothing."/>
-        <text name="hw_btr_schaden_masch_ohne" text="Machine damage to %s: repair %s euros. You have no insurance – in January you can choose a package in the yearly plan."/>
-        <text name="hw_btr_schaden_hagel" text="Hail damage: %s euros. Your insurance pays %s euros."/>
-        <text name="hw_btr_schaden_hagel_klein" text="Hail damage: %s euros. That is within the deductible, the insurance pays nothing."/>
-        <text name="hw_btr_schaden_hagel_ohne" text="Hail damage: %s euros. You have no hail insurance – the Full package in the yearly plan covers hail."/>
-        <text name="hw_btr_schaden_tier" text="Veterinary costs: %s euros. Your insurance pays %s euros."/>
-        <text name="hw_btr_schaden_tier_klein" text="Veterinary costs: %s euros. That is within the deductible, the insurance pays nothing."/>
-        <text name="hw_btr_schaden_tier_ohne" text="Veterinary costs: %s euros. You have no animal insurance – the Full package in the yearly plan covers vet costs."/>
-        <text name="hw_btr_nachricht_inflation" text="Economy news: prices rise by %s %%. Wages, insurance premiums and fees follow. Bank base rate: %s %%."/>
-        <text name="hw_btr_nachricht_inflation_ohne" text="Economy news: prices rise by %s %%. Wages, insurance premiums and fees follow."/>
-        <text name="hw_btr_row_vers_laufzeit" text="The contract runs until the end of %s. To cancel or switch, enter it in the annual planning by the end of %s, otherwise it renews for one year."/>
+        <text name="hw_btr_schaden_masch" text="Machine damage to %s: repair %s. Your insurance pays %s (deductible %s). The vehicle needs no main inspection in the next months."/>
+        <text name="hw_btr_schaden_masch_klein" text="Machine damage to %s: repair %s. That is below the deductible, the insurance pays nothing."/>
+        <text name="hw_btr_schaden_masch_ohne" text="Machine damage to %s: repair %s. You have no insurance. Choose a package in Farm Management; it starts at the next month change."/>
+        <text name="hw_btr_schaden_hagel" text="Hail damage: %s. Your insurance pays %s."/>
+        <text name="hw_btr_schaden_hagel_klein" text="Hail damage: %s. That is within the deductible, the insurance pays nothing."/>
+        <text name="hw_btr_schaden_hagel_ohne" text="Hail damage: %s. You have no hail insurance – the Full package in Farm Management covers hail."/>
+        <text name="hw_btr_schaden_tier" text="%s: loss %s (vet, quarantine, cleaning up). Your insurance pays %s."/>
+        <text name="hw_btr_schaden_tier_klein" text="%s: loss %s. That is within the deductible, the insurance pays nothing."/>
+        <text name="hw_btr_schaden_tier_ohne" text="%s: loss %s. You have no animal insurance – the Full package in Farm Management covers cases like this."/>
+        <text name="hw_btr_nachricht_inflation" text="Economy news: costs rise by %s %%: helper wages, insurance and fees. Bank base rate: %s %%."/>
+        <text name="hw_btr_nachricht_inflation_ohne" text="Economy news: costs rise by %s %%: helper wages, insurance and fees."/>
+        <text name="hw_btr_row_vers_laufzeit" text="The contract runs until the end of %s. To cancel or switch, enter it in Farm Management by the end of %s, otherwise it renews for one year."/>
         <text name="hw_btr_vertrag_verlaengert_frist" text="Insurance %s: the cancellation came too late. The contract has renewed for one year, until %s."/>
-        <text name="hw_btr_plan_versicherung_text" text="The insurance pays when damage occurs. Basic: machinery breakdown, you pay %s of each claim yourself. Full: machinery breakdown plus hail (damage %s per ha, at most %s) and vet costs (%s per animal, at most %s), you pay only %s of each claim yourself. Cost per year: %s per mille of the current value of your vehicles, at least %s. Full adds %s per ha of cultivated area and %s per animal. The contract always runs for one year. Damage can also hit farms without insurance."/>
+        <text name="hw_btr_plan_versicherung_text" text="The contract always runs one year. Damage can also hit farms without insurance.&#10;Basic: machinery breakdown. You pay %s of each claim yourself.&#10;Full: plus hail (%s per ha, at most %s) and animal cases (%s per animal, at most %s). Deductible per claim %s.&#10;Per year: %s %% of the value of your vehicles, at least %s. Full adds %s per ha of cultivated area and %s per animal."/>
         <text name="hw_btr_plan_zahlweise_text" text="Monthly: a part every month. Yearly in advance: everything at once, with %s %% discount."/>
+        <text name="hw_btr_ursache_seuche" text="Disease outbreak in the herd"/>
+        <text name="hw_btr_ursache_brand" text="Barn fire"/>
+        <text name="hw_btr_wetter_hagel" text="Hail over your land: %s of %s fields with crops were hit, yield loss about %s. Your insurance pays %s (you bear %s %%)."/>
+        <text name="hw_btr_wetter_hagel_klein" text="Hail over your land: %s of %s fields with crops were hit, yield loss about %s. That is too little for a payout."/>
+        <text name="hw_btr_wetter_hagel_ohne" text="Hail over your land: %s of %s fields with crops were hit, yield loss about %s. You have no hail cover – the Full package in Farm Management covers hail and storm."/>
+        <text name="hw_btr_wetter_hagel_verschont" text="Hail passed over the land. Your fields were spared."/>
+        <text name="hw_btr_wetter_schonzeit" text="Hail passed over the land. There is no damage yet during the introduction phase."/>
+        <text name="hw_btr_wetter_sturm" text="Storm: a twister crossed %s of your fields with crops and destroyed about %s worth of crop. Your insurance pays %s (you bear %s %%)."/>
+        <text name="hw_btr_wetter_sturm_klein" text="Storm: a twister crossed %s of your fields with crops and destroyed about %s worth of crop. That is too little for a payout."/>
+        <text name="hw_btr_wetter_sturm_ohne" text="Storm: a twister crossed %s of your fields with crops and destroyed about %s worth of crop. You have no cover – the Full package in Farm Management covers hail and storm."/>
+        <text name="hw_btr_row_wetter_lage" text="Weather: on this map expect about %s hailstorms per year, mostly in spring and summer. The Full package refunds the yield loss minus your own share."/>
+        <text name="hw_btr_row_wetter_aus" text="Natural disasters are switched off in this game: there is no hail and no storm, and the insurance charges nothing for them."/>
+        <text name="hw_btr_row_wetter_keinhagel" text="There is no hail on this map. The insurance charges nothing for it."/>
+        <text name="hw_btr_row_wetter_rueckfall" text="There is no hail weather on this map. Hail is therefore assumed at about %s cases per year (spring and summer)."/>
+        <text name="hw_btr_row_wetter_letztes_hagel" text="Last severe weather: hail in %s, damage %s, refunded %s."/>
+        <text name="hw_btr_row_wetter_letztes_sturm" text="Last severe weather: storm in %s, destroyed crop %s, refunded %s."/>
+        <text name="hw_btr_plan_versicherung_text_wetter" text="The contract always runs one year. Damage can also hit farms without insurance.&#10;Basic: machinery breakdown. You pay %s of each claim yourself.&#10;Full: plus hail and storm from the weather in the game (you bear %s %% yourself) and animal cases such as disease or barn fire (%s per animal, at most %s). Deductible for machinery and animals %s.&#10;Per year: %s %% of the value of your vehicles, at least %s. Full adds %s per ha of field area and %s per animal."/>
+        <text name="hw_btr_plan_versicherung_text_ohnehagel" text="The contract always runs one year. Damage can also hit farms without insurance.&#10;Basic: machinery breakdown. You pay %s of each claim yourself.&#10;Full: plus animal cases such as disease or barn fire (%s per animal, at most %s). Deductible per claim %s. There is no hail or storm in this game – you pay nothing for it.&#10;Per year: %s %% of the value of your vehicles, at least %s. Full adds %s per animal."/>
+        <text name="hw_btr_g_laufend" text="Running costs"/>
+        <text name="hw_btr_folge_versicherung" text="The contract runs one year from its start; a new one starts at the next month change. Switching or cancelling takes effect only at the end of the term and only if chosen %s month(s) before."/>
+        <text name="hw_btr_folge_versicherung_preis" text="Today per year: Basic about %s, Full about %s. The contract runs one year from its start; a new one starts at the next month change. Switching or cancelling takes effect only at the end of the term and only if chosen %s month(s) before."/>
+        <text name="hw_btr_folge_zahlweise" text="Applies from the next contract year. Yearly in advance: the whole premium is debited at the start, with %s %% discount."/>
     </texts>
 </l10n>

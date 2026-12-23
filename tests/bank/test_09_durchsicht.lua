@@ -15,7 +15,8 @@ local function setup(o)
     Bank.kunde(1, 100000000, 4)      -- bester Kunde mit riesigem Umsatz: hier geht es um die Befunde, nicht um die Regeln
     Bank.ohneGebuehr()
 end
-local function aktion(farmId, name, args, conn) return HW.net.runAction("bank", name, args or {}, farmId, false, conn) end
+loadFileFn(MOD_ROOT .. "tests/bank/kauf_attrappe.lua")
+local function aktion(farmId, name, args, conn) return AktionMitKauf(farmId, name, args, conn) end
 local function meldung(conn)
     for i = #conn.sent, 1, -1 do if conn.sent[i].className == "HWNoticeEvent" then return conn.sent[i].event.textKey end end
 end
@@ -45,11 +46,11 @@ HW.money.book = function() return 0 end
 T.ok(not F.sonder(1, st.fz[1].id, 10000), "M4: Sondertilgung ohne Buchung zaehlt nicht")
 T.eq(st.fz[1].rest, rest0, "M4: Restsumme unveraendert")
 local zahl = #st.fz
+local fahrzeuge = #g_currentMission.vehicleSystem.vehicles
 T.ok(aktion(1, "fz_antrag", { xml = XML, anzahlung = 20, monate = 60 }) ~= nil, "M4: Antrag mit Anzahlung, Buchung scheitert")
 T.eq(#st.fz, zahl, "M4: ohne gebuchte Anzahlung keine Finanzierung")
-local letztes = g_currentMission.vehicleSystem.vehicles[#g_currentMission.vehicleSystem.vehicles]
-T.ok(letztes.deleted, "M4: das bereitgestellte Fahrzeug wird zurueckgenommen")
-T.ok(T.logHas("Fahrzeug zurueckgenommen"), "M4: steht im Log")
+T.eq(#g_currentMission.vehicleSystem.vehicles, fahrzeuge, "M4: ohne Gutschrift kommt kein Kauf zustande")
+T.eq(HW.vehicles.vorschuss.liste[1], nil, "M4: und nichts bleibt offen")
 Stub.nextMonth(1)
 T.eq(st.fz[1].rest, rest0, "M4: Rate ohne Buchung senkt die Restsumme nicht"); T.eq(st.fz[1].gezahlt, 0, "M4: und zaehlt nicht als gezahlt")
 HW.money.book = buchen

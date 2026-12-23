@@ -1,7 +1,7 @@
 -- FS25_Hofwirtschaft - Programme (Modul 2), Kuerzel "pg".
 -- Eintrag aus modDesc.xml (Stub des Kerns, hier gefuellt). Weitere Dateien: scripts/programme/PG*.lua
 --   PGRechnen.lua   reine Rechenlogik (offline getestet)
---   PGLeihe.lua     Leihliste (leihliste.xml, nur Server)
+--   PGLeihe.lua     Leihmaschinen aus dem Haendlerbestand (nur Server)
 --   PGLogik.lua     Laufzeit: Annahme, Monatslauf, Kauf, P3/P4/P8/P9/P11
 --   PGProgramme.lua Katalog der Programme und ihre RedTape-Eintraege
 -- Regeln: MODULE-ANLEITUNG.md. Alles hier ist im Spiel UNGETESTET.
@@ -26,39 +26,68 @@ local function hofIds()
     return ids
 end
 
-local function programmName(p) return PG.T("hw_pg_" .. p.prog .. "_name") end
-
 -- Zellen: Textschluessel, Zahlen und { geld = }, { key = } - fertige Saetze gibt es hier nicht (Vertrag v2, Abschnitt 8)
 function PG.menueZeilen(farmId)
     local rows = {}
-    local jahr = HW.yearOf()
-    if HW.settings.isOn("P3") and PG.s.p3.cur ~= nil and PG.s.p3.jahr == jahr then
-        rows[#rows + 1] = { "hw_pg_menu_kultur", { key = "fillType_" .. string.lower(PG.s.p3.cur) }, "hw_pg_menu_kultur_info" }
-    end
     for _, a in ipairs(PG.aktive(farmId)) do
         local sch, prog = a.scheme, a.prog
         local ende = tonumber(sch.props.endMonth)
         local info = ""
         if ende ~= nil then info = { key = "hw_pg_menu_bis", math.max(0, ende - HW.month()) } end
         local status = sch.props.titel or sch.props.titelKultur or ""
+        local farbe = nil
         if prog.art == "auflage" then
             local run = PG.s.run[sch.id]
-            status = status .. " - " .. PGR.stundenText(run ~= nil and run.stunden or 0, tonumber(sch.props.stunden) or 0) .. " h"
+            local ist, soll = run ~= nil and run.stunden or 0, tonumber(sch.props.stunden) or 0
+            status = status .. " - " .. PGR.stundenText(ist, soll) .. " h"
+            farbe = ist + 1e-9 >= soll and "gut" or "warnung"
         end
-        rows[#rows + 1] = { "hw_pg_" .. prog.prog .. "_name", status, info }
+        rows[#rows + 1] = { "hw_pg_" .. prog.prog .. "_name", status, info, farbe = farbe }
     end
-    local p8 = PG.hof(farmId).p8
-    for _, k in ipairs(p8.kaeufe) do
-        local z = PGR.p8Zuschuss(k.preis, PG.cfg("P8", "prozent"), PG.cfg("P8", "max"), HW.index())
-        local rest = math.max(0, k.monat + PG.cfg("P8", "antragMonate") - 1 - HW.month())
-        rows[#rows + 1] = { "hw_pg_p8_zuschuss_name", k.name, { key = "hw_pg_menu_p8_antrag_info", { geld = z }, rest },
-            aktion = "p8_beantragen", args = { k.uid }, confirm = true }
-    end
-    for _, h in ipairs(p8.halt) do
+    for _, h in ipairs(PG.hof(farmId).p8.halt) do
         local rueck = PGR.p8Rueckzahlung(h.zuschuss, PG.cfg("P8", "haltefrist"), HW.month() - (h.von or HW.month()))
         rows[#rows + 1] = { "hw_pg_menu_halt", h.name, { key = "hw_pg_menu_halt_info", math.max(0, h.bis - HW.month()), { geld = rueck } } }
     end
+    if #rows == 0 then rows[1] = { "hw_pg_menu_leer" } end
     return rows
+end
+
+-- Kultur des Jahres: Frucht, Stand des Hofs, wie man mitmacht
+function PG.menueKultur(farmId)
+    if not HW.settings.isOn("P3") then return {} end
+    local cur = PG.s.p3.jahr == HW.yearOf() and PG.s.p3.cur or nil
+    if cur == nil then return { { "hw_pg_menu_kultur_noch" } } end
+    local stand = nil
+    for _, a in ipairs(PG.aktive(farmId)) do
+        if a.prog.art == "kultur" and a.scheme.props.fruitType == cur then
+            stand = a.scheme.props.mit == "1" and "hw_pg_bericht_mit" or "hw_pg_bericht_ohne"
+        end
+    end
+    local offen = HW.monthOfYear() <= PGR.kulturInfo(cur).saatEnde
+    return {
+        { "hw_pg_bericht_kultur", PG.kulturKey(cur) },
+        { "hw_pg_menu_teilnahme", stand or (offen and "hw_pg_menu_offen" or "hw_pg_menu_vorbei"), farbe = stand ~= nil and "gut" or nil },
+        { "hw_pg_menu_kultur_info" },
+    }
+end
+
+-- je gekaufter Maschine ein eigener Eintrag mit Knopf "Zuschuss beantragen"
+function PG.menueZuschuss(farmId)
+    if not HW.settings.isOn("P8") then return {} end
+    local rows = {}
+    for _, k in ipairs(PG.hof(farmId).p8.kaeufe) do
+        local z = PGR.p8Zuschuss(k.preis, PG.cfg("P8", "prozent"), PG.cfg("P8", "max"), HW.index())
+        local rest = math.max(0, k.monat + PG.cfg("P8", "antragMonate") - 1 - HW.month())
+        rows[#rows + 1] = { k.name, { geld = z }, { key = "hw_pg_menu_p8_antrag_info", { geld = z }, rest }, eintrag = true,
+            aktion = "p8_beantragen", aktionTitel = "hw_pg_btn_zuschuss", args = { k.uid }, confirm = true,
+            folge = { key = "hw_pg_p8_folge_kurz", PG.cfg("P8", "haltefrist") } }
+    end
+    if #rows == 0 then rows[1] = { "hw_pg_menu_p8_leer" } end
+    return rows
+end
+
+local function zuschussText()
+    return { key = "hw_pg_p8_zuschuss_beschr", PG.cfg("P8", "prozent"), { geld = PGR.mal(PG.cfg("P8", "max"), HW.index()) } }
 end
 
 function PG.faelligkeiten(farmId)
@@ -94,13 +123,48 @@ function PG.jahresBericht(farmId, jahr)
     return rows
 end
 
--- einmalig, sobald ein Programm laeuft, ein Kauf vorgemerkt ist oder die Kultur des Jahres feststeht
+-- drei Eintraege unter "Foerderprogramme" (leere Seiten sagen in einem Satz, was zu tun ist)
 function PG.menueAnmelden()
-    if PG.menueDa then return true end
-    if HW.menu.registerSection("pg", { reiter = "hof", titel = "hw_pg_menu_titel", rows = PG.menueZeilen }) then
-        PG.menueDa = true
-    end
-    return PG.menueDa == true
+    HW.menu.registerSection("pg", { key = "pg:laufend", reiter = "hof", titel = "hw_pg_menu_titel", rows = PG.menueZeilen, reihenfolge = 10 })
+    HW.menu.registerSection("pg", { key = "pg:kultur", reiter = "hof", titel = "hw_pg_menu_kultur", rows = PG.menueKultur, reihenfolge = 20 })
+    HW.menu.registerSection("pg", { key = "pg:zuschuss", reiter = "hof", titel = "hw_pg_p8_zuschuss_name", rows = PG.menueZuschuss,
+        beschreibung = zuschussText, reihenfolge = 30 })
+end
+
+-- ------------------------------------------------------------------ Praemien-Deckel fuer RedTapes eigene Auszahlungen
+
+-- was in diesem Jahr an Praemien noch gebucht werden darf (derselbe Topf wie HW.money.book mit leitplanke "praemie")
+function PG.praemieRest(farmId)
+    local max = HW.settings.get("core", "praemienJahrMax") or 0
+    local used = ((HW.money.deckel[farmId] or {})[HW.yearOf()] or {}).praemie or 0
+    return math.max(0, max - used)
+end
+
+local function praemieZaehlen(farmId, betrag)
+    local jahr = HW.yearOf()
+    HW.money.deckel[farmId] = HW.money.deckel[farmId] or {}
+    HW.money.deckel[farmId][jahr] = HW.money.deckel[farmId][jahr] or {}
+    HW.money.deckel[farmId][jahr].praemie = (HW.money.deckel[farmId][jahr].praemie or 0) + betrag
+end
+
+-- RedTape zahlt seine Programm-Praemien ueber RTSchemePayoutEvent (nicht ueber addMoney): dort deckeln
+function PG.deckelHaken()
+    local ev = HW.access.env(HW.access.RT, "RTSchemePayoutEvent")
+    if type(ev) ~= "table" then return false end
+    return HW.hooks.wrap(ev, "run", "pg", function(orig, self, ...)
+        if HW.isServer() and HW.isModuleOn("pg") and type(self.amount) == "number" and self.amount > 0
+            and HW.vehicles.isRealFarm(self.farmId) then
+            local rest = PG.praemieRest(self.farmId)
+            if rest <= 0 then
+                HW.log("pg", string.format("Praemien-Deckel erreicht: Hof %s, %d nicht ausgezahlt", tostring(self.farmId), PGR.runden(self.amount)))
+                HW.notify(self.farmId, "still", "hw_pg_msg_deckel")
+                return
+            end
+            if self.amount > rest then self.amount = rest end
+            praemieZaehlen(self.farmId, self.amount)
+        end
+        return orig(self, ...)
+    end, { label = "RTSchemePayoutEvent.run" })
 end
 
 -- ------------------------------------------------------------------ RedTapes eigene Kulturfoerderung stilllegen (P3)
@@ -119,11 +183,8 @@ local function onRegister(ctx)
     HW.money.registerKind("pg_rueckzahlung", { stat = "schemePayout" })                          -- Rueckzahlung P8 (negativ)
     HW.money.registerKind("pg_gebuehr", { stat = "vehicleRunningCost" })                         -- Leihgebuehr P2 (Betriebsausgabe)
     HW.plan.register("pg", { key = "p3_maschine", titel = "hw_pg_plan_p3", optionen = { "ohne", "mit" },
-        optionTexte = { ohne = "hw_pg_bericht_ohne", mit = "hw_pg_bericht_mit" }, start = "ohne", vorgabe = "wie_vorjahr" })
-    if HW.isServer() then
-        local ok, n = PGL.laden()
-        HW.log("pg", ok and string.format("Leihliste geladen: %d Eintraege (Paket %s)", n, PGL.paket) or ("Leihliste: " .. tostring(n)))
-    end
+        optionTexte = { ohne = "hw_pg_bericht_ohne", mit = "hw_pg_bericht_mit" }, start = "ohne", vorgabe = "wie_vorjahr",
+        folge = function() return { key = "hw_pg_plan_p3_folge", PG.cfg("P3", "mitMaschineProzent") } end })
     local n = PG.registriereAlle()
     HW.log("pg", string.format("%d Programme registriert (%s)", n, HW.isServer() and "Server" or "Client"))
     if not PG.angemeldet then
@@ -132,39 +193,51 @@ local function onRegister(ctx)
         HW.vehicles.onSold(function(farmId, vehicle, erloes) PG.p8Verkauft(farmId, vehicle, erloes) end)
         HW.due.add("pg", PG.faelligkeiten)
         HW.report.add("pg", PG.jahresBericht)
-        -- Der Menue-Abschnitt "Programme" meldet sich erst an, wenn es etwas zu zeigen gibt (PG.menueAnmelden):
-        -- so steht kein leerer Abschnitt im Reiter "Mein Hof".
     end
+    PG.menueAnmelden()
 end
 
 local function onStart(ctx)
     if not HW.isServer() then return end
-    PGL.pruefe()
+    local ok, n = PGL.laden()
+    if ok then
+        local b = PGL.bericht or {}
+        HW.log("pg", string.format("Leihmaschinen aus dem Haendler: %d (geprueft %d, ohne Preis %d, ohne Motor %d, ohne Vorsatz %d, doppelt %d)",
+            n, b.geprueft or 0, b.ohnePreis or 0, b.keinMotor or 0, b.ohnePartner or 0, b.doppelt or 0))
+    else
+        HW.log("pg", "Leihmaschinen: " .. tostring(n))
+    end
     local teile = {}
     for _, p in ipairs(PG.PROGRAMME) do
         if p.art == "test" or p.art == "auflage" then
             teile[#teile + 1] = string.format("%s=%d", p.prog, PGL.anzahl(p.kategorien))
         end
     end
-    HW.log("pg", "Gueltige Leihlisten-Eintraege je Programm: " .. table.concat(teile, ", "))
+    HW.log("pg", "Leihmaschinen je Programm: " .. table.concat(teile, ", "))
     for _, stufe in ipairs(PGR.STUFEN) do
         HW.log("pg", string.format("Stufe %s: Schlepper %d, Drescher %d, Hackfrucht %d", stufe, PGL.anzahl({ "schlepper" }, stufe),
             PGL.anzahl({ "drescher" }, stufe), PGL.anzahl({ "ruebenroder", "kartoffelroder" }, stufe)))
     end
-    PG.registriereAlle()        -- Wahrscheinlichkeiten nach der Pruefung (leere Liste -> 0)
-    for _, _ in ipairs(PG.alleAktiven()) do PG.menueAnmelden(); break end
+    PG.registriereAlle()        -- Wahrscheinlichkeiten nach dem Aufbau der Liste (leere Kategorie -> 0)
     HW.rt.refresh()
+    PG.angeboteAuffrischen()
+    for _, a in ipairs(PG.alleAktiven()) do PG.fahrzeugeNachladen(a.scheme) end
+    HW.money.onCharge("pg", "purchaseFuel", PG.dieselBuchen)
+    HW.money.onCharge("pg", "other", PG.dieselBuchen)          -- Zapfsaeulen buchen als "other" (finance_purchaseFuel)
+    PG.deckelHaken()
     if HW.settings.isOn("P3") then PG.kulturFoerderungAus() end
 end
 
 local function onMonth(ctx, monat)
     if ctx.nachgeholt or HW.state() ~= "normal" then return end
-    local mj = HW.monthOfYear(monat)
-    if mj == 1 and HW.settings.isOn("P3") then
-        local kultur, neu = PG.p3Jahresziehung(HW.yearOf(monat))
-        if kultur ~= nil and neu then
+    if HW.settings.isOn("P3") then
+        -- auch wenn der Januar verpasst wurde: fehlt die Ziehung fuer dieses Jahr, jetzt nachholen
+        local jahr = HW.yearOf(monat)
+        local kultur = PG.p3Jahresziehung(jahr)
+        if kultur ~= nil and PG.s.p3.gemeldet ~= jahr then
+            PG.s.p3.gemeldet = jahr
             for _, farmId in ipairs(hofIds()) do
-                PG.melde(farmId, "wichtig", "hw_pg_msg_kultur_des_jahres", PG.kulturTitel(kultur))
+                PG.melde(farmId, "sammel", "hw_pg_msg_kultur_des_jahres", PG.kulturKey(kultur))
             end
         end
     end
@@ -178,6 +251,7 @@ end
 local function onHour(ctx)
     if HW.state() ~= "normal" then return end
     for _, a in ipairs(PG.alleAktiven()) do
+        PG.fahrzeugeNachladen(a.scheme)
         if a.prog.art == "auflage" then PG.messeStunden(a.scheme, "test") end
     end
 end
@@ -194,6 +268,7 @@ local function onLoad(xmlFile, key, version)
             if s[k] ~= nil and type(v) == type(s[k]) then s[k] = v end
         end
         if type(s.p3.drawn) ~= "table" then s.p3.drawn = {} end
+        if s.p3.gemeldet == nil then s.p3.gemeldet = s.p3.jahr end     -- Stand 0.4.x: schon angekuendigt
     end
     PG.s = s
 end
@@ -247,17 +322,18 @@ local function applyState(farmId, text)
     PG.client[farmId] = HW.codec.decode(text)
 end
 
-local function onAction(farmId, name, args, isAdmin)
+local function onAction(farmId, name, args, isAdmin, connection)
     args = args or {}
     if name == "p8_beantragen" then
-        local ok, grund = PG.p8Antrag(farmId, args.uid or args[1])
-        if not ok then PG.melde(farmId, "wichtig", grund or "hw_pg_msg_p8_unbekannt") end
+        local ok, grund = PG.p8Antrag(farmId, args.uid or args[1], connection)
+        if not ok then PG.antwort(connection, farmId, grund or "hw_pg_msg_p8_unbekannt") end
         HW.menu.push(farmId)
         return ok
     elseif name == "test" and isAdmin then
         local fall = tostring(args[1])
         if fall == "liste" then
-            local zaehler = PGL.pruefe()
+            PGL.laden()
+            local zaehler = PGL.zaehler or {}
             local teile = {}
             for k, v in pairs(zaehler) do teile[#teile + 1] = k .. "=" .. v end
             table.sort(teile)
@@ -285,8 +361,8 @@ local function selfTest(ctx)
         elseif HW.rt.schemes[p.id] == nil then fehlend[#fehlend + 1] = p.prog end
     end
     if #fehlend > 0 then return false, "nicht registriert: " .. table.concat(fehlend, ", ") end
-    if HW.isServer() and not PGL.geladen then return true, "Programme registriert, aber keine Leihliste - P1/P2 ruhen" end
-    return true, string.format("%d Programme registriert, %d Leihlisten-Eintraege", #PG.PROGRAMME, #PGL.eintraege)
+    if HW.isServer() and not PGL.geladen then return true, "Programme registriert, aber keine Leihmaschine im Haendler - P1/P2 ruhen" end
+    return true, string.format("%d Programme registriert, %d Leihmaschinen", #PG.PROGRAMME, #PGL.eintraege)
 end
 
 -- Abbau (Stufe 2): Leihfahrzeuge zurueck, laufende und offene Programme aus RedTape entfernen
@@ -323,6 +399,7 @@ HW.registerModule({
     onMonth = onMonth,
     onHour = onHour,
     onSave = onSave,
+    onFarmDeleted = function(farmId) PG.hofGeloescht(farmId) end,
     onLoad = onLoad,
     reconcile = reconcile,
     encodeState = encodeState,

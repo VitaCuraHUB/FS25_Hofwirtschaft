@@ -1,12 +1,37 @@
 # FS25_Hofwirtschaft
 
-Wirtschaftspaket für Landwirtschafts-Simulator 25 auf Basis von FS25_RedTape und FS25_BankCredit.
-**Im Aufbau – bisher nur das Kern-Gerüst, im Spiel ungetestet, nirgends eingespielt.**
+Wirtschaftspaket für Landwirtschafts-Simulator 25 (ab 1.26) auf Basis der Mods FS25_RedTape („Papierkram") und
+FS25_BankCredit. Einzelspieler, Mehrspieler und Dedicated Server. Offline getestet; was nur im Spiel prüfbar ist,
+steht in `ENTSCHEIDUNGEN-OFFEN.md`.
 
-- Bauplan: `C:\AlexGameserver\docs\HOFWIRTSCHAFT-BAUPLAN.md`
-- Für Modul-Sitzungen: `MODULE-ANLEITUNG.md`
-- Abweichungen vom Bauplan: `ABWEICHUNGEN.md`
-- Vertrag: `scripts/core/HW.lua`
+## Was drin ist
+
+- **Bank:** Fahrzeuge finanzieren (auch gebraucht, mit Wunschfarbe und Kennzeichen), Hofkredit, Dispo beim
+  Einkaufen, Festgeld, Einstufung, Mahnungen mit Schonung abwesender Höfe und Verwertung als letzter Stufe.
+- **Amt:** Bau-Zuschüsse, Steuer-Vorauszahlungen, Steuerberater.
+- **Richtlinien und Programme:** Fruchtvielfalt, Winterbedeckung, Hauptuntersuchung; Förderprogramme und
+  Leihmaschinen aus dem Händlerbestand.
+- **Betrieb:** Helferlöhne, Versicherung gegen Schäden und echte Unwetter, Pacht, Preisniveau.
+- **Menü:** eine Seite „Hofwirtschaft" im Spielmenü. Wenige Meldungen: je Monat eine Sammelmeldung, Fenster nur
+  für Antworten auf eigene Anfragen und die letzte Warnung der Bank.
+
+## Voraussetzungen
+
+| Mod | Freigegebene Version |
+|---|---|
+| FS25_RedTape | 1.0.3.0 |
+| FS25_BankCredit | 1.1.0.1 |
+| FS25_FieldLeasing (nur für die Feldpacht, standardmäßig aus) | 1.0.0.1 |
+
+Fehlt eine Mod oder ist ihre Version nicht freigegeben, ruhen die Teile, die sie brauchen; das Menü nennt den
+Grund. Freigaben, Module und Bausteine stehen in `modSettings\FS25_Hofwirtschaft\hofwirtschaft.xml` auf dem Server;
+Module und Bausteine lassen sich auch im Reiter „Verwaltung" schalten (nur Admins). Server und alle Spieler brauchen
+dieselbe Datei der Mod. Spielstände ab 0.4.93 werden ohne Verlust übernommen.
+
+Vor dem Entfernen der Mod: Reiter „Verwaltung" → „Mod abschalten", speichern, dann `tools\pruef-abbau.ps1` auf den
+Spielstandordner.
+
+## Bauen und Testen
 
 Bauen (Prüfungen, Offline-Tests, Zip nach `dist\`):
 
@@ -14,31 +39,23 @@ Bauen (Prüfungen, Offline-Tests, Zip nach `dist\`):
 powershell -ExecutionPolicy Bypass -File tools\build.ps1
 ```
 
-Nur die Offline-Tests (Lua 5.1 über lupa, Umgebung `C:\GameServer\tools\venv-lua`):
+Nur prüfen, ohne Zip: zusätzlich `-NurPruefen`. Nur die Offline-Tests (Lua 5.1 über lupa, Umgebung
+`C:\GameServer\tools\venv-lua`), auf Wunsch je Ordner (`core`, `bank`, `amt`, `btr`, `rl`, `pg`):
 
 ```powershell
 C:\GameServer\tools\venv-lua\Scripts\python.exe -I tests\run.py
 ```
 
-## Test-Probe (nur für den Testlauf, nicht für den normalen Spielbetrieb)
+`tests\core\test_20_gesamt.lua` spielt 24 Monate mit zwei Höfen und vier Spielern durch,
+`tests\core\test_21_altstand.lua` lädt Spielstände aus 0.4.93 (`tests\daten`).
 
-Die Probe `FS25_HWProbe` schreibt nur Zeilen ins Log. Einspielen, entfernen und Log-Zeilen kopieren (PowerShell):
+## Versionen
 
-```powershell
-irm https://raw.githubusercontent.com/VitaCuraHUB/FS25_Hofwirtschaft/main/install-probe.ps1 | iex
-```
+`0.x.9y` sind Testversionen (mit Testhilfen und Probe-Modul), alle anderen Nummern normale Versionen. Die Nummer
+steht in `modDesc.xml` und als `HW.VERSION` in `scripts\core\HW.lua`; `build.ps1` bricht ab, wenn beide nicht
+zusammenpassen.
 
-```powershell
-irm https://raw.githubusercontent.com/VitaCuraHUB/FS25_Hofwirtschaft/main/uninstall-probe.ps1 | iex
-```
-
-```powershell
-irm https://raw.githubusercontent.com/VitaCuraHUB/FS25_Hofwirtschaft/main/probe-log.ps1 | iex
-```
-
-## Testversion der Mod (nur für den Test auf einer Kopie der Welt)
-
-Einspielen (entfernt dabei eine alte Test-Probe) und wieder entfernen (PowerShell):
+Testversion auf einer Kopie der Welt einspielen und wieder entfernen (PowerShell):
 
 ```powershell
 irm https://raw.githubusercontent.com/VitaCuraHUB/FS25_Hofwirtschaft/main/install-test.ps1 | iex
@@ -48,12 +65,13 @@ irm https://raw.githubusercontent.com/VitaCuraHUB/FS25_Hofwirtschaft/main/instal
 irm https://raw.githubusercontent.com/VitaCuraHUB/FS25_Hofwirtschaft/main/uninstall-test.ps1 | iex
 ```
 
-Der Installer holt die Vorab-Version mit dem Tag `test-<version>` und prüft die Datei gegen den fest eingetragenen
-Hash. `tools\build.ps1` trägt Tag und Hash bei jeder Testversion (0.x.9y) selbst in `install-test.ps1` ein;
-Prüfung ohne Netz: `tools\check-installer-test.ps1`, nach dem Anlegen des Release: `-Online`.
-
-Log-Zeilen der Hofwirtschaft vom Spieler-PC in die Zwischenablage legen (zum Einfügen in den Chat, nichts wird hochgeladen):
+Log-Zeilen der Hofwirtschaft vom Spieler-PC in die Zwischenablage legen (nichts wird hochgeladen):
 
 ```powershell
 irm https://raw.githubusercontent.com/VitaCuraHUB/FS25_Hofwirtschaft/main/test-log.ps1 | iex
 ```
+
+## Weiteres
+
+- Vertrag zwischen Kern und Modulen: `scripts/core/HW.lua` und `MODULE-ANLEITUNG.md`
+- Abweichungen vom Bauplan (`C:\AlexGameserver\docs\HOFWIRTSCHAFT-BAUPLAN.md`): `ABWEICHUNGEN.md`

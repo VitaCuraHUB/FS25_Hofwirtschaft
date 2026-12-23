@@ -6,7 +6,7 @@
 -- S = nur Server, C = nur Client, SC = beide. Jeder Aufruf eines Moduls durch den Kern laeuft in pcall.
 
 HW = {
-    VERSION = "0.4.93",
+    VERSION = "0.5.90",
     API = 3,
     modules = {},       -- id -> Definition
     moduleOrder = {},   -- Reihenfolge der Anmeldung
@@ -84,10 +84,12 @@ end
 -- ------------------------------------------------------------------ Module
 
 local CALLBACKS = { "onRegister", "onBankReady", "onStart", "onMonth", "onBankMonth", "onHour", "onSave", "onLoad",
-    "reconcile", "encodeState", "applyState", "onAction", "selfTest", "teardown" }
+    "reconcile", "encodeState", "applyState", "onAction", "selfTest", "teardown", "onFarmDeleted" }
 
--- Testversion? Schema 0.x.9y (dritte Stelle ab 90). Nur dann meldet sich das Probe-Modul des Kerns an.
+-- Testversion? Schema 0.x.9y (dritte Stelle ab 90). Nur dann gibt es Testhilfen, Zeitraffer und das Probe-Modul.
+-- HW.TEST = true|false legt das ausdruecklich fest (nur die Offline-Tests; sonst nil = aus der Nummer).
 function HW.isTestVersion()
+    if HW.TEST ~= nil then return HW.TEST == true end
     local third = tonumber(string.match(HW.VERSION, "^%d+%.%d+%.(%d+)")) or 0
     return third >= 90
 end
@@ -146,6 +148,14 @@ end
 
 function HW.isModuleOn(id)
     return HW.moduleStatus[id] == "an"
+end
+
+-- SC: warum ruht ein Modul? nil = es laeuft; sonst eine Menue-Zelle { key = "hw_core_grund_...", ... } (Klartext in
+-- der Sprache des Lesers ueber HW.menu.cell bzw. als Zellenwert). Gesetzt von HWMain, zum Client im Zustand "core".
+HW.moduleReason = {}
+function HW.modulGrund(id)
+    if HW.isModuleOn(id) then return nil end
+    return HW.moduleReason[id] or { key = "hw_core_grund_fehlt_modul" }
 end
 
 -- Ruft fnName bei allen eingeschalteten Modulen (Reihenfolge der Anmeldung).
@@ -346,38 +356,172 @@ function HW.plan.set(farmId, key, option)
     if not ok then return false end
     HW.plan.choices[farmId] = HW.plan.choices[farmId] or {}
     HW.plan.choices[farmId][key] = option
+    if HW.net ~= nil and HW.isServer() then HW.net.setState("hof", farmId) end   -- nur an den eigenen Hof
     return true
 end
 
 -- ------------------------------------------------------------------ Meldungen
-
-HW.notices = { sammel = {} }   -- sammel[farmId] = { {textKey=, args=} }
-
--- S. stufe:
---   "sammel"   stille Zeile; erscheint nach dem Monatswechsel unter "Letzte Meldungen" der Uebersicht
---   "hinweis"  sofort, ruhige Einblendung (z. B. Antwort der Bank auf einen Antrag, Wirtschaftsnachricht)
---   "wichtig"  sofort, auffaellige Einblendung - nur fuer die Faelle aus Bauplan 2.2 "Meldungen"
--- Argumente werden beim CLIENT in dessen Sprache gesetzt: Text, der mit "hw_" oder "fillType_" beginnt, ist ein
+-- Stufen (Bauauftrag D):
+--   "fenster"  Fenster mit OK (Antwort der Bank, letzte Warnung). Der Client zeigt eines nach dem anderen.
+--   "hinweis"  sofort, ruhige Einblendung
+--   "sammel"   Zeile fuer die EINE Sammelmeldung je Hof am naechsten Monatswechsel (= HW.sammel)
+--   "still"    keine Einblendung, nur die Liste
+--   "wichtig"  sofort, rote Einblendung - nur Notfaelle
+-- Alles ausser den persoenlichen Antworten (HW.notifyTo) steht in der gespeicherten Liste je Hof (HW.notices).
+-- Argumente setzt der CLIENT in seiner Sprache: Text, der mit "hw_" oder "fillType_" beginnt, ist ein
 -- Textschluessel; { geld = 1234 }, { monat = 27 }, { key = "hw_x", ... } wie in Menue-Zellen. Zahlen bleiben Zahlen.
---   "fenster"  sofort, als Fenster mit OK - fuer die Antwort auf eine Anfrage; ueber HW.notifyTo nur an den Anfrager
-function HW.notify(farmId, stufe, textKey, ...)
-    if stufe == "wichtig" or stufe == "hinweis" or stufe == "fenster" then
-        if HW.net ~= nil then HW.net.sendNotice(farmId, stufe, textKey, { ... }) end
-        return true
+
+-- farms[farmId] = { {nr, monat, key, args, wichtig, gelesen} }, aelteste zuerst
+-- seen["<Spieler>:<Hof>"] = letzte Nummer, die der Spieler sehen konnte (fuer "Seit deinem letzten Besuch")
+HW.noteStore = { farms = {}, seen = {}, nr = 0, client = {}, dirty = {}, monatNeu = {}, MAX = 30 }
+HW.sammelListe = {}     -- farmId -> { {key=, args=, rot=} } bis zum naechsten Monatswechsel
+
+local DIREKT = { fenster = true, hinweis = true, wichtig = true, still = true }
+-- Zeilen mit diesen Schluesseln stehen in der Sammelmeldung vorn und machen sie zur Achtung-Meldung
+local ROT = { "mahn", "bussgeld", "verwarn", "pfand", "verwert", "schaden", "verfallen", "abgelehnt", "_warn",
+    "hw_bankv_vz_%d", "hw_btr_wetter_hagel$", "hw_btr_wetter_hagel_ohne$", "hw_btr_wetter_sturm$", "hw_btr_wetter_sturm_ohne$" }
+
+function HW.isRot(key)
+    if type(key) ~= "string" then return false end
+    for _, muster in ipairs(ROT) do
+        if string.find(key, muster) ~= nil then return true end
     end
-    local list = HW.notices.sammel[farmId]
-    if list == nil then
-        list = {}
-        HW.notices.sammel[farmId] = list
-    end
-    list[#list + 1] = { textKey = textKey, args = { ... } }
+    return false
+end
+
+local function echterHof(farmId)
+    if type(farmId) ~= "number" or farmId <= 0 then return false end
+    if HW.vehicles ~= nil and HW.vehicles.isRealFarm ~= nil then return HW.vehicles.isRealFarm(farmId) == true end
     return true
 end
 
--- S: Meldung nur an EINE Verbindung (den Spieler, der gefragt hat). connection == nil (Einzelspieler, Test): an den Hof.
+local function trimNotes(list)
+    while #list > HW.noteStore.MAX do
+        local weg = 1
+        for i, n in ipairs(list) do
+            if not n.wichtig then weg = i break end     -- Routine verdraengt nie das Wichtige
+        end
+        table.remove(list, weg)
+    end
+end
+
+-- S: Eintrag in die Liste des Hofs. quelle "merk" (HW.wichtig) verschmilzt mit einer gleichen Meldung desselben
+-- Monats, damit notify + wichtig nicht doppelt erscheinen. Liefert true, wenn ein neuer Eintrag entstand.
+local function addNote(farmId, key, args, wichtig, quelle)
+    if not HW.isServer() or type(key) ~= "string" or not echterHof(farmId) then return false end
+    local S = HW.noteStore
+    local list = S.farms[farmId] or {}
+    S.farms[farmId] = list
+    local monat = HW.month()
+    local text = HW.codec.encode(args or {})
+    for i = #list, 1, -1 do
+        local n = list[i]
+        if (quelle == "merk" or n.quelle == "merk") and n.monat == monat and n.key == key
+            and HW.codec.encode(n.args) == text then
+            if wichtig then n.wichtig = true end
+            n.quelle = "beide"      -- ein Paar fasst genau einmal zusammen
+            return false
+        end
+    end
+    S.nr = S.nr + 1
+    list[#list + 1] = { nr = S.nr, monat = monat, key = key, args = HW.codec.decode(text) or {}, wichtig = wichtig == true,
+        gelesen = false, quelle = quelle }
+    trimNotes(list)
+    S.dirty[farmId] = true
+    if HW.net ~= nil and HW.net.markSeen ~= nil then HW.net.markSeen(farmId, S.nr) end
+    return true
+end
+
+-- S: Meldungen eines Hofs, aelteste zuerst: { monat, key, args, gelesen, wichtig }. C: Stand vom Server.
+function HW.notices(farmId)
+    local list
+    if HW.isServer() then list = HW.noteStore.farms[farmId] else list = HW.noteStore.client[farmId] end
+    local out = {}
+    for _, n in ipairs(list or {}) do
+        out[#out + 1] = { monat = n.monat, key = n.key, args = n.args, gelesen = n.gelesen == true, wichtig = n.wichtig == true }
+    end
+    return out
+end
+
+-- S: alles gelesen (Kern-Aktion "core" "gelesen" vom Menue)
+function HW.noticesGelesen(farmId)
+    if not HW.isServer() then return false end
+    for _, n in ipairs(HW.noteStore.farms[farmId] or {}) do
+        if not n.gelesen then
+            n.gelesen = true
+            HW.noteStore.dirty[farmId] = true
+        end
+    end
+    return true
+end
+
+-- S: Zeile fuer die eine Sammelmeldung am Monatswechsel (der Kern schickt sie nach dem Bank-Monat)
+function HW.sammel(farmId, textKey, ...)
+    if not HW.isServer() or type(textKey) ~= "string" or not echterHof(farmId) then return false end
+    local args = { ... }
+    local list = HW.sammelListe[farmId] or {}
+    HW.sammelListe[farmId] = list
+    local rot = HW.isRot(textKey)
+    list[#list + 1] = { key = textKey, args = args, rot = rot }
+    addNote(farmId, textKey, args, rot, "sammel")
+    return true
+end
+
+-- S: bleibt in der Liste des Hofs (fuer abwesende Mitglieder), ohne Einblendung
+function HW.wichtig(farmId, textKey, ...)
+    local args = { ... }
+    if addNote(farmId, textKey, args, true, "merk") then
+        local running = HW.monthRun ~= nil and (HW.monthRun.running or 0) > 0
+        if running then HW.noteStore.monatNeu[farmId] = (HW.noteStore.monatNeu[farmId] or 0) + 1 end
+        if HW.net ~= nil then HW.net.sendNotice(farmId, "still", textKey, args) end
+    end
+    return true
+end
+
+-- S: siehe Stufen oben. Unbekannte Stufe gilt als "sammel".
+function HW.notify(farmId, stufe, textKey, ...)
+    if not DIREKT[stufe] then return HW.sammel(farmId, textKey, ...) end
+    local args = { ... }
+    local neu = addNote(farmId, textKey, args, stufe == "fenster" or stufe == "wichtig", "notify")
+    if stufe == "still" and neu and HW.monthRun ~= nil and (HW.monthRun.running or 0) > 0 then
+        HW.noteStore.monatNeu[farmId] = (HW.noteStore.monatNeu[farmId] or 0) + 1
+    end
+    if HW.net ~= nil then HW.net.sendNotice(farmId, stufe, textKey, args) end
+    return true
+end
+
+-- S: persoenliche Antwort nur an EINE Verbindung (den Spieler, der gefragt hat); sie wird nicht gespeichert.
+-- connection == nil (Einzelspieler, Test): an den Hof.
 function HW.notifyTo(connection, farmId, stufe, textKey, ...)
     if HW.net == nil then return false end
     return HW.net.sendNotice(farmId, stufe, textKey, { ... }, connection)
+end
+
+-- S/C: ein Hof wurde geloescht - alles, was an seiner Nummer haengt, entfernen (die Nummer wird neu vergeben)
+function HW.onFarmDeleted(farmId)
+    if type(farmId) ~= "number" then return false end
+    HW.plan.choices[farmId] = nil
+    local S = HW.noteStore
+    S.farms[farmId], S.client[farmId], S.dirty[farmId], S.monatNeu[farmId] = nil, nil, nil, nil
+    HW.sammelListe[farmId] = nil
+    local ende = ":" .. farmId
+    local keys = {}
+    for key in pairs(S.seen) do
+        if string.sub(key, -#ende) == ende then keys[#keys + 1] = key end
+    end
+    for _, key in ipairs(keys) do S.seen[key] = nil end
+    if HW.money ~= nil then
+        HW.money.jahr[farmId], HW.money.deckel[farmId], HW.money.sammel[farmId] = nil, nil, nil
+    end
+    if HW.net ~= nil then
+        for _, farms in pairs(HW.net.states) do farms[farmId] = nil end
+        for _, farms in pairs(HW.net.client) do farms[farmId] = nil end
+    end
+    if HW.isServer() then
+        HW.log("core", "Hof " .. farmId .. " geloescht: Kern-Zustand des Hofs entfernt")
+        HW.each("onFarmDeleted", farmId)
+    end
+    return true
 end
 
 -- ------------------------------------------------------------------ kleiner Kodierer fuer State-Texte
@@ -388,6 +532,11 @@ HW.codec = {}
 local function enc(v, out)
     local t = type(v)
     if t == "number" then
+        if v ~= v or v == math.huge or v == -math.huge then
+            -- der Dekodierer lehnt nan/inf ab: ein einziger solcher Wert machte den ganzen Zustand unlesbar
+            HW.warnOnce("codec:nan", "nicht endliche Zahl im Zustand, als 0 geschrieben")
+            v = 0
+        end
         if v == math.floor(v) and math.abs(v) < 1e15 then
             out[#out + 1] = "n" .. string.format("%d", v) .. ";"
         else

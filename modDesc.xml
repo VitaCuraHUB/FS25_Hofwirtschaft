@@ -1,18 +1,30 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <modDesc descVersion="114">
     <author>FS25_Hofwirtschaft contributors</author>
-    <version>0.4.93.0</version>
+    <version>0.5.90.0</version>
     <title>
         <en>Farm Economy Pack</en>
         <de>Hofwirtschaft</de>
     </title>
     <description>
-        <en><![CDATA[Economy pack on top of Red Tape and Bank Credit: own policies, schemes, grant rules, bank rules, taxes, insurance, wages. Under construction - core framework only.
+        <en><![CDATA[A realistic farm economy, calm and easy to read.
 
-All values come from the server (modSettings/FS25_Hofwirtschaft/hofwirtschaft.xml). Multiplayer and dedicated server.]]></en>
-        <de><![CDATA[Wirtschaftspaket auf Basis von Papierkram (Red Tape) und Bank Credit: eigene Richtlinien, Programme, Antragsregeln, Bankregeln, Steuern, Versicherung, Loehne. Im Aufbau - bisher nur das Kern-Geruest.
+- Bank: finance vehicles (your colour and licence plate), farm loans, overdraft usable when shopping, savings, reminders that go easy on absent farms.
+- Office and taxes: building grants, tax advance payments, tax advisor.
+- Policies and programmes: environment and machine rules with fines, funding schemes and loan machines.
+- Operations: wages, insurance against damage and real storms, leases, price index.
 
-Alle Werte kommen vom Server (modSettings/FS25_Hofwirtschaft/hofwirtschaft.xml). Mehrspieler und Dedicated Server.]]></de>
+Requires the mods Red Tape and Bank Credit. Without them the parts that need them are paused and the menu says why.
+Open it in the in-game menu (page Farm Economy). Single player, multiplayer and dedicated server.]]></en>
+        <de><![CDATA[Eine realistische Hofwirtschaft, ruhig und gut lesbar.
+
+- Bank: Fahrzeuge finanzieren (mit Wunschfarbe und Kennzeichen), Hofkredit, Dispo beim Einkaufen, Festgeld, Mahnungen, die abwesende Höfe schonen.
+- Amt und Steuern: Bau-Zuschüsse, Steuer-Vorauszahlungen, Steuerberater.
+- Richtlinien und Programme: Umwelt- und Maschinenregeln mit Bußgeld, Förderprogramme und Leihmaschinen.
+- Betrieb: Löhne, Versicherung gegen Schäden und echte Unwetter, Pacht, Preisniveau.
+
+Braucht die Mods Papierkram (Red Tape) und Bank Credit. Fehlt eine, ruht der Teil und das Menü sagt warum.
+Zu finden im Spielmenü auf der Seite Hofwirtschaft. Einzelspieler, Mehrspieler und Dedicated Server.]]></de>
     </description>
     <iconFilename>icon_hofwirtschaft.dds</iconFilename>
     <multiplayer supported="true"/>
@@ -26,6 +38,7 @@ Alle Werte kommen vom Server (modSettings/FS25_Hofwirtschaft/hofwirtschaft.xml).
         <sourceFile filename="scripts/core/HWSettings.lua"/>
         <sourceFile filename="scripts/core/HWSave.lua"/>
         <sourceFile filename="scripts/core/HWMoney.lua"/>
+        <sourceFile filename="scripts/core/HWDispo.lua"/>
         <sourceFile filename="scripts/core/HWShared.lua"/>
         <sourceFile filename="scripts/core/HWMonth.lua"/>
         <sourceFile filename="scripts/core/HWGuard.lua"/>

@@ -7,6 +7,7 @@
 local RL = HW.rl
 local C = RL.calc
 local D = RL.daten
+RL.haken = {}
 
 local function try(fn, ...)
     local ok, a, b = pcall(fn, ...)
@@ -44,7 +45,7 @@ RL.SETTINGS = {
     { "R6", "schadenProzent", 50, 10, 100 },
     { "R6", "minPreis", 20000, 0, 1000000 },
     { "R6", "pruefmonat", 2, 1, 12 },
-    { "R6", "bussgeldProzent", 1, 0.1, 10 },
+    { "R6", "bussgeldProzent", 2, 0.1, 10 },
     { "R6", "bussgeldMin", 250, 0, 10000 },
     { "R6", "bussgeldMax", 2500, 0, 20000 },
     { "R6", "jahresDeckel", 10000, 0, 100000 },
@@ -65,7 +66,7 @@ end
 -- ------------------------------------------------------------------ Zustand (Server)
 
 local function neuerZustand()
-    return { bekannt = {}, zweig = {}, verstoss = {}, hu = {}, bussgeld = {}, notiz = {}, pushZaehler = 0 }
+    return { bekannt = {}, zweig = {}, verstoss = {}, hu = {}, bussgeld = {}, notiz = {}, pushZaehler = 0, online = {}, minuten = 0 }
 end
 
 RL.state = neuerZustand()
@@ -83,6 +84,53 @@ function RL.huZustand(farmId)
     st.huFrei = st.huFrei or {}
     st.bestanden = st.bestanden or {}
     return st
+end
+
+-- ------------------------------------------------------------------ Anwesenheit (Bussgeld-Schonung)
+-- Bussgelder gibt es nur, wenn in den letzten zwei Echttagen ein Mitglied des Hofs online war.
+
+RL.ANWESEND_TAGE = 2
+RL.ANWESEND_MINUTEN = 2880      -- Ersatz ohne Kalender: Minuten Server-Laufzeit
+
+-- Tagesnummer des echten Kalenders (nil, wenn das Spiel kein getDate anbietet)
+function RL.heute()
+    local ok, s = pcall(function() return getDate("%Y/%m/%d") end)
+    if not ok or type(s) ~= "string" then return nil end
+    local y, m, d = string.match(s, "^(%d+)/(%d+)/(%d+)")
+    if y == nil then return nil end
+    y, m, d = tonumber(y), tonumber(m), tonumber(d)
+    if m <= 2 then y = y - 1 end
+    local era = math.floor(y / 400)
+    local yoe = y - era * 400
+    local tag = math.floor((153 * ((m + 9) % 12) + 2) / 5) + d - 1
+    return era * 146097 + yoe * 365 + math.floor(yoe / 4) - math.floor(yoe / 100) + tag
+end
+
+local function gerade(farmId)
+    if HW.net ~= nil then
+        for _, f in ipairs(HW.net.connectedFarms()) do
+            if f == farmId then return true end
+        end
+    end
+    local n = 0
+    pcall(function() n = #g_farmManager:getFarmById(farmId).activeUsers end)
+    return n > 0
+end
+
+-- Server: wer gerade da ist, wird gemerkt
+function RL.anwesenheitMerken()
+    for _, farmId in ipairs(D.hoefe()) do
+        if gerade(farmId) then RL.state.online[farmId] = { tag = RL.heute(), minute = RL.state.minuten } end
+    end
+end
+
+function RL.anwesend(farmId)
+    if gerade(farmId) then return true end
+    local z = RL.state.online[farmId]
+    if z == nil then return false end
+    local heute = RL.heute()
+    if heute ~= nil and z.tag ~= nil then return heute - z.tag <= RL.ANWESEND_TAGE end
+    return RL.state.minuten - (z.minute or 0) <= RL.ANWESEND_MINUTEN
 end
 
 -- ------------------------------------------------------------------ Wirkung auf RedTape (Punkte, Verwarnung, Bussgeld)
@@ -167,6 +215,15 @@ local function namenListe(namen, max)
     return text
 end
 
+-- dasselbe als Meldungs-Argument: der Client uebersetzt "und %s weitere" in seiner Sprache
+local function namenArg(namen, max)
+    max = max or 3
+    if #namen <= max then return namenListe(namen, max) end
+    local teil = {}
+    for i = 1, max do teil[#teil + 1] = tostring(namen[i]) end
+    return { key = "hw_rl_liste_mehr", table.concat(teil, ", "), #namen - max }
+end
+
 local function melden(farmId, stufe, key, ...)
     if HW.state() ~= "normal" then return end
     HW.notify(farmId, stufe, key, ...)
@@ -183,7 +240,7 @@ function RL.einstiegMelden(farmId, zweig, eintrag)
     local bis = eintrag.seit + (s.R1.schonMonate or 3)
     HW.log("rl", string.format("Hof %s steigt in Zweig '%s' ein: Richtlinien %s, Schonfrist bis Monat %d", tostring(farmId), zweig,
         table.concat(nrs, ","), bis))
-    melden(farmId, "wichtig", EINSTIEG_KEY[zweig], table.concat(nrs, ", "), RL.monatsName(HW.monthOfYear(bis)))
+    melden(farmId, "still", EINSTIEG_KEY[zweig], table.concat(nrs, ", "), { monat = bis })
 end
 
 -- ------------------------------------------------------------------ Betriebszweige nachfuehren (Server)
@@ -220,6 +277,7 @@ function RL.kontext(farmId, m, s)
         zweig = tab(st.zweig, farmId), aus = {}, intro = {}, introEnd = {}, index = HW.index(),
         verstoss = tab(st.verstoss, farmId), info = D.rtInfos(), naechsteRT = m.naechste, warnungen = m.warnungen,
         hu = RL.huZustand(farmId), schonMonate = s.R1.schonMonate, r6DeckelRest = RL.r6Rest(farmId, s),
+        aufzeichnung = RL.aufzeichnung(),
     }
     for _, b in ipairs({ "R2", "R3", "R4", "R6" }) do
         ctx.aus[b] = not HW.settings.isOn(b)
@@ -289,15 +347,20 @@ local function urteilAnwenden(farmId, baustein, u, verstoss, policyInfo, policy,
     if (u.bussgeld or 0) > 0 then
         betrag = C.bussgeldKappen(C.euro(u.bussgeld, HW.index()), HW.settings.get("core", "bussgeldMax"), RL.bussgeldRest(farmId))
     end
-    if betrag > 0 then
+    local name = "hw_rl_" .. string.lower(baustein) .. "_name"
+    if betrag > 0 and not RL.anwesend(farmId) then
+        X.warnen(farmId, policyInfo, policy)
+        report[#report + 1] = bericht(RL.t("hw_rl_rep_verwarnung"), RL.t("hw_rl_rep_geschont"))
+        melden(farmId, "sammel", "hw_rl_n_geschont", name)
+    elseif betrag > 0 then
         X.bussgeld(farmId, betrag, policyInfo, policy)
         bussgeldBuchen(farmId, betrag, baustein)
         report[#report + 1] = bericht(RL.t("hw_rl_rep_bussgeld"), betrag)
-        melden(farmId, "wichtig", "hw_rl_n_bussgeld", RL.t("hw_rl_" .. string.lower(baustein) .. "_name"), betrag)
+        melden(farmId, "sammel", "hw_rl_n_bussgeld", name, { geld = betrag })
     else
         X.warnen(farmId, policyInfo, policy)
         report[#report + 1] = bericht(RL.t("hw_rl_rep_verwarnung"), RL.t("hw_rl_rep_verwarnung_text"))
-        melden(farmId, "wichtig", "hw_rl_n_verwarnung", RL.t("hw_rl_" .. string.lower(baustein) .. "_name"))
+        melden(farmId, "sammel", "hw_rl_n_verwarnung", name)
     end
 end
 
@@ -321,7 +384,7 @@ function RL.evaluateR2(policyInfo, policy, farmId, tier)
     report[#report + 1] = bericht(RL.t("hw_rl_rep_r2_verbrauch"), RL.zahlText(mess.verbrauch) .. " l")
     report[#report + 1] = bericht(RL.t("hw_rl_rep_r2_grenze"), RL.zahlText(mess.grenze) .. " l", string.format("%d %%", C.round(mess.prozent)))
     if not istPruef then
-        if mess.stufe ~= "ok" then melden(farmId, "sammel", "hw_rl_n_r2_achtung", C.round(mess.prozent)) end
+        if mess.stufe ~= "ok" then melden(farmId, "still", "hw_rl_n_r2_achtung", C.round(mess.prozent)) end
         return report
     end
     local def = RL.katalogNachNr[11]
@@ -339,6 +402,15 @@ end
 
 -- ------------------------------------------------------------------ R3 Fruchtvielfalt
 
+-- Monate, die RedTapes Frucht-Aufzeichnung zurueckreicht (nil, wenn RedTape das nicht sagt)
+function RL.aufzeichnung()
+    local rtClass = HW.access.env(HW.access.RT, "RedTape")
+    if type(rtClass) ~= "table" or type(rtClass.getElapsedMonths) ~= "function" then return nil end
+    local ok, n = pcall(rtClass.getElapsedMonths)
+    if ok and type(n) == "number" then return math.max(0, n) end
+    return nil
+end
+
 function RL.evaluateR3(policyInfo, policy, farmId, tier)
     local s = RL.einstellungen()
     local p = s.R3
@@ -348,12 +420,22 @@ function RL.evaluateR3(policyInfo, policy, farmId, tier)
     local mess = C.r3Messen(m.felder, m.monat, 12)
     local gilt, verstoss, grund = C.r3Verstoss(mess, p)
     report[#report + 1] = bericht(RL.t("hw_rl_rep_r3_flaeche"), RL.t("hw_rl_rep_ha", C.fmtHa(mess.ackerHa)))
+    if mess.gruenHa > 0 then
+        report[#report + 1] = bericht(RL.t("hw_rl_rep_r3_gruen"), RL.t("hw_rl_rep_ha", C.fmtHa(mess.gruenHa)))
+    end
     report[#report + 1] = bericht(RL.t("hw_rl_rep_r3_arten"), mess.arten .. " / " .. p.minArten)
     report[#report + 1] = bericht(RL.t("hw_rl_rep_r3_anteil"), C.round(mess.anteil * 100) .. " % / " .. p.maxAnteilProzent .. " %",
         mess.groesste or "")
     if C.kal(m.monat) ~= p.pruefmonat then return report end
     if not gilt then
-        report[#report + 1] = hinweisZeile(RL.t("hw_rl_rep_r3_klein", p.minHa))
+        report[#report + 1] = hinweisZeile(grund == "gruenland" and RL.t("hw_rl_w_r3_gruen") or RL.t("hw_rl_rep_r3_klein", p.minHa))
+        return report
+    end
+    -- erst mit einem vollen Jahr Aufzeichnung urteilen
+    local monate = RL.aufzeichnung()
+    if monate ~= nil and monate < 12 then
+        report[#report + 1] = hinweisZeile(RL.t("hw_rl_rep_r3_kurz", monate))
+        report[#report + 1] = punkteZeile(0)
         return report
     end
     local def = RL.katalogNachNr[12]
@@ -401,7 +483,9 @@ function RL.evaluateR4(policyInfo, policy, farmId, tier)
     if kal < pruef then
         -- Vorwarnung im Vorwarnmonat und einen Monat vor der Pruefung
         if ueber and (kal == vor or kal == pruef - 1) then
-            melden(farmId, "wichtig", "hw_rl_n_r4_vor", #mess.nackt, nackteFelderText(mess.nackt), RL.monatsName(pruef))
+            local nrs = {}
+            for _, f in ipairs(mess.nackt) do nrs[#nrs + 1] = tostring(f.nr) end
+            melden(farmId, "sammel", "hw_rl_n_r4_vor", #mess.nackt, namenArg(nrs, 4), { monat = m.monat + (pruef - kal) })
         end
         return report
     end
@@ -429,6 +513,12 @@ local function fahrzeugNamen(liste)
     return namenListe(namen, 3)
 end
 
+local function fahrzeugArg(liste)
+    local namen = {}
+    for _, v in ipairs(liste) do namen[#namen + 1] = tostring(v.name) end
+    return namenArg(namen, 3)
+end
+
 function RL.evaluateR6(policyInfo, policy, farmId, tier)
     local s = RL.einstellungen()
     local p6 = s.R6
@@ -443,6 +533,7 @@ function RL.evaluateR6(policyInfo, policy, farmId, tier)
         schadenProzent = p6.schadenProzent, minPreis = p6.minPreis, pruefmonat = pruef, bussgeldProzent = p6.bussgeldProzent,
         bussgeldMin = p6.bussgeldMin, bussgeldMax = p6.bussgeldMax, belohnung = p6.punkteBelohnung, index = HW.index(),
         einzelMax = HW.settings.get("core", "bussgeldMax"), deckelRest = RL.r6Rest(farmId, s),
+        schonen = not RL.anwesend(farmId),
     }
     local kand = C.r6Kandidaten(m.fahrzeuge, st, m.monat, lauf)
     local schlecht = C.r6Schlecht(kand, lauf)
@@ -467,12 +558,16 @@ function RL.evaluateR6(policyInfo, policy, farmId, tier)
 
     local res = C.r6Lauf(m.fahrzeuge, st, m.monat, lauf)
     if #res.vorwarnung > 0 then
-        melden(farmId, "wichtig", "hw_rl_n_r6_vor", #res.vorwarnung, fahrzeugNamen(res.vorwarnung), RL.monatsName(pruef))
+        melden(farmId, "sammel", "hw_rl_n_r6_vor", #res.vorwarnung, fahrzeugArg(res.vorwarnung), { monat = m.monat + 1 })
     end
     if #res.verwarnt > 0 then
         X.warnen(farmId, policyInfo, policy)
         report[#report + 1] = bericht(RL.t("hw_rl_rep_verwarnung"), RL.t("hw_rl_rep_r6_verwarnt", #res.verwarnt), fahrzeugNamen(res.verwarnt))
-        melden(farmId, "wichtig", "hw_rl_n_r6_verwarnt", #res.verwarnt, fahrzeugNamen(res.verwarnt))
+        melden(farmId, "sammel", "hw_rl_n_r6_verwarnt", #res.verwarnt, fahrzeugArg(res.verwarnt))
+    end
+    if (res.geschont or 0) > 0 then
+        report[#report + 1] = bericht(RL.t("hw_rl_rep_verwarnung"), RL.t("hw_rl_rep_geschont"))
+        melden(farmId, "sammel", "hw_rl_n_geschont", "hw_rl_r6_name")
     end
     if #res.gebuesst > 0 then
         local namen = {}
@@ -482,7 +577,7 @@ function RL.evaluateR6(policyInfo, policy, farmId, tier)
         if res.summe > 0 then
             bussgeldBuchen(farmId, res.summe, "r6")
             report[#report + 1] = bericht(RL.t("hw_rl_rep_bussgeld"), res.summe, RL.t("hw_rl_rep_r6_fahrzeuge_n", #res.gebuesst))
-            melden(farmId, "wichtig", "hw_rl_n_r6_bussgeld", #res.gebuesst, res.summe)
+            melden(farmId, "sammel", "hw_rl_n_r6_bussgeld", #res.gebuesst, { geld = res.summe })
         else
             report[#report + 1] = hinweisZeile(RL.t("hw_rl_rep_r6_deckel"))
         end
@@ -533,6 +628,68 @@ function RL.huellenSetzen()
     end
     RL.huellenFertig = alle
     return alle
+end
+
+-- ------------------------------------------------------------------ Haken: Schonung, ruhige Meldungen, Kauf, neuer Hof
+
+-- RedTapes eigene Richtlinien buessen ueber dieselbe Funktion: abwesende Hoefe bekommen nur die Verwarnung
+function RL.bussgeldHaken()
+    if RL.haken.bussgeld then return true end
+    local cls = HW.access.env(HW.access.RT, "RTPolicySystem")
+    if type(cls) ~= "table" then return false end
+    RL.haken.bussgeld = HW.hooks.wrap(cls, "WarnAndFine", "rl", function(orig, self, policyInfo, policy, farmId, fineIfDue, skipWarning)
+        if HW.isServer() and HW.state() == "normal" and HW.vehicles.isRealFarm(farmId) and math.abs(fineIfDue or 0) > 0
+            and not RL.anwesend(farmId) then
+            melden(farmId, "sammel", "hw_rl_n_geschont", policyName(policy))
+            return orig(self, policyInfo, policy, farmId, 0, false)
+        end
+        return orig(self, policyInfo, policy, farmId, fineIfDue, skipWarning)
+    end, { label = "RTPolicySystem.WarnAndFine" }) == true
+    return RL.haken.bussgeld
+end
+
+-- RedTape blendet jedes neue Programm und jede neue Richtlinie gross ein. Die Zeile bleibt im Ereignisprotokoll,
+-- nur die Einblendung entfaellt.
+RL.LEISE = { "POLICY_ACTIVATED", "SCHEME_ACTIVATED", "SCHEME_EXPIRED" }
+
+function RL.ruheHaken()
+    if RL.haken.ruhe then return true end
+    local cls = HW.access.env(HW.access.RT, "RTEventLog")
+    local item = HW.access.env(HW.access.RT, "RTEventLogItem")
+    if type(cls) ~= "table" or type(item) ~= "table" or type(item.EVENT_TYPE) ~= "table" then return false end
+    local leise = {}
+    for _, name in ipairs(RL.LEISE) do
+        if item.EVENT_TYPE[name] ~= nil then leise[item.EVENT_TYPE[name]] = true end
+    end
+    RL.haken.ruhe = HW.hooks.wrap(cls, "addEvent", "rl", function(orig, self, farmId, eventType, detail, sendNotification)
+        if leise[eventType] then sendNotification = false end
+        return orig(self, farmId, eventType, detail, sendNotification)
+    end, { label = "RTEventLog.addEvent" }) == true
+    return RL.haken.ruhe
+end
+
+-- gekaufte Maschinen sind zwei Monate HU-frei (auch gebraucht gekaufte mit Schaden)
+function RL.kaufHaken()
+    if RL.haken.kauf then return true end
+    RL.haken.kauf = HW.vehicles.onBought(function(farmId, vehicle)
+        if not HW.isModuleOn("rl") or type(vehicle) ~= "table" or vehicle.uniqueId == nil then return end
+        RL.huFrei(farmId, vehicle.uniqueId)
+    end) == true
+    return RL.haken.kauf
+end
+
+-- ein neu gegruendeter Hof gilt sofort als gesehen: was er danach anschafft, ist ein Einstieg mit Schonfrist
+function RL.hofHaken()
+    if RL.haken.hof then return true end
+    if type(FarmManager) ~= "table" or type(FarmManager.createFarm) ~= "function" then return false end
+    RL.haken.hof = HW.hooks.wrap(FarmManager, "createFarm", "rl", function(orig, self, ...)
+        local farm = orig(self, ...)
+        if RL.gestartet and HW.isServer() and type(farm) == "table" and type(farm.farmId) == "number" then
+            RL.state.bekannt[farm.farmId] = true
+        end
+        return farm
+    end, { label = "FarmManager.createFarm" }) == true
+    return RL.haken.hof
 end
 
 -- ------------------------------------------------------------------ eigene Richtlinien anmelden
@@ -683,6 +840,12 @@ function RL.onRegister(ctx)
     end
     RL.menueAnmelden()
     if ctx.isClient then RL.clientHakenSetzen() end
+    RL.ruheHaken()
+    if ctx.isServer then
+        RL.bussgeldHaken()
+        RL.kaufHaken()
+        RL.hofHaken()
+    end
 end
 
 function RL.onStart(ctx)
@@ -690,23 +853,66 @@ function RL.onStart(ctx)
     if ctx.isClient and not RL.clientHakenSetzen() then
         HW.log("rl", "Marken in RedTapes Liste nicht gesetzt (RTActivePoliciesRenderer/MenuRedTape nicht erreichbar)")
     end
+    if not RL.ruheHaken() then HW.log("rl", "RedTapes Ereignisprotokoll nicht erreichbar: seine Einblendungen bleiben") end
     if ctx.isServer then
+        if not RL.bussgeldHaken() then HW.log("rl", "WARNUNG: Bussgeld-Schonung fuer RedTapes Richtlinien fehlt") end
+        RL.anwesenheitMerken()
         for _, farmId in ipairs(D.hoefe()) do
             RL.zweigeAktualisieren(farmId, D.messung(farmId, { fahrzeuge = true }))
         end
+        RL.gestartet = true
         RL.pushAlle()
     end
 end
 
+-- einmal je Echtminute: Anwesenheit merken, neue Hoefe frueh erfassen (sonst gibt es keine Schonfrist)
+function RL.onMinute(ctx)
+    RL.state.minuten = RL.state.minuten + 1
+    RL.anwesenheitMerken()
+    for _, farmId in ipairs(D.hoefe()) do
+        if not RL.state.bekannt[farmId] then
+            RL.zweigeAktualisieren(farmId, D.messung(farmId, { fahrzeuge = true }))
+        end
+    end
+end
+
 function RL.onMonth(ctx, monat)
+    RL.anwesenheitMerken()
     for _, farmId in ipairs(D.hoefe()) do
         RL.zweigeAktualisieren(farmId, D.messung(farmId, { fahrzeuge = true }))
     end
     RL.pushAlle()
 end
 
+-- HU-Eintraege zu Fahrzeugen, die auch nach zwei Spielstunden noch fehlen (verkauft, Spielstand zurueckgespielt).
+-- Nicht sofort: beim Laden stehen noch nicht alle Fahrzeuge bereit.
+function RL.huAufraeumen()
+    for fid, hu in pairs(RL.state.hu) do
+        local liste = D.fahrzeuge(fid, D.rt())
+        if #liste > 0 then
+            local uids = {}
+            for _, v in ipairs(liste) do uids[v.uid] = true end
+            hu.fehlt = hu.fehlt or {}
+            for _, art in ipairs({ "warn", "huFrei", "bestanden" }) do
+                for uid in pairs(hu[art] or {}) do
+                    if uids[uid] then
+                        hu.fehlt[uid] = nil
+                    else
+                        hu.fehlt[uid] = hu.fehlt[uid] or RL.state.pushZaehler
+                        if RL.state.pushZaehler - hu.fehlt[uid] >= 2 then
+                            hu[art][uid] = nil
+                            HW.log("rl", string.format("HU-Eintrag (%s) ohne Fahrzeug %s entfernt (Hof %s)", art, uid, tostring(fid)))
+                        end
+                    end
+                end
+            end
+        end
+    end
+end
+
 -- alle 3 Spielstunden die Betriebszweige pruefen (Einstieg melden), alle 6 den Zustand erneuern
 function RL.onHour(ctx)
+    RL.huAufraeumen()
     local st = RL.state
     st.pushZaehler = st.pushZaehler + 1
     if st.pushZaehler % 3 ~= 0 then return end
@@ -728,14 +934,22 @@ function RL.onSave(xml, key)
             if not seen[fid] then seen[fid] = true; ids[#ids + 1] = fid end
         end
     end
-    for fid in pairs(st.bekannt) do
-        if not seen[fid] then seen[fid] = true; ids[#ids + 1] = fid end
+    for _, t in ipairs({ st.bekannt, st.online }) do
+        for fid in pairs(t) do
+            if not seen[fid] then seen[fid] = true; ids[#ids + 1] = fid end
+        end
     end
     table.sort(ids)
+    setXMLInt(xml, key .. "#minuten", st.minuten)
     for i, fid in ipairs(ids) do
         local fk = string.format("%s.hof(%d)", key, i - 1)
         setXMLInt(xml, fk .. "#id", fid)
         setXMLBool(xml, fk .. "#bekannt", st.bekannt[fid] == true)
+        local da = st.online[fid]
+        if da ~= nil then
+            if da.tag ~= nil then setXMLInt(xml, fk .. "#onlineTag", da.tag) end
+            setXMLInt(xml, fk .. "#onlineMinute", da.minute or 0)
+        end
         local v = st.verstoss[fid] or {}
         setXMLInt(xml, fk .. "#verstossR2", v.R2 or 0)
         setXMLInt(xml, fk .. "#verstossR3", v.R3 or 0)
@@ -792,6 +1006,7 @@ end
 
 function RL.onLoad(xml, key, version)
     local st = neuerZustand()
+    st.minuten = getXMLInt(xml, key .. "#minuten") or 0
     local i = 0
     while true do
         local fk = string.format("%s.hof(%d)", key, i)
@@ -799,6 +1014,8 @@ function RL.onLoad(xml, key, version)
         local fid = getXMLInt(xml, fk .. "#id")
         if fid ~= nil then
             st.bekannt[fid] = getXMLBool(xml, fk .. "#bekannt") == true
+            local minute = getXMLInt(xml, fk .. "#onlineMinute")
+            if minute ~= nil then st.online[fid] = { tag = getXMLInt(xml, fk .. "#onlineTag"), minute = minute } end
             st.verstoss[fid] = { R2 = getXMLInt(xml, fk .. "#verstossR2") or 0, R3 = getXMLInt(xml, fk .. "#verstossR3") or 0,
                 R4 = getXMLInt(xml, fk .. "#verstossR4") or 0 }
             local zw = {}
@@ -854,7 +1071,7 @@ function RL.reconcile(ctx)
     for _, farmId in ipairs(D.hoefe()) do vorhanden[farmId] = true end
     local nF = 0
     if next(vorhanden) ~= nil then
-        for _, t in ipairs({ st.zweig, st.verstoss, st.hu, st.bussgeld, st.bekannt }) do
+        for _, t in ipairs({ st.zweig, st.verstoss, st.hu, st.bussgeld, st.bekannt, st.online }) do
             for fid in pairs(t) do
                 if not vorhanden[fid] then
                     t[fid] = nil
@@ -864,22 +1081,13 @@ function RL.reconcile(ctx)
         end
     end
     if nF > 0 then HW.log("rl", string.format("reconcile: %d Eintraege zu nicht mehr vorhandenen Hoefen entfernt", nF)) end
-    -- HU-Zustand: Fahrzeuge, die es nicht mehr gibt (verkauft, Spielstand zurueckgespielt)
-    for fid, hu in pairs(st.hu) do
-        local liste = D.fahrzeuge(fid, D.rt())
-        if #liste > 0 then
-            local uids = {}
-            for _, v in ipairs(liste) do uids[v.uid] = true end
-            for _, art in ipairs({ "warn", "huFrei", "bestanden" }) do
-                for uid in pairs(hu[art] or {}) do
-                    if not uids[uid] then
-                        hu[art][uid] = nil
-                        HW.log("rl", string.format("reconcile: HU-Eintrag (%s) fuer Fahrzeug %s ohne Fahrzeug entfernt (Hof %s)", art, uid, tostring(fid)))
-                    end
-                end
-            end
-        end
-    end
+end
+
+-- Hof geloescht: alles zu seiner Nummer weg (sie wird neu vergeben)
+function RL.onFarmDeleted(farmId)
+    local st = RL.state
+    for _, t in ipairs({ st.zweig, st.verstoss, st.hu, st.bussgeld, st.bekannt, st.online }) do t[farmId] = nil end
+    RL.client[farmId] = nil
 end
 
 -- ------------------------------------------------------------------ Aktionen, Selbsttest, Abbau
@@ -934,6 +1142,7 @@ function RL.selfTest(ctx)
 end
 
 function RL.teardown(ctx)
+    RL.gestartet = false
     RL.state = neuerZustand()
     RL.client = {}
 end

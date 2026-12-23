@@ -178,7 +178,7 @@ function C.zeile(def, m, s, ctx)
             local zaehler = ((m.rt or {})[def.zaehler]) or 0
             local warn = ((ctx.warnungen or {})[def.index]) or 0
             local r = C.rtMonatlich(zaehler, info, def.norm, m.tageProMonat, warn)
-            z.stand = liste("hw_rl_stand_monat", string.format("%.1f", r.n), string.format("%.0f", r.schwelle), warn, r.maxW)
+            z.stand = liste("hw_rl_stand_monat", C.fmtHa(r.n), C.round(r.schwelle), warn, r.maxW)
             if r.n > 0 or warn > 0 or r.nahe >= achtungProzent then achtung = true end
             z.droht = r.droht
         end
@@ -236,8 +236,11 @@ function C.zeile(def, m, s, ctx)
         pruefKal = { p.pruefmonat or 7 }
         local mess = C.r3Messen(m.felder, m.monat, 12)
         local gilt, verstoss, grund = C.r3Verstoss(mess, p)
+        local kurz = ctx.aufzeichnung ~= nil and ctx.aufzeichnung < 12
         z.gilt = gilt
-        if not gilt then
+        if grund == "gruenland" then
+            z.warum = liste("hw_rl_w_r3_gruen")
+        elseif not gilt then
             if mess.ackerHa >= (p.minHa or 30) * achtungProzent / 100 and mess.ackerHa > 0 then
                 achtung = true
                 z.warum = liste("hw_rl_w_r3_bald", C.fmtHa(mess.ackerHa), p.minHa or 30)
@@ -246,8 +249,12 @@ function C.zeile(def, m, s, ctx)
             end
         else
             z.warum = liste("hw_rl_w_r3", C.fmtHa(mess.ackerHa), p.minHa or 30)
-            z.stand = liste("hw_rl_stand_r3", mess.arten, p.minArten or 3, C.round(mess.anteil * 100), p.maxAnteilProzent or 75)
-            if verstoss then
+            if kurz then
+                z.stand = liste("hw_rl_stand_r3_kurz", ctx.aufzeichnung)
+            else
+                z.stand = liste("hw_rl_stand_r3", mess.arten, p.minArten or 3, C.round(mess.anteil * 100), p.maxAnteilProzent or 75)
+            end
+            if verstoss and not kurz then
                 achtung = true
                 z.drohtPunkte = -(p.punkteAbzug or 30)
                 local vorher = (ctx.verstoss or {}).R3 or 0

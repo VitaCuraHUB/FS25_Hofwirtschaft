@@ -220,7 +220,9 @@ T.eq(antwort(conn).ampel, "rot", "ungueltige Wahl: rot")
 aktion(1, "fz_auskunft", { xml = XML, anzahlung = 50, monate = 48, cfg = {}, preis = 100000, nr = 12 }, conn)
 a = antwort(conn)
 T.ok(not aktion(1, "fz_antrag", { xml = XML, anzahlung = 50, monate = 48, cfg = {}, preis = 100000, rate = a.rate + 1 }, conn), "andere Rate als gezeigt: abgelehnt")
+Bank.kaufBereit()
 T.ok(aktion(1, "fz_antrag", { xml = XML, anzahlung = 50, monate = 48, cfg = {}, preis = 100000, rate = a.rate }, conn), "gezeigte Rate: angenommen")
+Bank.kaufe(1)
 T.eq(f1.money, 500000 - 50000 - 500, "abgebucht: Anzahlung und Vertragsgebuehr")
 T.eq(st.fz[1].rate, a.rate, "Vertrag mit der gezeigten Rate"); T.eq(#st.bon.vertraege, vertraege + 1, "jetzt zaehlt er als neuer Vertrag")
 local gebuehr = 0
@@ -232,6 +234,7 @@ T.ok(not aktion(1, "fz_antrag", { xml = KLEIN, anzahlung = 50, monate = 24, cfg 
 T.eq(Bank.letzte(conn), "hw_bank_fin_anzahlung", "mit Grund")
 f1.money = 8200
 T.ok(aktion(1, "fz_antrag", { xml = KLEIN, anzahlung = 50, monate = 24, cfg = {} }, conn), "mit 100 mehr geht es")
+Bank.kaufe(1)
 T.eq(f1.money, 100, "Anzahlung 8.000 und Mindestgebuehr 100 gebucht")
 -- ohne Kaufrecht: weder Auskunft noch Antrag
 local ohne = Stub.newConnection(1, false)
@@ -287,15 +290,15 @@ T.eq(A.p().kulanzMax, Q.P.kulanzMax, "nicht gesetzte Werte: Startzahl")
 -- ------------------------------------------------------------------ Fenster auf dem Spieler-PC: Zeilen aus der Auskunft
 setup({ server = false, dedicated = false })
 local S = HW.shop
-local t = S.auskunftTexte(100000, 48, nil)
-T.ok(t.zeile4 ~= "" and t.zeile1 == "" and t.antwort == "", "ohne Antwort: nur 'die Bank rechnet'")
-t = S.auskunftTexte(100000, 48, { ampel = "gelb", text = { key = "hw_bank_bon_a_anz", 50 }, anzahlung = 30000, betrag = 70000, zins = 7.57, rate = 1697, gebuehr = 700, gesamt = 112156 })
-T.ok(string.find(t.zeile4, "1697", 1, true) ~= nil and string.find(t.zeile3, "7.57", 1, true) ~= nil, "Rate und Zins aus der Antwort des Servers")
-T.ok(string.find(t.zeile5, "700", 1, true) ~= nil, "Gesamtzahlung nennt die Vertragsgebuehr")
+local t = S.zeilen(100000, 48, nil, true)
+T.ok(t.antwort ~= "" and not t.okAktiv and t.werte.rate == "-", "ohne Antwort: nur 'die Bank rechnet'")
+t = S.zeilen(100000, 48, { ampel = "gelb", text = { key = "hw_bank_bon_a_anz", 50 }, anzahlung = 30000, betrag = 70000, zins = 7.57, rate = 1697, gebuehr = 700, gesamt = 112156 }, true)
+T.ok(string.find(t.werte.rate, "1697", 1, true) ~= nil and string.find(t.werte.zins, "7,57", 1, true) ~= nil, "Rate und Zins aus der Antwort des Servers")
+T.ok(string.find(t.werte.gebuehr, "700", 1, true) ~= nil and string.find(t.werte.gesamt, "112156", 1, true) ~= nil, "Gebuehr und Gesamtkosten")
 T.ok(string.find(t.antwort, "Mit 50 % Anzahlung sind wir dabei", 1, true) ~= nil, "Antwort der Bank in Worten: " .. t.antwort)
-t = S.auskunftTexte(100000, 48, { ampel = "rot", text = { key = "hw_bank_fin_unbekannt" } })
-T.ok(t.zeile4 == "" and #t.antwort > 20, "Ablehnung ohne Zahlen: nur die Antwort")
-for _, key in ipairs({ "hw_core_fin_d_wartet", "hw_core_fin_d_gesamt_gebuehr", "hw_core_fin_d_ampel_gruen", "hw_core_fin_d_ampel_gelb", "hw_core_fin_d_ampel_rot", "hw_core_fin_zusammen_kurz" }) do
+t = S.zeilen(100000, 48, { ampel = "rot", text = { key = "hw_bank_fin_unbekannt" } }, true)
+T.ok(t.werte.rate == "-" and #t.antwort > 20 and not t.okAktiv, "Ablehnung ohne Zahlen: nur die Antwort")
+for _, key in ipairs({ "hw_core_fin_d_wartet", "hw_core_fin_antwort", "hw_core_fin_l_gesamt", "hw_core_fin_ok_gruen", "hw_core_fin_zusammen_kurz" }) do
     T.ok(string.find(g_i18n:getText(key, HW.modName), "Missing", 1, true) == nil, "Text vorhanden: " .. key)
 end
 -- der Anbieter der Bank liefert die Zahlen nicht mehr selbst

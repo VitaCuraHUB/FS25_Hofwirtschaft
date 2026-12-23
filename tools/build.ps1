@@ -71,14 +71,14 @@ foreach ($f in Get-ChildItem (Join-Path $root 'scripts\core') -Filter *.lua) {
 }
 
 # 5 Texte zusammenfuegen
-$kuerzel = @{ core = 'hw_core_'; rl = 'hw_rl_'; pg = 'hw_pg_'; amt = 'hw_amt_'; bank = 'hw_bank_'; btr = 'hw_btr_' }
+$kuerzel = @{ core = 'hw_core_'; rl = 'hw_rl_'; pg = 'hw_pg_'; amt = 'hw_amt_'; bank = 'hw_bank_'; bankv = 'hw_bankv_'; btr = 'hw_btr_' }
 $parts = Join-Path $root 'l10n\parts'
 $alle = @{}
 foreach ($lang in 'de', 'en') {
     $seen = @{}; $lines = @()
     foreach ($f in Get-ChildItem $parts -Filter "*_$lang.xml" | Sort-Object Name) {
         $modul = $f.BaseName.Substring(0, $f.BaseName.Length - 3)
-        if (-not $kuerzel.ContainsKey($modul)) { Fehler "unbekannte Text-Datei: l10n\parts\$($f.Name) (erlaubt: core, rl, pg, amt, bank, btr)" }
+        if (-not $kuerzel.ContainsKey($modul)) { Fehler "unbekannte Text-Datei: l10n\parts\$($f.Name) (erlaubt: core, rl, pg, amt, bank, bankv, btr)" }
         try { $xml = [xml][IO.File]::ReadAllText($f.FullName, [Text.Encoding]::UTF8) } catch { Fehler "l10n\parts\$($f.Name) ist kein gueltiges XML: $($_.Exception.Message)" }
         $lines += "        <!-- $modul -->"
         foreach ($t in $xml.l10n.texts.text) {

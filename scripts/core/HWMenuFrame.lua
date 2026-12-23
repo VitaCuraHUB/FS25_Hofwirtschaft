@@ -1,22 +1,63 @@
--- FS25_Hofwirtschaft - Menue: die Seite im Spielmenue (ab 0.3.90 neu). Gehoert dem Kern. Nur Client.
--- Aufbau wie RedTapes und BankCredits Seiten, gebaut aus den Bausteinen und Profilen des Grundspiels:
+-- FS25_Hofwirtschaft - Menue: die Seite im Spielmenue. Gehoert dem Kern. Nur Client.
+-- Aufbau wie die Seiten des Grundspiels mit Unterkategorien:
 --   Kopfzeile mit Titel und Kontostand
---   Reiterleiste mit Pfeilen: Uebersicht | Mein Hof | Bank und Vertraege | Jahr | Verwaltung
---   links die Liste der Eintraege, rechts das Detailfeld (Ueberschrift, Stand, Beschreibung, Bild, Tabelle)
+--   Reiterleiste mit Pfeilen: Uebersicht | Mein Hof | Bank und Vertraege | Hofmanagement | Verwaltung (nur Admins)
+--   links die Liste der Eintraege in Gruppen, rechts Ueberschrift, Stand, Fliesstext und Wertetabelle
 --   Aktionen des gewaehlten Eintrags als Knoepfe in der Fussleiste; mehr als drei -> "Weitere Aktionen"
--- Die Eintraege selbst kommen aus HWMenu.lua (U.entries, offline getestet).
--- Im Spiel gelaufen (Lauf 0.3.91): Einhaengen vor den Einstellungen, Reiterleiste, Kontostand, beide Listen,
--- Fussleiste, Auswahldialog. UNGETESTET (0.3.93): Themen-Bloecke, Umbruch, neues Symbol, Reiterbreite.
+-- Inhalt, Umbruch und Zeilenarten kommen aus HWMenu.lua (U.entries, U.displayRows; offline getestet).
+-- Im Spiel gelaufen (0.3.91 bis 0.4.93): Einhaengen vor den Einstellungen, Reiterleiste, Kontostand, beide Listen,
+-- Fussleiste, Auswahldialog. UNGETESTET (0.5): Zeilenarten mit eigener Hoehe, Farben, graue Knoepfe.
 
 HWMenuFrame = { installed = false }
 
 local F = HWMenuFrame
 local TAB_KEYS = { "uebersicht", "hof", "bank", "jahr", "admin" }
 
+-- Farben (linear, wie die Profile des Spiels). "gut" ist das Gruen der Spielmenues.
+F.FARBEN = {
+    gut = { 0.22323, 0.40724, 0.00368, 1 }, warnung = { 0.91000, 0.45000, 0.02000, 1 }, schlecht = { 0.80000, 0.06000, 0.04000, 1 },
+    grau = { 0.26000, 0.26000, 0.26000, 1 }, weiss = { 1, 1, 1, 1 }, label = { 0.62000, 0.62000, 0.62000, 1 },
+    absatz = { 0.48000, 0.48000, 0.48000, 1 },
+}
+local C = F.FARBEN
+
 local function T(key, ...) return HW.menu.text(key, ...) end
 
 local function setText(element, text)
     if element ~= nil and element.setText ~= nil then element:setText(tostring(text or "")) end
+end
+
+-- Farbe setzen. fest = true: sie bleibt auch, wenn die Liste die Zeile "auswaehlt" (Detailfeld).
+local function paint(element, farbe, fest)
+    if element == nil or element.setTextColor == nil or farbe == nil then return end
+    element:setTextColor(farbe[1], farbe[2], farbe[3], farbe[4])
+    if fest then
+        element.textSelectedColor = farbe
+        element.textFocusedSelectedColor = farbe
+        element.textHighlightedSelectedColor = farbe
+        element.textHighlightedColor = farbe
+        element.textFocusedColor = farbe
+    end
+end
+
+local function show(element, visible)
+    if element ~= nil and element.setVisible ~= nil then element:setVisible(visible) end
+end
+
+-- welche Listenzelle ein Eintrag der linken Liste braucht (je Art eine feste Hoehe)
+function F.listenTyp(e)
+    if e == nil then return "eintrag" end
+    if e.kopf then return "gruppe" end
+    if e.status == nil or e.status == "" then
+        return HW.menu.passt(e.titel, "voll") and "breit" or "hoch"
+    end
+    if HW.menu.passt(e.titel, "titel") and HW.menu.passt(e.status, "status") then return "eintrag" end
+    return "hoch"      -- Stand unter den Titel statt abschneiden
+end
+
+local DETAIL_TYP = { text = "absatz", kopf = "kopf", zeile = "zeile", drei = "drei", betrag = "betrag", leer = "leer" }
+function F.detailTyp(row)
+    return row ~= nil and DETAIL_TYP[row.kind] or "absatz"
 end
 
 -- Klasse erst auf dem Client anlegen (auf dem Dedicated Server wird sie nie gebraucht)
@@ -29,6 +70,7 @@ local function createFrame()
     frame.hwEntries = {}
     frame.hwShown = {}
     frame.hwSelected = 1
+    frame.hwSelTitel = nil
     frame.hwButtons = { { inputAction = InputAction.MENU_BACK } }
 
     -- ---------------------------------------------------------------- Daten
@@ -48,35 +90,56 @@ local function createFrame()
         if list == self.hwDetailList then return #self.hwShown end
         return #self.hwEntries
     end
+    -- das Spiel fragt auch nach Index 0 und bei leerer Liste: immer eine gueltige Zellenart liefern
+    function cls:getCellTypeForItemInSection(list, section, index)
+        if list == self.hwDetailList then return F.detailTyp(self.hwShown[index]) end
+        return F.listenTyp(self.hwEntries[index])
+    end
+
     function cls:populateCellForItemInSection(list, section, index, cell)
         if list == self.hwDetailList then
-            -- Anzeigezeilen aus HW.menu.displayRows: Fliesstext, Zwischenueberschrift, Text+Betrag, drei Spalten, Leerzeile
             local row = self.hwShown[index] or { kind = "leer" }
             local k = row.kind
-            setText(cell:getAttribute("head"), k == "kopf" and row.c1 or "")
-            setText(cell:getAttribute("wide"), k == "text" and row.c1 or "")
-            setText(cell:getAttribute("long"), k == "betrag" and row.c1 or "")
-            setText(cell:getAttribute("cell1"), k == "zeile" and row.c1 or "")
-            setText(cell:getAttribute("cell2"), k == "zeile" and row.c2 or "")
-            setText(cell:getAttribute("cell3"), (k == "zeile" or k == "betrag") and row.c3 or "")
-            -- feine Linie unter Zeilen mit Wert und unter Ueberschriften
-            pcall(function()
-                local line = cell:getAttribute("line")
-                if line ~= nil then line:setVisible(k == "zeile" or k == "kopf" or k == "betrag") end
-            end)
+            local c1, c2, c3 = cell:getAttribute("c1"), cell:getAttribute("c2"), cell:getAttribute("c3")
+            local farbe = row.farbe ~= nil and C[row.farbe] or nil
+            setText(c1, row.c1)
+            setText(c2, row.c2)
+            setText(c3, row.c3)
+            if k == "text" then
+                paint(c1, farbe or C.absatz, true)
+            elseif k == "kopf" then
+                paint(c1, C.gut, true)
+            elseif k == "zeile" then
+                paint(c1, C.label, true)
+                paint(c2, farbe or C.weiss, true)
+            elseif k == "drei" then
+                paint(c1, C.label, true)
+                paint(c2, farbe or C.weiss, true)
+                paint(c3, farbe or C.weiss, true)
+            elseif k == "betrag" then
+                paint(c1, C.label, true)
+                paint(c3, farbe or C.weiss, true)
+            end
+            show(cell:getAttribute("line"), row.linie == true)
         else
             local e = self.hwEntries[index] or {}
-            setText(cell:getAttribute("group"), e.kopf and e.titel or "")
-            setText(cell:getAttribute("title"), e.kopf and "" or e.titel)
-            setText(cell:getAttribute("status"), e.kopf and "" or e.status)
+            local titel, status = cell:getAttribute("title"), cell:getAttribute("status")
+            if e.kopf then
+                setText(cell:getAttribute("group"), e.titel)
+                return
+            end
+            setText(titel, e.titel)
+            setText(status, e.status)
+            paint(status, e.statusFarbe ~= nil and C[e.statusFarbe] or C.label)
         end
     end
+
     function cls:onListSelectionChanged(list, section, index)
         if list == self.hwDetailList then return end
         local e = self.hwEntries[index]
-        -- eine Zwischenueberschrift ist kein Eintrag: zum naechsten echten Eintrag springen
+        -- eine Zwischenueberschrift ist kein Eintrag: in Laufrichtung zum naechsten echten Eintrag springen
         if e ~= nil and e.kopf then
-            local ziel = self:hwNextEntry(index)
+            local ziel = self:hwNextEntry(index, index >= self.hwSelected and 1 or -1)
             if ziel ~= index then
                 pcall(function() self.hwList:setSelectedIndex(ziel) end)
                 index = ziel
@@ -84,17 +147,21 @@ local function createFrame()
         end
         if index ~= self.hwSelected then
             self.hwSelected = index
+            local now = self.hwEntries[index]
+            self.hwSelTitel = now ~= nil and now.titel or nil
             self:hwShowDetail()
         end
     end
 
-    -- naechster echter Eintrag ab index (vorwaerts, sonst rueckwaerts)
-    function cls:hwNextEntry(index)
-        for i = index, #self.hwEntries do
-            if not self.hwEntries[i].kopf then return i end
-        end
-        for i = index, 1, -1 do
-            if not self.hwEntries[i].kopf then return i end
+    -- naechster echter Eintrag ab index in Richtung dir (sonst Gegenrichtung)
+    function cls:hwNextEntry(index, dir)
+        dir = dir or 1
+        for _, d in ipairs({ dir, -dir }) do
+            local i = index
+            while i >= 1 and i <= #self.hwEntries do
+                if not self.hwEntries[i].kopf then return i end
+                i = i + d
+            end
         end
         return index
     end
@@ -104,12 +171,22 @@ local function createFrame()
     function cls:hwReload()
         local isAdmin = HW.menu.isAdminClient()
         self.hwEntries = HW.menu.entries(self:hwFarmId(), self:hwTabKey(), isAdmin)
+        -- nach neuen Daten beim selben Eintrag bleiben, auch wenn sich die Liste verschoben hat
+        local ziel = nil
+        if self.hwSelTitel ~= nil then
+            for i, e in ipairs(self.hwEntries) do
+                if not e.kopf and e.titel == self.hwSelTitel then ziel = i break end
+            end
+        end
+        self.hwSelected = ziel or self.hwSelected
         if self.hwSelected > #self.hwEntries then self.hwSelected = 1 end
         self.hwSelected = self:hwNextEntry(self.hwSelected)
+        self.hwSelTitel = self.hwEntries[self.hwSelected] ~= nil and self.hwEntries[self.hwSelected].titel or nil
         setText(self.hwHeaderText, T("hw_core_titel"))
         if self.hwList ~= nil then
-            self.hwList:reloadData()
-            pcall(function() self.hwList:setSelectedIndex(self.hwSelected) end)
+            local sel = self.hwSelected
+            self.hwList:reloadData(true)
+            pcall(function() self.hwList:setSelectedIndex(sel) end)
         end
         self:hwShowDetail()
     end
@@ -118,6 +195,7 @@ local function createFrame()
         local e = self:hwEntry() or { titel = "", status = "", text = "", rows = {}, actions = {} }
         setText(self.hwDetailTitle, e.titel)
         setText(self.hwDetailStatus, e.status)
+        paint(self.hwDetailStatus, e.statusFarbe ~= nil and C[e.statusFarbe] or C.label, true)
         self.hwShown = HW.menu.displayRows(e)
         local image = HW.menu.imageOf(e.bild)
         if self.hwDetailImage ~= nil then
@@ -126,23 +204,45 @@ local function createFrame()
                 if image ~= nil then self.hwDetailImage:setImageFilename(image) end
             end)
         end
-        if self.hwDetailList ~= nil then self.hwDetailList:reloadData() end
+        if self.hwDetailList ~= nil then
+            -- ein anderer Eintrag beginnt oben (Rollstand der Liste zuruecksetzen; beim selben Eintrag bleibt er)
+            if self.hwDetailTitel ~= e.titel then
+                local list = self.hwDetailList
+                list.viewOffset, list.targetViewOffset, list.isMovingToTarget = 0, 0, false
+            end
+            self.hwDetailList:reloadData(true)
+        end
+        self.hwDetailTitel = e.titel
+        -- Hinweise angeschaut: dem Server einmal je Oeffnen melden
+        if e.liesGelesen and self.hwOffen and not self.hwGelesenGemeldet then
+            self.hwGelesenGemeldet = true
+            HW.net.sendAction("core", "gelesen", {})
+        end
         self:hwUpdateButtons()
     end
 
-    -- Fussleiste: bis zu drei Aktionen direkt; sind es mehr, zwei direkt und "Weitere Aktionen" als Auswahl
+    -- Fussleiste: bis zu drei Aktionen direkt; sind es mehr, zwei direkt und "Weitere Aktionen" als Auswahl.
+    -- Was gerade geht, steht vorn; was nicht geht, ist grau (die Seite nennt den Grund).
     function cls:hwUpdateButtons()
         local e = self:hwEntry()
-        local actions = (e ~= nil and e.actions) or {}
+        local actions = {}
+        for _, a in ipairs((e ~= nil and e.actions) or {}) do
+            if a.aus == nil then actions[#actions + 1] = a end
+        end
+        for _, a in ipairs((e ~= nil and e.actions) or {}) do
+            if a.aus ~= nil then actions[#actions + 1] = a end
+        end
         local inputs = { InputAction.MENU_ACTIVATE, InputAction.MENU_EXTRA_1, InputAction.MENU_EXTRA_2 }
         local buttons = { { inputAction = InputAction.MENU_BACK } }
         local direkt = #actions <= 3 and #actions or 2
         for i = 1, direkt do
             local a = actions[i]
-            buttons[#buttons + 1] = { inputAction = inputs[i], text = a.titel, callback = function() self:hwRun(a) end }
+            buttons[#buttons + 1] = { inputAction = inputs[i], text = a.titel, disabled = a.aus ~= nil,
+                callback = function() self:hwRun(a) end }
         end
         if #actions > 3 then
-            buttons[#buttons + 1] = { inputAction = inputs[3], text = T("hw_core_btn_weitere"), callback = function() self:hwMore() end }
+            buttons[#buttons + 1] = { inputAction = inputs[3], text = T("hw_core_btn_weitere"),
+                callback = function() self:hwMore(actions, direkt + 1) end }
         end
         self.hwButtons = buttons
         self:setMenuButtonInfoDirty()
@@ -152,62 +252,85 @@ local function createFrame()
 
     -- ---------------------------------------------------------------- Aktionen
 
-    -- Fragen einer Aktion der Reihe nach stellen (Auswahldialog des Spiels), dann senden
-    function cls:hwAsk(a, i, antworten)
+    -- Fragen einer Aktion der Reihe nach stellen (Auswahldialog des Spiels)
+    function cls:hwAsk(a, i, antworten, fertig)
         local fragen = a.action.wahl or {}
         if i > #fragen then
-            local args = HW.menu.choiceArgs(a.action, antworten)
-            if args ~= nil then HW.menu.runAction(a, args) end
+            fertig(antworten)
             return
         end
         local frage = fragen[i]
         OptionDialog.show(function(index)
             if index == nil or index < 1 then return end      -- abgebrochen: nichts senden
             antworten[i] = index
-            self:hwAsk(a, i + 1, antworten)
+            self:hwAsk(a, i + 1, antworten, fertig)
         end, T("hw_core_titel"), T(frage.titel or "hw_core_wahl"), HW.menu.choiceTexts(frage))
     end
 
+    -- erst waehlen, dann die Rueckfrage (sie nennt die Wahl und die Folge), dann senden
     function cls:hwRun(a)
         if a == nil or a.action == nil then return end
-        local function go()
-            if type(a.action.wahl) == "table" and #a.action.wahl > 0 then
-                self:hwAsk(a, 1, {})
+        if a.aus ~= nil then
+            InfoDialog.show(T("hw_core_knopf_aus", a.titel, a.aus))
+            return
+        end
+        local hof = self:hwFarmId()
+        local function senden(args)
+            -- Hof gewechselt, waehrend der Dialog offen war: die Rueckfrage galt dem alten Hof
+            if self:hwFarmId() == hof then HW.menu.runAction(a, args) end
+        end
+        self:hwAsk(a, 1, {}, function(antworten)
+            local args = HW.menu.choiceArgs(a.action, antworten)
+            if args == nil then return end
+            if a.action.confirm then
+                YesNoDialog.show(function(yes)
+                    if yes then senden(args) end
+                end, nil, HW.menu.confirmText(a, antworten))
             else
-                HW.menu.runAction(a)
+                senden(args)
             end
-        end
-        if a.action.confirm then
-            YesNoDialog.show(function(yes)
-                if yes then go() end
-            end, nil, T("hw_core_rueckfrage", tostring(a.titel)))
-        else
-            go()
-        end
+        end)
     end
 
-    function cls:hwMore()
-        local e = self:hwEntry()
-        if e == nil or #e.actions == 0 then return end
-        local namen = {}
-        for i, a in ipairs(e.actions) do namen[i] = a.titel end
+    function cls:hwMore(actions, ab)
+        if actions == nil then
+            local e = self:hwEntry()
+            actions, ab = (e ~= nil and e.actions) or {}, 1
+        end
+        local rest, namen = {}, {}
+        for i = ab or 1, #actions do
+            rest[#rest + 1] = actions[i]
+            namen[#namen + 1] = actions[i].aus == nil and actions[i].titel or T("hw_core_knopf_nicht", actions[i].titel)
+        end
+        if #rest == 0 then return end
         OptionDialog.show(function(index)
-            if index == nil or index < 1 or e.actions[index] == nil then return end
-            self:hwRun(e.actions[index])
+            if index == nil or index < 1 or rest[index] == nil then return end
+            self:hwRun(rest[index])
         end, T("hw_core_titel"), T("hw_core_btn_weitere"), namen)
     end
 
     -- ---------------------------------------------------------------- Reiter
 
+    -- Zahl der Reiter, die dieser Spieler sieht (Verwaltung nur fuer Admins, immer der letzte)
+    function cls:hwTabCount()
+        return #HW.menu.tabs(HW.menu.isAdminClient())
+    end
+
+    function cls:hwChangeTab(i)
+        if i < 1 or i > self:hwTabCount() then i = 1 end
+        if self.hwTab ~= i then
+            self.hwTab = i
+            self.hwSelected = 1
+            self.hwSelTitel = nil
+            self:hwReload()
+        end
+    end
+
     function cls:hwSetTab(i)
         if self.subCategoryPaging ~= nil then
             pcall(function() self.subCategoryPaging:setState(i, true) end)
         end
-        if self.hwTab ~= i then
-            self.hwTab = i
-            self.hwSelected = 1
-            self:hwReload()
-        end
+        self:hwChangeTab(i)
     end
     function cls:onClickTab1() self:hwSetTab(1) end
     function cls:onClickTab2() self:hwSetTab(2) end
@@ -221,28 +344,31 @@ local function createFrame()
         if self.subCategoryPaging ~= nil and self.subCategoryPaging.getState ~= nil then
             i = self.subCategoryPaging:getState() or i
         end
-        if i ~= self.hwTab then
-            self.hwTab = i
-            self.hwSelected = 1
-            self:hwReload()
-        end
+        self:hwChangeTab(i)
     end
 
     function cls:hwSetupTabs()
         if self.subCategoryTabs == nil or self.subCategoryPaging == nil then return end
+        local anzahl = self:hwTabCount()
         local texts = {}
         for i, tab in pairs(self.subCategoryTabs) do
             -- die Beschriftung steht schon im XML: nur so bekommt der Reiter (und seine Markierung) die Breite des Textes
-            tab:setVisible(true)
+            tab:setVisible(i <= anzahl)
             local function selected() return i == self.subCategoryPaging:getState() end
             local bg = tab:getDescendantByName("background")
             if bg ~= nil then bg.getIsSelected = selected end
             tab.getIsSelected = selected
-            texts[#texts + 1] = tostring(i)
+            if i <= anzahl then texts[#texts + 1] = tostring(#texts + 1) end
         end
         self.subCategoryBox:invalidateLayout()
         self.subCategoryPaging:setTexts(texts)
         self.subCategoryPaging:setSize(self.subCategoryBox.maxFlowSize + 140 * g_pixelSizeScaledX)
+        if self.hwTab > anzahl then
+            self.hwTab = 1
+            self.hwSelected = 1
+            self.hwSelTitel = nil
+            pcall(function() self.subCategoryPaging:setState(1, true) end)
+        end
     end
 
     -- ---------------------------------------------------------------- Kontostand
@@ -254,7 +380,7 @@ local function createFrame()
             local profile = farm.money <= -1 and ShopMenu.GUI_PROFILE.SHOP_MONEY_NEGATIVE or ShopMenu.GUI_PROFILE.SHOP_MONEY
             self.currentBalanceText:applyProfile(profile, nil, true)
         end)
-        setText(self.currentBalanceText, g_i18n:formatMoney(farm.money, 0, true, false))
+        setText(self.currentBalanceText, HW.menu.geld(farm.money))     -- dieselbe Schreibweise wie in den Tabellen
         pcall(function()
             self.shopMoneyBox:invalidateLayout()
             self.shopMoneyBoxBg:setSize(self.shopMoneyBox.flowSizes[1] + 60 * g_pixelSizeScaledX)
@@ -273,6 +399,8 @@ local function createFrame()
 
     function cls:onFrameOpen()
         TabbedMenuFrameElement.onFrameOpen(self)
+        self.hwOffen = true
+        self.hwGelesenGemeldet = false
         local ok, err = pcall(function() self:hwSetupTabs() end)
         if not ok then HW.warnOnce("menutabs", "Reiterleiste der Menueseite: " .. tostring(err)) end
         pcall(function() self:hwMoney() end)
@@ -282,10 +410,13 @@ local function createFrame()
         HW.menu.onChanged = function() self:hwReload() end
         HW.net.sendAction("core", "menu", {})
         self:hwReload()
+        -- Tastatur: Auswahl beginnt in der linken Liste
+        pcall(function() FocusManager:setFocus(self.hwList) end)
     end
 
     function cls:onFrameClose()
         TabbedMenuFrameElement.onFrameClose(self)
+        self.hwOffen = false
         HW.menu.onChanged = nil
         if g_messageCenter ~= nil and g_messageCenter.unsubscribeAll ~= nil then g_messageCenter:unsubscribeAll(self) end
     end

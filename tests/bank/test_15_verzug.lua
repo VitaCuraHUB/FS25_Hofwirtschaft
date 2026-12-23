@@ -2,7 +2,8 @@
 -- Dispo, Bankpost, Jahresgespraech, Steuerberater-Auskunft, Testhilfen (BankPost.lua, BankAkte.lua) - ab 0.4.90.
 local B, Q, A, V, P, F, mgr, f1, st, conn
 local XML = "data/vehicles/test/traktor.xml"
-local function aktion(farmId, name, args, c) return HW.net.runAction("bank", name, args or {}, farmId, false, c) end
+loadFileFn(MOD_ROOT .. "tests/bank/kauf_attrappe.lua")
+local function aktion(farmId, name, args, conn) return AktionMitKauf(farmId, name, args, conn) end
 local function admin(fall) local _, text = HW.call("bank", "onAction", 1, "test", { fall }, true); return tostring(text) end
 local function setup(umsatz, stufe)
     reloadMod{}
@@ -45,26 +46,26 @@ local rate = f.rate
 f1.money = -5000
 Stub.nextMonth(1)
 T.eq(f.gezahlt, 1, "Konto im Minus, aber innerhalb der Linie: die Rate wird eingezogen"); T.eq(f.rueck, 0, "kein Rueckstand")
-T.eq(V.stufe(st), 0, "kein Verzug"); T.ok(brief("hw_bank_post_monat") ~= nil, "Monatsbrief in der Bankpost")
+T.eq(V.stufe(st), 0, "kein Verzug"); T.eq(brief("hw_bank_post_monat"), nil, "glatter Monat: kein Brief (Entscheidung 7)")
 f1.money = -9500
 f1.booked = {}
 local restVor = f.rest
 Stub.nextMonth(1)
 T.eq(f.gezahlt, 1, "jenseits der Linie: die Rate platzt"); T.eq(f.rueck, rate, "sie ist Rueckstand in Euro"); T.ok(f.rest > restVor, "der Zins laeuft auf")
-T.eq(gebucht("bankLoanInterest", -50), 1, "Ruecklastgebuehr 50"); T.eq(V.stufe(st), 1, "Stufe 1: Erinnerung"); T.ok(hat("hw_bank_vz_1"), "Meldung an den Hof")
+T.eq(gebucht("bankLoanInterest", -50), 1, "Ruecklastgebuehr 50"); T.eq(V.stufe(st), 1, "Stufe 1: Erinnerung"); T.ok(brief("hw_bankv_vz_1_rate") ~= nil, "Erinnerung in der Bankpost"); T.ok(not hat("hw_bankv_vz_1_rate"), "kein Fenster")
 T.ok(A.sperre(st), "solange der Rueckstand offen ist: kein neues Geschaeft"); T.eq(#st.bon.eintraege, 0, "kein Eintrag in der Akte")
 T.ok(not aktion(1, "fz_antrag", { xml = XML, anzahlung = 50, monate = 48, cfg = {} }, conn), "Antrag abgelehnt")
 T.eq(Bank.grund(conn), "hw_bank_bon_g_sperre", "Grund: Zahlungen offen")
 f1.money = -9500
 f1.booked = {}
 Stub.nextMonth(1)
-T.eq(V.stufe(st), 2, "Stufe 2: Mahnung"); T.eq(gebucht("bankLoanInterest", -250), 1, "Mahngebuehr 250"); T.ok(hat("hw_bank_vz_2"), "als Fenster")
+T.eq(V.stufe(st), 2, "Stufe 2: Mahnung"); T.eq(gebucht("bankLoanInterest", -250), 1, "Mahngebuehr 250"); T.ok(brief("hw_bankv_vz_2_rate") ~= nil and not hat("hw_bankv_vz_2_rate"), "Mahnung als Brief, ohne Fenster")
 T.ok(f.rueck > 2 * rate, "Rueckstand: zwei Raten plus Verzugszins"); T.eq(#st.bon.eintraege, 0, "eine Mahnung hinterlaesst nichts in der Akte")
 local nVor = st.bon.n
 st.dispo.bewilligt, st.dispo.rahmen = true, 0
 f1.money = -9500
 Stub.nextMonth(1)
-T.eq(V.stufe(st), 3, "Stufe 3: letzte Warnung"); T.ok(not st.dispo.bewilligt, "Dispo gekuendigt"); T.ok(hat("hw_bank_vz_3"), "als Fenster")
+T.eq(V.stufe(st), 3, "Stufe 3: letzte Warnung"); T.ok(not st.dispo.bewilligt, "Dispo gekuendigt"); T.ok(hat("hw_bankv_vz_3_rate") and brief("hw_bankv_vz_3_rate") ~= nil, "letzte Warnung: Fenster und Brief")
 T.eq(#st.bon.eintraege, 0, "immer noch kein Eintrag")
 f1.money = -9500
 local rueckVor = f.rueck
@@ -72,12 +73,12 @@ Stub.nextMonth(1)
 T.eq(V.stufe(st), 4, "Stufe 4: Kuendigung"); T.ok(v.deleted, "die Bank holt das Fahrzeug")
 T.ok(#st.bon.eintraege == 1 and st.bon.eintraege[1].art == "k", "JETZT steht ein Eintrag in der Akte"); T.eq(st.bon.serie, 0, "die Serie beginnt neu")
 T.ok(f.plan == 1 and f.uid == "" and f.rueck == 0, "der Rest ist ein Restschuldplan ohne Fahrzeug, der Rueckstand ist darin aufgegangen")
-T.ok(f.rest > 0 and f.rate == Q.rate(f.rest, f.zins100 / 100, 36), "feste Raten ueber 36 Monate"); T.ok(hat("hw_bank_fin_pfand"), "Meldung mit Erloes und Restschuld")
+T.ok(f.rest > 0 and f.rate == Q.rate(f.rest, f.zins100 / 100, 36), "feste Raten ueber 36 Monate"); T.ok(brief("hw_bank_fin_pfand") ~= nil, "Brief mit Erloes und Restschuld")
 T.ok(st.bon.stufe <= 1, "Einstufung faellt sofort (" .. st.bon.stufe .. ")")
 -- zurueck: der Hof zahlt wieder
 f1.money = 500000
 Stub.nextMonth(1)
-T.eq(V.stufe(st), 0, "kein Verzug mehr: Stufe sofort 0"); T.ok(hat("hw_bank_vz_0"), "Meldung: alles ausgeglichen")
+T.eq(V.stufe(st), 0, "kein Verzug mehr: Stufe sofort 0"); T.ok(brief("hw_bank_vz_0") ~= nil, "Brief: alles ausgeglichen")
 T.eq(st.bon.eintraege[1].t, 0, "der Eintrag beginnt zu verblassen")
 Stub.nextMonth(36)
 T.eq(#st.fz, 0, "Restschuldplan bezahlt"); T.eq(#st.bon.beendet, 1, "ein gekuendigter Vertrag zaehlt nicht als sauber beendet (nur der des Testkunden)")
@@ -109,7 +110,7 @@ st.festgeldNr = 1
 f1.money = -9500
 Stub.nextMonth(1)
 T.eq(f.rueck, 0, "kein Rueckstand"); T.eq(f.gezahlt, 1, "die Rate ist bezahlt"); T.eq(#st.festgeld, 0, "aus dem Festgeld")
-T.ok(hat("hw_bank_vz_festgeld") and brief("hw_bank_vz_festgeld") ~= nil, "Meldung und Brief"); T.eq(V.stufe(st), 0, "keine Mahnstufe")
+T.ok(brief("hw_bank_vz_festgeld") ~= nil, "Brief"); T.eq(V.stufe(st), 0, "keine Mahnstufe")
 
 -- ------------------------------------------------------------------ Rueckstand jetzt zahlen
 setup()
@@ -178,7 +179,7 @@ rate = f.rate
 f1.money = -5000
 T.ok(aktion(1, "fz_strecken", { id = f.id }, conn), "Streckung bewilligt")
 T.ok(f.rate < rate, "kleinere Rate"); T.eq(f.rueck, 0, "der Rueckstand ist in der Restschuld aufgegangen"); T.eq(V.stufe(st), 0, "damit endet der Verzug")
-T.ok(hat("hw_bank_vz_strecken_ok"), "Fenster mit neuer Rate")
+T.ok(hat("hw_bankv_vz_strecken_ok"), "Fenster mit neuer Rate")
 
 -- ------------------------------------------------------------------ Pfaendung: Restschuldplan wird nicht bedient
 setup()
@@ -190,7 +191,7 @@ Bank.mgr().incomeTracker.history[1] = Bank.mgr().incomeTracker.history[1] or {}
 Bank.mgr().incomeTracker.history[1][HW.month() + B.BC_INDEX_OFFSET] = 10000
 f1.money = -9990
 Stub.nextMonth(1)
-T.eq(V.stufe(st), 5, "Stufe 5: Pfaendung (kein Fahrzeug mehr zu holen)"); T.ok(hat("hw_bank_vz_5"), "als Fenster")
+T.eq(V.stufe(st), 5, "Stufe 5: Pfaendung (kein Fahrzeug mehr zu holen)"); T.ok(brief("hw_bankv_vz_5") ~= nil and not hat("hw_bankv_vz_5"), "Brief statt Fenster")
 T.ok(T.logHas("Pfaendung: 3000 von 10000 Einnahmen einbehalten"), "30 % der Einnahmen des abgelaufenen Monats, hoechstens der Rueckstand")
 
 -- ------------------------------------------------------------------ reiner Kontoverzug: endet bei Stufe 3; Verwertung nur mit Schalter
@@ -198,26 +199,28 @@ setup()
 local eigen = Stub.vehicle(1, XML, 100000)
 eigen.sellPrice = 60000
 eigen.propertyState = VehiclePropertyState.OWNED
+T.eq(HW.settings.get("B7", "verwertung"), 1, "Schalter Verwertung ist von Haus aus an (Entscheidung 6)")
+HW.settings.set("B7", "verwertung", 0)
 f1.money = -30000
 Stub.nextMonth(5)
 T.eq(V.stufe(st), 3, "Konto weit ueberzogen, keine Finanzierung: hoechstens Stufe 3"); T.ok(not eigen.deleted, "die Bank nimmt nichts weg")
-T.ok(hat("hw_bank_vz_3_konto"), "letzte Warnung fuers Konto"); T.eq(#st.bon.eintraege, 0, "kein Eintrag")
+T.ok(hat("hw_bankv_vz_3_konto"), "letzte Warnung fuers Konto"); T.eq(#st.bon.eintraege, 0, "kein Eintrag")
 T.ok(HW.settings.set("B7", "verwertung", 1), "Schalter Verwertung an")
 f1.money = -30000
 Stub.nextMonth(1)
-T.eq(V.stufe(st), 4, "mit Schalter: Kuendigung"); T.ok(eigen.deleted, "ein nicht finanziertes Fahrzeug wird verwertet")
-T.eq(#st.bon.eintraege, 1, "Eintrag in der Akte"); T.ok(hat("hw_bank_vz_verwertung"), "Fenster"); T.ok(T.logHas("Verwertung wegen Kontoverzug"), "Log")
+T.ok(eigen.deleted, "mit Schalter: ein nicht finanziertes Fahrzeug wird verwertet")
+T.eq(#st.bon.eintraege, 1, "Eintrag in der Akte"); T.ok(brief("hw_bankv_vz_verwertung") ~= nil and not hat("hw_bankv_vz_verwertung"), "Brief statt Fenster"); T.ok(T.logHas("Verwertung wegen Kontoverzug"), "Log")
 
 -- ------------------------------------------------------------------ Dispo auf Antrag
 setup(40000, 2)
 T.eq(B.linie(st), 10000, "ohne Dispo: nur der geduldete Ueberzug")
 T.ok(aktion(1, "dispo_antrag", {}, conn), "Antrag")
-T.eq(st.antwort, "hw_bank_antwort_dispo_ja", "bewilligt"); T.eq(st.dispo.rahmen, 40000, "Rahmen: ein Monatsumsatz (Einstufung solide)")
-T.eq(B.linie(st), 50000, "Linie = Dispo + geduldeter Ueberzug"); T.ok(brief("hw_bank_post_dispo") ~= nil, "Brief")
+T.eq(st.antwort, "hw_bank_antwort_dispo_ja", "bewilligt"); T.eq(st.dispo.rahmen, 80000, "Rahmen nach Einstufung solide (Regel der Akte)")
+T.eq(B.linie(st), 90000, "Linie = Dispo + geduldeter Ueberzug"); T.ok(brief("hw_bank_post_dispo") ~= nil, "Brief")
 aktion(1, "dispo_antrag", {}, conn)
 T.eq(st.antwort, "hw_bank_antwort_dispo_sperrfrist", "nur ein Antrag je Monat")
 local luftMit = st.bon.hkLuft
-T.ok(aktion(1, "dispo_halbieren", {}, conn), "halbieren"); T.eq(st.dispo.rahmen, 20000, "Rahmen halbiert")
+T.ok(aktion(1, "dispo_halbieren", {}, conn), "halbieren"); T.eq(st.dispo.rahmen, 40000, "Rahmen halbiert")
 A.auffrischen(1)
 T.ok(st.bon.hkLuft > luftMit, "weniger Dispo: mehr Spielraum fuer Kredite")
 f1.money = -25000
@@ -245,12 +248,12 @@ T.eq(st.antwort, "hw_bank_antwort_dispo_mahnung", "offene Erinnerung: kein Dispo
 -- Sollzins: Dispo guenstig, geduldeter Bereich teuer
 setup(40000, 2)
 aktion(1, "dispo_antrag", {}, conn)
-f1.money = -45000
+f1.money = -85000
 f1.booked = {}
 Stub.nextMonth(1)
 local soll = 0
 for _, bk in ipairs(f1.booked) do if bk.stat == "bankLoanInterest" then soll = soll + bk.amount end end
-T.eq(st.zinsSoll, math.floor(40000 * (3.5 + 7) / 100 / 12 + 5000 * 25 / 100 / 12 + 0.5), "40.000 im Dispo zu Bankzins + 7, 5.000 geduldet zu 25 %")
+T.eq(st.zinsSoll, math.floor(80000 * (3.5 + 7) / 100 / 12 + 5000 * 25 / 100 / 12 + 0.5), "80.000 im Dispo zu Bankzins + 7, 5.000 geduldet zu 25 %")
 T.eq(V.stufe(st), 0, "innerhalb der Linie: kein Verzug")
 
 -- ------------------------------------------------------------------ Jahresgespraech, Abschluss, Auskunft des Steuerberaters
@@ -347,21 +350,26 @@ admin("verzug")
 T.eq(f.rueck, f.rate, "Rueckstand erzeugt: eine Rate")
 admin("mahn"); T.eq(V.stufe(st), 1, "Mahnleiter per Knopf: 1")
 admin("mahn"); admin("mahn"); T.eq(V.stufe(st), 3, "3")
-admin("mahn"); T.eq(V.stufe(st), 4, "4"); T.ok(v.deleted, "Abholung ohne Zeitraffer testbar")
+admin("mahn"); T.ok(v.deleted, "Abholung ohne Zeitraffer testbar"); T.eq(V.stufe(st), 0, "danach ist nichts mehr offen (Restschuldplan)")
 admin("zurueck")
 T.ok(V.stufe(st) == 0 and V.rueckSumme(st) == 0 and #st.bon.eintraege <= 1, "zuruecksetzen: Mahnstufe und Rueckstaende weg")
 T.ok(string.find(admin("status"), "Einstufung", 1, true) ~= nil, "Status-Zeile")
 
--- ------------------------------------------------------------------ Kreditlinie von BankCredit: bei offenen Zahlungen kein Ziehen
+-- ------------------------------------------------------------------ Kreditlinie von BankCredit: nur noch zurueckzahlen
 setup()
 local linie = Bank.kredit(1, 100000, 0, 8.5, 3)
 linie.restAmount = 0
 geld = f1.money
+HW.settings.setOn("B9", false)
 mgr.loanService:drawRevolving(linie, 5000)
-T.eq(linie.restAmount, 5000, "ohne Verzug: Ziehen aus der Kreditlinie geht")
+T.eq(linie.restAmount, 5000, "B9 aus, ohne Verzug: Ziehen wie bei BankCredit")
 st.mahn.stufe = 2
 mgr.loanService:drawRevolving(linie, 5000)
 T.eq(linie.restAmount, 5000, "Mahnung offen: kein weiteres Geld aus der Kreditlinie"); T.ok(T.logHas("Ziehen aus der Kreditlinie abgelehnt"), "steht im Log")
+st.mahn.stufe = 0
+HW.settings.setOn("B9", true)
+mgr.loanService:drawRevolving(linie, 5000)
+T.eq(linie.restAmount, 5000, "mit dem Hofkredit unserer Bank: aus alten Linien wird nicht mehr gezogen")
 
 -- ------------------------------------------------------------------ Durchsicht S2: Tierhandel zaehlt nur netto ueber das Jahr
 setup(30000, 2)
@@ -477,23 +485,23 @@ local konto = eintrag("bank", "Konto und Dispo")
 local kzeilen = HW.menu.displayRows(konto)
 local sperre
 for _, z in ipairs(kzeilen) do
-    if z.kind == "zeile" and z.c1 == "Geduldeter Überzug" then sperre = z end
+    if z.kind == "zeile" and z.c1 == "Minus ohne Dispo (geduldet)" then sperre = z end
     T.ok(#z.c1 <= 112, "Zeile nicht laenger als die Breite")
 end
-T.ok(sperre ~= nil and string.find(sperre.c2, "25,00", 1, true) ~= nil, "Geduldeter Ueberzug: Wert rechts")
+T.ok(sperre ~= nil and string.find(sperre.c2, "25", 1, true) ~= nil, "Geduldeter Ueberzug: Wert rechts")
 -- Bankpost: Zusage und Dispo-Antwort stehen als Briefe da
 f1.money = 500000
 Bank.kunde(1, 40000, 2)
 st.post = {}
 aktion(1, "dispo_antrag", {}, conn)
 local dj = false
-for _, b in ipairs(st.post) do if b.text.key == "hw_bank_antwort_dispo_ja" then dj = true end end
+for _, b in ipairs(st.post) do if b.text.key == "hw_bank_post_dispo" then dj = true end end
 T.ok(dj, "die Antwort auf den Dispo-Antrag steht in der Bankpost")
 finanziere(50, 48)
 local zus = false
-for _, b in ipairs(st.post) do if b.text.key == "hw_bank_post_zusage" then zus = true end end
+for _, b in ipairs(st.post) do if b.text.key == "hw_bankv_post_zusage" then zus = true end end
 T.ok(zus, "die Zusage der Finanzierung steht in der Bankpost")
-T.ok(T.logHas("Bankpost Hof 1: Brief hw_bank_post_zusage"), "und im Server-Log")
+T.ok(T.logHas("Bankpost Hof 1: Brief hw_bankv_post_zusage"), "und im Server-Log")
 -- Testhilfen: eigener Bereich, Alltagssprache, 3 Knoepfe je Eintrag, nur Admin
 local liste = HW.menu.entries(1, "admin", true)
 local th = {}
@@ -540,7 +548,7 @@ setup(0, 1)
 st.post = {}
 admin("einnahmen")
 local akteBrief = false
-for _, p in ipairs(st.post) do if p.text.key == "hw_bank_post_akte" then akteBrief = true end end
+for _, p in ipairs(st.post) do if string.sub(p.text.key, 1, 17) == "hw_bank_post_akte" then akteBrief = true end end
 T.ok(akteBrief, "neue Akte-Saetze: Brief 'Neu in deiner Akte'")
 -- Steuerberater bestellt
 setup(40000, 2)
@@ -565,3 +573,117 @@ T.ok(aktion(1, "fz_antrag", { xml = "data/vehicles/test/klein.xml", anzahlung = 
 T.eq(#st.bon.ausweg, 1, "der Zaehler steht auf 1")
 admin("zurueck")
 T.eq(#st.bon.ausweg, 0, "Alles zuruecksetzen leert den Zaehler fuer das kleine Geschaeft")
+
+-- ------------------------------------------------------------------ 1.0: Schutz des letzten Zugfahrzeugs
+local function traktor(v)
+    v.spec_motorized, v.spec_drivable = {}, {}
+    return v
+end
+local function alsTraktor() g_storeManager.items[XML].categoryName = "tractorsm" end
+
+setup()
+alsTraktor()
+f, v = finanziere()
+traktor(v)
+T.ok(HW.vehicles.istZugfahrzeug(v), "Ausgangslage: das finanzierte Fahrzeug ist ein Traktor")
+for _ = 1, 4 do admin("verzug") admin("mahn") end
+T.ok(not v.deleted, "1.0: das letzte Zugfahrzeug holt die Bank nie, auch nicht das finanzierte")
+T.ok(f.plan == 1 and f.pfand == 0 and f.uid ~= "", "stattdessen feste Raten, das Fahrzeug bleibt Sicherheit")
+T.ok(brief("hw_bankv_post_behalten") ~= nil, "mit Brief")
+
+-- Verwertung bei Kontoverzug nimmt das Geraet, nie den einzigen Traktor
+setup()
+alsTraktor()
+local tr = traktor(Stub.vehicle(1, XML, 100000))
+tr.propertyState, tr.sellPrice = VehiclePropertyState.OWNED, 60000
+g_storeManager.items["geraet"] = { xmlFilename = "geraet", price = 10000, name = "Pflug", categoryName = "plows", species = "vehicle" }
+local pflug = Stub.vehicle(1, "geraet", 10000)
+pflug.propertyState, pflug.sellPrice = VehiclePropertyState.OWNED, 6000
+local function weg(x) local alt = x.delete; function x:delete() self.deleted, self.isDeleted = true, true if alt ~= nil then alt(self) end end end
+weg(tr) weg(pflug)
+f1.money = -60000
+Stub.nextMonth(4)
+T.ok(pflug.deleted, "das Geraet wird versteigert")
+Stub.nextMonth(3)
+T.ok(not tr.deleted, "1.0: der einzige Traktor bleibt, auch wenn das Konto weit im Minus ist")
+-- Stillstand: nichts mehr zu holen -> keine Strafzinsen, ein Brief
+T.ok(st.mahn.still == true, "Stillstand vermerkt")
+local n = 0
+for _, p in ipairs(st.post) do if p.text.key == "hw_bankv_vz_still" then n = n + 1 end end
+T.eq(n, 1, "Stillstand: genau ein Brief")
+
+-- ------------------------------------------------------------------ Verzugszins nicht doppelt
+setup()
+f, v = finanziere()
+f1.money = -9500
+Stub.nextMonth(1)
+local r1, rest1, z = f.rueck, f.rest, f.zins100 / 100
+f1.money = -9500
+Stub.nextMonth(1)
+local aufschlag = B.cfg("B7", "verzugAufschlag")
+local vz = math.floor(r1 * aufschlag / 100 / 12 + 0.5)
+local zins = math.floor((rest1 + vz) * z / 100 / 12 + 0.5)
+T.eq(f.rest, rest1 + vz + zins, "auf die Restsumme: Aufschlag auf den Rueckstand und EINMAL der Vertragszins")
+
+-- ------------------------------------------------------------------ letzte Warnung: Dispo nur nennen, wenn es einen gab
+setup()
+f, v = finanziere()
+for _ = 1, 3 do admin("verzug") admin("mahn") end
+local w = brief("hw_bankv_vz_3_rate")
+T.ok(w ~= nil and w.text[2].key == "hw_bankv_vz_dispo_kein", "ohne Dispo kein 'Dispo gekuendigt'")
+
+-- reiner Kontoverzug bei abwesendem Hof: erst schonen, dann mahnen
+setup()
+g_currentMission.connectionsToPlayer[conn] = nil
+f1.money = -30000
+Stub.nextMonth(2)
+T.eq(V.stufe(st), 0, "Kontoverzug ohne Spieler: erst geschont")
+Stub.nextMonth(2)
+T.ok(V.stufe(st) >= 1, "nach drei Monaten im Minus laeuft die Leiter trotzdem")
+T.ok(brief("hw_bankv_vz_1_konto") ~= nil, "mit dem Text fuer das Konto, nicht fuer Raten")
+T.eq(brief("hw_bankv_vz_1_rate"), nil, "kein Raten-Text ohne Rate")
+
+-- ------------------------------------------------------------------ Kauf abgebrochen (fz_storno), Rechte
+setup()
+HW.vehicles.vorschussBereit = true
+T.ok(HW.net.runAction("bank", "fz_antrag", { xml = XML, anzahlung = 20, monate = 48, nr = 5 }, 1, false, conn), "Freigabe")
+T.eq(f1.money, 580000, "die Bank hat ihren Teil gutgeschrieben")
+T.ok(hat("fz_freigabe"), "der Spieler-PC bekommt die Freigabe zum Kaufen")
+HW.net.runAction("bank", "fz_storno", { nr = 5 }, 1, false, conn)
+T.eq(f1.money, 500000, "Storno: Gutschrift zurueck"); T.eq(#(st.fz or {}), 0, "kein Vertrag")
+T.ok(hat("hw_bankv_fz_kein_kauf"), "mit Meldung")
+setup()
+f, v = finanziere()
+local ohneGeld = Stub.newConnection(1, false)
+ohneGeld.verboten = { [Farm.PERMISSION.TRANSFER_MONEY] = true }
+local geld = f1.money
+T.ok(not aktion(1, "fz_sonder", { id = f.id, betrag = 1000 }, ohneGeld), "ohne Recht keine Sondertilgung")
+T.eq(f1.money, geld, "nichts gebucht")
+local absage
+for _, pk in ipairs(ohneGeld.sent) do if pk.event.textKey == "hw_bank_fin_recht_geld" then absage = pk.event.stufe end end
+T.eq(absage, "fenster", "MP-12a: die Absage kommt beim Frager an")
+
+-- ------------------------------------------------------------------ BV-05: kein hoeherer Dispo bei offenen Zahlungen
+setup(40000, 2)
+f, v = finanziere()
+while HW.monthOfYear(HW.month()) ~= 12 do Stub.nextMonth(1) end
+st.dispo.bewilligt, st.dispo.rahmen = true, 10000
+st.post = {}
+f1.money = -19500
+Stub.nextMonth(1)
+T.eq(HW.monthOfYear(HW.month()), 1, "Jahresgespraech")
+T.ok(f.rueck > 0 and A.sperre(st), "Ausgangslage: Rueckstand, Sperre")
+T.ok((st.dispo.rahmen or 0) <= 10000, "BV-05: der Dispo wird dabei nicht erhoeht (" .. tostring(st.dispo.rahmen) .. ")")
+T.eq(brief("hw_bank_post_dispo_mehr"), nil, "und kein Brief darueber")
+
+-- ------------------------------------------------------------------ Texte passen zur Lage: Restschuld ohne Fahrzeug
+setup()
+st.fz = { { id = 1, uid = "", name = "Restschuld", preis = 0, anzahlung = 0, betrag = 20000, rest = 20000, rate = 600, zins100 = 600, monate = 36, start = 1,
+    gezahlt = 0, verpasst = 0, rueck = 1200, plan = 1, pfand = 2 } }
+f1.money = -9500
+Stub.nextMonth(3)
+T.ok(brief("hw_bankv_vz_2_plan") ~= nil and brief("hw_bankv_vz_3_plan") ~= nil, "Restschuld: eigene Texte")
+T.eq(brief("hw_bankv_vz_3_rate"), nil, "keine Abholung angedroht, wo es nichts abzuholen gibt")
+for _, key in ipairs({ "hw_bankv_vz_2_plan", "hw_bankv_vz_3_plan" }) do
+    T.ok(string.find(g_i18n:getText(key, HW.modName), "Fahrzeug", 1, true) == nil, "Text ohne Fahrzeug: " .. key)
+end

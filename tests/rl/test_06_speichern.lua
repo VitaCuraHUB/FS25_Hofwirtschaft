@@ -96,17 +96,21 @@ HW.rl.state.hu[1] = { warn = { ["uid-a"] = 4, ["uid-weg"] = 4 }, huFrei = { ["ui
 HW.rl.state.zweig[7] = { tiere = { seit = 1, bestand = true, verbraucht = {} } }     -- Hof 7 gibt es nicht
 HW.rl.state.bekannt[7] = true
 HW.rl.reconcile({})
+T.eq(HW.rl.state.hu[1].warn["uid-weg"], 4, "reconcile loescht HU-Eintraege nicht sofort (beim Laden fehlen Fahrzeuge noch)")
+HW.rl.onHour({}); HW.rl.onHour({})
+T.eq(HW.rl.state.hu[1].warn["uid-weg"], 4, "nach einer Spielstunde noch da")
+HW.rl.onHour({})
 T.eq(HW.rl.state.hu[1].warn["uid-weg"], nil, "reconcile: Verwarnung ohne Fahrzeug entfernt")
 T.eq(HW.rl.state.hu[1].huFrei["uid-weg"], nil, "reconcile: HU-Freiheit ohne Fahrzeug entfernt")
 T.eq(HW.rl.state.hu[1].warn["uid-a"], 4, "reconcile: vorhandenes Fahrzeug bleibt")
 T.eq(HW.rl.state.zweig[7], nil, "reconcile: Hof ohne Farm entfernt")
-T.ok(T.logHas("reconcile: HU-Eintrag (warn) fuer Fahrzeug uid-weg ohne Fahrzeug entfernt"), "reconcile loggt jede Aufloesung")
+T.ok(T.logHas("HU-Eintrag (warn) ohne Fahrzeug uid-weg entfernt"), "jede Aufloesung steht im Log")
 T.ok(T.logHas("nicht mehr vorhandenen Hoefen entfernt"), "reconcile loggt entfernte Hoefe")
 -- ohne Fahrzeugliste (nicht lesbar) nichts loeschen
 HW.rl.state.hu[1].warn["uid-x"] = 5
 g_currentMission.vehicleSystem.vehicles = {}
-HW.rl.reconcile({})
-T.eq(HW.rl.state.hu[1].warn["uid-x"], 5, "reconcile: leere Fahrzeugliste loescht nichts")
+HW.rl.reconcile({}); HW.rl.onHour({}); HW.rl.onHour({}); HW.rl.onHour({})
+T.eq(HW.rl.state.hu[1].warn["uid-x"], 5, "leere Fahrzeugliste loescht nichts")
 
 -- ---- Fehler im Modul
 setup()

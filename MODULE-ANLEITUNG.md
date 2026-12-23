@@ -1,8 +1,8 @@
 # Anleitung für Modul-Sitzungen (FS25_Hofwirtschaft)
 
-Stand 19.12.2026 (alle fünf Module zusammengeführt), Vertrag **v3** (`HW.API = 3`), Version 0.2.92 (Testversion).
-Was seit v1 dazukam, steht in den Abschnitten 8 und 9 – nichts wurde entfernt oder umbenannt. **Nichts davon ist im Spiel getestet** – alles,
-was einen Lauf im Spiel braucht, heißt „ungetestet" und geht an die Hauptsitzung.
+Stand 1.0 (23.12.2026), Vertrag **v3** (`HW.API = 3`). Was seit v1 dazukam, steht in den Abschnitten 8 bis 11 –
+nichts wurde entfernt oder umbenannt. Offline getestet; was einen Lauf im Spiel braucht, steht in
+`ENTSCHEIDUNGEN-OFFEN.md`. Die Aufteilung in Modul-Zweige (Abschnitte 1 und 2) galt für den Aufbau.
 
 Grundlage: `C:\AlexGameserver\docs\HOFWIRTSCHAFT-BAUPLAN.md` (Abschnitt 3 = dein Modul). Abweichungen des
 Kerns vom Bauplan stehen in `ABWEICHUNGEN.md`. Alex' Entscheidungen nach dem Bauplan gehen vor (unten).
@@ -179,6 +179,8 @@ Vollständig: `G0-ERGEBNIS.md`. Kurz, für Module:
 
 ## 7. Vorgaben von Alex für das Bank-Modul (gehen vor Bauplan Abschnitt 3, Modul 4)
 
+> Stand des Aufbaus (19.12.2026). Gültig ist heute allein das Regelwerk `C:\AlexGameserver\docs\HOFWIRTSCHAFT-BONITAET-REGELWERK.md`.
+
 Entschieden am 19.12.2026, nach dem Bauplan. Der Bauplan-Text zu „B3 + B7 als eine Leiter" und zur „sichtbaren
 Regel" bei B9 ist damit an diesen Stellen überholt.
 
@@ -283,3 +285,42 @@ einschalten mit `reloadMod{ bausteineAn = "V3" }`.
 - **Buchen:** `HW.money.book` liefert 0, wenn nichts gebucht wurde. Einen Zustand (Restschuld, Guthaben) erst ändern, wenn die Buchung geklappt hat.
 - **Fahrzeug auf dem Spieler-PC finden:** über `HW.vehicles.objectId(vehicle)`, nicht über die `uniqueId` (die gibt es dort meist nicht). Die Objekt-Nummer ändert sich nach einem Umbau in der Werkstatt – in `onMinute` nachziehen.
 - **Verkaufserlös:** `HW.vehicles.sellEstimate(vehicle, event)` rechnet den Faktor des Verkaufswegs ein (am Händler rund 1,2).
+
+## 11. Nachtrag 1.0
+
+**Meldungen** (Regel: nur Wichtiges; je Monatswechsel EINE Sammelmeldung je Hof; Fenster nur für Antworten auf eine
+Anfrage und die letzte Warnung der Bank)
+
+- `HW.sammel(farmId, key, …)`: Zeile für die Sammelmeldung des Monats. Buchungen über `HW.money.book` landen dort
+  von selbst.
+- `HW.wichtig(farmId, key, …)`: merken und in der Sammelmeldung bzw. beim nächsten Verbinden zeigen.
+
+**Menü**
+
+- Abschnitt (`HW.menu.registerSection`): zusätzlich `beschreibung` (Text oder Funktion), `bild`, `gruppe`,
+  `reihenfolge`, `nurAdmin`.
+- Aktion: `{ name, titel, admin, confirm, wahl, folge, aus, recht, args }`. `folge` = ein Satz, was beim Drücken
+  passiert (steht in der Rückfrage); `aus` = Textschlüssel, warum der Knopf gerade nicht geht; `recht` =
+  `"TRANSFER_MONEY"` usw.; `args` = Werte, die mitgeschickt werden (z. B. der Stand, den der Spieler gesehen hat).
+  `folge`, `aus` und `args` dürfen Funktionen `function(farmId)` sein.
+- Zeile: `farbe = "gut" | "warnung" | "schlecht" | "grau"`.
+- `HW.plan.register`: zusätzlich `folge`.
+
+**Dienste**
+
+| Dienst | Wozu |
+|---|---|
+| `HW.dispo.setProvider("bank", function(farmId) return euro end)` | so viel darf ein Hof beim Einkaufen ins Minus; `HW.dispo.pruefe(farmId, preis)` und `HW.dispo.mit(farmId, fn, …)` für eigene Käufe |
+| `HW.vehicles.vorschussOeffnen(def)` | finanzierter Kauf: Gutschrift, danach der normale Kauf des Spiels (Farbe, Kennzeichen) |
+| `HW.vehicles.isRealFarm(farmId)` | echte Höfe mit Mitgliedern; alle Schleifen über Höfe nutzen sie |
+| `HW.vehicles.istZugfahrzeug(v)`, `HW.vehicles.verwertbar(v)` | Verwertung: was die Bank holen darf |
+| `HW.net.isFarmManager(connection, farmId)`, `HW.net.userOf(connection)` | Hofleiter prüfen, Name für Briefe |
+| `onFarmDeleted(ctx, farmId)` in `HW.registerModule` | Daten eines gelöschten Hofs verwerfen |
+
+**Regeln**
+
+- Aktionen mit Geld oder Verträgen prüfen Hof und Recht selbst (`HW.net.hasPermission`); schickt der Spieler den
+  Stand mit, den er gesehen hat, wird bei Abweichung abgelehnt.
+- Testhilfen, Selbsttests und Zeitraffer nur, wenn `HW.isTestVersion()`.
+- Jeder Schlüssel in einer Tabelle nur einmal (in Lua gewinnt stillschweigend der letzte).
+- Keine Zahlen der Bank-Regeln in Texten, Menü, Client-Zustand oder Meldungen.

@@ -14,9 +14,14 @@ local function setup(o)
     RTG = g_currentMission.RedTape.GrantSystem
     NOTES = {}
     local origNotify = HW.notify
-    HW.notify = function(farmId, stufe, key, ...)       -- "sammel"-Meldungen werden am Monatsende verworfen: hier mitschreiben
+    HW.notify = function(farmId, stufe, key, ...)
         NOTES[#NOTES + 1] = { farmId = farmId, stufe = stufe, key = key, args = { ... } }
         return origNotify(farmId, stufe, key, ...)
+    end
+    local origSammel = HW.sammel
+    HW.sammel = function(farmId, key, ...)              -- Zeilen der einen Sammelmeldung mitschreiben
+        NOTES[#NOTES + 1] = { farmId = farmId, stufe = "sammel", key = key, args = { ... } }
+        return origSammel(farmId, key, ...)
     end
     conn = Stub.newConnection(1, false)
     g_farmManager:getFarmById(1).money = 100000
@@ -32,6 +37,9 @@ local function notices(c, key)
     end
     return list
 end
+
+-- ein Argument so, wie es der Spieler-PC liest
+local function txt(a) return HW.menu.cell(a) end
 
 local function apply(farmId, price, fromConn)
     local ev = Stub.RT.RTGrantApplicationEvent.new(farmId, "buildings/halle.xml", price or 120000)
@@ -59,8 +67,9 @@ local id2 = apply(1)
 T.eq(grantOf(id2), nil, "Antrag ausserhalb des Fensters: nicht angelegt")
 T.eq(g_farmManager:getFarmById(1).money, 100000, "keine Gebuehr gebucht")
 local n = notices(conn, "hw_amt_antrag_zu")
-T.eq(#n, 1, "Ablehnung mit Grund an den Hof"); T.eq(n[1].stufe, "wichtig", "als wichtige Einblendung")
-T.eq(n[1].args[1], "August", "nennt das naechste Fenster (August)")
+T.eq(#n, 1, "Antwort mit Grund an den Antragsteller"); T.eq(n[1].stufe, "hinweis", "ruhige Antwort, kein Fenster")
+T.eq(txt(n[1].args[1]), "August", "nennt das naechste Fenster (August)")
+T.eq(#HW.notices(1), 0, "persoenliche Antwort wird nicht gespeichert")
 local broadcast = 0
 for _, p in ipairs(conn.sent) do if p.className == "RTGrantApplicationEvent" then broadcast = broadcast + 1 end end
 T.eq(broadcast, 0, "Antrag wurde NICHT an die Clients weitergegeben (sonst buchen sie die Gebuehr lokal)")
@@ -86,14 +95,15 @@ T.eq(T.count(Stub.rtLog, "rt-wuerfel:" .. id), 0, "RTs Wuerfel wurde NICHT benut
 T.eq(HW.amt.S.grants[id].zusage, 42, "Zusagemonat gemerkt"); T.eq(HW.amt.S.grants[id].verfall, 48, "Verfall nach 6 Monaten")
 local zn = {}
 for _, n0 in ipairs(NOTES) do if n0.key == "hw_amt_zusage" then zn[#zn + 1] = n0 end end
-T.eq(#zn, 1, "Meldung zur Zusage"); T.eq(zn[1].args[1], "Maschinenhalle", "mit Gebaeudename"); T.eq(zn[1].args[3], "November", "gueltig bis Ende November (Monat 47)")
+T.eq(#zn, 1, "Meldung zur Zusage"); T.eq(zn[1].args[1], "Maschinenhalle", "mit Gebaeudename"); T.eq(txt(zn[1].args[3]), "November", "gueltig bis Ende November (Monat 47)")
+T.eq(zn[1].stufe, "sammel", "in der Sammelmeldung")
 
 -- Verfall: Warnung einen Monat vorher, dann Ablehnung/Verfall
 Stub.nextMonth(4)                   -- 46
 T.eq(#notices(conn, "hw_amt_zusage_warnung"), 0, "Monat 46: noch keine Warnung")
 Stub.nextMonth(1)                   -- 47
 local w = notices(conn, "hw_amt_zusage_warnung")
-T.eq(#w, 1, "Monat 47: Warnung"); T.eq(w[1].stufe, "wichtig", "Warnung ist wichtig"); T.eq(w[1].args[1], "Maschinenhalle", "mit Gebaeudename")
+T.eq(#w, 1, "Monat 47: Warnung"); T.ok(HW.isRot("hw_amt_zusage_warnung"), "Warnung ist rot"); T.eq(w[1].args[1], "Maschinenhalle", "mit Gebaeudename")
 T.eq(grantOf(id).status, RTG.STATUS.APPROVED, "noch gueltig")
 Stub.nextMonth(1)                   -- 48
 T.eq(grantOf(id).status, RTG.STATUS.REJECTED, "Zusage verfallen")
@@ -121,12 +131,16 @@ id = apply(1, 120000)
 Stub.nextMonth(3)                   -- Monat 42
 T.eq(grantOf(id).status, RTG.STATUS.PENDING, "fehlender Nachweis: noch keine Entscheidung")
 T.eq(HW.amt.S.grants[id].nachfristBis, 43, "eine Nachfrist von einem Monat")
-local nf = notices(conn, "hw_amt_nachfrist")
-T.eq(#nf, 1, "Nachfrist gemeldet"); T.eq(nf[1].stufe, "wichtig", "wichtig")
-T.eq(nf[1].args[1], "Maschinenhalle", "Gebaeude"); T.eq(nf[1].args[2], "Eigenanteil gedeckt", "Name des fehlenden Nachweises")
-T.eq(nf[1].args[3], "Juni", "bis Ende Juni (Monat 42)")
-T.ok(string.find(nf[1].args[4], "Eigenanteil nicht gedeckt", 1, true) ~= nil, "echter Grund mit Zahlen")
-T.ok(string.find(nf[1].args[4], "verkaufe Ware", 1, true) ~= nil, "Grund nennt die Loesung")
+local nf = notices(conn, "hw_amt_nachfrist_warnung")
+T.eq(#nf, 1, "Nachfrist gemeldet"); T.ok(HW.isRot("hw_amt_nachfrist_warnung"), "rot")
+T.eq(nf[1].args[1], "Maschinenhalle", "Gebaeude"); T.eq(txt(nf[1].args[2]), "Eigenanteil gedeckt", "Name des fehlenden Nachweises")
+T.eq(txt(nf[1].args[3]), "Juni", "bis Ende Juni (Monat 42)")
+T.ok(string.find(txt(nf[1].args[4]), "Eigenanteil nicht gedeckt", 1, true) ~= nil, "echter Grund mit Zahlen: " .. txt(nf[1].args[4]))
+T.ok(string.find(txt(nf[1].args[4]), "60000 EUR", 1, true) ~= nil, "Grund nennt den eigenen Anteil")
+T.ok(string.find(txt(nf[1].args[4]), "verkaufe Ware", 1, true) ~= nil, "Grund nennt die Loesung")
+T.ok(string.find(txt(nf[1].args[4]), "9500", 1, true) == nil, "keine Zahl der Bank im Grund (A9)")
+local satz = HW.net.formatNotice("hw_amt_nachfrist_warnung", nf[1].args)
+T.ok(string.find(satz, "%s", 1, true) == nil, "ganzer Satz ohne offenen Platzhalter: " .. satz)
 local due2 = HW.due.collect(1)
 T.eq(#due2, 1, "Nachfrist steht in der Uebersicht"); T.eq(due2[1].monat, 42, "Frist endet im Monat 42")
 
@@ -143,15 +157,15 @@ Stub.amt.setLand(1, 2)
 Stub.amt.mahn[1] = 2
 id = apply(1, 120000)
 Stub.nextMonth(3)
-nf = notices(conn, "hw_amt_nachfrist")
-T.eq(nf[1].args[2], "keine offenen Verwarnungen oder Mahnungen, Eigenanteil gedeckt, Mindestfläche", "alle drei Nachweise genannt")
+nf = notices(conn, "hw_amt_nachfrist_warnung")
+T.eq(txt(nf[1].args[2]), "keine offenen Verwarnungen oder Mahnungen, Eigenanteil gedeckt, Mindestfläche", "alle drei Nachweise genannt")
 Stub.nextMonth(1)
 T.eq(grantOf(id).status, RTG.STATUS.REJECTED, "nach der Nachfrist abgelehnt")
 local ab = notices(conn, "hw_amt_abgelehnt")
-T.eq(#ab, 1, "Ablehnung gemeldet"); T.eq(ab[1].stufe, "wichtig", "wichtig")
-T.ok(string.find(ab[1].args[2], "Bank mahnt dich (Stufe 2)", 1, true) ~= nil, "Grund: Mahnstufe der Bank")
-T.ok(string.find(ab[1].args[2], "Zu wenig eigenes Land: 2.0 ha", 1, true) ~= nil, "Grund: Land mit Zahlen")
-T.ok(string.find(ab[1].args[2], "Eigenanteil nicht gedeckt", 1, true) ~= nil, "Grund: Eigenanteil")
+T.eq(#ab, 1, "Ablehnung gemeldet"); T.ok(HW.isRot("hw_amt_abgelehnt"), "rot")
+T.ok(string.find(txt(ab[1].args[2]), "Bank mahnt dich (Stufe 2)", 1, true) ~= nil, "Grund: Mahnstufe der Bank")
+T.ok(string.find(txt(ab[1].args[2]), "Zu wenig eigenes Land: 2 ha", 1, true) ~= nil, "Grund: Land mit Zahlen: " .. txt(ab[1].args[2]))
+T.ok(string.find(txt(ab[1].args[2]), "Eigenanteil nicht gedeckt", 1, true) ~= nil, "Grund: Eigenanteil")
 T.eq(HW.amt.S.grants[id], nil, "Zustand weg")
 T.ok(RTG:canFarmApplyForGrant(1) == (HW.monthOfYear() == 3 or HW.monthOfYear() == 2 or HW.monthOfYear() == 8 or HW.monthOfYear() == 9),
     "danach darf im naechsten Fenster neu beantragt werden")
@@ -203,11 +217,18 @@ setup()
 Stub.amt.setMonth(37)                      -- Januar
 Stub.nextMonth(1)                   -- Februar: Fenster oeffnet
 n = notices(conn, "hw_amt_fenster_offen")
-T.eq(#n, 1, "Februar: Fenster geoeffnet gemeldet"); T.eq(n[1].args[1], "März", "bis Ende Maerz")
+for _, m in ipairs(n) do T.eq(m.stufe, "info", "Februar: keine Einblendung, nur die Liste") end
+local offen = {}
+for _, m in ipairs(HW.notices(1)) do if m.key == "hw_amt_fenster_offen" then offen[#offen + 1] = m end end
+T.eq(#offen, 1, "Februar: Fenster geoeffnet in der Meldungsliste"); T.eq(txt(offen[1].args[1]), "März", "bis Ende Maerz")
 Stub.nextMonth(1)                   -- Maerz: ein Monat vor Schluss
-n = notices(conn, "hw_amt_fenster_zu")
-T.eq(#n, 1, "Maerz: Fenster schliesst gemeldet"); T.eq(n[1].stufe, "wichtig", "wichtig")
-T.eq(#notices(conn, "hw_amt_fenster_offen"), 1, "Oeffnung nicht doppelt")
+local zu, offenZahl = 0, 0
+for _, m in ipairs(HW.notices(1)) do
+    if m.key == "hw_amt_fenster_zu" then zu = zu + 1; T.ok(not m.wichtig, "nicht als wichtig") end
+    if m.key == "hw_amt_fenster_offen" then offenZahl = offenZahl + 1 end
+end
+T.eq(zu, 1, "Maerz: Fenster schliesst in der Meldungsliste")
+T.eq(offenZahl, 1, "Oeffnung nicht doppelt")
 
 -- Menue-Zeilen im v2-Zellformat
 setup()

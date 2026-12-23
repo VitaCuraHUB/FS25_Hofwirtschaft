@@ -2,6 +2,8 @@
 -- Module haengen sich NICHT selbst an BuyVehicleEvent.run; sie melden Zuhoerer an:
 --   HW.vehicles.onBought(function(farmId, vehicle, preis) end)   -- S
 --   HW.vehicles.onSold(function(farmId, vehicle, erloes) end)    -- S
+-- Finanzierter Kauf (Bank): Vorschuss + Originalkauf des Spiels, siehe Abschnitt "Vorschuss" weiter unten.
+-- Weitere Dienste: isRealFarm, istZugfahrzeug, verwertbar, priceOf, findSale.
 --
 -- Andockstellen laut G0-Lauf vom 19.12.2026 (Server-Log, siehe G0-ERGEBNIS.md Punkt 9):
 --   Kauf:    BuyVehicleData.buy -> BuyVehicleEvent.run -> Fahrzeug laedt -> Geld wird gebucht ->
@@ -56,17 +58,20 @@ function V.fireSold(farmId, vehicle, erloes)
     return fire(V.sold, "Verkauf", farmId, vehicle, erloes)
 end
 
--- echter Hof: nicht 0 (Vorschau, niemand) und nicht der Zuschauer-Hof
--- Im Testlauf 0.2.92 gab es einen Hof 14 (nicht in farms.xml, Kontostand 0), der mitgebucht wurde. Deshalb zaehlen
--- nur Hoefe 1 bis FarmManager.MAX_NUM_FARMS (Spiel: 8), die nicht als Zuschauer markiert sind.
+-- echter Hof: ein Hof des Spiels mit Mitgliedern. Nicht: 0 (Zuschauer, Vorschau), 14 (Rundgang-Hof des Spiels,
+-- FarmManager.GUIDED_TOUR_FARM_ID, ab-01), 15 (ungueltig), Nummern ohne Hof (geloescht, pk-08) und - nur auf dem
+-- Server, wo die Mitgliederliste vollstaendig ist - Hoefe ohne ein einziges Mitglied (der Spieler-PC bekommt nur
+-- die gerade angemeldeten Spieler).
 function V.isRealFarm(farmId)
     if type(farmId) ~= "number" or farmId <= 0 then return false end
-    local max = (FarmManager ~= nil and tonumber(FarmManager.MAX_NUM_FARMS)) or 8
-    if farmId > max then return false end
-    if FarmManager ~= nil and farmId == FarmManager.SPECTATOR_FARM_ID then return false end
-    local farm = nil
-    pcall(function() farm = g_farmManager:getFarmById(farmId) end)
-    if type(farm) == "table" and farm.isSpectator == true then return false end
+    local fm = type(FarmManager) == "table" and FarmManager or {}
+    if farmId > (tonumber(fm.MAX_NUM_FARMS) or 8) then return false end
+    if farmId == fm.SPECTATOR_FARM_ID or farmId == (fm.GUIDED_TOUR_FARM_ID or 14) or farmId == (fm.INVALID_FARM_ID or 15) then return false end
+    if g_farmManager == nil or type(g_farmManager.getFarmById) ~= "function" then return true end
+    local ok, farm = pcall(g_farmManager.getFarmById, g_farmManager, farmId)
+    if not ok then return true end
+    if type(farm) ~= "table" or farm.isSpectator == true then return false end
+    if HW.isServer() and type(farm.players) == "table" and #farm.players == 0 then return false end
     return true
 end
 
@@ -83,22 +88,44 @@ local function ownerOf(vehicle)
     return farmId
 end
 
--- Kern-Haken an "Kauf abgeschlossen"
+-- Palette, Ballen oder BigBag? (werden ueber dieselbe BuyVehicleData gekauft, sind aber keine Fahrzeuge)
+function V.istPalette(vehicle)
+    if type(vehicle) ~= "table" then return false end
+    if vehicle.isPallet == true or vehicle.spec_pallet ~= nil or vehicle.spec_bigBag ~= nil then return true end
+    local typ = type(vehicle.typeName) == "string" and string.lower(vehicle.typeName) or ""
+    return string.find(typ, "pallet", 1, true) ~= nil or string.find(typ, "bigbag", 1, true) ~= nil
+end
+
+local function keinFahrzeugArtikel(item)
+    return type(item) == "table" and item.species ~= nil and type(StoreSpecies) == "table"
+        and StoreSpecies.VEHICLE ~= nil and item.species ~= StoreSpecies.VEHICLE
+end
+
+-- Kern-Haken an "Kauf abgeschlossen": erst den Vorschuss einloesen oder zuruecknehmen, dann die Zuhoerer
 local function onBoughtHook(orig, data, vehicles, state, ...)
     local res = { orig(data, vehicles, state, ...) }
-    if HW.isServer() and type(data) == "table" and type(vehicles) == "table" and loadedOk(state) then
-        local farmId = data.ownerFarmId
-        local leased = data.leaseVehicle == true
-        if V.isRealFarm(farmId) and not leased then
-            local list = {}
-            for _, vehicle in pairs(vehicles) do
-                if type(vehicle) == "table" then list[#list + 1] = vehicle end
-            end
-            local preis = tonumber(data.price) or 0
-            for _, vehicle in ipairs(list) do
-                -- mehrere Fahrzeuge in einem Kauf: Preis gleichmaessig aufteilen
-                V.fireBought(farmId, vehicle, preis / #list)
-            end
+    if not HW.isServer() or type(data) ~= "table" then return unpackFn(res) end
+    local list = {}
+    if loadedOk(state) then
+        for _, vehicle in pairs(type(vehicles) == "table" and vehicles or {}) do
+            if type(vehicle) == "table" then list[#list + 1] = vehicle end
+        end
+    end
+    local p = data.hwVorschuss
+    if p ~= nil then
+        if loadedOk(state) then V.vorschussErfuellt(p, data, list)
+        else V.vorschussAbbrechen(p, "Laden fehlgeschlagen (" .. tostring(state) .. ")") end
+    end
+    if data.leaseVehicle == true or data.isFreeOfCharge == true or keinFahrzeugArtikel(data.storeItem) then return unpackFn(res) end
+    if V.isRealFarm(data.ownerFarmId) then
+        local fahrzeuge = {}
+        for _, vehicle in ipairs(list) do
+            if not V.istPalette(vehicle) then fahrzeuge[#fahrzeuge + 1] = vehicle end
+        end
+        local preis = tonumber(data.price) or 0
+        for _, vehicle in ipairs(fahrzeuge) do
+            -- mehrere Fahrzeuge in einem Kauf: Preis gleichmaessig aufteilen
+            V.fireBought(data.ownerFarmId, vehicle, preis / #fahrzeuge)
         end
     end
     return unpackFn(res)
@@ -140,7 +167,8 @@ local function sellHook(orig, event, connection, ...)
         local okC, erlaubt, textKey, a, b, c = pcall(V.sellCheck, farmId, vehicle, schaetzung)
         if okC and erlaubt == false then
             HW.log("core", string.format("Verkauf abgelehnt: Hof %s (%s)", tostring(farmId), tostring(textKey)))
-            if textKey ~= nil then HW.notify(farmId, "wichtig", textKey, a, b, c) end
+            -- Antwort auf einen Klick: nur an den Spieler, der verkaufen wollte
+            if textKey ~= nil then HW.notifyTo(connection, farmId, "fenster", textKey, a, b, c) end
             -- dem Spieler-PC antworten, damit sein Verkaufsfenster nicht haengt (Bauart wie ServerRules beim Kauf; UNGETESTET)
             -- Die Antwort braucht fuenf Werte (Zustand, Preis, Direktverkauf, Eigentum, Hof) - so baut sie auch
             -- FS25_ObjectStorageVisuals. Fehlt der Zustand im Spiel, wird nichts geschickt (die Meldung oben reicht).
@@ -186,6 +214,11 @@ end
 
 -- Phase 3. Mehrfach aufrufbar. Nur auf dem Server noetig (G0 Punkt 5 und 9), auf Clients wird nichts gesetzt.
 function V.install()
+    -- der Dispo (Client und Server) haengt sich hier mit ein
+    if HW.dispo ~= nil and type(HW.dispo.install) == "function" then
+        local ok, err = pcall(HW.dispo.install)
+        if not ok then HW.warnOnce("dispoinstall", "Dispo nicht angebunden: " .. tostring(err)) end
+    end
     if V.hooked then return true end
     if not HW.isServer() then return false end
     local okB = type(BuyVehicleData) == "table" and HW.hooks.wrap(BuyVehicleData, "onBought", "vehicles", onBoughtHook,
@@ -193,8 +226,18 @@ function V.install()
     local okS = type(SellVehicleEvent) == "table" and HW.hooks.wrap(SellVehicleEvent, "run", "vehicles", sellHook,
         { label = "SellVehicleEvent.run" })
     local okF = type(Farm) == "table" and HW.hooks.wrap(Farm, "changeBalance", "vehicles", balanceHook,
-        { label = "Farm.changeBalance" })
+        { label = "Farm.changeBalance", lean = true })
     V.hooked = (okB and okS and okF) == true
+    -- finanzierter Kauf: Kauf-Ereignis und Ladebeginn
+    local okE = type(BuyVehicleEvent) == "table" and type(BuyVehicleEvent.run) == "function"
+        and HW.hooks.wrap(BuyVehicleEvent, "run", "vehicles", V.buyEventHook, { label = "BuyVehicleEvent.run" })
+    local okL = type(BuyVehicleData) == "table" and type(BuyVehicleData.buy) == "function"
+        and HW.hooks.wrap(BuyVehicleData, "buy", "vehicles", V.buyStartHook, { label = "BuyVehicleData.buy" })
+    V.vorschussBereit = (okB and okE and okL) == true
+    if not V.vorschussBereit then
+        HW.log("core", string.format("Finanzierter Kauf nicht moeglich (Kauf=%s Ereignis=%s Laden=%s)",
+            tostring(okB), tostring(okE), tostring(okL)))
+    end
     if not V.hooked then
         HW.warnOnce("vehicleshook", string.format("HW.vehicles: Andockstellen unvollstaendig (Kauf=%s Verkauf=%s Konto=%s)",
             tostring(okB), tostring(okS), tostring(okF)))
@@ -273,6 +316,7 @@ function V.setSellConfirm(modulId, fn)
         if HW.state() ~= "normal" or (HW.modules[modulId] ~= nil and not HW.isModuleOn(modulId)) then return nil end
         return fn(vehicle, erloes)
     end
+    if V.confirmGewuenscht then V.installSellConfirm() end
     return true
 end
 
@@ -289,6 +333,8 @@ end
 -- Phase 3, nur Client (auch Einzelspieler). Mehrfach aufrufbar.
 function V.installSellConfirm()
     if V.confirmHooked or g_dedicatedServer ~= nil then return V.confirmHooked == true end
+    V.confirmGewuenscht = true
+    if V.sellConfirm == nil then return false end       -- erst wickeln, wenn ein Pruefer angemeldet ist
     if type(Connection) ~= "table" or type(Connection.sendEvent) ~= "function" then
         HW.warnOnce("sellconfirm", "Verkaufs-Bestaetigung: Connection.sendEvent nicht gefunden - kein Fenster vor dem Verkauf (der Server prueft trotzdem)")
         return false
@@ -403,10 +449,35 @@ end
 -- C, je Frame: Aufgaben, die erst NACH dem laufenden Aufruf des Spiels dran sind (das Spiel oeffnet sein
 -- Warte-Fenster rund um das Senden des Verkaufs; eine Absage im selben Augenblick kaeme zu frueh)
 V.later = {}
+V.WACHHUND_MS = 500
+V.frage = nil       -- offenes Bestaetigungsfenster: { e, erledigt, weg }
+
+-- Das Spiel schliesst Fenster manchmal ohne Rueckruf (alle Dialoge zu, Bildschirmwechsel). Dann gilt das als Nein -
+-- sonst haengt jeder weitere Verkauf in der Warteschlange (pk-05).
+local function wachhund(dt)
+    local f = V.frage
+    if f == nil then return end
+    local dlg = type(YesNoDialog) == "table" and YesNoDialog.INSTANCE or nil
+    if type(dlg) ~= "table" or dlg.isOpen == nil then return end
+    if dlg.isOpen == true then f.weg = 0 return end
+    f.weg = f.weg + dt
+    if f.weg < V.WACHHUND_MS then return end
+    f.erledigt = true
+    V.frage = nil
+    HW.log("core", "Verkaufs-Bestaetigung: Fenster wurde ohne Antwort geschlossen - Verkauf abgebrochen")
+    V.sellAbort(f.e, HW.menu.text("hw_core_verkauf_abbruch"))
+    V.confirmNext()
+end
+
+-- je Frame auf Server und Spieler-PC
 function V.update(dt)
+    dt = tonumber(dt) or 0
+    V.vorschussZeit(dt)
+    if HW.shop ~= nil and type(HW.shop.update) == "function" then HW.shop.update(dt) end
+    wachhund(dt)
     local w = V.absage
     if w ~= nil then
-        w.zeit = w.zeit + (tonumber(dt) or 0)
+        w.zeit = w.zeit + dt
         if w.textTausch ~= nil and not w.gezeigt then w.gezeigt, w.weg = true, "Text " .. tostring(w.textTausch) end
         if w.zeit >= V.ABSAGE_MS then absageEnde(true) end
     end
@@ -434,7 +505,12 @@ function V.confirmNext()
         end
         return
     end
+    local frage = { e = e, erledigt = false, weg = 0 }
+    V.frage = frage
     YesNoDialog.show(function(yes)
+        if frage.erledigt then return end
+        frage.erledigt = true
+        V.frage = nil
         if not yes then
             HW.log("core", "Verkauf abgebrochen (Bestaetigungsfenster)")
             V.sellAbort(e, HW.menu.text("hw_core_verkauf_abbruch"))
@@ -580,22 +656,35 @@ function V.resolveItem(xmlFilename)
     return item
 end
 
--- SC: Preis eines neuen Fahrzeugs laut Laden, mit der gewaehlten Ausstattung. nil, wenn es das Fahrzeug nicht gibt.
--- Der Server rechnet immer selbst und nimmt nie einen Preis vom Spieler-PC.
+-- SC: nur Fahrzeuge aus dem Laden sind finanzierbar (MP-11b): Art Fahrzeug, neu gekauft nur sichtbare Artikel
+function V.finanzierbar(item, angebot)
+    if type(item) ~= "table" or keinFahrzeugArtikel(item) then return false end
+    if angebot == nil and item.showInStore == false then return false end
+    return true
+end
+
+-- SC: Preis eines Fahrzeugs wie der Laden des Spiels (getBuyPrice, mit Ausstattung; angebot = Gebrauchtangebot).
+-- nil, wenn es das Fahrzeug nicht gibt. Der Server rechnet immer selbst und nimmt nie einen Preis vom Spieler-PC.
 -- streng = true (Server, vor einer Finanzierung): die Ausstattung muss aus Name -> ganze Zahl bestehen, und ein
--- Fehler der Preisberechnung fuehrt zu nil statt zum Grundpreis (Durchsicht M9). Dritter Rueckgabewert bei nil:
--- der Grund fuers Log ("artikel", "ausstattung", "preis").
-function V.priceOf(xmlFilename, configurations, streng)
+-- Fehler der Preisberechnung fuehrt zu nil statt zum Grundpreis. Dritter Rueckgabewert bei nil: der Grund furs Log
+-- ("artikel", "ausstattung", "preis").
+function V.priceOf(xmlFilename, configurations, streng, angebot)
     local item, price = V.resolveItem(xmlFilename), nil
-    if item == nil then return nil, nil, "artikel" end
+    if item == nil or (streng and not V.finanzierbar(item, angebot)) then return nil, nil, "artikel" end
     if streng and not V.configOk(item, configurations) then return nil, nil, "ausstattung" end
     local okP = pcall(function()
-        if StoreItemUtil ~= nil and StoreItemUtil.getDefaultPrice ~= nil then
+        local eco = g_currentMission ~= nil and g_currentMission.economyManager or nil
+        if eco ~= nil and type(eco.getBuyPrice) == "function" then
+            price = eco:getBuyPrice(item, configurations or {}, angebot)
+        elseif angebot ~= nil then
+            price = angebot.price
+        elseif StoreItemUtil ~= nil and StoreItemUtil.getDefaultPrice ~= nil then
             price = StoreItemUtil.getDefaultPrice(item, configurations or {})
         end
     end)
-    if streng and not okP and next(configurations or {}) ~= nil then return nil, nil, "preis" end
-    price = tonumber(price) or tonumber(item.price)
+    if streng and not okP and (angebot ~= nil or next(configurations or {}) ~= nil) then return nil, nil, "preis" end
+    price = tonumber(price)
+    if price == nil and angebot == nil then price = tonumber(item.price) end
     if price == nil then return nil, nil, "preis" end
     return math.floor(price + 0.5), item
 end
@@ -675,115 +764,275 @@ function V.findSale(item, wahl)
     return found, sys
 end
 
--- S: Gebrauchtangebot aus der Liste des Haendlers nehmen (so macht es auch FS25_ServerRules mit eigenen Angeboten)
-function V.removeSale(angebot)
-    local ok = pcall(function()
-        local sys = g_currentMission.vehicleSaleSystem
-        if type(sys.removeSale) == "function" then
-            sys:removeSale(angebot)
-        else
-            for i = #sys.items, 1, -1 do
-                if sys.items[i] == angebot then table.remove(sys.items, i) end
+-- ------------------------------------------------------------------ Vorschuss (finanzierter Kauf)
+-- Die Bank schreibt dem Hof den Kreditbetrag gut, der Spieler-PC loest danach den NORMALEN Kauf des Kauffensters aus
+-- (Farbe und Kennzeichen wie gewaehlt, das Spiel meldet den Kauf selbst). Der Kern merkt sich die Gutschrift und
+-- ordnet ihr genau EINEN Kauf zu:
+--   HW.vehicles.vorschussOeffnen(def) -> p | nil, grund                                                     S
+--     def = { farmId, betrag, art, item, preis, saleId, conn, nr, onKauf = fn(p, data, vehicles),
+--             onAbbruch = fn(p, grund), vertrag = beliebig }
+--     grund: "laeuft" (Hof hat schon einen) | "angebot" (Gebrauchtangebot schon vergeben) | "buchung" | "fehler"
+--   onKauf: false oder ein Fehler -> Gutschrift zurueck (der Hof hat dann selbst bezahlt). Die Bank ruft KEIN
+--   fireBought und nimmt kein Gebrauchtangebot aus der Liste (macht beides das Spiel bzw. der Kern).
+-- Jeder Fehlerfall bucht die Gutschrift genau einmal zurueck (Ablehnung, kein Platz, Frist, Storno, Neustart).
+V.vorschuss = { liste = {}, offen = {}, MS = 45000, NACH_START_MS = 60000 }
+local VS = V.vorschuss
+
+-- Gutschrift zurueckbuchen. false = noch nicht moeglich (dann spaeter noch einmal)
+local function zurueck(farmId, betrag, art)
+    local buche = HW.money.bookRueck or HW.money.book
+    local ok, got = pcall(buche, farmId, -betrag, art)
+    if ok and got == -betrag then return true end
+    -- Hof geloescht: es gibt nichts mehr zurueckzubuchen
+    return g_farmManager ~= nil and next(g_farmManager.farms or {}) ~= nil and g_farmManager:getFarmById(farmId) == nil
+end
+
+local function rueckbuchen(farmId, betrag, art, grund)
+    if zurueck(farmId, betrag, art) then
+        HW.log("core", string.format("Vorschuss: Hof %d, %d zurueckgebucht (%s)", farmId, betrag, tostring(grund)))
+    else
+        VS.offen[#VS.offen + 1] = { farmId = farmId, betrag = betrag, art = art }
+        HW.log("core", string.format("WARNUNG Vorschuss: Hof %d, %d noch nicht zurueckbuchbar (%s) - neuer Versuch folgt",
+            farmId, betrag, tostring(grund)))
+    end
+end
+
+local function meldeAbbruch(p, grund)
+    if type(p.onAbbruch) ~= "function" then return end
+    local ok, err = pcall(p.onAbbruch, p, grund)
+    if not ok then HW.warnOnce("vorschussabbruch", "Vorschuss: Rueckruf onAbbruch wirft: " .. tostring(err)) end
+end
+
+-- S: hat der Hof gerade einen finanzierten Kauf offen?
+function V.vorschussOffen(farmId)
+    if VS.liste[farmId] ~= nil then return true end
+    for _, e in ipairs(VS.offen) do
+        if e.farmId == farmId then return true end
+    end
+    return false
+end
+
+function V.vorschussOeffnen(def)
+    if not HW.isServer() or HW.state() ~= "normal" or not V.vorschussBereit then return nil, "fehler" end
+    if type(def) ~= "table" or type(def.art) ~= "string" or type(def.onKauf) ~= "function" or type(def.item) ~= "table"
+        or not V.isRealFarm(def.farmId) then return nil, "fehler" end
+    local betrag, preis = math.floor((tonumber(def.betrag) or 0) + 0.5), tonumber(def.preis)
+    if betrag <= 0 or preis == nil or preis <= 0 or betrag > preis + 1 then return nil, "fehler" end
+    if V.vorschussOffen(def.farmId) then return nil, "laeuft" end
+    if def.saleId ~= nil then
+        for _, q in pairs(VS.liste) do
+            if q.saleId ~= nil and tostring(q.saleId) == tostring(def.saleId) then return nil, "angebot" end
+        end
+    end
+    local got = HW.money.book(def.farmId, betrag, def.art)
+    if got ~= betrag then
+        if type(got) == "number" and got ~= 0 then rueckbuchen(def.farmId, got, def.art, "Teilbetrag") end
+        return nil, "buchung"
+    end
+    local p = { farmId = def.farmId, betrag = betrag, art = def.art, item = def.item, preis = preis, saleId = def.saleId,
+        conn = def.conn, nr = tonumber(def.nr), onKauf = def.onKauf, onAbbruch = def.onAbbruch, vertrag = def.vertrag,
+        rest = VS.MS, belegt = false, gestartet = false }
+    VS.liste[def.farmId] = p
+    HW.log("core", string.format("Vorschuss: Hof %d, %d gutgeschrieben fuer einen Kauf von %d", def.farmId, betrag, preis))
+    return p
+end
+
+-- S: Kauf kam nicht zustande. Mehrfach aufrufbar (der zweite Aufruf tut nichts).
+function V.vorschussAbbrechen(p, grund)
+    if type(p) ~= "table" or VS.liste[p.farmId] ~= p then return false end
+    VS.liste[p.farmId] = nil
+    rueckbuchen(p.farmId, p.betrag, p.art, grund)
+    meldeAbbruch(p, grund)
+    return true
+end
+
+-- S: Kauf ist durch (Fahrzeuge geladen, Preis vom Spiel gebucht): die Bank legt jetzt den Vertrag an.
+function V.vorschussErfuellt(p, data, vehicles)
+    if type(p) ~= "table" or VS.liste[p.farmId] ~= p then return false end
+    if type(vehicles) ~= "table" or #vehicles == 0 then
+        V.vorschussAbbrechen(p, "kein Fahrzeug")
+        return false
+    end
+    VS.liste[p.farmId] = nil
+    local ok, res = pcall(p.onKauf, p, data, vehicles)
+    if ok and res ~= false then return true end
+    if not ok then HW.warnOnce("vorschussvertrag", "Vorschuss: Vertrag nicht angelegt: " .. tostring(res)) end
+    rueckbuchen(p.farmId, p.betrag, p.art, "Vertrag nicht angelegt")
+    meldeAbbruch(p, "Vertrag nicht angelegt")
+    return false
+end
+
+-- S: der Spieler-PC meldet, dass er den Kauf nicht ausgeloest hat (Aktion fz_storno der Bank)
+function V.vorschussStorno(farmId, nr, connection)
+    local p = VS.liste[farmId]
+    if p == nil or p.gestartet then return false end
+    if p.nr ~= nil and tonumber(nr) ~= p.nr then return false end
+    if p.conn ~= nil and connection ~= p.conn then return false end
+    return V.vorschussAbbrechen(p, "Storno vom Spieler-PC")
+end
+
+-- S, je Frame: offene Rueckbuchungen und Fristen
+function V.vorschussZeit(dt)
+    if not HW.isServer() then return end
+    if #VS.offen > 0 and V.hooked then
+        local bleibt = {}
+        for _, e in ipairs(VS.offen) do
+            if zurueck(e.farmId, e.betrag, e.art) then
+                HW.log("core", string.format("Vorschuss: Hof %d, %d nachtraeglich zurueckgebucht", e.farmId, e.betrag))
+            else
+                bleibt[#bleibt + 1] = e
             end
         end
+        VS.offen = bleibt
+    end
+    local faellig = {}
+    for _, p in pairs(VS.liste) do
+        p.rest = p.rest - (tonumber(dt) or 0)
+        if p.rest <= 0 then faellig[#faellig + 1] = p end
+    end
+    for _, p in ipairs(faellig) do V.vorschussAbbrechen(p, p.gestartet and "Fahrzeug laedt nicht" or "Frist") end
+end
+
+-- S: fuer den Spielstand (HWSave): was noch nicht eingeloest ist, wird nach dem Laden zurueckgebucht
+function V.vorschussExport()
+    local list = {}
+    for farmId, p in pairs(VS.liste) do list[#list + 1] = { farmId = farmId, betrag = p.betrag, art = p.art } end
+    for _, e in ipairs(VS.offen) do list[#list + 1] = { farmId = e.farmId, betrag = e.betrag, art = e.art } end
+    table.sort(list, function(a, b) return a.farmId < b.farmId end)
+    return list
+end
+
+function V.vorschussWiederherstellen(list)
+    if not HW.isServer() then return end
+    for _, e in ipairs(type(list) == "table" and list or {}) do
+        if type(e) == "table" then
+            local farmId, betrag = tonumber(e.farmId), tonumber(e.betrag)
+            if farmId ~= nil and betrag ~= nil and betrag > 0 and betrag < 1e9 and type(e.art) == "string" then
+                VS.offen[#VS.offen + 1] = { farmId = farmId, betrag = math.floor(betrag + 0.5), art = e.art }
+                HW.log("core", string.format("Vorschuss: Hof %d, %d aus dem Spielstand - Neustart mitten im Kauf, wird zurueckgebucht",
+                    farmId, betrag))
+            end
+        end
+    end
+end
+
+-- passt der eingegangene Kauf zur Vormerkung? (Hof, Artikel, Preis des Servers, Gebrauchtangebot, Verbindung)
+function V.vorschussPasst(p, data, connection)
+    if type(data) ~= "table" or data.ownerFarmId ~= p.farmId or data.leaseVehicle == true or data.isFreeOfCharge == true then return false end
+    local item = data.storeItem
+    if type(item) ~= "table" or (item ~= p.item and item.xmlFilename ~= p.item.xmlFilename) then return false end
+    if math.abs((tonumber(data.price) or -1e9) - p.preis) > 1 then return false end
+    local saleId = type(data.saleItem) == "table" and data.saleItem.id or nil
+    if (saleId == nil) ~= (p.saleId == nil) or (saleId ~= nil and tostring(saleId) ~= tostring(p.saleId)) then return false end
+    return p.conn == nil or connection == p.conn
+end
+
+-- Haken BuyVehicleEvent.run (nur Server, nur Ereignisse eines Spieler-PCs)
+function V.buyEventHook(orig, event, connection, ...)
+    local data = type(event) == "table" and event.vehicleBuyData or nil
+    local vomClient = connection ~= nil and not (type(connection.getIsServer) == "function" and connection:getIsServer())
+    if not HW.isServer() or not vomClient or type(data) ~= "table" then return orig(event, connection, ...) end
+    local p = VS.liste[data.ownerFarmId]
+    if p == nil then return orig(event, connection, ...) end
+    if not p.belegt and V.vorschussPasst(p, data, connection) then
+        p.belegt = true
+        data.hwVorschuss = p
+        p.rest = math.max(p.rest, VS.NACH_START_MS)
+        local res = { pcall(orig, event, connection, ...) }
+        -- das Spiel hat abgelehnt (Geld, Recht, Ballen/Paletten voll) oder geworfen, bevor es laedt
+        if VS.liste[p.farmId] == p and not p.gestartet then V.vorschussAbbrechen(p, res[1] and "Kauf abgelehnt" or "Fehler beim Kauf") end
+        if not res[1] then error(res[2], 0) end
+        return unpackFn(res, 2)
+    end
+    -- ein anderer Kauf desselben Hofs: nicht mit dem Vorschuss (beim Laden ist der finanzierte Preis noch offen)
+    local farm = g_farmManager ~= nil and g_farmManager:getFarmById(p.farmId) or nil
+    local reserve = p.gestartet and p.preis or p.betrag
+    if farm ~= nil and (tonumber(farm.money) or 0) - reserve < (tonumber(data.price) or 0) then
+        if type(BuyVehicleEvent.newServerToClient) == "function" and BuyVehicleEvent.STATE_NOT_ENOUGH_MONEY ~= nil then
+            local ok, err = pcall(function()
+                connection:sendEvent(BuyVehicleEvent.newServerToClient(BuyVehicleEvent.STATE_NOT_ENOUGH_MONEY, data))
+            end)
+            if not ok then HW.warnOnce("vorschussantwort", "Vorschuss: Absage an den Spieler-PC nicht sendbar: " .. tostring(err)) end
+        end
+        HW.log("core", string.format("Vorschuss: Kauf von Hof %d abgewiesen (reicht nur mit dem Geld der Bank)", p.farmId))
+        return
+    end
+    return orig(event, connection, ...)
+end
+
+-- Haken BuyVehicleData.buy: das Spiel beginnt wirklich zu laden
+function V.buyStartHook(orig, data, ...)
+    if type(data) == "table" and data.hwVorschuss ~= nil then data.hwVorschuss.gestartet = true end
+    return orig(data, ...)
+end
+
+-- ------------------------------------------------------------------ Verwertbarkeit (Bank)
+local ZUG_KATEGORIE = { tractorss = true, tractorsm = true, tractorsl = true, trucks = true }
+local KEIN_ZUG = { cars = true, miscdrivables = true, wheelloadervehicles = true, skidsteervehicles = true,
+    frontloadervehicles = true, teleloadervehicles = true, forklifts = true, harvesters = true, forageharvesters = true,
+    cottonharvesters = true, beetharvesters = true, vegetableharvesters = true, potatoharvesting = true,
+    grapeharvesters = true, oliveharvesters = true, sugarcaneharvesters = true, riceharvesters = true, peaharvesters = true,
+    greenbeanharvesters = true, spinachharvesters = true, sprayers = true, mowers = true, forestryharvesters = true,
+    forestryforwarders = true, forestryexcavators = true, woodchippers = true }
+local ZUG_KUPPLUNG = { "implement", "trailer", "trailerLow", "semitrailer" }
+
+local function kategorien(vehicle)
+    local kats = {}
+    local item = nil
+    pcall(function() item = g_storeManager:getItemByXMLFilename(vehicle.configFileName) end)
+    if type(item) ~= "table" then return kats, nil end
+    local function nimm(text)
+        for wort in string.gmatch(string.lower(tostring(text or "")), "%S+") do kats[#kats + 1] = wort end
+    end
+    nimm(item.categoryName)
+    for _, name in ipairs(type(item.categoryNames) == "table" and item.categoryNames or {}) do nimm(name) end
+    return kats, item
+end
+
+local function hatZugkupplung(vehicle)
+    local spec = vehicle.spec_attacherJoints
+    if type(spec) ~= "table" or type(spec.attacherJoints) ~= "table" then return false end
+    local gut = {}
+    for _, name in ipairs(ZUG_KUPPLUNG) do
+        gut[name] = true
+        local wert = type(AttacherJoints) == "table" and AttacherJoints["JOINTTYPE_" .. string.upper(name)] or nil
+        if wert ~= nil then gut[wert] = true end
+    end
+    for _, joint in pairs(spec.attacherJoints) do
+        if type(joint) == "table" and joint.jointType ~= nil and gut[joint.jointType] then return true end
+    end
+    return false
+end
+
+-- SC: Zugfahrzeug (die Bank nimmt das letzte nie): motorisiert und fahrbar, dazu Traktor oder Lkw, oder eine
+-- Anhaengekupplung / Dreipunkt. Radlader, Teleskoplader, Pkw, Quads und Erntemaschinen zaehlen nicht.
+function V.istZugfahrzeug(vehicle)
+    if type(vehicle) ~= "table" or vehicle.spec_motorized == nil or vehicle.spec_drivable == nil then return false end
+    local kats = kategorien(vehicle)
+    for _, kat in ipairs(kats) do
+        if ZUG_KATEGORIE[kat] then return true end
+    end
+    for _, kat in ipairs(kats) do
+        if KEIN_ZUG[kat] then return false end
+    end
+    return hatZugkupplung(vehicle)
+end
+
+-- SC: darf die Bank dieses Fahrzeug pfaenden bzw. als Sicherheit zaehlen? Eigentum eines echten Hofs, verkaufbar;
+-- keine Palette, kein Ballen, kein Zug, nichts Geliehenes oder Gemietetes.
+function V.verwertbar(vehicle)
+    if type(vehicle) ~= "table" or V.istPalette(vehicle) then return false end
+    if vehicle.spec_locomotive ~= nil or vehicle.spec_splineVehicle ~= nil or vehicle.trainSystem ~= nil then return false end
+    local ok, res = pcall(function()
+        if vehicle.isDeleted == true or (type(vehicle.getIsBeingDeleted) == "function" and vehicle:getIsBeingDeleted()) then return false end
+        if not V.isRealFarm(ownerOf(vehicle)) then return false end
+        if type(VehiclePropertyState) == "table" and vehicle.propertyState ~= nil and vehicle.propertyState ~= VehiclePropertyState.OWNED then return false end
+        local _, item = kategorien(vehicle)
+        if keinFahrzeugArtikel(item) then return false end
+        if type(vehicle.getCanBeSold) == "function" and vehicle:getCanBeSold() == false then return false end
+        return true
     end)
-    return ok
-end
-
--- S: ein neues Fahrzeug fuer den Hof am Haendler bereitstellen, OHNE Buchung (die macht der Aufrufer).
--- Weg wie RedTapes Leihfahrzeuge (Scheme.lua:350-372): VehicleLoadingData mit Ladeplatz am Laden.
--- cb(ok, vehicles) kommt spaeter, wenn das Fahrzeug geladen ist (oder nicht, z. B. kein Platz am Haendler).
--- Liefert true, wenn das Laden begonnen hat. Im Spiel gesehen (0.3.94): Neufahrzeug steht beim Haendler.
--- angebot = Gebrauchtangebot des Haendlers: Das Fahrzeug bekommt dessen Zustand (Betriebsstunden, Alter, Schaden,
--- Lack). UNGETESTET im Spiel: der Zustand.
-function V.deliver(farmId, xmlFilename, configurations, cb, angebot)
-    if not HW.isServer() or HW.state() ~= "normal" or not V.isRealFarm(farmId) then return false end
-    local _, item = V.priceOf(xmlFilename, nil)
-    if item == nil or VehicleLoadingData == nil then return false end
-    local function versuch(mitAngebot)
-        local started = false
-        local ok, err = pcall(function()
-            local data = VehicleLoadingData.new()
-            data:setFilename(item.xmlFilename or xmlFilename)
-            if not data.isValid then return end
-            local cfg = {}
-            pcall(function() StoreItemUtil.loadSpecsFromXML(item) end)
-            -- nur Name -> Zahl: alles andere (z. B. die Tabellen in boughtConfigurations eines Gebrauchtangebots) laesst
-            -- das Spiel beim Laden abstuerzen (Lauf 0.3.95: Vehicle.lua:651 "attempt to compare number < table")
-            for key, v in pairs(item.defaultConfigurationIds or {}) do if type(v) == "number" then cfg[key] = v end end
-            for key, v in pairs(configurations or {}) do if type(v) == "number" then cfg[key] = v end end
-            data:setConfigurations(cfg)
-            data:setLoadingPlace(g_currentMission.storeSpawnPlaces, g_currentMission.usedStorePlaces)
-            data:setPropertyState(VehiclePropertyState.OWNED)
-            data:setOwnerFarmId(farmId)
-            if mitAngebot and type(data.setSaleItem) == "function" then data:setSaleItem(angebot) end
-            data:load(function(_, vehicles, state)
-                local list = {}
-                for _, vehicle in pairs(vehicles or {}) do list[#list + 1] = vehicle end
-                local good = loadedOk(state) and #list > 0
-                if not good then
-                    for _, vehicle in ipairs(list) do pcall(function() vehicle:delete() end) end
-                end
-                if good and angebot ~= nil then
-                    -- Mit setSaleItem setzt das Spiel Stunden, Alter, Schaden und Lack selbst (belegt: VehicleLoadingData,
-                    -- Wearable.onSaleItemSet) - dann nichts dazutun, sonst zaehlt es doppelt. Ohne die Uebergabe selbst setzen.
-                    -- setWearTotalAmount gibt es in LS25 nicht (Recherche 20.12.2026): Lack ueber addWearAmount.
-                    for _, vehicle in ipairs(list) do
-                        if not mitAngebot then
-                            pcall(function() vehicle.operatingTime = tonumber(angebot.operatingTime) or 0 end)
-                            pcall(function() vehicle.age = tonumber(angebot.age) or 0 end)
-                            pcall(function() vehicle:setDamageAmount(tonumber(angebot.damage) or 0, true) end)
-                            pcall(function() vehicle:addWearAmount(tonumber(angebot.wear) or 0, true) end)
-                        end
-                        local schaden, lack = nil, nil
-                        pcall(function() schaden = vehicle:getDamageAmount() end)
-                        pcall(function() lack = vehicle:getWearTotalAmount() end)
-                        HW.log("core", string.format("Gebrauchtfahrzeug ausgeliefert (%s): Stunden %s (Angebot %s), Alter %s (%s), Schaden %s (%s), Lack %s (%s)",
-                            mitAngebot and "Zustand vom Spiel gesetzt" or "Zustand selbst gesetzt",
-                            tostring(math.floor((tonumber(vehicle.operatingTime) or 0) / 3600000 * 10) / 10), tostring(math.floor((tonumber(angebot.operatingTime) or 0) / 3600000 * 10) / 10),
-                            tostring(vehicle.age), tostring(angebot.age), tostring(schaden), tostring(angebot.damage), tostring(lack), tostring(angebot.wear)))
-                    end
-                end
-                local okCb, errCb = pcall(cb, good, list)
-                if not okCb then HW.warnOnce("deliver", "Auslieferung: Rueckruf wirft: " .. tostring(errCb)) end
-            end, V, {})
-            started = true
-        end)
-        -- jedes Mal ins Log (nicht nur einmal je Sitzung): die Zeile ist der Beleg fuer die Ursache
-        if not ok then HW.log("core", "WARNUNG Auslieferung nicht moeglich" .. (mitAngebot and " (mit Uebergabe des Gebrauchtangebots an das Spiel)" or "") .. ": " .. tostring(err)) end
-        return started
-    end
-    -- Gebrauchtangebot: kennt das Spiel eine eigene Uebergabe (setSaleItem), zuerst damit; wirft das, ohne sie
-    if angebot ~= nil and type(VehicleLoadingData.setSaleItem) == "function" and type(angebot.boughtConfigurations) == "table" then
-        if versuch(true) then return true end
-    end
-    return versuch(false)
-end
-
--- S: Ausstattung eines Gebrauchtangebots als Name -> Nummer (so laedt das Spiel). Ein Angebot fuehrt KEIN Feld
--- "configurations" (Recherche 20.12.2026): Es hat "boughtConfigurations" (Name -> { Nummer = gekauft }) und
--- "configSetIndex" (Ausstattungspaket des Artikels). Gebaut wie das Kauffenster des Spiels: erst das Paket, dann je
--- Name die gekaufte Nummer (bei mehreren die kleinste, damit das Ergebnis feststeht).
-function V.saleConfig(angebot, item)
-    local cfg = {}
-    if type(angebot) ~= "table" then return cfg end
-    local function nimm(quelle)
-        for key, v in pairs(type(quelle) == "table" and quelle or {}) do
-            if type(key) == "string" and type(v) == "number" and v >= 1 and v == math.floor(v) then cfg[key] = v end
-        end
-    end
-    pcall(function() nimm(item.configurationSets[angebot.configSetIndex].configurations) end)
-    nimm(angebot.configurations)        -- aeltere Spielversion oder Angebot einer anderen Mod
-    for key, gekauft in pairs(type(angebot.boughtConfigurations) == "table" and angebot.boughtConfigurations or {}) do
-        if type(key) == "string" and type(gekauft) == "table" then
-            local nummer = nil
-            for index, wert in pairs(gekauft) do
-                if wert and type(index) == "number" and index >= 1 and (nummer == nil or index < nummer) then nummer = index end
-            end
-            if nummer ~= nil then cfg[key] = nummer end
-        end
-    end
-    return cfg
+    return ok and res == true
 end
 
 -- S, vor der Annahme eines Leihprogramms: alle Pfade muessen im Shop bekannt sein.

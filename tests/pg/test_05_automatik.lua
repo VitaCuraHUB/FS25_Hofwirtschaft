@@ -10,7 +10,7 @@ local function neu(opts)
     opts.afterCore = Stub.pgAfterCore
     opts.pg = true
     reloadMod(opts)
-    if not opts.keepFiles then Stub.pgLeihliste(GRUND) end
+    if not opts.keepFiles then Stub.pgListe(GRUND) end
     Stub.pgShop(SHOP)
     Stub.pgFruechte({ "WHEAT", "BARLEY" })
     for uid in pairs(opts.bekannt or {}) do Stub.pg.bekannt[uid] = true end
@@ -66,35 +66,54 @@ bisMonatImJahr(12)
 T.eq(farm1().money, 100000, "P9 ohne Tiere: nichts")
 
 -- ------------------------------------------------------------------ P11 Agrardiesel
+-- Tankrechnungen werden beim Bezahlen selbst gezaehlt: Zapfsaeule ("other"/finance_purchaseFuel) und Helfer-Tanken
+local zapf = MoneyType.register("other", "finance_purchaseFuel")
+local sonst = MoneyType.register("other", "finance_other")
+local helfer = MoneyType.PURCHASE_FUEL or MoneyType.register("purchaseFuel", "finance_purchaseFuel")
+local function tanken(betrag, art) g_currentMission:addMoney(-betrag, 1, art, true) end
 neu()
 sch = Stub.pgAnnehmen(Stub.pgAngebot(1172, 3), 1)
-local rt = g_currentMission.RedTape
-rt.TaxSystem.lineItems[1] = { [5] = { { statistic = "purchaseFuel", amount = -6000 } }, [8] = { { statistic = "purchaseFuel", amount = -4000 }, { statistic = "wagePayment", amount = -999 } } }
+Stub.nextMonth()
+tanken(6000, zapf)
+Stub.nextMonth(); Stub.nextMonth()
+tanken(4000, helfer)
+tanken(999, sonst)                                      -- kein Diesel
+T.eq(farm1().money, 100000 - 10999, "die Tankrechnungen selbst bleiben unveraendert")
 bisMonatImJahr(12)
-T.eq(farm1().money, 100000 + 1500, "P11: 15 Prozent von 10.000 = 1.500")
+T.eq(farm1().money, 100000 - 10999 + 1500, "P11: 15 Prozent von 10.000 = 1.500")
 neu()
 sch = Stub.pgAnnehmen(Stub.pgAngebot(1172, 3), 1)
-g_currentMission.RedTape.TaxSystem.lineItems[1] = { [5] = { { statistic = "purchaseFuel", amount = -200000 } } }
+Stub.nextMonth()
+farm1().money = 1000000
+tanken(200000, zapf)
 bisMonatImJahr(12)
-T.eq(farm1().money, 100000 + 5000, "P11: hoechstens 5.000")
+T.eq(farm1().money, 1000000 - 200000 + 5000, "P11: hoechstens 5.000")
+neu()
+farm1().money = 1000000
+tanken(6000, zapf)                                      -- vor der Annahme im selben Monat
+Stub.nextMonth()
+sch = Stub.pgAnnehmen(Stub.pgAngebot(1172, 3), 1)       -- ab jetzt zaehlt es
+tanken(2000, zapf)
+bisMonatImJahr(12)
+T.eq(farm1().money, 1000000 - 8000 + 300, "P11: gezaehlt wird ab dem Monat der Annahme")
 
 -- ------------------------------------------------------------------ P8 Maschinen-Zuschuss
 neu()
 HW.vehicles.fireBought(1, fahrzeug("klein"), 3000)
 T.eq(#PG.hof(1).p8.kaeufe, 0, "unter 5.000 kein Anspruch")
 HW.vehicles.fireBought(1, fahrzeug("vx", "Traktor X"), 100000)
-T.eq(#PG.hof(1).p8.kaeufe, 1, "Kauf wird vorgemerkt"); T.ok(hat("sammel:hw_pg_msg_p8_moeglich"), "Hinweis: Zuschuss moeglich")
+T.eq(#PG.hof(1).p8.kaeufe, 1, "Kauf wird vorgemerkt"); T.ok(hat("hinweis:hw_pg_msg_p8_moeglich"), "Hinweis: Zuschuss moeglich")
 local rows = HW.menu.collect(1)
 local zeile = false
 local aktion = nil
-for _, sec in ipairs(rows) do if sec.modul == "pg" then for _, r in ipairs(sec.rows) do if r[2] == "Traktor X" then zeile = true; aktion = r.aktion; end end end end
+for _, sec in ipairs(rows) do if sec.modul == "pg" then for _, r in ipairs(sec.rows) do if r[1] == "Traktor X" then zeile = true; aktion = r.aktion; end end end end
 T.ok(zeile, "Menue zeigt den moeglichen Zuschuss"); T.eq(aktion, "p8_beantragen", "die Zeile traegt den Antrag als Aktion")
 T.eq(#HW.due.collect(1), 1, "B12: Antragsfrist steht in den Faelligkeiten")
 local ok = HW.modules.pg.onAction(1, "p8_beantragen", { uid = "unbekannt" }, false)
 T.ok(not ok, "unbekannte Maschine: kein Zuschuss")
 ok = HW.modules.pg.onAction(1, "p8_beantragen", { uid = "vx" }, false)
 T.ok(ok, "Antrag bewilligt"); T.eq(farm1().money, 100000 + 20000, "20 Prozent von 100.000")
-T.eq(#PG.hof(1).p8.halt, 1, "Haltefrist laeuft"); T.ok(hat("wichtig:hw_pg_msg_p8_bewilligt"), "Meldung nennt Haltefrist")
+T.eq(#PG.hof(1).p8.halt, 1, "Haltefrist laeuft"); T.ok(hat("hinweis:hw_pg_msg_p8_bewilligt"), "Meldung nennt Haltefrist")
 HW.vehicles.fireBought(1, fahrzeug("vy"), 100000)
 ok = HW.modules.pg.onAction(1, "p8_beantragen", { uid = "vy" }, false)
 T.ok(not ok, "ein Zuschuss je Jahr"); T.ok(hat("hw_pg_msg_p8_jahr"), "Meldung: ein Zuschuss je Jahr")
@@ -107,7 +126,7 @@ for _ = 1, 12 do Stub.nextMonth() end
 local geld0 = farm1().money
 HW.vehicles.fireSold(1, fahrzeug("vx", "Traktor X"), 50000)
 T.eq(farm1().money, geld0 - 10000, "Verkauf nach 12 von 24 Monaten: 10.000 zurueck")
-T.ok(hat("wichtig:hw_pg_msg_p8_rueckzahlung"), "Rueckzahlung wird im Verkaufsmoment eingeblendet")
+T.ok(hat("hinweis:hw_pg_msg_p8_rueckzahlung"), "Rueckzahlung wird im Verkaufsmoment eingeblendet")
 T.eq(#PG.hof(1).p8.halt, 0, "Haltefrist erledigt")
 T.eq(PG.hof(1).jahr[HW.yearOf()].rueck, -10000, "Jahreszeile Rueckzahlung negativ")
 -- im neuen Jahr wieder moeglich; Frist: Antrag nach Ablauf zu
@@ -125,7 +144,7 @@ T.eq(#PG.hof(1).p8.halt, 0, "nach 24 Monaten ist die Haltefrist vorbei")
 geld0 = farm1().money
 HW.vehicles.fireSold(1, fahrzeug("va"), 50000)
 T.eq(farm1().money, geld0, "Verkauf nach der Haltefrist: nichts zurueck")
--- Prämien-Deckel
+-- Praemien-Deckel
 neu()
 HW.money.deckel[1] = { [HW.yearOf()] = { praemie = 55000 } }
 HW.vehicles.fireBought(1, fahrzeug("vd"), 100000)

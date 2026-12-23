@@ -196,20 +196,23 @@ end
 
 -- ------------------------------------------------------------------ R3 Fruchtvielfalt
 
+-- Dauergruenland und Dauerkulturen sind kein Acker: sie zaehlen weder zur Flaeche noch als Fruchtart.
+C.GRUENLAND = { GRASS = true, MEADOW = true, ALFALFA = true, CLOVER = true }
+C.DAUERKULTUR = { GRAPE = true, OLIVE = true }
+C.GRUENLAND_FREI = 0.75      -- ueber diesem Gruenland-Anteil gilt die Fruchtvielfalt gar nicht
+
 -- felder[i] = { ha = , fruit = { [monat] = { name = "WHEAT" } } }; Fenster = die `fensterMonate` Monate bis monat
--- liefert { ackerHa, arten, artenListe, groesste, groessteHa, anteil (0..1) }
+-- liefert { ackerHa, gruenHa, gesamtHa, arten, artenListe, groesste, groessteHa, anteil (0..1) }
 function C.r3Messen(felder, monat, fensterMonate)
-    local ackerHa = 0
+    local ackerHa, gruenHa, gesamtHa = 0, 0, 0
     local gesehen = {}
     local haJeFrucht = {}
     for _, f in ipairs(felder or {}) do
         local ha = f.ha or 0
-        ackerHa = ackerHa + ha
         local zaehler, letzter = {}, {}
         for m = monat - (fensterMonate or 12) + 1, monat do
             local e = (f.fruit or {})[m]
             if e ~= nil and e.name ~= nil and e.name ~= "" then
-                gesehen[e.name] = true
                 zaehler[e.name] = (zaehler[e.name] or 0) + 1
                 letzter[e.name] = m
             end
@@ -221,7 +224,18 @@ function C.r3Messen(felder, monat, fensterMonate)
                 haupt, bestN, bestM = name, n, letzter[name]
             end
         end
-        if haupt ~= nil then haJeFrucht[haupt] = (haJeFrucht[haupt] or 0) + ha end
+        gesamtHa = gesamtHa + ha
+        local art = haupt ~= nil and string.upper(haupt) or ""
+        if C.GRUENLAND[art] then
+            gruenHa = gruenHa + ha
+        elseif not C.DAUERKULTUR[art] then
+            ackerHa = ackerHa + ha
+            if haupt ~= nil then haJeFrucht[haupt] = (haJeFrucht[haupt] or 0) + ha end
+            for name in pairs(zaehler) do
+                local u = string.upper(name)
+                if not C.GRUENLAND[u] and not C.DAUERKULTUR[u] then gesehen[name] = true end
+            end
+        end
     end
     local liste = {}
     for name in pairs(gesehen) do liste[#liste + 1] = name end
@@ -233,11 +247,13 @@ function C.r3Messen(felder, monat, fensterMonate)
     end
     local anteil = 0
     if ackerHa > 0 then anteil = groessteHa / ackerHa end
-    return { ackerHa = ackerHa, arten = #liste, artenListe = liste, groesste = groesste, groessteHa = groessteHa, anteil = anteil }
+    return { ackerHa = ackerHa, gruenHa = gruenHa, gesamtHa = gesamtHa, arten = #liste, artenListe = liste, groesste = groesste,
+        groessteHa = groessteHa, anteil = anteil }
 end
 
--- p = { minHa, minArten, maxAnteilProzent }; liefert gilt (bool), verstoss (bool), grund ("arten"|"anteil"|nil)
+-- p = { minHa, minArten, maxAnteilProzent }; liefert gilt (bool), verstoss (bool), grund ("arten"|"anteil"|"gruenland"|nil)
 function C.r3Verstoss(m, p)
+    if (m.gesamtHa or 0) > 0 and (m.gruenHa or 0) > m.gesamtHa * C.GRUENLAND_FREI then return false, false, "gruenland" end
     if m.ackerHa < (p.minHa or 30) then return false, false, nil end
     if m.arten < (p.minArten or 3) then return true, true, "arten" end
     if m.anteil * 100 > (p.maxAnteilProzent or 75) then return true, true, "anteil" end
@@ -251,9 +267,11 @@ C.WINTERBEDECKUNG = { GRASS = true, MEADOW = true, ALFALFA = true, CLOVER = true
 
 -- name: Frucht auf dem Feld (nil = nichts), state/maxErnte: Wachstumsstufe und letzte erntbare Stufe (nil = unbekannt).
 -- Verdorrte Frucht (state > maxErnte) bedeckt nicht. Ungepfluegte Stoppel zaehlt nicht (nicht erkennbar).
-function C.istWinterbedeckung(name, state, maxErnte)
+-- Gruenland behaelt auch gemaeht seine Narbe und bedeckt immer (ausser verdorrt).
+function C.istWinterbedeckung(name, state, maxErnte, verdorrt)
     if type(name) ~= "string" or name == "" then return false end
     if not C.WINTERBEDECKUNG[string.upper(name)] then return false end
+    if C.GRUENLAND[string.upper(name)] then return verdorrt == nil or state ~= verdorrt end
     if state ~= nil and maxErnte ~= nil and state > maxErnte then return false end
     return true
 end
@@ -359,6 +377,7 @@ function C.r6Lauf(fahrzeuge, st, monat, p)
         local uids = {}
         for uid in pairs(st.warn) do uids[#uids + 1] = uid end
         table.sort(uids, function(a, b) return tostring(a) < tostring(b) end)
+        -- niemand vom Hof war da: kein Bussgeld, die Verwarnung verfaellt, naechste HU prueft neu
         -- teuerste zuerst, damit der Jahresdeckel die teuren nicht verschont
         local offen = {}
         for _, uid in ipairs(uids) do
@@ -368,6 +387,11 @@ function C.r6Lauf(fahrzeuge, st, monat, p)
             if (a.preis or 0) ~= (b.preis or 0) then return (a.preis or 0) > (b.preis or 0) end
             return tostring(a.uid) < tostring(b.uid)
         end)
+        res.geschont = 0
+        if p.schonen then
+            res.geschont = #offen
+            offen = {}
+        end
         for _, v in ipairs(offen) do
             local betrag = C.euro(C.r6Bussgeld(v.preis, p), p.index)
             betrag = C.bussgeldKappen(betrag, p.einzelMax, rest)
@@ -381,7 +405,7 @@ function C.r6Lauf(fahrzeuge, st, monat, p)
             if st.warn[uid] == monat - 1 and istSchlecht[uid] == nil then st.bestanden[uid] = monat end
             st.warn[uid] = nil
         end
-        if zyklus.kandidaten > 0 and zyklus.gebuesst == 0 then res.punkte = p.belohnung or 0 end
+        if zyklus.kandidaten > 0 and zyklus.gebuesst == 0 and res.geschont == 0 then res.punkte = p.belohnung or 0 end
         st.zyklus = zyklus
     end
     return res
@@ -401,7 +425,8 @@ end
 local function liste(...) return { ... } end
 C.liste = liste
 
-local function fmtHa(x) return string.format("%.1f", x or 0) end
+-- Hektar auf eine Stelle gerundet, als Zahl: die Textfunktion setzt Dezimalkomma bzw. -punkt je Sprache
+local function fmtHa(x) return math.floor((x or 0) * 10 + 0.5) / 10 end
 C.fmtHa = fmtHa
 
 -- RT-Richtlinien mit Monatszaehler: Verstoesse, Verwarnung, Bussgeld wie RedTape sie rechnet.

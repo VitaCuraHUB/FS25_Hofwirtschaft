@@ -3,10 +3,8 @@
     <texts>
         <text name="hw_core_titel" text="Farm Economy"/>
         <text name="hw_core_platzhalter" text="Farm Economy (not active)"/>
-        <text name="hw_core_sammelzeile" text="Monthly statement: %s (%d items), details under Farm Economy"/>
         <text name="hw_core_konsole" text="%s"/>
         <text name="hw_core_schutz" text="Farm Economy runs with its safety layer only: %s"/>
-        <text name="hw_core_version_aus" text="off: version not approved"/>
         <text name="hw_core_einfuehrung" text="From month %s on: %s"/>
         <text name="hw_core_abgebaut" text="Farm Economy has been dismantled (%s)"/>
         <text name="hw_core_monat" text="%s, year %d"/>
@@ -14,35 +12,25 @@
         <text name="hw_core_nein" text="no"/>
         <text name="hw_core_an" text="on"/>
         <text name="hw_core_aus" text="off"/>
-        <text name="hw_core_einfuehrung_kurz" text="introduction: hints only"/>
-        <text name="hw_core_heute" text="Current month"/>
-        <text name="hw_core_faellig" text="Due soon"/>
         <text name="hw_core_nichts_faellig" text="Nothing due."/>
         <text name="hw_core_meldungen" text="Latest messages"/>
-        <text name="hw_core_jahresplanung" text="Annual planning"/>
-        <text name="hw_core_plan_hinweis" text="Run switches to the next choice"/>
         <text name="hw_core_laedt" text="Fetching data from the server …"/>
         <text name="hw_core_leer" text="Nothing here yet."/>
-        <text name="hw_core_rueckfrage" text="Really run this? %s"/>
+        <text name="hw_core_rueckfrage" text="%s&#10;&#10;Do you really want to do this?"/>
         <text name="hw_core_tab_uebersicht" text="Overview"/>
         <text name="hw_core_tab_hof" text="My farm"/>
         <text name="hw_core_tab_bank" text="Bank and contracts"/>
         <text name="hw_core_tab_jahr" text="Farm management"/>
-        <text name="hw_core_tab_admin" text="Administration (admin only)"/>
+        <text name="hw_core_tab_admin" text="Administration"/>
         <text name="hw_core_btn_ausfuehren" text="Run"/>
-        <text name="hw_core_btn_reiter" text="Next tab"/>
-        <text name="hw_core_btn_aktualisieren" text="Refresh"/>
-        <text name="hw_core_admin_titel" text="Farm Economy"/>
         <text name="hw_core_admin_status" text="Show status"/>
         <text name="hw_core_admin_zeitraffer" text="Fast forward to the next month change"/>
         <text name="hw_core_admin_zeitraffer_stop" text="Stop fast forward"/>
-        <text name="hw_core_admin_neuladen" text="Fetch menu data from the server again"/>
-        <text name="hw_core_admin_bausteine" text="Building blocks (Run toggles)"/>
         <text name="hw_core_admin_tests" text="Tests"/>
         <text name="hw_core_admin_selbsttest" text="Self test %s"/>
         <text name="hw_core_admin_test" text="Test %s: %s"/>
-        <text name="hw_core_admin_abbau_titel" text="Shut down"/>
-        <text name="hw_core_admin_abbau" text="Dismantle: remove all Farm Economy entries (backup first!)"/>
+        <text name="hw_core_admin_abbau_titel" text="Disable mod"/>
+        <text name="hw_core_admin_abbau" text="Disable mod"/>
         <text name="hw_core_admin_antwort" text="Server reply"/>
         <text name="hw_core_probe_titel" text="Probe module (test version only)"/>
         <text name="hw_core_probe_monate" text="Month runs"/>
@@ -65,8 +53,7 @@
         <text name="hw_core_admin_intro_aus" text="Switch off the introduction phase (tests only)"/>
         <text name="hw_core_admin_intro_an" text="Switch the introduction phase back on (3 months)"/>
         <text name="hw_core_admin_intro_stand" text="%d months"/>
-        <text name="hw_core_admin_module" text="Modules (Run toggles)"/>
-        <text name="hw_core_admin_modul" text="Module %s"/>
+        <text name="hw_core_admin_module" text="Modules"/>
         <text name="hw_core_rl_ausloeser" text="Becomes active"/>
         <text name="hw_core_rl_stand" text="Current state"/>
         <text name="hw_core_rl_naechste" text="Next check"/>
@@ -80,16 +67,15 @@
         <text name="hw_core_btn_waehlen" text="Change choice"/>
         <text name="hw_core_btn_weitere" text="More actions"/>
         <text name="hw_core_admin_nur" text="Admins only"/>
-        <text name="hw_core_admin_nur_text" text="This page is for the server admin. Log in as admin in the game's farm management (game menu → farm management, the &quot;Log in as admin&quot; key at the bottom, then the password). Then close and reopen the menu: the test aids appear here."/>
+        <text name="hw_core_admin_nur_text" text="This page is for the server admin. Log in as admin in the game's farm management, then close and reopen the menu."/>
         <text name="hw_core_e_zeit" text="Fast forward"/>
         <text name="hw_core_e_zeit_text" text="Runs time quickly to the next month change and then restores the old speed. Nothing is skipped."/>
         <text name="hw_core_e_intro" text="Introduction phase"/>
         <text name="hw_core_e_intro_text" text="During the introduction phase there are only hints, no fines and no damage. Can be switched off for tests."/>
-        <text name="hw_core_e_modul_text" text="A switched-off module books nothing and shows nothing. Building blocks can be switched individually."/>
         <text name="hw_core_e_modul_aus" text="Switch module off"/>
         <text name="hw_core_e_modul_an" text="Switch module on"/>
-        <text name="hw_core_e_baustein" text="Toggle a building block"/>
-        <text name="hw_core_e_abbau_text" text="Removes all Farm Economy entries from Red Tape and the bank. Only before removing the mod; make a backup first."/>
+        <text name="hw_core_e_baustein" text="Part on/off"/>
+        <text name="hw_core_e_abbau_text" text="Only needed if the mod is to be removed from the game. Deletes all Hofwirtschaft entries in RedTape and BankCredit. Back up the savegame first."/>
         <text name="hw_core_btn_finanzieren" text="Finance"/>
         <text name="hw_core_fin_titel" text="Finance a vehicle"/>
         <text name="hw_core_fin_nicht" text="There is no financing for this vehicle at the moment."/>
@@ -98,17 +84,10 @@
         <text name="hw_core_fin_lz_frage" text="Down payment %d %%. Over which term? Shorter is cheaper overall, longer lowers the instalment."/>
         <text name="hw_core_fin_lz_zeile" text="%d months: interest %s %%, instalment %s, total %s"/>
         <text name="hw_core_fin_zusammen" text="%s&#10;Price %s&#10;Down payment from your account now: %s&#10;The bank pays the dealer: %s&#10;Term %d months, interest %s %%&#10;Monthly instalment %s, total payment %s&#10;&#10;Send a binding request to the bank now?"/>
-        <text name="hw_core_fin_d_preis" text="Price %s"/>
         <text name="hw_core_fin_d_label_anz" text="Down payment (more down payment = less interest)"/>
         <text name="hw_core_fin_d_label_lz" text="Term (longer = smaller instalment, but more interest)"/>
         <text name="hw_core_fin_d_anz_wahl" text="%d %% (%s)"/>
         <text name="hw_core_fin_d_lz_wahl" text="%d months"/>
-        <text name="hw_core_fin_d_anzahlung" text="From your account now: %s"/>
-        <text name="hw_core_fin_d_bank" text="The bank pays the dealer: %s"/>
-        <text name="hw_core_fin_d_zins" text="Interest %s %% per year, %d months"/>
-        <text name="hw_core_fin_d_rate" text="Monthly instalment %s"/>
-        <text name="hw_core_fin_d_gesamt" text="Total payment %s (of which interest %s)"/>
-        <text name="hw_core_fin_d_ok" text="Ask the bank"/>
         <text name="hw_core_g_ueberblick" text="Overview"/>
         <text name="hw_core_g_richtlinien" text="Policies"/>
         <text name="hw_core_g_programme" text="Subsidy programmes"/>
@@ -120,24 +99,13 @@
         <text name="hw_core_g_planung" text="Planning"/>
         <text name="hw_core_g_server" text="Server"/>
         <text name="hw_core_g_module" text="Modules"/>
-        <text name="hw_core_due_summe" text="Total this month"/>
-        <text name="hw_core_due_jetzt" text="%s (next month change)"/>
-        <text name="hw_core_fin_d_hinweis" text="Colour and licence plate come as standard. You can change both in the workshop afterwards."/>
+        <text name="hw_core_due_summe" text="Total"/>
+        <text name="hw_core_due_jetzt" text="At the next change of month (start of %s)"/>
         <text name="hw_core_fin_d_gebraucht" text="Used offer: condition and equipment as offered. The bank charges slightly more interest for used vehicles."/>
         <text name="hw_core_verkauf_abbruch" text="Sale cancelled. The vehicle stays with you, the financing continues."/>
         <text name="hw_core_verkauf_fehler" text="The sale could not be sent. The vehicle stays with you. Please try again."/>
         <text name="hw_core_fin_d_wartet" text="The bank is calculating …"/>
-        <text name="hw_core_fin_d_gesamt_gebuehr" text="Total payment %s (including agreement fee %s)"/>
-        <text name="hw_core_fin_d_ampel_gruen" text="The bank's answer:"/>
-        <text name="hw_core_fin_d_ampel_gelb" text="The bank's answer:"/>
-        <text name="hw_core_fin_d_ampel_rot" text="The bank's answer:"/>
         <text name="hw_core_fin_zusammen_kurz" text="%s&#10;Purchase price %s&#10;Down payment %d %%, term %d months&#10;&#10;Send a binding request to the bank now? The bank states interest and instalment in its answer."/>
-        <text name="hw_core_admin_anmelden" text="Log in as admin"/>
-        <text name="hw_core_admin_pw_frage" text="Server admin password"/>
-        <text name="hw_core_admin_pw_ok" text="Log in"/>
-        <text name="hw_core_admin_schon" text="You are already logged in as admin."/>
-        <text name="hw_core_admin_fehler" text="The login could not be opened here. Log in as admin in the game menu under Multiplayer."/>
-        <text name="hw_core_admin_gesendet" text="The login was sent. Close the menu and open it again. If you are logged in, the test aids appear here."/>
         <text name="hw_core_g_testhilfen" text="Bank test aids (for testing only)"/>
         <text name="hw_core_th_lage" text="Make the farm look better"/>
         <text name="hw_core_th_lage_text" text="For testing only. The buttons below enter what would otherwise take months or years. After each press a window says what changed. For a better rating you need BOTH: good income AND &quot;Be a customer one year longer&quot; – otherwise the bank stays at &quot;cautious&quot; because it does not know you for long. Then let the rating be recalculated in the &quot;Check rating&quot; entry."/>
@@ -155,5 +123,133 @@
         <text name="hw_core_th_status" text="Show status"/>
         <text name="hw_core_th_pruefen" text="Check rating"/>
         <text name="hw_core_th_pruefen_text" text="For testing only. &quot;Recalculate rating now&quot; makes the bank recalculate immediately and tells you in the window whether and why something changes. &quot;Show status&quot; says in words where your farm stands."/>
+        <text name="hw_core_sammel_kopf" text="New month: %s More under Farm Economy."/>
+        <text name="hw_core_sammel_achtung" text="Attention, new month: %s More under Farm Economy."/>
+        <text name="hw_core_sammel_ab" text="%s were charged."/>
+        <text name="hw_core_sammel_zu" text="%s were credited."/>
+        <text name="hw_core_sammel_rest1" text="Plus 1 more item."/>
+        <text name="hw_core_sammel_rest" text="Plus %d more items."/>
+        <text name="hw_core_sammel_neu1" text="1 new note."/>
+        <text name="hw_core_sammel_neu" text="%d new notes."/>
+        <text name="hw_core_fenster_rest1" text="Also 1 more message: see Farm Economy, Overview tab."/>
+        <text name="hw_core_fenster_rest" text="Also %d more messages: see Farm Economy, Overview tab."/>
+        <text name="hw_core_seit_besuch1" text="Since your last visit: %d note. You find it under Farm Economy, Overview tab."/>
+        <text name="hw_core_seit_besuch" text="Since your last visit: %d notes. You find them under Farm Economy, Overview tab."/>
+        <text name="hw_core_recht_plan" text="Yearly planning needs the permission „transfer money“. The farm manager can grant it in the farm management."/>
+        <text name="hw_core_speichern_fehler" text="Farm Economy could not save! Please check the server log before quitting the game."/>
+        <text name="hw_core_grund_fehlt" text="The mod %s is missing on the server."/>
+        <text name="hw_core_grund_version" text="The mod %s has an untested version (%s). This part is paused."/>
+        <text name="hw_core_grund_aus" text="The admin has switched this part off."/>
+        <text name="hw_core_grund_neustart" text="Takes effect after a server restart."/>
+        <text name="hw_core_grund_fehler" text="An error occurred at startup. This part is paused until the next start."/>
+        <text name="hw_core_grund_fehlt_modul" text="This part is not active."/>
+        <text name="hw_core_knopf_aus" text="Not possible right now – %s: %s"/>
+        <text name="hw_core_knopf_nicht" text="%s (not possible right now)"/>
+        <text name="hw_core_aus_recht" text="You need the farm permission &quot;Transfer money&quot; for this (granted by the farm manager)."/>
+        <text name="hw_core_folge_plan" text="The choice stays until you change it. Its costs are booked at the change of month."/>
+        <text name="hw_core_folge_modul_an" text="The module applies to all farms on the server again at once."/>
+        <text name="hw_core_folge_modul_aus" text="The module stays inactive for all farms until you switch it on again."/>
+        <text name="hw_core_folge_baustein" text="The change applies to all farms on the server at once."/>
+        <text name="hw_core_folge_abbau" text="All Hofwirtschaft entries in RedTape and BankCredit are deleted. This cannot be undone."/>
+        <text name="hw_core_due_monat" text="Start of %s"/>
+        <text name="hw_core_due_termin" text="Date"/>
+        <text name="hw_core_intro_satz" text="Introduction phase until %s: hints only, no penalties."/>
+        <text name="hw_core_e_geld" text="Money"/>
+        <text name="hw_core_e_geld_text" text="Your account and what is booked at the next change of month."/>
+        <text name="hw_core_geld_konto" text="Balance"/>
+        <text name="hw_core_geld_ab" text="Going out at the change of month"/>
+        <text name="hw_core_geld_zu" text="Coming in at the change of month"/>
+        <text name="hw_core_e_hinweise" text="Notes"/>
+        <text name="hw_core_e_hinweise_text" text="Newest first."/>
+        <text name="hw_core_hinweise_wichtig" text="Your farm"/>
+        <text name="hw_core_neu" text="%d new"/>
+        <text name="hw_core_e_keinhof" text="No farm"/>
+        <text name="hw_core_e_keinhof_text" text="You do not belong to a farm yet. Join or found one and your figures will appear here."/>
+        <text name="hw_core_e_ruht" text="Not active"/>
+        <text name="hw_core_ruht_satz" text="Not active: %s. %s"/>
+        <text name="hw_core_leer_text" text="As soon as there is something for your farm, it shows up here."/>
+        <text name="hw_core_rl_dein_stand" text="Your status"/>
+        <text name="hw_core_rl_kurz_achtung" text="please check"/>
+        <text name="hw_core_rl_kurz_gilt" text="applies"/>
+        <text name="hw_core_rl_kurz_nicht" text="not yet"/>
+        <text name="hw_core_rl_kurz_aus" text="off"/>
+        <text name="hw_core_plan_optionen" text="Options"/>
+        <text name="hw_core_admin_status_titel" text="State"/>
+        <text name="hw_core_admin_status_text" text="Hofwirtschaft is running."/>
+        <text name="hw_core_zustand_laeuft" text="running"/>
+        <text name="hw_core_zustand_haelt" text="stopped"/>
+        <text name="hw_core_admin_version" text="Version"/>
+        <text name="hw_core_admin_zustand" text="State"/>
+        <text name="hw_core_admin_rt" text="Mod RedTape"/>
+        <text name="hw_core_admin_bc" text="Mod BankCredit"/>
+        <text name="hw_core_mod_da" text="present"/>
+        <text name="hw_core_mod_fehlt" text="missing"/>
+        <text name="hw_core_mod_version" text="version not approved"/>
+        <text name="hw_core_admin_teile" text="Parts"/>
+        <text name="hw_core_e_baustein_frage" text="Which part to switch?"/>
+        <text name="hw_core_admin_selbsttest_btn" text="Run self test"/>
+        <text name="hw_core_g_tests" text="Tests"/>
+        <text name="hw_core_mod_rl" text="Regulations"/>
+        <text name="hw_core_mod_pg" text="Support programmes"/>
+        <text name="hw_core_mod_amt" text="Office and taxes"/>
+        <text name="hw_core_mod_bank" text="Bank"/>
+        <text name="hw_core_mod_btr" text="Operations and insurance"/>
+        <text name="hw_core_mod_probe" text="Test module"/>
+        <text name="hw_core_mod_rl_text" text="Rules such as crop diversity, winter soil cover and machine inspection."/>
+        <text name="hw_core_mod_pg_text" text="Loan machines, premiums and grants."/>
+        <text name="hw_core_mod_amt_text" text="Applications, proofs, taxes and annual accounts."/>
+        <text name="hw_core_mod_bank_text" text="Overdraft, deposits, rating, vehicle finance and reminders."/>
+        <text name="hw_core_mod_btr_text" text="Insurance, helper wages, field lease and prices."/>
+        <text name="hw_core_mod_probe_text" text="For testing only."/>
+        <text name="hw_core_b_B1" text="Bank credit limit"/>
+        <text name="hw_core_b_B3" text="Overdraft"/>
+        <text name="hw_core_b_B4" text="Interest and fixed deposits"/>
+        <text name="hw_core_b_B6" text="Bank rating"/>
+        <text name="hw_core_b_B7" text="Reminders and arrears"/>
+        <text name="hw_core_b_B9" text="Vehicle finance"/>
+        <text name="hw_core_b_B12" text="Upcoming payments"/>
+        <text name="hw_core_b_A1" text="Grant applications"/>
+        <text name="hw_core_b_A3" text="Proofs with grace period"/>
+        <text name="hw_core_b_S7" text="Tax prepayments"/>
+        <text name="hw_core_b_S9" text="Tax adviser"/>
+        <text name="hw_core_b_S10" text="Annual accounts and forecast"/>
+        <text name="hw_core_b_V1" text="Insurance"/>
+        <text name="hw_core_b_V2" text="Helper wages"/>
+        <text name="hw_core_b_V3" text="Field lease"/>
+        <text name="hw_core_b_V4" text="Inflation and base rate"/>
+        <text name="hw_core_b_V5" text="Discount for paying yearly"/>
+        <text name="hw_core_b_P1" text="Test drives with loan machines"/>
+        <text name="hw_core_b_P2" text="Long tests with conditions"/>
+        <text name="hw_core_b_P3" text="Crop of the year"/>
+        <text name="hw_core_b_P4" text="Flower strip premium"/>
+        <text name="hw_core_b_P8" text="Machine grant"/>
+        <text name="hw_core_b_P9" text="Animal welfare premium"/>
+        <text name="hw_core_b_P11" text="Farm diesel refund"/>
+        <text name="hw_core_b_R1" text="Overview of regulations"/>
+        <text name="hw_core_b_R2" text="Fertiliser limit"/>
+        <text name="hw_core_b_R3" text="Minimum crop diversity"/>
+        <text name="hw_core_b_R4" text="Winter soil cover"/>
+        <text name="hw_core_b_R6" text="Machine inspection"/>
+        <text name="hw_core_b_K0" text="Test part"/>
+        <text name="hw_core_dispo_titel" text="Purchase on overdraft"/>
+        <text name="hw_core_dispo_frage" text="Your balance: %s&#10;This purchase costs %s.&#10;%s of it goes into the overdraft, you pay overdraft interest on that.&#10;&#10;Buy anyway?"/>
+        <text name="hw_core_fin_l_preis" text="Price"/>
+        <text name="hw_core_fin_l_anzahlung" text="Down payment now"/>
+        <text name="hw_core_fin_l_bank" text="The bank pays"/>
+        <text name="hw_core_fin_l_rate" text="Monthly instalment"/>
+        <text name="hw_core_fin_l_zins" text="Interest per year"/>
+        <text name="hw_core_fin_l_gebuehr" text="Contract fee"/>
+        <text name="hw_core_fin_l_gesamt" text="Total cost"/>
+        <text name="hw_core_fin_w_rate" text="%s, %s months"/>
+        <text name="hw_core_fin_w_zins" text="%s %%"/>
+        <text name="hw_core_fin_w_gesamt" text="%s (%s on top of the price)"/>
+        <text name="hw_core_fin_antwort" text="The bank says:"/>
+        <text name="hw_core_fin_d_farbe" text="Colour and licence plate are taken from your choice in the shop window."/>
+        <text name="hw_core_fin_ok_gruen" text="Sign the financing"/>
+        <text name="hw_core_fin_ok_gelb" text="Take the bank's offer"/>
+        <text name="hw_core_fin_ok_rot" text="Not possible"/>
+        <text name="hw_core_fin_ok_warten" text="Bank is calculating …"/>
+        <text name="hw_core_fin_abbruch" text="The purchase was not carried out because the shop window changed or the money did not arrive. The bank has paid nothing. Please apply again."/>
+        <text name="hw_core_geld_reicht_nicht" text="After the next change of month your account would be %s in the red."/>
     </texts>
 </l10n>

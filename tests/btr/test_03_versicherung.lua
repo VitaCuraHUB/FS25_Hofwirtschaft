@@ -6,6 +6,7 @@ local function neu(o)
     Stub.start()
     Stub.einfuehrungAus()
     HW.settings.setOn("V4", false)      -- Preisniveau bleibt 1,0, solange ein Test es nicht selbst setzt
+    HW.settings.set("V1", "praemieHagelHa", 15)    -- Rechenweg der Praemie mit den alten, runden Zahlen; Vorgabe 60 steht in test_07_wetter
     Stub.fuhrpark()
     farm = g_farmManager:getFarmById(1)
     farm.booked = {}
@@ -211,8 +212,9 @@ HWBtr.Vers.rng = Stub.rngFolge({ 0.5, 0.0, 0.0, 0.5 })
 Stub.nextMonth(1)
 T.near(g_currentMission.vehicleSystem.vehicles[1].damage, 0, "ereignisOhne=0: Hof ohne Versicherung bleibt verschont")
 
--- Hagel: nur Geld, kein Eingriff in Feld
+-- Hagel (alter Wuerfel, wetterAn = 0): nur Geld, kein Eingriff in Feld. Der Hagel aus dem Spielwetter steht in test_07_wetter.
 neu()
+HW.settings.set("V1", "wetterAn", 0)
 HW.settings.set("V1", "ereignisChance", 100)
 Stub.addField(1, 10, true); Stub.addFarmland(1, 1, 100000)
 HW.plan.set(1, "btr_versicherung", "voll")
@@ -229,6 +231,7 @@ T.eq(g_fieldManager:getFields()[1].fieldState.growthState, 2, "Wachstumsstand un
 T.eq(#g_currentMission.vehicleSystem.vehicles, 0, "Fahrzeugbestand unveraendert")
 -- Basis deckt Hagel nicht
 neu()
+HW.settings.set("V1", "wetterAn", 0)
 HW.settings.set("V1", "ereignisChance", 100)
 Stub.addField(1, 10, true); Stub.addFarmland(1, 1, 100000)
 HW.plan.set(1, "btr_versicherung", "basis")
@@ -238,6 +241,7 @@ Stub.nextMonth(1)
 T.eq(summeStat("hwBtrDamage"), -1500, "Hagel trifft auch das Basis-Paket"); T.eq(summeStat("hwBtrPayout"), 0, "Basis erstattet keinen Hagel")
 -- Hagel nur mit stehender Frucht und nur im Sommerhalbjahr
 neu()
+HW.settings.set("V1", "wetterAn", 0)
 HW.settings.set("V1", "ereignisChance", 100)
 Stub.addField(1, 10, false); Stub.addFarmland(1, 1, 100000)
 g_currentMission.vehicleSystem.vehicles = {}
@@ -245,6 +249,7 @@ HWBtr.Vers.rng = Stub.rngFolge({ 0.5, 0.60 })
 Stub.nextMonth(1)
 T.eq(summeStat("hwBtrDamage"), 0, "kein Hagel auf nacktem Feld")
 neu()
+HW.settings.set("V1", "wetterAn", 0)
 HW.settings.set("V1", "ereignisChance", 100)
 Stub.addField(1, 10, true); Stub.addFarmland(1, 1, 100000)
 g_currentMission.vehicleSystem.vehicles = {}
@@ -355,9 +360,16 @@ Stub.nextMonth(1)         -- Januar, Feld ist nackt
 T.eq(HWBtr.Z.farms[1].jahrespraemie, 3600, "Januar: 3.000 Maschinen + 40 ha x 15 Hagel (auch ohne stehende Frucht)")
 
 -- 0.3.93: die Planung erklaert die Versicherung (Deckung, Selbstbehalt, Kosten) mit den Werten der Einstellungen
+-- Hagel und Sturm aus dem Spielwetter (Vorgabe): der Text nennt Eigenanteil statt Hagel je ha
 local vt = HW.menu.cell(HWBtr.versicherungText())
 T.ok(string.find(vt, "Maschinenbruch", 1, true) ~= nil and string.find(vt, "1000 EUR", 1, true) ~= nil and string.find(vt, "500 EUR", 1, true) ~= nil, "Deckung und beide Selbstbehalte: " .. vt)
-T.ok(string.find(vt, "10 Promille", 1, true) ~= nil and string.find(vt, "600 EUR", 1, true) ~= nil and string.find(vt, "15000 EUR", 1, true) ~= nil, "Kosten und Deckel")
+T.ok(string.find(vt, "Hagel und Sturm", 1, true) ~= nil and string.find(vt, "10 %", 1, true) ~= nil and string.find(vt, "1,00 %", 1, true) ~= nil and string.find(vt, "600 EUR", 1, true) ~= nil, "Wetter-Text: Eigenanteil und Kosten: " .. vt)
+-- alter Wuerfel-Text (wetterAn = 0)
+HW.settings.set("V1", "wetterAn", 0)
+vt = HW.menu.cell(HWBtr.versicherungText())
+T.ok(string.find(vt, "1,00 %", 1, true) ~= nil and string.find(vt, "600 EUR", 1, true) ~= nil and string.find(vt, "15000 EUR", 1, true) ~= nil, "Kosten und Deckel (Wuerfel-Text)")
+HW.settings.set("V1", "wetterAn", 1)
+vt = HW.menu.cell(HWBtr.versicherungText())
 T.ok(string.find(vt, "%s", 1, true) == nil, "kein offener Platzhalter")
 T.ok(string.find(HW.menu.cell(HWBtr.zahlweiseText()), "3 %", 1, true) ~= nil, "Zahlweise nennt den Nachlass")
 local planV

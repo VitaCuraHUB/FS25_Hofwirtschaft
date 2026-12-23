@@ -2,16 +2,16 @@
 <l10n>
     <texts>
         <text name="hw_rl_r2_name" text="Fertiliser Limit"/>
-        <text name="hw_rl_r2_desc" text="Per hectare of arable land only a set amount of mineral fertiliser may be spread each year. Manure, slurry, digestate, lime and sprays do not count. To stay under: fewer applications, or manure and slurry instead of mineral fertiliser. The table warns you at 80 percent of the limit."/>
+        <text name="hw_rl_r2_desc" text="Only a limited amount of mineral fertiliser may be applied per hectare of arable land each year. Manure, slurry, digestate, lime and pesticides do not count. To stay below: fewer applications or more manure and slurry. The table warns you before it gets tight."/>
         <text name="hw_rl_r2_report" text="Mineral fertiliser of the last 12 months against the limit for your fields."/>
         <text name="hw_rl_r3_name" text="Minimum Crop Diversity"/>
-        <text name="hw_rl_r3_desc" text="Above a certain arable area you must grow at least three different crops, and no crop may cover more than three quarters of the area. To stay compliant: sow a different crop on some of your fields. The first year of a violation only costs points, a fine follows in the second year."/>
+        <text name="hw_rl_r3_desc" text="From a certain arable area on you should grow several crops, and none may cover most of the land. Grass, meadow, alfalfa, clover, grapes and olives do not count; with lots of grassland the rule does not apply. The first breach only costs points."/>
         <text name="hw_rl_r3_report" text="Crop types and largest area share over the last 12 months."/>
         <text name="hw_rl_r4_name" text="Winter Ground Cover"/>
-        <text name="hw_rl_r4_desc" text="In December at most 40 percent of your arable land may be bare. Grass, winter cereals, canola and oilseed radish count as cover. To stay under: sow winter cereals, canola or oilseed radish in autumn. In September you get an early warning listing the fields."/>
+        <text name="hw_rl_r4_desc" text="In late autumn only a small part of your arable land should be bare. Grassland (also freshly mown), winter cereals, rape and oilseed radish count as cover. You get a warning with the affected fields beforehand."/>
         <text name="hw_rl_r4_report" text="Fields without winter cover at the time of the check."/>
         <text name="hw_rl_r6_name" text="Machine Inspection"/>
-        <text name="hw_rl_r6_desc" text="Once a year your own machines above a certain new price are inspected. A machine that is too damaged first gets a warning and a fine the following month. To stay compliant: take the machine to the workshop in time. You get a list one month ahead."/>
+        <text name="hw_rl_r6_desc" text="Once a year your larger machines are inspected. A badly damaged one gets a warning first and a fine the month after. To stay safe: visit the workshop in time. Newly bought machines are exempt for a while."/>
         <text name="hw_rl_r6_report" text="Inspected machines and their damage."/>
         <text name="hw_rl_menu_titel" text="Regulations: What applies to my farm?"/>
         <text name="hw_rl_col_status" text="Status"/>
@@ -35,18 +35,18 @@
         <text name="hw_rl_naechste_n" text="in %s months (%s)"/>
         <text name="hw_rl_w_aus" text="This regulation is switched off."/>
         <text name="hw_rl_w_tiere" text="applies because you keep %s animals in %s buildings"/>
-        <text name="hw_rl_w_tiere_nicht" text="not affected: no animals on the farm"/>
+        <text name="hw_rl_w_tiere_nicht" text="You keep no animals."/>
         <text name="hw_rl_w_acker" text="applies because you farm %s fields with %s ha in total"/>
-        <text name="hw_rl_w_acker_nicht" text="not affected: no fields of your own"/>
+        <text name="hw_rl_w_acker_nicht" text="You have no arable land of your own yet."/>
         <text name="hw_rl_w_mist" text="applies because %s l of manure are on the farm"/>
-        <text name="hw_rl_w_mist_nicht" text="not affected: no manure on the farm"/>
+        <text name="hw_rl_w_mist_nicht" text="There is no manure on your farm."/>
         <text name="hw_rl_w_wald" text="applies because this half-year you planted %s trees and felled %s"/>
-        <text name="hw_rl_w_wald_nicht" text="not affected: no trees planted or felled this half-year"/>
+        <text name="hw_rl_w_wald_nicht" text="You have not planted or felled any trees this half year."/>
         <text name="hw_rl_w_maschinen" text="applies because you own %s machines worth %s euro or more when new"/>
-        <text name="hw_rl_w_maschinen_nicht" text="not affected: no machine of your own worth %s euro or more when new"/>
+        <text name="hw_rl_w_maschinen_nicht" text="You own no machine with a new price of %s Euro or more."/>
         <text name="hw_rl_w_r3" text="applies because you have %s ha of arable land (from %s ha)"/>
-        <text name="hw_rl_w_r3_bald" text="soon affected: you have %s ha of arable land, the rule applies from %s ha"/>
-        <text name="hw_rl_w_r3_nicht" text="not affected: only %s ha of arable land, the rule applies from %s ha"/>
+        <text name="hw_rl_w_r3_bald" text="Soon affected: you have %s ha of arable land, the rule applies from %s ha."/>
+        <text name="hw_rl_w_r3_nicht" text="You have %s ha of arable land, the rule applies from %s ha."/>
         <text name="hw_rl_a_tiere" text="Applies as soon as you keep animals (for example after buying your first animals)."/>
         <text name="hw_rl_a_acker" text="Applies as soon as you have a field of your own."/>
         <text name="hw_rl_a_mist" text="Applies as soon as manure lies on your farm, not only with animals."/>
@@ -92,22 +92,29 @@
         <text name="hw_rl_rep_r6_bestanden" text="Inspection"/>
         <text name="hw_rl_rep_r6_bestanden_text" text="passed, all machines in order"/>
         <text name="hw_rl_und_weitere" text="and %s more"/>
-        <text name="hw_rl_n_einstieg_tiere" text="You now keep animals: regulations no. %s apply in full from %s, until then you only get notices."/>
-        <text name="hw_rl_n_einstieg_mist" text="There is now manure on your farm: regulation no. %s applies in full from %s, until then only notices."/>
-        <text name="hw_rl_n_einstieg_acker" text="You now farm fields: regulations no. %s apply in full from %s, until then you only get notices."/>
-        <text name="hw_rl_n_einstieg_wald" text="You now work forest: regulation no. %s applies in full from %s, until then only notices."/>
-        <text name="hw_rl_n_einstieg_maschinen" text="You now own machines subject to inspection: regulation no. %s applies in full from %s, until then only notices."/>
-        <text name="hw_rl_n_r2_achtung" text="Fertiliser limit: you have already used %s percent of the allowed mineral fertiliser. Use manure or slurry instead."/>
-        <text name="hw_rl_n_r4_vor" text="Winter cover: %s fields are still bare (%s). Sow winter cereals, canola or oilseed radish before %s, otherwise points are deducted."/>
-        <text name="hw_rl_n_r6_vor" text="Machine inspection in %s: %s machines are too damaged (%s). Take them to the workshop beforehand."/>
-        <text name="hw_rl_n_r6_verwarnt" text="Inspection failed: %s machines warned (%s). Repair them by next month, otherwise a fine follows."/>
-        <text name="hw_rl_n_r6_bussgeld" text="Inspection: fine for %s unrepaired machines, %s euro in total. Once repaired the matter is closed."/>
-        <text name="hw_rl_n_verwarnung" text="Warning: %s. A fine follows next year if nothing changes. The regulations table shows what to do."/>
-        <text name="hw_rl_n_bussgeld" text="Fine: %s, %s euro. The regulations table shows what to do."/>
+        <text name="hw_rl_n_einstieg_tiere" text="You keep animals now: policies no. %s apply fully from %s."/>
+        <text name="hw_rl_n_einstieg_mist" text="There is manure on your farm now: policy no. %s applies fully from %s."/>
+        <text name="hw_rl_n_einstieg_acker" text="You farm arable land now: policies no. %s apply fully from %s."/>
+        <text name="hw_rl_n_einstieg_wald" text="You work forest now: policy no. %s applies fully from %s."/>
+        <text name="hw_rl_n_einstieg_maschinen" text="Your machines now fall under the inspection: policy no. %s applies fully from %s."/>
+        <text name="hw_rl_n_r2_achtung" text="Fertiliser limit: %s percent of the allowed mineral fertiliser used."/>
+        <text name="hw_rl_n_r4_vor" text="Early warning winter cover: %s fields are still bare (%s). Deadline: %s."/>
+        <text name="hw_rl_n_r6_vor" text="Early warning inspection: %s machines badly damaged (%s). Repair by %s."/>
+        <text name="hw_rl_n_r6_verwarnt" text="Inspection failed: %s machines warned (%s). Repair by next month."/>
+        <text name="hw_rl_n_r6_bussgeld" text="Inspection fine: %s machines, total %s"/>
+        <text name="hw_rl_n_verwarnung" text="Warning: %s. The next breach gets more expensive."/>
+        <text name="hw_rl_n_bussgeld" text="Fine %s: %s"/>
         <text name="hw_rl_due_r2" text="Fertiliser limit is checked"/>
         <text name="hw_rl_due_r3" text="Crop diversity is checked"/>
         <text name="hw_rl_due_r4" text="Winter cover is checked"/>
         <text name="hw_rl_due_r6" text="Machine inspection"/>
         <text name="hw_rl_stand_fruchtwechsel_keine" text="No field with a harvest history yet. A field only counts once it has been harvested."/>
+        <text name="hw_rl_w_r3_gruen" text="Your farm is mostly grassland, the rule does not apply."/>
+        <text name="hw_rl_stand_r3_kurz" text="Records only %s months long, judged from 12."/>
+        <text name="hw_rl_rep_r3_kurz" text="The records only reach back %s months. Judging starts at 12 months."/>
+        <text name="hw_rl_rep_r3_gruen" text="Grassland (not counted)"/>
+        <text name="hw_rl_rep_geschont" text="No fine, nobody from the farm was around"/>
+        <text name="hw_rl_liste_mehr" text="%s and %s more"/>
+        <text name="hw_rl_n_geschont" text="Warning instead of a fine (%s): nobody from the farm has been around for a while."/>
     </texts>
 </l10n>

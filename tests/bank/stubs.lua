@@ -456,3 +456,28 @@ function Bank.grund(conn)
     if type(zelle) == "table" and zelle.key == "hw_bank_bon_zwei" then return zelle[1].key, zelle[2].key end
     return type(zelle) == "table" and zelle.key or nil
 end
+
+-- ------------------------------------------------------------------ finanzierter Kauf (Weg B)
+-- Nach fz_antrag loest der Spieler-PC den normalen Kauf aus, das Spiel bucht den Preis und liefert das Fahrzeug
+-- (Ablauf und Haken des Kerns: tests/core/test_16_vorschuss.lua). Hier nur das Ergebnis.
+function Bank.kaufBereit() HW.vehicles.vorschussBereit = true end
+
+function Bank.kaufe(farmId)
+    local p = HW.vehicles.vorschuss.liste[farmId or 1]
+    if p == nil then return nil end
+    local v = { configFileName = p.item.xmlFilename, ownerFarmId = p.farmId, price = p.preis, sellPrice = p.preis * 0.85,
+        uniqueId = "fzkauf" .. (#g_currentMission.vehicleSystem.vehicles + 1) }
+    function v:getSellPrice() return self.sellPrice end
+    function v:getOwnerFarmId() return self.ownerFarmId end
+    function v:getName() return p.item.name end
+    function v:delete()
+        self.deleted = true
+        for i, x in ipairs(g_currentMission.vehicleSystem.vehicles) do
+            if x == self then table.remove(g_currentMission.vehicleSystem.vehicles, i) break end
+        end
+    end
+    table.insert(g_currentMission.vehicleSystem.vehicles, v)
+    g_currentMission:addMoney(-p.preis, p.farmId, MoneyType.SHOP_VEHICLE_BUY, true, false)
+    HW.vehicles.vorschussErfuellt(p, {}, { v })
+    return v
+end

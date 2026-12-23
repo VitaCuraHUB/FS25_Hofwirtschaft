@@ -7,6 +7,9 @@
 --   * Ist HW nicht aktiv (Zustand nicht "normal" oder Besitzer abgeschaltet), reicht die Huelle durch.
 --     Besitzer "guard" (Schutzschicht) ist immer aktiv.
 -- opts.ensureTable = true: Ergebnis ist immer eine Tabelle, auch wenn das Original wirft (evaluate-Huelle).
+-- opts.lean = true: schlanke Huelle ohne pcall und ohne Zwischentabellen, fuer sehr haeufig gerufene Funktionen
+--   (I18N.getText, addMoney). Nur fuer Haken-Funktionen, die selbst nicht werfen koennen. Haengt sich ein zweiter
+--   Besitzer an, gilt wieder die normale Kette.
 
 HW.hooks = { disabled = {}, installed = {} }
 
@@ -86,9 +89,14 @@ function HW.hooks.wrap(klasse, name, owner, fn, opts)
                 "Haken nicht gesetzt, Zielfunktion fehlt: " .. tostring(opts and opts.label or name))
             return false, "Zielfunktion fehlt"
         end
-        reg = { orig = klasse[name], chain = {}, label = tostring(opts and opts.label or name) }
+        reg = { orig = klasse[name], chain = {}, label = tostring(opts and opts.label or name), lean = opts ~= nil and opts.lean == true }
         all[name] = reg
         klasse[name] = function(...)
+            if reg.lean and #reg.chain == 1 then
+                local e = reg.chain[1]
+                if not HW.hooks.isActive(e.owner) then return reg.orig(...) end
+                return e.fn(reg.orig, ...)
+            end
             local args = pack(...)
             if reg.ensureTable then
                 local ok, res = pcall(runChain, reg, #reg.chain, args)

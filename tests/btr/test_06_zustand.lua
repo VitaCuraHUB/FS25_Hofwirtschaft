@@ -109,13 +109,13 @@ local text = HW.codec.encode(menu)
 T.ok(HW.codec.decode(text) ~= nil, "Menue-Zeilen sind kodierbar")
 local zeile = reiter.bank.rows[1]
 T.eq(zeile.textKey, "hw_btr_row_vers_basis_monatlich", "Versicherungszeile")
-local satz = string.format(g_i18n:getText(zeile.textKey, "FS25_Hofwirtschaft"), unpack(zeile.args))
-T.ok(string.find(satz, "3.000", 1, true) ~= nil, "Zeile nennt die Praemie: " .. satz)
+local satz = HW.menu.rowTexts(zeile, HW.month())[1].c1      -- so bildet der Spieler-PC den Satz
+T.ok(string.find(satz, "3000 EUR", 1, true) ~= nil, "Zeile nennt die Praemie: " .. satz)
 local due = HW.due.collect(1)
 local praemie, erneuerung = false, false
 for _, r in ipairs(due) do
     if r.text == "hw_btr_due_praemie" then praemie = true; T.eq(r.betrag, -250, "naechste Rate") end
-    if r.text == "hw_btr_due_erneuerung" then erneuerung = true; T.eq(r.monat, 13, "Erneuerung im naechsten Januar (Monat 13)") end
+    if r.text == "hw_btr_due_erneuerung" then erneuerung = true; T.eq(r.monat, 16, "ab-10: Erneuerung am Ende des Vertragsjahrs (Beginn Monat 4)") end
 end
 T.ok(praemie and erneuerung, "Praemie und Erneuerung stehen in den Faelligkeiten")
 local bericht = HW.report.collect(1, 0)
@@ -186,11 +186,11 @@ local function platzhalter(key)
 end
 local erwartet = { hw_btr_schaden_masch = 4, hw_btr_schaden_masch_klein = 2, hw_btr_schaden_masch_ohne = 2,
     hw_btr_schaden_hagel = 2, hw_btr_schaden_hagel_klein = 1, hw_btr_schaden_hagel_ohne = 1,
-    hw_btr_schaden_tier = 2, hw_btr_schaden_tier_klein = 1, hw_btr_schaden_tier_ohne = 1,
+    hw_btr_schaden_tier = 3, hw_btr_schaden_tier_klein = 2, hw_btr_schaden_tier_ohne = 2,
     hw_btr_nachricht_inflation = 2, hw_btr_nachricht_inflation_ohne = 1, hw_btr_lohn_hinweis = 1,
-    hw_btr_row_lohn = 3, hw_btr_row_lohn_einfuehrung = 2, hw_btr_row_vers_basis_monatlich = 2, hw_btr_row_vers_basis_jaehrlich = 2,
+    hw_btr_row_lohn = 3, hw_btr_row_lohn_einfuehrung = 1, hw_btr_row_vers_basis_monatlich = 2, hw_btr_row_vers_basis_jaehrlich = 2,
     hw_btr_row_vers_voll_monatlich = 2, hw_btr_row_vers_voll_jaehrlich = 2, hw_btr_row_skonto = 1, hw_btr_row_pacht = 2,
-    hw_btr_row_pacht_vorab = 2, hw_btr_row_pacht_sicherheit = 1, hw_btr_row_inflation = 2, hw_btr_row_leitzins = 1,
+    hw_btr_row_pacht_vorab = 2, hw_btr_row_pacht_sicherheit = 0, hw_btr_row_inflation = 1, hw_btr_row_leitzins = 1,
     hw_btr_row_vers_keine = 0, hw_btr_row_vers_start_basis = 0, hw_btr_row_vers_wechsel_keine = 0 }
 for key, n in pairs(erwartet) do T.eq(platzhalter(key), n, "Platzhalter in " .. key) end
 -- Finanzseite zeigt eigene Texte
@@ -200,8 +200,6 @@ T.eq(g_i18n:getText("finance_hwBtrDamage"), "Schadensfall", "Finanzseite: Schade
 -- Meldungen laufen mit echtem Format durch (alle Faelle)
 neu()
 Stub.fuhrpark(); Stub.addField(1, 10, true); Stub.addFarmland(1, 1, 100000); Stub.addHusbandry(1, 40)
-local gesendet = {}
-HW.net.sendNotice = function(farmId, stufe, key, args) gesendet[#gesendet + 1] = { key = key, args = args } end
 for _, paket in ipairs({ "keine", "basis", "voll" }) do
     HWBtr.Z.farm(1).paket = paket
     for _, art in ipairs({ "maschine", "hagel", "tier" }) do
@@ -210,10 +208,13 @@ for _, paket in ipairs({ "keine", "basis", "voll" }) do
         g_currentMission.vehicleSystem.vehicles[1].damage = 0
     end
 end
-T.ok(#gesendet >= 9, "neun Meldungen")
-for _, n in ipairs(gesendet) do
-    local ok = pcall(string.format, g_i18n:getText(n.key, "FS25_Hofwirtschaft"), unpack(n.args))
-    T.ok(ok, "Meldung formatierbar: " .. n.key)
+-- Schadensfaelle stehen in der einen Sammelmeldung (rot) und formatieren wie auf dem Spieler-PC
+local zeilen = HW.sammelListe[1] or {}
+T.ok(#zeilen >= 9, "neun Meldungen in der Sammelliste")
+for _, n in ipairs(zeilen) do
+    local ok, satz = pcall(HW.net.formatNotice, n.key, n.args)
+    T.ok(ok and string.find(satz, "%s", 1, true) == nil and string.find(satz, "EUR", 1, true) ~= nil, "Meldung formatierbar: " .. n.key .. " " .. tostring(satz))
+    T.ok(n.rot == true, "Schaden ist rot: " .. n.key)
 end
 
 -- ------------------------------------------------------------------ Abbau und Schutz

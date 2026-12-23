@@ -1,0 +1,17 @@
+﻿<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<bankcredit version="1" nextId="2">
+    <ledger equity="508596.906250" initialCapital="500000.000000" totalInterestEarned="8596.894531" totalOutstanding="478931.125000" portfolioLow="478931.125000" portfolioModerate="0.000000" portfolioHigh="0.000000" portfolioCritical="0.000000"/>
+    <settings initialCapital="500000.000000" baseInterestRate="3.500000" leverageRatio="10.000000" earlyRepaymentPenalty="3.000000" dynamicRate="1"/>
+    <rateModel currentRate="3.750000" trend="0" trendMonthsRemaining="1" randomState="834539336">
+        <history year="2" rate="4.250000"/>
+        <history year="3" rate="4.250000"/>
+        <history year="3" rate="4.250000"/>
+        <history year="3" rate="4.250000"/>
+        <history year="3" rate="3.750000"/>
+    </rateModel>
+    <loan id="1" farmId="1" type="1" amount="500000.000000" restAmount="478931.125000" interestRate="3.500000" riskLevel="1" duration="120" restDuration="114" dscr="-1.000000" ltv="0.600000" paidOff="false" createdDay="22" monthlyPayment="4944.293457"/>
+    <annualReport>
+        <entry farmId="1" year="3" interestPaid="5690.395508" principalPaid="14086.778320" loansOpened="0" loansClosed="0"/>
+        <entry farmId="1" year="2" interestPaid="2906.499268" principalPaid="6982.087402" loansOpened="1" loansClosed="0"/>
+    </annualReport>
+</bankcredit>

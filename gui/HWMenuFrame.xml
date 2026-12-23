@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="no" ?>
 <!-- Seite "Hofwirtschaft" im Spielmenue. Aufbau wie die Seiten des Grundspiels mit Unterkategorien:
-     Kopf mit Titel und Kontostand, Reiterleiste mit Pfeilen, links eine Liste, rechts das Detailfeld. -->
+     Kopf mit Titel und Kontostand, Reiterleiste mit Pfeilen, links eine Liste, rechts das Detailfeld.
+     Jede Liste hat mehrere Zellenarten (ListItem name="..."); welche gilt, sagt HWMenuFrame.lua. -->
 <GUI name="hwMenuFrame">
     <GuiElement profile="baseReference">
         <GuiElement profile="fs25_menuContainer">
@@ -34,35 +35,59 @@
             <MultiTextOption profile="fs25_subCategorySelectorTabbed" id="subCategoryPaging" position="0px -10px" onClick="updateSubCategoryPages"/>
 
             <GuiElement profile="fs25_subCategorySelectorTabbedContainer" id="hwPage">
-                <!-- links: Eintraege, gegliedert in Themen-Bloecke (Zwischenueberschrift = Zelle "group") -->
-                <SmoothList id="hwList" profile="hwTable" position="20px -20px" size="430px 700px">
-                    <ListItem profile="hwTableListItem">
-                        <Text profile="hwCellHead" position="8px 0px" size="415px 32px" name="group"/>
-                        <Text profile="hwCellLeft" position="22px 0px" size="270px 32px" name="title"/>
-                        <Text profile="hwCellRight" position="295px 0px" size="125px 32px" name="status"/>
+                <!-- links: Eintraege in Gruppen -->
+                <SmoothList id="hwList" profile="hwTable" position="20px -16px" size="460px 730px" selectedWithoutFocus="true">
+                    <ListItem profile="hwListGruppe" name="gruppe">
+                        <Text profile="hwListGruppeText" position="12px -12px" size="435px 34px" name="group"/>
+                    </ListItem>
+                    <ListItem profile="hwListItem" name="eintrag">
+                        <Text profile="hwListTitel" position="22px 0px" size="270px 40px" name="title"/>
+                        <Text profile="hwListStatus" position="300px 0px" size="148px 40px" name="status"/>
+                    </ListItem>
+                    <ListItem profile="hwListItem" name="breit">
+                        <Text profile="hwListTitel" position="22px 0px" size="426px 40px" name="title"/>
+                    </ListItem>
+                    <ListItem profile="hwListItemHoch" name="hoch">
+                        <Text profile="hwListTitel" position="22px -3px" size="426px 30px" name="title"/>
+                        <Text profile="hwListStatusUnten" position="22px -31px" size="426px 26px" name="status"/>
                     </ListItem>
                 </SmoothList>
-                <ThreePartBitmap profile="hwSliderBoxLeft" position="460px -20px" size="6px 700px">
+                <ThreePartBitmap profile="hwSliderBoxLeft" position="488px -16px" size="6px 730px">
                     <Slider profile="fs25_listSlider" dataElementId="hwList" />
                 </ThreePartBitmap>
 
-                <!-- rechts: Detailfeld. Ueberschrift, Stand, darunter EINE Liste mit Fliesstext, Zwischenueberschriften und Zeilen -->
-                <GuiElement id="hwDetail" position="490px -20px">
-                    <Text profile="hwHeading" id="hwDetailTitle" position="15px 0px" text=""/>
-                    <Text profile="hwSubHeading" id="hwDetailStatus" position="15px -32px" text=""/>
-                    <Bitmap profile="fs25_contractsVehiclesItem" id="hwDetailImage" position="800px 0px"/>
-                    <SmoothList id="hwDetailList" profile="hwTable" position="0px -70px" size="960px 650px">
-                        <ListItem profile="hwDetailItem">
-                            <Text profile="hwDetailHead" position="15px 0px" size="930px 32px" name="head"/>
-                            <Text profile="hwDetailLeft" position="15px 0px" size="930px 32px" name="wide"/>
-                            <Text profile="hwDetailLeft" position="15px 0px" size="760px 32px" name="long"/>
-                            <Text profile="hwDetailLeft" position="15px 0px" size="300px 32px" name="cell1"/>
-                            <Text profile="hwDetailLeft" position="330px 0px" size="430px 32px" name="cell2"/>
-                            <Text profile="hwDetailRight" position="765px 0px" size="180px 32px" name="cell3"/>
-                            <RoundCorner profile="hwDetailLine" position="15px -31px" name="line"/>
+                <!-- rechts: Ueberschrift, Stand, darunter EINE Liste mit Fliesstext, Zwischenueberschriften und Zeilen -->
+                <GuiElement id="hwDetail" position="520px -16px">
+                    <Text profile="hwHeading" id="hwDetailTitle" position="15px 0px" size="790px 36px" text=""/>
+                    <Text profile="hwSubHeading" id="hwDetailStatus" position="15px -38px" size="790px 26px" text=""/>
+                    <Bitmap profile="fs25_contractsVehiclesItem" id="hwDetailImage" position="830px 0px" size="115px 70px"/>
+                    <SmoothList id="hwDetailList" profile="hwTable" position="0px -78px" size="960px 652px" selectedWithoutFocus="false">
+                        <ListItem profile="hwDetailAbsatzItem" name="absatz">
+                            <Text profile="hwAbsatz" position="15px 0px" size="930px 28px" name="c1"/>
                         </ListItem>
+                        <ListItem profile="hwDetailKopfItem" name="kopf">
+                            <Text profile="hwKopf" position="15px -12px" size="930px 34px" name="c1"/>
+                            <RoundCorner profile="hwKopfLine" position="15px -46px" name="line"/>
+                        </ListItem>
+                        <ListItem profile="hwDetailItem" name="zeile">
+                            <Text profile="hwLabel" position="15px 0px" size="405px 35px" name="c1"/>
+                            <Text profile="hwWert" position="430px 0px" size="515px 35px" name="c2"/>
+                            <RoundCorner profile="hwDetailLine" position="15px -35px" name="line"/>
+                        </ListItem>
+                        <ListItem profile="hwDetailItem" name="drei">
+                            <Text profile="hwLabel" position="15px 0px" size="295px 35px" name="c1"/>
+                            <Text profile="hwWert" position="320px 0px" size="405px 35px" name="c2"/>
+                            <Text profile="hwWert" position="730px 0px" size="215px 35px" name="c3"/>
+                            <RoundCorner profile="hwDetailLine" position="15px -35px" name="line"/>
+                        </ListItem>
+                        <ListItem profile="hwDetailItem" name="betrag">
+                            <Text profile="hwLabel" position="15px 0px" size="715px 35px" name="c1"/>
+                            <Text profile="hwWert" position="740px 0px" size="205px 35px" name="c3"/>
+                            <RoundCorner profile="hwDetailLine" position="15px -35px" name="line"/>
+                        </ListItem>
+                        <ListItem profile="hwDetailLeerItem" name="leer"/>
                     </SmoothList>
-                    <ThreePartBitmap profile="hwSliderBoxLeft" position="970px -70px" size="6px 650px">
+                    <ThreePartBitmap profile="hwSliderBoxLeft" position="968px -78px" size="6px 652px">
                         <Slider profile="fs25_listSlider" dataElementId="hwDetailList" />
                     </ThreePartBitmap>
                 </GuiElement>

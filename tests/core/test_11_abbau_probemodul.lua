@@ -105,6 +105,7 @@ T.ok(okX, "RedTape laeuft weiter: " .. tostring(errX))
 
 -- normale Version: das Probe-Modul meldet sich nicht an, 1099/1199 bleiben Platzhalter
 reloadMod{ probeModul = true, beforeMod = function() end }
+HW.TEST = nil      -- hier zaehlt die Versionsnummer selbst
 HW.VERSION = "0.2.0"
 T.ok(not HW.isTestVersion(), "0.2.0 ist keine Testversion")
 HW.VERSION = "0.1.93"

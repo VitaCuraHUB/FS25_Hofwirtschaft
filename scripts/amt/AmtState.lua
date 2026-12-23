@@ -39,11 +39,6 @@ function A.money(v)
     return text or tostring(v)
 end
 
--- Kalendermonat 1..12 als Name
-function A.monthName(moy)
-    return A.text("hw_amt_monat_" .. tostring(moy))
-end
-
 -- Menue-Zeile im Zellformat des Kerns (Vertrag v2): { Zelle1, Zelle2, Zelle3 }. Zelle 1 ist ein Textschluessel
 -- mit Platzhaltern { key = "hw_amt_...", arg1, arg2 }; Argumente duerfen selbst Zellen sein ({ geld = 5 }, { monat = 27 }).
 -- Der Client uebersetzt - der Server kennt seine Sprache nicht.
@@ -72,14 +67,41 @@ function A.storeName(xmlFilename)
     return name
 end
 
--- alle echten Hoefe (ohne Zuschauer-Hof 0)
+-- echter Hof (mit Mitgliedern; nicht Zuschauer, nicht der Rundgang-Hof des Spiels)
+function A.istHof(farmId)
+    if HW.vehicles ~= nil and HW.vehicles.isRealFarm ~= nil then return HW.vehicles.isRealFarm(farmId) == true end
+    return type(farmId) == "number" and farmId > 0
+end
+
+-- Gibt es den Hof noch? (ein Hof ohne Mitglieder bleibt bestehen, sein Stand ruht nur)
+function A.hofExistiert(farmId)
+    local fm = type(FarmManager) == "table" and FarmManager or {}
+    if type(farmId) ~= "number" or farmId <= 0 or farmId == fm.SPECTATOR_FARM_ID
+        or farmId == (fm.GUIDED_TOUR_FARM_ID or 14) or farmId == (fm.INVALID_FARM_ID or 15) then return false end
+    if g_farmManager == nil or type(g_farmManager.getFarmById) ~= "function" then return true end
+    local ok, farm = pcall(g_farmManager.getFarmById, g_farmManager, farmId)
+    if not ok then return true end
+    return type(farm) == "table" and farm.isSpectator ~= true
+end
+
+-- alles, was an einer Hofnummer haengt, entfernen (Hof geloescht, die Nummer wird neu vergeben)
+function A.hofVergessen(farmId)
+    S.vz[farmId], S.berater[farmId], S.hinweis[farmId] = nil, nil, nil
+    local weg = {}
+    for id, g in pairs(S.grants) do
+        if g.farm == farmId then weg[#weg + 1] = id end
+    end
+    for _, id in ipairs(weg) do S.grants[id] = nil end
+end
+
+-- alle echten Hoefe
 function A.farmIds()
     local ids = {}
     pcall(function()
         local list = g_farmManager.farms
         if type(list) == "table" then
             for _, f in ipairs(list) do
-                if f.farmId ~= nil and f.farmId > 0 and (HW.vehicles == nil or HW.vehicles.isRealFarm == nil or HW.vehicles.isRealFarm(f.farmId)) then
+                if f.farmId ~= nil and A.istHof(f.farmId) then
                     ids[#ids + 1] = f.farmId
                 end
             end
@@ -145,8 +167,8 @@ end
 -- Jede Stufe ist eine Wahl der Jahresplanung "steuerberater". Weitere Stufen: hier eintragen, Einstellungen
 -- und Texte ergaenzen - sonst nichts.
 A.BERATER = {
-    ja = { honorar = "honorar", rabatt = "rabattProzent", honorarVorgabe = 2500, rabattVorgabe = 5 },
-    kanzlei = { honorar = "kanzleiHonorar", rabatt = "kanzleiRabatt", honorarVorgabe = 6000, rabattVorgabe = 10 },
+    ja = { honorar = "honorar", rabatt = "rabattProzent", honorarVorgabe = 1200, rabattVorgabe = 5 },
+    kanzlei = { honorar = "kanzleiHonorar", rabatt = "kanzleiRabatt", honorarVorgabe = 3000, rabattVorgabe = 10 },
 }
 A.BERATER_ORDER = { "ja", "kanzlei" }
 

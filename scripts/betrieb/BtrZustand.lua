@@ -37,11 +37,14 @@ function Z.neuerHof()
         pachtVorab = 0,           -- zuletzt im Voraus gezahlter Betrag
         ersparnis = 0,            -- Skonto, im laufenden Kalenderjahr gespart
         ersparnisJahr = -1,
+        letztesWetter = nil,      -- { art, monat, schaden, erstattung } des letzten Unwetters (nur fuers Menue)
     }
 end
 
 function Z.neuGlobal()
-    return { inflationJahr = -1, rate = 0, nachrichtJahr = -1, leitzins = 0 }
+    return { inflationJahr = -1, rate = 0, nachrichtJahr = -1, leitzins = 0,
+        wetterLetzte = -1,    -- Kennung (ms) des zuletzt behandelten Hagels/Twisters; -1 = noch nie beobachtet
+        sturm = nil }         -- laufender Twister: { key, ende, lx, lz, treffer = { ["hof:feld"] = true } }
 end
 
 function Z.reset()
@@ -86,8 +89,29 @@ local function huText(map)
     return table.concat(parts, ",")
 end
 
+-- laufender Twister als Text: key;ende;lx;lz;hof:feld,hof:feld
+local function sturmText(st)
+    if st == nil then return "" end
+    local ks = {}
+    for k in pairs(st.treffer or {}) do ks[#ks + 1] = k end
+    table.sort(ks)
+    return string.format("%d;%d;%s;%s;%s", st.key, st.ende, st.lx and string.format("%.1f", st.lx) or "-",
+        st.lz and string.format("%.1f", st.lz) or "-", table.concat(ks, ","))
+end
+
+local function sturmLesen(text)
+    if text == nil or text == "" then return nil end
+    local key, ende, lx, lz, tr = string.match(text, "^(%-?%d+);(%-?%d+);([^;]*);([^;]*);(.*)$")
+    if key == nil then return nil end
+    local st = { key = tonumber(key), ende = tonumber(ende), lx = tonumber(lx), lz = tonumber(lz), treffer = {} }
+    for k in string.gmatch(tr, "[^,]+") do st.treffer[k] = true end
+    return st
+end
+
 function Z.save(xmlFile, key)
     local g = Z.global or Z.neuGlobal()
+    setXMLString(xmlFile, key .. ".wetter#letzte", string.format("%d", g.wetterLetzte or -1))
+    setXMLString(xmlFile, key .. ".wetter#sturm", sturmText(g.sturm))
     setXMLInt(xmlFile, key .. ".preisniveau#inflationJahr", g.inflationJahr)
     setXMLFloat(xmlFile, key .. ".preisniveau#rate", g.rate)
     setXMLInt(xmlFile, key .. ".preisniveau#nachrichtJahr", g.nachrichtJahr)
@@ -120,6 +144,10 @@ function Z.save(xmlFile, key)
         setXMLInt(xmlFile, k .. "#pachtVorab", f.pachtVorab)
         setXMLInt(xmlFile, k .. "#ersparnis", f.ersparnis)
         setXMLInt(xmlFile, k .. "#ersparnisJahr", f.ersparnisJahr)
+        if f.letztesWetter ~= nil then
+            local w = f.letztesWetter
+            setXMLString(xmlFile, k .. "#letztesWetter", string.format("%s;%d;%d;%d", tostring(w.art), w.monat or 0, w.schaden or 0, w.erstattung or 0))
+        end
     end
 end
 
@@ -138,6 +166,8 @@ function Z.load(xmlFile, key, version)
     g.rate = get(getXMLFloat, xmlFile, key .. ".preisniveau#rate", 0)
     g.nachrichtJahr = get(getXMLInt, xmlFile, key .. ".preisniveau#nachrichtJahr", -1)
     g.leitzins = get(getXMLFloat, xmlFile, key .. ".preisniveau#leitzins", 0)
+    g.wetterLetzte = tonumber(getXMLString(xmlFile, key .. ".wetter#letzte") or "") or -1
+    g.sturm = sturmLesen(getXMLString(xmlFile, key .. ".wetter#sturm"))
     local i = 0
     while true do
         local k = string.format("%s.hof(%d)", key, i)
@@ -178,6 +208,13 @@ function Z.load(xmlFile, key, version)
             f.pachtVorab = get(getXMLInt, xmlFile, k .. "#pachtVorab", 0)
             f.ersparnis = get(getXMLInt, xmlFile, k .. "#ersparnis", 0)
             f.ersparnisJahr = get(getXMLInt, xmlFile, k .. "#ersparnisJahr", -1)
+            local lw = getXMLString(xmlFile, k .. "#letztesWetter")
+            if lw ~= nil then
+                local art, monat, schaden, erst = string.match(lw, "^(%a+);(%-?%d+);(%-?%d+);(%-?%d+)$")
+                if art ~= nil then
+                    f.letztesWetter = { art = art, monat = tonumber(monat), schaden = tonumber(schaden), erstattung = tonumber(erst) }
+                end
+            end
             Z.farms[farmId] = f
         end
         i = i + 1
@@ -191,6 +228,8 @@ function Z.encode(farmId)
     if farmId == 0 or f == nil then
         return HW.codec.encode({ g = 1 })
     end
+    local basis, voll = nil, nil
+    if HWBtr.angebot ~= nil and HW.settings.isOn("V1") then basis, voll = HWBtr.angebot(farmId) end
     local hu = 0
     for _ in pairs(f.huFrei) do hu = hu + 1 end
     local ged = 0
@@ -199,6 +238,7 @@ function Z.encode(farmId)
         paket = f.paket, sf = f.sf, praemie = f.jahrespraemie, rest = f.restMonate, zahlweise = f.zahlweise,
         vertragBis = f.vertragBis or 0,
         huFrei = hu, pachtGedeckt = ged, pachtStart = f.pachtStart, pachtEnde = f.pachtEnde,
+        angebotBasis = basis, angebotVoll = voll,
     })
 end
 

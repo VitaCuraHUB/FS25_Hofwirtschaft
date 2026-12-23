@@ -3,10 +3,8 @@
     <texts>
         <text name="hw_core_titel" text="Hofwirtschaft"/>
         <text name="hw_core_platzhalter" text="Hofwirtschaft (nicht aktiv)"/>
-        <text name="hw_core_sammelzeile" text="Monatsabrechnung: %s (%d Posten), Details unter Hofwirtschaft"/>
         <text name="hw_core_konsole" text="%s"/>
         <text name="hw_core_schutz" text="Hofwirtschaft läuft nur mit Schutzschicht: %s"/>
-        <text name="hw_core_version_aus" text="aus: Version nicht freigegeben"/>
         <text name="hw_core_einfuehrung" text="Ab Monat %s gilt: %s"/>
         <text name="hw_core_abgebaut" text="Hofwirtschaft ist abgebaut (%s)"/>
         <text name="hw_core_monat" text="%s, Jahr %d"/>
@@ -14,35 +12,25 @@
         <text name="hw_core_nein" text="nein"/>
         <text name="hw_core_an" text="an"/>
         <text name="hw_core_aus" text="aus"/>
-        <text name="hw_core_einfuehrung_kurz" text="Einführung: nur Hinweise"/>
-        <text name="hw_core_heute" text="Aktueller Monat"/>
-        <text name="hw_core_faellig" text="Demnächst fällig"/>
         <text name="hw_core_nichts_faellig" text="Nichts fällig."/>
         <text name="hw_core_meldungen" text="Letzte Meldungen"/>
-        <text name="hw_core_jahresplanung" text="Jahresplanung"/>
-        <text name="hw_core_plan_hinweis" text="Ausführen wechselt zur nächsten Wahl"/>
         <text name="hw_core_laedt" text="Daten werden vom Server geholt …"/>
         <text name="hw_core_leer" text="Hier gibt es noch nichts."/>
-        <text name="hw_core_rueckfrage" text="Wirklich ausführen? %s"/>
+        <text name="hw_core_rueckfrage" text="%s&#10;&#10;Wirklich ausführen?"/>
         <text name="hw_core_tab_uebersicht" text="Übersicht"/>
         <text name="hw_core_tab_hof" text="Mein Hof"/>
         <text name="hw_core_tab_bank" text="Bank und Verträge"/>
         <text name="hw_core_tab_jahr" text="Hofmanagement"/>
-        <text name="hw_core_tab_admin" text="Verwaltung (nur Admin)"/>
+        <text name="hw_core_tab_admin" text="Verwaltung"/>
         <text name="hw_core_btn_ausfuehren" text="Ausführen"/>
-        <text name="hw_core_btn_reiter" text="Nächster Reiter"/>
-        <text name="hw_core_btn_aktualisieren" text="Aktualisieren"/>
-        <text name="hw_core_admin_titel" text="Hofwirtschaft"/>
         <text name="hw_core_admin_status" text="Status abrufen"/>
         <text name="hw_core_admin_zeitraffer" text="Zeitraffer bis zum nächsten Monatswechsel"/>
         <text name="hw_core_admin_zeitraffer_stop" text="Zeitraffer stoppen"/>
-        <text name="hw_core_admin_neuladen" text="Menü-Daten neu vom Server holen"/>
-        <text name="hw_core_admin_bausteine" text="Bausteine (Ausführen schaltet um)"/>
         <text name="hw_core_admin_tests" text="Tests"/>
         <text name="hw_core_admin_selbsttest" text="Selbsttest %s"/>
         <text name="hw_core_admin_test" text="Test %s: %s"/>
-        <text name="hw_core_admin_abbau_titel" text="Abschalten"/>
-        <text name="hw_core_admin_abbau" text="Abbau: alle Einträge der Hofwirtschaft entfernen (vorher Backup!)"/>
+        <text name="hw_core_admin_abbau_titel" text="Mod abschalten"/>
+        <text name="hw_core_admin_abbau" text="Mod abschalten"/>
         <text name="hw_core_admin_antwort" text="Antwort des Servers"/>
         <text name="hw_core_probe_titel" text="Probe-Modul (nur Testversion)"/>
         <text name="hw_core_probe_monate" text="Monatsläufe"/>
@@ -65,8 +53,7 @@
         <text name="hw_core_admin_intro_aus" text="Einführungsphase abschalten (nur für Tests)"/>
         <text name="hw_core_admin_intro_an" text="Einführungsphase wieder einschalten (3 Monate)"/>
         <text name="hw_core_admin_intro_stand" text="%d Monate"/>
-        <text name="hw_core_admin_module" text="Module (Ausführen schaltet um)"/>
-        <text name="hw_core_admin_modul" text="Modul %s"/>
+        <text name="hw_core_admin_module" text="Module"/>
         <text name="hw_core_rl_ausloeser" text="Wird aktiv"/>
         <text name="hw_core_rl_stand" text="Stand"/>
         <text name="hw_core_rl_naechste" text="Nächste Prüfung"/>
@@ -80,16 +67,15 @@
         <text name="hw_core_btn_waehlen" text="Auswahl ändern"/>
         <text name="hw_core_btn_weitere" text="Weitere Aktionen"/>
         <text name="hw_core_admin_nur" text="Nur für Admins"/>
-        <text name="hw_core_admin_nur_text" text="Diese Seite ist für den Admin des Servers. Melde dich in der Hofverwaltung des Spiels als Admin an (Spielmenü → Hofverwaltung, unten die Taste „Als Admin anmelden“, dann das Passwort). Danach Menü schließen und neu öffnen: Hier erscheinen die Testhilfen."/>
+        <text name="hw_core_admin_nur_text" text="Diese Seite ist für den Admin des Servers. Melde dich in der Hofverwaltung des Spiels als Admin an (Spielmenü, Hofverwaltung, Taste „Als Admin anmelden“), dann das Menü schließen und neu öffnen."/>
         <text name="hw_core_e_zeit" text="Zeitraffer"/>
         <text name="hw_core_e_zeit_text" text="Lässt die Zeit schnell bis zum nächsten Monatswechsel laufen und stellt danach das alte Tempo wieder ein. Nichts wird übersprungen."/>
         <text name="hw_core_e_intro" text="Einführungsphase"/>
         <text name="hw_core_e_intro_text" text="In der Einführungsphase gibt es nur Hinweise, keine Strafen und keine Schäden. Für Tests abschaltbar."/>
-        <text name="hw_core_e_modul_text" text="Ein abgeschaltetes Modul bucht nichts und zeigt nichts. Bausteine lassen sich einzeln schalten."/>
         <text name="hw_core_e_modul_aus" text="Modul abschalten"/>
         <text name="hw_core_e_modul_an" text="Modul einschalten"/>
-        <text name="hw_core_e_baustein" text="Baustein umschalten"/>
-        <text name="hw_core_e_abbau_text" text="Entfernt alle Einträge der Hofwirtschaft aus Papierkram und Bank. Nur vor dem Ausbau der Mod, vorher Backup."/>
+        <text name="hw_core_e_baustein" text="Baustein an/aus"/>
+        <text name="hw_core_e_abbau_text" text="Nur nötig, wenn die Mod aus dem Spiel genommen werden soll. Entfernt alle Einträge der Hofwirtschaft aus RedTape und BankCredit. Vorher den Spielstand sichern."/>
         <text name="hw_core_btn_finanzieren" text="Finanzieren"/>
         <text name="hw_core_fin_titel" text="Fahrzeug finanzieren"/>
         <text name="hw_core_fin_nicht" text="Für dieses Fahrzeug gibt es zurzeit keine Finanzierung."/>
@@ -98,17 +84,10 @@
         <text name="hw_core_fin_lz_frage" text="Anzahlung %d %%. Über welche Laufzeit? Kürzer ist insgesamt günstiger, länger senkt die Rate."/>
         <text name="hw_core_fin_lz_zeile" text="%d Monate: Zins %s %%, Rate %s, gesamt %s"/>
         <text name="hw_core_fin_zusammen" text="%s&#10;Kaufpreis %s&#10;Anzahlung jetzt vom Konto: %s&#10;Die Bank bezahlt den Händler: %s&#10;Laufzeit %d Monate, Zins %s %%&#10;Monatsrate %s, Gesamtzahlung %s&#10;&#10;Jetzt verbindlich bei der Bank anfragen?"/>
-        <text name="hw_core_fin_d_preis" text="Kaufpreis %s"/>
         <text name="hw_core_fin_d_label_anz" text="Anzahlung (mehr Anzahlung = weniger Zins)"/>
         <text name="hw_core_fin_d_label_lz" text="Laufzeit (länger = kleinere Rate, aber mehr Zins)"/>
         <text name="hw_core_fin_d_anz_wahl" text="%d %% (%s)"/>
         <text name="hw_core_fin_d_lz_wahl" text="%d Monate"/>
-        <text name="hw_core_fin_d_anzahlung" text="Jetzt von deinem Konto: %s"/>
-        <text name="hw_core_fin_d_bank" text="Die Bank bezahlt den Händler: %s"/>
-        <text name="hw_core_fin_d_zins" text="Zins %s %% im Jahr, %d Monate"/>
-        <text name="hw_core_fin_d_rate" text="Monatsrate %s"/>
-        <text name="hw_core_fin_d_gesamt" text="Gesamtzahlung %s (davon Zinsen %s)"/>
-        <text name="hw_core_fin_d_ok" text="Bei der Bank anfragen"/>
         <text name="hw_core_g_ueberblick" text="Überblick"/>
         <text name="hw_core_g_richtlinien" text="Richtlinien"/>
         <text name="hw_core_g_programme" text="Förderprogramme"/>
@@ -120,24 +99,13 @@
         <text name="hw_core_g_planung" text="Planung"/>
         <text name="hw_core_g_server" text="Server"/>
         <text name="hw_core_g_module" text="Module"/>
-        <text name="hw_core_due_summe" text="Summe in diesem Monat"/>
-        <text name="hw_core_due_jetzt" text="%s (nächster Monatswechsel)"/>
-        <text name="hw_core_fin_d_hinweis" text="Farbe und Kennzeichen kommen in Standard. Beides kannst du danach in der Werkstatt ändern."/>
+        <text name="hw_core_due_summe" text="Summe"/>
+        <text name="hw_core_due_jetzt" text="Beim nächsten Monatswechsel (Anfang %s)"/>
         <text name="hw_core_fin_d_gebraucht" text="Gebrauchtangebot: Zustand und Ausstattung wie angeboten. Für Gebrauchte nimmt die Bank etwas mehr Zins."/>
         <text name="hw_core_verkauf_abbruch" text="Verkauf abgebrochen. Das Fahrzeug bleibt bei dir, die Finanzierung läuft weiter."/>
         <text name="hw_core_verkauf_fehler" text="Der Verkauf konnte nicht abgeschickt werden. Das Fahrzeug bleibt bei dir. Bitte noch einmal versuchen."/>
         <text name="hw_core_fin_d_wartet" text="Die Bank rechnet …"/>
-        <text name="hw_core_fin_d_gesamt_gebuehr" text="Gesamtzahlung %s (einschließlich Vertragsgebühr %s)"/>
-        <text name="hw_core_fin_d_ampel_gruen" text="Antwort der Bank:"/>
-        <text name="hw_core_fin_d_ampel_gelb" text="Antwort der Bank:"/>
-        <text name="hw_core_fin_d_ampel_rot" text="Antwort der Bank:"/>
         <text name="hw_core_fin_zusammen_kurz" text="%s&#10;Kaufpreis %s&#10;Anzahlung %d %%, Laufzeit %d Monate&#10;&#10;Jetzt verbindlich bei der Bank anfragen? Zins und Rate nennt die Bank in ihrer Antwort."/>
-        <text name="hw_core_admin_anmelden" text="Als Admin anmelden"/>
-        <text name="hw_core_admin_pw_frage" text="Admin-Passwort des Servers"/>
-        <text name="hw_core_admin_pw_ok" text="Anmelden"/>
-        <text name="hw_core_admin_schon" text="Du bist schon als Admin angemeldet."/>
-        <text name="hw_core_admin_fehler" text="Die Anmeldung ließ sich hier nicht öffnen. Melde dich im Spielmenü unter Mehrspieler als Admin an."/>
-        <text name="hw_core_admin_gesendet" text="Die Anmeldung ist abgeschickt. Schließe das Menü und öffne es neu. Bist du angemeldet, erscheinen hier die Testhilfen."/>
         <text name="hw_core_g_testhilfen" text="Testhilfen Bank (nur zum Testen)"/>
         <text name="hw_core_th_lage" text="Hof besser aussehen lassen"/>
         <text name="hw_core_th_lage_text" text="Nur zum Testen. Die Knöpfe unten tragen für deinen Hof ein, was sonst Monate oder Jahre dauern würde. Nach jedem Druck kommt ein Fenster, das sagt, was sich geändert hat. Für eine bessere Einstufung brauchst du BEIDES: gute Einnahmen UND „Ein Jahr länger Kunde sein“ – sonst bleibt die Bank bei „vorsichtig“, weil sie dich noch nicht lange kennt. Danach im Eintrag „Einstufung prüfen“ neu rechnen lassen."/>
@@ -155,5 +123,133 @@
         <text name="hw_core_th_status" text="Lage anzeigen"/>
         <text name="hw_core_th_pruefen" text="Einstufung prüfen"/>
         <text name="hw_core_th_pruefen_text" text="Nur zum Testen. „Einstufung jetzt neu rechnen“ lässt die Bank sofort neu rechnen und sagt dir im Fenster, ob und warum sich etwas ändert. „Lage anzeigen“ sagt in Worten, wo dein Hof bei der Bank steht."/>
+        <text name="hw_core_sammel_kopf" text="Monatswechsel: %s Mehr unter Hofwirtschaft."/>
+        <text name="hw_core_sammel_achtung" text="Achtung zum Monatswechsel: %s Mehr unter Hofwirtschaft."/>
+        <text name="hw_core_sammel_ab" text="%s wurden abgebucht."/>
+        <text name="hw_core_sammel_zu" text="%s wurden gutgeschrieben."/>
+        <text name="hw_core_sammel_rest1" text="Dazu 1 weiterer Punkt."/>
+        <text name="hw_core_sammel_rest" text="Dazu %d weitere Punkte."/>
+        <text name="hw_core_sammel_neu1" text="1 neuer Hinweis."/>
+        <text name="hw_core_sammel_neu" text="%d neue Hinweise."/>
+        <text name="hw_core_fenster_rest1" text="Außerdem 1 weitere Nachricht: siehe Hofwirtschaft, Reiter Übersicht."/>
+        <text name="hw_core_fenster_rest" text="Außerdem %d weitere Nachrichten: siehe Hofwirtschaft, Reiter Übersicht."/>
+        <text name="hw_core_seit_besuch1" text="Seit deinem letzten Besuch: %d Hinweis. Du findest ihn unter Hofwirtschaft im Reiter Übersicht."/>
+        <text name="hw_core_seit_besuch" text="Seit deinem letzten Besuch: %d Hinweise. Du findest sie unter Hofwirtschaft im Reiter Übersicht."/>
+        <text name="hw_core_recht_plan" text="Für die Jahresplanung brauchst du das Recht „Geld überweisen“. Der Hofleiter kann es dir in der Hofverwaltung geben."/>
+        <text name="hw_core_speichern_fehler" text="Hofwirtschaft konnte nicht speichern! Bitte ins Server-Log schauen, bevor das Spiel beendet wird."/>
+        <text name="hw_core_grund_fehlt" text="Dafür fehlt die Mod %s auf dem Server."/>
+        <text name="hw_core_grund_version" text="Die Mod %s hat eine nicht geprüfte Version (%s). Dieser Teil ruht."/>
+        <text name="hw_core_grund_aus" text="Der Admin hat diesen Teil abgeschaltet."/>
+        <text name="hw_core_grund_neustart" text="Wirkt erst nach einem Neustart des Servers."/>
+        <text name="hw_core_grund_fehler" text="Beim Start ist ein Fehler aufgetreten. Dieser Teil ruht bis zum nächsten Start."/>
+        <text name="hw_core_grund_fehlt_modul" text="Dieser Teil ist nicht aktiv."/>
+        <text name="hw_core_knopf_aus" text="Gerade nicht möglich – %s: %s"/>
+        <text name="hw_core_knopf_nicht" text="%s (gerade nicht möglich)"/>
+        <text name="hw_core_aus_recht" text="Dafür brauchst du im Hof das Recht „Geld überweisen“ (vergibt der Hofleiter)."/>
+        <text name="hw_core_folge_plan" text="Die Wahl gilt, bis du sie änderst. Kosten dafür werden am Monatswechsel gebucht."/>
+        <text name="hw_core_folge_modul_an" text="Das Modul gilt sofort wieder für alle Höfe auf dem Server."/>
+        <text name="hw_core_folge_modul_aus" text="Das Modul ruht dann für alle Höfe, bis du es wieder einschaltest."/>
+        <text name="hw_core_folge_baustein" text="Die Änderung gilt sofort für alle Höfe auf dem Server."/>
+        <text name="hw_core_folge_abbau" text="Alle Einträge der Hofwirtschaft in RedTape und BankCredit werden gelöscht. Das lässt sich nicht rückgängig machen."/>
+        <text name="hw_core_due_monat" text="Anfang %s"/>
+        <text name="hw_core_due_termin" text="Termin"/>
+        <text name="hw_core_intro_satz" text="Einführungsphase bis %s: nur Hinweise, keine Strafen."/>
+        <text name="hw_core_e_geld" text="Geldlage"/>
+        <text name="hw_core_e_geld_text" text="Dein Konto und was mit dem nächsten Monatswechsel gebucht wird."/>
+        <text name="hw_core_geld_konto" text="Kontostand"/>
+        <text name="hw_core_geld_ab" text="Beim Monatswechsel ab"/>
+        <text name="hw_core_geld_zu" text="Beim Monatswechsel dazu"/>
+        <text name="hw_core_e_hinweise" text="Hinweise"/>
+        <text name="hw_core_e_hinweise_text" text="Die neuesten stehen oben."/>
+        <text name="hw_core_hinweise_wichtig" text="Dein Hof"/>
+        <text name="hw_core_neu" text="%d neu"/>
+        <text name="hw_core_e_keinhof" text="Kein Hof"/>
+        <text name="hw_core_e_keinhof_text" text="Du gehörst noch zu keinem Hof. Tritt einem Hof bei oder gründe einen, dann stehen hier deine Zahlen."/>
+        <text name="hw_core_e_ruht" text="Nicht aktiv"/>
+        <text name="hw_core_ruht_satz" text="Nicht aktiv: %s. %s"/>
+        <text name="hw_core_leer_text" text="Sobald es hier etwas für deinen Hof gibt, steht es hier."/>
+        <text name="hw_core_rl_dein_stand" text="Dein Stand"/>
+        <text name="hw_core_rl_kurz_achtung" text="bitte prüfen"/>
+        <text name="hw_core_rl_kurz_gilt" text="gilt"/>
+        <text name="hw_core_rl_kurz_nicht" text="noch nicht"/>
+        <text name="hw_core_rl_kurz_aus" text="aus"/>
+        <text name="hw_core_plan_optionen" text="Möglichkeiten"/>
+        <text name="hw_core_admin_status_titel" text="Zustand"/>
+        <text name="hw_core_admin_status_text" text="Die Hofwirtschaft läuft."/>
+        <text name="hw_core_zustand_laeuft" text="läuft"/>
+        <text name="hw_core_zustand_haelt" text="angehalten"/>
+        <text name="hw_core_admin_version" text="Version"/>
+        <text name="hw_core_admin_zustand" text="Zustand"/>
+        <text name="hw_core_admin_rt" text="Mod RedTape"/>
+        <text name="hw_core_admin_bc" text="Mod BankCredit"/>
+        <text name="hw_core_mod_da" text="vorhanden"/>
+        <text name="hw_core_mod_fehlt" text="fehlt"/>
+        <text name="hw_core_mod_version" text="Version nicht freigegeben"/>
+        <text name="hw_core_admin_teile" text="Bausteine"/>
+        <text name="hw_core_e_baustein_frage" text="Welchen Baustein umschalten?"/>
+        <text name="hw_core_admin_selbsttest_btn" text="Selbsttest starten"/>
+        <text name="hw_core_g_tests" text="Tests"/>
+        <text name="hw_core_mod_rl" text="Richtlinien"/>
+        <text name="hw_core_mod_pg" text="Förderprogramme"/>
+        <text name="hw_core_mod_amt" text="Amt und Steuern"/>
+        <text name="hw_core_mod_bank" text="Bank"/>
+        <text name="hw_core_mod_btr" text="Betrieb und Versicherung"/>
+        <text name="hw_core_mod_probe" text="Test-Modul"/>
+        <text name="hw_core_mod_rl_text" text="Auflagen wie Fruchtvielfalt, Winterbedeckung und Hauptuntersuchung der Maschinen."/>
+        <text name="hw_core_mod_pg_text" text="Leihmaschinen, Prämien und Zuschüsse."/>
+        <text name="hw_core_mod_amt_text" text="Anträge, Nachweise, Steuern und Jahresabschluss."/>
+        <text name="hw_core_mod_bank_text" text="Dispo, Festgeld, Einstufung, Fahrzeugfinanzierung und Mahnungen."/>
+        <text name="hw_core_mod_btr_text" text="Versicherungen, Helferlohn, Feldpacht und Preise."/>
+        <text name="hw_core_mod_probe_text" text="Nur zum Testen."/>
+        <text name="hw_core_b_B1" text="Kreditrahmen der Bank"/>
+        <text name="hw_core_b_B3" text="Dispo und Überzug"/>
+        <text name="hw_core_b_B4" text="Guthabenzins und Festgeld"/>
+        <text name="hw_core_b_B6" text="Einstufung durch die Bank"/>
+        <text name="hw_core_b_B7" text="Mahnungen"/>
+        <text name="hw_core_b_B9" text="Fahrzeugfinanzierung"/>
+        <text name="hw_core_b_B12" text="Vorschau der Fälligkeiten"/>
+        <text name="hw_core_b_A1" text="Zuschüsse mit Antrag"/>
+        <text name="hw_core_b_A3" text="Nachweise mit Nachfrist"/>
+        <text name="hw_core_b_S7" text="Steuer-Vorauszahlungen"/>
+        <text name="hw_core_b_S9" text="Steuerberater"/>
+        <text name="hw_core_b_S10" text="Jahresabschluss und Prognose"/>
+        <text name="hw_core_b_V1" text="Versicherungen"/>
+        <text name="hw_core_b_V2" text="Helferlohn"/>
+        <text name="hw_core_b_V3" text="Feldpacht"/>
+        <text name="hw_core_b_V4" text="Inflation und Leitzins"/>
+        <text name="hw_core_b_V5" text="Skonto bei Jahreszahlung"/>
+        <text name="hw_core_b_P1" text="Probefahrten mit Leihmaschinen"/>
+        <text name="hw_core_b_P2" text="Dauertests mit Auflagen"/>
+        <text name="hw_core_b_P3" text="Kultur des Jahres"/>
+        <text name="hw_core_b_P4" text="Blühstreifen-Prämie"/>
+        <text name="hw_core_b_P8" text="Maschinen-Zuschuss"/>
+        <text name="hw_core_b_P9" text="Tierwohl-Prämie"/>
+        <text name="hw_core_b_P11" text="Agrardiesel-Erstattung"/>
+        <text name="hw_core_b_R1" text="Übersicht der Richtlinien"/>
+        <text name="hw_core_b_R2" text="Düngeobergrenze"/>
+        <text name="hw_core_b_R3" text="Mindest-Fruchtvielfalt"/>
+        <text name="hw_core_b_R4" text="Bodenbedeckung im Winter"/>
+        <text name="hw_core_b_R6" text="Hauptuntersuchung der Maschinen"/>
+        <text name="hw_core_b_K0" text="Test-Baustein"/>
+        <text name="hw_core_dispo_titel" text="Kauf im Dispo"/>
+        <text name="hw_core_dispo_frage" text="Dein Konto: %s&#10;Dieser Kauf kostet %s.&#10;Davon gehen %s in den Dispo, dafür zahlst du Dispozinsen.&#10;&#10;Trotzdem kaufen?"/>
+        <text name="hw_core_fin_l_preis" text="Kaufpreis"/>
+        <text name="hw_core_fin_l_anzahlung" text="Anzahlung jetzt"/>
+        <text name="hw_core_fin_l_bank" text="Die Bank zahlt"/>
+        <text name="hw_core_fin_l_rate" text="Monatsrate"/>
+        <text name="hw_core_fin_l_zins" text="Zins im Jahr"/>
+        <text name="hw_core_fin_l_gebuehr" text="Vertragsgebühr"/>
+        <text name="hw_core_fin_l_gesamt" text="Gesamtkosten"/>
+        <text name="hw_core_fin_w_rate" text="%s, %s Monate"/>
+        <text name="hw_core_fin_w_zins" text="%s %%"/>
+        <text name="hw_core_fin_w_gesamt" text="%s (davon Aufpreis %s)"/>
+        <text name="hw_core_fin_antwort" text="Antwort der Bank:"/>
+        <text name="hw_core_fin_d_farbe" text="Farbe und Kennzeichen übernehmen wir aus deiner Auswahl im Kauffenster."/>
+        <text name="hw_core_fin_ok_gruen" text="Finanzierung abschließen"/>
+        <text name="hw_core_fin_ok_gelb" text="Vorschlag übernehmen"/>
+        <text name="hw_core_fin_ok_rot" text="Nicht möglich"/>
+        <text name="hw_core_fin_ok_warten" text="Bank rechnet …"/>
+        <text name="hw_core_fin_abbruch" text="Der Kauf wurde nicht ausgelöst, weil sich das Kauffenster geändert hat oder das Geld nicht ankam. Die Bank hat nichts ausgezahlt. Stelle den Antrag bitte noch einmal."/>
+        <text name="hw_core_geld_reicht_nicht" text="Nach dem nächsten Monatswechsel wäre dein Konto mit %s im Minus."/>
     </texts>
 </l10n>

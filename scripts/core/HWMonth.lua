@@ -13,6 +13,7 @@ HW.monthRun = {
     subscribed = false,
     MAX_NACHHOLEN = 12,
     runs = 0,
+    running = 0,        -- > 0, waehrend Module ihren Monatswechsel rechnen (Sammelmeldung)
 }
 
 local R = HW.monthRun
@@ -45,7 +46,9 @@ local function runKind(kind, fnName, monat)
                     ctx.nachgeholt = m < monat
                     -- vor dem Aufruf vormerken: ein Fehler mitten im Lauf fuehrt nie zu einem zweiten Lauf
                     HW.save.lastMonth[key] = m
-                    HW.call(id, fnName, ctx, m)
+                    R.running = R.running + 1
+                    HW.call(id, fnName, ctx, m)     -- pcall: der Zaehler geht immer wieder herunter
+                    R.running = R.running - 1
                     count = count + 1
                 end
             end
@@ -54,7 +57,16 @@ local function runKind(kind, fnName, monat)
     return count
 end
 
+-- Frisches Spiel: RedTapes onStartMission ruft periodChanged, bevor reconcile und onStart gelaufen sind (Phase 2).
+-- Dieser Monat wird nicht gerechnet (und auch nicht als erledigt vorgemerkt).
+local function tooEarly()
+    if HW.access.phase >= 3 then return false end
+    HW.warnOnce("monthearly", "Monatswechsel vor dem Spielstart uebersprungen (Module sind noch nicht bereit)")
+    return true
+end
+
 function R.runMonth(monat)
+    if tooEarly() then return 0 end
     monat = monat or HW.month()
     local n = runKind("m", "onMonth", monat)
     R.runs = R.runs + 1
@@ -63,6 +75,7 @@ function R.runMonth(monat)
 end
 
 function R.runBankMonth(monat)
+    if tooEarly() then return 0 end
     monat = monat or HW.month()
     local n = runKind("b", "onBankMonth", monat)
     R.finish("b", monat)

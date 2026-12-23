@@ -6,8 +6,7 @@ local function liste(klein)
     local l = {
         { id = "D1", kategorie = "drescher", stufen = "DCBA", datei = "vehicles/a/dr.xml", mod = "FS25_testmod", marke = "CLAAS", name = "Trion",
           preis = 329000, selbstfahrer = true, partner = { { mod = "FS25_testmod", datei = "vehicles/a/cutter.xml", name = "Schneidwerk", preis = 61000, fuer = "getreide" } } },
-        { id = "R1", kategorie = "ruebenroder", stufen = "DCBA", datei = "vehicles/a/rr.xml", mod = "FS25_testmod", marke = "GRIMME", name = "Rexor", preis = 739500, selbstfahrer = true,
-          partner = { { mod = "FS25_testmod", datei = "vehicles/a/rr.xml", name = "-", preis = 0, fuer = "alle" } } },
+        { id = "R1", kategorie = "ruebenroder", stufen = "DCBA", datei = "vehicles/a/rr.xml", mod = "FS25_testmod", marke = "GRIMME", name = "Rexor", preis = 739500 },
     }
     if klein then
         l[1] = { id = "D2", kategorie = "drescher", stufen = "DCBA", datei = "vehicles/a/klein.xml", mod = "FS25_testmod", marke = "NH", name = "Clayson",
@@ -21,7 +20,7 @@ local SHOP = { "mods/FS25_testmod/vehicles/a/dr.xml", "mods/FS25_testmod/vehicle
 local notices
 local function neu(klein)
     reloadMod{ pg = true, afterCore = Stub.pgAfterCore }
-    Stub.pgLeihliste(liste(klein))
+    Stub.pgListe(liste(klein))
     Stub.pgShop(SHOP)
     Stub.pgFruechte(FRUECHTE)
     Stub.start()
@@ -48,6 +47,7 @@ T.eq(FS25_RedTape.RTSchemes[5].availabilityProbability, 0, "RedTapes eigene Kult
 local pool = PGR.kulturPool({ { name = "WHEAT" }, { name = "BARLEY" }, { name = "MAIZE" }, { name = "SUGARBEET" }, { name = "GRASS" }, { name = "OILSEEDRADISH" } })
 T.eq(#pool, 4, "vier Feldfruechte auf der Karte (Gras und Zwischenfrucht nicht)")
 local gezogen, ordnung = {}, {}
+PG.s.p3.jahr, PG.s.p3.cur, PG.s.p3.gemeldet = HW.yearOf(), "GRASS", HW.yearOf()      -- dieses Jahr gilt als gezogen
 bisMonatImJahr(1)
 for jahr = 1, 8 do
     T.eq(HW.monthOfYear(), 1, "Januar")
@@ -85,9 +85,11 @@ T.eq(FS25_RedTape.RTSchemes[P3].availabilityProbability, 1, "im naechsten Januar
 
 -- ------------------------------------------------------------------ Ankuendigung an alle Hoefe
 neu()
+PG.s.p3.jahr, PG.s.p3.cur = HW.yearOf(), "GRASS"          -- dieses Jahr gilt als gezogen
+PG.s.p3.gemeldet = HW.yearOf()
 bisMonatImJahr(1)
 local anzahlAnk = 0
-for _, n in ipairs(notices) do if n == "wichtig:hw_pg_msg_kultur_des_jahres" then anzahlAnk = anzahlAnk + 1 end end
+for _, n in ipairs(notices) do if n == "sammel:hw_pg_msg_kultur_des_jahres" then anzahlAnk = anzahlAnk + 1 end end
 T.eq(anzahlAnk, 2, "Ankuendigung im Januar an beide Hoefe")
 
 -- ------------------------------------------------------------------ Annahme ohne Maschine, Auswertung im Dezember
@@ -111,7 +113,7 @@ local rpt = sch:evaluate()
 T.ok(type(rpt) == "table" and #rpt >= 3, "Bericht fuer den Client: Kultur, Wahl, Flaeche, Praemie")
 Stub.nextMonth()
 T.eq(#Stub.pgAktive(1), 0, "im Januar ist das Programm zu")
-T.ok(string.find(table.concat(notices, ","), "wichtig:hw_pg_msg_kultur_erfuellt", 1, true) ~= nil, "Meldung: erfuellt")
+T.ok(string.find(table.concat(notices, ","), "sammel:hw_pg_msg_kultur_erfuellt", 1, true) ~= nil, "Meldung: erfuellt")
 
 -- unter 3 Hektar: keine Praemie, keine Strafe
 neu()
@@ -146,7 +148,7 @@ T.eq(sch.props.mit, "1", "mit Maschine"); T.eq(#sch.vehicles, 0, "bei Annahme st
 T.eq(lebende(), 0, "nichts auf dem Hof im Januar")
 bisMonatImJahr(7)
 T.eq(#sch.vehicles, 2, "im ersten Erntemonat (Juli) kommt die Maschine mit Vorsatz")
-T.ok(string.find(table.concat(notices, ","), "wichtig:hw_pg_msg_kultur_maschine", 1, true) ~= nil, "Meldung: Maschine ist da")
+T.ok(string.find(table.concat(notices, ","), "sammel:hw_pg_msg_kultur_maschine", 1, true) ~= nil, "Meldung: Maschine ist da")
 start = HW.month()
 Stub.pgFlaechen(1, { { ha = 10, history = { [start + 1] = { name = "WHEAT" } } } })
 bisMonatImJahr(12)
@@ -162,7 +164,7 @@ Stub.nextMonth()
 T.eq(#Stub.pgAktive(1), 0, "Programm zu")
 T.eq(farm1().money, geld, "geschenkt: nichts gebucht")
 T.eq(Stub.pg.bought ~= nil and Stub.pg.bought[1].propertyState or "", "OWNED", "Maschine gehoert dem Hof")
-T.ok(string.find(table.concat(notices, ","), "wichtig:hw_pg_msg_geschenkt", 1, true) ~= nil, "Meldung: geschenkt")
+T.ok(string.find(table.concat(notices, ","), "sammel:hw_pg_msg_geschenkt", 1, true) ~= nil, "Meldung: geschenkt")
 T.eq(#PG.hof(1).p8.kaeufe, 0, "Geschenk gibt keinen P8-Zuschuss")
 
 -- grosse Maschine: zu 30 Prozent kaufen

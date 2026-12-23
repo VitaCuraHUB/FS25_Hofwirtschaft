@@ -1,6 +1,8 @@
 -- FS25_Hofwirtschaft - Bank: Bankpost, Meilensteine, Jahresgespraech, Dispo nach den neuen Regeln und die Auskunft
 -- des Steuerberaters (ab 0.4.90). Nur Server. Regelwerk Abschnitt 8 und 13.
---   st.post     Liste der letzten Briefe { monat, text = Zelle } (juengster zuletzt), hoechstens POST_MAX
+--   st.post     Liste der letzten Briefe { monat, text = Zelle } (juengster zuletzt), hoechstens POST_MAX;
+--               ist sie voll, faellt zuerst der aelteste Routinebrief weg
+--   st.einzug   { monat, raten, summe }: Raten des letzten Monatswechsels (Zeile auf "Konto und Dispo", kein Brief)
 --   st.marken   gesetzte Meilenstein-Marken (jede je Hof nur einmal)
 --   st.bon.abschluss / .gewinn / .q   Abschluss vom Steuerberater, im Jahresgespraech uebernommen
 -- Briefe warten im Spielstand: Wer nicht online war, liest sie spaeter im Reiter "Bank und Vertraege" unter "Bankpost".
@@ -12,29 +14,69 @@ local Q = HWBankBonitaet
 local P = {}
 B.post = P
 
-local POST_MAX = 12
-local DISPO_FAKTOR = { 0, 0.5, 1.0, 1.5, 2.0 }        -- je Einstufung 0..4 (Regelwerk Abschnitt 4)
+local POST_MAX = 40
+local DISPO_FAKTOR = { 0, 1.0, 2.0, 3.0, 4.0 }        -- je Einstufung 0..4: so viele Monatsumsaetze
 local HK_MARKEN = { 400000, 300000, 200000, 100000, 0 }
 
 local function round(x) return math.floor((tonumber(x) or 0) + 0.5) end
 
 -- ------------------------------------------------------------------ Briefe
 
-function P.brief(farmId, st, zelle)
-    st.post = st.post or {}
-    st.post[#st.post + 1] = { monat = HW.month(), text = zelle }
-    HW.log(B.ID, string.format("Bankpost Hof %d: Brief %s", farmId, tostring(type(zelle) == "table" and zelle.key or zelle)))
-    while #st.post > POST_MAX do table.remove(st.post, 1) end
+local function schluessel(zelle)
+    return tostring(type(zelle) == "table" and zelle.key or zelle)
 end
 
--- Meilenstein: Brief und Einblendung, jede Marke je Hof nur einmal
+local function beginnt(key, anfang) return string.sub(key, 1, #anfang) == anfang end
+
+-- Briefe, die man missen kann, wenn die Post voll ist
+local ROUTINE = { "hw_bank_post_monat", "hw_bank_post_akte", "hw_bank_post_jahr_", "hw_bank_antwort_" }
+local function istRoutine(zelle)
+    local key = schluessel(zelle)
+    for _, anfang in ipairs(ROUTINE) do
+        if beginnt(key, anfang) then return true end
+    end
+    return false
+end
+
+function P.brief(farmId, st, zelle)
+    -- ein bewilligter Dispo hat schon seinen Brief mit Betrag und Zins: die Antwort nicht ein zweites Mal
+    if schluessel(zelle) == "hw_bank_antwort_dispo_ja" then return end
+    st.post = st.post or {}
+    st.post[#st.post + 1] = { monat = HW.month(), text = zelle }
+    HW.log(B.ID, string.format("Bankpost Hof %d: Brief %s", farmId, schluessel(zelle)))
+    while #st.post > POST_MAX do
+        local weg = 1
+        for i = 1, #st.post - 1 do
+            if istRoutine(st.post[i].text) then weg = i break end
+        end
+        table.remove(st.post, weg)
+    end
+end
+
+-- Meilenstein: Brief (und stiller Eintrag unter "Meldungen"), jede Marke je Hof nur einmal
 function P.meilenstein(farmId, st, marke, zelle)
     st.marken = st.marken or {}
     if st.marken[marke] then return false end
     st.marken[marke] = true
     P.brief(farmId, st, zelle)
-    HW.notify(farmId, "wichtig", "hw_bank_bon_eins", zelle)
+    HW.notify(farmId, "still", "hw_bank_bon_eins", zelle)
     return true
+end
+
+-- Betreff eines Briefs aus seinem Textschluessel
+local BETREFF = {
+    { "hw_bank_vz_", "mahnung" }, { "hw_bank_fin_", "finanzierung" }, { "hw_bank_post_zusage", "finanzierung" },
+    { "hw_bank_post_ende", "finanzierung" }, { "hw_bank_post_jahr_", "jahr" }, { "hw_bank_post_note_", "einstufung" },
+    { "hw_bank_post_akte", "einstufung" }, { "hw_bank_post_gefangen", "einstufung" }, { "hw_bank_post_dispo", "dispo" },
+    { "hw_bank_antwort_dispo", "dispo" }, { "hw_bank_msg_dispo", "dispo" }, { "hw_bank_post_hk", "kredit" }, { "hw_bank_hk_", "kredit" },
+    { "hw_bankv_hk_", "kredit" }, { "hw_bankv_vz_", "mahnung" }, { "hw_bankv_", "finanzierung" },
+}
+function P.betreff(zelle)
+    local key = schluessel(zelle)
+    for _, b in ipairs(BETREFF) do
+        if beginnt(key, b[1]) then return "hw_bank_post_k_" .. b[2] end
+    end
+    return "hw_bank_post_k_konto"
 end
 
 -- Zeilen "Bankpost": juengster Brief zuerst
@@ -44,8 +86,8 @@ function P.zeilen(farmId)
     if st == nil then return zeilen end
     for i = #(st.post or {}), 1, -1 do
         local brief = st.post[i]
-        -- je Brief eine Ueberschrift mit dem Monat, darunter der Text (ab 0.4.92)
-        zeilen[#zeilen + 1] = { text = "hw_bank_post_kopf", a = { monat = brief.monat }, kopf = true }
+        -- je Brief eine Ueberschrift mit Betreff und Monat, darunter der Text
+        zeilen[#zeilen + 1] = { text = P.betreff(brief.text), a = { monat = brief.monat }, kopf = true }
         zeilen[#zeilen + 1] = { text = "hw_bank_post_zeile", a = brief.text }
     end
     if #zeilen == 0 then zeilen[1] = { text = "hw_bank_post_leer" } end
@@ -54,27 +96,43 @@ end
 
 -- ------------------------------------------------------------------ Monatsbrief und Meilensteine
 
+-- Saetze der Akte, die schon als Brief oder Mahnung kamen oder nur mit der Zeit wandern
+local OHNE_BRIEF = { hw_bank_akte_leer = true, hw_bank_akte_kuendigung_offen = true, hw_bank_akte_kuendigung = true,
+    hw_bank_akte_aufschub = true, hw_bank_akte_rueckgabe = true }
+
 -- vorher = { stufe, saetze } vor dem Monatslauf; stat = Ergebnis des Raten-Einzugs
 function P.monat(farmId, st, mgr, monat, vorher, stat)
     local b = st.bon
     if b == nil then return end
-    -- Monatsbrief nur, wenn es etwas zu sagen gibt
-    if (stat.raten or 0) > 0 or (stat.geplatzt or 0) > 0 then
-        P.brief(farmId, st, { key = (stat.geplatzt or 0) > 0 and "hw_bank_post_monat_geplatzt" or "hw_bank_post_monat", stat.raten or 0, { geld = stat.summe or 0 }, stat.geplatzt or 0 })
+    -- Laeuft alles glatt, kommt kein Brief: die Zahlen stehen auf "Konto und Dispo". Ein Brief nur bei Geplatztem.
+    if stat.raten ~= nil or stat.geplatzt ~= nil then
+        st.einzug = { monat = monat, raten = stat.raten or 0, summe = stat.summe or 0 }
+    end
+    if (stat.geplatzt or 0) > 0 then
+        P.brief(farmId, st, { key = "hw_bank_post_monat_geplatzt", tostring(stat.geplatzt), tostring(stat.raten or 0), { geld = stat.summe or 0 } })
     end
     if vorher.stufe ~= nil and b.stufe ~= vorher.stufe then
-        local zelle = { key = b.stufe > vorher.stufe and "hw_bank_post_note_auf" or "hw_bank_post_note_ab", "hw_bank_note_" .. b.stufe }
+        local zelle = { key = b.stufe > vorher.stufe and "hw_bank_post_note_auf" or "hw_bank_post_note_ab",
+            "hw_bank_note_" .. b.stufe, "hw_bank_note_" .. vorher.stufe }
         P.brief(farmId, st, zelle)
-        HW.notify(farmId, "wichtig", "hw_bank_bon_eins", zelle)
+        HW.notify(farmId, "sammel", "hw_bank_bon_eins", zelle)
         if b.stufe > vorher.stufe then
             st.marken = st.marken or {}
             st.marken["note:" .. b.stufe] = true
         end
     end
-    local alt = {}
+    -- neue Saetze der Akte: ein Brief fuer alle zusammen
+    local alt, neu = {}, {}
     for _, key in ipairs(vorher.saetze or {}) do alt[key] = true end
     for _, key in ipairs(b.saetze or {}) do
-        if not alt[key] and key ~= "hw_bank_akte_leer" then P.brief(farmId, st, { key = "hw_bank_post_akte", key }) end
+        if not alt[key] and not OHNE_BRIEF[key] then neu[#neu + 1] = key end
+    end
+    if #neu == 1 then
+        P.brief(farmId, st, { key = "hw_bank_post_akte", neu[1] })
+    elseif #neu == 2 then
+        P.brief(farmId, st, { key = "hw_bank_post_akte2", neu[1], neu[2] })
+    elseif #neu >= 3 then
+        P.brief(farmId, st, { key = "hw_bank_post_akte3", neu[1], neu[2], neu[3] })
     end
     for _, e in ipairs(b.eintraege or {}) do
         if e.gefangen then P.meilenstein(farmId, st, "gefangen", { key = "hw_bank_post_gefangen" }) end
@@ -108,7 +166,8 @@ function P.dispoAntrag(farmId, st, mgr)
     local b, l, p = B.akte.rechne(farmId, st, mgr, monat, false)
     -- ein Antrag je Monat; nach einer Rueckgabe sechs Monate keiner (Durchsicht M7: sonst liesse sich der Dispo vor jeder
     -- Finanzierung zurueckgeben und danach neu holen)
-    if (st.dispo.antragMonat or -1) == monat or monat < (st.dispo.sperrBis or 0) then return "hw_bank_antwort_dispo_sperrfrist" end
+    if monat < (st.dispo.sperrBis or 0) then return "hw_bank_antwort_dispo_gesperrt" end
+    if (st.dispo.antragMonat or -1) == monat then return "hw_bank_antwort_dispo_sperrfrist" end
     st.dispo.antragMonat = monat
     local grund = "ok"
     local frisch = false
@@ -131,7 +190,8 @@ function P.dispoAntrag(farmId, st, mgr)
     if st.dispo.bewilligt and rahmen <= (st.dispo.rahmen or 0) then return "hw_bank_antwort_dispo_schon" end
     st.dispo.bewilligt, st.dispo.rahmen, st.dispo.neu = true, rahmen, nil
     if (st.dispo.seit or 0) == 0 then st.dispo.seit = monat end
-    P.brief(farmId, st, { key = "hw_bank_post_dispo", { geld = rahmen } })
+    P.brief(farmId, st, { key = "hw_bank_post_dispo", { geld = rahmen },
+        B.prozent(B.basisZins(mgr) + (B.cfg("B3", "dispoAufschlag") or 0)) .. " %" })
     return "hw_bank_antwort_dispo_ja"
 end
 
@@ -154,7 +214,8 @@ function P.dispoMonat(farmId, st, monat)
     if st.dispo.bewilligt and st.dispo.neu ~= nil and monat >= (st.dispo.ab or 0) then
         st.dispo.rahmen, st.dispo.neu = st.dispo.neu, nil
         if st.dispo.rahmen <= 0 then st.dispo.bewilligt = false end
-        HW.notify(farmId, "wichtig", "hw_bank_msg_dispo_weniger", B.euro(st.dispo.rahmen))
+        P.brief(farmId, st, { key = "hw_bank_msg_dispo_weniger", B.euro(st.dispo.rahmen) })
+        HW.notify(farmId, "sammel", "hw_bank_msg_dispo_weniger", B.euro(st.dispo.rahmen))
     end
 end
 
@@ -190,7 +251,8 @@ function P.jahr(farmId, st, mgr, monat)
     local dispoText = nil
     if st.dispo.bewilligt then
         local ziel = b.stufe <= 0 and 0 or P.dispoRahmen(b.stufe, B.akte.lage(farmId, st, mgr, monat).umsatz)
-        if ziel > st.dispo.rahmen then
+        -- kein hoeherer Dispo, solange Zahlungen offen sind (BV-05): sonst waere der Verzug mit neuem Rahmen weg
+        if ziel > st.dispo.rahmen and B.verzug.stufe(st) == 0 and not B.akte.sperre(st) then
             st.dispo.rahmen, st.dispo.neu = ziel, nil
             dispoText = { key = "hw_bank_post_dispo_mehr", { geld = ziel } }
         elseif ziel < st.dispo.rahmen then
@@ -203,7 +265,7 @@ function P.jahr(farmId, st, mgr, monat)
         gut or "hw_bank_post_jahr_nichts", schlecht or "hw_bank_post_jahr_nichts" }
     P.brief(farmId, st, zelle)
     if dispoText ~= nil then P.brief(farmId, st, dispoText) end
-    HW.notify(farmId, "fenster", "hw_bank_bon_eins", zelle)
+    HW.notify(farmId, "sammel", "hw_bank_msg_jahr")
     HW.log(B.ID, string.format("Hof %d: Jahresgespraech: Einstufung %s, gefaellt %s, stoert %s", farmId, Q.NOTEN[b.stufe + 1], tostring(gut), tostring(schlecht)))
 end
 
@@ -248,7 +310,7 @@ end
 -- ------------------------------------------------------------------ Speichern und Laden
 
 function P.save(xml, key, st)
-    setXMLString(xml, key .. "#post", HW.codec.encode({ post = st.post or {}, marken = st.marken or {} }))
+    setXMLString(xml, key .. "#post", HW.codec.encode({ post = st.post or {}, marken = st.marken or {}, einzug = st.einzug }))
 end
 
 function P.load(xml, key, st)
@@ -256,4 +318,5 @@ function P.load(xml, key, st)
     local t = type(text) == "string" and HW.codec.decode(text) or nil
     st.post = type(t) == "table" and type(t.post) == "table" and t.post or {}
     st.marken = type(t) == "table" and type(t.marken) == "table" and t.marken or {}
+    st.einzug = type(t) == "table" and type(t.einzug) == "table" and t.einzug or nil
 end

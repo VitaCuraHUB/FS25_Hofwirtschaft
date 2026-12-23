@@ -120,3 +120,18 @@ beim Leihmaschinen-Kauf (pg). Alle stehen in `ENTSCHEIDUNGEN-OFFEN.md` oder in d
 | – (0.3.95) | Nach Alex' Test von 0.3.94: Abbruch eines angehaltenen Verkaufs schickt dem Spiel auf dem Spieler-PC die Absage (`HW.vehicles.sellAbort`), damit sein Warte-Fenster schließt; neue Meldungsstufe `fenster` und `HW.notifyTo(connection, …)` (Antwort nur an den Anfrager, als Fenster mit OK); `HW.vehicles.netFilename`/`resolveItem` (Mod-Pfade zwischen Spieler-PC und Server), `findSale`/`removeSale`, `deliver(…, angebot)` für Gebrauchtangebote; Bank: Gesamtrisiko statt Stückzahl, Zinsaufschlag für Gebrauchte; Menü-Symbol als Umrisszeichnung mit Verkleinerungsstufen |
 | – (0.3.96) | Nach Alex' Test von 0.3.95: Auslieferung lädt nur noch Ausstattung der Form Name → Zahl (`HW.vehicles.saleConfig`; `boughtConfigurations` eines Gebrauchtangebots ließ das Spiel abstürzen), zweiter Versuch ohne `setSaleItem`; die Absage nach „Nein" hält den Text-Tausch 1,5 s offen (`V.ABSAGE_MS`), damit nur ein Fenster mit unserem Text kommt; Menü-Symbol 512 Punkte, Farbton und Strichstärke an den anderen Symbolen gemessen |
 | – (0.3.97) | Bank: Haushaltsrechnung gilt auch für neue Höfe und in der Einführungsphase (fester Betrag statt „immer Ja"); Zwangsversteigerung nach vier offenen Raten in Folge (`BankFinanz.pfaenden`, wartet über `onMinute`, bis das Fahrzeug frei ist); neue Kern-Dienste `HW.vehicles.inUse`, `HW.vehicles.remove`; Amt: Steuerprognose zeigt zusätzlich den durchschnittlichen Monatsgewinn |
+
+## H. Fassung 1.0 (23.12.2026) – geht den Abschnitten A bis G vor
+
+| Früher / Bauplan | 1.0 |
+|---|---|
+| Hofkredit auf BankCredits Seite | Antrag, Sondertilgung (kostenlos) und Ablösung in unserer Bank, gleiche Prüfung wie bei Fahrzeugen; BankCredits eigener Antrag ist gesperrt |
+| Dispo hilft nur gegen Zinsen (B-11) | bewilligter Dispo ist beim Einkaufen nutzbar (nicht für Land, Tiere, Landschaftsbau, Überweisungen, Tilgungen) |
+| Finanziertes Fahrzeug wird bereitgestellt, Standardfarbe (F-7) | die Bank schreibt den Kreditbetrag gut, das Spiel kauft selbst: Wunschfarbe, Kennzeichen, eigene Meldung |
+| Hagel und Sturm gewürfelt | an die Unwetter im Spiel gekoppelt; ohne Unwetter auf der Karte keine Prämie dafür |
+| Verwertung nur finanzierter Fahrzeuge | letzte Stufe bei monatelangem Kontoverzug: auch andere Fahrzeuge, nie das letzte Zugfahrzeug (Schalter `B7 | verwertung`, an) |
+| Abbau nimmt alle Restsummen, auch ins Minus (F-9) | nur soweit das Konto reicht, der Rest wird erlassen |
+| feste Leihliste `leihliste.xml` | Leihmaschinen entstehen aus dem Händlerbestand; die Datei wird nicht mehr gelesen |
+| viele Einblendungen | je Monatswechsel eine Sammelmeldung je Hof; Fenster nur für Antworten und die letzte Warnung |
+| Testhilfen und Probe-Modul immer vorhanden | nur in Testversionen (0.x.9y) |
+

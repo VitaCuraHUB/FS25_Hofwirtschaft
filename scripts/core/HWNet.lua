@@ -6,10 +6,14 @@
 --   HWActionEvent   Client -> Server   Aktion eines Moduls. Hof und Admin-Recht prueft der Server an der
 --                                      Verbindung, nie an Client-Angaben.
 --   HWNoticeEvent   Server -> Client   Meldung (Sammelzeile, wichtige Einblendung, Konsolen-Antwort)
+-- Zustand "hof" (je Hof): Jahresplanung und gespeicherte Meldungen dieses Hofs - nie die anderer Hoefe.
 -- UNGETESTET im Spiel: alle vier Events, Beitritts-Abgleich, Ermittlung von Hof und Admin an der Verbindung.
 
 HW.net = {
     BLOCK = 900,            -- Zeichen je Textblock
+    MAX_BLOCKS = 2000,      -- Obergrenze beim Lesen (Server -> Client)
+    MAX_BLOCKS_AKTION = 100,-- Obergrenze beim Lesen einer Aktion vom Spieler-PC
+    JOIN_DELAY = 8000,      -- ms nach dem Beitritt, bis "Seit deinem letzten Besuch" kommt (HUD ist dann da)
     REQUEST_MIN_MS = 5000,
     POLL_MS = 10000,
     states = {},            -- Server: modulId -> farmId -> { rev, text }
@@ -19,18 +23,31 @@ HW.net = {
     pollTimer = 0,
     synced = false,         -- Client: Server hat "gleicher Stand" bestaetigt
     notices = {},           -- Client: zuletzt empfangene Meldungen (fuer Menue und Tests)
+    windows = {},           -- Client: wartende Fenster { text, farmId } (das Spiel hat nur EIN InfoDialog)
+    pendingJoin = {},       -- Server: connection -> { t, bis } fuer die Beitritts-Meldung
 }
 
 local N = HW.net
 
 -- ------------------------------------------------------------------ Hilfen
 
+-- Bloecke nie mitten in einem Umlaut trennen (Folgebytes 128..191 gehoeren zum Zeichen davor)
 local function splitBlocks(text)
     local blocks = {}
     local pos = 1
     while pos <= #text do
-        blocks[#blocks + 1] = string.sub(text, pos, pos + N.BLOCK - 1)
-        pos = pos + N.BLOCK
+        local stop = pos + N.BLOCK - 1
+        if stop < #text then
+            local back = 0
+            while back < 3 do
+                local b = string.byte(text, stop + 1 - back)
+                if b == nil or b < 128 or b > 191 then break end
+                back = back + 1
+            end
+            stop = stop - back
+        end
+        blocks[#blocks + 1] = string.sub(text, pos, stop)
+        pos = stop + 1
     end
     return blocks
 end
@@ -41,8 +58,13 @@ local function writeText(streamId, text)
     for _, b in ipairs(blocks) do streamWriteString(streamId, b) end
 end
 
-local function readText(streamId)
+-- nil bei unsinniger Blockzahl (veraenderter Spieler-PC): das Ereignis wird verworfen
+local function readText(streamId, maxBlocks)
     local n = streamReadInt32(streamId)
+    if n < 0 or n > (maxBlocks or N.MAX_BLOCKS) then
+        HW.warnOnce("netblocks", "Ereignis mit " .. tostring(n) .. " Textbloecken verworfen")
+        return nil
+    end
     local parts = {}
     for i = 1, n do parts[i] = streamReadString(streamId) end
     return table.concat(parts)
@@ -65,14 +87,22 @@ function N.identify(connection)
     return farmId, isAdmin
 end
 
-local function connectionsOfFarm(farmId)
+-- ohneLokale: die eigene Verbindung im Einzelspiel/Host auslassen, weil dort zusaetzlich direkt zugestellt wird
+local function connectionsOfFarm(farmId, ohneLokale)
     local list = {}
     pcall(function()
         for conn, player in pairs(g_currentMission.connectionsToPlayer or {}) do
-            if farmId == 0 or (player ~= nil and player.farmId == farmId) then list[#list + 1] = conn end
+            if (farmId == 0 or (player ~= nil and player.farmId == farmId))
+                and not (ohneLokale and conn.getIsLocal ~= nil and conn:getIsLocal()) then
+                list[#list + 1] = conn
+            end
         end
     end)
     return list
+end
+
+local function echterHof(farmId)
+    return HW.vehicles ~= nil and HW.vehicles.isRealFarm(farmId) == true
 end
 
 -- S: Hoefe, fuer die gerade jemand verbunden ist (ohne 0 und Zuschauer)
@@ -98,6 +128,13 @@ end
 local function encode(modulId, farmId)
     if modulId == "core" then return HW.settings.encodeCore() end
     if modulId == "menu" then return HW.menu.encode(farmId) end
+    if modulId == "hof" then
+        local notes = {}
+        for _, n in ipairs(HW.noteStore.farms[farmId] or {}) do
+            notes[#notes + 1] = { monat = n.monat, key = n.key, args = n.args, gelesen = n.gelesen, wichtig = n.wichtig }
+        end
+        return HW.codec.encode({ plan = HW.plan.choices[farmId] or {}, notes = notes })
+    end
     local def = HW.modules[modulId]
     if def == nil or type(def.encodeState) ~= "function" then return nil end
     local ok, text = HW.call(modulId, "encodeState", farmId)
@@ -108,6 +145,16 @@ end
 local function apply(modulId, farmId, text)
     if modulId == "core" then return HW.settings.applyCore(text) end
     if modulId == "menu" then return HW.menu.apply(farmId, text) end
+    if modulId == "hof" then
+        local data = HW.codec.decode(text)
+        if type(data) ~= "table" then return false end
+        if not HW.isServer() then
+            HW.plan.choices[farmId] = data.plan
+            HW.noteStore.client[farmId] = data.notes
+        end
+        HW.menu.changed()
+        return true
+    end
     if HW.modules[modulId] ~= nil then HW.call(modulId, "applyState", farmId, text) end
 end
 
@@ -124,7 +171,7 @@ function N.setState(modulId, farmId)
     if st ~= nil and st.text == text then return false end
     st = { rev = (st and st.rev or 0) + 1, text = text }
     N.states[modulId][farmId] = st
-    for _, conn in ipairs(connectionsOfFarm(farmId)) do
+    for _, conn in ipairs(connectionsOfFarm(farmId, HW.isClient())) do
         conn:sendEvent(HWStateEvent.new(modulId, farmId, st.rev, text))
     end
     if HW.isClient() then    -- Einzelspieler / gehosteter Server: lokal uebernehmen
@@ -136,6 +183,7 @@ end
 -- S: alles, was der Client noch nicht oder anders hat. known = { {modul, farm, rev} }
 function N.answerRequest(connection, known)
     local farmId = N.identify(connection)
+    if echterHof(farmId) and (N.states.hof == nil or N.states.hof[farmId] == nil) then N.setState("hof", farmId) end
     local have = {}
     for _, kn in ipairs(known or {}) do have[kn[1] .. "|" .. kn[2]] = kn[3] end
     local sent = 0
@@ -159,7 +207,54 @@ function N.onJoin(connection)
     HW.settings.reload()
     N.setState("core", 0)
     N.lastRequest[connection] = nil
+    N.pendingJoin[connection] = { t = 0, bis = HW.noteStore.nr }
     N.answerRequest(connection, {})
+end
+
+-- ------------------------------------------------------------------ Server: wer hat was gesehen, Hofwechsel
+
+local function seenKey(connection, farmId)
+    local name, id = N.userOf(connection)
+    if id == "" then id = name end
+    return (id ~= "" and id or "?") .. ":" .. farmId
+end
+
+-- S: ein neuer Eintrag nr ist fuer alle gerade verbundenen Mitglieder des Hofs "gesehen"
+function N.markSeen(farmId, nr)
+    for _, conn in ipairs(connectionsOfFarm(farmId)) do
+        if N.pendingJoin[conn] == nil then HW.noteStore.seen[seenKey(conn, farmId)] = nr end
+    end
+end
+
+-- S: die EINE kurze Meldung beim Wiederkommen. bis = Stand beim Beitritt (spaetere Meldungen kamen schon live an)
+function N.joinSummary(connection, farmId, bis)
+    local S = HW.noteStore
+    local key = seenKey(connection, farmId)
+    local last = S.seen[key] or 0
+    local n = 0
+    for _, note in ipairs(S.farms[farmId] or {}) do
+        if note.nr > last and note.nr <= bis then n = n + 1 end
+    end
+    S.seen[key] = S.nr
+    if n > 0 then
+        N.sendNotice(farmId, "hinweis", n == 1 and "hw_core_seit_besuch1" or "hw_core_seit_besuch", { n }, connection)
+    end
+    return n
+end
+
+-- S: nach einem Hofwechsel sofort alles zum neuen Hof schicken (der Client muesste sonst 10 s und mehr warten)
+function N.pushFarm(connection)
+    local farmId = N.identify(connection)
+    N.lastRequest[connection] = nil
+    N.answerRequest(connection, {})
+    if not echterHof(farmId) then return false end
+    for _, id in ipairs(HW.moduleOrder) do
+        if HW.isModuleOn(id) then N.setState(id, farmId) end
+    end
+    N.setState("hof", farmId)
+    HW.menu.push(farmId)
+    if N.pendingJoin[connection] == nil then N.pendingJoin[connection] = { t = 0, bis = HW.noteStore.nr } end
+    return true
 end
 
 -- ------------------------------------------------------------------ Client
@@ -195,15 +290,76 @@ function N.request()
     return true
 end
 
--- C: bei Hofwechsel den Zustand des neuen Hofs anfordern
-function N.onFarmChanged()
+-- SC: Meldung PLAYER_FARM_CHANGED. Server: dem Wechsler den neuen Hof schicken. Client: Stand neu holen.
+function N.onFarmChanged(_, player)
+    if HW.isServer() then
+        pcall(function()
+            for conn, p in pairs(g_currentMission.connectionsToPlayer or {}) do
+                if p == player then N.pushFarm(conn) end
+            end
+        end)
+    end
     N.synced = false
     N.pollTimer = N.POLL_MS
+end
+
+-- C: der eigene Hof ist ein anderer: Meldungen und wartende Fenster des alten Hofs verschwinden
+function N.clientFarmChanged(farmId)
+    for _, list in ipairs({ N.notices, N.windows }) do
+        for i = #list, 1, -1 do
+            local f = list[i].farmId
+            if f ~= nil and f ~= 0 and f ~= farmId then table.remove(list, i) end
+        end
+    end
+    N.synced = false
+    N.pollTimer = N.POLL_MS
+    HW.menu.changed()
+end
+
+-- S: je Frame - Beitritts-Meldungen, geaenderte Meldungslisten, alte Verbindungen
+local function updateServer(dt)
+    local weg = {}
+    for conn, p in pairs(N.pendingJoin) do
+        p.t = p.t + dt
+        if p.t >= N.JOIN_DELAY then
+            local farmId = N.identify(conn)
+            if echterHof(farmId) then
+                N.joinSummary(conn, farmId, p.bis)
+                weg[#weg + 1] = conn
+            elseif p.t > 600000 then
+                weg[#weg + 1] = conn
+            end
+        end
+    end
+    for _, conn in ipairs(weg) do N.pendingJoin[conn] = nil end
+    local dirty = {}
+    for farmId in pairs(HW.noteStore.dirty) do dirty[#dirty + 1] = farmId end
+    if #dirty > 0 then
+        HW.noteStore.dirty = {}
+        table.sort(dirty)
+        for _, farmId in ipairs(dirty) do N.setState("hof", farmId) end
+    end
+    N.pruneTimer = (N.pruneTimer or 0) + dt
+    if N.pruneTimer >= 60000 then
+        N.pruneTimer = 0
+        local alive = g_currentMission ~= nil and g_currentMission.connectionsToPlayer or {}
+        local tot = {}
+        for conn in pairs(N.lastRequest) do if alive[conn] == nil then tot[#tot + 1] = conn end end
+        for _, conn in ipairs(tot) do N.lastRequest[conn] = nil end
+    end
 end
 
 -- SC: je Frame. Client fragt alle 10 s nach, bis der Server den gleichen Stand bestaetigt.
 function N.update(dt)
     N.clock = N.clock + dt
+    if HW.isServer() then updateServer(dt) end
+    if HW.isClient() then
+        local f = N.ownFarmId()
+        if N.lastFarm ~= nil and f ~= N.lastFarm then N.clientFarmChanged(f) end
+        N.lastFarm = f
+        N.windowShown = false
+        N.showNextWindow()
+    end
     if HW.isServer() or g_client == nil then return end
     if N.synced then return end
     N.pollTimer = N.pollTimer + dt
@@ -224,12 +380,36 @@ function N.sendAction(modulId, name, args)
     return true
 end
 
+-- Testhilfen und Zeitraffer gibt es nur in Testversionen (auch nicht ueber Konsole oder veraenderten Spieler-PC)
+local NUR_TEST = { test = true, zeitraffer = true, monat = true }
+
 -- S: Aktion ausfuehren. farmId und isAdmin stammen von der Verbindung.
 function N.runAction(modulId, name, args, farmId, isAdmin, connection)
+    args = args or {}
     if modulId == "core" then
+        if not HW.isTestVersion() and (NUR_TEST[name] or (name == "wert" and tostring(args[2]) == "introMonate")) then
+            N.sendNotice(farmId, "konsole", "hw_core_konsole", { "Diese Funktion gibt es nur in Testversionen." }, connection)
+            return false
+        end
+        if name == "gelesen" then
+            if not echterHof(farmId) then return false end
+            HW.noticesGelesen(farmId)
+            return true
+        end
+        if name == "plan" and connection ~= nil then
+            -- die Jahresplanung kostet den Hof Geld: echter Hof und Recht "Geld ueberweisen"
+            if not echterHof(farmId) then return false end
+            if not N.hasPermission(connection, farmId, "TRANSFER_MONEY") then
+                HW.notifyTo(connection, farmId, "fenster", "hw_core_recht_plan")
+                return false
+            end
+        end
         return HW.console.run(name, args, farmId, isAdmin, connection)
     end
     if HW.state() ~= "normal" or HW.modules[modulId] == nil or not HW.isModuleOn(modulId) then return false end
+    -- Zuschauer und Spieler ohne Hof (Hof 0) loesen nichts aus
+    if connection ~= nil and not echterHof(farmId) then return false end
+    if name == "test" and not HW.isTestVersion() then return false end
     local ok, res = HW.call(modulId, "onAction", farmId, name, args, isAdmin, connection)
     return ok and res ~= false
 end
@@ -253,6 +433,23 @@ function N.hasPermission(connection, farmId, name)
     return res == true
 end
 
+-- S: Ist der Spieler hinter der Verbindung Hofleiter? Ohne Verbindung (Server, Einzelspiel, Test) ja. Kennt das
+-- Spiel die Abfrage nicht, gilt das Recht "Geld ueberweisen". UNGETESTET im Spiel.
+function N.isFarmManager(connection, farmId)
+    if connection == nil then return true end
+    local ok, res = pcall(function()
+        local farm = g_farmManager:getFarmById(farmId)
+        local userId = g_currentMission.userManager:getUserIdByConnection(connection)
+        if type(farm.isUserFarmManager) == "function" then return farm:isUserFarmManager(userId) == true end
+        return farm.userIdToPlayer[userId].isFarmManager == true
+    end)
+    if not ok then
+        HW.warnOnce("farmmanager", "Hofleiter nicht abfragbar, es gilt das Recht Geld ueberweisen: " .. tostring(res))
+        return N.hasPermission(connection, farmId, "TRANSFER_MONEY")
+    end
+    return res == true
+end
+
 -- ------------------------------------------------------------------ Meldungen
 
 local function encodeArgs(args)
@@ -262,8 +459,9 @@ end
 -- S: Meldung an alle Verbindungen eines Hofs (farmId 0 = alle)
 function N.sendNotice(farmId, stufe, textKey, args, connection)
     if not HW.isServer() then return false end
+    if stufe == "still" then stufe = "info" end     -- nur die Liste, keine Einblendung
     local text = encodeArgs(args)
-    local targets = connection ~= nil and { connection } or connectionsOfFarm(farmId)
+    local targets = connection ~= nil and { connection } or connectionsOfFarm(farmId, HW.isClient())
     for _, conn in ipairs(targets) do
         local okS, errS = pcall(function() conn:sendEvent(HWNoticeEvent.new(farmId, stufe, textKey, text)) end)
         if not okS then HW.warnOnce("noticesend", "Meldung nicht sendbar: " .. tostring(errS)) end
@@ -304,6 +502,87 @@ function N.userOf(connection)
     return name, id
 end
 
+-- ------------------------------------------------------------------ Client: Fenster nacheinander
+-- InfoDialog gibt es im Spiel nur einmal: ein zweites show ueberschreibt Text und Rueckruf des ersten. Darum eine
+-- Warteschlange, die erst das naechste Fenster zeigt, wenn das vorige zu ist. UNGETESTET im Spiel.
+N.MAX_WINDOWS = 3
+
+local function notification(text, critical)
+    pcall(function()
+        local kind = critical and FSBaseMission.INGAME_NOTIFICATION_CRITICAL or FSBaseMission.INGAME_NOTIFICATION_INFO
+        g_currentMission:addIngameNotification(kind, text)
+    end)
+end
+
+function N.showNextWindow()
+    local list = N.windows
+    if #list == 0 then return false end
+    local inst = type(InfoDialog) == "table" and InfoDialog.INSTANCE or nil
+    if type(inst) == "table" and type(inst.isOpen) == "boolean" and (inst.isOpen or N.windowShown) then return false end
+    if #list > N.MAX_WINDOWS then    -- Stau: zu einem Fenster zusammenfassen
+        local texte = {}
+        for i = 1, N.MAX_WINDOWS do texte[i] = list[i].text end
+        local rest = #list - N.MAX_WINDOWS
+        texte[#texte + 1] = HW.menu.text(rest == 1 and "hw_core_fenster_rest1" or "hw_core_fenster_rest", rest)
+        N.windows = { { text = table.concat(texte, "\n\n"), farmId = list[1].farmId } }
+        list = N.windows
+    end
+    local w = table.remove(list, 1)
+    N.windowShown = true
+    if not pcall(function() InfoDialog.show(w.text) end) then notification(w.text, true) end
+    return true
+end
+
+function N.queueWindow(text, farmId)
+    for _, w in ipairs(N.windows) do
+        if w.text == text then return false end
+    end
+    N.windows[#N.windows + 1] = { text = text, farmId = farmId }
+    N.showNextWindow()
+    return true
+end
+
+-- ------------------------------------------------------------------ Client: Text bilden
+
+-- Meldungstext in der Sprache des Clients (Textschluessel, Geld, Monat); Zahlen bleiben Zahlen fuer %d
+function N.formatNotice(textKey, args)
+    local raw = g_i18n:getText(textKey, HW.modName)
+    local shown = {}
+    local n = 0
+    for i, a in pairs(args or {}) do
+        if type(i) == "number" then
+            if i > n then n = i end
+            if type(a) == "number" then shown[i] = a else shown[i] = HW.menu.cell(a) end
+        end
+    end
+    for i = 1, n do if shown[i] == nil then shown[i] = "" end end
+    return string.format(raw, unpackFn(shown, 1, n))
+end
+
+-- Die eine Sammelmeldung zum Monatswechsel: args = { summe, posten, zeilen, weitere, neueHinweise }
+function N.formatSammel(args)
+    local T = HW.menu.text
+    local summe, zeilen = tonumber(args[1]) or 0, args[3] or {}
+    local teile, rot = {}, false
+    if (tonumber(args[2]) or 0) > 0 and summe ~= 0 then
+        local geld = tostring(math.abs(summe))
+        pcall(function() geld = g_i18n:formatMoney(math.abs(summe), 0, true, true) end)
+        teile[#teile + 1] = T(summe < 0 and "hw_core_sammel_ab" or "hw_core_sammel_zu", geld)
+    end
+    for i = 1, #zeilen do
+        local z = zeilen[i]
+        local ok, text = pcall(N.formatNotice, z.key, z.args)
+        if not ok then text = tostring(z.key) end
+        if not string.find(text, "[%.%!%?]$") then text = text .. "." end
+        teile[#teile + 1] = text
+        rot = rot or z.rot == true
+    end
+    local rest, neu = tonumber(args[4]) or 0, tonumber(args[5]) or 0
+    if rest > 0 then teile[#teile + 1] = T(rest == 1 and "hw_core_sammel_rest1" or "hw_core_sammel_rest", rest) end
+    if neu > 0 then teile[#teile + 1] = T(neu == 1 and "hw_core_sammel_neu1" or "hw_core_sammel_neu", neu) end
+    return T(rot and "hw_core_sammel_achtung" or "hw_core_sammel_kopf", table.concat(teile, " ")), rot
+end
+
 -- C: Text bilden und zeigen. UNGETESTET im Spiel (Einblendung).
 function N.receiveNotice(farmId, stufe, textKey, argText)
     local args = HW.codec.decode(argText) or {}
@@ -315,25 +594,14 @@ function N.receiveNotice(farmId, stufe, textKey, argText)
         end
         return nil
     end
-    local text = textKey
+    local text, rot = textKey, false
     pcall(function()
-        local raw = g_i18n:getText(textKey, HW.modName)
         if stufe == "sammel" and textKey == "hw_core_sammelzeile" then
-            text = string.format(raw, g_i18n:formatMoney(args[1] or 0, 0, true, true), args[2] or 0)
+            text, rot = N.formatSammel(args)
         elseif stufe == "konsole" then
             text = tostring(args[1] or "")
         else
-            -- Argumente in der Sprache des Clients (Textschluessel, Geld, Monat); Zahlen bleiben Zahlen fuer %d
-            local shown = {}
-            local n = 0
-            for i, a in pairs(args) do
-                if type(i) == "number" then
-                    if i > n then n = i end
-                    if type(a) == "number" then shown[i] = a else shown[i] = HW.menu.cell(a) end
-                end
-            end
-            for i = 1, n do if shown[i] == nil then shown[i] = "" end end
-            text = string.format(raw, unpackFn(shown, 1, n))
+            text = N.formatNotice(textKey, args)
         end
     end)
     N.notices[#N.notices + 1] = { farmId = farmId, stufe = stufe, textKey = textKey, text = text, monat = HW.month() }
@@ -345,17 +613,10 @@ function N.receiveNotice(farmId, stufe, textKey, argText)
     end
     if stufe == "info" then return text end      -- stille Zeile fuer die Uebersicht
     if stufe == "fenster" then
-        -- Antwort auf eine Anfrage des Spielers: als Fenster mit OK, damit man sie ganz lesen kann (Lauf 0.3.94:
-        -- die Einblendung oben rechts wurde von der Anzeige einer anderen Mod verdeckt)
-        local okD = pcall(function() InfoDialog.show(text) end)
-        if okD then return text end
-        stufe = "wichtig"
+        N.queueWindow(text, farmId)
+        return text
     end
-    pcall(function()
-        local kind = FSBaseMission.INGAME_NOTIFICATION_INFO
-        if stufe == "wichtig" then kind = FSBaseMission.INGAME_NOTIFICATION_CRITICAL end
-        g_currentMission:addIngameNotification(kind, text)
-    end)
+    notification(text, stufe == "wichtig" or rot)
     return text
 end
 
@@ -434,7 +695,7 @@ function HWStateEvent:readStream(streamId, connection)
     self.farmId = streamReadInt32(streamId)
     self.rev = streamReadInt32(streamId)
     self.text = readText(streamId)
-    self:run(connection)
+    if self.text ~= nil then self:run(connection) end
 end
 
 function HWStateEvent:run(connection)
@@ -505,8 +766,8 @@ end
 function HWActionEvent:readStream(streamId, connection)
     self.modulId = streamReadString(streamId)
     self.name = streamReadString(streamId)
-    self.argText = readText(streamId)
-    self:run(connection)
+    self.argText = readText(streamId, N.MAX_BLOCKS_AKTION)
+    if self.argText ~= nil then self:run(connection) end
 end
 
 function HWActionEvent:run(connection)
@@ -543,7 +804,7 @@ function HWNoticeEvent:readStream(streamId, connection)
     self.stufe = streamReadString(streamId)
     self.textKey = streamReadString(streamId)
     self.argText = readText(streamId)
-    self:run(connection)
+    if self.argText ~= nil then self:run(connection) end
 end
 
 function HWNoticeEvent:run(connection)

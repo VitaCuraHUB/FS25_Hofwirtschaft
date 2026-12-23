@@ -6,16 +6,18 @@
 --   V4 Inflation und Leitzins                          BtrInflation.lua
 --   V5 Skonto bei Jahresvorauszahlung (Stufe 1)        in BtrVersicherung.lua und BtrPacht.lua
 -- Rechenlogik rein in BtrCalc.lua; Spielzugriff gebuendelt in BtrGame.lua; Zustand/Speichern in BtrZustand.lua.
--- ALLES hier ist im Spiel UNGETESTET; offline getestet ist die Rechenlogik und die Anbindung gegen die Attrappen.
+-- Offline getestet (Rechenlogik und Anbindung gegen Attrappen); im Spiel noch nicht geprueft.
 
 HWBtr = HWBtr or {}
 
 HW.include("btr", "BtrCalc.lua")
+HW.include("btr", "BtrWetterCalc.lua")
 HW.include("btr", "BtrGame.lua")
 HW.include("btr", "BtrZustand.lua")
 HW.include("btr", "BtrGeld.lua")
 HW.include("btr", "BtrLohn.lua")
 HW.include("btr", "BtrVersicherung.lua")
+HW.include("btr", "BtrWetter.lua")
 HW.include("btr", "BtrPacht.lua")
 HW.include("btr", "BtrInflation.lua")
 HW.include("btr", "BtrMenu.lua")
@@ -33,20 +35,35 @@ function HWBtr.merkeErsparnis(farmId, betrag)
     f.ersparnis = f.ersparnis + betrag
 end
 
--- Einstellungen: { baustein, name, vorgabe, min, max }. Alle Startwerte ungeeicht (siehe ABGABE-btr.md).
+-- Einstellungen: { baustein, name, vorgabe, min, max }.
 local SETTINGS = {
     -- V1 Versicherung
-    { "V1", "maschPromille", 10, 0, 100 },        -- Maschinenpraemie in Promille vom Zeitwert der Fahrzeuge je Jahr
-    { "V1", "minBasis", 600, 0, 50000 },          -- Mindestpraemie Maschinen je Jahr
-    { "V1", "praemieHagelHa", 15, 0, 500 },       -- Zuschlag Hagel je ha bestellter Flaeche (nur Paket voll)
-    { "V1", "praemieTier", 5, 0, 200 },           -- Zuschlag Tier je Tier (nur Paket voll)
+    -- Eichung (ab-05): Schadenquote je nach Hof 45-75 % (Simulation; vorher 12-25 %)
+    { "V1", "maschPromille", 3.5, 0, 100 },       -- Maschinenpraemie in Promille vom Zeitwert der Fahrzeuge je Jahr
+    { "V1", "minBasis", 300, 0, 50000 },          -- Mindestpraemie Maschinen je Jahr
+    { "V1", "praemieHagelHa", 55, 0, 500 },       -- Zuschlag Hagel und Sturm je ha Feldflaeche (nur Paket voll); geeicht auf ca. 65 % Schadenquote (Bericht entwurf-wetter)
+    { "V1", "praemieTier", 15, 0, 200 },           -- Zuschlag Tier je Tier (nur Paket voll)
     { "V1", "sfProKlasse", 8, 0, 20 },            -- Schadenfreiheitsrabatt in Prozent je Klasse
     { "V1", "sfMax", 5, 0, 10 },                  -- hoechste Klasse
     { "V1", "huRabatt", 10, 0, 30 },              -- Rabatt in Prozent bei bestandener HU (braucht Modul 1)
-    { "V1", "selbstbehaltBasis", 1000, 0, 20000 },
+    { "V1", "selbstbehaltBasis", 500, 0, 20000 },
     { "V1", "selbstbehaltVoll", 500, 0, 20000 },
-    { "V1", "hagelJeHa", 150, 0, 2000 },
-    { "V1", "hagelDeckel", 15000, 0, 200000 },
+    { "V1", "hagelJeHa", 150, 0, 2000 },         -- nur Wuerfel-Hagel (wetterAn = 0, hwTest)
+    { "V1", "hagelDeckel", 15000, 0, 200000 },    -- nur Wuerfel-Hagel
+    -- Unwetter aus dem Spielwetter (Entscheidung 3)
+    { "V1", "wetterAn", 1, 0, 1 },                -- 1 = Hagel/Sturm folgen dem Spielwetter; 0 = alter Wuerfel
+    { "V1", "hagelRueckfall", 0, 0, 1 },          -- 1 = Karte ohne Hagelwetter: Wuerfel-Hagel mit hagelRueckfallN je Jahr
+    { "V1", "hagelRueckfallN", 2, 0, 12 },
+    { "V1", "hagelJahr", 1.5, 0, 10 },            -- Prozent des Wertes der empfindlichen Frucht, im Mittel je Jahr (unabhaengig von Karte und Tagen je Monat); das Spiel zerstoert zusaetzlich selbst unter 1 % je Hagel
+    { "V1", "hagelTreffer", 25, 5, 100 },         -- Prozent der Felder, die ein durchschnittlicher Hagel trifft
+    { "V1", "hagelFeldMax", 50, 5, 100 },         -- hoechster Schaden an einem Feld in Prozent seines Wertes
+    { "V1", "hagelEreignisMax", 15, 1, 100 },     -- hoechster Schaden je Hagel in Prozent des Wertes aller empfindlichen Fruechte des Hofs
+    { "V1", "sturmGrad", 10, 0, 100 },            -- Prozent des Fruchtwertes eines vom Twister beruehrten Feldes, die im Mittel zerstoert sind (Bahn schneidet nur einen Teil)
+    { "V1", "sturmSchneise", 60, 10, 300 },       -- Meter links und rechts der Twisterbahn
+    { "V1", "wetterEigenanteil", 10, 0, 50 },     -- Prozent vom Schaden, die der Hof selbst traegt (Voll)
+    { "V1", "wetterBagatell", 0, 0, 5000 },       -- Schaeden darunter zahlt die Versicherung nicht (0 = jeder Schaden; bei vielen Tagen je Monat kommen viele kleine Hagel)
+    { "V1", "wetterMeldung", 500, 0, 50000 },     -- ab diesem Schaden eine ruhige Einblendung, darunter nur die stille Zeile im Monatsbericht
+    { "V1", "ertragErsatz", 3000, 0, 20000 },     -- Euro je ha, wenn der Ertragswert nicht aus dem Spiel gelesen werden kann
     { "V1", "tierJeTier", 25, 0, 500 },
     { "V1", "tierDeckel", 8000, 0, 100000 },
     { "V1", "ereignisChance", 20, 0, 100 },       -- Prozent je erlaubtem Monat
@@ -61,7 +78,7 @@ local SETTINGS = {
     { "V2", "lohnFaktor", 2.0, 1.5, 3.0 },
     { "V2", "lohnNeben", 20, 0, 50 },             -- Nebenkosten in Prozent des Monatslohns
     { "V2", "lohnHinweis", 10000, 0, 1000000 },   -- Hinweis ab so viel Lohn im Monat
-    { "V2", "grundlohnStunde", 1500, 100, 20000 },-- NUR Schaetzung fuer die Stundenanzeige; am Spiel messen
+    { "V2", "grundlohnStunde", 1800, 100, 20000 },-- Ersatz fuer die Stundenanzeige, falls das Spiel den Satz nicht nennt
     -- V3 Pacht
     { "V3", "pachtMinMonate", 12, 12, 36 },
     -- V4 Inflation
@@ -80,27 +97,67 @@ local function geschuetzt(name, fn, ...)
     return ok
 end
 
--- Erklaertexte der Planung (Lauf 0.3.91: "was deckt die Versicherung, was kostet sie?"). Laufen auf dem Spieler-PC;
--- die Werte kommen aus den Einstellungen des Servers (reisen mit dem Abgleich), sonst gelten die Vorgaben.
+-- Erklaertexte der Planung: was deckt die Versicherung, was kostet sie? Laufen auf dem Spieler-PC; die Werte
+-- kommen aus den Einstellungen des Servers (reisen mit dem Abgleich), sonst gelten die Vorgaben.
 function HWBtr.versicherungText()
     local function g(name) return HW.settings.get("V1", name) or 0 end
+    local function geld(name) return { geld = g(name) } end
+    local prozent = BtrCalc.zinsText(g("maschPromille") / 10)     -- Promille als Prozent mit Komma
+    -- Hagel und Sturm kommen aus dem Wetter des Spiels; gibt es sie hier nicht, sagt der Text es ehrlich
+    local ok, lage = pcall(HWBtr.Wetter.lage)
+    local modus = ok and lage.hagel or "wuerfel"
+    if modus == "wetter" or modus == "rueckfall" then
+        return { key = "hw_btr_plan_versicherung_text_wetter",
+            geld("selbstbehaltBasis"), tostring(g("wetterEigenanteil")), geld("tierJeTier"), geld("tierDeckel"),
+            geld("selbstbehaltVoll"), prozent, geld("minBasis"), geld("praemieHagelHa"), geld("praemieTier") }
+    elseif modus == "keiner" then
+        return { key = "hw_btr_plan_versicherung_text_ohnehagel",
+            geld("selbstbehaltBasis"), geld("tierJeTier"), geld("tierDeckel"), geld("selbstbehaltVoll"),
+            prozent, geld("minBasis"), geld("praemieTier") }
+    end
     return { key = "hw_btr_plan_versicherung_text",
-        { geld = g("selbstbehaltBasis") },
-        { geld = g("hagelJeHa") }, { geld = g("hagelDeckel") }, { geld = g("tierJeTier") }, { geld = g("tierDeckel") },
-        { geld = g("selbstbehaltVoll") },
-        tostring(g("maschPromille")), { geld = g("minBasis") }, { geld = g("praemieHagelHa") }, { geld = g("praemieTier") } }
+        geld("selbstbehaltBasis"), geld("hagelJeHa"), geld("hagelDeckel"), geld("tierJeTier"), geld("tierDeckel"),
+        geld("selbstbehaltVoll"), prozent, geld("minBasis"), geld("praemieHagelHa"), geld("praemieTier") }
 end
 
 function HWBtr.zahlweiseText()
     return { key = "hw_btr_plan_zahlweise_text", tostring(HW.settings.get("V5", "skontoProzent") or 0) }
 end
 
+-- Jahrespraemie von heute fuer Basis und Voll (Server); der Spieler-PC bekommt sie mit dem btr-Zustand
+function HWBtr.angebot(farmId)
+    local ok1, basis = pcall(HWBtr.Vers.praemie, farmId, "basis")
+    local ok2, voll = pcall(HWBtr.Vers.praemie, farmId, "voll")
+    if not (ok1 and ok2) then return nil, nil end
+    return basis, voll
+end
+
+-- Folge in der Rueckfrage der Planung: Laufzeit, Fristen und was es fuer diesen Hof kostet
+function HWBtr.versicherungFolge(farmId)
+    local frist = HW.settings.get("V1", "kuendigungsfrist") or 1
+    local basis, voll
+    if HW.isServer() then
+        basis, voll = HWBtr.angebot(farmId)
+    else
+        local c = HWBtr.Z.client[farmId]
+        if c ~= nil then basis, voll = c.angebotBasis, c.angebotVoll end
+    end
+    if basis ~= nil and voll ~= nil then
+        return { key = "hw_btr_folge_versicherung_preis", { geld = basis }, { geld = voll }, tostring(frist) }
+    end
+    return { key = "hw_btr_folge_versicherung", tostring(frist) }
+end
+
+function HWBtr.zahlweiseFolge()
+    return { key = "hw_btr_folge_zahlweise", tostring(HW.settings.get("V5", "skontoProzent") or 0) }
+end
+
 local function onRegister(ctx)
     -- Jahresplanung (Kern zeigt sie im Reiter "Jahr")
     HW.plan.register("btr", { key = "btr_versicherung", optionen = { "keine", "basis", "voll" }, start = "keine",
-        titel = "hw_btr_plan_versicherung", beschreibung = HWBtr.versicherungText, optionTexte = { keine = "hw_btr_opt_keine", basis = "hw_btr_opt_basis", voll = "hw_btr_opt_voll" } })
+        titel = "hw_btr_plan_versicherung", beschreibung = HWBtr.versicherungText, folge = HWBtr.versicherungFolge, optionTexte = { keine = "hw_btr_opt_keine", basis = "hw_btr_opt_basis", voll = "hw_btr_opt_voll" } })
     HW.plan.register("btr", { key = "btr_zahlweise", optionen = { "monatlich", "jaehrlich" }, start = "monatlich",
-        titel = "hw_btr_plan_zahlweise", beschreibung = HWBtr.zahlweiseText, optionTexte = { monatlich = "hw_btr_opt_monatlich", jaehrlich = "hw_btr_opt_jaehrlich" } })
+        titel = "hw_btr_plan_zahlweise", beschreibung = HWBtr.zahlweiseText, folge = HWBtr.zahlweiseFolge, optionTexte = { monatlich = "hw_btr_opt_monatlich", jaehrlich = "hw_btr_opt_jaehrlich" } })
 
     -- Geld-Arten. Vorhandene Statistik: Wirkung bei RedTape/BankCredit wie dort vorgegeben (Betriebsausgabe).
     HW.money.registerKind("btr_praemie_masch", { stat = "vehicleRunningCost" })
@@ -135,7 +192,16 @@ end
 local function onStart(ctx)
     if ctx.isServer then
         geschuetzt("mindestdauer", HWBtr.Pacht.mindestdauer)
+        geschuetzt("wetter", HWBtr.Wetter.start)
     end
+end
+
+local function onHour(ctx)
+    geschuetzt("wetter", HWBtr.Wetter.onHour)
+end
+
+local function onMinute()
+    geschuetzt("wetter", HWBtr.Wetter.onMinute)
 end
 
 local function onMonth(ctx, monat)
@@ -148,12 +214,38 @@ local function onMonth(ctx, monat)
     end
 end
 
+-- Hof geloescht: alles, was an seiner Nummer haengt, weg (die Nummer wird neu vergeben)
+local function onFarmDeleted(farmId)
+    local Z = HWBtr.Z
+    Z.farms[farmId] = nil
+    Z.client[farmId] = nil
+    local sturm = Z.global ~= nil and Z.global.sturm or nil
+    if sturm ~= nil then
+        local vorne = tostring(farmId) .. ":"
+        local weg = {}
+        for k in pairs(sturm.treffer) do
+            if string.sub(k, 1, #vorne) == vorne then weg[#weg + 1] = k end
+        end
+        for _, k in ipairs(weg) do sturm.treffer[k] = nil end
+        HWBtr.Wetter.sturmCache = nil
+    end
+end
+
+-- Gibt es den Hof noch? Ein Hof ohne Mitglieder bleibt bestehen (sein Vertrag ruht nur), Zuschauer und der
+-- Rundgang-Hof des Spiels zaehlen nicht.
+local function hofExistiert(farmId)
+    local fm = type(FarmManager) == "table" and FarmManager or {}
+    if farmId == fm.SPECTATOR_FARM_ID or farmId == (fm.GUIDED_TOUR_FARM_ID or 14) or farmId == (fm.INVALID_FARM_ID or 15) then return false end
+    if g_farmManager == nil or type(g_farmManager.getFarmById) ~= "function" then return true end
+    local ok, farm = pcall(g_farmManager.getFarmById, g_farmManager, farmId)
+    if not ok then return true end
+    return type(farm) == "table" and farm.isSpectator ~= true
+end
+
 local function reconcile(ctx)
     local Z = HWBtr.Z
-    local vorhanden = {}
-    for _, id in ipairs(BtrGame.farmIds()) do vorhanden[id] = true end
     for _, farmId in ipairs(Z.sortedFarmIds()) do
-        if not vorhanden[farmId] then
+        if not hofExistiert(farmId) then
             HW.log("btr", string.format("reconcile: Zustand von Hof %d ohne Hof - entfernt", farmId))
             Z.farms[farmId] = nil
         end
@@ -248,7 +340,8 @@ end
 
 HW.registerModule({
     id = "btr",
-    tests = { "schaden", "hagel", "tier", "lohn", "januar", "status" },
+    tests = HW.isTestVersion() and { "schaden", "hagel", "tier", "lohn", "januar", "status" } or {},
+    onFarmDeleted = onFarmDeleted,
     bausteine = { "V1", "V2", "V3", "V4", "V5" },
     -- Entscheidung Alex (19.12.2026): Feldpacht vorerst OHNE - FieldLeasing kommt nicht ins Paket. V3 startet "aus";
     -- der Code bleibt, es gibt keine Abhaengigkeit. Einschalten: Verwaltung oder hofwirtschaft.xml.
@@ -259,6 +352,8 @@ HW.registerModule({
     onRegister = onRegister,
     onBankReady = onBankReady,
     onStart = onStart,
+    onHour = onHour,
+    onMinute = onMinute,
     onMonth = onMonth,
     onSave = function(xmlFile, key) HWBtr.Z.save(xmlFile, key) end,
     onLoad = function(xmlFile, key, version) HWBtr.Z.load(xmlFile, key, version) end,

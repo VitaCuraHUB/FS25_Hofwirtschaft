@@ -8,6 +8,7 @@
 --   BankMonat.lua     Monatslauf nach BankCredits Rateneinzug (nur Server)
 --   BankAktionen.lua  Aktionen vom Client (Dispo-Antrag, Festgeld, Fahrzeugkredit, Tests), Kauf/Verkauf
 --   BankAnzeige.lua   Menue-Zeilen, Faelligkeiten (B12), Jahreszeilen (S10)
+--   BankFinanz.lua    Fahrzeugfinanzierung,  BankHofkredit.lua  Hofkredit
 --
 -- UNGETESTET im Spiel: alles. Offline getestet gegen Attrappen: tests/bank/.
 -- Nur ASCII, gueltig fuer Luau und Lua 5.1.
@@ -33,6 +34,11 @@ HW.include("bank", "BankMonat.lua")
 HW.include("bank", "BankAktionen.lua")
 HW.include("bank", "BankAnzeige.lua")
 HW.include("bank", "BankFinanz.lua")
+-- Hofkredit direkt bei unserer Bank (B.hk). pcall: fehlt die Datei, laeuft der Rest der Bank trotzdem
+do
+    local ok, err = pcall(HW.include, "bank", "BankHofkredit.lua")
+    if not ok then HW.log(B.ID, "BankHofkredit.lua nicht geladen: " .. tostring(err)) end
+end
 HW.include("bank", "BankVerzug.lua")       -- Raten-Einzug, Rueckstand, eine Mahnleiter je Hof (ab 0.4.90)
 HW.include("bank", "BankPost.lua")         -- Bankpost, Jahresgespraech, Dispo, Auskunft des Steuerberaters (ab 0.4.90)
 HW.include("bank", "BankAkte.lua")         -- Akte und Einstufung je Hof (ab 0.3.99)
@@ -54,6 +60,11 @@ HW.money.registerKind("bank_fz_zins", { stat = "bankLoanInterest" })
 HW.money.registerKind("bank_fz_tilgung", { stat = "bankLoanPrincipal" })
 -- Vertragsgebuehr einer Finanzierung (ab 0.3.99): Kreditkosten wie der Zins
 HW.money.registerKind("bank_fz_gebuehr", { stat = "bankLoanInterest" })
+-- Auszahlung eines Fahrzeugkredits (der Kauf selbst geht ueber den Laden des Spiels): reine Umbuchung
+HW.money.registerKind("bank_fz_auszahlung", { eigen = true, stat = "hwBankFzAuszahlung", tax = "neutral", bonitaet = false,
+    textKey = "hw_bank_fin_auszahlung" })
+-- Gebuehr eines Hofkredits unserer Bank
+HW.money.registerKind("bank_hk_gebuehr", { stat = "bankLoanInterest" })
 -- Festgeld anlegen/auszahlen: reine Umbuchung
 HW.money.registerKind("bank_festgeld", { eigen = true, stat = "hwBankFestgeld", tax = "neutral", bonitaet = false,
     textKey = "hw_bank_fin_festgeld" })
@@ -74,16 +85,13 @@ HW.registerModule({
         { "B3", "ueberzugMax", 10000, 0, 100000 },
         { "B3", "ueberzugZins", 25, 0, 60 },
         { "B3", "dispoAufschlag", 7, 0, 20 },         -- Zins des bewilligten Dispos = Basiszins + Aufschlag
-        { "B3", "dispoFenster", 6, 3, 12 },           -- betrachtete Monate beim Antrag
         { "B3", "dispoUmsatzMonate", 6, 1, 12 },      -- so viele davon brauchen Einnahmen
-        { "B3", "dispoFaktor", 1.5, 0.5, 6 },         -- Rahmen = durchschnittliche Monatseinnahmen mal Faktor
         { "B3", "dispoMax", 250000, 10000, 2000000 },
         { "B3", "dispoMin", 10000, 0, 1000000 },          -- kleinster Rahmen eines bewilligten Dispos
         { "B3", "dispoRuheMonate", 6, 0, 36, "server" },  -- so lange nach einer Kuendigung kein Dispo
         { "B3", "dispoKuerzFrist", 2, 0, 12 },            -- Monate zwischen Ankuendigung und Kuerzung
-        { "B3", "dispoSchrumpf", 10, 0, 100 },        -- Rahmen sinkt hoechstens um so viel Prozent je Monat
-        { "B3", "dispoSperrfrist", 3, 0, 24 },        -- Monate bis zum naechsten Antrag nach einer Ablehnung
-        { "B3", "dispoMinScore", 40, 0, 100 },
+        { "B3", "dispoEinkauf", 1, 0, 1, "server" },      -- 1 = im Dispo-Rahmen laesst sich einkaufen (HWDispo)
+        { "B3", "dispoReserve", 2000, 0, 100000, "server" },  -- so viel Rahmen bleibt beim Einkaufen mindestens frei
         -- B7 Mahnleiter
         { "B7", "mahnGebuehr", 250, 0, 5000 },
         { "B7", "ruecklastGebuehr", 50, 0, 1000 },        -- je geplatzter Rate
@@ -94,60 +102,14 @@ HW.registerModule({
         { "B7", "pauseMonate", 3, 1, 12 },                -- Bankgespraech: Tilgungspause
         { "B7", "streckMonate", 24, 6, 60 },              -- Bankgespraech: laengere Laufzeit
         { "B7", "streckZins", 0.5, 0, 3 },
-        { "B7", "schonungRaten", 3, 0, 24, "server" },    -- ab so vielen Raten Rueckstand laeuft die Mahnleiter auch ohne Anwesenheit (0 = nie; wartet auf Alex)
-        { "B7", "verwertung", 0, 0, 1, "server" },        -- 1 = bei monatelangem Kontoverzug holt die Bank auch nicht finanzierte Fahrzeuge (wartet auf Alex, F-20)
-        { "B6", "jahresMonat", 1, 1, 12 },                -- Monat des Jahresgespraechs
-        { "B7", "verzugZins", 12, 0, 40 },
+        { "B7", "schonungRaten", 3, 0, 24, "server" },    -- ab so vielen Raten Rueckstand laeuft die Mahnleiter auch ohne Anwesenheit (0 = nie)
+        { "B7", "verwertung", 1, 0, 1, "server" },        -- 1 = bei monatelangem Kontoverzug holt die Bank auch nicht finanzierte Fahrzeuge, nie das letzte Zugfahrzeug
         { "B7", "warnAb", 80, 50, 100 },
-        { "B7", "scoreStufe2", 10, 0, 50 },
-        { "B7", "scoreStufe3", 25, 0, 50 },
-        -- B6 Zahlungshistorie
-        { "B6", "gut", 70, 51, 99 },
-        { "B6", "sehrGut", 85, 52, 100 },
-        { "B6", "schwach", 30, 1, 49 },
-        { "B6", "rahmenGut", 15, 0, 100 },
-        { "B6", "rahmenSehrGut", 30, 0, 100 },
-        { "B6", "rahmenSchwach", 25, 0, 90 },
-        { "B6", "zinsGut", 0.5, 0, 3 },
-        { "B6", "zinsSehrGut", 1.0, 0, 3 },
-        { "B6", "zinsSchwach", 1.0, 0, 5 },
-        { "B6", "stufenlos", 1, 0, 1 },
-        { "B6", "ratenPlusJahr", 6, 0, 12 },
-        { "B6", "tilgKlein", 25000, 0, 1000000 },
-        { "B6", "tilgGross", 100000, 0, 5000000 },
-        { "B6", "tilgPlusKlein", 5, 0, 30 },
-        { "B6", "tilgPlusGross", 10, 0, 30 },
-        { "B6", "tilgMinRaten", 6, 0, 60 },
-        -- B9 Haushaltspruefung und Fahrzeugkredit (die Quote wird dem Spieler nie angezeigt)
-        { "B9", "quote", 40, 30, 60 },
-        { "B9", "minMonate", 3, 1, 12 },
+        -- B6 Einstufung
+        { "B6", "jahresMonat", 1, 1, 12 },                -- Monat des Jahresgespraechs
+        -- B9 Fahrzeugfinanzierung und Hofkredit (die uebrigen Zahlen der Pruefung stehen als bon_* in BankBonitaet.lua)
         { "B9", "fenster", 12, 3, 12 },
-        { "B9", "fzBeleihung", 45, 0, 80 },           -- das Fahrzeug sichert so viel Prozent seines Kredits selbst
-        { "B9", "fzMin", 5000, 0, 100000 },
-        -- Fahrzeugfinanzierung im Kauffenster (BankFinanz.lua)
-        { "B9", "fzAufschlag", 2, 0, 10 },            -- Zinspunkte ueber dem Bankzins
-        { "B9", "fzAnzBonus", 0.5, 0, 2 },            -- Zinspunkte weniger je 10 % Anzahlung
-        { "B9", "fzAnzBonusMax", 1.5, 0, 5 },         -- hoechstens so viel
-        { "B9", "fzLzAufschlag", 0.25, 0, 2 },        -- Zinspunkte mehr je Jahr Laufzeit ueber zwei Jahre
-        { "B9", "fzMinScore", 30, 0, 100 },           -- darunter lehnt die Bank ab
-        { "B9", "fzScoreFertig", 5, 0, 25 },          -- Punkte fuer eine sauber beendete Finanzierung
-        { "B9", "fzScoreVerpasst", 10, 0, 50 },       -- Abzug je nicht abbuchbarer Rate
-        { "B9", "fzAnzahlMax", 8, 1, 30 },            -- hoechstens so viele Finanzierungen je Hof
-        { "B9", "fzMax", 1000000, 10000, 16000000 },  -- hoechster Kreditbetrag einer Finanzierung
-        { "B9", "fzSummeMax", 2500000, 0, 50000000 }, -- hoechste Summe aller Restschulden eines Hofs (0 = keine Grenze)
-        { "B9", "fzNeuAnzahlung", 30, 0, 50 },        -- neuer Kunde / Einfuehrung: Mindestanzahlung in Prozent
-        { "B9", "fzRatenNeu", 3500, 0, 100000 },      -- neuer Kunde / Einfuehrung: so viel Monatsrate insgesamt traut die Bank dem Hof zu (0 = keine Grenze)
-        { "B9", "fzPfandRaten", 4, 0, 12 },           -- so viele Raten in Folge offen: die Bank holt das Fahrzeug (0 = nie)
         { "B9", "fzPfandVerlust", 50, 0, 90 },        -- Versteigerung: so viel Prozent unter dem Verkaufswert
-        { "B9", "fzScorePfand", 20, 0, 50 },          -- Abzug in der Zahlungshistorie bei einer Versteigerung
-        { "B9", "fzGebrauchtAufschlag", 1, 0, 5 },    -- Zinspunkte mehr bei einem Gebrauchtangebot
-        -- Risiko ueber alle Finanzierungen zusammen (verdeckt, siehe BankFinanz.lua "Risiko der Bank")
-        { "B9", "fzSicherheit", 60, 0, 100 },         -- so viel Prozent des Kaufpreises gelten der Bank als sicher verwertbar
-        { "B9", "fzSicherheitMonat", 1, 0, 5 },       -- je Monat Alter so viel Prozent weniger (hoechstens die Haelfte)
-        { "B9", "fzRisikoBasis", 20000, 0, 1000000 }, -- so viel Ungedecktes traut die Bank jedem Hof zu
-        { "B9", "fzRisikoMonate", 4, 0, 24 },         -- dazu so viele durchschnittliche Monatseinnahmen
-        { "B9", "zusageMonate", 1, 1, 6 },
-        { "B9", "fzKaufAnteil", 50, 0, 100 },         -- Kaufpreis muss mindestens so viel Prozent des Kredits sein
         -- B4 Guthabenzins und Festgeld
         { "B4", "abschlag", 2.5, 0, 6 },
         { "B4", "bonus3", 0.5, 0, 5 },
@@ -174,15 +136,27 @@ HW.registerModule({
         -- Sicht der Hoefe nachziehen: Objekt-Nummern finanzierter Fahrzeuge (Umbau in der Werkstatt) und die Luft fuer
         -- Hofkredite (ein neuer Hofkredit ueber BankCredits Assistenten loest bei uns sonst nichts aus). Es geht nur
         -- etwas ueber die Leitung, wenn sich der Stand geaendert hat.
-        for farmId in pairs(B.farms) do
-            pcall(B.akte.auffrischen, farmId)
-            HW.net.setState(B.ID, farmId)
+        for _, farmId in ipairs(B.hofIds()) do
+            if B.farms[farmId] == nil then
+                B.hof(farmId)
+                B.sende(farmId)     -- neu gegruendeter Hof: sofort seine Bank-Seiten
+            else
+                pcall(B.akte.auffrischen, farmId)
+                HW.net.setState(B.ID, farmId)
+            end
         end
         B.finanz.minute()
         B.akte.minute()
     end,
     selfTest = function(ctx) return B.selfTest(ctx) end,
     teardown = function(ctx) B.teardown(ctx) end,
+    -- geloeschter Hof: sein Bank-Zustand darf nicht an der Hofnummer haengen bleiben (Durchsicht K13)
+    onFarmDeleted = function(farmId)
+        if B.farms[farmId] ~= nil then
+            B.farms[farmId] = nil
+            HW.log(B.ID, string.format("Hof %d wurde geloescht - Bank-Zustand (Vertraege, Festgeld, Akte) entfernt", farmId))
+        end
+    end,
 })
 
 -- ------------------------------------------------------------------ Phasen
@@ -194,47 +168,34 @@ function B.onRegister(ctx)
         optionTexte = { verlaengern = "hw_bank_plan_verlaengern", auslaufen = "hw_bank_plan_auslaufen" }, start = "verlaengern" })
     if not B.zuhoererGesetzt then
         B.zuhoererGesetzt = true
-        HW.vehicles.onBought(function(farmId, vehicle, preis) B.onGekauft(farmId, vehicle, preis) end)
         HW.vehicles.onSold(function(farmId, vehicle, erloes)
-            B.onVerkauft(farmId, vehicle, erloes)
             B.finanz.verkauft(farmId, vehicle, erloes)
         end)
     end
     B.registerAnzeige()
+    if B.hk ~= nil and type(B.hk.register) == "function" then B.hk.register() end
+    -- Einkaufen im Dispo-Rahmen: die Bank sagt dem Kern, wie viel gerade frei ist
+    HW.dispo.setProvider(B.ID, function(farmId) return B.dispoKaufkraft(farmId) end)
     -- Tatsachen fuer andere Module (Kern-Dienst HW.facts / HW.dunning): Amt (A3-Nachweis), Betrieb (V1-Takt)
     B.finanz.register()
     HW.facts.register(B.ID, "mahnstufe", function(farmId) return math.min(3, B.hof(farmId).mahn.stufe or 0) end)
     HW.facts.register(B.ID, "kreditsperre", function(farmId) return B.akte.sperre(B.hof(farmId)) end)
+    -- Kreditrahmen fuer den Eigenanteil der Bau-Zuschuesse (Amt): was der Hof bei unserer Bank noch als Hofkredit
+    -- bekaeme (aus der tragbaren Monatsrate). nil = es zaehlt BankCredits Rahmen. Bleibt auf dem Server.
+    HW.facts.register(B.ID, "hofkreditRahmen", function(farmId) return B.hofkreditRahmen(farmId) end)
 end
 
 -- SC Phase 3: Haken, die in Phase 1 noch fehlten, nachziehen; Zustand aller Hoefe zum Client.
 function B.onStart(ctx)
     B.installHooks()
     if HW.isServer() then
-        -- ein Zeitraffer, der vor einem Neustart im Spielstand stehen geblieben ist, wird zurueckgestellt (Durchsicht K14)
-        pcall(function()
-            local tempo = g_currentMission.missionInfo.timeScale
-            if type(tempo) == "number" and HW.monthRun ~= nil and tempo >= (HW.monthRun.FF_SCALE or 6000) then
-                g_currentMission:setTimeScale(1)
-                HW.log(B.ID, string.format("Spieltempo stand nach dem Laden noch auf Zeitraffer (%s) - auf 1 zurueckgestellt", tostring(tempo)))
-            end
-        end)
-        -- geloeschter Hof: sein Bank-Zustand darf nicht an der Hofnummer haengen bleiben (Durchsicht K13)
-        pcall(function()
-            if MessageType.FARM_DELETED ~= nil and not B.hofAbo then
-                B.hofAbo = true
-                g_messageCenter:subscribe(MessageType.FARM_DELETED, function(_, farmId)
-                    if type(farmId) == "number" and B.farms[farmId] ~= nil then
-                        B.farms[farmId] = nil
-                        HW.log(B.ID, string.format("Hof %d wurde geloescht - Bank-Zustand (Vertraege, Festgeld, Akte) entfernt", farmId))
-                    end
-                end, B)
-            end
-        end)
         -- Tierkaeufe mitzaehlen: sie werden von den Einnahmen abgezogen (BankAkte.lua). UNGETESTET: Name der Statistik.
         HW.money.onCharge(B.ID, "newAnimalsCost", B.akte.tierkauf)
         for _, farmId in ipairs(B.hofIds()) do
-            B.hof(farmId)
+            local st = B.hof(farmId)
+            B.altkredite(farmId)            -- Kredite aus der Zeit davor sind keine neuen Vertraege (E1)
+            local ok, err = pcall(B.akte.alterNachholen, farmId, st)
+            if not ok then HW.warnOnce("alter:" .. tostring(farmId), "Bank: Kundenalter nicht nachtragbar: " .. tostring(err)) end
             B.sende(farmId)
         end
     end

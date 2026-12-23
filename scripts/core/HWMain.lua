@@ -19,28 +19,29 @@ function A.updateModuleStatus()
     for _, id in ipairs(HW.moduleOrder) do
         local def = HW.modules[id]
         local old = HW.moduleStatus[id]
-        local status = "an"
+        local status, grund = "an", nil
         if string.sub(old or "", 1, 14) == "aus: reconcile" then
-            status = old
+            status, grund = old, { key = "hw_core_grund_fehler" }
         elseif not HW.settings.isModuleEnabled(id) then
-            status = "aus: abgeschaltet"
+            status, grund = "aus: abgeschaltet", { key = "hw_core_grund_aus" }
         else
             local needs = { { def.needs.redTape, HW.access.RT, "RedTape" }, { def.needs.bankCredit, HW.access.BC, "BankCredit" } }
             for _, n in ipairs(needs) do
                 if n[1] then
                     if not HW.access.present(n[2]) then
-                        status = "aus: " .. n[3] .. " fehlt"
-                    elseif HW.isServer() and not HW.access.released(n[2]) then
+                        status, grund = "aus: " .. n[3] .. " fehlt", { key = "hw_core_grund_fehlt", n[3] }
+                    elseif (HW.isServer() and not HW.access.released(n[2]))
+                        or (not HW.isServer() and HW.settings.clientUsable ~= nil and HW.settings.clientUsable[n[2]] == false) then
                         status = "aus: Version von " .. n[3] .. " nicht freigegeben"
-                    elseif not HW.isServer() and HW.settings.clientUsable ~= nil and HW.settings.clientUsable[n[2]] == false then
-                        status = "aus: Version von " .. n[3] .. " nicht freigegeben"
+                        grund = { key = "hw_core_grund_version", n[3], HW.access.version(n[2]) or "?" }
                     end
                 end
             end
         end
         if status == "an" and A.phase1Done and not A.registered[id] then
-            status = "aus: Neustart noetig"     -- onRegister lief in dieser Sitzung nicht
+            status, grund = "aus: Neustart noetig", { key = "hw_core_grund_neustart" }    -- onRegister lief nicht
         end
+        HW.moduleReason[id] = grund
         if status ~= old then
             HW.moduleStatus[id] = status
             HW.log(id, "Modul " .. status)
@@ -132,11 +133,18 @@ function A.onStartMission()
     HW.money.installChargeHook()
     HW.vehicles.install()
     if HW.isServer() then
+        if not HW.isTestVersion() then HW.rt.purgeProbe() end
+        A.resetTimeScale()
         HW.save.reconcile()
         HW.net.setState("core", 0)
     end
     for _, id in ipairs(HW.moduleOrder) do
         if HW.isModuleOn(id) then HW.call(id, "onStart", HW.ctx(id)) end
+    end
+    if HW.isServer() and g_farmManager ~= nil then    -- Jahresplanung und Meldungen je Hof bereitstellen
+        for _, farm in pairs(g_farmManager.farms or {}) do
+            if HW.vehicles.isRealFarm(farm.farmId) then HW.net.setState("hof", farm.farmId) end
+        end
     end
     HW.console.register()
     HWMenuFrame.install()
@@ -145,7 +153,25 @@ function A.onStartMission()
     if g_messageCenter ~= nil and MessageType ~= nil and MessageType.PLAYER_FARM_CHANGED ~= nil then
         g_messageCenter:subscribe(MessageType.PLAYER_FARM_CHANGED, HW.net.onFarmChanged, HW.net)
     end
+    if g_messageCenter ~= nil and MessageType ~= nil and MessageType.FARM_DELETED ~= nil then
+        g_messageCenter:subscribe(MessageType.FARM_DELETED, A.onFarmDeleted, A)
+    end
     HW.log("core", "Start abgeschlossen, Zustand: " .. HW.state())
+end
+
+-- ein Zeitraffer, der vor einem Neustart im Spielstand stehen geblieben ist, wird zurueckgestellt
+function A.resetTimeScale()
+    pcall(function()
+        local tempo = g_currentMission.missionInfo.timeScale
+        if type(tempo) == "number" and tempo >= HW.monthRun.FF_SCALE then
+            g_currentMission:setTimeScale(1)
+            HW.log("core", string.format("Spieltempo stand nach dem Laden noch auf Zeitraffer (%s) - auf 1 gestellt", tostring(tempo)))
+        end
+    end)
+end
+
+function A.onFarmDeleted(_, farmId)
+    HW.onFarmDeleted(farmId)
 end
 
 function A:update(dt)
@@ -169,9 +195,20 @@ end
 
 function A.onSave()
     if HW.isServer() and A.phase2Done then
-        local ok, err = pcall(HW.save.save)
-        if not ok then HW.warnOnce("savefail", "Speichern gescheitert: " .. tostring(err)) end
+        local ok, res, grund = pcall(HW.save.save)
+        if not ok or (res == false and grund ~= "gesperrt") then A.saveFailed(ok and grund or res) end
     end
+end
+
+-- Speichern darf nie still scheitern: ins Log und einmal je Sitzung an verbundene Admins
+function A.saveFailed(grund)
+    if not HW.warnOnce("savefail", "Speichern gescheitert: " .. tostring(grund)) then return end
+    pcall(function()
+        for conn, player in pairs(g_currentMission.connectionsToPlayer or {}) do
+            local farmId, isAdmin = HW.net.identify(conn)
+            if isAdmin then HW.notifyTo(conn, farmId, "wichtig", "hw_core_speichern_fehler") end
+        end
+    end)
 end
 
 function A.onConnectionFinishedLoading(mission, connection)

@@ -84,20 +84,36 @@ function V.save()
     saveMap(xml, "hofwirtschaft.core.einfuehrung", HW.settings.introStart, true)
     setXMLString(xml, "hofwirtschaft.core.jahresplanung#daten", HW.codec.encode(HW.plan.choices))
     setXMLString(xml, "hofwirtschaft.core.geld#daten", HW.codec.encode(HW.money.exportState()))
+    local S = HW.noteStore
+    setXMLString(xml, "hofwirtschaft.core.hinweise#daten", HW.codec.encode({ farms = S.farms, seen = S.seen, nr = S.nr }))
+    if HW.vehicles ~= nil and HW.vehicles.vorschussExport ~= nil then
+        local ok, liste = pcall(HW.vehicles.vorschussExport)
+        if ok and type(liste) == "table" then
+            setXMLString(xml, "hofwirtschaft.core.vorschuss#daten", HW.codec.encode(liste))
+        else
+            HW.warnOnce("vorschussexport", "Vorschuesse nicht speicherbar: " .. tostring(liste))
+        end
+    end
 
     -- Module (im Zustand "abgebaut" haben sie keinen Zustand mehr)
+    local kaputt = nil
     if HW.state() ~= "abgebaut" then
         for _, id in ipairs(HW.moduleOrder) do
             local def = HW.modules[id]
             if type(def.onSave) == "function" then
                 local key = "hofwirtschaft." .. id
                 setXMLInt(xml, key .. "#version", def.saveVersion)
-                HW.call(id, "onSave", xml, key)
+                if not HW.call(id, "onSave", xml, key) then kaputt = id end
             end
         end
     end
-    saveXMLFile(xml)
+    if kaputt ~= nil then    -- eine halbe Datei wuerde Vertraege verlieren: die alte bleibt stehen
+        delete(xml)
+        return false, "Modul " .. kaputt .. " konnte nicht speichern"
+    end
+    local saved = saveXMLFile(xml)
     delete(xml)
+    if saved == false then return false, "Schreiben gescheitert" end
     return true
 end
 
@@ -129,6 +145,8 @@ function V.load()
         return "unlesbar"
     end
     local zustand = getXMLString(xml, "hofwirtschaft#zustand")
+    local von = getXMLString(xml, "hofwirtschaft#modVersion")
+    if von ~= HW.VERSION then HW.log("core", "Spielstand von Version " .. tostring(von) .. ", jetzt " .. HW.VERSION) end
 
     HW._index = tonumber(getXMLString(xml, "hofwirtschaft.core#index") or "") or 1.0
     V.lastMonth = loadMap(xml, "hofwirtschaft.core.letzterMonat", true)
@@ -137,6 +155,18 @@ function V.load()
     if type(plan) == "table" then HW.plan.choices = plan end
     local geld = HW.codec.decode(getXMLString(xml, "hofwirtschaft.core.geld#daten") or "")
     if type(geld) == "table" then HW.money.importState(geld) end
+    local hinweise = HW.codec.decode(getXMLString(xml, "hofwirtschaft.core.hinweise#daten") or "")
+    if type(hinweise) == "table" then
+        local S = HW.noteStore
+        S.farms = type(hinweise.farms) == "table" and hinweise.farms or {}
+        S.seen = type(hinweise.seen) == "table" and hinweise.seen or {}
+        S.nr = tonumber(hinweise.nr) or 0
+    end
+    local vorschuss = HW.codec.decode(getXMLString(xml, "hofwirtschaft.core.vorschuss#daten") or "")
+    if type(vorschuss) == "table" and HW.vehicles ~= nil and HW.vehicles.vorschussWiederherstellen ~= nil then
+        local ok, err = pcall(HW.vehicles.vorschussWiederherstellen, vorschuss)
+        if not ok then HW.log("core", "Vorschuesse nicht wiederherstellbar: " .. tostring(err)) end
+    end
 
     if zustand == "abgebaut" then
         delete(xml)

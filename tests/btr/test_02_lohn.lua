@@ -29,9 +29,10 @@ T.near(farm.money, 98300, "Einnahmen unter MoneyType.AI werden nicht angefasst")
 g_currentMission:addMoney(-100, 1, MoneyType.VEHICLE_RUNNING_COSTS, true, true)
 T.near(farm.money, 98200, "andere Belastungen werden nicht angefasst")
 a = HWBtr.Lohn.anzeige(1)
-T.eq(a.lohn, 2000, "Anzeige: Lohn diesen Monat 2.000"); T.near(a.stunden, 1000 / 1500, "Stunden aus dem Grundlohn"); T.eq(a.satz, 3000, "Stundensatz = Grundlohn x Faktor")
+T.eq(a.lohn, 2000, "Anzeige: Lohn diesen Monat 2.000"); -- ab-12: Grundlohn wie im Spiel (0,0005 je ms = 1.800 je Stunde bei Kostenfaktor 1)
+T.near(a.stunden, 1000 / 1800, "Stunden aus dem Grundlohn"); T.eq(a.satz, 3600, "Stundensatz = Grundlohn x Faktor")
 rows = HWBtr.Menu.uebersichtRows(1)
-T.eq(rows[1].textKey, "hw_btr_row_lohn", "Lohn-Zeile nach der Einfuehrung"); T.eq(rows[1].betrag, -2000, "Betrag in der Zeile")
+T.eq(rows[1].textKey, "hw_btr_row_lohn", "Lohn-Zeile nach der Einfuehrung"); T.eq(rows[1].args[1].geld, 2000, "Betrag in der Zeile (der Spieler-PC setzt die Waehrung)")
 
 -- Abbuchung durch HW selbst (Sperrflag): Kern bucht ueber book -> kein Faktor
 HW.money.book(1, -400, "btr_lohn_neben")

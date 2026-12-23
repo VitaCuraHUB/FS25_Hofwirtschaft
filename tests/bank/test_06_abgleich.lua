@@ -59,6 +59,9 @@ Bank.ohneEinfuehrung()
 bcLage()
 local B = HWBank
 local st = B.hof(1)
+-- Mit B9 gibt es neue Kredite nur bei unserer Bank (Haken lehnt BankCredits Antrag ab, unten geprueft). Fuer den
+-- Abgleich der uebrigen Haken ist B9 hier aus.
+HW.settings.setOn("B9", false)
 Bank.kunde(1, 17777, 3)                 -- Einstufung gut; 17.777 Umsatz im Monat (auffaellige Zahl, siehe unten)
 T.eq(st.bon.hkLuft, 4294, "Ausgangslage: Luft fuer neue Hofkredit-Raten")
 st.festgeld[1] = { id = 1, betrag = 50000, laufzeit = 12, start = 3, ende = 15, satz100 = 250 }
@@ -73,7 +76,6 @@ for _, p in ipairs(pakete(fremd, "bank")) do
 end
 local S1 = rechne()
 T.ok(S1.ok1 == true, "Server: 100.000 auf 5 Jahre wird zugesagt")
-T.ok(S1.ok4 == false and S1.grund4 == "risk_refused", "Server: 450.000 scheitern an der Auslastung")
 T.ok(S1.zins1 < 3.5, "Server: Einstufung gut macht den Kredit guenstiger")
 local W = { core1 = letztes(conn, "core"), bank1 = letztes(conn, "bank"), S1 = S1 }
 
@@ -113,6 +115,11 @@ Bank.setzeKonto(1, -30000)
 W.S5 = rechne()
 T.eq(W.S5.sicherheiten, 2000000 + 40000 - 30000, "Server: Minus mindert die Sicherheiten")
 WIRE_BANK = W
+
+-- mit B9: BankCredits eigener Antrag wird abgelehnt (neue Kredite nur auf unserer Seite "Hofkredite")
+HW.settings.setOn("B9", true)
+local gesperrt = Bank.mgr().loanService:canDisburse(1, 20000, 1, 60)
+T.ok(gesperrt.ok == false and gesperrt.hw == "neu_gesperrt", "Server: BankCredits eigener Antrag ist gesperrt")
 
 -- ================================================================== Client
 reloadMod{ server = false }

@@ -82,13 +82,13 @@ for nr = 1, 14 do
     local z = byNr[nr]
     T.ok(z ~= nil and z.status == "nicht", "Hof ohne alles: Richtlinie " .. nr .. " nicht betroffen")
     local t = HW.rl.zeileText(z, HW.month())
-    T.ok(string.sub(t.warum, 1, 7) == "nicht b" or string.sub(t.warum, 1, 7) == "bald be", "Warum erklaert (" .. nr .. "): " .. t.warum)
+    T.ok(string.len(t.warum) > 10 and string.sub(t.warum, 1, 7) ~= "nicht b", "Warum erklaert, ohne den Status zu wiederholen (" .. nr .. "): " .. t.warum)
     T.ok(t.ausloeser ~= "" and not string.find(t.ausloeser, "Missing", 1, true), "Ausloeser lesbar (" .. nr .. "): " .. t.ausloeser)
     T.ok(not string.find(t.warum, "Missing", 1, true), "Warum ohne fehlenden Text (" .. nr .. ")")
 end
 T.eq(byNr[3].ausloeser[1], "hw_rl_a_tiere", "Tiere: Ausloeser")
 T.eq(byNr[8].ausloeser[1], "hw_rl_a_mist", "Mist: Ausloeser")
-T.eq(HW.rl.text(byNr[3].warum), "nicht betroffen: keine Tiere auf dem Hof", "Warum ohne Tiere")
+T.eq(byNr[3].warum[1], "hw_rl_w_tiere_nicht", "Warum ohne Tiere")
 
 -- Hof mit Tieren: Zeilen 3 bis 7 und 9 aktiv, Mist nur bei Mist
 Stub.rl.addStall(1, 12)
@@ -128,7 +128,7 @@ rows = HW.rl.zeilenFuer(1)
 byNr = {}
 for _, z in ipairs(rows) do byNr[z.nr] = z end
 T.eq(byNr[3].droht, 250, "nach Verwarnung: 5 x 50 Euro")
-T.ok(string.find(HW.rl.text(byNr[3].stand), "5.0 Verst", 1, true) ~= nil and string.find(HW.rl.text(byNr[3].stand), "Verwarnungen: 1 von 1", 1, true) ~= nil, "Stand lesbar: " .. HW.rl.text(byNr[3].stand))
+T.ok(string.find(HW.rl.text(byNr[3].stand), "5 Verst", 1, true) ~= nil and string.find(HW.rl.text(byNr[3].stand), "Verwarnungen: 1 von 1", 1, true) ~= nil, "Stand lesbar: " .. HW.rl.text(byNr[3].stand))
 
 -- eigene Richtlinien in der Tabelle
 setup()

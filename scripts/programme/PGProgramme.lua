@@ -4,6 +4,7 @@
 -- Nur ASCII.
 
 PG = PG or {}
+local unpack = unpack or table.unpack
 
 -- art: "test" (P1), "auflage" (P2), "kultur" (P3), "bluehstreifen" (P4), "tierwohl" (P9), "diesel" (P11).
 -- P8 (Investitionszuschuss) hat keinen RedTape-Eintrag: eigener Zustand, Antrag per Menue-Aktion.
@@ -30,13 +31,12 @@ PG.P8 = { prog = "p8_zuschuss", baustein = "P8" }
 
 -- Einstellungen (Bauplan 3 Modul 2, Startwerte). {baustein, name, vorgabe, min, max}
 PG.EINSTELLUNGEN = {
-    { "P1", "rabattD", 15, 0, 60 }, { "P1", "rabattC", 18, 0, 60 }, { "P1", "rabattB", 21, 0, 60 }, { "P1", "rabattA", 25, 0, 60 },
     { "P2", "rabattErfuellt", 35, 0, 80 }, { "P2", "stundenJeMonat", 2, 1, 20 }, { "P2", "gebuehrProzent", 1, 0, 10 }, { "P2", "gebuehrMax", 5000, 0, 50000 },
     { "P3", "praemieHa", 1000, 0, 10000 }, { "P3", "mitMaschineProzent", 60, 10, 100 }, { "P3", "minHa", 3, 0, 100 }, { "P3", "maxHa", 30, 1, 500 },
     { "P3", "kaufProzent", 30, 0, 100 }, { "P3", "schenkungUnter", 50000, 0, 500000 }, { "P3", "maschineBeiAnnahme", 0, 0, 1 },
     { "P4", "praemieHa", 800, 0, 10000 }, { "P4", "maxHa", 5, 1, 100 },
     { "P8", "prozent", 20, 0, 100 }, { "P8", "max", 40000, 0, 500000 }, { "P8", "haltefrist", 24, 1, 120 }, { "P8", "antragMonate", 2, 1, 12 }, { "P8", "minPreis", 5000, 0, 500000 },
-    { "P9", "proTierMonat", 6, 0, 500 }, { "P9", "max", 6000, 0, 100000 },
+    { "P9", "proTierMonat", 6, 0, 500 }, { "P9", "max", 6000, 0, 100000 }, { "P9", "mangelStunden", 2, 0, 100 },
     { "P11", "prozent", 15, 0, 100 }, { "P11", "max", 5000, 0, 100000 },
 }
 
@@ -57,27 +57,57 @@ end
 
 local function nameKey(p) return "hw_pg_" .. p.prog .. "_name" end
 
+-- Euro-Wert mit Preisniveau fuer Texte (Zahlen kommen aus den Einstellungen, nie fest im Text)
+local function euro(baustein, name)
+    return PG.geld(PGR.mal(PG.cfg(baustein, name), HW.index()))
+end
+
+local function zahl(baustein, name)
+    return tostring(PG.cfg(baustein, name))
+end
+
+-- Platzhalter fuer Auflage und Folge je Programmart
+local function werte(p, pr)
+    if p.art == "auflage" then
+        return { tostring(pr.stunden or "?"), tostring(pr.monate or "?") },
+            { zahl("P2", "rabattErfuellt"), zahl("P2", "gebuehrProzent"), euro("P2", "gebuehrMax") }
+    elseif p.art == "kultur" then
+        return { zahl("P3", "minHa"), zahl("P3", "maxHa") },
+            { euro("P3", "praemieHa"), zahl("P3", "mitMaschineProzent"), zahl("P3", "kaufProzent"), euro("P3", "schenkungUnter") }
+    elseif p.art == "bluehstreifen" then
+        return { zahl("P4", "maxHa") }, { euro("P4", "praemieHa") }
+    elseif p.art == "tierwohl" then
+        return { zahl("P9", "mangelStunden") }, { euro("P9", "proTierMonat"), euro("P9", "max") }
+    elseif p.art == "diesel" then
+        return {}, { zahl("P11", "prozent"), euro("P11", "max") }
+    end
+    return {}, {}
+end
+
+local function mitWerten(key, w)
+    if #w == 0 then return txt(key) end
+    return txt(key, unpack(w))
+end
+
 -- Beschreibung mit den Werten dieses Angebots (Props, auf Server und Client gleich)
 local function beschreibung(p, scheme)
     local pr = scheme ~= nil and scheme.props or {}
     local basis = txt("hw_pg_" .. p.prog .. "_beschr")
+    if pr.leer == "1" then return basis .. "\n" .. txt("hw_pg_zeile_leer") end
     local zusatz = {}
+    local aw, fw = werte(p, pr)
+    local key = "hw_pg_" .. (p.art == "kultur" and "p3_kultur" or p.prog)
     if p.art == "test" or p.art == "auflage" then
         if pr.titel ~= nil then
             zusatz[#zusatz + 1] = txt("hw_pg_zeile_maschine", pr.namen or pr.titel, tostring(pr.monate or "?"), PG.geld(tonumber(pr.listenpreis) or 0),
                 tostring(pr.rabatt or "?"))
         end
-        zusatz[#zusatz + 1] = txt("hw_pg_" .. p.prog .. "_auflage", tostring(pr.stunden or "?"), tostring(pr.monate or "?"))
-        zusatz[#zusatz + 1] = txt("hw_pg_" .. p.prog .. "_folge")
     elseif p.art == "kultur" then
         zusatz[#zusatz + 1] = txt("hw_pg_zeile_kultur", pr.titelKultur or "?")
         if pr.maschine == "1" then zusatz[#zusatz + 1] = txt("hw_pg_zeile_kultur_maschine", pr.titel or "?") end
-        zusatz[#zusatz + 1] = txt("hw_pg_p3_kultur_auflage")
-        zusatz[#zusatz + 1] = txt("hw_pg_p3_kultur_folge")
-    else
-        zusatz[#zusatz + 1] = txt("hw_pg_" .. p.prog .. "_auflage")
-        zusatz[#zusatz + 1] = txt("hw_pg_" .. p.prog .. "_folge")
     end
+    zusatz[#zusatz + 1] = mitWerten(key .. "_auflage", aw)
+    zusatz[#zusatz + 1] = mitWerten(key .. "_folge", fw)
     return basis .. "\n" .. table.concat(zusatz, "\n")
 end
 
@@ -92,19 +122,21 @@ local function tiersFuer(p)
     return tiers
 end
 
--- Angebotsfenster der Kultur des Jahres: von Januar bis zum Ende des Saatfensters der gezogenen Frucht
+-- Angebotsfenster der Kultur des Jahres: von Januar bis zum Ende des Saatfensters der gezogenen Frucht. RedTape
+-- erzeugt die Angebote beim Monatswechsel VOR unserem Monatslauf, deshalb gilt die Registrierung fuer den naechsten Monat.
 local function kulturFensterOffen()
-    local cur = PG.s ~= nil and PG.s.p3 ~= nil and PG.s.p3.cur or nil
-    if cur == nil or PG.s.p3.jahr ~= HW.yearOf() then return HW.monthOfYear() == 1 end
-    return HW.monthOfYear() <= PGR.kulturInfo(cur).saatEnde
+    local naechster = HW.month() + 1
+    local p3 = PG.s ~= nil and PG.s.p3 or {}
+    if p3.cur == nil or p3.jahr ~= HW.yearOf(naechster) then return true end     -- neues Jahr: beim Angebot gezogen
+    return HW.monthOfYear(naechster) <= PGR.kulturInfo(p3.cur).saatEnde
 end
 
 local function wahrscheinlichkeit(p)
-    -- Leere Leihliste -> Programm wird nie angeboten (Bauplan: "Leere Liste -> selectionProbability = 0")
+    -- Kein Geraet der Kategorie im Haendler -> Programm wird nie angeboten
     if p.art == "test" or p.art == "auflage" then
         return (PGL.anzahl(p.kategorien) > 0) and 1 or 0
     elseif p.art == "kultur" then
-        return 1
+        return 5          -- die Kultur des Jahres soll in ihrem Fenster sicher unter den Angeboten sein
     end
     return 1
 end
@@ -172,9 +204,4 @@ function PG.registriereAlle()
         end
     end
     return n
-end
-
--- Wahrscheinlichkeiten nach neuer Leihliste anpassen (neue Def-Tabellen, damit der Kern neu baut)
-function PG.neuRegistrieren()
-    return PG.registriereAlle()
 end

@@ -126,6 +126,16 @@ if opts.rl == true then
             g_i18n.texts._global[names[idx]] = "RT-Name " .. idx
         end
         E.RTPolicies[1].periodicPenalty = -200
+        function E.RedTape.getElapsedMonths() return Stub.rl.elapsed or 100 end
+
+        -- system/EventLog.lua und instances/EventLogItem.lua: nur, was die Einblendungen betrifft
+        E.RTEventLogItem = { EVENT_TYPE = { NONE = 0, POLICY_POINTS = 1, POLICY_ACTIVATED = 2, POLICY_COMPLETED = 3,
+            SCHEME_ACTIVATED = 4, SCHEME_PAYOUT = 5, SCHEME_EXPIRED = 6, POLICY_WARNING = 7, POLICY_FINE = 8 } }
+        E.RTEventLog = {}
+        Stub.rl.eventLog = {}
+        function E.RTEventLog:addEvent(farmId, eventType, detail, sendNotification)
+            Stub.rl.eventLog[#Stub.rl.eventLog + 1] = { farmId = farmId, art = eventType, melden = sendNotification }
+        end
         E.RTPolicySystem.DESIRED_POLICY_COUNT = 10
 
         -- Ereignisse an den Server (wie src/events): hier nur aufgezeichnet
@@ -206,6 +216,16 @@ if opts.rl == true then
             if policy ~= nil then self.selectedPolicyDescription:setText(policy:getDescription()) end
         end
     end
+end
+
+-- Anwesenheit: in den Tests sind die Spieler beider Hoefe online (sonst gibt es keine Bussgelder), ausser mit
+-- reloadMod{ abwesend = true }. Stub.rl.da(farmId, bool) aendert das je Hof.
+if opts.rl == true then
+    function Stub.rl.da(farmId, da)
+        g_farmManager:getFarmById(farmId).activeUsers = da and { "spieler" } or {}
+    end
+    for farmId in pairs(g_farmManager.farmIdToFarm) do Stub.rl.da(farmId, not opts.abwesend) end
+    Stub.rl.elapsed = nil      -- Monate der Frucht-Aufzeichnung (nil = lange genug)
 end
 
 -- Einfuehrungsphase der eigenen Bausteine beenden (sonst gibt es drei Monate nur Hinweise)

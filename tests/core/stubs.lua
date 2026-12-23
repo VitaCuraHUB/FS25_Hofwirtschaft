@@ -104,13 +104,14 @@ function g_currentMission:getIsClient() return not dedicated end
 function g_currentMission:getFarmId() return self.ownFarmId end
 function g_currentMission:addMoney(amount, farmId, moneyType, addChange, forceShow)
     local farm = g_farmManager:getFarmById(farmId)
-    if farm == nil then error("addMoney: Hof fehlt") end
+    if farm == nil then return end      -- wie im Spiel: fehlender Hof = still nichts gebucht (pk-08)
     farm:changeBalance(amount, moneyType)
 end
 function g_currentMission:addIngameNotification(kind, text) Stub.shown[#Stub.shown + 1] = { kind = kind, text = text } end
 g_currentMission.userManager = { getUserByConnection = function(_, conn)
-    return { getIsMasterUser = function() return conn.isAdmin == true end }
-end }
+    return { getIsMasterUser = function() return conn.isAdmin == true end,
+        getUniqueUserId = function() return conn.uid or "" end, getNickname = function() return conn.uid or "" end }
+end, getUserIdByConnection = function(_, conn) return conn.userId end }
 
 FSBaseMission = { INGAME_NOTIFICATION_INFO = 1, INGAME_NOTIFICATION_CRITICAL = 2 }
 function FSBaseMission.onStartMission() end
@@ -227,6 +228,7 @@ local function fakeList() return { reloads = 0, setDataSource = function(l, d) l
 g_pixelSizeScaledX = 1
 ShopMenu = { GUI_PROFILE = { SHOP_MONEY = "money", SHOP_MONEY_NEGATIVE = "moneyNegative" } }
 MessageType.MONEY_CHANGED = 4
+MessageType.FARM_DELETED = 5
 function g_messageCenter:unsubscribeAll(target)
     for _, subs in pairs(self.subs) do
         for i = #subs, 1, -1 do if subs[i][2] == target then table.remove(subs, i) end end

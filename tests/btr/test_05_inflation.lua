@@ -26,7 +26,7 @@ for _, n in ipairs(gesendet) do
     if n.key == "hw_btr_nachricht_inflation" then
         if n.farmId == 1 then hof1 = hof1 + 1 end
         if n.farmId == 2 then hof2 = hof2 + 1 end
-        T.eq(n.stufe, "hinweis", "Wirtschaftsnachricht ist eine ruhige Einblendung (Stufe hinweis, Vertrag v3)")
+        T.eq(n.stufe, "still", "Wirtschaftsnachricht steht nur in der Meldungsliste (Bauauftrag A7)")
         local text = string.format(g_i18n:getText(n.key, "FS25_Hofwirtschaft"), unpack(n.args))
         T.ok(string.find(text, "2,0 %", 1, true) ~= nil and string.find(text, "3,75 %", 1, true) ~= nil, "Text nennt Preise und Leitzins: " .. text)
     end

@@ -7,13 +7,15 @@
 --       rechne   = function(farmId, preis, anzahlungProzent, monate) return { anzahlung, betrag, zins, rate, gesamt } end,  -- C
 --       aktion   = "fz_antrag",                                           -- Name der Aktion an das Modul
 --   })
--- Ablauf: Anzahlung waehlen -> Laufzeit waehlen (jede Zeile zeigt Zins, Rate und Gesamtzahlung fuer genau diese
--- Wahl) -> Zusammenfassung bestaetigen -> Aktion an den Server { xml, anzahlung, monate, cfg }.
--- Der Server rechnet Preis, Zins und Entscheidung selbst (HW.vehicles.priceOf); die Zahlen hier sind die Vorschau.
--- UNGETESTET im Spiel: der Knopf (ShopConfigScreen.setStoreItem, buyButton), die Felder des Fensters fuer die
--- gewaehlte Ausstattung. Scheitert das Einhaengen, steht eine WARNUNG im Client-Log.
+-- Ablauf (Weg B): Fenster -> Aktion an den Server { xml, anzahlung, monate, cfg, preis, rate, sale, nr } -> die Bank
+-- schreibt den Kredit gut (HW.vehicles.vorschussOeffnen) und antwortet "fz_freigabe" { nr, preis } -> der Spieler-PC
+-- loest den normalen Kauf des Kauffensters aus (Farbe und Kennzeichen wie gewaehlt). Kommt das nicht zustande
+-- (Fenster gewechselt, Geld kommt nicht an), schickt er "fz_storno" { nr }.
+-- Antwort der Vorab-Auskunft (fz_auskunft): { nr, ampel, text, anzahlung, betrag, zins, rate, gebuehr, gesamt
+-- [, gegenPct, gegenMonate] } - gegenPct/gegenMonate erlauben "Vorschlag der Bank uebernehmen".
+-- UNGETESTET im Spiel: Knopf, Fensterlayout, der ausgeloeste Kauf (ShopConfigScreen.onCallback).
 
-HW.shop = { provider = nil, installed = false }
+HW.shop = { provider = nil, installed = false, gesendet = {}, offen = nil, wartet = nil, nachlauf = nil }
 
 local S = HW.shop
 
@@ -33,22 +35,23 @@ local function providerOn()
     return p ~= nil and HW.state() == "normal" and (HW.modules[p.modul] == nil or HW.isModuleOn(p.modul))
 end
 
--- Preis, den das Kauffenster gerade zeigt (mit Ausstattung); sonst der Listenpreis
-function S.screenPrice(screen, storeItem)
+-- Preis, den das Kauffenster gerade zeigt (mit Ausstattung); sonst der Preis des Ladens, bei Gebrauchten der des Angebots
+function S.screenPrice(screen, storeItem, sale)
     local price = nil
     pcall(function() price = tonumber(screen.totalPrice) end)
     if price == nil or price <= 0 then
-        price = HW.vehicles.priceOf(storeItem.xmlFilename, S.screenConfig(screen))
+        if sale ~= nil then price = sale.preis
+        else price = HW.vehicles.priceOf(storeItem.xmlFilename, S.screenConfig(screen)) end
     end
     return math.floor((tonumber(price) or tonumber(storeItem.price) or 0) + 0.5)
 end
 
--- gewaehlte Ausstattung des Kauffensters als einfache Tabelle (Name -> Nummer); leer, wenn nicht lesbar
+-- gewaehlte Ausstattung des Kauffensters als einfache Tabelle (Name -> Nummer); leer, wenn nicht lesbar.
+-- Farbe und Kennzeichen braucht der Server nicht: der Kauf selbst kommt aus dem Kauffenster.
 function S.screenConfig(screen)
     local cfg = {}
     pcall(function()
         for key, v in pairs(screen.configurations or {}) do
-            -- nur Name -> ganze Zahl: so prueft und laedt der Server die Ausstattung (Farbdaten und Kennzeichen reisen nicht mit)
             if type(key) == "string" and type(v) == "number" and v >= 1 and v == math.floor(v) then cfg[key] = v end
         end
     end)
@@ -64,44 +67,61 @@ end
 
 S.dialog = nil
 
--- reine Anzeige-Logik (offline getestet): Zeilen des Fensters fuer eine Wahl
-function S.dialogTexte(preis, pct, monate, a)
-    return {
-        preis = T("hw_core_fin_d_preis", HW.menu.cell({ geld = preis })),
-        zeile1 = T("hw_core_fin_d_anzahlung", HW.menu.cell({ geld = a.anzahlung })),
-        zeile2 = T("hw_core_fin_d_bank", HW.menu.cell({ geld = a.betrag })),
-        zeile3 = T("hw_core_fin_d_zins", string.format("%.2f", a.zins), monate),
-        zeile4 = T("hw_core_fin_d_rate", HW.menu.cell({ geld = a.rate })),
-        zeile5 = T("hw_core_fin_d_gesamt", HW.menu.cell({ geld = a.gesamt }), HW.menu.cell({ geld = a.gesamt - preis })),
-    }
-end
+local AMPEL_FARBE = { gruen = { 0.45, 0.85, 0.35, 1 }, gelb = { 1, 0.8, 0.2, 1 }, rot = { 1, 0.4, 0.35, 1 } }
+S.ZEILEN = { "preis", "anzahlung", "bank", "rate", "zins", "gebuehr", "gesamt" }
 
--- reine Anzeige-Logik (offline getestet): Zeilen des Fensters aus einer Vorab-Auskunft des Servers (ab 0.3.99).
--- a = { ampel = "gruen" | "gelb" | "rot", text = Zelle, anzahlung, betrag, zins, rate, gebuehr, gesamt } oder nil (Antwort fehlt noch)
-function S.auskunftTexte(preis, monate, a)
+local function geld(n) return HW.menu.cell({ geld = n }) end
+
+-- reine Anzeige-Logik (offline getestet): Werte der Zeilen, Antwort der Bank und Hauptknopf.
+-- a = Antwort der Vorab-Auskunft bzw. Rechnung des Anbieters; nil = Antwort fehlt noch. mitAuskunft = Bank entscheidet
+function S.zeilen(preis, monate, a, mitAuskunft)
+    local t = { werte = { preis = geld(preis), anzahlung = "-", bank = "-", rate = "-", zins = "-", gebuehr = "-", gesamt = "-" },
+        antwort = "", farbe = nil, ok = T("hw_core_fin_ok_warten"), okAktiv = false, vorschlag = false }
     if type(a) ~= "table" then
-        return { preis = T("hw_core_fin_d_preis", HW.menu.cell({ geld = preis })), zeile1 = "", zeile2 = "", zeile3 = "", zeile4 = T("hw_core_fin_d_wartet"),
-            zeile5 = "", antwort = "" }
+        if mitAuskunft then t.antwort = T("hw_core_fin_d_wartet") end
+        return t
     end
-    local t = { preis = T("hw_core_fin_d_preis", HW.menu.cell({ geld = preis })), zeile1 = "", zeile2 = "", zeile3 = "", zeile4 = "", zeile5 = "" }
     if type(a.rate) == "number" then
-        t.zeile1 = T("hw_core_fin_d_anzahlung", HW.menu.cell({ geld = a.anzahlung }))
-        t.zeile2 = T("hw_core_fin_d_bank", HW.menu.cell({ geld = a.betrag }))
-        t.zeile3 = T("hw_core_fin_d_zins", string.format("%.2f", a.zins), monate)
-        t.zeile4 = T("hw_core_fin_d_rate", HW.menu.cell({ geld = a.rate }))
-        t.zeile5 = T("hw_core_fin_d_gesamt_gebuehr", HW.menu.cell({ geld = a.gesamt }), HW.menu.cell({ geld = a.gebuehr or 0 }))
+        local w = t.werte
+        w.anzahlung = geld(a.anzahlung)
+        w.bank = geld(a.betrag)
+        w.rate = T("hw_core_fin_w_rate", geld(a.rate), monate)
+        w.zins = T("hw_core_fin_w_zins", a.zins)
+        w.gebuehr = geld(a.gebuehr or 0)
+        w.gesamt = T("hw_core_fin_w_gesamt", geld(a.gesamt), geld(math.max(0, (a.gesamt or preis) - preis)))
     end
-    t.antwort = T("hw_core_fin_d_ampel_" .. tostring(a.ampel or "rot")) .. " " .. HW.menu.cell(a.text)
+    if not mitAuskunft then
+        t.ok, t.okAktiv = T("hw_core_fin_ok_gruen"), true
+        return t
+    end
+    t.antwort = T("hw_core_fin_antwort") .. " " .. HW.menu.cell(a.text)
+    t.farbe = AMPEL_FARBE[a.ampel or "rot"]
+    if a.ampel == "gruen" then
+        t.ok, t.okAktiv = T("hw_core_fin_ok_gruen"), true
+    elseif a.ampel == "gelb" and (tonumber(a.gegenPct) ~= nil or tonumber(a.gegenMonate) ~= nil) then
+        t.ok, t.okAktiv, t.vorschlag = T("hw_core_fin_ok_gelb"), true, true
+    else
+        t.ok = T("hw_core_fin_ok_rot")
+    end
     return t
 end
 
-local AMPEL_FARBE = { gruen = { 0.45, 0.85, 0.35, 1 }, gelb = { 1, 0.8, 0.2, 1 }, rot = { 1, 0.4, 0.35, 1 } }
+local function indexVon(liste, wert)
+    for i, v in ipairs(liste or {}) do
+        if v == wert then return i end
+    end
+    return nil
+end
 
 local function createDialog()
     local cls = {}
     local mt = Class(cls, MessageDialog)
     local dlg = MessageDialog.new(nil, mt)
-    local IDS = { "hwfTitle", "hwfPrice", "hwfLabelAnz", "hwfAnz", "hwfLabelLz", "hwfLz", "hwfLine1", "hwfLine2", "hwfLine3", "hwfLine4", "hwfLine5", "hwfLine6", "hwfOk", "hwfBack" }
+    local IDS = { "hwfTitle", "hwfLabelAnz", "hwfAnz", "hwfLabelLz", "hwfLz", "hwfHint", "hwfAnswer", "hwfOk", "hwfBack" }
+    for i = 1, #S.ZEILEN do
+        IDS[#IDS + 1] = "hwfL" .. i
+        IDS[#IDS + 1] = "hwfW" .. i
+    end
 
     function cls:onLoad()
         MessageDialog.onLoad(self)
@@ -127,22 +147,15 @@ local function createDialog()
     -- Zeilen neu setzen. Mit Vorab-Auskunft: aus der letzten Antwort des Servers (nil = Antwort fehlt noch).
     function cls:hwZeigen()
         local ctx = self.hwCtx
-        local pct, monate, a = self:hwAngebot()
-        if ctx.provider.auskunft ~= nil then
-            local t = S.auskunftTexte(ctx.preis, monate, a)
-            set(self.hwfPrice, t.preis)
-            set(self.hwfLine1, t.zeile1); set(self.hwfLine2, t.zeile2); set(self.hwfLine3, t.zeile3)
-            set(self.hwfLine4, t.zeile4); set(self.hwfLine5, t.zeile5); set(self.hwfLine6, t.antwort)
-            pcall(function()
-                local farbe = AMPEL_FARBE[type(a) == "table" and a.ampel or ""]
-                if farbe ~= nil and self.hwfLine6.setTextColor ~= nil then self.hwfLine6:setTextColor(farbe[1], farbe[2], farbe[3], farbe[4]) end
-            end)
-            return
-        end
-        local t = S.dialogTexte(ctx.preis, pct, monate, a)
-        set(self.hwfPrice, t.preis)
-        set(self.hwfLine1, t.zeile1); set(self.hwfLine2, t.zeile2); set(self.hwfLine3, t.zeile3)
-        set(self.hwfLine4, t.zeile4); set(self.hwfLine5, t.zeile5)
+        local _, monate, a = self:hwAngebot()
+        local t = S.zeilen(ctx.preis, monate, a, ctx.provider.auskunft ~= nil)
+        for i, key in ipairs(S.ZEILEN) do set(self["hwfW" .. i], t.werte[key]) end
+        set(self.hwfAnswer, t.antwort)
+        pcall(function()
+            if t.farbe ~= nil and self.hwfAnswer.setTextColor ~= nil then self.hwfAnswer:setTextColor(t.farbe[1], t.farbe[2], t.farbe[3], t.farbe[4]) end
+        end)
+        set(self.hwfOk, t.ok)
+        pcall(function() if self.hwfOk.setDisabled ~= nil then self.hwfOk:setDisabled(not t.okAktiv) end end)
     end
 
     -- nach jeder Aenderung der Wahl: mit Vorab-Auskunft den Server fragen (die Antwort traegt dieselbe Nummer)
@@ -169,16 +182,20 @@ local function createDialog()
         MessageDialog.onOpen(self)
         local ctx = self.hwCtx
         if ctx == nil then return end
+        self.hwOffen = true
         set(self.hwfTitle, T("hw_core_fin_titel") .. ": " .. tostring(ctx.name or ""))
         set(self.hwfLabelAnz, T("hw_core_fin_d_label_anz"))
         set(self.hwfLabelLz, T("hw_core_fin_d_label_lz"))
-        set(self.hwfOk, T("hw_core_fin_d_ok"))
-        if ctx.provider.auskunft == nil then set(self.hwfLine6, T(ctx.sale ~= nil and "hw_core_fin_d_gebraucht" or "hw_core_fin_d_hinweis")) end
+        for i, key in ipairs(S.ZEILEN) do set(self["hwfL" .. i], T("hw_core_fin_l_" .. key)) end
+        local hinweis = T("hw_core_fin_d_farbe")
+        if ctx.sale ~= nil then hinweis = T("hw_core_fin_d_gebraucht") .. " " .. hinweis end
+        set(self.hwfHint, hinweis)
         local anz, lz = {}, {}
-        for i, pct in ipairs(ctx.stufen.anzahlungen) do anz[i] = T("hw_core_fin_d_anz_wahl", pct, HW.menu.cell({ geld = math.floor(ctx.preis * pct / 100 + 0.5) })) end
+        for i, pct in ipairs(ctx.stufen.anzahlungen) do anz[i] = T("hw_core_fin_d_anz_wahl", pct, geld(math.floor(ctx.preis * pct / 100 + 0.5))) end
         for i, m in ipairs(ctx.stufen.laufzeiten) do lz[i] = T("hw_core_fin_d_lz_wahl", m) end
-        self.hwAnzIndex = ctx.startAnz or 1
-        self.hwLzIndex = ctx.startLz or math.min(3, #lz)
+        -- Start: 20 % Anzahlung, 60 Monate (Vorgabe des Anbieters oder diese), sonst die erste bzw. dritte Stufe
+        self.hwAnzIndex = indexVon(ctx.stufen.anzahlungen, ctx.stufen.startAnz or 20) or 1
+        self.hwLzIndex = indexVon(ctx.stufen.laufzeiten, ctx.stufen.startLz or 60) or math.min(3, #lz)
         if self.hwfAnz ~= nil then
             self.hwfAnz:setTexts(anz)
             self.hwfAnz:setState(self.hwAnzIndex, false)
@@ -188,6 +205,11 @@ local function createDialog()
             self.hwfLz:setState(self.hwLzIndex, false)
         end
         self:hwRefresh()
+    end
+
+    function cls:onClose()
+        self.hwOffen = false
+        if MessageDialog.onClose ~= nil then MessageDialog.onClose(self) end
     end
 
     function cls:onChangeAnz(state)
@@ -200,19 +222,27 @@ local function createDialog()
         self:hwRefresh()
     end
 
+    -- Vorschlag der Bank in die Auswahl uebernehmen (dann neu fragen)
+    function cls:hwUebernehmen(a)
+        local ctx = self.hwCtx
+        self.hwAnzIndex = indexVon(ctx.stufen.anzahlungen, tonumber(a.gegenPct)) or self.hwAnzIndex
+        self.hwLzIndex = indexVon(ctx.stufen.laufzeiten, tonumber(a.gegenMonate)) or self.hwLzIndex
+        if self.hwfAnz ~= nil then self.hwfAnz:setState(self.hwAnzIndex, false) end
+        if self.hwfLz ~= nil then self.hwfLz:setState(self.hwLzIndex, false) end
+        self:hwRefresh()
+    end
+
     function cls:onClickOk()
         local ctx = self.hwCtx
+        if ctx == nil then self:close() return end
         local pct, monate, a = self:hwAngebot()
-        -- liegt eine Antwort vor und sie ist nicht gruen, bleibt das Fenster offen: erst die Wahl aendern (Durchsicht K4).
-        -- OHNE Antwort wird trotzdem gesendet - kaeme die Vorab-Auskunft nie an, waere Finanzieren sonst eine Sackgasse.
-        if ctx ~= nil and ctx.provider.auskunft ~= nil and type(a) == "table" and a.ampel ~= "gruen" then return end
-        self:close()
-        if ctx ~= nil then
-            -- Preis und Rate, die der Spieler gesehen hat, reisen mit: weicht die Rechnung des Servers ab, lehnt er ab.
-            -- Ohne Antwort auf die Vorab-Auskunft reist keine Rate mit; der Server entscheidet dann allein.
-            HW.net.sendAction(ctx.provider.modul, ctx.provider.aktion, { xml = ctx.xml, anzahlung = pct, monate = monate, cfg = ctx.cfg or {},
-                preis = ctx.preis, rate = type(a) == "table" and a.rate or nil, sale = ctx.sale })
+        if ctx.provider.auskunft ~= nil then
+            local t = S.zeilen(ctx.preis, monate, a, true)
+            if not t.okAktiv then return end                    -- Antwort fehlt oder Nein: erst die Wahl aendern
+            if t.vorschlag then self:hwUebernehmen(a) return end
         end
+        self:close()
+        S.sendeAntrag(ctx, pct, monate, type(a) == "table" and a.rate or nil)
     end
 
     function cls:onClickBack()
@@ -220,6 +250,115 @@ local function createDialog()
     end
 
     return dlg
+end
+
+-- ------------------------------------------------------------------ Antrag -> Freigabe -> Kauf
+S.FREIGABE_WARTE_MS = 5000       -- so lange darf der Kontostand auf dem Spieler-PC nachkommen
+S.NACHLAUF_MS = 3000             -- danach Storno (der Server ignoriert es, wenn der Kauf laeuft)
+
+-- C: Antrag an die Bank. ctx = { provider, screen, preis, xml, cfg, sale, item }
+function S.sendeAntrag(ctx, pct, monate, rate)
+    S.frageNr = (S.frageNr or 0) + 1
+    local nr = S.frageNr
+    S.offen = { nr = nr, preis = ctx.preis, screen = ctx.screen, item = ctx.item, sale = ctx.sale, modul = ctx.provider.modul }
+    S.gesendet[nr] = ctx.provider.modul
+    -- erst merken, dann senden: beim Host und im Einzelspieler kommt die Freigabe im selben Aufruf zurueck
+    HW.net.sendAction(ctx.provider.modul, ctx.provider.aktion, { xml = ctx.xml, anzahlung = pct, monate = monate, cfg = ctx.cfg or {},
+        preis = ctx.preis, rate = rate, sale = ctx.sale, nr = nr })
+    return nr
+end
+
+-- passt das Kauffenster noch zum Antrag? (gleiches Fenster offen, gleicher Artikel, gleicher Preis)
+function S.fensterPasst(ctx)
+    local screen = ctx.screen
+    if type(screen) ~= "table" or type(screen.onCallback) ~= "function" or screen.storeItem == nil then return false end
+    if g_gui ~= nil and g_gui.currentGuiName ~= nil and g_gui.currentGuiName ~= "ShopConfigScreen" then return false end
+    if ctx.item ~= nil and screen.storeItem.xmlFilename ~= ctx.item.xmlFilename then return false end
+    return S.screenPrice(screen, screen.storeItem, ctx.sale) == ctx.preis
+end
+
+local function storno(nr, zeigen)
+    local modul = S.gesendet[nr] or (S.provider ~= nil and S.provider.modul) or "bank"
+    HW.net.sendAction(modul, "fz_storno", { nr = nr })
+    if zeigen then
+        HW.log("core", "Finanzierter Kauf nicht ausgeloest - Storno an den Server")
+        InfoDialog.show(T("hw_core_fin_abbruch"))
+    end
+end
+
+local function eigenesGeld()
+    local farm = g_farmManager ~= nil and g_farmManager:getFarmById(HW.net.ownFarmId()) or nil
+    return farm ~= nil and tonumber(farm.money) or 0
+end
+
+-- C: Freigabe der Bank. Doppelt (Host) wird ignoriert; eine veraltete eigene wird storniert.
+function S.freigabe(daten)
+    local nr = type(daten) == "table" and tonumber(daten.nr) or nil
+    if nr == nil or nr == S.letzteNr then return "doppelt" end
+    local ctx = S.offen
+    if ctx == nil or ctx.nr ~= nr then
+        if S.gesendet[nr] == nil then return "fremd" end
+        storno(nr, false)
+        return "veraltet"
+    end
+    S.letzteNr, S.offen = nr, nil
+    if not S.fensterPasst(ctx) then
+        storno(nr, true)
+        return "storno"
+    end
+    -- gekauft wird erst im naechsten Frame (beim Host kommt die Freigabe mitten im Klick auf unser Fenster)
+    S.wartet = { ctx = ctx, rest = S.FREIGABE_WARTE_MS }
+    return "warten"
+end
+
+-- C: warten, bis der Kontostand da ist (die Pruefung des Spiels), dann den Kauf wie "Kaufen" -> "Ja" ausloesen
+function S.freigabeUpdate(dt)
+    local w = S.wartet
+    if w == nil then return nil end
+    w.rest = w.rest - (tonumber(dt) or 0)
+    if not S.fensterPasst(w.ctx) then
+        S.wartet = nil
+        storno(w.ctx.nr, true)
+        return "storno"
+    end
+    if eigenesGeld() >= w.ctx.preis then
+        S.wartet = nil
+        local ok, err = pcall(w.ctx.screen.onCallback, w.ctx.screen, false)
+        if not ok then
+            HW.warnOnce("fzkauf", "Finanzierter Kauf laesst sich nicht ausloesen: " .. tostring(err))
+            storno(w.ctx.nr, true)
+            return "storno"
+        end
+        S.nachlauf = { nr = w.ctx.nr, rest = S.NACHLAUF_MS }
+        return "kauf"
+    end
+    if w.rest <= 0 then
+        S.wartet = nil
+        storno(w.ctx.nr, true)
+        return "storno"
+    end
+    return "warten"
+end
+
+-- C, je Frame (HW.vehicles.update)
+function S.update(dt)
+    if g_dedicatedServer ~= nil then return end
+    dt = tonumber(dt) or 0
+    S.freigabeUpdate(dt)
+    local n = S.nachlauf
+    if n ~= nil then
+        n.rest = n.rest - dt
+        if n.rest <= 0 then
+            S.nachlauf = nil
+            storno(n.nr, false)
+        end
+    end
+    -- Hofwechsel: das Fenster gilt fuer den alten Hof (MP-13)
+    local dlg = S.dialog
+    if dlg ~= nil and dlg.hwOffen and dlg.hwCtx ~= nil and HW.net.ownFarmId() ~= dlg.hwCtx.farmId then
+        dlg.hwOffen = false
+        pcall(function() dlg:close() end)
+    end
 end
 
 -- C: Fenster laden (einmal). Liefert true, wenn es bereitsteht.
@@ -240,8 +379,8 @@ function S.loadDialog()
 end
 
 -- C: Finanzierung fuer ein Fahrzeug anbieten. Erst das eine Fenster; scheitert es, die zwei Auswahllisten.
--- sale = { id, preis, op } bei einem Gebrauchtangebot (sonst nil)
-function S.start(storeItem, preis, cfg, sale)
+-- sale = { id, preis, op } bei einem Gebrauchtangebot (sonst nil); screen = das Kauffenster (fuer den Kauf danach)
+function S.start(storeItem, preis, cfg, sale, screen)
     local p = S.provider
     if not providerOn() or storeItem == nil or preis == nil or preis <= 0 then return false end
     local farmId = HW.net.ownFarmId()
@@ -252,18 +391,18 @@ function S.start(storeItem, preis, cfg, sale)
     end
     if S.loadDialog() then
         S.dialog.hwCtx = { provider = p, farmId = farmId, preis = preis, stufen = stufen, xml = HW.vehicles.netFilename(storeItem.xmlFilename),
-            name = storeItem.name, cfg = cfg, sale = sale }
+            name = storeItem.name, cfg = cfg, sale = sale, screen = screen, item = storeItem }
         -- showDialog wirft bei einem kaputten Fenster nicht, sondern liefert nil: deshalb den Rueckgabewert pruefen
         local shown = nil
         local ok, err = pcall(function() shown = g_gui:showDialog("HWFinanzDialog") end)
         if ok and shown ~= nil then return true end
         HW.warnOnce("findialogshow", "Finanzierungsfenster nicht anzeigbar, Rueckfall auf Auswahllisten: " .. tostring(ok and "showDialog liefert nichts" or err))
     end
-    return S.startListen(storeItem, preis, cfg, stufen, sale)
+    return S.startListen(storeItem, preis, cfg, stufen, sale, screen)
 end
 
 -- C: Rueckfall - der Dialog in drei Schritten mit den Auswahllisten des Spiels
-function S.startListen(storeItem, preis, cfg, stufen, sale)
+function S.startListen(storeItem, preis, cfg, stufen, sale, screen)
     local p = S.provider
     local farmId = HW.net.ownFarmId()
     local anzTexte = {}
@@ -278,7 +417,7 @@ function S.startListen(storeItem, preis, cfg, stufen, sale)
             if p.rechne ~= nil then
                 local a = p.rechne(farmId, preis, pct, monate, sale ~= nil)
                 angebote[i] = a
-                lzTexte[i] = T("hw_core_fin_lz_zeile", monate, string.format("%.2f", a.zins), HW.menu.cell({ geld = a.rate }), HW.menu.cell({ geld = a.gesamt }))
+                lzTexte[i] = T("hw_core_fin_lz_zeile", monate, HW.menu.cell(a.zins), HW.menu.cell({ geld = a.rate }), HW.menu.cell({ geld = a.gesamt }))
             else
                 angebote[i] = {}        -- Zahlen kennt nur der Server: er antwortet mit einem Fenster
                 lzTexte[i] = T("hw_core_fin_d_lz_wahl", monate)
@@ -289,8 +428,8 @@ function S.startListen(storeItem, preis, cfg, stufen, sale)
             local a = angebote[i2]
             local monate = stufen.laufzeiten[i2]
             local function senden()
-                HW.net.sendAction(p.modul, p.aktion, { xml = HW.vehicles.netFilename(storeItem.xmlFilename), anzahlung = pct, monate = monate, cfg = cfg or {},
-                    preis = preis, rate = a.rate, sale = sale })
+                S.sendeAntrag({ provider = p, screen = screen, preis = preis, xml = HW.vehicles.netFilename(storeItem.xmlFilename),
+                    cfg = cfg, sale = sale, item = storeItem }, pct, monate, a.rate)
             end
             if a.rate == nil then
                 YesNoDialog.show(function(yes) if yes then senden() end end, nil,
@@ -301,7 +440,7 @@ function S.startListen(storeItem, preis, cfg, stufen, sale)
                 if not yes then return end
                 senden()
             end, nil, T("hw_core_fin_zusammen", tostring(storeItem.name or ""), HW.menu.cell({ geld = preis }), HW.menu.cell({ geld = a.anzahlung }),
-                HW.menu.cell({ geld = a.betrag }), monate, string.format("%.2f", a.zins), HW.menu.cell({ geld = a.rate }), HW.menu.cell({ geld = a.gesamt })))
+                HW.menu.cell({ geld = a.betrag }), monate, HW.menu.cell(a.zins), HW.menu.cell({ geld = a.rate }), HW.menu.cell({ geld = a.gesamt })))
         end, T("hw_core_fin_titel"), T("hw_core_fin_lz_frage", pct), lzTexte)
     end, T("hw_core_fin_titel"), T("hw_core_fin_anz_frage", HW.menu.cell({ geld = preis })), anzTexte)
     return true
@@ -346,13 +485,12 @@ function S.refreshButton(screen, storeItem, vehicle, saleItem)
     local p = S.provider
     local ok = providerOn() and storeItem ~= nil and kaufbar
     if ok and type(p.moeglich) == "function" then ok = p.moeglich(storeItem) == true end
-    if ok and StoreSpecies ~= nil and storeItem.species ~= nil then ok = storeItem.species == StoreSpecies.VEHICLE end
+    if ok then ok = HW.vehicles.finanzierbar(storeItem, saleItem or screen.saleItem) end
     button.onClickCallback = function()
         if not screen.hwKaufbar then return end      -- Umbau in der Werkstatt: nie finanzieren
         local sale = S.saleOf(screen, saleItem)
         if sale == nil and (saleItem ~= nil or screen.saleItem ~= nil) then return end      -- Gebrauchtangebot ohne lesbaren Preis
-        local preis = sale ~= nil and sale.preis or S.screenPrice(screen, storeItem)
-        S.start(storeItem, preis, sale == nil and S.screenConfig(screen) or {}, sale)
+        S.start(storeItem, S.screenPrice(screen, storeItem, sale), S.screenConfig(screen), sale, screen)
     end
     pcall(function() button:setVisible(providerOn() and kaufbar) end)
     pcall(function() button:setDisabled(not ok) end)
@@ -367,6 +505,7 @@ function S.install()
     HW.net.onReply("fz_auskunft", function(daten)
         if S.dialog ~= nil and S.dialog.hwAuskunft ~= nil then S.dialog:hwAuskunft(daten) end
     end)
+    HW.net.onReply("fz_freigabe", function(daten) S.freigabe(daten) end)
     if type(ShopConfigScreen) ~= "table" or type(ShopConfigScreen.setStoreItem) ~= "function" then
         HW.warnOnce("shophook", "Kauffenster (ShopConfigScreen.setStoreItem) nicht gefunden - kein Knopf 'Finanzieren'")
         return false

@@ -53,8 +53,8 @@ do
     nah(Q.auslastung({ H = 5000, F = 2300, U = 48000, R = 0, ue = 20000 }, p), (5000 + 2300 + 2000) / 20000, 1e-9, "Auslastung ohne Ruecklage")
     -- Ruecklage deckt erst das Ungedeckte, der Rest staerkt den Nenner
     nah(Q.auslastung({ H = 0, F = 1000, U = 24000, R = 48000, ue = 4000 }, p), 1000 / (4000 + 1000), 1e-9, "Ruecklage deckt und staerkt")
-    -- der Dispo-Rahmen zaehlt zur Haelfte als ungedeckt
-    nah(Q.auslastung({ H = 0, F = 0, U = 0, R = 0, ue = 10000, dispo = 48000 }, p), 0.1, 1e-9, "Dispo zaehlt halb")
+    -- der Dispo-Rahmen zaehlt zu einem Viertel als ungedeckt (1.0: kleiner als vorher, damit der Dispo nutzbar ist)
+    nah(Q.auslastung({ H = 0, F = 0, U = 0, R = 0, ue = 10000, dispo = 48000 }, p), 0.05, 1e-9, "Dispo-Rahmen zaehlt zu einem Viertel als ungedeckt")
     T.eq(Q.ruecklage(200000, 200000 / 6, p), 200000 / 6 * 0.8, "Festgeld zaehlt nur ueber die Zeit (Mittel)")
 end
 
@@ -116,6 +116,10 @@ do
     n, f = Q.punkte({ ruecklageRoh = 60000, raten = 5000 }, p); T.eq(f.ruecklage, 4, "Ruecklagen: Monate Raten durch 3")
     n, f = Q.punkte({ hkRest = 450000, hkRestAlt = 500000 }, p); nah(f.hofkredit, 2, 1e-9, "Hofkredit 10 % abgebaut: +2")
     n, f = Q.punkte({ hkRest = 600000, hkRestAlt = 500000 }, p); nah(f.hofkredit, -4, 1e-9, "Hofkredit 20 % aufgestockt: -4")
+    -- Fehler bis 0.4.93: "hkMax" stand zweimal in Q.P, die Punkte wurden mit dem Euro-Hoechstbetrag gedeckelt
+    n, f = Q.punkte({ hkRest = 50000, hkRestAlt = 0 }, p); T.eq(f.hofkredit, -5, "erster Hofkredit: hoechstens 5 Punkte Abzug")
+    T.ok(n >= 40, "und die Einstufung stuerzt nicht ab: " .. n)
+    n, f = Q.punkte({ hkRest = 0, hkRestAlt = 500000 }, p); T.eq(f.hofkredit, 5, "Hofkredit abgeloest: hoechstens 5 Punkte dazu")
     n, f = Q.punkte({ abschluss = "kanzlei", gewinn = 1000 }, p); T.eq(f.unterlagen, 6, "Kanzlei und Gewinn")
     n, f = Q.punkte({ abschluss = "amt", gewinn = -1000, steuerOffen = true }, p); T.eq(f.unterlagen, -3, "Amt, Verlust, offene Steuer")
     n, f = Q.punkte({ gewinn = 99999 }, p); T.eq(f.unterlagen, 0, "ohne Abschluss kennt die Bank den Gewinn nicht")

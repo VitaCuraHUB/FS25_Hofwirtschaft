@@ -8,111 +8,65 @@
         <text name="hw_bank_titel_konto" text="Account and overdraft"/>
 
         <text name="hw_bank_btn_dispo_antrag" text="Apply for an overdraft facility"/>
-        <text name="hw_bank_btn_festgeld_3" text="Open fixed deposit: 3 months"/>
-        <text name="hw_bank_btn_festgeld_6" text="Open fixed deposit: 6 months"/>
-        <text name="hw_bank_btn_festgeld_12" text="Open fixed deposit: 12 months"/>
         <text name="hw_bank_btn_festgeld_aufloesen" text="Close the latest fixed deposit early"/>
-        <text name="hw_bank_btn_fahrzeugkredit" text="Finance a vehicle"/>
 
         <text name="hw_bank_plan_festgeld" text="Fixed deposits at the end of the term"/>
         <text name="hw_bank_plan_verlaengern" text="renew automatically"/>
         <text name="hw_bank_plan_auslaufen" text="pay out"/>
 
-        <text name="hw_bank_row_ampel_gruen" text="Green: the account covers the next 3 months. About %s should be left afterwards."/>
-        <text name="hw_bank_row_ampel_gelb" text="Yellow: it is getting tight. Only about %s should be left after the next 3 months."/>
-        <text name="hw_bank_row_ampel_rot" text="Red: the account does not cover the next 3 months. About %s will be missing. Sell goods now or postpone spending."/>
-        <text name="hw_bank_row_faellig_monat" text="Due this month (booked at the month change): %s"/>
-        <text name="hw_bank_row_faellig_3" text="Next 3 months in total: %s"/>
-        <text name="hw_bank_row_achtung_sperre" text="Attention: credit block. Bring the account back to zero (%s missing), then the bank lifts the block."/>
-        <text name="hw_bank_row_achtung_mahn_1" text="Attention: the bank sent a reminder. The account is %s beyond the allowed overdraft. Balance it before the month change or sell goods."/>
-        <text name="hw_bank_row_achtung_mahn_2" text="Attention: formal warning. The account is %s beyond the allowed overdraft. Every further month costs a late fee and default interest. Balance the account or sell goods."/>
-        <text name="hw_bank_row_achtung_mahn_3" text="Attention: credit block. The account is %s beyond the allowed overdraft. As soon as the account is positive again, everything is settled."/>
+        <text name="hw_bank_row_ampel_gruen" text="The account covers the next 3 months. About %s will remain."/>
+        <text name="hw_bank_row_ampel_gelb" text="It is getting tight: after the next 3 months only about %s will remain."/>
+        <text name="hw_bank_row_ampel_rot" text="The account does not cover the next 3 months. About %s are missing. Sell goods or postpone spending now."/>
+        <text name="hw_bank_row_faellig_monat" text="Charges at the next month change"/>
+        <text name="hw_bank_row_faellig_3" text="Charges in the next 3 months"/>
         <text name="hw_bank_row_achtung_grenze" text="Attention: the account is close to the allowed overdraft of %s. Beyond that the bank sends warnings."/>
         <text name="hw_bank_row_achtung_steuer" text="Attention: at the next month change the tax office collects %s in tax."/>
 
         <text name="hw_bank_row_antwort" text="%s"/>
-        <text name="hw_bank_row_ueberzug" text="Tolerated overdraft"/>
+        <text name="hw_bank_row_ueberzug" text="Minus without overdraft (tolerated)"/>
         <text name="hw_bank_row_dispo" text="Overdraft"/>
-        <text name="hw_bank_row_dispo_sperrfrist" text="Next application possible"/>
+        <text name="hw_bank_row_dispo_sperrfrist" text="Next overdraft request possible from"/>
         <text name="hw_bank_row_sollzins" text="Interest on the minus (last month)"/>
-        <text name="hw_bank_row_sollzins_hinweis" text="Interest on the minus (for information)"/>
-        <text name="hw_bank_row_score" text="Payment history: %s of 100 points (%s)"/>
-        <text name="hw_bank_row_score_schritt" text="%s more points to reach %s. You earn points for instalments paid on time and for loans paid off properly."/>
-        <text name="hw_bank_row_score_rahmen_plus" text="Thanks to your good payment history your credit limit is %s higher."/>
-        <text name="hw_bank_row_score_rahmen_minus" text="Because of your weak payment history your credit limit is %s lower."/>
-        <text name="hw_bank_row_score_zins_minus" text="New loans are %s interest points cheaper for you."/>
-        <text name="hw_bank_row_score_zins_plus" text="New loans are %s interest points more expensive for you."/>
-        <text name="hw_bank_row_score_einfuehrung" text="Introduction phase: the payment history affects credit limit and interest from month %s."/>
-        <text name="hw_bank_row_sperre" text="Credit block: the bank grants no new loan until the account is positive again."/>
         <text name="hw_bank_row_guthabenzins" text="Interest on balance (last month)"/>
-        <text name="hw_bank_row_guthabenzins_schulden" text="Interest on balance (last month)"/>
-        <text name="hw_bank_row_guthabenzins_satz" text="Interest on balance (last month)"/>
-        <text name="hw_bank_row_guthabenzins_null" text="Interest on balance (last month)"/>
         <text name="hw_bank_row_festgeld" text="Fixed deposit"/>
-        <text name="hw_bank_row_festgeld_verlaengern" text="Fixed deposits renew themselves at the end, the interest goes to the account. Change this in the annual planning."/>
-        <text name="hw_bank_row_festgeld_auslaufen" text="Fixed deposits are paid out at the end. Change this in the annual planning."/>
-        <text name="hw_bank_row_fzk" text="Vehicle loan %s: remaining %s, %s months left"/>
-        <text name="hw_bank_row_fzk_zusage" text="Financing approved for %s: the money is on the account. Buy the vehicle within the next %s months, otherwise it becomes a normal farm loan."/>
+        <text name="hw_bank_row_festgeld_verlaengern" text="Term deposits renew automatically and the interest is paid to your account. Change this in farm management."/>
+        <text name="hw_bank_row_festgeld_auslaufen" text="Term deposits are paid out at the end. Change this in farm management."/>
         <text name="hw_bank_row_hofkredite" text="Farm loans"/>
 
-        <text name="hw_bank_klasse_sehrgut" text="Very good"/>
-        <text name="hw_bank_klasse_gut" text="Good"/>
-        <text name="hw_bank_klasse_mittel" text="Average"/>
-        <text name="hw_bank_klasse_schwach" text="Weak"/>
 
-        <text name="hw_bank_due_raten" text="Instalments for %s farm loans (details: Bank and contracts)"/>
-        <text name="hw_bank_due_fzraten" text="Instalments for financed vehicles (%s)"/>
+        <text name="hw_bank_due_raten" text="Instalments for %s farm loans"/>
+        <text name="hw_bank_due_fzraten" text="Instalments for %s financed vehicles"/>
         <text name="hw_bank_due_sollzins" text="Interest on the negative account balance"/>
         <text name="hw_bank_due_festgeld_zins" text="Fixed deposit interest (deposit renews)"/>
         <text name="hw_bank_due_festgeld_frei" text="Fixed deposit is paid out (with interest)"/>
-        <text name="hw_bank_due_zusage" text="Financing approval expires"/>
         <text name="hw_bank_due_steuer" text="Tax as assessed (tax office)"/>
 
         <text name="hw_bank_rep_sollzins" text="Interest on the negative account balance"/>
         <text name="hw_bank_rep_mahngebuehr" text="Late fees of the bank"/>
         <text name="hw_bank_rep_zinsertrag" text="Interest on balance and fixed deposits"/>
 
-        <text name="hw_bank_msg_getilgt" text="Loan of %s € paid off properly. The bank remembers that: your payment history has improved."/>
-        <text name="hw_bank_msg_zusage_abgelaufen" text="The financing approval expired without a purchase. The loan continues as a normal farm loan."/>
         <text name="hw_bank_msg_festgeld_verlaengert" text="Fixed deposit of %s € renewed, %s € interest credited."/>
         <text name="hw_bank_msg_festgeld_frei" text="Fixed deposit of %s € paid out, plus %s € interest."/>
-        <text name="hw_bank_msg_mahn_frei" text="Account balanced. Warning and credit block are settled."/>
         <text name="hw_bank_msg_warn_grenze" text="The account is close to the allowed overdraft of %s €. Beyond that the bank sends warnings. Tip: sell goods."/>
-        <text name="hw_bank_msg_mahn_hinweis" text="Note: the account is %s € beyond the allowed overdraft. From month %s the bank would send a warning for that."/>
-        <text name="hw_bank_msg_mahn_1" text="Reminder from the bank: the account is %s € beyond the allowed overdraft. Balance it before the next month change or sell goods, then nothing else happens."/>
-        <text name="hw_bank_msg_mahn_2" text="Warning from the bank: the account is still %s € beyond the allowed overdraft. Late fee %s €, plus default interest. Balance the account or sell goods."/>
-        <text name="hw_bank_msg_mahn_2_lager" text="Warning from the bank: the account is %s € beyond the allowed overdraft, late fee %s €. Your storages are full, so there is no credit block. Sell goods and the account is fine again."/>
-        <text name="hw_bank_msg_mahn_3" text="Credit block: the account has been %s € beyond the allowed overdraft for months. Late fee %s €. The bank grants no new loan until the account is positive again. Nothing will be seized."/>
-        <text name="hw_bank_msg_sollzins_hinweis" text="Note: the negative balance would cost %s € interest. From month %s this is really booked."/>
-        <text name="hw_bank_msg_dispo_mehr" text="Your farm is growing: the bank raises the overdraft limit to %s €."/>
-        <text name="hw_bank_msg_dispo_weniger" text="Your farm earns less: the bank lowers the overdraft limit to %s €."/>
+        <text name="hw_bank_msg_dispo_weniger" text="Your farm earns less: we reduce the overdraft to %s €."/>
         <text name="hw_bank_msg_steuer_vorwarnung" text="Advance notice: at the next month change the tax office collects %s € in tax. Make sure there is enough money on the account."/>
-        <text name="hw_bank_msg_fzk_abgeloest" text="Vehicle sold: %s € went to the bank, the vehicle loan is paid off. No fee."/>
-        <text name="hw_bank_msg_fzk_rest" text="Vehicle sold: %s € went to the bank, no fee. The remaining %s € continue as a normal farm loan."/>
 
         <text name="hw_bank_antwort_aus" text="The bank does not offer this at the moment."/>
         <text name="hw_bank_antwort_fehler" text="That did not work. Nothing was booked. Please try again later."/>
-        <text name="hw_bank_antwort_dispo_ja" text="Overdraft facility granted. The limit is shown above and grows with your farm."/>
-        <text name="hw_bank_antwort_dispo_schon" text="You already have an overdraft facility."/>
-        <text name="hw_bank_antwort_dispo_sperrfrist" text="Overdraft declined: your last application was not long ago. Try again in a few months."/>
-        <text name="hw_bank_antwort_dispo_mahnung" text="Overdraft declined: the bank is not happy with your payment behaviour right now. Balance the account, pay your instalments on time and try again later."/>
-        <text name="hw_bank_antwort_dispo_historie" text="Overdraft declined: the bank has not known your farm long enough. Try again in a few months."/>
-        <text name="hw_bank_antwort_dispo_umsatz" text="Overdraft declined: the bank sees money coming in too rarely. Sell more regularly and try again later."/>
-        <text name="hw_bank_antwort_dispo_entwicklung" text="Overdraft declined: your farm is worse off today than a few months ago. Try again when things are looking up."/>
-        <text name="hw_bank_antwort_fg_ja" text="Fixed deposit opened. It is in the list above."/>
+        <text name="hw_bank_antwort_dispo_ja" text="Your overdraft is set up. You find the limit under Account and overdraft."/>
+        <text name="hw_bank_antwort_dispo_schon" text="You already have an overdraft."/>
+        <text name="hw_bank_antwort_dispo_sperrfrist" text="We already decided on your request this month. Please ask again next month."/>
+        <text name="hw_bank_antwort_dispo_mahnung" text="While payments are or were overdue we grant no overdraft. Balance the account and pay on time."/>
+        <text name="hw_bank_antwort_dispo_historie" text="An overdraft needs at least the rating solid. Pay on time and ask again later."/>
+        <text name="hw_bank_antwort_dispo_umsatz" text="We see money coming in too rarely. Sell more regularly and ask again later."/>
+        <text name="hw_bank_antwort_dispo_entwicklung" text="Your farm is doing worse than a few months ago. Ask again once things improve."/>
+        <text name="hw_bank_antwort_fg_ja" text="Your term deposit is set up."/>
         <text name="hw_bank_antwort_fg_laufzeit" text="Fixed deposits are available for 3, 6 or 12 months."/>
         <text name="hw_bank_antwort_fg_min" text="The amount is too small for a fixed deposit."/>
-        <text name="hw_bank_antwort_fg_viele" text="You already have a lot of fixed deposits. Close one first."/>
-        <text name="hw_bank_antwort_fg_geld" text="There is not enough money on the account for that."/>
-        <text name="hw_bank_antwort_fg_keins" text="There is no fixed deposit that could be closed."/>
-        <text name="hw_bank_antwort_fg_aufgeloest" text="Fixed deposit closed early. The money is back on the account, without interest."/>
-        <text name="hw_bank_antwort_fzk_ja" text="Financing approved. The money is on the account. Buy the vehicle now."/>
-        <text name="hw_bank_antwort_fzk_eingabe" text="The bank does not finance vehicles with this amount or term."/>
-        <text name="hw_bank_antwort_fzk_offen" text="You already have an open financing approval. Buy that vehicle first."/>
-        <text name="hw_bank_antwort_fzk_sperre" text="The bank declines: a credit block is in place. Balance the account first."/>
-        <text name="hw_bank_antwort_fzk_laufzeit" text="The bank declines: the instalments would be too high for your farm right now. A longer term might work."/>
-        <text name="hw_bank_antwort_fzk_betrag" text="The bank declines: your farm cannot carry more instalments at the moment. Try a smaller amount, or later when the farm earns more or a loan is paid off."/>
-        <text name="hw_bank_antwort_fzk_sicherheit" text="The bank declines: your farm's collateral is not sufficient for that. Try a smaller amount."/>
+        <text name="hw_bank_antwort_fg_viele" text="You already have many term deposits. End one first."/>
+        <text name="hw_bank_antwort_fg_geld" text="There is not enough money on the account."/>
+        <text name="hw_bank_antwort_fg_keins" text="This fixed deposit does not exist (any more). Nothing was closed."/>
+        <text name="hw_bank_antwort_fg_aufgeloest" text="Term deposit ended early. The money is back on your account without interest."/>
         <text name="hw_bank_btn_festgeld_neu" text="Open a fixed deposit"/>
         <text name="hw_bank_wahl_betrag" text="Which amount?"/>
         <text name="hw_bank_wahl_laufzeit" text="Which term?"/>
@@ -130,69 +84,49 @@
         <text name="hw_bank_fin_z_kauf" text="Price and month of purchase"/>
         <text name="hw_bank_fin_z_anzahlung" text="Down payment"/>
         <text name="hw_bank_fin_z_verpasst" text="Instalments that could not be collected"/>
-        <text name="hw_bank_fin_z_verkauf_plus" text="Left for you after settling about"/>
+        <text name="hw_bank_fin_z_verkauf_plus" text="Left after payoff, about"/>
         <text name="hw_bank_fin_z_verkauf_minus" text="Additionally needed from your account about"/>
         <text name="hw_bank_fin_btn_sonder" text="Extra repayment"/>
         <text name="hw_bank_fin_btn_abloesen" text="Pay off completely"/>
         <text name="hw_bank_fin_sonder_frage" text="How much extra do you want to repay?"/>
-        <text name="hw_bank_fin_ja" text="The bank has approved the financing.&#10;&#10;%s is ready at the dealer.&#10;Down payment %s has been debited.&#10;Instalment %s per month, %d months.&#10;Agreement fee %s.&#10;&#10;The bank: %s"/>
-        <text name="hw_bank_fin_nein" text="The bank declines: your payment history is currently too weak. Pay your instalments and bills on time for a while, then it will look better."/>
-        <text name="hw_bank_fin_nein_laufzeit" text="The bank declines this way: it added up your running instalments for farm loans and vehicle financings and this new instalment. Compared to your farm&apos;s income that is too much. A longer term or a higher down payment makes the instalment smaller; then it might work."/>
-        <text name="hw_bank_fin_nein_mahnung" text="The bank is not financing anything right now: settle your account and the reminder first."/>
+        <text name="hw_bank_fin_nein" text="The bank does not finance this equipment on these terms. A larger down payment or cheaper equipment will help."/>
         <text name="hw_bank_fin_anzahlung" text="There is not enough money in the account for the down payment and the agreement fee."/>
-        <text name="hw_bank_fin_klein" text="The amount is too small for the bank to finance. Please buy normally."/>
-        <text name="hw_bank_fin_viele" text="You already have as many financings as the bank allows. Pay one off first."/>
         <text name="hw_bank_fin_aus" text="Vehicle financing is switched off on this server."/>
         <text name="hw_bank_fin_fehler" text="Something went wrong at the bank – this is not your fault. Nothing was debited. Please reopen the purchase window and ask again; if it happens again, tell the server operator."/>
         <text name="hw_bank_fin_wartet" text="The bank is processing another financing. Please try again in a moment."/>
-        <text name="hw_bank_fin_kein_platz" text="Financing approved, but there is no free space at the dealer. Nothing was charged. Please clear the space and finance again."/>
         <text name="hw_bank_fin_fertig" text="Financing paid off: %s is now entirely yours."/>
-        <text name="hw_bank_fin_verpasst" text="The instalment for %s (%s) could not be collected. This lowers your payment history. Please make sure there is money in the account."/>
         <text name="hw_bank_fin_sonder_ok" text="Extra repayment %s booked. Remaining %s, %d months left at the same instalment."/>
         <text name="hw_bank_fin_sonder_geld" text="There is not enough money in the account for this extra repayment."/>
         <text name="hw_bank_fin_verkauf_nein" text="Sale not possible: the vehicle is financed. Remaining %s, proceeds about %s - %s are missing. Raise the money first or finish paying the financing."/>
         <text name="hw_bank_fin_verkauf_ok" text="Financed vehicle sold: proceeds %s, of which %s went to the bank. %s remain for you."/>
         <text name="hw_bank_fin_verkauf_diff" text="Financed vehicle sold: proceeds %s, remaining amount %s to the bank. The difference of %s was taken from your account."/>
-        <text name="hw_bank_fin_abbau" text="Farm Economy is being dismantled: the remaining amount of the financing for %s (%s) has been charged."/>
         <text name="hw_bank_fin_vf_kopf" text="This vehicle is financed.&#10;Open financing: %s&#10;Sale proceeds: %s"/>
         <text name="hw_bank_fin_vf_plus" text="The bank gets its remaining amount, you are paid %s."/>
         <text name="hw_bank_fin_vf_minus" text="The proceeds are not enough: you pay the difference of %s from your account."/>
         <text name="hw_bank_fin_vf_konto" text="Your balance: %s"/>
         <text name="hw_bank_fin_vf_frage" text="Sell now and settle the financing?"/>
         <text name="hw_bank_fin_vf_fehlt" text="You are %s short. The sale is not possible right now - raise the money first or keep paying off the financing."/>
-        <text name="hw_bank_due_rate_1" text="Instalment for your farm loan (details: Bank and contracts)"/>
+        <text name="hw_bank_due_rate_1" text="Instalment for your farm loan"/>
         <text name="hw_bank_titel_historie" text="Bank rating"/>
-        <text name="hw_bank_text_historie" text="The bank keeps a file on your farm. Together with your figures it decides what the bank trusts you with. Bad entries fade over time."/>
+        <text name="hw_bank_text_historie" text="The bank keeps a file on your farm. This file and your figures decide what it trusts you with. It looks at the last twelve months; bad entries fade over time."/>
         <text name="hw_bank_titel_festgeld" text="Fixed deposit"/>
-        <text name="hw_bank_text_festgeld" text="Put money aside for a fixed term and earn interest. First choose the amount, then the term (3, 6 or 12 months). Ending it early loses the interest."/>
+        <text name="hw_bank_text_festgeld" text="Deposit money for a fixed term and earn interest. Pick the amount, then the term (3, 6 or 12 months). Ending early loses the interest. The bank counts only term deposits as reserves, not the money on your account."/>
         <text name="hw_bank_titel_hofkredite" text="Farm loans"/>
-        <text name="hw_bank_text_hofkredite" text="You take out and repay farm loans on the bank's loan page in the game menu. Here you only see the total."/>
         <text name="hw_bank_row_hofkredite_keine" text="You have no farm loan."/>
         <text name="hw_bank_fin_z_verkauf" text="Sale proceeds today about"/>
         <text name="hw_bank_fin_keine" text="You have no financed vehicle. To finance one, pick a vehicle in the shop and click Finance in the purchase window."/>
-        <text name="hw_bank_fin_recht" text="You do not have the right to buy vehicles in this farm. The farm owner can grant it."/>
-        <text name="hw_bank_fin_recht_geld" text="You do not have the right to transfer money in this farm. The farm owner can grant it."/>
+        <text name="hw_bank_fin_recht" text="You are not allowed to buy vehicles on this farm. The farm manager can grant it."/>
+        <text name="hw_bank_fin_recht_geld" text="You are not allowed to transfer money on this farm. The farm manager can grant it."/>
         <text name="hw_bank_fin_regeln" text="The server rules do not allow your farm to buy this vehicle - not by financing either."/>
         <text name="hw_bank_fin_geaendert" text="Price or equipment have changed – the bank calculates differently from your window. Nothing was debited. Please close the purchase window, reopen it and ask again."/>
-        <text name="hw_bank_fin_gross" text="The bank does not finance that much for a single vehicle (at most %s). A larger down payment helps."/>
-        <text name="hw_bank_fin_summe" text="With this financing your vehicle debt would be higher than the bank allows (at most %s). Repay first or pay more up front."/>
-        <text name="hw_bank_fin_neu" text="The bank has not known your farm long enough. Until then it asks for a down payment of at least %s %% on every financing."/>
-        <text name="hw_bank_fin_risiko" text="The bank declines: together with your running financings the risk would be too high if your farm could no longer pay. What helps: a higher down payment, a cheaper vehicle – or paying off more of your running financings first."/>
-        <text name="hw_bank_fin_risiko_erste" text="The bank declines: for your farm this amount is too risky without more security. What helps: a higher down payment or a cheaper vehicle."/>
-        <text name="hw_bank_fin_nein_raten" text="The bank declines: it added up your running instalments for farm loans and vehicle financings and this new instalment. Compared to your farm&apos;s income that is too much. What helps: a higher down payment, a cheaper vehicle, repaying something first – or asking again later when the farm earns more."/>
         <text name="hw_bank_fin_unbekannt" text="The bank cannot finance this vehicle: the server does not find it in its shop. Please buy it normally and tell the server operator."/>
         <text name="hw_bank_fin_angebot_weg" text="This used offer no longer exists or has changed. Please reopen the used offers."/>
-        <text name="hw_bank_fin_mahnung" text="Reminder from the bank: two instalments in a row are open for %s. Until they are paid there is no new financing. At the third open instalment the bank blocks all loans, at the fourth it collects the vehicle and auctions it."/>
-        <text name="hw_bank_fin_sperre" text="Final warning from the bank: three instalments in a row are open for %s. The bank gives you no more loans and no financing.&#10;&#10;If no instalment is paid at the next month change either, the bank collects the vehicle and auctions it far below value – with everything loaded on it. Whatever is still open on the financing afterwards you must keep paying.&#10;&#10;Get money into the account now."/>
-        <text name="hw_bank_fin_sperre_ohne" text="Credit block: three instalments in a row are open for %s. The bank gives no more loans and no financing until an instalment is paid again."/>
         <text name="hw_bank_fin_pfand" text="The bank has collected and auctioned %s.&#10;&#10;Auction proceeds: %s. They were deducted from your financing.&#10;%s of debt remain – the instalments continue until everything is paid."/>
         <text name="hw_bank_fin_pfand_fertig" text="The bank has collected and auctioned %s.&#10;&#10;Auction proceeds: %s. This pays off the financing; %s were paid out to you."/>
         <text name="hw_bank_fin_pfand_wartet" text="The bank is collecting %s because the instalments were not paid. Park the vehicle, get out and detach all implements – the bank takes it as soon as it is free."/>
         <text name="hw_bank_fin_pfand_weg" text="The bank wanted to collect %s, but the vehicle no longer exists. The debt of %s remains – the instalments continue until everything is paid."/>
         <text name="hw_bank_fin_z_pfand" text="Auctioned by the bank – only remaining debt"/>
         <text name="hw_bank_fin_z_pfand_wartet" text="The bank collects the vehicle as soon as it is free"/>
-        <text name="hw_bank_fin_nein_neu_raten" text="The bank declines: it does not know your farm&apos;s income yet. Until then it only adds up your vehicle financings – the running ones and this new one – and allows only a limited total of monthly instalments for them. This would exceed it. What helps: a higher down payment, a cheaper vehicle or paying off a running financing first."/>
-        <text name="hw_bank_fin_nein_neu_laufzeit" text="The bank declines this way: it does not know your farm&apos;s income yet. Until then it only adds up your vehicle financings – the running ones and this new one – and allows only a limited total of monthly instalments for them. A longer term or a higher down payment makes the instalment smaller; then it might work."/>
         <!-- new credit rating (from 0.3.99) -->
         <text name="hw_bank_bon_eins" text="%s"/>
         <text name="hw_bank_bon_zwei" text="%s&#10;&#10;%s"/>
@@ -209,9 +143,9 @@
         <text name="hw_bank_bon_g_min" text="A loan agreement is not worth it for such small amounts. Pay for the item in cash."/>
         <text name="hw_bank_bon_g_max" text="We don't finance amounts this large in one agreement. What helps: a higher down payment."/>
         <text name="hw_bank_bon_g_hof" text="Your farm loan %s overstretches the business. What helps: pay down the farm loan or show higher income for a few months."/>
-        <text name="hw_bank_bon_g_raten" text="Your current financings %s leave no room for this. What helps: pay one of them off first or choose a smaller machine."/>
+        <text name="hw_bank_bon_g_raten" text="Your running contracts already fill your farm's room. Pay one off first or choose smaller equipment."/>
         <text name="hw_bank_bon_g_gross" text="This machine is currently %s too big for your business. What helps: a higher down payment or a smaller purchase."/>
-        <text name="hw_bank_bon_g_einnahmen" text="We don't see enough regular income from you yet. What helps: show income through our account – or place reserves with us as a fixed deposit."/>
+        <text name="hw_bank_bon_g_einnahmen" text="We do not yet see enough regular income. Show earnings on our account or put reserves into a term deposit. Money on the account alone does not count as a reserve."/>
         <text name="hw_bank_bon_g_kritisch" text="After what has happened we are cautious. We still do small deals with a high down payment – that is how you rebuild trust."/>
         <text name="hw_bank_bon_g_ausweg" text="We have already met you halfway several times recently. That is enough for now. What helps: time and punctual instalments."/>
         <text name="hw_bank_fin_z_wer" text="Signed by"/>
@@ -226,39 +160,29 @@
         <text name="hw_bank_tendenz_haelt" text="steady"/>
         <text name="hw_bank_tendenz_faellt" text="falling"/>
         <text name="hw_bank_row_sonder" text="Until that is settled the bank does no new business."/>
-        <text name="hw_bank_row_hk_frei" text="Room for farm loans: free."/>
-        <text name="hw_bank_row_hk_eng" text="Room for farm loans: tight."/>
-        <text name="hw_bank_row_hk_zu" text="Room for farm loans: used up. What helps: reduce debt or earn more."/>
-        <text name="hw_bank_row_akte" text="From your file at the bank:"/>
-        <text name="hw_bank_akte_leer" text="– The file is still thin. The bank hardly knows you."/>
-        <text name="hw_bank_akte_serie" text="– pays on time"/>
-        <text name="hw_bank_akte_serie_lang" text="– has paid reliably for a long time"/>
-        <text name="hw_bank_akte_beendet" text="– has repaid a loan properly"/>
-        <text name="hw_bank_akte_gefangen" text="– has recovered after a difficult time"/>
-        <text name="hw_bank_akte_alter" text="– long-standing customer"/>
-        <text name="hw_bank_akte_kennen" text="– we know each other"/>
-        <text name="hw_bank_akte_waechst" text="– the business is growing"/>
-        <text name="hw_bank_akte_sinkt" text="– revenue is declining"/>
-        <text name="hw_bank_akte_stetig" text="– regular income"/>
-        <text name="hw_bank_akte_konto" text="– account often overdrawn"/>
-        <text name="hw_bank_akte_viele" text="– many new agreements in a short time"/>
-        <text name="hw_bank_akte_ruecklage" text="– has reserves with us"/>
-        <text name="hw_bank_akte_hk_ab" text="– is paying down the farm loan"/>
-        <text name="hw_bank_akte_hk_auf" text="– has increased the farm loan"/>
-        <text name="hw_bank_akte_kuendigung_offen" text="– agreement terminated, payments still outstanding"/>
-        <text name="hw_bank_akte_kuendigung" text="– agreement terminated, settled since (loses weight over time)"/>
-        <text name="hw_bank_akte_rueckgabe" text="– has returned a vehicle"/>
+        <text name="hw_bank_akte_leer" text="The file is still thin. The bank hardly knows the farm."/>
+        <text name="hw_bank_akte_serie" text="pays on time"/>
+        <text name="hw_bank_akte_serie_lang" text="has paid reliably for a long time"/>
+        <text name="hw_bank_akte_beendet" text="has repaid a loan cleanly"/>
+        <text name="hw_bank_akte_gefangen" text="has recovered after a difficult time"/>
+        <text name="hw_bank_akte_alter" text="long-standing customer"/>
+        <text name="hw_bank_akte_kennen" text="the bank has known the farm for a while"/>
+        <text name="hw_bank_akte_waechst" text="the business is growing"/>
+        <text name="hw_bank_akte_sinkt" text="turnover is falling"/>
+        <text name="hw_bank_akte_stetig" text="regular income"/>
+        <text name="hw_bank_akte_konto" text="account often in the minus"/>
+        <text name="hw_bank_akte_viele" text="many new contracts in a short time"/>
+        <text name="hw_bank_akte_ruecklage" text="has reserves with us"/>
+        <text name="hw_bank_akte_hk_ab" text="is paying down the farm loan"/>
+        <text name="hw_bank_akte_hk_auf" text="has increased the farm loan"/>
+        <text name="hw_bank_akte_kuendigung_offen" text="contract terminated, payments still open"/>
+        <text name="hw_bank_akte_kuendigung" text="contract terminated, now settled (matters less over time)"/>
+        <text name="hw_bank_akte_rueckgabe" text="has returned a vehicle"/>
         <!-- from 0.4.90: arrears, dunning ladder, return, bank talk, bank mail, annual review, overdraft, tax adviser -->
-        <text name="hw_bank_antwort_fg_gebunden" text="This fixed deposit is tied: the bank relied on it for one of your financings. It is released once that agreement is paid."/>
+        <text name="hw_bank_antwort_fg_gebunden" text="This deposit is tied: we relied on it for one of your financing contracts. It becomes free once that contract is paid."/>
         <text name="hw_bank_vz_festgeld" text="Your account was not enough. The bank took %s from your fixed deposit."/>
         <text name="hw_bank_vz_plan_fertig" text="Remaining debt for %s paid. That is settled."/>
         <text name="hw_bank_vz_0" text="The bank: Everything is settled. New business is possible again."/>
-        <text name="hw_bank_vz_1" text="The bank: We could not collect a payment. Please provide cover by the end of the month – then there are no consequences."/>
-        <text name="hw_bank_vz_2" text="Reminder from the bank.&#10;&#10;Payments are still outstanding. We charge a fee of %s and will not do new business for now.&#10;&#10;Talk to us: a pause or a longer term is better than further arrears. Nothing of this goes into your file."/>
-        <text name="hw_bank_vz_3" text="Final warning from the bank.&#10;&#10;Your overdraft is cancelled. Settle the arrears or return the vehicle voluntarily.&#10;&#10;Otherwise we terminate the agreement and collect the vehicle – and that stays in your file for a long time."/>
-        <text name="hw_bank_vz_3_konto" text="Final warning from the bank.&#10;&#10;Your account has been overdrawn beyond what we tolerate for months. Your overdraft is cancelled. Until the account is back within limits we will not do new business."/>
-        <text name="hw_bank_vz_5" text="The bank: Your repayment plan is not being served. We have withheld %s of your income and will continue until the arrears are gone."/>
-        <text name="hw_bank_vz_verwertung" text="The bank: Your account has been heavily overdrawn for months. We have sold %s and credited %s."/>
         <text name="hw_bank_vz_zahlen_geld" text="There is not enough credit in the account for the arrears of %s."/>
         <text name="hw_bank_vz_rueckgabe_fehlt" text="%s cannot be found right now. Try again in a moment."/>
         <text name="hw_bank_fin_z_rueckgabe_info" text="Return: bank credits about"/>
@@ -273,8 +197,6 @@
         <text name="hw_bank_vz_gespraech_spaet" text="Too late for that: the bank has already sent the final warning."/>
         <text name="hw_bank_vz_pause_rueck" text="A pause is only possible without arrears. With arrears the longer term helps."/>
         <text name="hw_bank_vz_pause_ok" text="The bank: Agreed. For %s you pay only the interest for %d months. The term is extended accordingly."/>
-        <text name="hw_bank_vz_strecken_geld" text="The account is not enough for the fee of %s."/>
-        <text name="hw_bank_vz_strecken_ok" text="The bank: Agreed. For %s the instalment is now %s over about %d months, at slightly higher interest. Any arrears are included. Fee: %s."/>
         <text name="hw_bank_fin_z_rueck" text="Arrears (collected first)"/>
         <text name="hw_bank_fin_z_plan" text="Remaining debt without vehicle, fixed instalments"/>
         <text name="hw_bank_fin_z_pause" text="Repayment pause, months left"/>
@@ -285,11 +207,11 @@
         <text name="hw_bank_btn_rueckstand_alle" text="Pay all arrears now"/>
         <text name="hw_bank_btn_dispo_halbieren" text="Halve overdraft"/>
         <text name="hw_bank_btn_dispo_kuendigen" text="Give back overdraft"/>
-        <text name="hw_bank_antwort_dispo_keiner" text="You have no overdraft facility."/>
-        <text name="hw_bank_antwort_dispo_minus" text="That only works once your account is not deeper in the red than would be allowed afterwards."/>
-        <text name="hw_bank_antwort_dispo_weg" text="Your overdraft is given back. That leaves more room for vehicle financing."/>
-        <text name="hw_bank_antwort_dispo_halb" text="Your overdraft is halved. That leaves more room for vehicle financing."/>
-        <text name="hw_bank_row_ueberzug_dazu" text="Tolerated beyond that"/>
+        <text name="hw_bank_antwort_dispo_keiner" text="You have no overdraft."/>
+        <text name="hw_bank_antwort_dispo_minus" text="This only works once your account is not further in the minus than would then be allowed."/>
+        <text name="hw_bank_antwort_dispo_weg" text="Your overdraft has been given back. This leaves more room for financing."/>
+        <text name="hw_bank_antwort_dispo_halb" text="Your overdraft has been halved. This leaves more room for financing."/>
+        <text name="hw_bank_row_ueberzug_dazu" text="Further minus (tolerated)"/>
         <text name="hw_bank_row_dispo_kuerzung" text="Announced reduction"/>
         <text name="hw_bank_row_stufe_1" text="Reminder from the bank: %s outstanding. Settle before the month ends and there are no consequences."/>
         <text name="hw_bank_row_stufe_2" text="Dunning notice: %s outstanding. No new business until that is settled."/>
@@ -297,31 +219,31 @@
         <text name="hw_bank_row_stufe_4" text="Agreement terminated: %s outstanding. The bank collects vehicles."/>
         <text name="hw_bank_row_stufe_5" text="Garnishment: %s outstanding. The bank withholds part of your income."/>
         <text name="hw_bank_titel_post" text="Bank mail"/>
-        <text name="hw_bank_text_post" text="Letters from the bank, newest first. They wait here even if you were not online."/>
+        <text name="hw_bank_text_post" text="Letters from the bank, newest first. They wait here even if you were offline."/>
         <text name="hw_bank_post_zeile" text="%s"/>
         <text name="hw_bank_post_leer" text="No mail yet."/>
         <text name="hw_bank_post_monat" text="Collected: %d instalments, %s in total."/>
-        <text name="hw_bank_post_monat_geplatzt" text="Collected: %d instalments, %s in total. Not collectable: %d – that is now arrears."/>
-        <text name="hw_bank_post_note_auf" text="The bank rates you better: now %s."/>
-        <text name="hw_bank_post_note_ab" text="The bank rates you worse: now %s."/>
-        <text name="hw_bank_post_akte" text="New in your file: %s"/>
-        <text name="hw_bank_post_ende" text="Last instalment paid – %s is yours now. The bank remembers that."/>
+        <text name="hw_bank_post_monat_geplatzt" text="We could not collect everything: %s payments are now in arrears. We collected %s instalments, %s in total."/>
+        <text name="hw_bank_post_note_auf" text="We now rate you better: %s (before %s)."/>
+        <text name="hw_bank_post_note_ab" text="We now rate you worse: %s (before %s)."/>
+        <text name="hw_bank_post_akte" text="New in your file: %s."/>
+        <text name="hw_bank_post_ende" text="Last instalment paid – %s is now yours. We remember things like that."/>
         <text name="hw_bank_post_gefangen" text="The bank: After the difficult time you have repaid a loan properly again. That counts."/>
         <text name="hw_bank_post_hk" text="The bank: Your farm loan has become noticeably smaller. That gives you more room again."/>
         <text name="hw_bank_post_hk_fertig" text="The bank: Your farm loan is paid off. Congratulations."/>
-        <text name="hw_bank_post_dispo" text="Overdraft set up: %s. It grows with your business – or shrinks."/>
+        <text name="hw_bank_post_dispo" text="Your overdraft is set up: %s at %s a year. It grows with your business – or shrinks."/>
         <text name="hw_bank_post_dispo_mehr" text="Annual review: your overdraft rises to %s."/>
-        <text name="hw_bank_post_dispo_weniger" text="Annual review: your overdraft drops to %s, effective %s."/>
-        <text name="hw_bank_post_dispo_ende" text="Annual review: the bank cancels your overdraft (%s), effective %s."/>
+        <text name="hw_bank_post_dispo_weniger" text="Annual review: your overdraft drops to %s from %s."/>
+        <text name="hw_bank_post_dispo_ende" text="Annual review: we cancel your overdraft (%s) from %s."/>
         <text name="hw_bank_post_jahr_gut" text="Annual review with the bank.&#10;&#10;A good year. Rating: %s.&#10;We like:&#10;%s&#10;What still bothers us:&#10;%s"/>
         <text name="hw_bank_post_jahr_schlecht" text="Annual review with the bank.&#10;&#10;Not an easy year. Rating: %s.&#10;We like:&#10;%s&#10;What bothers us:&#10;%s"/>
         <text name="hw_bank_post_jahr_nichts" text="– nothing special at the moment"/>
         <text name="hw_bank_post_abzug" text="The bank: You have withdrawn reserves we relied on for your loan. We note that."/>
-        <text name="hw_bank_akte_unterlagen" text="– documents complete"/>
-        <text name="hw_bank_akte_gewinn" text="– makes a profit"/>
-        <text name="hw_bank_akte_verlust" text="– makes a loss"/>
-        <text name="hw_bank_akte_aufschub" text="– has asked for a deferral"/>
-        <text name="hw_bank_akte_abzug" text="– has withdrawn reserves"/>
+        <text name="hw_bank_akte_unterlagen" text="documents complete"/>
+        <text name="hw_bank_akte_gewinn" text="makes a profit"/>
+        <text name="hw_bank_akte_verlust" text="makes a loss"/>
+        <text name="hw_bank_akte_aufschub" text="has asked for a deferral"/>
+        <text name="hw_bank_akte_abzug" text="has withdrawn reserves"/>
         <text name="hw_bank_sb_ohne" text="With a tax adviser you learn here how the bank sees your farm."/>
         <text name="hw_bank_sb_gut" text="The bank sees you rather well."/>
         <text name="hw_bank_sb_mittel" text="The bank sees you as average."/>
@@ -344,24 +266,18 @@
         <text name="hw_bank_sb_luft_keine" text="There is no room for new instalments."/>
         <text name="hw_bank_sb_nah" text="You are close to the next level."/>
         <text name="hw_bank_k_antwort" text="Bank's last answer"/>
-        <text name="hw_bank_k_dispo" text="Overdraft"/>
-        <text name="hw_bank_k_guthaben" text="Interest on your balance"/>
         <text name="hw_bank_k_einstufung" text="Your rating"/>
         <text name="hw_bank_k_akte" text="From your file"/>
         <text name="hw_bank_k_sb" text="Your tax adviser"/>
         <text name="hw_bank_k_verkauf" text="On sale or return"/>
-        <text name="hw_bank_post_kopf" text="%s"/>
-        <text name="hw_bank_row_dispo_keiner" text="Overdraft"/>
-        <text name="hw_bank_w_dispo" text="up to %s, %s %% interest"/>
-        <text name="hw_bank_w_ueberzug" text="up to %s, %s %% interest"/>
-        <text name="hw_bank_w_kuerzung" text="%s (in %s months)"/>
+        <text name="hw_bank_w_dispo" text="up to %s, interest %s"/>
+        <text name="hw_bank_w_ueberzug" text="up to %s, interest %s"/>
+        <text name="hw_bank_w_kuerzung" text="to %s from %s"/>
         <text name="hw_bank_w_keiner" text="none – you can apply for one"/>
-        <text name="hw_bank_w_sperrfrist" text="in %s months"/>
         <text name="hw_bank_w_gz_schulden" text="none – debt higher than balance"/>
         <text name="hw_bank_w_gz_satz" text="none – rates too low"/>
         <text name="hw_bank_w_gz_null" text="none"/>
-        <text name="hw_bank_w_festgeld" text="%s at %s %% interest"/>
-        <text name="hw_bank_w_monate" text="%s months left"/>
+        <text name="hw_bank_w_festgeld" text="%s, interest %s"/>
         <text name="hw_bank_w_hofkredite" text="%s loans, outstanding %s"/>
         <text name="hw_bank_row_tendenz" text="Trend"/>
         <text name="hw_bank_row_hk" text="Room for farm loans"/>
@@ -374,5 +290,54 @@
         <text name="hw_bank_post_zusage" text="Financing for %s approved: instalment %s per month, %d months."/>
         <text name="hw_bank_sb_bestellt" text="Your tax adviser is hired. Once he has the first annual accounts ready for the bank (after the turn of the year), you will learn here how the bank sees your farm."/>
         <text name="hw_bank_bon_g_ausweg_gross" text="We don't yet see enough regular income from you. The small, well-secured deal is only available for cheaper machines – this one is too expensive for it. What helps: a cheaper machine, show income through our account, or place reserves with us as a fixed deposit."/>
+        <text name="hw_bank_due_fzrate_1" text="Instalment for your financed vehicle"/>
+        <text name="hw_bank_due_rueck" text="Open arrears at the bank"/>
+        <text name="hw_bank_row_zufluss_monat" text="Credits at the next month change (more than charges)"/>
+        <text name="hw_bank_row_zufluss_3" text="Credits in the next 3 months (more than charges)"/>
+        <text name="hw_bank_text_ampel" text="Only known bookings are counted, such as instalments, interest, term deposits and tax. Your sales and purchases are not included."/>
+        <text name="hw_bank_k_konto" text="Account"/>
+        <text name="hw_bank_row_stand" text="Balance"/>
+        <text name="hw_bank_row_genutzt" text="In use"/>
+        <text name="hw_bank_row_einkaufen" text="Available for shopping"/>
+        <text name="hw_bank_row_einzug" text="Last collected instalments"/>
+        <text name="hw_bank_w_einzug" text="%s instalments, %s in total"/>
+        <text name="hw_bank_text_dispo" text="With an overdraft you can shop even when the account is empty. The next instalments and a small reserve stay free. Land, animals and transfers are not covered. You pay interest only on the minus."/>
+        <text name="hw_bank_k_festgeld" text="Your term deposits"/>
+        <text name="hw_bank_row_festgeld_keins" text="You have no term deposit."/>
+        <text name="hw_bank_aus_dispo_bis" text="Next request possible from %s."/>
+        <text name="hw_bank_aus_dispo_frist" text="Only one request per month."/>
+        <text name="hw_bank_aus_kein_dispo" text="You have no overdraft."/>
+        <text name="hw_bank_aus_kein_rueckstand" text="Nothing is open."/>
+        <text name="hw_bank_aus_kein_festgeld" text="You have no term deposit."/>
+        <text name="hw_bank_aus_gebunden" text="The deposit is tied to a financing contract."/>
+        <text name="hw_bank_folge_dispo_antrag" text="The bank now reviews your farm. Only one request per month is possible."/>
+        <text name="hw_bank_folge_dispo_weniger" text="After this the bank accepts no new overdraft request for six months."/>
+        <text name="hw_bank_folge_rueckstand" text="The whole arrears amount is taken from the account at once."/>
+        <text name="hw_bank_folge_festgeld_neu" text="The money is tied until the end of the term. Ending early loses the interest."/>
+        <text name="hw_bank_folge_festgeld_auf" text="The newest term deposit is ended. Its interest is lost."/>
+        <text name="hw_bank_antwort_dispo_gesperrt" text="You gave back or lost your overdraft only recently. We will accept a new request later."/>
+        <text name="hw_bank_row_hilft" text="What helps: pay on time, sell regularly and keep the account positive."/>
+        <text name="hw_bank_post_akte2" text="New in your file: %s; %s."/>
+        <text name="hw_bank_post_akte3" text="New in your file: %s; %s; %s."/>
+        <text name="hw_bank_post_k_konto" text="Account, %s"/>
+        <text name="hw_bank_post_k_mahnung" text="Payments, %s"/>
+        <text name="hw_bank_post_k_finanzierung" text="Financing, %s"/>
+        <text name="hw_bank_post_k_jahr" text="Annual review, %s"/>
+        <text name="hw_bank_post_k_einstufung" text="Rating, %s"/>
+        <text name="hw_bank_post_k_dispo" text="Overdraft, %s"/>
+        <text name="hw_bank_post_k_kredit" text="Farm loan, %s"/>
+        <text name="hw_bank_msg_jahr" text="Your annual review with the bank is in the bank mail."/>
+        <text name="hw_bank_bon_g_wert" text="The resale value of this equipment is too low for a small, well secured deal. Pay more up front or choose equipment that keeps its value."/>
+        <text name="hw_bank_bon_g_sicherheit" text="For this amount you have too little collateral: land, buildings and machines that you own and that are not financed. A smaller amount or paying down debt first will help."/>
+        <text name="hw_bank_bon_g_hk_raten" text="Your running contracts leave no room for this. Pay one off first or choose a smaller amount."/>
+        <text name="hw_bank_bon_g_hk_gross" text="This loan is too large for your farm right now. Choose a smaller amount."/>
+        <text name="hw_bank_bon_g_hk_umsatz" text="Compared with what your farm earns in a year, this is too much together with your farm loans. Choose a smaller amount or pay off a loan first."/>
+        <text name="hw_bank_bon_g_hk_min" text="A loan this small is not worth a contract. Choose a larger amount or use your account."/>
+        <text name="hw_bank_bon_g_hk_max" text="We do not lend such large sums in one contract. Choose a smaller amount."/>
+        <text name="hw_bank_bon_g_hk_viele" text="You already have several farm loans with us. Pay one off first."/>
+        <text name="hw_bank_bon_g_hk_kritisch" text="After what has happened, we will not give you a new farm loan for now. Time and punctual payments will help."/>
+        <text name="hw_bank_fin_auszahlung" text="Bank vehicle loan"/>
+        <text name="hw_bank_row_hofraten" text="Instalments per month"/>
+        <text name="hw_bank_antwort_stand" text="Things have changed in the meantime. Please look at the page again; nothing was done."/>
     </texts>
 </l10n>

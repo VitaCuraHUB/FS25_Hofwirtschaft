@@ -1,69 +1,105 @@
 <?xml version="1.0" encoding="utf-8" standalone="no" ?>
 <GUIProfiles>
-    <!-- Eigene Profile der Hofwirtschaft; alle leiten von Profilen des Grundspiels ab. -->
-    <!-- Ueberschriften und Text des Detailfelds: eigene Textprofile ohne versteckten Einzug, alle links buendig -->
-    <Profile name="hwHeading" extends="baseReference" with="anchorTopLeft">
-        <size value="940px 30px"/>
-        <textSize value="22px"/>
-        <textBold value="true"/>
-        <textUpperCase value="true"/>
-        <textAlignment value="left"/>
-        <textColor value="$preset_fs25_colorMainLight"/>
-    </Profile>
-    <Profile name="hwSubHeading" extends="hwHeading">
-        <size value="940px 24px"/>
-        <textSize value="16px"/>
-        <textBold value="false"/>
-        <textUpperCase value="false"/>
-        <textColor value="$preset_fs25_colorMainHighlight"/>
-    </Profile>
+    <!-- Eigene Profile der Hofwirtschaft; alle leiten von Profilen des Grundspiels ab.
+         Masse beziehen sich auf 1920 x 1080 und werden vom Spiel auf 2560 x 1440 mitskaliert. -->
+
     <Profile name="hwTable" extends="emptyPanel" with="anchorStretchingYLeft pivotTopLeft" />
-    <Profile name="hwTableListItem" extends="baseReference" with="anchorTopStretchingX alternating">
-        <height value="32px"/>
+
+    <!-- ============ Grundform aller Texte: eine Zeile, links oben verankert, nie mit "..." abschneiden -->
+    <Profile name="hwText" extends="baseReference" with="anchorTopLeft">
+        <textSize value="17px" />
+        <textBold value="false" />
+        <textAlignment value="left" />
+        <textMaxNumLines value="1" />
+        <textLayoutMode value="resize" />
+        <textMinSize value="13px" />
+        <textColor value="$preset_fs25_colorMainLight" />
+    </Profile>
+
+    <!-- ============ linke Liste -->
+    <Profile name="hwListItem" extends="baseReference" with="anchorTopStretchingX alternating">
+        <height value="40px"/>
         <imageColor value="$preset_fs25_colorGrey" />
         <imageSelectedColor value="$preset_fs25_colorMainHighlight" />
         <alternateBackgroundColor value="$preset_fs25_colorGreyDark_50" />
     </Profile>
-    <Profile name="hwCellLeft" extends="baseReference" with="anchorStretchingYLeft">
-        <textBold value="false" />
-        <textSize value="15px" />
-        <textAlignment value="left" />
-        <textColor value="$preset_fs25_colorMainLight" />
-        <textSelectedColor value="$preset_fs25_colorMainDark" />
-        <textDisabledColor value="$preset_colorDisabled" />
+    <Profile name="hwListItemHoch" extends="hwListItem">
+        <height value="60px"/>
     </Profile>
-    <Profile name="hwCellRight" extends="hwCellLeft">
+    <Profile name="hwListGruppe" extends="baseReference" with="anchorTopStretchingX">
+        <height value="46px"/>
+        <imageColor value="0 0 0 0" />
+        <imageSelectedColor value="0 0 0 0" />
+    </Profile>
+    <!-- markierter Eintrag: schwarze, fette Schrift auf dem Gruen des Spiels -->
+    <Profile name="hwListTitel" extends="hwText">
+        <textSize value="18px" />
+        <textSelectedColor value="0 0 0 1" />
+        <textFocusedSelectedColor value="0 0 0 1" />
+        <textHighlightedSelectedColor value="0 0 0 1" />
+        <textSelectedBold value="true" />
+    </Profile>
+    <Profile name="hwListStatus" extends="hwListTitel">
+        <textSize value="16px" />
         <textAlignment value="right" />
+        <textSelectedBold value="false" />
     </Profile>
-    <!-- Zwischenueberschrift in beiden Listen (Themen-Block) -->
-    <Profile name="hwCellHead" extends="hwCellLeft">
+    <Profile name="hwListStatusUnten" extends="hwListStatus">
+        <textAlignment value="left" />
+    </Profile>
+    <Profile name="hwListGruppeText" extends="hwText">
+        <textSize value="16px" />
         <textBold value="true" />
-        <textSize value="14px" />
         <textUpperCase value="true" />
         <textColor value="$preset_fs25_colorMainHighlight" />
         <textSelectedColor value="$preset_fs25_colorMainHighlight" />
     </Profile>
-    <!-- Detailfeld rechts: kein Streifenmuster und keine gruene Auswahlzeile (ab 0.4.92). Texte behalten ihre Farbe,
-         auch wenn die Liste eine Zeile "auswaehlt". -->
+
+    <!-- ============ Kopf des Detailfelds -->
+    <Profile name="hwHeading" extends="hwText">
+        <textSize value="28px"/>
+        <textBold value="true"/>
+        <textUpperCase value="true"/>
+        <textMinSize value="18px"/>
+    </Profile>
+    <Profile name="hwSubHeading" extends="hwText">
+        <textSize value="18px"/>
+    </Profile>
+
+    <!-- ============ Detailfeld: ruhige Zeilen ohne Streifen; die Auswahl beim Rollen ist kaum sichtbar -->
     <Profile name="hwDetailItem" extends="baseReference" with="anchorTopStretchingX">
-        <height value="32px"/>
+        <height value="36px"/>
         <imageColor value="0 0 0 0" />
-        <imageSelectedColor value="0 0 0 0" />
+        <imageSelectedColor value="1 1 1 0.03" />
     </Profile>
-    <!-- feine Linie unter Zeilen mit Wert und unter Ueberschriften (Bauart wie die Trennlinien in BankCredit) -->
-    <Profile name="hwDetailLine" extends="baseReference" with="anchorTopLeft">
-        <size value="930px 1px"/>
-        <color value="0.30 0.30 0.30 1"/>
-        <cornerSize value="0"/>
+    <Profile name="hwDetailAbsatzItem" extends="hwDetailItem">
+        <height value="28px"/>
     </Profile>
-    <Profile name="hwDetailLeft" extends="hwCellLeft">
-        <textSelectedColor value="$preset_fs25_colorMainLight" />
+    <Profile name="hwDetailKopfItem" extends="hwDetailItem">
+        <height value="48px"/>
     </Profile>
-    <Profile name="hwDetailRight" extends="hwDetailLeft">
+    <Profile name="hwDetailLeerItem" extends="hwDetailItem">
+        <height value="16px"/>
+    </Profile>
+    <Profile name="hwAbsatz" extends="hwText" />
+    <Profile name="hwKopf" extends="hwText">
+        <textBold value="true" />
+        <textUpperCase value="true" />
+    </Profile>
+    <Profile name="hwLabel" extends="hwText" />
+    <Profile name="hwWert" extends="hwText">
+        <textSize value="18px" />
         <textAlignment value="right" />
     </Profile>
-    <Profile name="hwDetailHead" extends="hwCellHead">
-        <textSize value="16px" />
+    <!-- feine Linie unter Wertezeilen (Bauart wie die Trennlinien in BankCredit), kraeftiger unter Ueberschriften -->
+    <Profile name="hwDetailLine" extends="baseReference" with="anchorTopLeft">
+        <size value="930px 1px"/>
+        <color value="0.09 0.09 0.09 1"/>
+        <cornerSize value="0"/>
+    </Profile>
+    <Profile name="hwKopfLine" extends="hwDetailLine">
+        <size value="930px 2px"/>
+        <color value="0.11 0.20 0.002 1"/>
     </Profile>
     <Profile name="hwSliderBoxLeft" extends="fs25_listSliderBox" with="anchorTopLeft" />
 </GUIProfiles>

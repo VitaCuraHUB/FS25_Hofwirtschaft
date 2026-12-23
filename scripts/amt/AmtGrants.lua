@@ -7,8 +7,9 @@
 --     mit dem echten Grund.
 --   * Der Server prueft den Antrag in RT gar nicht (GrantApplicationEvent.lua:34-43). HW huellt RTGrantApplicationEvent.run
 --     und entscheidet VOR dem Weitersenden an die Clients - sonst buchen die Clients die Gebuehr lokal.
---   * Ablehnungsgruende laufen NICHT ueber ein eigenes Ereignis (verboten), sondern ueber HW.notify "wichtig".
---     RTs eigener Protokolleintrag (rt_grant_rejected_notification) kommt zusaetzlich und nennt keinen Grund.
+--   * Ablehnungsgruende laufen NICHT ueber ein eigenes Ereignis (verboten), sondern stehen (rot) in der
+--     Sammelmeldung am Monatswechsel und in der Meldungsliste. RTs eigener Protokolleintrag
+--     (rt_grant_rejected_notification) kommt zusaetzlich und nennt keinen Grund.
 -- UNGETESTET im Spiel: alle Haken, die Statusereignisse, der Weg der Meldungen.
 
 HW.amt = HW.amt or {}
@@ -80,9 +81,15 @@ function G.mahnstufe(farmId)
     return v
 end
 
--- freier Kreditrahmen laut BankCredit (Sicherheiten + Einkommen - Schulden). 0 ohne BC.
+-- freier Kreditrahmen: was die Bank der Hofwirtschaft meldet (HW.facts "hofkreditRahmen"), sonst BankCredit
+-- (Sicherheiten + Einkommen - Schulden). 0 ohne beides. Die Zahl selbst wird nirgends angezeigt.
 function G.kreditrahmen(farmId)
-    local v = 0
+    local v = nil
+    pcall(function()
+        if HW.facts ~= nil then v = tonumber(HW.facts.get("hofkreditRahmen", farmId)) end
+    end)
+    if v ~= nil then return v end
+    v = 0
     pcall(function()
         local bc = HW.access.bc()
         if bc ~= nil then
@@ -121,48 +128,58 @@ function G.gather(farmId, bausumme)
 end
 
 -- ------------------------------------------------------------------ Texte zu den Nachweisen
+-- Der Server schickt nur Schluessel und Zahlen; den Satz bildet der Spieler-PC in seiner Sprache.
+
+local function zehntel(v) return math.floor((v or 0) * 10 + 0.5) / 10 end
 
 function G.nachweisName(id)
-    return A.text("hw_amt_nw_" .. id)
+    return "hw_amt_nw_" .. id
 end
 
 -- konkreter Grund MIT Loesung (Alltagssprache)
 function G.grundText(c)
     if c.id == "verwarnung" then
         if (c.verwarnungen or 0) > 0 and (c.mahnstufe or 0) > 0 then
-            return A.text("hw_amt_grund_verwarnung_mahnung", c.verwarnungen, c.mahnstufe)
+            return { key = "hw_amt_grund_verwarnung_mahnung", c.verwarnungen, c.mahnstufe }
         elseif (c.verwarnungen or 0) > 0 then
-            return A.text("hw_amt_grund_verwarnung", c.verwarnungen)
+            return { key = "hw_amt_grund_verwarnung", c.verwarnungen }
         end
-        return A.text("hw_amt_grund_mahnung", c.mahnstufe or 0)
+        return { key = "hw_amt_grund_mahnung", c.mahnstufe or 0 }
     elseif c.id == "eigenanteil" then
-        return A.text("hw_amt_grund_eigenanteil", A.money(c.ist), A.money(c.soll))
+        return { key = "hw_amt_grund_eigenanteil", { geld = c.soll } }
     end
-    return A.text("hw_amt_grund_flaeche", string.format("%.1f", c.ist or 0), string.format("%.1f", c.soll or 0))
+    return { key = "hw_amt_grund_flaeche", zehntel(c.ist), zehntel(c.soll) }
 end
 
-local function joinTexts(list, sep)
-    return table.concat(list, sep or " ")
+-- mehrere Teile (hoechstens drei) zu einer Zelle: "a, b" bzw. "Satz. Satz."
+local function verbinde(art, teile)
+    if #teile == 0 then return "" end
+    if #teile == 1 then return teile[1] end
+    local cell = { key = "hw_amt_" .. art .. "_" .. math.min(#teile, 3) }
+    for i = 1, math.min(#teile, 3) do cell[i] = teile[i] end
+    return cell
+end
+
+local function offenePruefungen(checks, offen)
+    local want = {}
+    for _, id in ipairs(offen) do want[id] = true end
+    local list = {}
+    for _, c in ipairs(checks) do
+        if want[c.id] then list[#list + 1] = c end
+    end
+    return list
 end
 
 function G.offeneNamen(checks, offen)
-    local want = {}
-    for _, id in ipairs(offen) do want[id] = true end
     local names = {}
-    for _, c in ipairs(checks) do
-        if want[c.id] then names[#names + 1] = G.nachweisName(c.id) end
-    end
-    return joinTexts(names, ", ")
+    for _, c in ipairs(offenePruefungen(checks, offen)) do names[#names + 1] = G.nachweisName(c.id) end
+    return verbinde("liste", names)
 end
 
 function G.offeneGruende(checks, offen)
-    local want = {}
-    for _, id in ipairs(offen) do want[id] = true end
     local texts = {}
-    for _, c in ipairs(checks) do
-        if want[c.id] then texts[#texts + 1] = G.grundText(c) end
-    end
-    return joinTexts(texts, " ")
+    for _, c in ipairs(offenePruefungen(checks, offen)) do texts[#texts + 1] = G.grundText(c) end
+    return verbinde("saetze", texts)
 end
 
 -- ------------------------------------------------------------------ Entscheidung (Haken processGrantApplications)
@@ -204,17 +221,17 @@ function G.processOne(gs, grant, monat)
         if G.sendStatus(grant, st.APPROVED, betrag) then
             s.zusage, s.verfall = monat, G.verfallFuer(monat)
             s.nachfristBis, s.offen, s.warnt = 0, {}, false
-            HW.notify(grant.farmId, "sammel", "hw_amt_zusage", name, A.money(betrag), A.monthName(R.moyOf(s.verfall - 1)))
+            HW.sammel(grant.farmId, "hw_amt_zusage", name, { geld = betrag }, "hw_amt_monat_" .. R.moyOf(s.verfall - 1))
             HW.log("amt", string.format("Zuschuss %s Hof %s: Zusage %d, gueltig bis Monat %d", tostring(grant.id), tostring(grant.farmId), betrag, s.verfall - 1))
         end
     elseif d.typ == "nachfrist" then
         s.nachfristBis, s.offen = d.bis, d.offen
-        HW.notify(grant.farmId, "wichtig", "hw_amt_nachfrist", name, G.offeneNamen(checks, d.offen),
-            A.monthName(R.moyOf(d.bis - 1)), G.offeneGruende(checks, d.offen))
+        HW.sammel(grant.farmId, "hw_amt_nachfrist_warnung", name, G.offeneNamen(checks, d.offen),
+            "hw_amt_monat_" .. R.moyOf(d.bis - 1), G.offeneGruende(checks, d.offen))
         HW.log("amt", string.format("Zuschuss %s Hof %s: Nachfrist bis Monat %d (offen: %s)", tostring(grant.id), tostring(grant.farmId), d.bis, table.concat(d.offen, ",")))
     else
         if G.sendStatus(grant, st.REJECTED, 0) then
-            HW.notify(grant.farmId, "wichtig", "hw_amt_abgelehnt", name, G.offeneGruende(checks, d.offen))
+            HW.sammel(grant.farmId, "hw_amt_abgelehnt", name, G.offeneGruende(checks, d.offen))
             HW.log("amt", string.format("Zuschuss %s Hof %s: abgelehnt (%s)", tostring(grant.id), tostring(grant.farmId), table.concat(d.offen, ",")))
             S.grants[grant.id] = nil
         end
@@ -256,7 +273,8 @@ function G.hookApplication(orig, self, connection, ...)
         end
         local moy = HW.monthOfYear()
         if not R.fensterOffen(moy) then
-            HW.notify(farmId, "wichtig", "hw_amt_antrag_zu", A.monthName(R.naechsteOeffnung(moy)))
+            -- persoenliche Antwort nur an den Spieler, der gerade im Baumenue beantragt
+            HW.notifyTo(connection, farmId, "hinweis", "hw_amt_antrag_zu", "hw_amt_monat_" .. R.naechsteOeffnung(moy))
             HW.log("amt", string.format("Zuschuss-Antrag Hof %s abgelehnt: Antragsfenster geschlossen (Monat %d)", tostring(farmId), moy))
             return
         end
@@ -291,7 +309,7 @@ function G.expire(gs, grant, s)
     local st = G.statusIds()
     local name = A.storeName(grant.xmlFile)
     if G.sendStatus(grant, st.REJECTED, 0) then
-        HW.notify(grant.farmId, "wichtig", "hw_amt_zusage_verfallen", name)
+        HW.sammel(grant.farmId, "hw_amt_zusage_verfallen", name)
         HW.log("amt", string.format("Zuschuss %s Hof %s: Zusage verfallen (nicht gebaut bis Monat %d)", tostring(grant.id), tostring(grant.farmId), s.verfall - 1))
         S.grants[grant.id] = nil
     end
@@ -319,7 +337,7 @@ function G.onMonth(monat)
                     G.expire(gs, grant, s)
                 elseif status == "warnung" and not s.warnt then
                     s.warnt = true
-                    HW.notify(grant.farmId, "wichtig", "hw_amt_zusage_warnung", A.storeName(grant.xmlFile), A.monthName(R.moyOf(s.verfall - 1)))
+                    HW.sammel(grant.farmId, "hw_amt_zusage_warnung", A.storeName(grant.xmlFile), "hw_amt_monat_" .. R.moyOf(s.verfall - 1))
                 end
             end
         elseif grant.status == st.PENDING then
@@ -341,13 +359,15 @@ function G.fensterHinweise(monat)
     for _, farmId in ipairs(A.farmIds()) do
         if intro then
             if A.einmal(farmId, "intro:A1", monat) then
-                HW.notify(farmId, "sammel", "hw_core_einfuehrung", A.monthName(R.moyOf(HW.settings.introEnd("A1"))), A.text("hw_amt_intro_a1"))
+                HW.sammel(farmId, "hw_core_einfuehrung", "hw_amt_monat_" .. R.moyOf(HW.settings.introEnd("A1")),
+                    { key = "hw_amt_intro_a1", A.cfg("A1", "zusageMonate", 6) })
             end
         end
+        -- Fenster auf/zu nur in die Meldungsliste: die Seite Bau-Zuschuesse zeigt es dauerhaft
         if R.FENSTER_OEFFNET[moy] then
-            HW.notify(farmId, intro and "sammel" or "wichtig", "hw_amt_fenster_offen", A.monthName(moy + 1))
+            HW.notify(farmId, "still", "hw_amt_fenster_offen", "hw_amt_monat_" .. (moy + 1))
         elseif R.FENSTER_LETZTER[moy] and not intro then
-            HW.notify(farmId, "wichtig", "hw_amt_fenster_zu", A.monthName(moy))
+            HW.notify(farmId, "still", "hw_amt_fenster_zu", "hw_amt_monat_" .. moy)
         end
     end
 end
@@ -364,29 +384,31 @@ function G.rows(farmId)
         return rows
     end
     local moy = HW.monthOfYear()
-    if HW.intro("A1") then
-        rows[#rows + 1] = row("hw_amt_r_intro", { { monat = HW.settings.introEnd("A1") } })
-    end
     if R.fensterOffen(moy) then
         local letzter = (moy <= 3) and 3 or 9
         rows[#rows + 1] = row("hw_amt_r_fenster_offen", { A.monthCell(letzter) })
     else
         rows[#rows + 1] = row("hw_amt_r_fenster_zu", { A.monthCell(R.naechsteOeffnung(moy)) })
     end
-    rows[#rows + 1] = row("hw_amt_r_fenster_info")
+    rows[#rows + 1] = row("hw_amt_r_fenster_info", { A.cfg("A1", "zusageMonate", 6) })
 
-    -- Nachweise vorab (ohne Bausumme): was das Amt vor einer Zusage prueft; Zelle 2 = erfuellt ja/nein
+    -- Nachweise vorab (ohne Bausumme): was das Amt vor einer Zusage prueft; rechts erfuellt / nicht erfuellt
     local inp = G.gather(farmId, 0)
     local cfg = G.cfgNachweise()
     local checks = R.nachweise(inp, cfg)
     rows[#rows + 1] = row("hw_amt_r_nachweise")
     local c1, c2, c3 = checks[1], checks[2], checks[3]
-    rows[#rows + 1] = row(c1.ok and "hw_amt_r_nw_verwarnung_ok" or "hw_amt_r_nw_verwarnung_offen",
-        c1.ok and {} or { c1.verwarnungen, c1.mahnstufe }, c1.ok)
-    local maxBau = cfg.anteilProzent > 0 and math.floor(c2.ist * 100 / cfg.anteilProzent) or c2.ist
-    rows[#rows + 1] = row("hw_amt_r_nw_eigenanteil", { { geld = c2.ist }, cfg.anteilProzent, { geld = maxBau } })
-    rows[#rows + 1] = row(c3.ok and "hw_amt_r_nw_flaeche_ok" or "hw_amt_r_nw_flaeche_offen",
-        { string.format("%.1f", c3.ist), string.format("%.1f", c3.soll) }, c3.ok)
+    local function pruefzeile(ok, key, args)
+        local r = row(key, args, ok and "hw_amt_erfuellt" or "hw_amt_nicht_erfuellt")
+        r.farbe = ok and "gut" or "schlecht"
+        return r
+    end
+    rows[#rows + 1] = pruefzeile(c1.ok, c1.ok and "hw_amt_r_nw_verwarnung_ok" or "hw_amt_r_nw_verwarnung_offen",
+        c1.ok and {} or { c1.verwarnungen, c1.mahnstufe })
+    local anteil = row("hw_amt_r_nw_eigenanteil", { cfg.anteilProzent }, "hw_amt_beim_antrag")
+    anteil.farbe = "grau"
+    rows[#rows + 1] = anteil
+    rows[#rows + 1] = pruefzeile(c3.ok, "hw_amt_r_nw_flaeche", { zehntel(c3.soll), zehntel(c3.ist) })
 
     -- laufende Antraege des Hofs
     local gs = G.system()

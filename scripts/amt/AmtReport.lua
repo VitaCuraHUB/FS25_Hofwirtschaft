@@ -26,17 +26,29 @@ function P.zahlen(farmId, jahr)
     local rt = HW.access.rt()
     if rt == nil or rt.TaxSystem == nil then return nil end
     local items = (rt.TaxSystem.lineItems or {})[farmId] or {}
-    return R.abschluss(items, jahr * 12 + 1, jahr * 12 + 12)
+    local eigene = {}
+    for stat, def in pairs((HW.money ~= nil and HW.money.ownStats) or {}) do eigene[stat] = def.tax end
+    return R.abschluss(items, jahr * 12 + 1, jahr * 12 + 12, eigene)
+end
+
+-- Summen "durch Hofwirtschaft": nur angemeldete Geld-Arten (keine Reste aus Testversionen, ab-14), ohne
+-- Vorauszahlungen und ohne reine Geldumschichtungen (Kreditauszahlung, Tilgung, Festgeld)
+function P.hwArten(arten)
+    local bekannt = {}
+    for art, v in pairs(arten or {}) do
+        local def = HW.money.kinds[art]
+        local neutral = def ~= nil and ((def.eigen and def.tax == "neutral") or def.stat == "bankLoanPrincipal")
+        if def ~= nil and not neutral and not P.AUSGESCHLOSSEN[art] then bekannt[art] = v end
+    end
+    return bekannt
 end
 
 function P.bank(farmId)
-    local info = { schulden = nil, rahmen = nil, einnahmen = nil }
+    local info = { schulden = nil }
     pcall(function()
         local bc = HW.access.bc()
         if bc ~= nil then
             info.schulden = bc.creditService:getCurrentOutstanding(farmId, bc.repository)
-            info.rahmen = bc.creditService:getBorrowerLimit(farmId, bc.repository)
-            info.einnahmen = bc.incomeTracker:getSafeAvgIncome(farmId)
         end
     end)
     return info
@@ -69,7 +81,6 @@ function P.block(farmId, jahr, laufend)
             if z.umsatz > 0 then
                 rows[#rows + 1] = row("hw_amt_r_ab_quote", { string.format("%.0f", b.schulden * 100 / z.umsatz) })
             end
-            rows[#rows + 1] = row("hw_amt_r_ab_rahmen", {}, { geld = b.rahmen or 0 })
         else
             rows[#rows + 1] = row("hw_amt_r_ab_keine_bank")
         end
@@ -83,7 +94,7 @@ function P.block(farmId, jahr, laufend)
 
     -- zwei Summen "durch Hofwirtschaft"
     local _, _, arten = HW.money.total(farmId, jahr)
-    local kosten, einnahmen = R.hwSummen(arten, P.AUSGESCHLOSSEN)
+    local kosten, einnahmen = R.hwSummen(P.hwArten(arten), P.AUSGESCHLOSSEN)
     rows[#rows + 1] = row("hw_amt_r_ab_hw")
     rows[#rows + 1] = row("hw_amt_r_ab_hw_kosten", {}, { geld = -kosten })
     rows[#rows + 1] = row("hw_amt_r_ab_hw_einnahmen", {}, { geld = einnahmen })

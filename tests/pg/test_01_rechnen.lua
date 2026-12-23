@@ -33,7 +33,6 @@ T.eq(R.waehle(liste, { "ruebenroder" }, "A", {}, erste), nil, "keine Kategorie -
 T.eq(R.waehle(liste, { "drescher" }, "A", { "a" }, erste).id, "b", "zuletzt Gezeigtes wird gemieden")
 T.eq(R.waehle(liste, { "schlepper" }, "A", { "c" }, erste).id, "c", "ist nur einer da, kommt er trotzdem")
 T.eq(R.waehle(liste, { "drescher" }, "D", {}, erste, function(e) return e.id ~= "a" end), nil, "Pruefung lehnt ab -> nil")
-T.eq(R.listenpreis({ preis = 100, partner = { { preis = 20 }, { preis = 5 } } }), 125, "Listenpreis mit Partnern")
 
 -- ------------------------------------------------------------------ P1/P2
 T.eq(R.kaufpreis(100000, 20), 80000, "Kaufpreis 20 Prozent Rabatt")
@@ -131,11 +130,16 @@ T.ok(not R.tierwohlMonat({ tierStunden = 0 }), "ohne Tiere kein Tierwohl-Monat")
 local monate = { { gut = true, schnitt = 10 }, { gut = true, schnitt = 20 }, { gut = false, schnitt = 50 } }
 b, ok = R.p9Praemie(monate, 6, 6000, 1); T.eq(b, 180, "P9: (10+20) * 6 Euro"); T.eq(ok, 2, "zwei gute Monate")
 b = R.p9Praemie({ { gut = true, schnitt = 1000 } }, 6, 6000, 1); T.eq(b, 6000, "P9 hoechstens 6.000")
-local zeilen = { [20] = { { statistic = "purchaseFuel", amount = -1000 }, { statistic = "wagePayment", amount = -50 } }, [25] = { { statistic = "purchaseFuel", amount = -500 } } }
-T.eq(R.kraftstoffKosten(zeilen, 14, 30), 1500, "nur purchaseFuel zaehlt, Vorzeichen egal"); T.eq(R.kraftstoffKosten(zeilen, 21, 30), 500, "Zeitraum")
+T.eq(R.dieselSumme({ [20] = 1000, [25] = 500.4 }, 14, 30), 1500, "Tankmonate im Fenster"); T.eq(R.dieselSumme({ [20] = 1000, [25] = 500 }, 21, 30), 500, "Zeitraum")
+T.eq(R.dieselSumme(nil, 1, 3), 0, "ohne Tanken 0")
+T.ok(R.tierwohlMonat({ tierStunden = 100, leerStroh = 2 }, 2), "bis 2 Stunden Mangel zaehlt noch"); T.ok(not R.tierwohlMonat({ tierStunden = 100, leerStroh = 2, leerFutter = 1 }, 2), "3 Stunden sind zu viel")
+T.eq(R.komma(1.25), "1,2", "Dezimalkomma"); T.eq(R.stundenText(1.5, 4), "1,5 / 4", "Stunden mit Komma")
+local nurNormal = R.kulturPool({ { name = "WHEAT" }, { name = "RICE" }, { name = "RICELONGGRAIN" }, { name = "SUGARCANE" }, { name = "GRAPE" },
+    { name = "PEA", useForFieldMissions = false }, { name = "REIS2", seedRequiredFieldType = 3 } })
+T.eq(table.concat(nurNormal, ","), "WHEAT", "Kultur-Pool nur mit normalen Ackerfruechten")
+T.eq(R.ziehung({ "WHEAT", "OAT" }, {}, nil, erste, function(n) return n == "WHEAT" end), "WHEAT", "spaete Ziehung: nur noch Saeebares")
+T.eq(R.ziehung({ "OAT" }, {}, nil, erste, function() return false end), "OAT", "geht gar nichts, wird trotzdem gezogen")
 T.eq(R.p11Erstattung(1500, 15, 5000, 1), 225, "P11 15 Prozent"); T.eq(R.p11Erstattung(100000, 15, 5000, 1), 5000, "P11 hoechstens 5.000")
 
 -- ------------------------------------------------------------------ Gleichzeitigkeit
-T.ok(R.leiheErlaubt("test", {}) and R.leiheErlaubt("test", { "kultur" }) and R.leiheErlaubt("kultur", { "test" }), "ein Test plus eine Kultur-Leihe")
-T.ok(not R.leiheErlaubt("test", { "test" }) and not R.leiheErlaubt("kultur", { "kultur" }), "keine zwei gleicher Art")
 T.ok(R.vorwarnung(10, 9) and not R.vorwarnung(10, 8) and not R.vorwarnung(10, 10), "Vorwarnung genau einen Monat vorher")

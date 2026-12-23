@@ -177,7 +177,7 @@ T.ok(FinanceStats.statNameToIndex.statisticFieldLease == nil, "ohne FieldLeasing
 HW.plan.set(1, "btr_zahlweise", "jaehrlich")
 zumJanuar(); Stub.nextMonth(1)
 T.ok(not T.logHas("wirft"), "ohne FieldLeasing kein Fehler im Monatslauf")
-T.eq(#HWBtr.Menu.bankRows(1), 1, "ohne FieldLeasing nur der Versicherungs-Hinweis, keine Pacht-Zeilen")
+T.eq(#HWBtr.Menu.bankRows(1), 2, "ohne FieldLeasing nur Versicherungs-Hinweis und Wetterzeile, keine Pacht-Zeilen")
 T.eq(summeStat("statisticFieldLease"), 0, "ohne FieldLeasing keine Pacht")
 
 -- Vorgabe ohne Schalter: V3 ist aus, FieldLeasing wird nicht angefasst, nichts haengt davon ab

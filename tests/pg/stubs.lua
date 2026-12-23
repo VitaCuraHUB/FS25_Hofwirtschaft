@@ -88,6 +88,31 @@ function Stub.loadRT()
         for _, v in ipairs(self.vehicles) do v:delete() end
         self.vehicles = {}
     end
+    -- wie instances/Scheme.lua: nach dem Laden stehen die Fahrzeuge nur als IDs im Programm
+    function E.RTScheme:checkPendingVehicles()
+        if self.pendingVehicleUniqueIds ~= nil then
+            for i = #self.pendingVehicleUniqueIds, 1, -1 do
+                local vehicle = g_currentMission.vehicleSystem:getVehicleByUniqueId(self.pendingVehicleUniqueIds[i])
+                if vehicle ~= nil then
+                    table.remove(self.pendingVehicleUniqueIds, i)
+                    table.insert(self.vehicles, vehicle)
+                end
+            end
+            if #self.pendingVehicleUniqueIds == 0 then self.pendingVehicleUniqueIds = nil end
+        end
+    end
+
+    -- wie events/SchemePayoutEvent.lua (ohne Netz): RedTapes eigene Programm-Auszahlung
+    E.RTSchemePayoutEvent = {}
+    local pm = { __index = E.RTSchemePayoutEvent }
+    function E.RTSchemePayoutEvent.new(scheme, farmId, amount)
+        return setmetatable({ scheme = scheme, farmId = farmId, amount = amount }, pm)
+    end
+    function E.RTSchemePayoutEvent:run(connection)
+        local farm = g_farmManager:getFarmById(self.farmId)
+        farm.money = farm.money + self.amount
+        Stub.pg.ausgezahlt = (Stub.pg.ausgezahlt or 0) + self.amount
+    end
 
     -- Programm-System
     local ss = E.RTSchemeSystem
@@ -130,6 +155,7 @@ end
 
 -- Shop, Mod-Verzeichnisse, Flaechen, Fruechte
 g_modNameToDirectory = { FS25_testmod = "mods/FS25_testmod/" }
+function g_storeManager:getItems() return {} end
 g_farmlandManager = { farmlands = {} }
 g_fruitTypeManager = { fruitTypes = {}, nameToFruitType = {} }
 g_currentMission.vehicleSystem = { getVehicleByUniqueId = function(_, uid)
@@ -161,25 +187,55 @@ function Stub.pgFlaechen(farmId, liste)
     end
 end
 
--- Leihliste als virtuelle Datei (so wie loadXMLFile der Attrappe sie liest)
-function Stub.pgLeihliste(eintraege, paket)
-    local path = getUserProfileAppPath() .. "modSettings/FS25_Hofwirtschaft/leihliste.xml"
-    local d = { ["leihliste#paket"] = paket or "6" }
-    for i, e in ipairs(eintraege) do
-        local k = string.format("leihliste.eintrag(%d)", i - 1)
-        d[k] = true
-        d[k .. "#id"], d[k .. "#kategorie"], d[k .. "#stufen"] = e.id, e.kategorie, e.stufen or "DCBA"
-        d[k .. "#mod"], d[k .. "#datei"], d[k .. "#marke"], d[k .. "#name"] = e.mod or "", e.datei, e.marke or "", e.name or e.id
-        d[k .. "#preis"] = e.preis or 0
-        d[k .. "#selbstfahrer"] = e.selbstfahrer and "true" or "false"
-        for j, p in ipairs(e.partner or {}) do
-            local pk = string.format("%s.partner(%d)", k, j - 1)
-            d[pk] = true
-            d[pk .. "#mod"], d[pk .. "#datei"], d[pk .. "#name"], d[pk .. "#preis"], d[pk .. "#fuer"] = p.mod or "", p.datei, p.name or p.datei, p.preis or 0, p.fuer or "alle"
-        end
+-- Fertige Leihliste fuer Ablauf-Tests: ersetzt den Aufbau aus dem Haendler (den prueft test_06 echt).
+-- Nach reloadMod und vor Stub.start() aufrufen.
+function Stub.pgListe(eintraege)
+    local function pfad(mod, datei)
+        if mod == nil or mod == "" then return datei end
+        return (g_modNameToDirectory[mod] or (mod .. "/")) .. datei
     end
-    VFS[path] = d
-    return path
+    PGL.ausHaendlerbestand = function()
+        local liste = {}
+        for _, e in ipairs(eintraege) do
+            local n = { id = e.id, kategorie = e.kategorie, stufen = e.stufen or "DCBA", mod = e.mod or "", datei = e.datei,
+                pfad = pfad(e.mod, e.datei), marke = e.marke or "", name = e.name or e.id, preis = e.preis or 0,
+                selbstfahrer = e.selbstfahrer == true, fruechte = e.fruechte, partner = {} }
+            for _, p in ipairs(e.partner or {}) do
+                n.partner[#n.partner + 1] = { pfad = pfad(p.mod, p.datei), datei = p.datei, name = p.name or p.datei,
+                    preis = p.preis or 0, fuer = p.fuer or "alle", fruechte = p.fruechte }
+            end
+            liste[#liste + 1] = n
+        end
+        return liste, {}
+    end
+end
+
+-- Haendlerbestand fuer den echten Listenaufbau. item: { pfad, kat = { "TRACTORSM" }, preis, name, marke (Index),
+-- ps, combos = { { xmlFilename = pfad } }, mod = "FS25_x", fruechte = "WHEAT BARLEY" (in der XML) }
+function Stub.pgHaendler(eintraege)
+    StoreSpecies = { VEHICLE = 1, PLACEABLE = 2 }
+    StoreItemUtil = { loadSpecsFromXML = function(item) end }
+    g_brandManager = { indexToBrand = { [1] = { title = "Claas" }, [2] = { title = "Fendt" }, [3] = { title = "Grimme" } } }
+    local items = {}
+    g_storeManager.items = {}
+    for i, o in ipairs(eintraege) do
+        local base = o.mod ~= nil and ("mods/" .. o.mod .. "/") or ""
+        local item = { species = o.art or 1, showInStore = o.versteckt ~= true, isBundleItem = false, categoryNames = o.kat,
+            price = o.preis, name = o.name, brandIndex = o.marke, xmlFilename = o.pfad, isMod = o.mod ~= nil,
+            customEnvironment = o.mod, baseDir = base, specs = { power = o.ps, combinations = o.combos or {} } }
+        items[i] = item
+        g_storeManager.items[o.pfad] = item
+        if o.fruechte ~= nil then VFS[o.pfad] = { ["vehicle.cutter#fruitTypes"] = o.fruechte } end
+    end
+    function g_storeManager:getItems() return items end
+    function g_storeManager:getIsItemUnlocked(item) return true end
+    function g_storeManager:getItemsByCombinationData(c)
+        local out = {}
+        for _, it in ipairs(items) do
+            if c.xmlFilename == it.xmlFilename then out[#out + 1] = { storeItem = it } end
+        end
+        return out
+    end
 end
 
 -- Kern-Dienst HW.vehicles.buyLoan nachgebaut (der echte kommt vom Kern, siehe scripts/programme/KERN-WUNSCH.md)

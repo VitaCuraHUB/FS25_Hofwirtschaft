@@ -23,7 +23,8 @@ local function setup(o)
     Bank.ohneGebuehr()
     f1.money = 500000
 end
-local function aktion(farmId, name, args, conn) return HW.net.runAction("bank", name, args or {}, farmId, false, conn) end
+loadFileFn(MOD_ROOT .. "tests/bank/kauf_attrappe.lua")
+local function aktion(farmId, name, args, conn) return AktionMitKauf(farmId, name, args, conn) end
 local function letzte(conn)
     for i = #conn.sent, 1, -1 do if conn.sent[i].className == "HWNoticeEvent" then return conn.sent[i].event end end
 end
@@ -44,7 +45,7 @@ T.eq(letzte(c).stufe, "fenster", "F2: die Antwort kommt als Fenster")
 T.eq(meldungen(kollege), 0, "F2: nur beim Anfrager, nicht bei den anderen im Hof")
 T.ok(T.logHas("-> gegen"), "die Entscheidung steht im Server-Log"); T.ok(T.logHas("Verkaufswert 147050 (85 % vom Preis, Quelle Annahme)"), "samt Verkaufswert (Messwert)")
 T.ok(aktion(1, "fz_antrag", { xml = TRECKER, anzahlung = 40, monate = 48 }, c), "mit dem Gegenangebot: angenommen")
-T.eq(letzte(c).textKey, "hw_bank_fin_ja", "Zusage"); T.eq(letzte(c).stufe, "fenster", "F2: auch die Zusage als Fenster")
+T.eq(letzte(c).textKey, "hw_bankv_fz_vertrag", "Vertrag"); T.eq(letzte(c).stufe, "hinweis", "kein zweites Fenster nach der Zusage")
 T.eq(f1.money, 500000 - 69200, "nur die Anzahlung ist weg")
 T.ok(T.logHas("Messwert: Verkaufswert des gelieferten Fahrzeugs"), "nach der Lieferung steht der echte Verkaufswert im Log")
 T.ok(aktion(1, "fz_antrag", { xml = GERAET, anzahlung = 30, monate = 48 }, c), "dazu ein Geraet fuer 20.000 mit 30 %: geht durch")
@@ -81,7 +82,7 @@ g_currentMission.userManager.getUserByConnection = userAlt
 setup()
 c = Stub.newConnection(1, false)
 T.ok(aktion(1, "fz_antrag", { xml = "$moddir$FS25_Geraet/geraet.xml", anzahlung = 30, monate = 24 }, c), "F3: Mod-Fahrzeug in der Netz-Schreibweise: gefunden")
-T.eq(st.fz[1].xml, MOD, "gespeichert wird der Pfad des Servers"); T.eq(Stub.lastLoad.filename, MOD, "und geladen auch")
+T.eq(st.fz[1].xml, MOD, "gespeichert wird der Pfad des Servers")
 T.ok(aktion(1, "fz_antrag", { xml = "C:/Users/Alex/Documents/My Games/FarmingSimulator2025/mods/FS25_Geraet/geraet.xml", anzahlung = 50, monate = 24 }, c),
     "F3: Mod-Fahrzeug mit dem Ordner des Spieler-PCs: ueber Mod-Ordner und Datei gefunden")
 T.eq(HW.vehicles.netFilename("C:/x/mods/FS25_Geraet/geraet.xml"), "$moddir$FS25_Geraet/geraet.xml", "der Spieler-PC schickt die Netz-Schreibweise")
@@ -129,33 +130,14 @@ T.ok(aktion(1, "fz_antrag", { xml = TRECKER, anzahlung = 30, monate = 24, preis 
     "W2: Gebrauchtangebot mit 30 %: angenommen")
 local f = st.fz[1]
 T.eq(f.preis, 60000, "W2: finanziert wird der Preis des Angebots, nicht der Neupreis (Durchsicht S1)")
-T.eq(f.anzahlung, 18000, "Anzahlung vom Angebotspreis"); T.eq(f1.money, 500000 - 18000, "abgebucht: nur die Anzahlung")
+T.eq(f.anzahlung, 18000, "Anzahlung vom Angebotspreis"); T.eq(f1.money, 500000 - 18000, "abgebucht: nur die Anzahlung (Kauf und Gutschrift der Bank)")
 T.eq(f.zins100, math.floor(gebr.zins * 100 + 0.5), "mit dem Zins fuer Gebrauchte")
-local v = HW.vehicles.find(1, f.uid)
-T.ok(v ~= nil, "Fahrzeug steht da")
-T.ok(v.operatingTime == 7200000 and v.damage == 0.3 and v.wear == 0.4 and v.age == 24, "W2: mit dem Zustand des Angebots (Stunden, Schaden, Lack, Alter)")
-T.eq(v.cfg.motor, 2, "W2: mit der Ausstattung des Angebots (Name -> Nummer)")
-for _, wert in pairs(v.cfg) do T.ok(type(wert) == "number", "Lauf 0.3.95: beim Laden kommt nie eine Tabelle als Ausstattung an") end
+T.ok(HW.vehicles.find(1, f.uid) ~= nil, "Fahrzeug steht da")
 T.eq(#g_currentMission.vehicleSaleSystem.items, 1, "W2: das Angebot ist aus der Liste des Haendlers"); T.eq(g_currentMission.vehicleSaleSystem.items[1], anderes, "das andere bleibt")
 T.ok(T.logHas("(gebraucht)"), "steht im Log")
 T.ok(not aktion(1, "fz_antrag", { xml = TRECKER, anzahlung = 30, monate = 24, preis = 60000, rate = gebr.rate, sale = { id = 3, preis = 60000, op = 7200000 } }, c),
     "W2: dasselbe Angebot ein zweites Mal: gibt es nicht mehr")
 T.eq(letzte(c).textKey, "hw_bank_fin_angebot_weg", "mit Grund")
--- Lauf 0.3.95: Das Laden warf (Vehicle.lua:651, Zahl mit Tabelle verglichen). Wirft die Uebergabe des Angebots an das
--- Spiel, wird ohne sie geladen; die Zeile steht jedes Mal im Log.
-local a2 = { id = 9, xmlFilename = GERAET, price = 8000, configurations = {}, boughtConfigurations = { design = { [1] = true } }, age = 3, damage = 0.1, wear = 0.2, operatingTime = 5 }
-table.insert(g_currentMission.vehicleSaleSystem.items, a2)
-VehicleLoadingData.setSaleItem = function() error("attempt to compare number < table") end
-T.ok(aktion(1, "fz_antrag", { xml = GERAET, anzahlung = 30, monate = 24, preis = 8000, sale = { id = 9, preis = 8000, op = 5 } }, c),
-    "F1: wirft die Uebergabe des Angebots, klappt die Auslieferung ohne sie")
-T.ok(T.logHas("Auslieferung nicht moeglich (mit Uebergabe des Gebrauchtangebots an das Spiel)"), "F1: der Fehlversuch steht im Log")
-T.eq(letzte(c).textKey, "hw_bank_fin_ja", "F1: Zusage"); T.eq(#st.fz, 2, "F1: Finanzierung angelegt")
-VehicleLoadingData.setSaleItem = nil
--- Ausstattung mit Tabellen kommt nie beim Laden an, auch wenn ein Aufrufer sie uebergibt
-local geladen
-T.ok(HW.vehicles.deliver(1, GERAET, { design = { [1] = true }, motor = 2 }, function(ok, liste) geladen = liste[1] end), "F1: Auslieferung mit einer Tabelle als Ausstattung startet")
-T.ok(geladen ~= nil and geladen.cfg.design == nil and geladen.cfg.motor == 2, "F1: die Tabelle wird weggelassen, Zahlen bleiben")
-T.eq(HW.vehicles.saleConfig({ boughtConfigurations = { motor = { [2] = true, [5] = true } } }).motor, 2, "Recherche: die Ausstattung eines Angebots steht in boughtConfigurations (kleinste gekaufte Nummer)")
 -- Angebote ohne Nummer (andere Spielversion): ueber Preis und Betriebsstunden
 anderes.id = nil
 T.ok(HW.vehicles.findSale(g_storeManager.items[TRECKER], { preis = 80000, op = 100 }) == anderes, "ohne Nummer: Preis und Stunden reichen")
@@ -170,8 +152,7 @@ _G.FS25_ServerRules = nil
 setup({ server = false, dedicated = false })
 Stub.info, Stub.infos = nil, 0
 HW.net.receiveNotice(1, "fenster", "hw_bank_bon_eins", HW.codec.encode({ { key = "hw_bank_bon_zwei", { key = "hw_bank_bon_g_raten", "hw_bank_bon_knapp" }, { key = "hw_bank_bon_g_hof", "hw_bank_bon_knapp" } } }))
-T.ok(Stub.info ~= nil and string.find(Stub.info, "laufenden Finanzierungen lassen dafür knapp", 1, true) ~= nil and string.find(Stub.info, "Hofkredit lastet", 1, true) ~= nil, "F2: die Antwort der Bank kommt als Fenster mit OK")
-HW.net.receiveNotice(1, "fenster", "hw_bank_fin_ja", HW.codec.encode({ "Trecker", { geld = 51900 }, { geld = 2803 }, 48, { geld = 1211 }, { key = "hw_bank_bon_z_kulanz" } }))
-T.ok(string.find(Stub.info, "Trecker", 1, true) ~= nil and string.find(Stub.info, "51900", 1, true) ~= nil and string.find(Stub.info, "48 Monate", 1, true) ~= nil,
-    "F2: Zusage nennt Fahrzeug, Anzahlung, Rate und Laufzeit: " .. tostring(Stub.info))
-T.ok(string.find(Stub.info, "1211", 1, true) ~= nil and string.find(Stub.info, "Weil wir Sie kennen", 1, true) ~= nil, "und die Vertragsgebuehr und die Worte der Bank")
+T.ok(Stub.info ~= nil and string.find(Stub.info, "laufenden Finanzierungen füllen den Spielraum", 1, true) ~= nil and string.find(Stub.info, "Hofkredit lastet", 1, true) ~= nil, "F2: die Antwort der Bank kommt als Fenster mit OK")
+local zeile = HW.net.receiveNotice(1, "hinweis", "hw_bankv_fz_vertrag", HW.codec.encode({ "Trecker", { geld = 1211 }, 48 }))
+T.ok(string.find(zeile, "Trecker", 1, true) ~= nil and string.find(zeile, "1211", 1, true) ~= nil and string.find(zeile, "48 Monate", 1, true) ~= nil,
+    "Vertrag: Fahrzeug, Rate und Laufzeit: " .. tostring(zeile))

@@ -117,13 +117,12 @@ local function capRemaining(farmId, jahr, leitplanke)
     return math.max(0, max - used)
 end
 
--- S: bucht betrag (negativ = Kosten) auf den Hof. Liefert den wirklich gebuchten Betrag (0 = nichts).
-function M.book(farmId, betrag, art)
+local function buche(farmId, betrag, art, rueck)
     if not HW.isServer() then
         HW.warnOnce("bookclient", "HW.money.book wurde auf einem Client gerufen (" .. tostring(art) .. ") - ignoriert")
         return 0
     end
-    if HW.state() ~= "normal" then return 0 end
+    if not rueck and HW.state() ~= "normal" then return 0 end
     local def = M.kinds[art]
     if def == nil then
         HW.warnOnce("bookkind:" .. tostring(art), "unbekannte Geld-Art: " .. tostring(art))
@@ -132,16 +131,22 @@ function M.book(farmId, betrag, art)
     if type(betrag) ~= "number" or betrag ~= betrag or farmId == nil or farmId == 0 then return 0 end
     betrag = betrag >= 0 and math.floor(betrag + 0.5) or -math.floor(-betrag + 0.5)
     if betrag == 0 then return 0 end
+    -- ein geloeschter Hof: addMoney kehrt im Spiel still zurueck, die Buchung waere nur scheinbar geschehen
+    if g_farmManager ~= nil and g_farmManager:getFarmById(farmId) == nil then
+        HW.warnOnce("bookfarm:" .. tostring(farmId), "Hof " .. tostring(farmId) .. " gibt es nicht - nichts gebucht (" .. art .. ")")
+        return 0
+    end
 
     local jahr = HW.yearOf()
-    if def.leitplanke ~= nil then
+    local leitplanke = not rueck and def.leitplanke or nil
+    if leitplanke ~= nil then
         local size = math.abs(betrag)
-        if def.leitplanke == "bussgeld" then
+        if leitplanke == "bussgeld" then
             size = math.min(size, HW.settings.get("core", "bussgeldMax") or size)
         end
-        size = math.min(size, capRemaining(farmId, jahr, def.leitplanke))
+        size = math.min(size, capRemaining(farmId, jahr, leitplanke))
         if size <= 0 then
-            HW.log("core", string.format("Leitplanke %s erreicht: Hof %s, %s wird nicht gebucht", def.leitplanke, tostring(farmId), art))
+            HW.log("core", string.format("Leitplanke %s erreicht: Hof %s, %s wird nicht gebucht", leitplanke, tostring(farmId), art))
             return 0
         end
         betrag = betrag < 0 and -size or size
@@ -163,22 +168,36 @@ function M.book(farmId, betrag, art)
         return 0
     end
 
-    if def.leitplanke ~= nil then
+    if leitplanke ~= nil then
         M.deckel[farmId] = M.deckel[farmId] or {}
         M.deckel[farmId][jahr] = M.deckel[farmId][jahr] or {}
-        M.deckel[farmId][jahr][def.leitplanke] = (M.deckel[farmId][jahr][def.leitplanke] or 0) + math.abs(betrag)
+        M.deckel[farmId][jahr][leitplanke] = (M.deckel[farmId][jahr][leitplanke] or 0) + math.abs(betrag)
     end
-    local s = M.sammel[farmId]
-    if s == nil then
-        s = { summe = 0, posten = 0 }
-        M.sammel[farmId] = s
+    -- in die Sammelmeldung kommt nur, was der Monatswechsel selbst bucht (nicht Kaeufe, Auszahlungen, Klicks)
+    if HW.monthRun ~= nil and (HW.monthRun.running or 0) > 0 then
+        local s = M.sammel[farmId]
+        if s == nil then
+            s = { summe = 0, posten = 0 }
+            M.sammel[farmId] = s
+        end
+        s.summe = s.summe + betrag
+        s.posten = s.posten + 1
     end
-    s.summe = s.summe + betrag
-    s.posten = s.posten + 1
     M.jahr[farmId] = M.jahr[farmId] or {}
     M.jahr[farmId][jahr] = M.jahr[farmId][jahr] or {}
     M.jahr[farmId][jahr][art] = (M.jahr[farmId][jahr][art] or 0) + betrag
     return betrag
+end
+
+-- S: bucht betrag (negativ = Kosten) auf den Hof. Liefert den wirklich gebuchten Betrag (0 = nichts).
+function M.book(farmId, betrag, art)
+    return buche(farmId, betrag, art, false)
+end
+
+-- S: Rueckbuchung eines Vorschusses (Kauf abgebrochen): ohne Zustandspruefung und ohne Jahresdeckel, damit das
+-- Geld auch zurueckkommt, wenn die Mod inzwischen ruht oder abgebaut wird. NUR fuer den Vorschuss.
+function M.bookRueck(farmId, betrag, art)
+    return buche(farmId, betrag, art, true)
 end
 
 -- ------------------------------------------------------------------ gemeinsamer Bussgeld-Jahresdeckel
@@ -243,37 +262,58 @@ function M.installChargeHook()
             if a == 0 then return end        -- ganz erlassen: nichts ans Spiel geben
         end
         return orig(self, a, farmId, moneyType, ...)
-    end, { label = "g_currentMission.addMoney" })
+    end, { label = "g_currentMission.addMoney", lean = true })
     M.charge.installed = ok == true
     return M.charge.installed
 end
 
--- S: Sammelzeile je Hof ausgeben und Monatszaehler leeren (HWMonth ruft das am Ende des Monatslaufs)
+-- S: die EINE Sammelmeldung je Hof ausgeben und die Monatszaehler leeren (HWMonth ruft das am Ende des Monatslaufs).
+-- Argumente: Summe, Posten, bis zu zwei Zeilen { {key, args, rot} }, weitere Zeilen, weitere neue Hinweise
+M.SAMMEL_ZEILEN = 2
 function M.flushSammel()
-    local done = {}
-    -- die Einzel-Hinweise der Module ("sammel") gehen als stille Zeilen in die Uebersicht, ohne Einblendung
-    for farmId, list in pairs(HW.notices.sammel) do
-        for _, n in ipairs(list) do
-            if HW.net ~= nil then HW.net.sendNotice(farmId, "info", n.textKey, n.args) end
+    local farms, seen = {}, {}
+    for _, map in ipairs({ HW.sammelListe, M.sammel, HW.noteStore.monatNeu }) do
+        for farmId in pairs(map) do
+            if not seen[farmId] then
+                seen[farmId] = true
+                farms[#farms + 1] = farmId
+            end
         end
     end
-    for farmId, s in pairs(M.sammel) do
-        if s.posten > 0 and HW.net ~= nil then
-            HW.net.sendNotice(farmId, "sammel", "hw_core_sammelzeile", { s.summe, s.posten })
-            done[#done + 1] = { farmId = farmId, summe = s.summe, posten = s.posten }
+    table.sort(farms)
+    local done = {}
+    for _, farmId in ipairs(farms) do
+        local lines = HW.sammelListe[farmId] or {}
+        local s = M.sammel[farmId] or { summe = 0, posten = 0 }
+        local neu = HW.noteStore.monatNeu[farmId] or 0
+        if HW.net ~= nil and ((s.posten > 0 and s.summe ~= 0) or #lines > 0 or neu > 0) then
+            local zeigen = {}
+            for _, rot in ipairs({ true, false }) do
+                for _, n in ipairs(lines) do
+                    if n.rot == rot and #zeigen < M.SAMMEL_ZEILEN then zeigen[#zeigen + 1] = n end
+                end
+            end
+            for _, n in ipairs(lines) do HW.net.sendNotice(farmId, "info", n.key, n.args) end
+            HW.net.sendNotice(farmId, "sammel", "hw_core_sammelzeile", { s.summe, s.posten, zeigen, #lines - #zeigen, neu })
+            done[#done + 1] = { farmId = farmId, summe = s.summe, posten = s.posten, zeilen = #lines }
         end
     end
     M.sammel = {}
-    HW.notices.sammel = {}
+    HW.sammelListe = {}
+    HW.noteStore.monatNeu = {}
     return done
 end
 
 -- S: Summen "durch Hofwirtschaft" fuer ein Jahr -> kosten (positiv), einnahmen, je Art
 function M.total(farmId, jahr)
     local kosten, einnahmen = 0, 0
-    local arten = (M.jahr[farmId] or {})[jahr] or {}
-    for _, v in pairs(arten) do
-        if v < 0 then kosten = kosten - v else einnahmen = einnahmen + v end
+    local arten = {}
+    for art, v in pairs((M.jahr[farmId] or {})[jahr] or {}) do
+        -- Reste des Probe-Moduls aus Testversionen zaehlen in der fertigen Version nicht (ab-14)
+        if M.kinds[art] ~= nil or string.sub(art, 1, 6) ~= "probe_" then
+            arten[art] = v
+            if v < 0 then kosten = kosten - v else einnahmen = einnahmen + v end
+        end
     end
     return kosten, einnahmen, arten
 end
@@ -303,12 +343,13 @@ function M.installTextHook()
             end
         end
         return orig(self, text, modEnv)
-    end, { label = "I18N.getText" })
+    end, { label = "I18N.getText", lean = true })
 end
 
 -- RT-Steuer: eigene Statistiken einordnen, damit kein "Uncategorised" im Log steht.
 -- Besitzer "guard": die Einordnung gilt auch, wenn HW ruht (alte Zeilen bleiben in RTs Steuerliste).
-M.NEUTRAL_FREMD = { bankLoanPrincipal = true }
+-- hwProbeGutschrift: Restzeilen der Testversionen 0.4.x in alten Steuerlisten
+M.NEUTRAL_FREMD = { bankLoanPrincipal = true, hwProbeGutschrift = true }
 
 function M.installTaxHook()
     local tax = HW.access.env(HW.access.RT, "RTTaxSystem")

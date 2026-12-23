@@ -128,7 +128,7 @@ do
     -- Schwaeche aus der Gegenpruefung: KEIN grosser Trecker mit 50 % Anzahlung, auch nicht fuer den neuen Hof
     r = pruefe{ preis = 100000, pct = 50, monate = 48, stufe = 1, n = 50, H = 0, umsatz = 0 }
     ist(r, "nein", nil, nil, "C6: neuer schuldenfreier Hof ohne Einnahmen - Trecker 100.000 auch mit 50 % nein")
-    gruende(r, "ausweg_gross", "gross", "C6: Gruende kleines Geschaeft zu teuer und Groesse"); T.eq(r.knapp, false, "C6: nicht 'knapp'")
+    gruende(r, "ausweg_gross", nil, "C6: nur die Einnahmen fehlen - die Rate passte, also nicht zusaetzlich 'zu gross'"); T.eq(r.knapp, false, "C6: nicht 'knapp'")
     r = pruefe{ preis = 235000, pct = 50, monate = 60, stufe = 2, n = 55, H = 0, umsatz = 0 }
     ist(r, "nein", nil, nil, "C7: Trecker 235.000 mit 50 % nein")
     r = pruefe{ preis = 60000, pct = 50, monate = 48, stufe = 2, n = 55, H = 0, umsatz = 0 }

@@ -3,6 +3,8 @@
 -- hwStatus, hwDump <modul>, hwSet <baustein> an|aus, hwTest <modul> <fall>, hwAbbau stehen.
 -- hwTest <modul> selbst ruft selfTest des Moduls; jeder andere Fall geht als onAction(farmId, "test", {fall}, true) ans Modul.
 -- hwMonat [n] = Zeitraffer bis zum n-ten Monatswechsel (HWMonth.startFastForward), hwMonat 0 stoppt ihn.
+-- Testfaelle, Selbsttest, Zeitraffer und das Abschalten der Einfuehrung gibt es NUR in Testversionen (HW.isTestVersion);
+-- in fertigen Versionen sind hwTest und hwMonat gar nicht erst angemeldet.
 -- G0 Punkt 11: Auf Alex' Client oeffnet sich die Konsole NICHT. Deshalb gibt es jede dieser Aktionen als
 -- Zeile im Reiter "Verwaltung" der Menueseite (HWMenu.lua); die Konsolenbefehle bleiben als Zweitweg.
 
@@ -56,6 +58,10 @@ function C.run(name, args, farmId, isAdmin, connection)
     end
     if not isAdmin then
         return reply(connection, farmId, { "Nur fuer Admins." })
+    end
+    if not HW.isTestVersion() and (name == "test" or name == "monat" or name == "zeitraffer"
+        or (name == "wert" and tostring(args[2]) == "introMonate")) then
+        return reply(connection, farmId, { "Diese Funktion gibt es nur in Testversionen." })
     end
     if name == "status" then
         return reply(connection, farmId, C.status())
@@ -129,8 +135,10 @@ function C.register()
     addConsoleCommand("hwStatus", "Hofwirtschaft: Zustand, Module, Haken", "cmdStatus", C)
     addConsoleCommand("hwDump", "Hofwirtschaft: Zustand eines Moduls. Aufruf: hwDump <modul>", "cmdDump", C)
     addConsoleCommand("hwSet", "Hofwirtschaft: Baustein schalten. Aufruf: hwSet <baustein> an|aus", "cmdSet", C)
-    addConsoleCommand("hwTest", "Hofwirtschaft: Testfall ausloesen. Aufruf: hwTest <modul> <fall>", "cmdTest", C)
-    addConsoleCommand("hwMonat", "Hofwirtschaft: Zeitraffer bis zum n-ten Monatswechsel, 0 = stoppen. Aufruf: hwMonat [n]", "cmdMonat", C)
+    if HW.isTestVersion() then
+        addConsoleCommand("hwTest", "Hofwirtschaft: Testfall ausloesen. Aufruf: hwTest <modul> <fall>", "cmdTest", C)
+        addConsoleCommand("hwMonat", "Hofwirtschaft: Zeitraffer bis zum n-ten Monatswechsel, 0 = stoppen. Aufruf: hwMonat [n]", "cmdMonat", C)
+    end
     addConsoleCommand("hwAbbau", "Hofwirtschaft: Abbau vor dem Entfernen der Mod. Aufruf: hwAbbau ja", "cmdAbbau", C)
     C.registered = true
     return true

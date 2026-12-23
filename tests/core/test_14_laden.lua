@@ -4,6 +4,15 @@ local function setup(o)
     o = o or {}
     o.afterCore = function() P = Stub.probeModule(o.extra); HW.registerModule(P) end
     reloadMod(o)
+    -- die Elemente des Finanzierungsfensters, die die allgemeine Attrappe nicht kennt
+    local orig = g_gui.loadGui
+    g_gui.loadGui = function(self, path, name, frame)
+        orig(self, path, name, frame)
+        if name ~= "HWFinanzDialog" or Stub.dialogLoadSilent then return end
+        local function el() return { setText = function(e, t) e.text = t end, setDisabled = function(e, d) e.disabled = d end } end
+        for i = 1, 7 do frame["hwfL" .. i], frame["hwfW" .. i] = el(), el() end
+        frame.hwfHint, frame.hwfAnswer = el(), el()
+    end
     Stub.start()
 end
 local XML = "data/vehicles/test/traktor.xml"
@@ -37,12 +46,12 @@ T.eq(btn.disabled, false, "Gebrauchtangebot: Finanzierung moeglich"); T.eq(btn.v
 Stub.toServer, Stub.dialog, g_gui.shown = {}, nil, nil
 btn.onClickCallback()
 T.eq(g_gui.shown, "HWFinanzDialog", "Klick oeffnet das Finanzierungsfenster")
-T.eq(HW.shop.dialog.hwfPrice.text, "Kaufpreis 61000 EUR", "mit dem Preis des Angebots, nicht dem Neupreis")
-T.ok(string.find(HW.shop.dialog.hwfLine6.text, "Gebrauchtangebot", 1, true) ~= nil, "Hinweis: Gebrauchtangebot, etwas mehr Zins")
+T.eq(HW.shop.dialog.hwfW1.text, "61000 EUR", "mit dem Preis des Angebots, nicht dem Neupreis")
+T.ok(string.find(HW.shop.dialog.hwfHint.text, "Gebrauchtangebot", 1, true) ~= nil, "Hinweis: Gebrauchtangebot, etwas mehr Zins")
 HW.shop.dialog:onClickOk()
 local gebr = HW.codec.decode(Stub.toServer[1].event.argText)
 T.ok(type(gebr.sale) == "table" and gebr.sale.id == 7 and gebr.sale.preis == 61000 and gebr.sale.op == 3600000, "Antrag nennt Angebot, Preis und Betriebsstunden")
-T.eq(next(gebr.cfg), nil, "die Ausstattung kommt beim Gebrauchten vom Server, nicht aus dem Fenster"); T.eq(gebr.preis, 61000, "gezeigter Preis reist mit")
+T.eq(gebr.cfg.motor, 2, "die Ausstattung des Kauffensters reist auch beim Gebrauchten mit (Aufruestung)"); T.eq(gebr.preis, 61000, "gezeigter Preis reist mit")
 screen:setStoreItem(item, nil, { id = 8 })
 Stub.toServer, Stub.dialog, g_gui.shown = {}, nil, nil
 btn.onClickCallback()
@@ -68,20 +77,19 @@ Stub.toServer = {}
 btn.onClickCallback()
 T.eq(g_gui.shown, "HWFinanzDialog", "Knopf oeffnet das Finanzierungsfenster")
 local dlg = HW.shop.dialog
-T.eq(dlg.hwfTitle.text, "Fahrzeug finanzieren: Testtraktor", "Titel nennt das Fahrzeug"); T.eq(dlg.hwfPrice.text, "Kaufpreis 100000 EUR", "Kaufpreis")
+T.eq(dlg.hwfTitle.text, "Fahrzeug finanzieren: Testtraktor", "Titel nennt das Fahrzeug"); T.eq(dlg.hwfW1.text, "100000 EUR", "Kaufpreis")
 T.eq(#dlg.hwfAnz.texts, 2, "Auswahlfeld Anzahlung"); T.eq(dlg.hwfAnz.texts[2], "20 % (20000 EUR)", "in Prozent und Euro")
 T.eq(#dlg.hwfLz.texts, 2, "Auswahlfeld Laufzeit"); T.eq(dlg.hwfLz.texts[2], "48 Monate", "in Monaten")
-T.eq(dlg.hwfLine1.text, "Jetzt von deinem Konto: 0 EUR", "Start: 0 % Anzahlung")
-T.eq(dlg.hwfLine2.text, "Die Bank bezahlt den Händler: 100000 EUR", "die Bank zahlt alles")
-local zinsVor, rateVor, gesamtVor = dlg.hwfLine3.text, dlg.hwfLine4.text, dlg.hwfLine5.text
+T.eq(dlg.hwfW2.text, "20000 EUR", "Start: 20 % Anzahlung"); T.eq(dlg.hwfW3.text, "80000 EUR", "die Bank zahlt den Rest")
+local zinsVor, rateVor, gesamtVor = dlg.hwfW5.text, dlg.hwfW4.text, dlg.hwfW7.text
+dlg:onChangeAnz(1)
+T.eq(dlg.hwfW2.text, "0 EUR", "Anzahlung geaendert: Betrag aendert sich")
+T.ok(dlg.hwfW5.text ~= zinsVor, "der Zins aendert sich mit: " .. dlg.hwfW5.text)
+T.ok(dlg.hwfW4.text ~= rateVor, "die Monatsrate aendert sich mit: " .. dlg.hwfW4.text)
 dlg:onChangeAnz(2)
-T.eq(dlg.hwfLine1.text, "Jetzt von deinem Konto: 20000 EUR", "Anzahlung geaendert: Betrag vom Konto aendert sich")
-T.ok(dlg.hwfLine3.text ~= zinsVor, "der Zins aendert sich mit: " .. dlg.hwfLine3.text)
-T.ok(dlg.hwfLine4.text ~= rateVor, "die Monatsrate aendert sich mit: " .. dlg.hwfLine4.text)
-local rateMitte = dlg.hwfLine4.text
 dlg:onChangeLz(1)
-T.ok(dlg.hwfLine4.text ~= rateMitte and dlg.hwfLine5.text ~= gesamtVor, "Laufzeit geaendert: Rate und Gesamtzahlung aendern sich")
-T.eq(dlg.hwfLine4.text, "Monatsrate 3333 EUR", "Rate fuer 20 % Anzahlung und 24 Monate")
+T.ok(dlg.hwfW4.text ~= rateVor and dlg.hwfW7.text ~= gesamtVor, "Laufzeit geaendert: Rate und Gesamtzahlung aendern sich")
+T.eq(dlg.hwfW4.text, "3333 EUR, 24 Monate", "Rate fuer 20 % Anzahlung und 24 Monate")
 T.eq(#Stub.toServer, 0, "vor dem Bestaetigen geht nichts zum Server")
 dlg:onClickOk()
 local sent = HW.codec.decode(Stub.toServer[1].event.argText)
@@ -101,7 +109,7 @@ btn.onClickCallback()
 T.ok(T.logHas("Finanzierungsfenster nicht anzeigbar, Rueckfall auf Auswahllisten"), "Rueckfall steht im Log")
 T.eq(#fragen, 1, "erste Frage: Anzahlung"); T.eq(fragen[1].options[2], "20 % Anzahlung (20000 EUR)", "Anzahlung in Prozent und Euro")
 fragen[1].cb(2)
-T.eq(fragen[2].options[1], "24 Monate: Zins 4.00 %, Rate 3333 EUR, gesamt 100240 EUR", "jede Laufzeit zeigt Zins, Rate und Gesamtzahlung")
+T.eq(fragen[2].options[1], "24 Monate: Zins 4 %, Rate 3333 EUR, gesamt 100240 EUR", "jede Laufzeit zeigt Zins, Rate und Gesamtzahlung")
 fragen[2].cb(2)
 Stub.dialog.cb(true)
 sent = HW.codec.decode(Stub.toServer[1].event.argText)
@@ -128,7 +136,7 @@ Stub.dialogLoadSilent = false
 T.ok(HW.shop.loadDialog(), "danach laedt das Fenster wieder")
 fragen = {}
 -- Bestaetigungsfenster VOR dem Verkauf (alle Verkaufswege schicken auf dem Spieler-PC ein SellVehicleEvent)
-T.ok(HW.vehicles.confirmHooked, "Client: Huelle am Senden zum Server gesetzt")
+T.ok(not HW.vehicles.confirmHooked, "Client: ohne Pruefer wird am Senden nichts gewickelt (pk-06)")
 local sc = g_client:getServerConnection()
 local fz = Stub.vehicle(1, XML, 100000)
 local function verkaufe(v) Stub.toServer = {}; Stub.dialog = nil; Stub.info = nil; sc:sendEvent(SellVehicleEvent.new(v, 25000)) end
@@ -141,6 +149,7 @@ HW.vehicles.setSellConfirm("probe", function(vehicle)
     if vehicle.zuTeuer then return { erlaubt = false, text = "es fehlen 5000" } end
     return { erlaubt = true, text = "Finanzierung 35000, Erloes 25000, du zahlst 10000" }
 end)
+T.ok(HW.vehicles.confirmHooked, "Client: Huelle am Senden gesetzt, sobald ein Pruefer angemeldet ist")
 verkaufe(fz)
 T.eq(gefragtFz, fz, "der Anbieter bekommt das Fahrzeug")
 T.eq(#Stub.toServer, 0, "finanziert: der Verkauf wird angehalten, bis bestaetigt ist")
@@ -234,21 +243,11 @@ T.eq(HWShopProbe, nil, "keine Laden-Probe mehr")
 setup()
 T.ok(not HW.shop.installed, "Server: Kauffenster unberuehrt")
 
--- Server: Preis und Auslieferung
+-- Server: Preis (die Auslieferung durch den Server gibt es nicht mehr: gekauft wird ueber den Vorschuss, test_09/15/16)
 g_storeManager.items[XML] = item
 T.eq(HW.vehicles.priceOf(XML, { extra = 2500 }), 102500, "Preis mit Ausstattung"); T.eq(HW.vehicles.priceOf("fehlt.xml"), nil, "unbekanntes Fahrzeug: nil")
-local res
-T.ok(HW.vehicles.deliver(1, XML, { motor = 2 }, function(ok, vehicles) res = { ok = ok, vehicles = vehicles } end), "Auslieferung gestartet")
-T.ok(res.ok and #res.vehicles == 1 and res.vehicles[1].ownerFarmId == 1, "Fahrzeug fuer den Hof bereitgestellt")
-T.eq(g_farmManager:getFarmById(1).money, 100000, "die Auslieferung selbst bucht nichts")
-T.eq(res.vehicles[1].propertyState, VehiclePropertyState.OWNED, "als Eigentum")
-Stub.deliverFails = true
-HW.vehicles.deliver(1, XML, {}, function(ok, vehicles) res = { ok = ok, vehicles = vehicles } end)
-T.ok(not res.ok, "kein Platz beim Haendler: Rueckruf meldet den Fehlschlag")
-Stub.deliverFails = false
-T.ok(not HW.vehicles.deliver(1, "fehlt.xml", {}, function() end), "unbekanntes Fahrzeug: nicht gestartet")
-T.ok(not HW.vehicles.deliver(14, XML, {}, function() end), "kein echter Hof: nicht gestartet")
-T.ok(not HW.vehicles.isRealFarm(14) and not HW.vehicles.isRealFarm(9) and HW.vehicles.isRealFarm(8), "echte Hoefe sind 1 bis 8 (Lauf 0.2.92: Hof 14 wurde mitgebucht)")
+T.ok(not HW.vehicles.isRealFarm(14) and not HW.vehicles.isRealFarm(9) and not HW.vehicles.isRealFarm(8) and HW.vehicles.isRealFarm(1),
+    "echte Hoefe: vorhanden und Nummer 1 bis 8 (Lauf 0.2.92: Hof 14 wurde mitgebucht; pk-08: geloeschter Hof zaehlt nicht)")
 
 -- Verkaufs-Pruefer: ohne Zustimmung findet der Verkauf nicht statt
 local v = Stub.vehicle(1, XML, 100000)

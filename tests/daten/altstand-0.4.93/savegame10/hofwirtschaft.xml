@@ -1,0 +1,92 @@
+﻿<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<hofwirtschaft version="1" modVersion="0.4.93" zustand="normal" gespeichertMonat="30">
+    <core index="1.000000">
+        <letzterMonat>
+            <e k="b:bank" v="30"/>
+            <e k="b:probe" v="30"/>
+            <e k="m:amt" v="30"/>
+            <e k="m:btr" v="30"/>
+            <e k="m:pg" v="30"/>
+            <e k="m:probe" v="30"/>
+            <e k="m:rl" v="30"/>
+        </letzterMonat>
+        <einfuehrung>
+            <e k="A1" v="27"/>
+            <e k="A3" v="27"/>
+            <e k="B1" v="27"/>
+            <e k="B12" v="27"/>
+            <e k="B3" v="27"/>
+            <e k="B4" v="27"/>
+            <e k="B6" v="27"/>
+            <e k="B7" v="27"/>
+            <e k="B9" v="27"/>
+            <e k="K0" v="27"/>
+            <e k="P1" v="27"/>
+            <e k="P11" v="27"/>
+            <e k="P2" v="27"/>
+            <e k="P3" v="27"/>
+            <e k="P4" v="27"/>
+            <e k="P8" v="27"/>
+            <e k="P9" v="27"/>
+            <e k="R1" v="27"/>
+            <e k="R3" v="27"/>
+            <e k="R4" v="27"/>
+            <e k="R6" v="27"/>
+            <e k="S10" v="27"/>
+            <e k="S7" v="27"/>
+            <e k="S9" v="27"/>
+            <e k="V1" v="27"/>
+            <e k="V2" v="27"/>
+            <e k="V4" v="27"/>
+            <e k="V5" v="27"/>
+        </einfuehrung>
+        <jahresplanung daten="t1;n1;t2;s16:btr_versicherungs5:basiss13:steuerberaters7:kanzlei"/>
+        <geld daten="t2;s6:deckelt0;s4:jahrt1;n1;t1;n2;t9;s13:bank_festgeldn-25000;s17:bank_fz_anzahlungn-84250;s15:bank_fz_gebuehrn-225;s15:bank_fz_tilgungn-221336;s12:bank_fz_zinsn-336;s15:bank_zinsertragn148;s17:btr_praemie_maschn-250;s16:probe_gutschriftn120;s12:probe_kostenn-1100;"/>
+    </core>
+    <rl version="1">
+        <hof id="1" bekannt="true" verstossR2="0" verstossR3="0" verstossR4="0">
+            <zweig name="tiere" seit="27" bestand="true" verbraucht="" leerSeit="-1"/>
+            <zweig name="acker" seit="27" bestand="true" verbraucht="" leerSeit="-1"/>
+            <zweig name="maschinen" seit="27" bestand="true" verbraucht="" leerSeit="-1"/>
+        </hof>
+    </rl>
+    <pg version="1" daten="t5;s4:farmt1;n1;t3;s4:jahrt0;s2:p8t2;s4:haltt0;s6:kaeufet0;s2:p9t1;s6:monatet0;s9:kaufteilet0;s2:p3t2;s5:drawnt0;s9:durchgangn1;s3:runt0;s7:zuletztt8;s8:p1_bodent3;n1;s9:L7b9e7a7an2;s9:L460a47a0n3;s9:Le62350b7s11:p1_dreschert4;n1;s9:Lc80e3dddn2;s9:L215e39ffn3;s9:Ld82a4d1cn4;s9:L004ef259s12:p1_haeckslert4;n1;s9:L41a55d8cn2;s9:L41a55d8cn3;s9:L41a55d8cn4;s9:Lb209ac8bs9:p1_pfleget3;n1;s9:L0e91ab0bn2;s9:Lb2651ebcn3;s9:Lf24d4edbs7:p1_saatt1;n1;s9:L1b4b6a70s12:p1_schleppert1;n1;s9:L7e5a6586s8:p2_bodent1;n1;s9:L9afd32b8s8:p2_erntet4;n1;s9:L3504eff1n2;s9:L8b07a088n3;s9:Lc17cddddn4;s9:Lc4ae0694"/>
+    <amt version="1">
+        <vz farm="1" jahr="2" basis="0" rate="0" befreit="true" summe="0" gezahlt="" abgerechnet="false"/>
+        <vz farm="14" jahr="2" basis="0" rate="0" befreit="true" summe="0" gezahlt="" abgerechnet="false"/>
+    </amt>
+    <bank version="2">
+        <hof id="1" score="51" bon="t23;s5:aktivb1;s5:altern3;s6:auswegt0;s7:beendett0;s9:eintraeget0;s2:fgt6;n25;n25000;n26;n25000;n27;n25000;n28;n25000;n29;n25000;n30;n25000;s10:gutschriftn0.25;s2:hkt0;s6:hkLuftn0;s8:hkStatuss2:zus5:kontot0;s1:nn52.50912817986138;s6:nReihet0;s4:saatn9505988;s6:saetzet1;n1;s17:hw_bank_akte_leers5:serien0;s5:stufen1;s7:tendenzs5:haelts4:tiefn528769.875;s4:tiert0;s1:vn1;s9:vertraeget0;s7:zaehlern0;" scoreJahr="2" scorePlus="3" getilgt="0" gesaet="true" schnitt="0" monate="0" sperre="false" minusGesehen="false" steuerGewarnt="0" antwort="hw_bank_antwort_dispo_sperrfrist" antwortMonat="28" zinsSoll="0" zinsHaben="72" zinsHabenGrund="" ueber="0" warn="false" post="t2;s6:markent0;s4:postt2;n1;t2;s5:monatn29;s4:textt4;n1;n3;n2;t1;s4:geldn786;n3;n0;s3:keys18:hw_bank_post_monatn2;t2;s5:monatn30;s4:textt4;n1;n3;n2;t1;s4:geldn786;n3;n0;s3:keys18:hw_bank_post_monat">
+            <fahrzeuge fzNr="5">
+                <finanzierung id="3" preis="16000" anzahlung="4800" betrag="11200" rest="10777" zins100="525" rate="260" monate="48" start="28" gezahlt="2" verpasst="0" offen="0" pfand="0" ausweg="0" rueck="0" plan="0" pause="0" gespraech="0" brauchte="0" uid="vehicle05a59b085c55bc842ab936e44c7e3b04" name="AVANT AV420" xml="C:/mods/FS25_ITS_AVANT/vehicles/AV420.xml" wer="" werId=""/>
+                <finanzierung id="4" preis="25000" anzahlung="12500" betrag="12500" rest="11882" zins100="825" rate="394" monate="36" start="28" gezahlt="2" verpasst="0" offen="0" pfand="0" ausweg="1" rueck="0" plan="0" pause="0" gespraech="0" brauchte="0" uid="vehicle4b8cdd1830273bb8ad4828294b000124" name="Lizard FLD 120 - 425hp" xml="C:/mods/FS25_Lizard_FLD120/fld120.xml" wer="Spieler" werId="test-werId"/>
+                <finanzierung id="5" preis="8100" anzahlung="4050" betrag="4050" rest="3855" zins100="1025" rate="132" monate="36" start="28" gezahlt="2" verpasst="0" offen="0" pfand="0" ausweg="1" rueck="0" plan="0" pause="0" gespraech="0" brauchte="0" uid="vehicle0e402da884c4d23c2e3c0031d3bbd49c" name="LEMKEN Juwel 6 M V 4" xml="data/vehicles/lemken/juwel6/juwel6.xml" wer="Spieler" werId="test-werId"/>
+            </fahrzeuge>
+            <dispo bewilligt="false" rahmen="0" seit="0" sperrBis="0" neu="-1" ab="0" antragMonat="-1"/>
+            <mahn stufe="0" minusMonate="0"/>
+            <festgelder naechsteNr="1">
+                <festgeld id="1" betrag="25000" laufzeit="3" start="28" ende="31" satz100="225"/>
+            </festgelder>
+            <kredite>
+                <kredit id="1" betrag="500000" raten="6" restD="114" start="24" fz="false" uid="" name="" bis="0" fertig="false" fertigMonat="0"/>
+            </kredite>
+            <einnahmen>
+                <m monat="27" wert="0"/>
+                <m monat="28" wert="0"/>
+                <m monat="29" wert="0"/>
+            </einnahmen>
+            <netto>
+                <m monat="28" wert="-365537"/>
+                <m monat="29" wert="50652"/>
+                <m monat="30" wert="48286"/>
+            </netto>
+        </hof>
+    </bank>
+    <btr version="1">
+        <preisniveau inflationJahr="-1" rate="0.000000" nachrichtJahr="-1" leitzins="0.000000"/>
+        <hof id="1" paket="basis" zahlweise="monatlich" sf="0" schadenImJahr="false" jahrespraemie="1503" praemieMasch="1503" bezahlt="250" restMonate="10" vertragBis="41" wunschSeit="0" letztesEreignis="-1" huFrei="" lohnBasis="0" lohnZuschlag="0" vorBasis="0" vorZuschlag="0" vorNeben="0" pachtStart="-1" pachtEnde="-1" pachtGedeckt="" pachtVorab="0" ersparnis="0" ersparnisJahr="-1"/>
+    </btr>
+    <probe version="1">
+        <hof farmId="1" monate="3" bankMonate="3" kosten="-1100" gutschrift="120" kaeufe="5" verkaeufe="3" pruefungen="2" letzterMonat="30"/>
+    </probe>
+</hofwirtschaft>

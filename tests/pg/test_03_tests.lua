@@ -16,7 +16,7 @@ local function neu(opts)
     opts.afterCore = Stub.pgAfterCore
     opts.pg = true
     reloadMod(opts)
-    Stub.pgLeihliste(GRUND)
+    Stub.pgListe(GRUND)
     Stub.pgShop(SHOP)
     Stub.start()
     PG.rnd = function(n) return 1 end
@@ -53,7 +53,7 @@ T.eq(#Stub.pgAktive(1), 1, "Programm laeuft"); T.eq(#sch.vehicles, 1, "Leihmasch
 T.eq(sch.props.vehicleToSpawn1, "mods/FS25_testmod/vehicles/a/a.xml", "Fahrzeug-Pfad stammt vom Server")
 local monate = tonumber(sch.props.monate)
 T.eq(tonumber(sch.props.endMonth), HW.month() + monate, "Ende = Annahme + Dauer")
-T.ok(string.find(meldungen(), "sammel:hw_pg_msg_angenommen", 1, true) ~= nil, "Meldung angenommen: " .. meldungen())
+T.ok(string.find(meldungen(), "hinweis:hw_pg_msg_angenommen", 1, true) ~= nil, "Meldung angenommen: " .. meldungen())
 T.eq(lebende(), 1, "ein Fahrzeug lebt")
 
 -- Kaufoption: Text nennt den Preis, der Client-Preis wird nie benutzt
@@ -76,7 +76,7 @@ T.eq(#Stub.pgAktive(1), 0, "Programm beendet nach dem Kauf")
 T.eq(lebende(), 1, "Fahrzeug bleibt (gehoert jetzt dem Hof)")
 T.eq(Stub.pg.bought[1].propertyState, "OWNED", "Fahrzeug im Besitz des Hofs")
 T.eq(#PG.hof(1).p8.kaeufe, 0, "P8: Programm-Kaeufe geben keinen Zuschuss")
-T.ok(string.find(meldungen(), "wichtig:hw_pg_msg_gekauft", 1, true) ~= nil, "Meldung gekauft")
+T.ok(string.find(meldungen(), "hinweis:hw_pg_msg_gekauft", 1, true) ~= nil, "Meldung gekauft")
 
 -- Rueckgabe ohne Kauf: nach der Testzeit wird die Maschine abgeholt, keine Kosten
 neu()
@@ -88,12 +88,12 @@ T.eq(#Stub.pgAktive(1), 1, "vor dem Ende laeuft es noch")
 if monate >= 2 or true then
     -- Vorwarnung genau einen Monat vorher
     local vorher = meldungen()
-    T.ok(monate < 2 or string.find(vorher, "wichtig:hw_pg_msg_abholung", 1, true) ~= nil, "Abhol-Vorwarnung einen Monat vorher: " .. vorher)
+    T.ok(monate < 2 or string.find(vorher, "sammel:hw_pg_msg_abholung", 1, true) ~= nil, "Abhol-Vorwarnung einen Monat vorher: " .. vorher)
 end
 Stub.nextMonth()
 T.eq(#Stub.pgAktive(1), 0, "nach der Testzeit ist das Programm zu"); T.eq(lebende(), 0, "Maschine wurde abgeholt")
 T.eq(farm1().money, 100000, "Rueckgabe kostet nichts (P1)")
-T.ok(string.find(meldungen(), "sammel:hw_pg_msg_abgeholt", 1, true) ~= nil, "Meldung abgeholt")
+T.ok(string.find(meldungen(), "still:hw_pg_msg_abgeholt", 1, true) ~= nil, "Meldung abgeholt")
 
 -- Faelligkeiten (B12): Abholung mit Kaufpreis
 neu()
@@ -106,7 +106,7 @@ T.eq(due[1].monat, tonumber(sch.props.endMonth), "Faelligkeit im Endmonat")
 local zeilen = HW.menu.collect(1)
 local gefunden = false
 for _, sec in ipairs(zeilen) do
-    if sec.modul == "pg" and #sec.rows >= 1 then
+    if sec.key == "pg:laufend" then
         gefunden = sec.rows[1][1] == "hw_pg_p1_schlepper_name" and sec.rows[1][2] == "FENDT Kleiner" and sec.rows[1][3].key == "hw_pg_menu_bis"
     end
 end
@@ -120,7 +120,7 @@ local a1 = Stub.pgAnnehmen(Stub.pgAngebot(1101, 3), 1)
 local geld = farm1().money
 local a2 = Stub.pgAnnehmen(Stub.pgAngebot(1104, 3), 1)       -- zweiter Test gleichzeitig (Drescher)
 T.eq(#Stub.pgAktive(1), 1, "nur ein Test gleichzeitig"); T.eq(lebende(), 1, "kein zweites Fahrzeug")
-T.ok(string.find(meldungen(), "wichtig:hw_pg_msg_abbruch_limit_test", 1, true) ~= nil, "Meldung nennt das Limit und die Loesung")
+T.ok(string.find(meldungen(), "hinweis:hw_pg_msg_abbruch_limit_test", 1, true) ~= nil, "Meldung nennt das Limit und die Loesung")
 T.eq(farm1().money, geld, "nichts gebucht")
 -- anderer Hof darf
 local b1 = Stub.pgAnnehmen(Stub.pgAngebot(1101, 3), 2)
@@ -143,7 +143,7 @@ g_storeManager.items["mods/FS25_testmod/vehicles/a/cutter.xml"] = nil          -
 local vorher = lebende()
 sch = Stub.pgAnnehmen(offer, 1)
 T.eq(lebende(), vorher, "kein Fahrzeug bleibt stehen"); T.eq(#Stub.pgAktive(1), 0, "Programm endet sauber")
-T.ok(string.find(meldungen(), "wichtig:hw_pg_msg_abbruch_fahrzeug", 1, true) ~= nil, "Meldung an den Hof: " .. meldungen())
+T.ok(string.find(meldungen(), "hinweis:hw_pg_msg_abbruch_fahrzeug", 1, true) ~= nil, "Meldung an den Hof: " .. meldungen())
 T.eq(farm1().money, 100000, "nichts gebucht")
 
 -- Fahrzeug laedt nicht (asynchroner Fehler): RedTape meldet failedToLoadVehicles, das Programm endet im naechsten Monat sauber
@@ -196,7 +196,7 @@ for i = 1, mo do Stub.nextMonth() end
 T.eq(#Stub.pgAktive(1), 0, "P2 zu")
 local gebuehr = math.floor(40000 * 0.01 * mo + 0.5)
 T.eq(farm1().money, 100000 - gebuehr, "Gebuehr " .. gebuehr .. " abgebucht (Auflage nicht erfuellt)")
-T.ok(string.find(meldungen(), "wichtig:hw_pg_msg_auflage_gebuehr", 1, true) ~= nil, "Meldung nennt Stunden, Gebuehr und Loesung")
+T.ok(string.find(meldungen(), "sammel:hw_pg_msg_auflage_gebuehr", 1, true) ~= nil, "Meldung nennt Stunden, Gebuehr und Loesung")
 T.eq(PG.hof(1).jahr[HW.yearOf()].gebuehr, -gebuehr, "Jahreszeile Gebuehr (negativ, S10)")
 T.eq(HW.report.collect(1, HW.yearOf())[1].betrag, -gebuehr, "Jahresbericht (S10) zeigt die Gebuehr als Minus")
 T.eq(lebende(), 0, "Maschine zurueck")
@@ -226,7 +226,7 @@ T.eq(farm1().money, 100000, "Auflage erfuellt: keine Gebuehr"); T.ok(string.find
 neu()
 local oe = Stub.pgAngebot(1140, 3); local se = Stub.pgAnnehmen(oe, 1)
 for i = 1, tonumber(se.props.monate) do Stub.nextMonth() end
-T.eq(farm1().money, 100000, "Einfuehrungsphase: keine Leihgebuehr"); T.ok(string.find(meldungen(), "wichtig:hw_pg_msg_auflage_einfuehrung", 1, true) ~= nil, "nur Hinweis")
+T.eq(farm1().money, 100000, "Einfuehrungsphase: keine Leihgebuehr"); T.ok(string.find(meldungen(), "sammel:hw_pg_msg_auflage_einfuehrung", 1, true) ~= nil, "nur Hinweis")
 
 -- Kauf ohne Geld und gesperrter Kauf: kein Zuschuss, Maschine bleibt Leihe
 neu()
@@ -234,12 +234,12 @@ farm1().money = 100
 o = Stub.pgAngebot(1101, 3); sch = Stub.pgAnnehmen(o, 1)
 info.action.confirm(info, sch, 0)
 T.eq(#Stub.pgAktive(1), 1, "Kauf ohne Geld: Programm laeuft weiter"); T.eq(farm1().money, 100, "nichts gebucht")
-T.ok(string.find(meldungen(), "wichtig:hw_pg_msg_kauf_geld", 1, true) ~= nil, "Meldung nennt das fehlende Geld")
+T.ok(string.find(meldungen(), "hinweis:hw_pg_msg_kauf_geld", 1, true) ~= nil, "Meldung nennt das fehlende Geld")
 T.eq(#PG.hof(1).p8.kaeufe, 0, "kein Zuschuss-Anspruch")
 farm1().money = 100000
 Stub.pg.sperre = true
 info.action.confirm(info, sch, 0)
-T.eq(#Stub.pgAktive(1), 1, "gesperrter Kauf: Programm laeuft weiter"); T.ok(string.find(meldungen(), "wichtig:hw_pg_msg_kauf_sperre", 1, true) ~= nil, "Meldung Sperre")
+T.eq(#Stub.pgAktive(1), 1, "gesperrter Kauf: Programm laeuft weiter"); T.ok(string.find(meldungen(), "hinweis:hw_pg_msg_kauf_sperre", 1, true) ~= nil, "Meldung Sperre")
 T.eq(#PG.hof(1).p8.kaeufe, 0, "auch dann kein Zuschuss-Anspruch")
 
 -- Kern-Dienst fehlt (noch nicht gebaut): sauber ablehnen

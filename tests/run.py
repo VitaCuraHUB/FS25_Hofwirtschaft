@@ -30,10 +30,37 @@ def run_file(path):
     return loader(src, "@" + os.path.relpath(path, root).replace(os.sep, "/"))
 
 g.loadFileFn = run_file
+
+import xml.etree.ElementTree as ET
+
+# echte Spiel-XML-Datei (z. B. ein alter Spielstand) als flache Schluessel-Tabelle der XML-Attrappe:
+# "wurzel.kind(1)#attr" -> Wert; das erste Element einer Reihe steht ohne "(0)"
+def read_xml_flat(path):
+    data = {}
+    def walk(el, key):
+        for k, v in el.attrib.items():
+            data[key + "#" + k] = v
+        if el.text is not None and el.text.strip() != "":
+            data[key] = el.text.strip()
+        elif not el.attrib:
+            data[key] = True
+        count = {}
+        for child in el:
+            i = count.get(child.tag, 0)
+            count[child.tag] = i + 1
+            walk(child, key + "." + child.tag + ("" if i == 0 else "(%d)" % i))
+    with open(path, encoding="utf-8-sig") as f:
+        root_el = ET.fromstring(f.read().split("?>", 1)[1])
+    walk(root_el, root_el.tag)
+    data[root_el.tag] = True
+    return lua.table_from(data)
+
+g.readXmlFlat = read_xml_flat
 g.MOD_ROOT = root.replace(os.sep, "/") + "/"
 g.IDS_ERWARTET = open(os.path.join(root, "tests", "ids-erwartet.txt"), encoding="ascii").read()
 mod_desc = open(os.path.join(root, "modDesc.xml"), encoding="utf-8").read()
 sources = re.findall(r'<sourceFile filename="([^"]+)"', mod_desc)
+MOD_PARTS = re.search(r"<version>([0-9.]+)</version>", mod_desc).group(1).split(".")
 g.MOD_VERSION = re.search(r"<version>([0-9.]+)</version>", mod_desc).group(1)
 
 MODUL_ORDNER = {"richtlinien": "rl", "programme": "pg", "amt": "amt", "bank": "bank", "betrieb": "btr"}
@@ -75,6 +102,13 @@ def reload_mod(opts=None):
         if src.endswith("HWProbeModul.lua") and not o["probeModul"]:
             continue             # Tests melden meist ihr eigenes Probe-Modul an (Stub.probeModule)
         run_file(os.path.join(root, src.replace("/", os.sep)))
+        if src.endswith("scripts/core/HW.lua"):
+            # Testversion ausdruecklich (nicht aus der Nummer), damit die Tests auch bei 1.0.0 gelten:
+            # reloadMod{ testVersion = false } prueft die fertige Version.
+            if o["testVersion"] is not None:
+                g.HW.TEST = bool(o["testVersion"])
+            elif int(MOD_PARTS[2]) < 90:
+                g.HW.TEST = True
         if src.endswith("HWConsole.lua") and o["afterCore"] is not None:
             o["afterCore"]()     # Stelle, an der Module sich anmelden (vor HWMain)
     if rt and not rt_first:

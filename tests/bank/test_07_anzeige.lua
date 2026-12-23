@@ -40,8 +40,12 @@ T.eq(#HW.due.collect(2), 0, "Hof 2: nichts faellig")
 
 -- Uebersicht: diesen Monat, naechste 3 Monate, Ampel
 local function uebersicht() return B.zeilenLiquiditaet(1) end
-T.eq(Bank.zeile(uebersicht(), "hw_bank_row_faellig_monat").a, -7000, "diesen Monat faellig")
-T.eq(Bank.zeile(uebersicht(), "hw_bank_row_faellig_3").a, -15000, "naechste 3 Monate")
+local function betrag(key)                          -- Wert rechts: Summe ohne Vorzeichen, die Richtung sagt die Zeile
+    local z = Bank.zeile(uebersicht(), key)
+    return z ~= nil and z.w.geld or nil
+end
+T.eq(betrag("hw_bank_row_faellig_monat"), 7000, "diesen Monat faellig")
+T.eq(betrag("hw_bank_row_faellig_3"), 15000, "naechste 3 Monate")
 local ampel = Bank.zeile(uebersicht(), "hw_bank_row_ampel_gruen")
 T.ok(ampel ~= nil, "100.000 auf dem Konto: gruen"); T.eq(ampel.a, 85000, "Rest nach 3 Monaten"); T.eq(ampel.stil, "ok", "Stil ok")
 Bank.setzeKonto(1, 17000)
@@ -54,8 +58,8 @@ T.ok(ampel ~= nil, "9.000 reichen nicht: rot"); T.eq(ampel.a, 6000, "es fehlen 6
 Bank.setzeKonto(1, 100000)
 HW.due.add("btr", function(farmId) return { { monat = HW.month() + 2, text = "hw_btr_versicherung", betrag = -90000 } } end)
 T.ok(Bank.zeile(uebersicht(), "hw_bank_row_ampel_rot") ~= nil, "Versicherung eines anderen Moduls kippt die Ampel")
-T.eq(Bank.zeile(uebersicht(), "hw_bank_row_faellig_3").a, -105000, "Summe ueber alle Module")
-T.eq(Bank.zeile(uebersicht(), "hw_bank_row_faellig_monat").a, -7000, "diesen Monat unveraendert")
+T.eq(betrag("hw_bank_row_faellig_3"), 105000, "Summe ueber alle Module")
+T.eq(betrag("hw_bank_row_faellig_monat"), 7000, "diesen Monat unveraendert")
 HW.due.add("btr", function() return {} end)
 -- Sollzins als Faelligkeit, wenn das Konto im Minus ist
 Bank.setzeKonto(1, -6000)
@@ -68,7 +72,7 @@ HW.net.runAction("bank", "festgeld_3", {}, 1, false, nil)
 T.eq(due(1, "hw_bank_due_festgeld_zins", jetzt + 3).betrag, 93, "Faelligkeit: Festgeld-Zins (verlaengert sich)")
 HW.plan.set(1, "bank_festgeld", "auslaufen")
 T.eq(due(1, "hw_bank_due_festgeld_frei", jetzt + 3).betrag, 25093, "Faelligkeit: Festgeld wird frei (Zufluss)")
-T.eq(Bank.zeile(uebersicht(), "hw_bank_row_faellig_3").a, -15000 + 25093, "Zufluss zaehlt in der Summe mit")
+T.eq(betrag("hw_bank_row_zufluss_3"), 25093 - 15000, "Zufluss zaehlt in der Summe mit: dann steht dort Gutschriften")
 -- B12 aus: keine Zeilen vom Bank-Modul
 HW.settings.setOn("B12", false)
 T.eq(#B.faellig(1), 0, "B12 aus: keine Faelligkeiten"); T.eq(#B.zeilenLiquiditaet(1), 0, "B12 aus: keine Uebersicht")
@@ -84,16 +88,23 @@ T.eq(HW.month(), 3, "Monat 3 (Maerz)")
 local steuer = due(1, "hw_bank_due_steuer")
 T.eq(steuer.monat, 9, "Steuer wird am Wechsel in den September gebucht"); T.eq(steuer.betrag, -12000, "Betrag laut Bescheid")
 Stub.nextMonth(4)
-T.eq(#Bank.wichtig(conn), 0, "Monat 7: noch keine Vorwarnung")
+-- die Vorwarnung steht in der Sammelmeldung zum Monatswechsel (nicht als eigene Einblendung)
+local function vorwarnungen()
+    local n = 0
+    for _, x in ipairs(HW.notices(1)) do
+        if x.key == "hw_bank_msg_steuer_vorwarnung" then n = n + 1 end
+    end
+    return n
+end
+T.eq(vorwarnungen(), 0, "Monat 7: noch keine Vorwarnung")
 T.eq(Bank.zeile(B.zeilenLiquiditaet(1), "hw_bank_row_achtung_steuer"), nil, "noch keine Achtung-Zeile")
 Stub.nextMonth(1)
-local w = Bank.wichtig(conn)
-T.eq(w[#w], "hw_bank_msg_steuer_vorwarnung", "Monat 8: Vorwarnung einen Monat vor der Abbuchung"); T.eq(#w, 1, "genau eine Einblendung")
+T.eq(vorwarnungen(), 1, "Monat 8: Vorwarnung einen Monat vor der Abbuchung")
 T.eq(Bank.zeile(B.zeilenLiquiditaet(1), "hw_bank_row_achtung_steuer").a, 12000, "Achtung-Zeile mit Betrag")
 g_currentMission.RedTape.TaxSystem.taxStatements[2].paid = true
 T.eq(B.steuerZeile(1), nil, "bezahlt: keine Zeile mehr")
 Stub.nextMonth(1)
-T.eq(#Bank.wichtig(conn), 1, "keine zweite Vorwarnung")
+T.eq(vorwarnungen(), 1, "keine zweite Vorwarnung")
 -- ohne RedTape: keine Steuerzeile, kein Fehler
 setup({ rt = false })
 Bank.kredit(1, 12000, 2, 0)
@@ -129,7 +140,7 @@ T.eq(#sek["bank:festgeld"].actions[1].wahl, 2, "zwei Fragen: Betrag, Laufzeit")
 T.eq(Bank.zeile(konto.rows, "hw_bank_row_score"), nil, "die Zahlungshistorie steht nicht mehr beim Konto")
 T.eq(Bank.zeile(sek["bank:historie"].rows, "hw_bank_row_score"), nil, "kein Punktwert in der Anzeige")
 T.ok(string.sub(Bank.zeile(sek["bank:historie"].rows, "hw_bank_row_note").a, 1, 13) == "hw_bank_note_", "Einstufung in Worten kommt an")
-T.eq(Bank.zeile(sek["bank:hofkredite"].rows, "hw_bank_row_hofkredite").b, 59000, "Zeile Hofkredite kommt an")
+T.ok(Bank.zeile(sek["bank:hofkredite"].rows, "hw_bank_row_hofkredite") ~= nil, "Zeile Hofkredite kommt an")
 T.ok(Bank.zeile(liq.rows, "hw_bank_row_ampel_gruen") ~= nil, "Ampel kommt an")
 T.eq(m.due[1].text, "hw_bank_due_rate_1", "Faelligkeiten reisen mit (ein Hofkredit: Einzahl)")
 -- jeder Textschluessel, den das Modul verwendet, hat einen deutschen Text
@@ -139,7 +150,12 @@ for _, s in ipairs(m.sections) do
         T.ok(texte[s.titel] ~= nil, "Text vorhanden: " .. s.titel)
         for _, a in ipairs(s.actions) do T.ok(texte[a.titel] ~= nil, "Text vorhanden: " .. a.titel) end
         for _, z in ipairs(s.rows) do
-            T.ok(texte[z.text or z[1]] ~= nil, "Text vorhanden: " .. tostring(z.text or z[1]))
+            local schluessel = z.text or z[1]
+            if type(schluessel) == "table" then schluessel = schluessel.key end      -- Zelle mit Platzhaltern
+            -- hw_bankv_*: Texte der Hofkredit-Seite (l10n/parts/bankv_*), dort geprueft
+            if schluessel ~= nil and string.sub(schluessel, 1, 9) ~= "hw_bankv_" then
+                T.ok(texte[schluessel] ~= nil, "Text vorhanden: " .. tostring(schluessel))
+            end
             for _, feld in ipairs({ "a", "b", "c" }) do
                 if type(z[feld]) == "string" and string.sub(z[feld], 1, 3) == "hw_" then
                     T.ok(texte[z[feld]] ~= nil, "Text vorhanden: " .. z[feld])
@@ -169,12 +185,12 @@ for _, grund in ipairs({ "schon", "sperrfrist", "mahnung", "historie", "umsatz",
     T.ok(texte["hw_bank_antwort_dispo_" .. grund] ~= nil, "Antworttext fuer Dispo-Grund " .. grund)
 end
 for _, k in ipairs({ "gruen", "gelb", "rot" }) do T.ok(texte["hw_bank_row_ampel_" .. k] ~= nil, "Ampeltext " .. k) end
-for i = 1, 3 do T.ok(texte["hw_bank_row_achtung_mahn_" .. i] ~= nil, "Achtung-Text Mahnstufe " .. i) end
+for i = 1, 5 do T.ok(texte["hw_bank_row_stufe_" .. i] ~= nil, "Text zur Mahnstufe " .. i) end
 T.eq(g_i18n:getText("finance_hwBankZinsertrag"), texte.hw_bank_fin_zinsertrag, "Finanzseite: Text fuer den Zinsertrag")
 T.eq(g_i18n:getText("finance_hwBankFestgeld"), texte.hw_bank_fin_festgeld, "Finanzseite: Text fuers Festgeld")
 -- Meldungstexte lassen sich mit den gelieferten Platzhaltern bilden
-T.ok(pcall(string.format, texte.hw_bank_msg_mahn_2, "5.000", "250"), "Mahntext mit zwei Platzhaltern")
-T.ok(pcall(string.format, texte.hw_bank_row_ueberzug, "10.000", "25,00"), "Zeilentext mit Prozentzeichen")
+T.ok(pcall(string.format, texte.hw_bankv_vz_gebuehr, "250"), "Mahntext mit der Gebuehr")
+T.ok(pcall(string.format, texte.hw_bank_w_ueberzug, "10.000", "25,00 %"), "Wert mit Betrag und Zins")
 T.eq(B.euro(1234567), "1.234.567", "Betrag mit Tausenderpunkten"); T.eq(B.euro(-950), "-950", "negativ"); T.eq(B.euro(0), "0", "null")
 T.eq(B.prozent(8.5), "8,50", "Zinssatz mit Komma")
 

@@ -32,7 +32,7 @@ B.akte = A
 
 -- Euro-Werte wachsen mit dem Preisniveau
 local EURO = { tilgJe = true, umsatzBasis = true, umsatzMin = true, ruecklageBasis = true, sockel = true, sockelKreditMax = true,
-    fzMin = true, fzMax = true, gebuehrMin = true, auswegKreditMax = true }
+    fzMin = true, fzMax = true, gebuehrMin = true, auswegKreditMax = true, hkMin = true, hkMax = true, hkGebuehrMin = true }
 
 local function round(x) return math.floor((tonumber(x) or 0) + 0.5) end
 
@@ -101,15 +101,61 @@ function A.sperre(st)
     return B.verzug.rueckSumme(st) > 0 or B.verzug.stufe(st) >= 2
 end
 
+-- Frueher gezaehlte Monate aus BankCredit uebernehmen (einmalig), damit ein bestehender Hof nicht als Neukunde gilt.
+-- Nur abgeschlossene Monate; Monate vor dem aeltesten Eintrag bleiben unbekannt. Der Monatslauf (BankMonat.lua)
+-- tut dasselbe, kommt aber erst nach dem ersten Monatswechsel - die Akte entsteht schon beim Start (Befund B-02).
+function A.historie(farmId, st)
+    if st.gesaet then return 0 end
+    local mgr = B.manager()
+    local hist = nil
+    pcall(function() hist = mgr.incomeTracker.history[farmId] end)
+    if type(hist) ~= "table" then return 0 end
+    local aeltester = nil
+    for idx in pairs(hist) do
+        if type(idx) == "number" and (aeltester == nil or idx < aeltester) then aeltester = idx end
+    end
+    if aeltester == nil then return 0 end
+    st.gesaet = true
+    local monat = HW.month()
+    local n = 0
+    for m = math.max(aeltester - B.BC_INDEX_OFFSET, monat - 12), monat - 1 do
+        if st.einnahmen[m] == nil then
+            st.einnahmen[m] = round(hist[m + B.BC_INDEX_OFFSET] or 0)
+            n = n + 1
+        end
+    end
+    return n
+end
+
+-- abgeschlossene Monate, zu denen die Bank Einnahmen kennt (hoechstens 12)
+local function bekannteMonate(st, monat)
+    local n = 0
+    for m = monat - 12, monat - 1 do
+        if (st.einnahmen or {})[m] ~= nil then n = n + 1 end
+    end
+    return n
+end
+
+-- Akte, die schon mit Kundenalter 0 angelegt wurde, obwohl der Hof Einnahmen-Monate hat (Stand bis 0.4.93)
+function A.alterNachholen(farmId, st)
+    local b = st.bon
+    if type(b) ~= "table" or (b.alter or 0) > 0 or #(b.beendet or {}) > 0 then return false end
+    A.historie(farmId, st)
+    local n = bekannteMonate(st, HW.month())
+    if n == 0 then return false end
+    b.alter = n
+    HW.log(B.ID, string.format("Hof %d: Kundenalter aus den bekannten Monaten nachgetragen: %d", farmId, n))
+    return true
+end
+
 -- Zustand der Akte; beim ersten Zugriff wird ein alter Stand uebernommen (einmalig).
 function A.von(farmId, st)
     if type(st.bon) == "table" then return st.bon end
     local b = A.neu()
     b.saat = wuerfeln()
     local monat = HW.month()
-    local bekannt = 0
-    for _ in pairs(st.einnahmen or {}) do bekannt = bekannt + 1 end
-    b.alter = math.min(12, bekannt)
+    A.historie(farmId, st)
+    b.alter = bekannteMonate(st, monat)
     if (st.score or R.SCORE_START) > R.SCORE_START then b.gutschrift = math.min(8, (st.score - R.SCORE_START) / 4) end
     for _, f in ipairs(st.fz or {}) do
         if f.pfand == 2 and #b.eintraege == 0 then
@@ -193,15 +239,29 @@ function A.lage(farmId, st, mgr, monat)
     -- Der Hofkredit zaehlt mit einer kalkulatorischen Rate aus der RESTSCHULD (Norm-Laufzeit 120 Monate), nicht mit
     -- der tatsaechlichen Rate: Die haengt bei BankCredit an Kreditart und Laufzeit (endfaellig: nur Zinsen), und eine
     -- Sondertilgung senkt sie nicht (Durchsicht S1). So zaehlt die Schuld, und Abbauen oeffnet stufenlos.
-    local H, hkRest = 0, 0
+    local H, hkRest, hkNeuRest, hkAnzahl = 0, 0, 0, 0
     local basis = B.basisZins(mgr)
-    for _, loan in pairs(B.kredite(farmId, mgr ~= nil and mgr.repository or nil)) do
-        if not loan.paidOff then
-            hkRest = hkRest + (loan.restAmount or 0)
-            H = H + A.hkRate(loan.restAmount or 0, tonumber(loan.interestRate) or basis)
+    local vertraege = {}
+    local ids, loans = {}, B.kredite(farmId, mgr ~= nil and mgr.repository or nil)
+    for _, loan in pairs(loans) do
+        if not loan.paidOff then ids[#ids + 1] = loan end
+    end
+    table.sort(ids, function(x, y) return (x.id or 0) < (y.id or 0) end)
+    for _, loan in ipairs(ids) do
+        local rest = loan.restAmount or 0
+        hkRest = hkRest + rest
+        hkAnzahl = hkAnzahl + 1
+        H = H + A.hkRate(rest, tonumber(loan.interestRate) or basis)
+        -- bei uns aufgenommene Hofkredite: der nicht durch Sicherheiten gedeckte Teil zaehlt wie bei Fahrzeugen
+        local kr = (st.kredite or {})[loan.id]
+        if type(kr) == "table" and kr.hk == 1 then
+            hkNeuRest = hkNeuRest + rest
+            local anfang = tonumber(loan.amount) or 0
+            if anfang > 0 and (tonumber(kr.ungedeckt) or 0) > 0 then
+                vertraege[#vertraege + 1] = { rest = kr.ungedeckt * math.min(1, rest / anfang), wert = 0, rate = 0, hk = true }
+            end
         end
     end
-    local vertraege = {}
     for _, f in ipairs(st.fz or {}) do
         local vehicle = (f.uid ~= nil and f.uid ~= "") and HW.vehicles.find(farmId, f.uid) or nil
         vertraege[#vertraege + 1] = { rest = f.rest or 0, wert = HW.vehicles.valueOf(vehicle), rate = f.rate or 0 }
@@ -218,7 +278,7 @@ function A.lage(farmId, st, mgr, monat)
     end
     local tierNeu, tierAlt = tierNetto(monat - 12, monat - 1), tierNetto(monat - 24, monat - 13)
     return {
-        H = H, hkRest = hkRest, vertraege = vertraege,
+        H = H, hkRest = hkRest, hkNeuRest = hkNeuRest, hkAnzahl = hkAnzahl, vertraege = vertraege,
         R = Q.ruecklage(heute, summe / 6, p), fgRoh = math.min(heute, summe / 6),
         dispo = (B.an("B3") and st.dispo.bewilligt) and (st.dispo.rahmen or 0) or 0,
         umsatz = math.max(Q.umsatz(reihe, monat) + tierNeu, 0), umsatzAlt = Q.umsatzAlt(reihe, monat) + tierAlt,
@@ -285,6 +345,7 @@ function A.rechne(farmId, st, mgr, monat, wechsel)
         neueVertraege = #liste(b.vertraege, monat - 11), ruecklageRoh = l.fgRoh, raten = l.H + raten,
         hkRest = l.hkRest, hkRestAlt = hkAlt, einnahmeMonate = l.einnahmeMonate,
         abschluss = b.abschluss, gewinn = b.gewinn, gespraech = b.gespraech, abzug = b.abzug,
+        dispoVoll = (b.dv or 0) >= 3, steuerOffen = b.steuerAlt == true,
     }, p)
     if n ~= n then
         HW.warnOnce("bonnan:" .. tostring(farmId), string.format("Bank: Punkte fuer Hof %d nicht berechenbar - es gilt 50", farmId))
@@ -310,10 +371,12 @@ function A.rechne(farmId, st, mgr, monat, wechsel)
     local lage = { H = l.H, F = raten, U = ungedeckt, R = l.R, ue = ue, dispo = l.dispo }
     b.hkLuft = A.sperre(st) and 0 or Q.hofkreditLuft(lage, b.stufe, p)
     -- wenig nachgewiesene Einnahmen: auch ein neuer Hofkredit bleibt klein (Durchsicht S1: der Deckel galt dort nicht)
-    local echt = l.umsatz / 12 * l.q
-    if echt < 2 * p.sockel then
-        local _, _, restFz = Q.bestand(l.vertraege, p)
-        local deckel = p.sockelKreditMax * (1 + 4 * math.max(0, echt / p.sockel - 1))
+    local deckel = Q.deckelMax(l.umsatz, l.q, p)
+    if deckel ~= nil then
+        local restFz = 0
+        for _, v in ipairs(l.vertraege) do
+            if not v.hk then restFz = restFz + (v.rest or 0) end
+        end
         b.hkLuft = math.min(b.hkLuft, math.floor(A.hkRate(math.max(0, deckel - restFz - l.hkRest + l.R), B.basisZins(mgr))))
     end
     b.hkStatus = Q.hofkreditStatus(b.hkLuft, ue)
@@ -489,6 +552,18 @@ function A.monat(farmId, st, mgr, monat, aktiv)
         table.sort(monate)
         for i = 1, #monate - 12 do b.konto[monate[i]] = nil end
     end
+    -- Dispo dauernd ausgeschoepft: Kontotief ueber 80 % des Rahmens in Folge
+    local tiefst = math.min(b.tief or stand, stand)
+    if l.dispo > 0 and tiefst < -0.8 * l.dispo then b.dv = (b.dv or 0) + 1 else b.dv = 0 end
+    -- Steuerbescheid: offen ist er erst, wenn er nach seinem Zahlmonat noch nicht bezahlt ist
+    local bescheid = B.steuerZeile(farmId)
+    if bescheid == nil then
+        b.steuerFaellig, b.steuerAlt = nil, nil
+    elseif b.steuerFaellig == nil then
+        b.steuerFaellig = bescheid.monat
+    elseif monat > b.steuerFaellig then
+        b.steuerAlt = true
+    end
     b.tief = nil
     b.fg[monat] = B.festgeldSumme(st)
     b.hk[monat] = round(l.hkRest)
@@ -506,24 +581,30 @@ end
 
 -- ------------------------------------------------------------------ Anzeige
 
-local STIL = { [0] = "rot", [1] = "warn", [2] = nil, [3] = "ok", [4] = "ok" }
+local STIL = { [0] = "rot", [1] = "warn", [3] = "ok", [4] = "ok" }
+local TENDENZ_STIL = { steigt = "ok", faellt = "warn" }
+local HK_STIL = { frei = "ok", eng = "warn", zu = "rot" }
 
--- Zeilen "Einstufung der Bank" (ab 0.4.92 gegliedert): Ueberschriften, links Bezeichnung, rechts Wert, Saetze der Akte.
--- Keine Punkte. Tendenz und Hofkredit-Spielraum stehen als eigene Zeilen, nicht in Klammern.
+-- Zeilen "Einstufung der Bank": Ueberschriften, links Bezeichnung, rechts Wert (farbig nach Lage), ein Satz was
+-- hilft, die Saetze der Akte. Keine Punkte und keine Grenzen.
 function A.zeilen(farmId)
     local zeilen = {}
     local st = B.farms[farmId]
     if st == nil or not B.an("B6") then return zeilen end
     local b = st.bon
     if b == nil or b.stufe == nil then return zeilen end
+    local tendenz, hk = b.tendenz or "haelt", b.hkStatus or "zu"
     zeilen[#zeilen + 1] = { text = "hw_bank_k_einstufung", kopf = true }
-    zeilen[#zeilen + 1] = { text = "hw_bank_row_note", a = "hw_bank_note_" .. b.stufe, w = "hw_bank_note_" .. b.stufe }
-    zeilen[#zeilen + 1] = { text = "hw_bank_row_tendenz", a = "hw_bank_tendenz_" .. (b.tendenz or "haelt"), w = "hw_bank_tendenz_" .. (b.tendenz or "haelt") }
-    zeilen[#zeilen + 1] = { text = "hw_bank_row_hk", a = b.hkStatus or "zu", w = "hw_bank_w_hk_" .. (b.hkStatus or "zu") }
+    zeilen[#zeilen + 1] = { text = "hw_bank_row_note", a = "hw_bank_note_" .. b.stufe, w = "hw_bank_note_" .. b.stufe, stil = STIL[b.stufe] }
+    zeilen[#zeilen + 1] = { text = "hw_bank_row_tendenz", w = "hw_bank_tendenz_" .. tendenz, stil = TENDENZ_STIL[tendenz] }
+    zeilen[#zeilen + 1] = { text = "hw_bank_row_hk", w = "hw_bank_w_hk_" .. hk, stil = HK_STIL[hk] }
+    -- was jetzt hilft
     if A.sperre(st) then
-        zeilen[#zeilen + 1] = { text = "hw_bank_row_zahlungen", w = "hw_bank_w_offen" }
+        zeilen[#zeilen + 1] = { text = "hw_bank_row_zahlungen", w = "hw_bank_w_offen", stil = "rot" }
         zeilen[#zeilen + 1] = { text = "hw_bank_row_sonder" }
-    elseif (b.hkStatus or "zu") == "zu" then
+    elseif b.stufe <= 2 then
+        zeilen[#zeilen + 1] = { text = "hw_bank_row_hilft" }
+    elseif hk == "zu" then
         zeilen[#zeilen + 1] = { text = "hw_bank_row_hk_hilft" }
     end
     zeilen[#zeilen + 1] = { text = "hw_bank_k_akte", kopf = true }

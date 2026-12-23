@@ -31,7 +31,7 @@ T.eq(st.netto[4], 106088, "Nettostand zum Monatsbeginn gemerkt")
 local gross = Bank.kredit(1, 200000, 120)
 Stub.nextMonth(1)
 T.eq(st.zinsHaben, 0, "Schulden groesser als Guthaben: kein Guthabenzins"); T.eq(st.zinsHabenGrund, "schulden", "Grund: Schulden")
-T.ok(Bank.zeile(B.zeilenKonto(1), "hw_bank_row_guthabenzins_schulden") ~= nil, "Zeile 'Guthabenzins: 0, weil Schulden ...' steht da")
+do local z = Bank.zeile(B.zeilenKonto(1), "hw_bank_row_guthabenzins"); T.ok(z ~= nil and z.w == "hw_bank_w_gz_schulden", "Zeile Guthabenzins sagt: wegen Schulden") end
 gross.paidOff = true
 mgr.ledger.totalOutstanding = 0
 B.farms[1].kredite[gross.id] = nil
@@ -80,7 +80,7 @@ T.eq(st.festgeld[1].satz100, 250, "neuer Satz nach dem jetzigen Bankzins (4,5 - 
 T.eq(f1.money, konto + zins3 + st.zinsHaben, "Zinsen aufs Konto (plus der normale Guthabenzins)")
 -- Jahresplanung: auslaufen lassen
 T.ok(HW.plan.set(1, "bank_festgeld", "auslaufen"), "Jahresplanung: Festgeld auslaufen lassen")
-T.ok(Bank.zeile(B.zeilenKonto(1), "hw_bank_row_festgeld_auslaufen") ~= nil, "Anzeige: wird ausgezahlt")
+T.ok(Bank.zeile(B.zeilenFestgeld(1), "hw_bank_row_festgeld_auslaufen") ~= nil, "Anzeige: wird ausgezahlt")
 Stub.nextMonth(2)
 konto = f1.money
 Stub.nextMonth(1)
@@ -138,17 +138,11 @@ fremd.restDuration = 50
 HW.call("bank", "reconcile", HW.ctx("bank"))
 T.eq(st.kredite[fremd.id].raten, 10, "Kredit ohne Eintrag: aufgenommen, bisherige Raten zaehlen"); T.eq(st.kredite[fremd.id].fz, false, "als Hofkredit")
 T.ok(T.logHas("von BankCredit neu aufgenommen"), "steht im Log")
--- Fahrzeug-Kennung ohne Fahrzeug
-st.kredite[fremd.id].fz, st.kredite[fremd.id].uid = true, "veh-weg"
-HW.call("bank", "reconcile", HW.ctx("bank"))
-T.eq(st.kredite[fremd.id].fz, true, "leere Fahrzeugliste (noch nicht geladen?): nichts wird aufgeloest")
-g_currentMission.vehicleSystem.vehicles = { { uniqueId = "veh-anderes" } }
-HW.call("bank", "reconcile", HW.ctx("bank"))
-T.eq(st.kredite[fremd.id].fz, false, "Fahrzeug fehlt: laeuft als normaler Kredit weiter"); T.eq(st.kredite[fremd.id].uid, nil, "Kennung entfernt")
+-- alte Fahrzeug-Bindung an einem BankCredit-Kredit (bis 0.4.93): wird aufgehoben, der Kredit laeuft als Hofkredit
 st.kredite[fremd.id].fz, st.kredite[fremd.id].uid = true, "veh-da"
-g_currentMission.vehicleSystem.vehicles = { { uniqueId = "veh-da" } }
 HW.call("bank", "reconcile", HW.ctx("bank"))
-T.eq(st.kredite[fremd.id].fz, true, "Fahrzeug vorhanden: Markierung bleibt")
+T.eq(st.kredite[fremd.id].fz, false, "alte Bindung aufgehoben: laeuft als Hofkredit"); T.eq(st.kredite[fremd.id].uid, nil, "Kennung entfernt")
+T.ok(not fremd.paidOff, "der Kredit selbst bleibt")
 
 -- kaputte Werte im Abschnitt: defensiv gelesen, kein Absturz, keine Schutzschicht
 local datei = VFS["save/savegame9/hofwirtschaft.xml"]

@@ -1,6 +1,6 @@
 -- FS25_Hofwirtschaft - Bank: Zustand je Hof, Speichern/Laden, Abgleich zum Client.
--- Der Zustand liegt NUR auf dem Server. Der Client bekommt je Hof eine kleine "Sicht" (Score, Sperre,
--- Festgeldsumme, Einkommens-Schnitt), weil BankCredit Rahmen, Zins und Zusage auch auf dem Client rechnet.
+-- Der Zustand liegt NUR auf dem Server. Der Client bekommt je Hof eine kleine "Sicht" (Einstufung, Sperre,
+-- Festgeldsumme, finanzierte Fahrzeuge, freie Kaufkraft aus dem Dispo), weil Haken auch auf dem Client rechnen.
 -- Die Sicht aendert sich nur am Monatswechsel und nach einer Aktion - beide Seiten rechnen also mit
 -- denselben Ganzzahlen.
 
@@ -37,14 +37,60 @@ function B.basisZins(mgr)
     return type(rate) == "number" and rate or 0
 end
 
--- Kontostand wie BankCredit ihn liest (CreditService.lua:94), auf Server und Client.
+-- Echtes Konto, auf Server und Client. Zuerst farm.money: getMoney liefert waehrend einer Kaufpruefung das Konto
+-- plus freien Dispo (HWDispo.lua) - die Bank darf nie mit diesem groesseren Wert rechnen.
 function B.kontostand(farmId)
     local geld = nil
-    pcall(function() geld = g_currentMission:getMoney(farmId) end)
+    pcall(function() geld = g_farmManager:getFarmById(farmId).money end)
     if type(geld) ~= "number" then
-        pcall(function() geld = g_farmManager:getFarmById(farmId).money end)
+        pcall(function() geld = g_currentMission:getMoney(farmId) end)
     end
     return type(geld) == "number" and geld or 0
+end
+
+-- S: freier Rahmen fuer einen neuen Hofkredit in Euro (auf 1.000 abgerundet); nil = nicht unsere Sache
+function B.hofkreditRahmen(farmId)
+    local st = B.farms[farmId]
+    if st == nil or not B.an("B9") then return nil end
+    B.akte.auffrischen(farmId)
+    local rate = B.akte.von(farmId, st).hkLuft or 0
+    if rate <= 0 then return 0 end
+    local p = HWBankBonitaet.P
+    local jeEuro = HWBankBonitaet.annuitaet(1, B.basisZins(B.manager()) or 3.5, p.hkNorm)
+    return math.floor(math.min(p.hkMax, rate / jeEuro) / 1000) * 1000
+end
+
+-- Einkaufen im Dispo (HW.dispo im Kern): bewilligter Rahmen minus die Raten des naechsten Monatswechsels minus eine
+-- kleine Reserve (manche Mods buchen nach dem Kauf noch etwas nach). 0 ohne Dispo, ab der ersten Mahnstufe und bei
+-- Kreditsperre. Der nur geduldete Ueberzug zaehlt nicht. Ein Minus auf dem Konto muss nicht abgezogen werden: der
+-- Kern zaehlt die Kaufkraft auf den Kontostand drauf.
+function B.dispoKaufkraft(farmId)
+    if not HW.isServer() then
+        local c = B.client[farmId]
+        return c ~= nil and c.kauf or 0
+    end
+    local st = B.farms[farmId]
+    if st == nil or not B.an("B3") or (B.cfg("B3", "dispoEinkauf") or 1) < 1 then return 0 end
+    local d = st.dispo
+    if not d.bewilligt or B.akte.sperre(st) or B.verzug.stufe(st) > 0 then return 0 end
+    local rahmen = d.rahmen or 0
+    if d.neu ~= nil then rahmen = math.min(rahmen, d.neu) end      -- angekuendigte Kuerzung gilt beim Einkaufen sofort
+    local reserve = math.max(B.euroCfg("B3", "dispoReserve"), rahmen * 0.03)
+    return math.max(0, math.floor((rahmen - B.naechsteRaten(farmId) - reserve) / 100) * 100)
+end
+
+-- Jeder Kredit von BankCredit, den wir noch nicht fuehren, ist aus der Zeit davor: aufnehmen, damit der Monatslauf
+-- ihn nicht als neuen Vertrag zaehlt (Befund E1)
+function B.altkredite(farmId)
+    local mgr = B.manager()
+    if mgr == nil or mgr.repository == nil then return end
+    local st = B.hof(farmId)
+    for _, loan in pairs(B.kredite(farmId, mgr.repository)) do
+        if st.kredite[loan.id] == nil and not loan.paidOff then
+            st.kredite[loan.id] = B.kreditEintrag(loan, HW.month())
+            HW.log(B.ID, string.format("Hof %d, Kredit %d von BankCredit neu aufgenommen (%d Raten bisher)", farmId, loan.id, st.kredite[loan.id].raten))
+        end
+    end
 end
 
 -- Alle echten Hoefe (ohne Zuschauer-Hof 0)
@@ -178,16 +224,6 @@ function B.grenze(st)
     return B.linie(st)       -- Dispo plus geduldeter Ueberzug (BankVerzug.lua)
 end
 
-function B.scoreP()
-    return {
-        gut = B.cfg("B6", "gut"), sehrGut = B.cfg("B6", "sehrGut"), schwach = B.cfg("B6", "schwach"),
-        rahmenGut = B.cfg("B6", "rahmenGut"), rahmenSehrGut = B.cfg("B6", "rahmenSehrGut"),
-        rahmenSchwach = B.cfg("B6", "rahmenSchwach"),
-        zinsGut = B.cfg("B6", "zinsGut"), zinsSehrGut = B.cfg("B6", "zinsSehrGut"), zinsSchwach = B.cfg("B6", "zinsSchwach"),
-        stufenlos = (B.cfg("B6", "stufenlos") or 0) >= 0.5,
-    }
-end
-
 -- Die Sicht, mit der die Haken rechnen - auf Server und Client dieselben Felder.
 -- nil, solange der Client noch keinen Stand hat (dann rechnen die Haken nichts um).
 function B.sicht(farmId)
@@ -206,6 +242,8 @@ end
 function B.encodeState(farmId)
     if farmId == nil or farmId == 0 then return HW.codec.encode({ v = 1 }) end
     local st = B.farms[farmId]
+    -- ein Hof, der nach dem Start gegruendet wurde, hat sofort seine Bank (Befund E3)
+    if st == nil and HW.isServer() and HW.vehicles.isRealFarm(farmId) then st = B.hof(farmId) end
     if st == nil then return HW.codec.encode({ v = 1 }) end
     local fz = {}
     local raten, restSumme = 0, 0
@@ -220,9 +258,11 @@ function B.encodeState(farmId)
     -- stufe und hkLuft braucht BankCredits Kreditassistent auf dem Spieler-PC (Zins und Zusage rechnet er dort selbst).
     -- Die Luft ist eine Zahl der Bank; sie wird nirgends angezeigt (Regelwerk Grundsatz 6, bewusst hingenommen).
     local b = st.bon or {}
+    -- kauf = freie Kaufkraft aus dem Dispo, kz = dessen Zinssatz (beides eigene Vertragswerte des Hofs)
+    local kz = st.dispo.bewilligt and (B.basisZins() + (B.cfg("B3", "dispoAufschlag") or 0)) or 0
     return HW.codec.encode({
-        v = 2, stufe = b.stufe or 1, sperre = B.akte.sperre(st), hkLuft = b.hkLuft or 0, festgeld = B.festgeldSumme(st),
-        fz = fz, fzRaten = raten, fzRest = restSumme,
+        v = 3, stufe = b.stufe or 1, sperre = B.akte.sperre(st), hkLuft = b.hkLuft or 0, festgeld = B.festgeldSumme(st),
+        fz = fz, fzRaten = raten, fzRest = restSumme, kauf = B.dispoKaufkraft(farmId), kz = kz,
     })
 end
 
@@ -237,6 +277,7 @@ function B.applyState(farmId, text)
         stufe = data.stufe, sperre = data.sperre == true, hkLuft = tonumber(data.hkLuft) or 0, festgeld = tonumber(data.festgeld) or 0,
         fz = type(data.fz) == "table" and data.fz or {},      -- uid -> { rest, name, oid }: fuer das Fenster vor dem Verkauf
         fzRaten = tonumber(data.fzRaten) or 0, fzRest = tonumber(data.fzRest) or 0,
+        kauf = math.max(0, tonumber(data.kauf) or 0), kz = tonumber(data.kz) or 0,
     }
 end
 
@@ -315,6 +356,7 @@ function B.onSave(xml, key)
         B.post.save(xml, k, st)
         setXMLInt(xml, k .. ".mahn#stufe", st.mahn.stufe)
         setXMLInt(xml, k .. ".mahn#minusMonate", st.mahn.minusMonate)
+        setXMLBool(xml, k .. ".mahn#still", st.mahn.still == true)       -- Stillstand (BankVerzug.lua)
         setXMLInt(xml, k .. ".festgelder#naechsteNr", st.festgeldNr)
         for i, fg in ipairs(st.festgeld) do
             local e = string.format("%s.festgelder.festgeld(%d)", k, i - 1)
@@ -339,7 +381,12 @@ function B.onSave(xml, key)
             setXMLInt(xml, e .. "#bis", kr.bis or 0)
             setXMLBool(xml, e .. "#fertig", kr.fertig == true)
             setXMLInt(xml, e .. "#fertigMonat", kr.fertigMonat or 0)
+            if kr.hk == 1 then      -- bei unserer Bank aufgenommener Hofkredit
+                setXMLString(xml, e .. "#hk", HW.codec.encode({ zweck = kr.zweck, gedeckt = kr.gedeckt, ungedeckt = kr.ungedeckt,
+                    gebuehr = kr.gebuehr, wer = kr.wer, werId = kr.werId }))
+            end
         end
+        if type(st.hkAngebot) == "table" then setXMLString(xml, k .. "#hkAngebot", HW.codec.encode(st.hkAngebot)) end
         schreibeReihe(xml, k .. ".einnahmen", st.einnahmen)
         schreibeReihe(xml, k .. ".netto", st.netto)
     end
@@ -385,6 +432,7 @@ function B.onLoad(xml, key, version)
             B.post.load(xml, k, st)
             st.mahn.stufe = R.clamp(getXMLInt(xml, k .. ".mahn#stufe") or 0, 0, 5)
             st.mahn.minusMonate = getXMLInt(xml, k .. ".mahn#minusMonate") or 0
+            st.mahn.still = getXMLBool(xml, k .. ".mahn#still") == true
             st.festgeldNr = getXMLInt(xml, k .. ".festgelder#naechsteNr") or 0
             local i = 0
             while true do
@@ -424,11 +472,24 @@ function B.onLoad(xml, key, version)
                         fertig = getXMLBool(xml, e .. "#fertig") == true,
                         fertigMonat = getXMLInt(xml, e .. "#fertigMonat") or 0,
                     }
+                    local text = getXMLString(xml, e .. "#hk")
+                    if type(text) == "string" and text ~= "" then
+                        local m = HW.codec.decode(text)
+                        local kr = st.kredite[loanId]
+                        kr.hk = 1       -- auch mit kaputten Zusatzdaten bleibt er ein Hofkredit unserer Bank
+                        if type(m) == "table" then
+                            kr.zweck, kr.wer, kr.werId = tonumber(m.zweck), m.wer, m.werId
+                            kr.gedeckt, kr.ungedeckt, kr.gebuehr = tonumber(m.gedeckt), tonumber(m.ungedeckt), tonumber(m.gebuehr)
+                        end
+                    end
                 end
                 i = i + 1
             end
             st.einnahmen = liesReihe(xml, k .. ".einnahmen")
             st.netto = liesReihe(xml, k .. ".netto")
+            local angebot = getXMLString(xml, k .. "#hkAngebot")
+            angebot = type(angebot) == "string" and angebot ~= "" and HW.codec.decode(angebot) or nil
+            st.hkAngebot = type(angebot) == "table" and angebot or nil
             B.farms[farmId] = st
         end
         h = h + 1
@@ -437,32 +498,6 @@ end
 
 -- ------------------------------------------------------------------ reconcile und Abbau (nur Server)
 
-local function fahrzeugVorhanden(uid)
-    local vs = g_currentMission ~= nil and g_currentMission.vehicleSystem or nil
-    if vs == nil then return nil end       -- unbekannt: nichts aufloesen
-    local gefunden = false
-    local anzahl = 0
-    local ok = pcall(function()
-        for _ in pairs(vs.vehicles or {}) do anzahl = anzahl + 1 end
-        if type(vs.getVehicleByUniqueId) == "function" and vs:getVehicleByUniqueId(uid) ~= nil then
-            gefunden = true
-            return
-        end
-        for _, v in pairs(vs.vehicles or {}) do
-            local id = v.uniqueId
-            if id == nil and type(v.getUniqueId) == "function" then id = v:getUniqueId() end
-            if id == uid then
-                gefunden = true
-                return
-            end
-        end
-    end)
-    if not ok then return nil end
-    -- leere Fahrzeugliste: vielleicht sind die Fahrzeuge noch nicht geladen - dann nichts aufloesen
-    if not gefunden and anzahl == 0 then return nil end
-    return gefunden
-end
-
 -- Drei Spielstand-Dateien koennen auseinanderlaufen (Backup-Mischmasch): Waisen in beide Richtungen aufloesen.
 function B.reconcile(ctx)
     local mgr = B.manager()
@@ -470,7 +505,6 @@ function B.reconcile(ctx)
         HW.log(B.ID, "reconcile: BankCredit-Bestand nicht erreichbar - nichts abgeglichen")
         return
     end
-    local monat = HW.month()
     for _, farmId in ipairs(sortierteSchluessel(B.farms)) do
         local st = B.farms[farmId]
         B.finanz.reconcile(farmId, st)
@@ -484,19 +518,10 @@ function B.reconcile(ctx)
                     HW.log(B.ID, string.format("reconcile: Hof %d, Kredit %d steht bei Hofwirtschaft, fehlt aber bei BankCredit - Eintrag entfernt", farmId, loanId))
                 end
                 st.kredite[loanId] = nil
-            elseif kr.fz and kr.uid ~= nil and not kr.fertig and fahrzeugVorhanden(kr.uid) == false then
-                -- Fahrzeug-Kennung ohne Fahrzeug
-                HW.log(B.ID, string.format("reconcile: Hof %d, Fahrzeugkredit %d - das Fahrzeug gibt es nicht mehr, laeuft als normaler Kredit weiter", farmId, loanId))
-                kr.fz, kr.uid, kr.bis = false, nil, 0
             end
         end
         -- Kredit ohne Markierung: als Altbestand aufnehmen (bisher gezahlte Raten zaehlen mit)
-        for loanId, loan in pairs(vorhanden) do
-            if st.kredite[loanId] == nil and not loan.paidOff then
-                st.kredite[loanId] = B.kreditEintrag(loan, monat)
-                HW.log(B.ID, string.format("reconcile: Hof %d, Kredit %d von BankCredit neu aufgenommen (%d Raten bisher)", farmId, loanId, st.kredite[loanId].raten))
-            end
-        end
+        B.altkredite(farmId)
     end
 end
 

@@ -67,7 +67,9 @@ function V.praemie(farmId, paket)
     local f = HWBtr.Z.farm(farmId)
     local p = {
         flottenwert = BtrGame.flottenwert(farmId),
-        hektar = BtrGame.feldHa(farmId),     -- Hagelpraemie nach Feldflaeche, nicht nach dem, was gerade steht
+        -- Hagelpraemie nach Feldflaeche, nicht nach dem, was gerade steht. Gibt es auf dieser Karte oder in diesem Spielstand
+        -- keinen Hagel (Katastrophen aus, Karte ohne Hagelwetter, kein Rueckfall), wird er auch nicht berechnet.
+        hektar = (HWBtr.Wetter.lage().hagel ~= "keiner") and BtrGame.feldHa(farmId) or 0,
         tiere = BtrGame.tiere(farmId),
         sfKlasse = f.sf,
         huBonus = tuev("bestanden", farmId) == true,
@@ -142,7 +144,7 @@ local function vertragslauf(farmId, f, monat)
             beginn(farmId, f, monat, f.wunsch, false)
         else
             if f.wunsch ~= nil then
-                HW.notify(farmId, "hinweis", "hw_btr_vertrag_verlaengert_frist", "hw_btr_opt_" .. f.paket, { monat = monat + 12 })
+                HW.sammel(farmId, "hw_btr_vertrag_verlaengert_frist", "hw_btr_opt_" .. f.paket, { monat = monat + 12 })
             end
             beginn(farmId, f, monat, f.paket, true)
         end
@@ -182,6 +184,8 @@ function V.monatslauf(farmId, monat)
     vertragslauf(farmId, f, monat)
     zahle(farmId, f)
     V.ereignisLauf(farmId, monat)
+    local okW, errW = pcall(HWBtr.Wetter.monatslauf, farmId, monat)    -- nur der Rueckfall-Wuerfel ohne Hagelwetter
+    if not okW then HW.warnOnce("btr:wetterMonat", "btr: Wetter-Monatslauf wirft: " .. tostring(errW)) end
     -- abgelaufene HU-Freistellungen aufraeumen
     for uid, bis in pairs(f.huFrei) do
         if bis < monat then f.huFrei[uid] = nil end
@@ -202,9 +206,10 @@ function V.ereignisLauf(farmId, monat)
     })
     if not erlaubt then return nil, grund end
     local moy = HW.monthOfYear(monat)
+    -- Hagel kommt aus dem Spielwetter (BtrWetter.lua); gewuerfelt wird nur noch bei wetterAn = 0
     local verf = {
         maschine = #BtrGame.bruchKandidaten(farmId) > 0,
-        hagel = BtrCalc.hagelMonat(moy) and BtrGame.bestellteHa(farmId) > 0,
+        hagel = HWBtr.Wetter.lage().hagel == "wuerfel" and BtrCalc.hagelMonat(moy) and BtrGame.bestellteHa(farmId) > 0,
         tier = BtrGame.tiere(farmId) > 0,
     }
     local art = BtrCalc.ereignisWahl(verf, s("ereignisChance") or 0, V.rng)
@@ -247,6 +252,10 @@ function V.ausfuehren(farmId, art, monat, opt)
         local n = opt.tiere or BtrGame.tiere(farmId)
         res.schaden = BtrCalc.tierSchaden(n, s("tierJeTier") or 25, s("tierDeckel") or 8000, index)
         if res.schaden <= 0 then return nil, "keine Tiere" end
+        -- Ursache nachvollziehbar: Seuche oder Stallbrand, deterministisch aus Monat, Hof und Tierzahl (steht im Log)
+        local ursache, wurf = BtrWetterCalc.tierUrsache(monat or HW.month(), farmId, n)
+        res.ursache = "hw_btr_ursache_" .. ursache
+        res.wurf = wurf
         HW.money.book(farmId, -res.schaden, "btr_schaden")
         res.erstattung = BtrCalc.erstattung(paket, "tier", res.schaden, sb)
     else
@@ -268,32 +277,39 @@ function V.ausfuehren(farmId, art, monat, opt)
         end
     end
     V.melde(farmId, res, paket)
-    HW.log("btr", string.format("Hof %d: Schadensereignis %s%s, Schaden %s Euro, Erstattung %s Euro (Selbstbehalt %s, Paket %s)",
-        farmId, art, res.fahrzeug and (" an " .. res.fahrzeug) or "", BtrCalc.eur(res.schaden),
+    HW.log("btr", string.format("Hof %d: Schadensereignis %s%s%s, Schaden %s Euro, Erstattung %s Euro (Selbstbehalt %s, Paket %s)",
+        farmId, art, res.fahrzeug and (" an " .. res.fahrzeug) or "",
+        res.ursache and string.format(" (%s, Wurf %.3f)", res.ursache, res.wurf or 0) or "", BtrCalc.eur(res.schaden),
         BtrCalc.eur(res.erstattung), BtrCalc.eur(sb), paket))
     return res
 end
 
+-- Schadensfaelle gehen in die EINE Sammelmeldung am Monatswechsel (rot, weil der Schluessel "schaden" enthaelt);
+-- sie stehen auch in der Meldungsliste des Hofs. Betraege setzt der Client ({ geld = n }).
 function V.melde(farmId, res, paket)
+    local schaden, erstattung = { geld = res.schaden }, { geld = res.erstattung }
     if res.art == "maschine" then
         if paket ~= "keine" and res.erstattung > 0 then
-            HW.notify(farmId, "wichtig", "hw_btr_schaden_masch", res.fahrzeug or "?", BtrCalc.eur(res.schaden),
-                BtrCalc.eur(res.erstattung), BtrCalc.eur(res.selbstbehalt))
+            HW.sammel(farmId, "hw_btr_schaden_masch", res.fahrzeug or "?", schaden, erstattung, { geld = res.selbstbehalt })
         elseif paket ~= "keine" then
-            HW.notify(farmId, "wichtig", "hw_btr_schaden_masch_klein", res.fahrzeug or "?", BtrCalc.eur(res.schaden))
+            HW.sammel(farmId, "hw_btr_schaden_masch_klein", res.fahrzeug or "?", schaden)
         else
-            HW.notify(farmId, "wichtig", "hw_btr_schaden_masch_ohne", res.fahrzeug or "?", BtrCalc.eur(res.schaden))
+            HW.sammel(farmId, "hw_btr_schaden_masch_ohne", res.fahrzeug or "?", schaden)
         end
-    else
-        local key = (res.art == "hagel") and "hw_btr_schaden_hagel" or "hw_btr_schaden_tier"
-        if res.erstattung > 0 then
-            HW.notify(farmId, "wichtig", key, BtrCalc.eur(res.schaden), BtrCalc.eur(res.erstattung))
-        elseif BtrCalc.gedeckt(paket, res.art) then
-            HW.notify(farmId, "wichtig", key .. "_klein", BtrCalc.eur(res.schaden))
-        else
-            HW.notify(farmId, "wichtig", key .. "_ohne", BtrCalc.eur(res.schaden))
-        end
+        return
     end
+    local key = (res.art == "hagel") and "hw_btr_schaden_hagel" or "hw_btr_schaden_tier"
+    local args = {}
+    if res.art == "tier" then args[1] = res.ursache or "hw_btr_ursache_seuche" end    -- Ursache als erstes Argument
+    args[#args + 1] = schaden
+    if res.erstattung > 0 then
+        args[#args + 1] = erstattung
+    elseif BtrCalc.gedeckt(paket, res.art) then
+        key = key .. "_klein"
+    else
+        key = key .. "_ohne"
+    end
+    HW.sammel(farmId, key, unpack(args))
 end
 
 -- ------------------------------------------------------------------ Faelligkeiten und Bericht
@@ -306,6 +322,15 @@ function V.naechsterJanuar(monat)
     return monat + bis
 end
 
+-- Welches Paket gilt nach dem Ende der Laufzeit? (Kuendigungsfrist wie in vertragslauf)
+function V.paketNachLaufzeit(farmId, f)
+    local wunsch = V.planPaket(farmId)
+    if wunsch == f.paket then return f.paket end
+    local seit = (f.wunsch == wunsch and (f.wunschSeit or 0) > 0) and f.wunschSeit or (HW.month() + 1)
+    if (f.vertragBis or 0) - seit >= (s("kuendigungsfrist") or 1) then return wunsch end
+    return f.paket
+end
+
 function V.faellig(farmId)
     local rows = {}
     local f = HWBtr.Z.farms[farmId]
@@ -316,8 +341,12 @@ function V.faellig(farmId)
         local rate = (f.restMonate == 1) and offen or BtrCalc.rund(offen / f.restMonate)
         rows[#rows + 1] = { monat = monat + 1, text = "hw_btr_due_praemie", betrag = -rate }
     end
-    if f.paket ~= "keine" then
-        rows[#rows + 1] = { monat = V.naechsterJanuar(monat), text = "hw_btr_due_erneuerung", betrag = -(select(1, V.praemie(farmId, V.planPaket(farmId)))) }
+    if f.paket ~= "keine" and (f.vertragBis or 0) > 0 then
+        local naechstes = V.paketNachLaufzeit(farmId, f)
+        if naechstes ~= "keine" then
+            rows[#rows + 1] = { monat = math.max(f.vertragBis, monat + 1), text = "hw_btr_due_erneuerung",
+                betrag = -(select(1, V.praemie(farmId, naechstes))) }
+        end
     end
     return rows
 end

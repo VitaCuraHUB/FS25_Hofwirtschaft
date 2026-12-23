@@ -4,8 +4,8 @@
 --
 -- Reihenfolge je Hof:
 --   1 Historie: Einnahmen des abgeschlossenen Monats aus BankCredits Zaehlung uebernehmen
---   2 Kredite beobachten: eingezogene Raten und getilgte Kredite -> Zahlungshistorie (B6)
---   3 Fahrzeugkredit-Zusagen ohne Kauf laufen ab (B9)
+--   2 Kredite beobachten: eingezogene Raten und getilgte Kredite (BankCredit)
+--   3 nicht angenommene Hofkredit-Angebote verfallen (BankHofkredit.lua)
 --   4 Festgeld wird faellig (B4)
 --   5 Mahnleiter, dann Sollzins aufs Minus (B7, B3); bewilligten Dispo neu bemessen
 --   6 Guthabenzins (B4)
@@ -50,31 +50,9 @@ local function historieVorbelegen(st, hist, monat)
     return n
 end
 
-local function scoreAendern(st, farmId, delta, grund)
-    if true then return end      -- der alte Punktwert wird seit 0.4.90 nicht mehr fortgeschrieben (Einstufung: BankAkte.lua)
-    if delta == 0 then return end
-    local alt = st.score
-    st.score = R.scoreAendern(st.score, delta)
-    if st.score ~= alt then
-        HW.log(B.ID, string.format("Hof %d: Zahlungshistorie %d -> %d (%s)", farmId, alt, st.score, grund))
-    end
-end
-B.scoreAendernHof = scoreAendern
-
 -- ------------------------------------------------------------------ 2 Kredite beobachten (B6)
 
-local function krediteBeobachten(st, farmId, mgr, monat, stand)
-    local jahr = HW.yearOf(monat)
-    if st.scoreJahr ~= jahr then
-        st.scoreJahr = jahr
-        st.scorePlus = 0
-    end
-    local b6 = B.an("B6")
-    local tilgP = {
-        klein = B.euroCfg("B6", "tilgKlein"), gross = B.euroCfg("B6", "tilgGross"),
-        plusKlein = B.cfg("B6", "tilgPlusKlein"), plusGross = B.cfg("B6", "tilgPlusGross"),
-        minRaten = B.cfg("B6", "tilgMinRaten"),
-    }
+local function krediteBeobachten(st, farmId, mgr, monat)
     for _, loan in pairs(B.kredite(farmId, mgr.repository)) do
         local kr = st.kredite[loan.id]
         if kr == nil and not loan.paidOff then
@@ -94,42 +72,19 @@ local function krediteBeobachten(st, farmId, mgr, monat, stand)
                 local planmaessig = rest < kr.restD and not (loan.paidOff and kr.restD > 1)
                 if planmaessig then
                     kr.raten = kr.raten + 1
-                    if b6 then
-                        local plus = R.scoreRate(stand >= 0, st.scorePlus, B.cfg("B6", "ratenPlusJahr"))
-                        if plus > 0 then
-                            st.scorePlus = st.scorePlus + plus
-                            scoreAendern(st, farmId, plus, "Rate puenktlich")
-                        end
-                    end
                 end
             end
             kr.restD = rest
             if loan.paidOff then
                 kr.fertig = true
                 kr.fertigMonat = monat
-                local bonus = b6 and R.scoreTilgung(kr.betrag, kr.raten, tilgP) or 0
-                if bonus > 0 then
-                    st.getilgt = st.getilgt + 1
-                    scoreAendern(st, farmId, bonus, string.format("Kredit ueber %d sauber getilgt", kr.betrag))
-                    HW.notify(farmId, "sammel", "hw_bank_msg_getilgt", B.euro(kr.betrag))
-                end
+                st.getilgt = st.getilgt + 1
+                HW.sammel(farmId, "hw_bankv_s_hk_fertig", { geld = kr.betrag })
             end
         end
     end
     for loanId, kr in pairs(st.kredite) do
         if kr.fertig and monat - (kr.fertigMonat or 0) > FERTIG_MONATE then st.kredite[loanId] = nil end
-    end
-end
-
--- ------------------------------------------------------------------ 3 Zusagen (B9)
-
-local function zusagenPruefen(st, farmId, monat)
-    for _, kr in pairs(st.kredite) do
-        if kr.fz and not kr.fertig and kr.uid == nil and (kr.bis or 0) > 0 and monat > kr.bis then
-            kr.fz, kr.bis = false, 0
-            HW.notify(farmId, "sammel", "hw_bank_msg_zusage_abgelaufen")
-            HW.log(B.ID, string.format("Hof %d: Finanzierungszusage ohne Kauf abgelaufen, Kredit laeuft als Hofkredit weiter", farmId))
-        end
     end
 end
 
@@ -165,25 +120,6 @@ end
 
 -- ------------------------------------------------------------------ 5 Mahnleiter, Sollzins, Dispo (B7, B3)
 
-local function lagerwert(mgr, farmId)
-    local wert = 0
-    pcall(function() wert = mgr.creditService:getInventoryValue(farmId) end)
-    return type(wert) == "number" and wert or 0
-end
-
-local function mahnGebuehr(farmId)
-    local gebuehr = B.euroCfg("B7", "mahnGebuehr")
-    if gebuehr <= 0 then return 0 end
-    return -HW.money.book(farmId, -gebuehr, "bank_mahngebuehr")
-end
-
-local function dispoEntziehen(st, farmId, monat)
-    if not st.dispo.bewilligt then return end
-    st.dispo.bewilligt, st.dispo.rahmen = false, 0
-    st.dispo.sperrBis = monat + (B.cfg("B3", "dispoSperrfrist") or 0)
-    HW.log(B.ID, string.format("Hof %d: Dispo entzogen (Mahnstufe 3)", farmId))
-end
-
 -- Sollzins aufs Minus. Die Mahnleiter laeuft seit 0.4.90 einheitlich in BankVerzug.lua.
 local function ueberzugMonat(st, farmId, mgr, monat, stand)
     if stand < 0 and not st.minusGesehen then
@@ -192,7 +128,8 @@ local function ueberzugMonat(st, farmId, mgr, monat, stand)
     end
     st.zinsSoll, st.warn = 0, false
     if not (B.an("B3") and stand < 0) then return end
-    -- im Dispo: Bankzins + Aufschlag; im geduldeten Bereich darueber: der hohe Ueberzugszins; jenseits der Linie dazu der Verzugsaufschlag
+    -- im Dispo: Bankzins + Aufschlag; im geduldeten Bereich darueber: der hohe Ueberzugszins; jenseits der Linie dazu der
+    -- Verzugsaufschlag. Im Stillstand (nichts mehr zu holen) nur noch der Dispozins auf das ganze Minus.
     local geduldetZins = B.cfg("B3", "ueberzugZins") or 0
     local dispo = st.dispo.bewilligt and (st.dispo.rahmen or 0) or 0
     local minus = -stand
@@ -202,6 +139,9 @@ local function ueberzugMonat(st, farmId, mgr, monat, stand)
     local zins = imDispo * (B.basisZins(mgr) + (B.cfg("B3", "dispoAufschlag") or 0)) / 100 / 12
         + geduldet * geduldetZins / 100 / 12
         + jenseits * (geduldetZins + (B.cfg("B7", "verzugAufschlag") or 0)) / 100 / 12
+    if st.mahn ~= nil and st.mahn.still then
+        zins = minus * (B.basisZins(mgr) + (B.cfg("B3", "dispoAufschlag") or 0)) / 100 / 12
+    end
     zins = math.max(1, R.round(zins))
     st.zinsSoll = -HW.money.book(farmId, -zins, "bank_sollzins")
     if minus >= B.linie(st) * (B.cfg("B7", "warnAb") or 80) / 100 and jenseits <= 0 then
@@ -215,7 +155,7 @@ end
 local function guthabenMonat(st, farmId, mgr, stand)
     st.zinsHaben, st.zinsHabenGrund = 0, ""
     if not B.an("B4") then return end
-    local schulden = B.restschuld(farmId, mgr.repository)
+    local schulden = B.restschuld(farmId, mgr.repository) + B.finanz.restSumme(farmId)
     local satz = R.guthabenSatz(B.basisZins(mgr), B.cfg("B4", "abschlag"))
     local zins = R.guthabenzins(stand, schulden, satz)
     if zins > 0 then
@@ -251,8 +191,8 @@ function B.monatHof(mgr, farmId, monat, nachgeholt)
     local b = B.akte.von(farmId, st)
     local vorher = { stufe = b.stufe, saetze = b.saetze }
     local aktiv = B.akte.aktivMonat(farmId, st)
-    krediteBeobachten(st, farmId, mgr, monat, stand)
-    zusagenPruefen(st, farmId, monat)
+    krediteBeobachten(st, farmId, mgr, monat)
+    if B.hk ~= nil then B.hk.monat(farmId, st, monat) end
     ueberzugMonat(st, farmId, mgr, monat, stand)                 -- Zinsen aufs Minus
     festgeldFaellig(st, farmId, mgr, monat)
     B.post.dispoMonat(farmId, st, monat)
@@ -270,7 +210,7 @@ function B.monatHof(mgr, farmId, monat, nachgeholt)
         local steuer = B.steuerZeile(farmId)
         if steuer ~= nil and steuer.monat == monat + 1 and st.steuerGewarnt ~= steuer.monat then
             st.steuerGewarnt = steuer.monat
-            HW.notify(farmId, "wichtig", "hw_bank_msg_steuer_vorwarnung", B.euro(-steuer.betrag))
+            HW.sammel(farmId, "hw_bank_msg_steuer_vorwarnung", B.euro(-steuer.betrag))
         end
     end
 end
