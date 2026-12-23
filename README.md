@@ -1,8 +1,9 @@
 # FS25_Hofwirtschaft
 
 Wirtschaftspaket für Landwirtschafts-Simulator 25 (ab 1.26) auf Basis der Mods FS25_RedTape („Papierkram") und
-FS25_BankCredit. Einzelspieler, Mehrspieler und Dedicated Server. Offline getestet; was nur im Spiel prüfbar ist,
-steht in `ENTSCHEIDUNGEN-OFFEN.md`.
+FS25_BankCredit. Einzelspieler, Mehrspieler und Dedicated Server. Offline, im Spiel (Einzelspieler mit
+Bild) und auf dem Dedicated Server getestet; noch nicht mit zwei Spielern zugleich. Offenes steht in
+`ENTSCHEIDUNGEN-OFFEN.md`.
 
 ## Was drin ist
 
@@ -32,6 +33,20 @@ bleibt der zuletzt gute Stand im Spielstand.
 Vor dem Entfernen der Mod: Reiter „Verwaltung" → „Mod abschalten", speichern, dann `tools\pruef-abbau.ps1` auf den
 Spielstandordner.
 
+## Einspielen auf dem Spieler-PC
+
+Spiel vorher beenden, dann in PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/VitaCuraHUB/FS25_Hofwirtschaft/main/install.ps1 | iex
+```
+
+Wieder entfernen:
+
+```powershell
+irm https://raw.githubusercontent.com/VitaCuraHUB/FS25_Hofwirtschaft/main/uninstall.ps1 | iex
+```
+
 ## Bauen und Testen
 
 Bauen (Prüfungen, Offline-Tests, Zip nach `dist\`):
@@ -56,7 +71,7 @@ C:\GameServer\tools\venv-lua\Scripts\python.exe -I tests\run.py
 steht in `modDesc.xml` und als `HW.VERSION` in `scripts\core\HW.lua`; `build.ps1` bricht ab, wenn beide nicht
 zusammenpassen.
 
-Testversion auf einer Kopie der Welt einspielen und wieder entfernen (PowerShell):
+Letzte Testversion (0.4.93, passt nicht zu einem Server mit 1.0) auf einer Kopie der Welt einspielen und wieder entfernen (PowerShell):
 
 ```powershell
 irm https://raw.githubusercontent.com/VitaCuraHUB/FS25_Hofwirtschaft/main/install-test.ps1 | iex

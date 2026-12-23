@@ -33,24 +33,18 @@ absichtlich nicht (Regelwerk: `C:\AlexGameserver\docs\HOFWIRTSCHAFT-BONITAET-REG
 - Der Grund einer Ablehnung steht in der Meldungsliste, nicht in RedTapes Ereignisprotokoll.
 - Andere Versionen von RedTape oder BankCredit schalten die Teile ab, bis sie freigegeben sind (gewollt).
 
-## Nur im Spiel prüfbar (ungetestet)
+## Im Spiel geprüft (23.12.2026, Version 1.0.0 und die letzten Stände davor)
 
-1. Finanzieren neu und gebraucht: Farbe und Kennzeichen kommen an, Konto sinkt nur um Anzahlung und Gebühr;
-   Fenster ohne Kauf schließen, Gutschrift geht zurück.
-2. Kauf im Dispo (Fahrzeug, Handwerkzeug, Gebäude, Werkstatt): Konto ehrlich im Minus.
-3. Hofkredit beantragen und annehmen, Rate läuft über BankCredit, Sondertilgung ohne Gebühr.
-4. Sicherheiten aus eigenem Land und Gebäuden werden gelesen (keine WARNUNG im Log).
-5. Hagel und Sturm aus dem Spielwetter.
-6. Neue Menüseite: Lesbarkeit, Rollen, Umbruch, graue Knöpfe, Gamepad.
-7. Fenster nacheinander (nie zwei), Sammelmeldung am Monatswechsel.
-8. Frischer Spielstand mit Startdarlehen: BankCredits Umgang mit Konto und Fenster beim Beitritt.
-9. Leihmaschinen samt Vorsatz auf der Karte.
-10. Nach Neuverbinden: keine Flut von Einblendungen, genau eine Monatsabrechnung.
-11. RedTapes Knöpfe (Annehmen, Kaufen, Beenden) auf dem Server, mit und ohne Hofrecht.
-12. Kann die Mod einmal nicht speichern, liegt danach trotzdem die alte `hofwirtschaft.xml` im Spielstand.
+Einzelspieler mit Bild und Dedicated Server ohne Spieler: Finanzierung neu und gebraucht mit Farbe und Kennzeichen,
+Abbruch mitten im Kauf, Ablösen; Dispo bei Fahrzeug, Gebäude, Werkstatt und Einkaufsstation; Hofkredit mit
+Sondertilgung; Mahnleiter bis Abholung und Versteigerung, auch mit angehängtem Gerät; Hagel; Leihmaschine annehmen,
+kaufen, beenden mit und ohne Kaufrecht; Monats- und Jahreswechsel; Speichern, Neustart, Laden; frischer Spielstand
+mit 13 Monaten; Menü und Finanzierungsfenster bei 1920x1080.
 
-## Vor der Veröffentlichung von 1.0
+## Noch ungetestet
 
-- Version in `modDesc.xml` und `scripts\core\HW.lua` auf 1.0.0 setzen.
-- `install-test.ps1` gilt nur für Testversionen. Für 1.0 braucht es den Weg in das Server-Paket
-  (`C:\AlexGameserver\scripts\hub\eigene-mod-aufnehmen.ps1`, Archiv und Paket-Manifest).
+1. Zwei Spieler zugleich auf dem Server: Rollen, Anzeige beim Mitspieler, Meldungen nach dem Neuverbinden.
+2. Sicherheiten aus eigenem Land und Gebäuden im echten Spielstand.
+3. Handwerkzeug auf Dispo, Helferlohn bei leerem Konto.
+4. Andere Auflösungen als 1920x1080, Bedienung mit Gamepad.
+5. Andere Karten als Zielonka.
