@@ -77,11 +77,13 @@ function PG.menueZuschuss(farmId)
     if not HW.settings.isOn("P8") then return {} end
     local rows = {}
     for _, k in ipairs(PG.hof(farmId).p8.kaeufe) do
+      if not PG.p8Weg(farmId, k.uid) then
         local z = PGR.p8Zuschuss(k.preis, PG.cfg("P8", "prozent"), PG.cfg("P8", "max"), HW.index())
         local rest = math.max(0, k.monat + PG.cfg("P8", "antragMonate") - 1 - HW.month())
         rows[#rows + 1] = { k.name, { geld = z }, { key = "hw_pg_menu_p8_antrag_info", { geld = z }, PG.monate(rest) }, eintrag = true,
             aktion = "p8_beantragen", aktionTitel = "hw_pg_btn_zuschuss", args = { k.uid }, confirm = true,
             folge = { key = "hw_pg_p8_folge_kurz", PG.monate(PG.cfg("P8", "haltefrist")) } }
+      end
     end
     if #rows == 0 then rows[1] = { "hw_pg_menu_p8_leer" } end
     return rows
@@ -182,6 +184,7 @@ local function onRegister(ctx)
         PG.angemeldet = true
         HW.vehicles.onBought(function(farmId, vehicle, preis) PG.p8Gekauft(farmId, vehicle, preis) end)
         HW.vehicles.onSold(function(farmId, vehicle, erloes) PG.p8Verkauft(farmId, vehicle, erloes) end)
+        PG.bankHaken()
         HW.due.add("pg", PG.faelligkeiten)
     end
     PG.menueAnmelden()

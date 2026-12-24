@@ -146,7 +146,7 @@ function PG.baueDef(p)
         name = nameKey(p),
         description = "hw_pg_" .. p.prog .. "_beschr",
         report_description = "hw_pg_" .. p.prog .. "_bericht",
-        duplicationKey = ((p.art == "test" or p.art == "auflage") and "HW_TEST_" or "HW_") .. p.gruppe,
+        duplicationKey = PG.gruppenSchluessel(p),
         autoTierTransition = false,
         tiers = tiersFuer(p),
         selectionProbability = wahrscheinlichkeit(p),

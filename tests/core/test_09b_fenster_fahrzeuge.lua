@@ -1,16 +1,6 @@
 -- Finanzierungsfenster (Zeilen, Hauptaktion, Vorschlag der Bank), Verkaufs-Bestaetigung ohne Rueckruf (pk-05),
 -- Fahrzeug-Dienste: Preis wie der Laden, Finanzierbarkeit, echte Hoefe, Zugfahrzeug, Verwertbarkeit
 local P
--- Texte von kern-kauf (dist/final), bis die Bauleitung sie in l10n/parts uebernimmt
-local function texte()
-    local f = io.open(MOD_ROOT .. "dist/final/texte-kern-kauf.xml", "r")
-    if f == nil then return end
-    local block = string.match(f:read("*a"), '<texts lang="de">(.-)</texts>') or ""
-    f:close()
-    for name, text in string.gmatch(block, '<text name="([^"]+)" text="([^"]*)"') do
-        g_i18n.texts.FS25_Hofwirtschaft[name] = (string.gsub(text, "&#10;", "\n"))
-    end
-end
 local function el() return { setText = function(e, t) e.text = t end, setDisabled = function(e, d) e.disabled = d end, setVisible = function(e, v) e.visible = v end,
     setTextColor = function(e, r) e.rot = r end } end
 local function setup(o)
@@ -18,7 +8,6 @@ local function setup(o)
     o.afterCore = function() P = Stub.probeModule(); HW.registerModule(P) end
     reloadMod(o)
     if HW.dispo == nil then loadFileFn(MOD_ROOT .. "scripts/core/HWDispo.lua") end
-    texte()
     local orig = g_gui.loadGui        -- die Elemente des neuen Fensters
     g_gui.loadGui = function(self, path, name, frame)
         orig(self, path, name, frame)
@@ -45,7 +34,7 @@ local dlg = HW.shop.dialog
 T.eq(dlg.hwAnzIndex, 3, "Start mit 20 % Anzahlung (B-05)"); T.eq(dlg.hwLzIndex, 4, "Start mit 60 Monaten")
 local frage = HW.codec.decode(Stub.toServer[#Stub.toServer].event.argText)
 T.ok(frage.anzahlung == 20 and frage.monate == 60, "Vorab-Auskunft mit dieser Wahl")
-for i, label in ipairs({ "Kaufpreis", "Anzahlung jetzt", "Die Bank zahlt", "Monatsrate", "Zins im Jahr", "Vertragsgebühr", "Gesamtkosten" }) do
+for i, label in ipairs({ "Kaufpreis", "Anzahlung jetzt", "Die Bank zahlt", "Monatsrate", "Zins im Jahr", "Gebühr (sofort, einmalig)", "Gesamtkosten" }) do
     T.eq(dlg["hwfL" .. i].text, label, "Zeile " .. i)
 end
 T.eq(dlg.hwfOk.disabled, true, "ohne Antwort ist die Hauptaktion gesperrt")

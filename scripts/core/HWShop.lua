@@ -58,6 +58,46 @@ function S.screenConfig(screen)
     return cfg
 end
 
+-- ------------------------------------------------------------------ Liefergebuehr der Mod FS25_storeDeliveries
+-- Die Mod bucht bei jedem Fahrzeugkauf (neu und gebraucht) zusaetzlich 2,5 % vom Preis ab, hoechstens 5000, ab 25.
+-- Sie tut das nur, solange ein eigener Lieferort gesetzt ist - das weiss sicher nur der Server (ein spaeter
+-- beigetretener Spieler-PC erfaehrt es von der Mod nicht). Deshalb fragt der Spieler-PC nach (Core-Aktion).
+S.LIEFER_MOD = "FS25_storeDeliveries"
+S.liefer = nil          -- C: letzte Antwort { an, satz, max }
+
+-- S: aktueller Stand aus der fremden Mod, nur gelesen
+function S.lieferStand()
+    local res = { an = false }
+    pcall(function()
+        if not HW.access.present(S.LIEFER_MOD) then return end
+        local sd = HW.access.env(S.LIEFER_MOD, "StoreDeliveries")
+        local satz, max = tonumber(sd.money.delivery.rate), tonumber(sd.money.delivery.maxCharge)
+        if sd.isLoaded == true and satz ~= nil and satz > 0 and satz < 1 and max ~= nil and max > 0 then
+            res = { an = true, satz = satz, max = max }
+        end
+    end)
+    return res
+end
+
+-- C: Stand beim Server erfragen (ohne die Mod: nichts)
+function S.lieferFragen()
+    if HW.access.present(S.LIEFER_MOD) then HW.net.sendAction("core", "lieferinfo", {}) end
+end
+
+function S.lieferAntwort(daten)
+    S.liefer = type(daten) == "table" and daten or nil
+    local dlg = S.dialog
+    if dlg ~= nil and dlg.hwOffen and dlg.hwCtx ~= nil then dlg:hwZeigen() end
+end
+
+-- SC: Gebuehr fuer einen Fahrzeugkauf zu diesem Preis (0 = keine). stand: Server = S.lieferStand(); ohne = Antwort
+-- des Servers auf dem Spieler-PC
+function S.lieferGebuehr(preis, stand)
+    local l, p = stand or S.liefer, tonumber(preis)
+    if l == nil or l.an ~= true or p == nil or p <= 25 then return 0 end
+    return math.floor(math.min(p * l.satz, l.max) + 0.5)
+end
+
 -- ------------------------------------------------------------------ das Fenster "Fahrzeug finanzieren" (ab 0.3.92)
 -- EIN Fenster, wie Alex es beschrieben hat: Anzahlung und Laufzeit als Auswahlfelder; Zins, Monatsrate und
 -- Gesamtzahlung aendern sich sichtbar mit; Bestaetigen schickt die Anfrage an die Bank.
@@ -69,6 +109,7 @@ S.dialog = nil
 
 local AMPEL_FARBE = { gruen = { 0.45, 0.85, 0.35, 1 }, gelb = { 1, 0.8, 0.2, 1 }, rot = { 1, 0.4, 0.35, 1 } }
 S.ZEILEN = { "preis", "anzahlung", "bank", "rate", "zins", "gebuehr", "gesamt" }
+S.ZUSATZ = 2        -- Zeilen darunter (hwfL8, hwfL9): Liefergebuehr (nur wenn sie anfaellt) und "Jetzt vom Konto"
 
 -- Betraege im Menue und in Meldungen laufen ueber DIE eine Geldformatierung (HW.money.text). Hier gesetzt, weil
 -- diese Datei nach HWMenu.lua geladen wird.
@@ -81,6 +122,10 @@ local function geld(n) return HW.menu.cell({ geld = n }) end
 function S.zeilen(preis, monate, a, mitAuskunft)
     local t = { werte = { preis = geld(preis), anzahlung = "-", bank = "-", rate = "-", zins = "-", gebuehr = "-", gesamt = "-" },
         antwort = "", farbe = nil, ok = T("hw_core_fin_ok_warten"), okAktiv = false, vorschlag = false }
+    local liefer = S.lieferGebuehr(preis)
+    local jetzt = { key = "jetzt", wert = "-" }
+    t.zusatz = { jetzt }
+    if liefer > 0 then t.zusatz = { { key = "liefer", wert = geld(liefer) }, jetzt } end
     if type(a) ~= "table" then
         if mitAuskunft then t.antwort = T("hw_core_fin_d_wartet") end
         return t
@@ -92,6 +137,7 @@ function S.zeilen(preis, monate, a, mitAuskunft)
         w.rate = T("hw_core_fin_w_rate", geld(a.rate), monate)
         w.zins = T("hw_core_fin_w_zins", a.zins)
         w.gebuehr = geld(a.gebuehr or 0)
+        jetzt.wert = geld((tonumber(a.anzahlung) or 0) + (tonumber(a.gebuehr) or 0) + liefer)
         w.gesamt = T("hw_core_fin_w_gesamt", geld(a.gesamt), geld(math.max(0, (a.gesamt or preis) - preis)))
     end
     if not mitAuskunft then
@@ -123,10 +169,11 @@ local function createDialog()
     local mt = Class(cls, MessageDialog)
     local dlg = MessageDialog.new(nil, mt)
     local IDS = { "hwfTitle", "hwfLabelAnz", "hwfAnz", "hwfLabelLz", "hwfLz", "hwfHint", "hwfAnswer", "hwfOk", "hwfBack" }
-    for i = 1, #S.ZEILEN do
+    for i = 1, #S.ZEILEN + S.ZUSATZ do
         IDS[#IDS + 1] = "hwfL" .. i
         IDS[#IDS + 1] = "hwfW" .. i
     end
+    IDS[#IDS + 1] = "hwfSep9"
 
     function cls:onLoad()
         MessageDialog.onLoad(self)
@@ -155,6 +202,12 @@ local function createDialog()
         local _, monate, a = self:hwAngebot()
         local t = S.zeilen(ctx.preis, monate, a, ctx.provider.auskunft ~= nil)
         for i, key in ipairs(S.ZEILEN) do set(self["hwfW" .. i], t.werte[key]) end
+        for i = 1, S.ZUSATZ do
+            local nr, z = #S.ZEILEN + i, t.zusatz[i]
+            set(self["hwfL" .. nr], z ~= nil and T("hw_core_fin_l_" .. z.key) or "")
+            set(self["hwfW" .. nr], z ~= nil and z.wert or "")
+        end
+        pcall(function() if self.hwfSep9.setVisible ~= nil then self.hwfSep9:setVisible(t.zusatz[2] ~= nil) end end)
         set(self.hwfAnswer, t.antwort)
         pcall(function() if self.hwfHint.setVisible ~= nil then self.hwfHint:setVisible(not t.abgelehnt) end end)
         pcall(function()
@@ -390,6 +443,7 @@ function S.start(storeItem, preis, cfg, sale, screen)
     local p = S.provider
     if not providerOn() or storeItem == nil or preis == nil or preis <= 0 then return false end
     local farmId = HW.net.ownFarmId()
+    S.lieferFragen()
     local stufen = p.stufen(farmId, preis)
     if type(stufen) ~= "table" or #(stufen.anzahlungen or {}) == 0 or #(stufen.laufzeiten or {}) == 0 then
         InfoDialog.show(T("hw_core_fin_nicht"))
@@ -486,6 +540,7 @@ function S.refreshButton(screen, storeItem, vehicle, saleItem)
         end
         HW.log("core", "Knopf 'Finanzieren' im Kauffenster angelegt")
     end
+    S.lieferFragen()        -- Stand frisch fuer das Finanzierungsfenster und die Dispo-Rueckfrage
     button.text = T("hw_core_btn_finanzieren")
     pcall(function() button:setText(T("hw_core_btn_finanzieren")) end)
     local p = S.provider
@@ -512,6 +567,7 @@ function S.install()
         if S.dialog ~= nil and S.dialog.hwAuskunft ~= nil then S.dialog:hwAuskunft(daten) end
     end)
     HW.net.onReply("fz_freigabe", function(daten) S.freigabe(daten) end)
+    HW.net.onReply("hw_liefer", S.lieferAntwort)
     if type(ShopConfigScreen) ~= "table" or type(ShopConfigScreen.setStoreItem) ~= "function" then
         HW.warnOnce("shophook", "Kauffenster (ShopConfigScreen.setStoreItem) nicht gefunden - kein Knopf 'Finanzieren'")
         return false

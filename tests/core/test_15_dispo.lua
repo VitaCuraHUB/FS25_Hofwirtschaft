@@ -63,14 +63,6 @@ local function setup(o)
     if HW.dispo == nil then loadFileFn(MOD_ROOT .. "scripts/core/HWDispo.lua") end
     spielAttrappe()
     Stub.start()
-    local f = io.open(MOD_ROOT .. "dist/final/texte-kern-kauf.xml", "r")
-    if f ~= nil then
-        local block = string.match(f:read("*a"), '<texts lang="de">(.-)</texts>') or ""
-        f:close()
-        for name, text in string.gmatch(block, '<text name="([^"]+)" text="([^"]*)"') do
-            g_i18n.texts.FS25_Hofwirtschaft[name] = (string.gsub(text, "&#10;", "\n"))
-        end
-    end
     rahmen = { [1] = 20000, [2] = 0 }
     HW.dispo.setProvider("probe", function(farmId) return rahmen[farmId] or 0 end)
     g_farmManager:getFarmById(1).money, g_farmManager:getFarmById(2).money = 10000, 10000
@@ -160,7 +152,7 @@ local screen = setmetatable({ totalPrice = 25000, initialLeasingCosts = 12000, s
 Stub.dialog = nil
 screen:onClickBuy()
 T.ok(Stub.dialog ~= nil and screen.gekauft == nil, "zuerst das Fenster 'Kauf im Dispo'")
-T.ok(string.find(Stub.dialog.text, "Davon gehen 15000 EUR in den Dispo", 1, true) ~= nil, "mit 'davon Dispo': " .. Stub.dialog.text)
+T.ok(string.find(Stub.dialog.text, "Danach ist dein Konto 15000 EUR im Minus", 1, true) ~= nil, "Minus nach dem Kauf: " .. Stub.dialog.text)
 T.ok(string.find(Stub.dialog.text, "10000 EUR", 1, true) ~= nil and string.find(Stub.dialog.text, "25000 EUR", 1, true) ~= nil, "Konto und Preis")
 Stub.dialog.cb(false)
 T.eq(screen.gekauft, nil, "Nein: kein Kauf")

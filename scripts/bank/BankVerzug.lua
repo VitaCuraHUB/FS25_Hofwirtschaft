@@ -42,6 +42,8 @@ function V.kappen(f)
     if (f.rueck or 0) < 0 then f.rueck = 0 end
     if (f.rueckZins or 0) > (f.rueck or 0) then f.rueckZins = f.rueck or 0 end
     if (f.rueckZins or 0) < 0 then f.rueckZins = 0 end
+    -- zinsOffen: Verzugszins, der in der Restschuld aufgegangen ist und noch nicht als Zins gebucht wurde
+    f.zinsOffen = math.max(0, math.min(f.zinsOffen or 0, (f.rest or 0) - (f.rueckZins or 0)))
 end
 
 function V.rueckSumme(st)
@@ -77,6 +79,18 @@ end
 
 -- ------------------------------------------------------------------ Buchen auf einen Vertrag
 
+-- Tilgung buchen: ein in die Restschuld gewanderter Zins geht zuerst und bleibt Betriebsausgabe. Liefert das Gebuchte.
+function V.bucheTilgung(farmId, f, betrag)
+    local zins = math.min(f.zinsOffen or 0, betrag)
+    if zins > 0 then
+        if HW.money.book(farmId, -zins, "bank_fz_zins") == 0 then return 0 end
+        f.zinsOffen = f.zinsOffen - zins
+    end
+    local tilg = betrag - zins
+    if tilg > 0 and HW.money.book(farmId, -tilg, "bank_fz_tilgung") == 0 then tilg = 0 end
+    return zins + tilg
+end
+
 -- Rueckstand bezahlen: erst der Zinsanteil (Betriebsausgabe), dann die Tilgung. Liefert das Gebuchte.
 function V.bucheRueck(farmId, f, betrag)
     V.kappen(f)
@@ -84,9 +98,8 @@ function V.bucheRueck(farmId, f, betrag)
     if betrag <= 0 then return 0 end
     local zins = math.min(f.rueckZins or 0, betrag)
     if zins > 0 and HW.money.book(farmId, -zins, "bank_fz_zins") == 0 then return 0 end
-    local tilg = betrag - zins
-    if tilg > 0 and HW.money.book(farmId, -tilg, "bank_fz_tilgung") == 0 then tilg = 0 end
-    local gebucht = zins + tilg
+    local gebucht = zins
+    if betrag > zins then gebucht = zins + V.bucheTilgung(farmId, f, betrag - zins) end
     f.rest, f.rueck, f.rueckZins = f.rest - gebucht, f.rueck - gebucht, (f.rueckZins or 0) - zins
     V.kappen(f)
     return gebucht
@@ -101,9 +114,10 @@ function V.bezahle(farmId, f, betrag)
     local gebucht = V.bucheRueck(farmId, f, ziel)
     if gebucht < ziel then return gebucht end
     local rest = math.min(betrag - gebucht, (f.rest or 0) - (f.rueck or 0))
-    if rest > 0 and HW.money.book(farmId, -rest, "bank_fz_tilgung") ~= 0 then
-        f.rest = f.rest - rest
-        gebucht = gebucht + rest
+    if rest > 0 then
+        local getilgt = V.bucheTilgung(farmId, f, rest)
+        f.rest = f.rest - getilgt
+        gebucht = gebucht + getilgt
     end
     V.kappen(f)
     return gebucht
@@ -111,6 +125,7 @@ end
 
 -- Die ganze Restsumme wird ein Restschuldplan mit festen Raten (kein Rueckstand mehr)
 function V.zumPlan(f)
+    f.zinsOffen = (f.zinsOffen or 0) + (f.rueckZins or 0)
     f.rueck, f.rueckZins, f.plan, f.pause = 0, 0, 1, 0
     f.rate = Q.rate(f.rest, f.zins100 / 100, B.cfg("B7", "planMonate") or 36)
 end
@@ -169,6 +184,8 @@ end
 -- Loest Festgeld auf (juengste Anlage zuerst), bis "betrag" bis zur Linie aufs Konto passt. Liefert true, wenn es reicht.
 function V.ausFestgeld(farmId, st, betrag)
     local genommen = 0
+    -- reicht es auch mit dem ganzen Festgeld nicht, bleibt es liegen (die Rate platzt ohnehin, der Zins ginge verloren)
+    if betrag > 0 and B.kontostand(farmId) + B.festgeldSumme(st) - betrag < -B.linie(st) then return false, 0 end
     while #st.festgeld > 0 and B.kontostand(farmId) - betrag < -B.linie(st) do
         local fg = st.festgeld[#st.festgeld]
         if HW.money.book(farmId, fg.betrag, "bank_festgeld") ~= fg.betrag then break end
@@ -246,15 +263,16 @@ function V.einzug(farmId, st, monat)
         local tilgung = 0
         if not pause and offen > 0 then
             tilgung = math.max(0, math.min(offen, f.rate - z))
-            if tilgung > 0 and offen - tilgung <= 2 then tilgung = offen end
+            if tilgung > 0 and offen - tilgung <= B.finanz.restKlein(f.rate) then tilgung = offen end
         end
         local zahlung = z + tilgung
         if pause and zahlung <= 0 then f.pause = f.pause - 1 end     -- Zins rundet auf 0: die Pause zaehlt trotzdem herunter (Durchsicht K7)
         if zahlung > 0 and passt(farmId, st, zahlung) then
             local zOk = z <= 0 or HW.money.book(farmId, -z, "bank_fz_zins") ~= 0
-            local tOk = zOk and (tilgung <= 0 or HW.money.book(farmId, -tilgung, "bank_fz_tilgung") ~= 0)
-            if zOk and tOk then
-                f.rest = f.rest - tilgung
+            local getilgt = 0
+            if zOk and tilgung > 0 then getilgt = V.bucheTilgung(farmId, f, tilgung) end
+            f.rest = f.rest - getilgt
+            if zOk and getilgt == tilgung then
                 if pause then f.pause = f.pause - 1 else f.gezahlt = (f.gezahlt or 0) + 1 end
                 stat.raten, stat.summe = stat.raten + 1, stat.summe + zahlung
             else
@@ -452,7 +470,8 @@ end
 
 -- Verwertung bei reinem Kontoverzug (Schalter B7 | verwertung): EIN nicht finanziertes, freies Fahrzeug - das mit dem
 -- kleinsten Erloes, der die Luecke bis zur Linie deckt, sonst das wertvollste -, zum selben Kurs wie bei der Abholung.
--- Nie das letzte Zugfahrzeug. Kein "verkauft" an die Programme.
+-- Nie das letzte Zugfahrzeug. Kein "verkauft" an die Programme; ihren anteiligen
+-- Zuschuss (P8) holen sie sich aber ueber ihre Huelle um HW.vehicles.remove.
 function V.verwerten(farmId, st, luecke)
     local wahl = nil
     for _, k in ipairs(V.kandidaten(farmId, st)) do
@@ -502,7 +521,11 @@ function V.zahlen(farmId, st, id, connection)
         HW.notifyTo(connection, farmId, "hinweis", "hw_bank_vz_zahlen_nichts")
         return false
     end
-    if B.kontostand(farmId) < summe then
+    if B.verfuegbar(farmId) < summe then
+        if B.kontostand(farmId) >= summe then
+            HW.notifyTo(connection, farmId, "hinweis", "hw_bank_fin_wartet")
+            return false
+        end
         HW.notifyTo(connection, farmId, "hinweis", "hw_bank_vz_zahlen_geld", { geld = summe })
         return false
     end
@@ -526,9 +549,19 @@ function V.nachVerwertung(farmId, st, f, erloes, grund, abholung)
     local rest = f.rest - erloes
     -- pfand = 2 heisst "von der Bank versteigert" - nur nach einer Abholung, nicht nach freiwilliger Rueckgabe (Durchsicht K2)
     f.uid, f.pfand, f.pfandGemeldet, f.pause = "", abholung and 2 or 0, nil, 0
+    -- der Erloes deckt zuerst offenen Verzugszins: er wird mit dem Ueberschuss gutgeschrieben und sofort als Zins
+    -- gebucht (fuers Konto aendert das nichts)
+    V.kappen(f)
+    local offenerZins = (f.zinsOffen or 0) + (f.rueckZins or 0)
+    local gedeckt = math.max(0, math.min(offenerZins, erloes, f.rest))
+    local gutschrift = gedeckt + math.max(0, -rest)
+    if gutschrift > 0 and HW.money.book(farmId, gutschrift, abholung and "bank_fz_erloes" or "bank_fz_tilgung") ~= 0 and gedeckt > 0 then
+        HW.money.book(farmId, -gedeckt, "bank_fz_zins")
+        offenerZins = offenerZins - gedeckt
+    end
+    f.zinsOffen, f.rueckZins = offenerZins, 0
     if rest <= 0 then
-        f.rest, f.rueck, f.rueckZins = 0, 0, 0
-        if rest < 0 then HW.money.book(farmId, -rest, abholung and "bank_fz_erloes" or "bank_fz_tilgung") end
+        f.rest, f.rueck, f.rueckZins, f.zinsOffen = 0, 0, 0, 0
         local i = index(st, f)
         if i ~= nil then B.finanz.schliessen(farmId, st, i, grund .. ", Schuld gedeckt", false) end
         return 0, -rest
@@ -609,6 +642,7 @@ function V.gespraech(farmId, st, id, art, connection)
             f.rest = f.rest + kosten
         end
         f.zins100 = f.zins100 + round((B.cfg("B7", "streckZins") or 0.5) * 100)
+        f.zinsOffen = (f.zinsOffen or 0) + (f.rueckZins or 0)
         f.rueck, f.rueckZins = 0, 0         -- der Rueckstand geht in der Restschuld auf: damit endet der Verzug dieses Vertrags
         local monate = math.min(600, restMonate) + (B.cfg("B7", "streckMonate") or 24)
         f.rate = Q.rate(f.rest, f.zins100 / 100, monate)

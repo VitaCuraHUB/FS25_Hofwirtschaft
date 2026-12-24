@@ -6,7 +6,7 @@
 -- S = nur Server, C = nur Client, SC = beide. Jeder Aufruf eines Moduls durch den Kern laeuft in pcall.
 
 HW = {
-    VERSION = "1.0.0",
+    VERSION = "1.0.1",
     API = 3,
     modules = {},       -- id -> Definition
     moduleOrder = {},   -- Reihenfolge der Anmeldung
@@ -566,7 +566,15 @@ function HW.codec.encode(v)
     return table.concat(out)
 end
 
-local function dec(s, pos)
+-- Laengen und Anzahlen kommen auch vom Spieler-PC: nur ganze Zahlen, die in den Text passen (sonst Endlosschleife)
+local MAX_TIEFE = 32
+
+local function anzahl(n, hoechstens)
+    if n == nil or n < 0 or n ~= math.floor(n) or n > hoechstens then error("codec: ungueltige Laenge") end
+    return n
+end
+
+local function dec(s, pos, tiefe)
     local c = string.sub(s, pos, pos)
     if c == "n" or c == "b" or c == "t" then
         local stop = string.find(s, ";", pos, true)
@@ -579,20 +587,21 @@ local function dec(s, pos)
             return zahl, stop + 1
         end
         if c == "b" then return body == "1", stop + 1 end
-        local n = tonumber(body)
+        if tiefe >= MAX_TIEFE then error("codec: zu tief verschachtelt") end
+        local n = anzahl(tonumber(body), #s)
         local t = {}
         pos = stop + 1
         for _ = 1, n do
             local k, v
-            k, pos = dec(s, pos)
-            v, pos = dec(s, pos)
+            k, pos = dec(s, pos, tiefe + 1)
+            v, pos = dec(s, pos, tiefe + 1)
             t[k] = v
         end
         return t, pos
     elseif c == "s" then
         local colon = string.find(s, ":", pos, true)
         if colon == nil then error("codec: : fehlt") end
-        local len = tonumber(string.sub(s, pos + 1, colon - 1))
+        local len = anzahl(tonumber(string.sub(s, pos + 1, colon - 1)), #s - colon)
         return string.sub(s, colon + 1, colon + len), colon + len + 1
     end
     error("codec: unbekanntes Zeichen an Stelle " .. pos)
@@ -601,7 +610,7 @@ end
 -- liefert wert oder nil, fehler
 function HW.codec.decode(s)
     if type(s) ~= "string" or s == "" then return nil, "leer" end
-    local ok, v = pcall(dec, s, 1)
+    local ok, v = pcall(dec, s, 1, 0)
     if not ok then return nil, v end
     return v
 end

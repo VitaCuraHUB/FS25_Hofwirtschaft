@@ -182,13 +182,18 @@ function V.load()
         S.nr = tonumber(hinweise.nr) or 0
     end
     local vorschuss = HW.codec.decode(getXMLString(xml, "hofwirtschaft.core.vorschuss#daten") or "")
-    if type(vorschuss) == "table" and HW.vehicles ~= nil and HW.vehicles.vorschussWiederherstellen ~= nil then
-        local ok, err = pcall(HW.vehicles.vorschussWiederherstellen, vorschuss)
-        if not ok then HW.log("core", "Vorschuesse nicht wiederherstellbar: " .. tostring(err)) end
+    -- offene Vorschuesse erst zurueckbuchen, wenn der Stand ganz geladen ist: eine gesperrte Datei bleibt unveraendert
+    -- liegen, und jeder Neustart wuerde sonst erneut abbuchen
+    local function vorschussZurueck()
+        if type(vorschuss) == "table" and HW.vehicles ~= nil and HW.vehicles.vorschussWiederherstellen ~= nil then
+            local ok, err = pcall(HW.vehicles.vorschussWiederherstellen, vorschuss)
+            if not ok then HW.log("core", "Vorschuesse nicht wiederherstellbar: " .. tostring(err)) end
+        end
     end
 
     if zustand == "abgebaut" then
         delete(xml)
+        vorschussZurueck()
         HW.setState("abgebaut", "laut Spielstand")
         return "geladen"
     end
@@ -207,6 +212,7 @@ function V.load()
         end
     end
     delete(xml)
+    vorschussZurueck()
     return "geladen"
 end
 

@@ -109,7 +109,9 @@ end
 
 -- Zins eines Festgelds ueber "monate" (einfach, ohne Zinseszins), Ganzzahl.
 function R.festgeldZins(betrag, satz, monate)
-    return math.floor(betrag * satz / 100 * monate / 12)
+    -- erst der Satz in ganzen Hundertsteln, dann EINE Division: sonst fehlt bei manchen Saetzen 1 Euro
+    local satz100 = math.floor(satz * 100 + 0.5)
+    return math.floor(betrag * satz100 * monate / 120000)
 end
 
 -- ------------------------------------------------------------------ B12 Liquiditaets-Ampel

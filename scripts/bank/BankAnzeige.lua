@@ -163,14 +163,16 @@ end
 local function prozent(satz) return B.prozent(satz) .. " %" end
 
 local function istFestgeldAntwort(key)
-    return string.sub(key or "", 1, 20) == "hw_bank_antwort_fg_"
+    return string.sub(key or "", 1, 19) == "hw_bank_antwort_fg_"
 end
 
 -- letzte Antwort der Bank auf einen Antrag (drei Monate lang), je Seite nur die passenden
 local function antwortZeilen(zeilen, st, festgeld)
     if st.antwort ~= "" and HW.month() - st.antwortMonat <= 3 and istFestgeldAntwort(st.antwort) == festgeld then
         zeilen[#zeilen + 1] = { text = "hw_bank_k_antwort", kopf = true }
-        zeilen[#zeilen + 1] = { text = "hw_bank_row_antwort", a = st.antwort }
+        local a = st.antwort
+        if a == "hw_bank_antwort_fg_min" then a = { key = a, { geld = B.euroCfg("B4", "festgeldMin") } } end
+        zeilen[#zeilen + 1] = { text = "hw_bank_row_antwort", a = a }
     end
 end
 
@@ -283,6 +285,13 @@ local function ausOhneDispo(farmId)
     return nil
 end
 
+local function ausHalbieren(farmId)
+    local grund = ausOhneDispo(farmId)
+    if grund ~= nil then return grund end
+    if B.post.halbZuKlein(B.farms[farmId]) then return "hw_bank_aus_dispo_klein" end
+    return nil
+end
+
 -- MP-05: der Knopf schickt mit, was der Spieler gesehen hat
 local function argsDispo(farmId)
     local st = B.farms[farmId]
@@ -313,6 +322,48 @@ local function ausFestgeldAuf(farmId)
     return nil
 end
 
+-- ------------------------------------------------------------------ Festgeld: Auswahl und Rueckfrage
+
+local FESTGELD_WERTE = { 25000, 50000, 100000, 250000, 500000 }
+
+-- nur Betraege anbieten, die auch angenommen werden (der Mindestbetrag steigt mit dem Preisniveau); zu jeder Laufzeit
+-- der Zins, den es gerade gaebe (saetze100 reist mit zum Spieler-PC, fuer die Rueckfrage)
+local function festgeldWahl(betrag, laufzeit)
+    local minimum = B.euroCfg("B4", "festgeldMin")
+    local werte = { minimum }
+    for _, x in ipairs(FESTGELD_WERTE) do
+        if x > minimum then werte[#werte + 1] = x end
+    end
+    betrag.werte = werte
+    local mgr = B.manager()
+    if mgr == nil then return end
+    local texte, saetze = {}, {}
+    for i, monate in ipairs(laufzeit.werte) do
+        local satz = R.festgeldSatz(B.basisZins(mgr), B.cfg("B4", "abschlag"), monate, B.festgeldBonus()) or 0
+        saetze[i] = R.round(satz * 100)
+        texte[i] = { key = "hw_bank_wahl_laufzeit_zins", monate, prozent(saetze[i] / 100) }
+    end
+    laufzeit.texte, laufzeit.saetze100 = texte, saetze
+end
+
+-- C: die Rueckfrage nennt Betrag, Laufzeit und den Zinsertrag der getroffenen Wahl
+local function festgeldFrage(orig, a, antworten)
+    local action = type(a) == "table" and a.action or nil
+    if action ~= nil and action.modul == B.ID and action.name == "festgeld_neu" and action.wahl ~= nil and antworten ~= nil then
+        local betrag = action.wahl[1].werte[antworten[1] or 0]
+        local monate = action.wahl[2].werte[antworten[2] or 0]
+        local satz = (action.wahl[2].saetze100 or {})[antworten[2] or 0]
+        if betrag ~= nil and monate ~= nil and satz ~= nil then
+            local kopie = {}
+            for k, v in pairs(action) do kopie[k] = v end
+            kopie.folge = { key = "hw_bank_folge_festgeld_ertrag", { geld = betrag }, monate,
+                { geld = R.festgeldZins(betrag, satz / 100, monate) } }
+            return orig({ titel = a.titel, action = kopie }, antworten)
+        end
+    end
+    return orig(a, antworten)
+end
+
 -- ------------------------------------------------------------------ Anmeldung beim Kern
 
 function B.registerAnzeige()
@@ -321,11 +372,14 @@ function B.registerAnzeige()
         rows = B.zeilenLiquiditaet, actions = {} })
     -- Reiter "Bank und Vertraege" (ab 0.3.93 in Themen geteilt)
     local geld = "TRANSFER_MONEY"
+    local wahlBetrag = { name = "betrag", titel = "hw_bank_wahl_betrag", werte = FESTGELD_WERTE, geld = true }
+    local wahlLaufzeit = { name = "laufzeit", titel = "hw_bank_wahl_laufzeit", werte = { 3, 6, 12 }, einheit = "hw_bank_wahl_monate" }
+    HW.hooks.wrap(HW.menu, "confirmText", B.ID, festgeldFrage, { label = "HW.menu.confirmText (Bank)" })
     HW.menu.registerSection(B.ID, { key = "bank:konto", reiter = "bank", titel = "hw_bank_titel_konto", reihenfolge = 10,
         rows = B.zeilenKonto,
         actions = {
             { name = "dispo_antrag", titel = "hw_bank_btn_dispo_antrag", folge = "hw_bank_folge_dispo_antrag", aus = ausDispoAntrag, recht = geld },
-            { name = "dispo_halbieren", titel = "hw_bank_btn_dispo_halbieren", folge = "hw_bank_folge_dispo_weniger", aus = ausOhneDispo, recht = geld, args = argsDispo },
+            { name = "dispo_halbieren", titel = "hw_bank_btn_dispo_halbieren", folge = "hw_bank_folge_dispo_weniger", aus = ausHalbieren, recht = geld, args = argsDispo },
             { name = "dispo_kuendigen", titel = "hw_bank_btn_dispo_kuendigen", folge = "hw_bank_folge_dispo_weniger", aus = ausOhneDispo, recht = geld, args = argsDispo },
             { name = "fz_rueckstand", titel = "hw_bank_btn_rueckstand_alle", folge = "hw_bank_folge_rueckstand", aus = ausRueckstand, recht = geld } } })
     HW.menu.registerSection(B.ID, { key = "bank:post", reiter = "bank", titel = "hw_bank_titel_post", beschreibung = "hw_bank_text_post",
@@ -335,12 +389,13 @@ function B.registerAnzeige()
         rows = function(farmId) return B.akte.zeilen(farmId) end, actions = {} })
     HW.menu.registerSection(B.ID, { key = "bank:festgeld", reiter = "bank", titel = "hw_bank_titel_festgeld",
         beschreibung = "hw_bank_text_festgeld", reihenfolge = 40,
-        rows = B.zeilenFestgeld,
+        rows = function(farmId)
+            festgeldWahl(wahlBetrag, wahlLaufzeit)      -- der Kern liest die Wahl erst nach den Zeilen
+            return B.zeilenFestgeld(farmId)
+        end,
         actions = {
             -- ein Knopf: Betrag und Laufzeit werden nacheinander gewaehlt
-            { name = "festgeld_neu", titel = "hw_bank_btn_festgeld_neu", folge = "hw_bank_folge_festgeld_neu", aus = ausFestgeldNeu, recht = geld, wahl = {
-                { name = "betrag", titel = "hw_bank_wahl_betrag", werte = { 25000, 50000, 100000, 250000, 500000 }, geld = true },
-                { name = "laufzeit", titel = "hw_bank_wahl_laufzeit", werte = { 3, 6, 12 }, einheit = "hw_bank_wahl_monate" } } },
+            { name = "festgeld_neu", titel = "hw_bank_btn_festgeld_neu", folge = "hw_bank_folge_festgeld_neu", aus = ausFestgeldNeu, recht = geld, wahl = { wahlBetrag, wahlLaufzeit } },
             { name = "festgeld_aufloesen", titel = "hw_bank_btn_festgeld_aufloesen", folge = "hw_bank_folge_festgeld_auf", aus = ausFestgeldAuf, recht = geld, args = argsFestgeld },
         } })
     -- Seite "Hofkredite": BankHofkredit.lua (nutzt B.zeilenHofkredite fuer die Summenzeilen)

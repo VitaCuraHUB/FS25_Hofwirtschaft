@@ -193,6 +193,16 @@ function K.angebot(st)
     return a
 end
 
+-- wie MP-05: der Knopf schickt das gezeigte Angebot mit. Ohne Angaben (Server, Test) gilt das aktuelle.
+local ANGEBOT_ARGS = { "zweck", "betrag", "monate", "zins100", "rate" }
+local function anderesAngebot(a, args)
+    for _, name in ipairs(ANGEBOT_ARGS) do
+        local gesehen = type(args) == "table" and tonumber(args[name]) or nil
+        if gesehen ~= nil and gesehen ~= a[name] then return true end
+    end
+    return false
+end
+
 local function auszahlen(farmId, st, a, r, b, connection)
     local mgr = B.manager()
     local zins = a.zins100 / 100
@@ -231,7 +241,7 @@ local function auszahlen(farmId, st, a, r, b, connection)
     return true
 end
 
-function K.annehmen(farmId, connection)
+function K.annehmen(farmId, connection, args)
     if not HW.isServer() then return false end
     if not B.an("B9") then return nein(connection, farmId, "hw_bankv_hk_aus") end
     if not HW.net.isFarmManager(connection, farmId) then return nein(connection, farmId, "hw_bankv_hk_nur_leiter") end
@@ -241,6 +251,7 @@ function K.annehmen(farmId, connection)
         st.hkAngebot = nil
         return nein(connection, farmId, "hw_bankv_hk_kein_angebot")
     end
+    if anderesAngebot(a, args) then return nein(connection, farmId, "hw_bank_antwort_stand") end
     local mgr = B.manager()
     if mgr == nil or mgr.loanService == nil then return nein(connection, farmId, "hw_bankv_hk_fehler") end
     -- zwischen Angebot und Annahme kann sich die Lage geaendert haben (neue Vertraege, Rueckstand)
@@ -254,10 +265,13 @@ function K.annehmen(farmId, connection)
     return auszahlen(farmId, st, a, r, b, connection)
 end
 
-function K.verwerfen(farmId, connection)
+function K.verwerfen(farmId, connection, args)
     if not HW.isServer() then return false end
     if not HW.net.isFarmManager(connection, farmId) then return nein(connection, farmId, "hw_bankv_hk_nur_leiter") end
-    B.hof(farmId).hkAngebot = nil
+    local st = B.hof(farmId)
+    local a = K.angebot(st)
+    if a ~= nil and anderesAngebot(a, args) then return nein(connection, farmId, "hw_bank_antwort_stand") end
+    st.hkAngebot = nil
     HW.notifyTo(connection, farmId, "hinweis", "hw_bankv_hk_verworfen")
     return true
 end
@@ -282,7 +296,9 @@ function K.sonder(farmId, id, betrag, connection)
     if betrag == nil or betrag <= 0 then return false end
     betrag = math.min(betrag, loan.restAmount or 0)
     if betrag <= 0 then return false end
-    if B.kontostand(farmId) < betrag then return nein(connection, farmId, "hw_bankv_hk_geld") end
+    if B.verfuegbar(farmId) < betrag then
+        return nein(connection, farmId, B.kontostand(farmId) < betrag and "hw_bankv_hk_geld" or "hw_bank_fin_wartet")
+    end
     -- BankCredits Vorfaelligkeitsgebuehr fuer diesen Aufruf abschalten (unsere Bank verlangt keine)
     local einstellungen = g_currentMission.bankSettings
     local alt = einstellungen ~= nil and einstellungen.earlyRepaymentPenalty or nil
@@ -320,7 +336,9 @@ function K.linieZurueck(farmId, id, betrag, connection)
     if betrag == nil or betrag <= 0 then return false end
     betrag = math.min(betrag, loan.restAmount or 0)
     if betrag <= 0 then return false end
-    if B.kontostand(farmId) < betrag then return nein(connection, farmId, "hw_bankv_hk_geld") end
+    if B.verfuegbar(farmId) < betrag then
+        return nein(connection, farmId, B.kontostand(farmId) < betrag and "hw_bankv_hk_geld" or "hw_bank_fin_wartet")
+    end
     local ok, err = pcall(function() mgr.loanService:repayRevolving(loan, betrag) end)
     if not ok then
         HW.warnOnce("hklinie", "Kreditlinie: Rueckzahlung wirft: " .. tostring(err))
@@ -385,6 +403,7 @@ local function neuEintrag(st)
 end
 
 local function angebotEintrag(a)
+    local gezeigt = { zweck = a.zweck, betrag = a.betrag, monate = a.monate, zins100 = a.zins100, rate = a.rate }
     return { "hw_bankv_hk_angebot", { geld = a.betrag }, "hw_bankv_hk_angebot_text", eintrag = true,
         zeilen = {
             { text = "hw_bankv_hk_row_betrag", w = { geld = a.betrag } },
@@ -395,9 +414,9 @@ local function angebotEintrag(a)
             { text = "hw_bankv_hk_row_gebuehr", w = { geld = a.gebuehr } },
         },
         aktionen = {
-            { name = "hk_annehmen", titel = "hw_bankv_hk_btn_annehmen", recht = "TRANSFER_MONEY", confirm = true,
+            { name = "hk_annehmen", titel = "hw_bankv_hk_btn_annehmen", recht = "TRANSFER_MONEY", confirm = true, args = gezeigt,
                 folge = { key = "hw_bankv_folge_hk_annehmen", { geld = a.betrag }, { geld = a.rate }, { geld = a.gebuehr } } },
-            { name = "hk_verwerfen", titel = "hw_bankv_hk_btn_verwerfen" },
+            { name = "hk_verwerfen", titel = "hw_bankv_hk_btn_verwerfen", args = gezeigt },
         } }
 end
 
@@ -494,7 +513,33 @@ function K.zeilen(farmId)
     return rows
 end
 
+-- C: ist der eigene Spieler Hofleiter? Nur fuer die Darstellung (der Server prueft selbst); unbekannt = ja.
+function K.binHofleiter(farmId)
+    if HW.isServer() then return true end
+    local ok, res = pcall(function()
+        return g_farmManager:getFarmById(farmId):isUserFarmManager(g_currentMission.playerUserId)
+    end)
+    return not ok or res ~= false
+end
+
+local LEITER_AKTIONEN = { hk_antrag = true, hk_annehmen = true, hk_verwerfen = true }
+
+local function leiterKnoepfe(farmId, eintraege)
+    if type(eintraege) ~= "table" or K.binHofleiter(farmId) then return eintraege end
+    for _, e in ipairs(eintraege) do
+        for _, a in ipairs(e.actions or {}) do
+            if a.action ~= nil and a.action.modul == B.ID and LEITER_AKTIONEN[a.action.name] then
+                a.aus, a.ausKey = HW.menu.cell("hw_bankv_hk_nur_leiter"), "hw_bankv_hk_nur_leiter"
+            end
+        end
+    end
+    return eintraege
+end
+
 function K.register()
+    HW.hooks.wrap(HW.menu, "entries", B.ID, function(orig, farmId, ...)
+        return leiterKnoepfe(farmId, orig(farmId, ...))
+    end, { label = "HW.menu.entries (Bank)" })
     HW.menu.registerSection(B.ID, { key = "bank:hofkredite", reiter = "bank", titel = "hw_bank_titel_hofkredite",
         beschreibung = "hw_bankv_hk_text", reihenfolge = 50, rows = K.zeilen, actions = {} })
 end

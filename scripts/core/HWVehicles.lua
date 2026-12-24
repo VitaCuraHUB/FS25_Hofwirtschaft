@@ -695,9 +695,23 @@ function V.resolveItem(xmlFilename)
     return item
 end
 
--- SC: nur Fahrzeuge aus dem Laden sind finanzierbar (MP-11b): Art Fahrzeug, neu gekauft nur sichtbare Artikel
+-- Verbrauchsgut (BigBags, Paletten, Ballen, IBC) ist im Laden auch Art "Fahrzeug", taugt aber nicht als Sicherheit.
+-- Ganze Kategorienamen vergleichen: Ballenpressen und Ballenwagen bleiben finanzierbar.
+local VERBRAUCH = { bigbags = true, bigbagpallets = true, pallets = true, bales = true, ibc = true }
+
+local function verbrauchsgut(item)
+    local function ist(name) return type(name) == "string" and VERBRAUCH[string.lower(name)] == true end
+    if ist(item.categoryName) then return true end
+    for _, name in ipairs(type(item.categoryNames) == "table" and item.categoryNames or {}) do
+        if ist(name) then return true end
+    end
+    return false
+end
+
+-- SC: nur Fahrzeuge aus dem Laden sind finanzierbar (MP-11b): Art Fahrzeug, kein Verbrauchsgut, neu gekauft nur
+-- sichtbare Artikel
 function V.finanzierbar(item, angebot)
-    if type(item) ~= "table" or keinFahrzeugArtikel(item) then return false end
+    if type(item) ~= "table" or keinFahrzeugArtikel(item) or verbrauchsgut(item) then return false end
     if angebot == nil and item.showInStore == false then return false end
     return true
 end

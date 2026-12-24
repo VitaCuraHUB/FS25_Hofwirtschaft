@@ -101,6 +101,18 @@ function PG.progFuerIndex(schemeIndex)
     return PG.byIndex ~= nil and PG.byIndex[schemeIndex] or nil
 end
 
+-- je Hof laeuft aus einer Gruppe nur ein Programm (Tests und Auflagen teilen sich die Gruppe)
+function PG.gruppenSchluessel(p)
+    return ((p.art == "test" or p.art == "auflage") and "HW_TEST_" or "HW_") .. p.gruppe
+end
+
+function PG.schonAktiv(farmId, prog)
+    for _, a in ipairs(PG.aktive(farmId)) do
+        if PG.gruppenSchluessel(a.prog) == PG.gruppenSchluessel(prog) then return true end
+    end
+    return false
+end
+
 -- alle laufenden Programme (aktive Schemes) eines Hofs aus Modul pg: Liste { scheme, prog }
 function PG.aktive(farmId)
     local liste = {}
@@ -383,16 +395,30 @@ function PG.evaluateTest(prog, scheme)
     return PG.berichtTest(prog, scheme, run)
 end
 
+-- Fehlt die Leihmaschine (oder ein Teil davon)? Faellt ihre Mod aus dem Paket, bleibt sie nach dem Laden als Kennung
+-- stehen; nach dem naechsten Speichern kennt RedTape auch die nicht mehr. Dann kostet die Auflage nichts.
+function PG.leiheFehlt(scheme)
+    PG.fahrzeugeNachladen(scheme)
+    if scheme.pendingVehicleUniqueIds ~= nil then return true end
+    local soll = 0
+    while scheme.props["vehicleToSpawn" .. (soll + 1)] ~= nil do soll = soll + 1 end
+    return #(scheme.vehicles or {}) < math.max(1, soll)
+end
+
 -- Ende: bei P2 mit nicht erfuellter Auflage die Leihgebuehr; dann geht die Maschine zurueck
 function PG.testEnde(prog, scheme, run)
     local farmId = scheme.farmId
+    local fehlt = false
     if prog.art == "auflage" then
         local monate = tonumber(scheme.props.monate) or 1
         local stunden = PG.messeStunden(scheme, prog.art)
         local erfuellt = PGR.p2Erfuellt(stunden, monate, PG.cfg("P2", "stundenJeMonat"))
         local lp = tonumber(scheme.props.listenpreis) or 0
         if not erfuellt then
-            if HW.intro("P2") then
+            fehlt = PG.leiheFehlt(scheme)
+            if fehlt then
+                PG.melde(farmId, "sammel", "hw_pg_msg_leihe_weg", scheme.props.titel or "")
+            elseif HW.intro("P2") then
                 PG.melde(farmId, "sammel", "hw_pg_msg_auflage_einfuehrung", scheme.props.titel or "", { monat = HW.settings.introEnd("P2") })
             else
                 local gebuehr = PGR.p2Gebuehr(lp, monate, PG.cfg("P2", "gebuehrProzent"), PG.cfg("P2", "gebuehrMax"), HW.index())
@@ -406,7 +432,7 @@ function PG.testEnde(prog, scheme, run)
             PG.melde(farmId, "still", "hw_pg_msg_auflage_erfuellt", scheme.props.titel or "")
         end
     end
-    PG.melde(farmId, "still", "hw_pg_msg_abgeholt", scheme.props.titel or "")
+    if not fehlt then PG.melde(farmId, "still", "hw_pg_msg_abgeholt", scheme.props.titel or "") end
     PG.beende(scheme)
 end
 
@@ -470,6 +496,10 @@ function PG.vorzeitig(prog, scheme)
     local genutzt = HW.month() - (tonumber(run.start) or HW.month())
     if genutzt <= 0 and stunden <= 0 then return end
     genutzt = math.max(1, math.min(genutzt, monate))
+    if PG.leiheFehlt(scheme) then
+        PG.melde(scheme.farmId, "hinweis", "hw_pg_msg_leihe_weg", scheme.props.titel or "")
+        return
+    end
     local gebuehr = PGR.p2Gebuehr(tonumber(scheme.props.listenpreis) or 0, genutzt, PG.cfg("P2", "gebuehrProzent"), PG.cfg("P2", "gebuehrMax"), HW.index())
     local gebucht = HW.money.book(scheme.farmId, -gebuehr, "pg_gebuehr")
     if gebucht == 0 then return end
@@ -496,6 +526,11 @@ function PG.klickHaken()
         local maschine = prog.art == "test" or prog.art == "auflage"
             or (prog.art == "kultur" and HW.plan.get(self.farmId, "p3_maschine") == "mit")
         if not PG.darf(connection, von, self.farmId, maschine) then return false end
+        -- RedTape prueft das nur im Menue: ein zweiter Spieler kann noch den alten Dialog offen haben
+        if PG.schonAktiv(self.farmId, prog) then
+            PG.antwort(connection, self.farmId, "hw_pg_msg_schon_aktiv")
+            return false
+        end
         local angebot = PG.angebotVomServer(self.scheme)
         if angebot == nil then
             HW.log("pg", "Annahme ohne offenes Angebot abgelehnt: Hof " .. tostring(self.farmId))
@@ -980,6 +1015,15 @@ function PG.p8Gekauft(farmId, vehicle, preis)
     return true
 end
 
+-- Gehoert die vorgemerkte Maschine dem Hof nicht mehr? Nur "ja", wenn die Fahrzeugliste lesbar und nicht leer ist.
+function PG.p8Weg(farmId, uid)
+    local anzahl = 0
+    pcall(function()
+        for _ in pairs(g_currentMission.vehicleSystem.vehicles) do anzahl = anzahl + 1 end
+    end)
+    return anzahl > 0 and HW.vehicles.find(farmId, uid) == nil
+end
+
 -- Antrag (Aktion vom Menue). Liefert ok, grundKey
 function PG.p8Antrag(farmId, uid, connection)
     if not HW.isServer() or HW.state() ~= "normal" then return false, "hw_pg_msg_abbruch_ruht" end
@@ -992,6 +1036,7 @@ function PG.p8Antrag(farmId, uid, connection)
         if k.uid == uid then kauf = k end
     end
     if kauf == nil then return false, "hw_pg_msg_p8_unbekannt" end
+    if PG.p8Weg(farmId, uid) then return false, "hw_pg_msg_p8_weg" end
     if not PGR.p8AntragOffen(kauf.monat, HW.month(), PG.cfg("P8", "antragMonate")) then return false, "hw_pg_msg_p8_frist" end
     local betrag = PGR.p8Zuschuss(kauf.preis, PG.cfg("P8", "prozent"), PG.cfg("P8", "max"), HW.index())
     local gebucht = HW.money.book(farmId, betrag, "pg_praemie")
@@ -1008,7 +1053,7 @@ function PG.p8Antrag(farmId, uid, connection)
     return true
 end
 
-function PG.p8Verkauft(farmId, vehicle, erloes)
+function PG.p8Verkauft(farmId, vehicle, erloes, meldung)
     local uid = vehicle ~= nil and vehicle.uniqueId or nil
     if uid == nil or farmId == nil then return false end
     local p8 = PG.hof(farmId).p8
@@ -1022,7 +1067,7 @@ function PG.p8Verkauft(farmId, vehicle, erloes)
                 local gebucht = HW.money.book(farmId, -rueck, "pg_rueckzahlung")
                 local z = PG.jahrZeile(farmId, HW.yearOf())
                 z.rueck = z.rueck + gebucht
-                PG.melde(farmId, "hinweis", "hw_pg_msg_p8_rueckzahlung", h.name, { geld = -gebucht }, PG.monate(PG.cfg("P8", "haltefrist") - gehalten))
+                PG.melde(farmId, "hinweis", meldung or "hw_pg_msg_p8_rueckzahlung", h.name, { geld = -gebucht }, PG.monate(PG.cfg("P8", "haltefrist") - gehalten))
             end
             return true
         end
@@ -1032,6 +1077,23 @@ function PG.p8Verkauft(farmId, vehicle, erloes)
         if p8.kaeufe[i].uid == uid then table.remove(p8.kaeufe, i) end
     end
     return false
+end
+
+-- Die Bank nimmt Fahrzeuge ohne Verkauf (Rueckgabe, Abholung, Verwertung), alle ueber HW.vehicles.remove. Fuer den
+-- Zuschuss gilt das wie ein Verkauf: Vormerkung weg, gezahlter Zuschuss anteilig zurueck.
+function PG.bankHaken()
+    return HW.hooks.wrap(HW.vehicles, "remove", "pg_p8", function(orig, vehicle, ...)
+        local farmId, uid = nil, nil
+        pcall(function()
+            if vehicle.getOwnerFarmId ~= nil then farmId = vehicle:getOwnerFarmId() else farmId = vehicle.ownerFarmId end
+            uid = vehicle.uniqueId
+        end)
+        local ok = orig(vehicle, ...)
+        if ok and uid ~= nil and farmId ~= nil and HW.isServer() and HW.vehicles.isRealFarm(farmId) then
+            PG.p8Verkauft(farmId, { uniqueId = uid }, 0, "hw_pg_msg_p8_rueckzahlung_bank")
+        end
+        return ok
+    end, { label = "HW.vehicles.remove" })
 end
 
 -- Haltefristen abgelaufen / Antragsfristen abgelaufen (Monatsbeginn, Server)

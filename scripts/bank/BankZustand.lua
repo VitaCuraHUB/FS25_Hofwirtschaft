@@ -48,6 +48,15 @@ function B.kontostand(farmId)
     return type(geld) == "number" and geld or 0
 end
 
+-- S: was der Hof selbst ausgeben darf: Konto ohne die Gutschrift eines noch offenen finanzierten Kaufs
+function B.verfuegbar(farmId)
+    local geld = B.kontostand(farmId)
+    for _, e in ipairs(HW.vehicles.vorschussExport()) do
+        if e.farmId == farmId then geld = geld - e.betrag end
+    end
+    return geld
+end
+
 -- S: freier Rahmen fuer einen neuen Hofkredit in Euro (auf 1.000 abgerundet); nil = nicht unsere Sache
 function B.hofkreditRahmen(farmId)
     local st = B.farms[farmId]
