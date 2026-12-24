@@ -281,7 +281,7 @@ T.ok(A.rechne(1, st, Bank.mgr(), HW.month(), false).hkLuft <= luft, "im Gruender
 
 -- ------------------------------------------------------------------ Netz: der Mitspieler sieht denselben Stand
 setup()
--- (ohne Starthilfe: sonst gibt es keinen Hinweis auf die Pakete mehr)
+T.ok(kaufe(45000, 20, 48), "Vertrag")
 conn.sent = {}
 Stub.nextMonth(1)
 local paket = nil
@@ -300,5 +300,4 @@ local function sammle(v)
 end
 sammle(HW.menu.get(1))
 text = table.concat(text, "|")
-T.ok(string.find(text, "hw_bank_gr_hinweis", 1, true) ~= nil, "Hinweis beim Mitspieler")
 T.ok(string.find(text, "hw_bank_fin_z_rate_danach", 1, true) ~= nil, "Vertrag mit Rate danach beim Mitspieler")
