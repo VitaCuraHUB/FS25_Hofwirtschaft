@@ -154,13 +154,21 @@ function Gr.monate(n, umsatz)
     end
 end
 
--- alles, was der Abschnitt und die Bankpost zeigen, als Text
+-- alles, was der Abschnitt und die Bankpost zeigen, als Text - ueber denselben Weg wie die Menueseite (rowTexts):
+-- der ging frueher am Test vorbei, und Ueberschriften mit eingesetzten Zahlen blieben im Spiel leer
 function Gr.alleTexte()
     local out = {}
+    local function zeile(r)
+        for _, x in ipairs(HW.menu.rowTexts(r, HW.month())) do
+            T.ok(x.c1 ~= nil and x.c1 ~= "", "Zeile hat links einen Text: " .. tostring(type(r.text) == "table" and r.text.key or r.text or r[1]))
+            if r.w ~= nil then T.ok(x.c2 ~= nil and x.c2 ~= "", "Zeile hat rechts einen Wert: " .. tostring(x.c1)) end
+            T.ok((tostring(x.c1) .. tostring(x.c2)):find("[%.,]%d%d%d%d") == nil, "keine Zahl mit langem Rest: " .. tostring(x.c2))
+            out[#out + 1] = tostring(x.c1) .. " : " .. tostring(x.c2) .. " : " .. tostring(x.c3)
+        end
+    end
     for _, z in ipairs(D.zeilen(1)) do
-        if z.text then out[#out + 1] = HW.menu.cell(z.text) .. " : " .. HW.menu.cell(z.w) end
-        if z[1] then out[#out + 1] = HW.menu.cell(z[1]) .. " | " .. HW.menu.cell(z[2]) .. " | " .. HW.menu.cell(z[3]) end
-        for _, r in ipairs(z.zeilen or {}) do out[#out + 1] = HW.menu.cell(r.text) .. " : " .. HW.menu.cell(r.w) end
+        zeile(z)
+        for _, r in ipairs(z.zeilen or {}) do zeile(r) end
         for _, k in ipairs(z.aktionen or {}) do out[#out + 1] = HW.menu.cell(k.titel) .. " " .. HW.menu.cell(k.folge) end
     end
     for _, zelle in ipairs(briefe) do

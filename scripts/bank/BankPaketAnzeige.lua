@@ -14,7 +14,7 @@ local function geldArt(k) return D.KRITERIEN[k.id] ~= nil and D.KRITERIEN[k.id].
 
 local function zahl(k, x)
     if geldArt(k) then return { geld = x } end
-    return tostring(x)
+    return round((tonumber(x) or 0) * 100) / 100      -- als Zahl: die Seite setzt das Komma der Sprache (2,50 ha)
 end
 
 -- "70 Kuehe", "Maschinen fuer 150.000"; allein = die Zahl fuer einen Spieler
@@ -94,7 +94,7 @@ local function mutFrage(def)
         end
     end
     if #werte == 1 then return nil end
-    return { name = "mut", titel = "hw_bank_gr_wahl_mut", werte = werte, texte = texte }
+    return { name = "mut", titel = "hw_bank_gr_wahl_mut", werte = werte, texte = texte, still = 1 }
 end
 
 local function knopf(def, sp, p)

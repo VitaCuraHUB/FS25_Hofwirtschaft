@@ -294,14 +294,14 @@ function U.rowTexts(r, monat)
         return { { c1 = c1, c2 = STIL[r.ampel] ~= nil and T(STIL[r.ampel]) or "", wort = STIL[r.ampel] ~= nil,
             head = r.kopf == true or nil,
             c3 = r.betrag ~= nil and U.geld(r.betrag) or "", farbe = farbe } }
-    elseif type(r.text) == "string" and r[1] == nil and r.status == nil then
+    elseif (type(r.text) == "string" or type(r.text) == "table") and r[1] == nil and r.status == nil then
         local args = {}
         for i, a in ipairs({ r.a, r.b, r.c }) do
             if type(a) == "number" then args[i] = U.geld(a) else args[i] = U.cell(a) end
         end
         for i = #args + 1, 3 do args[i] = "" end
         -- Ueberschrift { text, kopf = true }; Bezeichnung links, Wert rechts { text, w, w3 }; sonst ein Satz.
-        local c1 = fill(T(r.text), args)
+        local c1 = type(r.text) == "table" and U.cell(r.text) or fill(T(r.text), args)      -- auch { key = "hw_x", Werte }
         if r.kopf then return { { c1 = c1, c2 = "", c3 = "", head = true } } end
         if r.w ~= nil then return { { c1 = c1, c2 = U.cell(r.w), c3 = r.w3 ~= nil and U.cell(r.w3) or "", farbe = farbe } } end
         return { { c1 = c1, c2 = "", c3 = "", farbe = farbe } }
@@ -356,7 +356,8 @@ function U.confirmText(a, antworten)
     local wahl = {}
     for i, frage in ipairs(a.action.wahl or {}) do
         local idx = antworten ~= nil and antworten[i] or nil
-        if idx ~= nil then wahl[#wahl + 1] = U.choiceTexts(frage)[idx] end
+        -- frage.still = Nummer der Antwort "nichts davon": die Rueckfrage nennt sie nicht
+        if idx ~= nil and idx ~= frage.still then wahl[#wahl + 1] = U.choiceTexts(frage)[idx] end
     end
     if #wahl > 0 then text = text .. ": " .. table.concat(wahl, ", ") end
     if a.action.folge ~= nil then
