@@ -16,6 +16,14 @@ Bild) und auf dem Dedicated Server getestet; noch nicht mit zwei Spielern zuglei
 - **Menü:** eine Seite „Hofwirtschaft" im Spielmenü. Wenige Meldungen: je Monat eine Sammelmeldung, Fenster nur
   für Antworten auf eigene Anfragen und die letzte Warnung der Bank.
 
+## Neu in 1.0.2
+
+- Mehrere Spieler: Drücken zwei gleichzeitig, wird nur einmal gebucht. Der zweite bekommt eine Antwort.
+- Ein gelöschter Hof hinterlässt keine Buchungen mehr für einen neuen Hof mit derselben Nummer.
+- Bedienung ohne Maus: Das Finanzierungsfenster hat sofort den Fokus, von der Liste kommt man zu den Reitern.
+- Kultur des Jahres nimmt Saat- und Erntezeiten der Karte. Monatsnamen passen auch auf Karten der Südhalbkugel.
+- Kürzere Fenstertitel, lange Fahrzeugnamen und hohe Beträge passen in jedes Fenster.
+
 ## Neu in 1.0.1
 
 - Keine Raten mehr für BigBags, Paletten, Ballen und IBC.
