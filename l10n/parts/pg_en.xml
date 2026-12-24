@@ -115,6 +115,7 @@
         <text name="hw_pg_msg_auflage_einfuehrung" text="Condition for %s not fully met - no fee during the introduction, from %s on there is."/>
         <text name="hw_pg_msg_auflage_erfuellt" text="Condition for %s met - the low purchase price applied until the end."/>
         <text name="hw_pg_msg_abgeholt" text="%s was collected by the dealer."/>
+        <text name="hw_pg_msg_leihe_weg" text="The loan machine %s is no longer there, so you pay no fee."/>
         <text name="hw_pg_msg_kauf_keine_maschine" text="The machine is not on your farm yet. Wait until it is delivered."/>
         <text name="hw_pg_msg_kauf_nicht_moeglich" text="Purchase is not possible at the moment. Nothing was booked. Tell the admin."/>
         <text name="hw_pg_msg_kauf_abgelehnt" text="The purchase did not go through (price %s). Nothing was booked. Try again or tell the admin."/>
@@ -138,9 +139,12 @@
         <text name="hw_pg_msg_p8_jahr" text="You already received a machinery grant this year. Next year again."/>
         <text name="hw_pg_msg_p8_unbekannt" text="There is no grant application for this machine. Only for bought machines, not loan machines."/>
         <text name="hw_pg_msg_p8_frist" text="The deadline for this application has passed."/>
+        <text name="hw_pg_msg_schon_aktiv" text="Your farm already has a programme like this. You can start a new one once it has ended."/>
+        <text name="hw_pg_msg_p8_weg" text="The farm no longer owns this machine, so there is no grant for it."/>
         <text name="hw_pg_msg_p8_deckel" text="The yearly premium limit is reached - nothing is left for this grant. Possible again next year."/>
-        <text name="hw_pg_msg_p8_bewilligt" text="Grant for %s approved: %s. Holding period: %s. If you sell earlier, you repay part of it."/>
+        <text name="hw_pg_msg_p8_bewilligt" text="Grant for %s approved: %s. Holding period: %s. If you sell earlier or the bank takes it, you repay part of it."/>
         <text name="hw_pg_msg_p8_rueckzahlung" text="%s sold before the holding period ended: %s of the grant repaid pro rata (holding period left: %s)."/>
+        <text name="hw_pg_msg_p8_rueckzahlung_bank" text="%s went to the bank before the holding period ended: %s of the grant repaid pro rata (holding period left: %s)."/>
         <text name="hw_pg_menu_titel" text="Running programmes"/>
         <text name="hw_pg_menu_kultur" text="Crop of the year"/>
         <text name="hw_pg_menu_kultur_info" text="Join in RedTape under funding programmes. Choose the loan machine in farm management."/>
@@ -163,7 +167,7 @@
         <text name="hw_pg_menu_vorbei" text="over for this year"/>
         <text name="hw_pg_menu_p8_leer" text="No application open. A machine you buy appears here."/>
         <text name="hw_pg_btn_zuschuss" text="Apply for grant"/>
-        <text name="hw_pg_p8_folge_kurz" text="Holding period: %s. If you sell earlier, you repay part of it."/>
+        <text name="hw_pg_p8_folge_kurz" text="Holding period: %s. If you sell earlier or the bank takes it, you repay part of it."/>
         <text name="hw_pg_n_monat_1" text="1 month"/>
         <text name="hw_pg_n_monate" text="%s months"/>
         <text name="hw_pg_msg_angenommen_kurz" text="Loan machine %s ready for %s."/>
@@ -172,6 +176,7 @@
         <text name="hw_pg_msg_auflage_einfuehrung_kurz" text="Condition for %s missed, no fee yet."/>
         <text name="hw_pg_msg_auflage_erfuellt_kurz" text="Condition for %s met."/>
         <text name="hw_pg_msg_abgeholt_kurz" text="%s was collected."/>
+        <text name="hw_pg_msg_leihe_weg_kurz" text="%s is missing: no fee."/>
         <text name="hw_pg_msg_geschenkt_kurz" text="%s is a gift from the dealer!"/>
         <text name="hw_pg_msg_gekauft_kurz" text="%s bought for %s."/>
         <text name="hw_pg_msg_abbruch_limit_test_kurz" text="You are already testing a machine: %s."/>
@@ -194,5 +199,6 @@
         <text name="hw_pg_msg_p8_deckel_kurz" text="Premium cap for this year reached."/>
         <text name="hw_pg_msg_p8_bewilligt_kurz" text="Grant for %s: %s."/>
         <text name="hw_pg_msg_p8_rueckzahlung_kurz" text="%s sold: %s of the grant repaid."/>
+        <text name="hw_pg_msg_p8_rueckzahlung_bank_kurz" text="%s went to the bank: %s of the grant repaid."/>
     </texts>
 </l10n>
