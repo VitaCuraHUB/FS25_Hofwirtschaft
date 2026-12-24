@@ -391,6 +391,10 @@ function N.runAction(modulId, name, args, farmId, isAdmin, connection)
             N.sendNotice(farmId, "konsole", "hw_core_konsole", { "Diese Funktion gibt es nur in Testversionen." }, connection)
             return false
         end
+        if name == "lieferinfo" then      -- nur lesend: gilt fuer jeden Spieler
+            N.reply(connection, farmId, "hw_liefer", HW.shop.lieferStand())
+            return true
+        end
         if name == "gelesen" then
             if not echterHof(farmId) then return false end
             HW.noticesGelesen(farmId)
