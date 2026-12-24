@@ -250,6 +250,8 @@
         <text name="hw_core_fin_l_jetzt" text="From your account now"/>
         <text name="hw_core_fin_l_gesamt" text="Total cost"/>
         <text name="hw_core_fin_w_rate" text="%s, %s months"/>
+        <text name="hw_core_fin_w_rate_pause" text="%s months at %s, then %s months at %s"/>
+        <text name="hw_core_fin_d_pause" text="Founder year: for %s months you only pay the interest. Then the full instalment starts, and the contract runs longer by that time."/>
         <text name="hw_core_fin_w_zins" text="%s %%"/>
         <text name="hw_core_fin_w_gesamt" text="%s (%s on top of the price)"/>
         <text name="hw_core_fin_antwort" text="The bank says:"/>

@@ -178,11 +178,13 @@ function F.fahrzeug(farmId, args)
         wert = wert, wertQuelle = quelle }
 end
 
--- Entscheidung der Bank fuer eine Wahl. Liefert r (Q.pruefe), b (Akte).
+-- Entscheidung der Bank fuer eine Wahl. Liefert r (Q.pruefe), b (Akte), pause (tilgungsfreie Monate, 0 = keine).
 function F.entscheide(farmId, st, fzg, pct, monate)
     local mgr = B.manager()
     local monat = HW.month()
     local b, l, p = B.akte.rechne(farmId, st, mgr, monat, false)
+    local pause = 0
+    if B.gruender.rest(farmId, st, p) > 0 then p, pause = B.gruender.werte(p) end
     local r = Q.pruefe({
         preis = fzg.preis, pct = pct, monate = monate, gebraucht = fzg.gebraucht, wertNeu = fzg.wert,
         stufe = b.stufe, n = b.n, sperre = B.akte.sperre(st), mahnStufe = st.mahn ~= nil and st.mahn.stufe or 0,
@@ -191,7 +193,12 @@ function F.entscheide(farmId, st, fzg, pct, monate)
         z1 = Q.zufall(b.saat, farmId, "", monat, "kulanz"), z2 = Q.zufall(b.saat, farmId, fzg.xml, monat, "gegen"),
         anzahlungen = F.ANZAHLUNGEN, laufzeiten = F.LAUFZEITEN,
     }, p)
-    return r, b
+    return r, b, pause
+end
+
+-- Zins eines tilgungsfreien Monats (derselbe Schritt wie im Monatseinzug)
+function F.zinsMonat(rest, zins)
+    return round(rest * zins / 100 / 12)
 end
 
 -- Antwort der Bank als Text-Zelle (Textschluessel mit Platzhaltern; der Spieler-PC setzt sie in seiner Sprache zusammen).
@@ -249,9 +256,13 @@ function F.auskunft(farmId, args, connection)
         if fzg == nil then antwort.text = { key = key } return end
         if not HW.vehicles.rulesAllow(farmId, fzg.item) then antwort.text = { key = "hw_bank_fin_regeln" } return end
         local _, st = F.liste(farmId)
-        local r = F.entscheide(farmId, st, fzg, pct, monate)
+        local r, _, pause = F.entscheide(farmId, st, fzg, pct, monate)
         local w = r.wahl
         local _, summe = F.plan(w.betrag, w.zins, w.rate)
+        if (pause or 0) > 0 then       -- Gruender: erst nur Zinsen, dann die Rate; die Laufzeit verlaengert sich um die Pause
+            antwort.pause, antwort.zinsRate = pause, F.zinsMonat(w.betrag, w.zins)
+            summe = summe + pause * antwort.zinsRate
+        end
         antwort.ampel = AMPEL[r.art] or "rot"
         antwort.text = F.antwortText(r)
         if r.art == "gegen" then antwort.gegenPct, antwort.gegenMonate = r.pct, r.monate end
@@ -315,12 +326,12 @@ function F.antragIntern(farmId, args, connection)
     -- Kaufsperre der Serverregeln gilt auch hier (nur gelesen, ServerRules bleibt unveraendert)
     if not HW.vehicles.rulesAllow(farmId, fzg.item) then return ablehnen(farmId, "hw_bank_fin_regeln", "Serverregeln sperren den Kauf") end
 
-    local r, b = F.entscheide(farmId, st, fzg, pct, monate)
+    local r, b, pause = F.entscheide(farmId, st, fzg, pct, monate)
     -- Messwert fuers Regelwerk und nachvollziehbare Entscheidung: steht NUR im Server-Log
     HW.log(B.ID, string.format("Hof %d: Antrag %s%s: Preis %d, Verkaufswert %d (%.0f %% vom Preis, Quelle %s), %d %% Anzahlung, %d Monate, Einstufung %s, Auslastung %.1f %% bei Grenze %.0f %% -> %s%s%s%s [%s]",
         farmId, tostring(fzg.xml), gebraucht and " (gebraucht)" or "", preis, fzg.wert, fzg.wert / preis * 100, fzg.wertQuelle, pct, monate,
         Q.NOTEN[b.stufe + 1], r.A == math.huge and 999 or r.A * 100, r.grenze * 100, r.art, r.ausweg and " (kleines Geschaeft)" or "",
-        r.kulanz and " (Kulanz)" or "", r.stumm and " (Gegenangebot nicht genannt)" or "", table.concat(r.gruende, ", ")))
+        (r.kulanz and " (Kulanz)" or "") .. ((pause or 0) > 0 and " (Gruender)" or ""), r.stumm and " (Gegenangebot nicht genannt)" or "", table.concat(r.gruende, ", ")))
     -- der Spieler hat eine Rate gesehen: rechnet der Server anders (veralteter Stand), ablehnen
     if args.rate ~= nil and tonumber(args.rate) ~= r.wahl.rate then
         B.sende(farmId)
@@ -349,7 +360,7 @@ function F.antragIntern(farmId, args, connection)
 
     local wer, werId = HW.net.userOf(connection)
     local nr = tonumber(args.nr)
-    local v = { a = a, fzg = fzg, monate = monate, brauchte = brauchte, conn = connection, wer = wer, werId = werId }
+    local v = { a = a, fzg = fzg, pause = pause, monate = monate, brauchte = brauchte, conn = connection, wer = wer, werId = werId }
     local p, warum = HW.vehicles.vorschussOeffnen({
         farmId = farmId, betrag = preis - a.anzahlung, art = "bank_fz_auszahlung",
         item = fzg.item, preis = preis, saleId = fzg.angebot ~= nil and fzg.angebot.id or nil,
@@ -381,7 +392,7 @@ function F.vertragAnlegen(farmId, v, vehicles)
     local f = { id = st.fzNr, uid = uid or "", name = name, xml = fzg.xml, preis = fzg.preis,
         anzahlung = a.anzahlung, betrag = a.betrag, rest = a.betrag, zins100 = round(a.zins * 100), rate = a.rate,
         monate = v.monate, start = HW.month(), gezahlt = 0, verpasst = 0, offen = 0, ausweg = a.ausweg and 1 or 0,
-        rueck = 0, rueckZins = 0, plan = 0, pause = 0, gespraech = 0, brauchte = v.brauchte, wer = v.wer, werId = v.werId }
+        rueck = 0, rueckZins = 0, plan = 0, pause = v.pause or 0, gespraech = 0, brauchte = v.brauchte, wer = v.wer, werId = v.werId }
     list[#list + 1] = f
     -- ab hier darf nichts mehr den Vertrag kippen: Gebuehr, Akte, Post und Meldung einzeln abgesichert
     local ok, err = pcall(function()
@@ -394,9 +405,15 @@ function F.vertragAnlegen(farmId, v, vehicles)
             farmId, f.id, name, fzg.gebraucht and " (gebraucht)" or "", fzg.preis, a.anzahlung, a.betrag, v.monate, a.zins, a.rate, gebuehr, tostring(v.wer)))
         HW.log(B.ID, string.format("Hof %d: Messwert: Verkaufswert des gelieferten Fahrzeugs laut Spiel %d = %.0f %% vom Preis (vorher gerechnet: %d)",
             farmId, gemessen, gemessen / math.max(1, fzg.preis) * 100, fzg.wert))
-        B.post.brief(farmId, st, { key = "hw_bankv_post_zusage", name, { geld = a.rate }, v.monate, B.prozent(a.zins) })
-        -- kein zweites Fenster: nur eine ruhige Zeile, das Spiel meldet den Kauf selbst
-        HW.notifyTo(v.conn, farmId, "hinweis", "hw_bankv_fz_vertrag", name, { geld = a.rate }, v.monate)
+        if f.pause > 0 then
+            local zins = { geld = F.zinsMonat(a.betrag, a.zins) }
+            B.post.brief(farmId, st, { key = "hw_bankv_post_zusage_pause", name, f.pause, zins, { geld = a.rate }, v.monate, B.prozent(a.zins) })
+            HW.notifyTo(v.conn, farmId, "hinweis", "hw_bankv_fz_vertrag_pause", name, f.pause, zins, { geld = a.rate }, v.monate)
+        else
+            B.post.brief(farmId, st, { key = "hw_bankv_post_zusage", name, { geld = a.rate }, v.monate, B.prozent(a.zins) })
+            -- kein zweites Fenster: nur eine ruhige Zeile, das Spiel meldet den Kauf selbst
+            HW.notifyTo(v.conn, farmId, "hinweis", "hw_bankv_fz_vertrag", name, { geld = a.rate }, v.monate)
+        end
         B.sende(farmId)
     end)
     if not ok then HW.warnOnce("fzvertrag", "Finanzierung: Nacharbeit zum Vertrag wirft: " .. tostring(err)) end
@@ -545,7 +562,7 @@ function F.sonder(farmId, id, betrag, connection)
         schliessen(farmId, st, index, "abgeloest", (f.plan or 0) ~= 1)
     else
         local monate = F.plan(f.rest, f.zins100 / 100, f.rate)
-        HW.notifyTo(connection, farmId, "hinweis", "hw_bank_fin_sonder_ok", { geld = gebucht }, { geld = f.rest }, monate)
+        HW.notifyTo(connection, farmId, "hinweis", "hw_bank_fin_sonder_ok", { geld = gebucht }, { geld = f.rest }, monate + (f.pause or 0))
     end
     B.verzug.pruefeFrei(farmId, st)        -- nichts mehr offen: Mahnstufe und Sperre fallen sofort
     B.sende(farmId)
@@ -656,7 +673,9 @@ function F.zeilen(farmId)
     local st = B.farms[farmId]
     local konto = B.kontostand(farmId)
     for _, f in ipairs((st and st.fz) or {}) do
-        local restMonate = F.plan(f.rest, f.zins100 / 100, f.rate)
+        local pause = f.pause or 0
+        local restMonate = F.plan(f.rest, f.zins100 / 100, f.rate) + pause      -- die Pause kommt obendrauf
+        local jetztRate = pause > 0 and F.zinsMonat(f.rest, f.zins100 / 100) or f.rate
         local stufe = B.verzug.stufe(st)
         local sonder = {}
         for _, betrag in ipairs(F.SONDER) do
@@ -664,7 +683,7 @@ function F.zeilen(farmId)
         end
         local zeilen = {
             { "hw_bank_fin_z_rest", { geld = f.rest }, "" },
-            { "hw_bank_fin_z_rate", { geld = f.rate }, "" },
+            { "hw_bank_fin_z_rate", { geld = jetztRate }, "" },
             { "hw_bank_fin_z_laufzeit", { key = "hw_bank_fin_monate", restMonate }, "" },
             { "hw_bank_fin_z_zins", B.prozent(f.zins100 / 100) .. " %", "" },
             { "hw_bank_fin_z_kauf", { geld = f.preis }, { monat = f.start } },
@@ -677,7 +696,10 @@ function F.zeilen(farmId)
         if (f.plan or 0) == 1 then
             zeilen[#zeilen + 1] = { (f.uid or "") ~= "" and "hw_bankv_fz_z_plan_fz" or "hw_bank_fin_z_plan", "", "" }
         end
-        if (f.pause or 0) > 0 then zeilen[#zeilen + 1] = { "hw_bank_fin_z_pause", f.pause, "" } end
+        if pause > 0 then
+            zeilen[#zeilen + 1] = { "hw_bank_fin_z_pause", pause, "" }
+            zeilen[#zeilen + 1] = { "hw_bank_fin_z_rate_danach", { geld = f.rate }, "" }
+        end
         if (f.verpasst or 0) > 0 then zeilen[#zeilen + 1] = { "hw_bank_fin_z_verpasst", f.verpasst, "" } end
         if f.pfand == 2 then zeilen[#zeilen + 1] = { "hw_bank_fin_z_pfand", "", "" } end
         if f.pfand == 1 then zeilen[#zeilen + 1] = { "hw_bank_fin_z_pfand_wartet", "", "" } end
@@ -710,7 +732,8 @@ function F.zeilen(farmId)
             zeilen[#zeilen + 1] = { "hw_bank_fin_z_gespraech_info", "", "" }
             -- mit der Bank reden, einmal je Vertrag: Pause (nur ohne Rueckstand) oder laengere Laufzeit
             aktionen[#aktionen + 1] = { name = "fz_pause", titel = "hw_bank_fin_btn_pause", args = { id = f.id }, confirm = true,
-                folge = "hw_bankv_folge_pause", aus = (f.rueck or 0) > 0 and "hw_bank_vz_pause_rueck" or nil, recht = "TRANSFER_MONEY" }
+                folge = "hw_bankv_folge_pause",
+                aus = (f.rueck or 0) > 0 and "hw_bank_vz_pause_rueck" or (pause > 0 and "hw_bank_vz_pause_laeuft") or nil, recht = "TRANSFER_MONEY" }
             aktionen[#aktionen + 1] = { name = "fz_strecken", titel = "hw_bank_fin_btn_strecken", args = { id = f.id }, confirm = true,
                 folge = "hw_bankv_folge_strecken", recht = "TRANSFER_MONEY" }
         end
@@ -719,7 +742,7 @@ function F.zeilen(farmId)
                 folge = "hw_bankv_folge_rueckgabe", recht = "SELL_VEHICLE" }
         end
         -- in der Zeile nur Name und Monatsrate (Lauf 0.3.95: mit der Restlaufzeit war sie abgeschnitten)
-        rows[#rows + 1] = { f.name, { key = "hw_bank_fin_kurz", { geld = f.rate } }, "hw_bank_fin_text",
+        rows[#rows + 1] = { f.name, { key = "hw_bank_fin_kurz", { geld = jetztRate } }, "hw_bank_fin_text",
             eintrag = true, zeilen = zeilen, aktionen = aktionen }
     end
     -- ohne Finanzierung: sagen, wo man eine bekommt

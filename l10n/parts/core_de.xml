@@ -250,6 +250,8 @@
         <text name="hw_core_fin_l_jetzt" text="Jetzt vom Konto"/>
         <text name="hw_core_fin_l_gesamt" text="Gesamtkosten"/>
         <text name="hw_core_fin_w_rate" text="%s, %s Monate"/>
+        <text name="hw_core_fin_w_rate_pause" text="%s Monate je %s, dann %s Monate je %s"/>
+        <text name="hw_core_fin_d_pause" text="Gründerjahr: %s Monate lang zahlst du nur die Zinsen. Danach beginnt die volle Rate, der Vertrag läuft um diese Zeit länger."/>
         <text name="hw_core_fin_w_zins" text="%s %%"/>
         <text name="hw_core_fin_w_gesamt" text="%s (davon Aufpreis %s)"/>
         <text name="hw_core_fin_antwort" text="Antwort der Bank:"/>

@@ -67,7 +67,7 @@ for _, k in ipairs({ "hw_core_sammelzeile", "hw_core_konsole", "hw_bank_bon_eins
 -- Stellen mit Namen (40 Zeichen); alle anderen %s sind Betraege bis 9.999.999
 local NAMEN = {
     hw_bankv_s_pfand = { 1 }, hw_bankv_s_pfand_weg = { 1 }, hw_bankv_s_pfand_wartet = { 1 }, hw_bankv_s_behalten = { 1 },
-    hw_bankv_s_verwertung = { 1 }, hw_bankv_s_fertig = { 1 }, hw_bankv_s_plan_fertig = { 1 }, hw_bankv_fz_vertrag = { 1 },
+    hw_bankv_s_verwertung = { 1 }, hw_bankv_s_fertig = { 1 }, hw_bankv_s_plan_fertig = { 1 }, hw_bankv_fz_vertrag = { 1 }, hw_bankv_fz_vertrag_pause = { 1 },
     hw_bankv_fz_abbau = { 1 }, hw_bank_vz_rueckgabe_fehlt = { 1 }, hw_bank_vz_rueckgabe_belegt = { 1 }, hw_bank_fin_fertig = { 1 },
     hw_btr_schaden_masch = { 1 }, hw_btr_schaden_masch_klein = { 1 }, hw_btr_schaden_masch_ohne = { 1 },
     hw_btr_vertrag_verlaengert_frist = { 1 },

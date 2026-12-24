@@ -40,6 +40,7 @@
         <text name="hw_bankv_post_behalten" text="The bank will not collect %s because your farm needs the vehicle or it cannot be auctioned. Your debt is now a remaining debt in fixed instalments of %s a month."/>
         <text name="hw_bankv_fz_kein_kauf" text="The purchase did not go through. The bank's credit has been booked back; there is no contract."/>
         <text name="hw_bankv_fz_vertrag" text="Financing for %s agreed: %s a month, %d months."/>
+        <text name="hw_bankv_fz_vertrag_pause" text="%s: %d months interest only (%s), then %s a month."/>
         <text name="hw_bankv_fz_abbau" text="Hofwirtschaft is being removed. %s was financed: %s charged, %s waived by the bank."/>
         <text name="hw_bankv_fz_abbau_kurz" text="Farm Management is removed: financing %s settled with %s."/>
         <text name="hw_bankv_fz_z_plan_fz" text="Remaining debt in fixed instalments, the vehicle stays on the farm"/>
@@ -118,5 +119,6 @@
         <text name="hw_bankv_hk_linie_gesperrt_kurz" text="No more drawing from the old credit line."/>
         <text name="hw_bankv_hk_bc_hinweis" text="Apply for new loans in Hofwirtschaft now: menu Hofwirtschaft, Bank and Contracts, Farm loans."/>
         <text name="hw_bankv_post_zusage" text="Financing for %s approved: instalment %s per month, %d months, interest %s %% per year."/>
+        <text name="hw_bankv_post_zusage_pause" text="Financing for %s approved: %d months interest only (%s per month), then instalment %s for %d months, interest %s %% per year. The term is extended by the months without repayment."/>
     </texts>
 </l10n>

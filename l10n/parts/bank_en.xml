@@ -216,6 +216,10 @@
         <text name="hw_bank_fin_z_rueck" text="Arrears (collected first)"/>
         <text name="hw_bank_fin_z_plan" text="Remaining debt without vehicle, fixed instalments"/>
         <text name="hw_bank_fin_z_pause" text="Repayment pause, months left"/>
+        <text name="hw_bank_fin_z_rate_danach" text="Monthly instalment afterwards"/>
+        <text name="hw_bank_vz_pause_laeuft" text="You are already paying only the interest. Another pause is possible afterwards."/>
+        <text name="hw_bank_gr_hinweis" text="Founder year: the bank is more generous for another %s months, and in the first year you only pay interest on vehicles."/>
+        <text name="hw_bank_gr_hinweis_1" text="Founder year: the bank is more generous for another %s month, and in the first year you only pay interest on vehicles."/>
         <text name="hw_bank_fin_btn_rueckstand" text="Pay arrears now"/>
         <text name="hw_bank_fin_btn_pause" text="Talk to the bank: pause"/>
         <text name="hw_bank_fin_btn_strecken" text="Talk to the bank: pay longer"/>

@@ -1,0 +1,132 @@
+-- FS25_Hofwirtschaft - Bank: Gruenderpaket. Ein neu gegruendeter Hof faengt mit wenig Startgeld an; die Bank ist
+-- deshalb in seinen ersten aktiven Monaten bei der zweckgebundenen Fahrzeugfinanzierung grosszuegiger (nie beim
+-- Hofkredit, der zahlt Bargeld aus). Nur Server.
+--   st.gruend = { ab (Monat der Gruendung), aktiv (aktive Monate seither), wer (Spielerkennungen), nein }
+--   B.gruenderKonten[kennung] = true   wer schon einmal gegruendet hat - bleibt auch, wenn der Hof geloescht wird
+-- Hoefe aus aelteren Staenden haben kein st.gruend und bekommen es nie nachtraeglich.
+-- UNGETESTET im Spiel: alles hier.
+
+local B = HWBank
+
+local G = {}
+B.gruender = G
+B.gruenderKonten = {}
+
+-- Neue Welt (noch nie gespeichert): dann sind auch die Hoefe, die es beim Start schon gibt, neu gegruendet
+function G.weltNeu()
+    local neu = false
+    pcall(function() neu = g_currentMission.missionInfo.isValid == false end)
+    return neu
+end
+
+-- S, beim Start: die Hoefe merken, die es schon gibt. Alles, was danach auftaucht, ist neu gegruendet.
+function G.start()
+    B.altHoefe = {}
+    if G.weltNeu() then return end
+    local farms = nil
+    pcall(function() farms = g_farmManager:getFarms() end)
+    if type(farms) ~= "table" then
+        pcall(function() farms = g_farmManager.farms end)
+    end
+    for _, farm in pairs(farms or {}) do
+        if type(farm) == "table" and type(farm.farmId) == "number" then B.altHoefe[farm.farmId] = true end
+    end
+end
+
+-- S: beim ersten Anlegen des Bank-Zustands eines Hofs (nicht beim Laden)
+function G.anlegen(farmId, st)
+    if not HW.isServer() or type(farmId) ~= "number" or farmId <= 0 then return end
+    local neu
+    if B.altHoefe == nil then neu = G.weltNeu() else neu = not B.altHoefe[farmId] end
+    if not neu then return end
+    st.gruend = { ab = HW.month(), aktiv = 0, wer = "", nein = false }
+    HW.log(B.ID, string.format("Hof %d: neu gegruendet - Gruenderrecht vorgemerkt", farmId))
+end
+
+function G.geloescht(farmId)
+    if B.altHoefe ~= nil then B.altHoefe[farmId] = nil end      -- dieselbe Nummer wird neu vergeben
+end
+
+-- Kennungen der Mitglieder eines Hofs, sortiert (das Spiel fuehrt sie je Hof, auch von abwesenden)
+local function kennungen(farmId)
+    local ids, schon = {}, {}
+    pcall(function()
+        for _, player in pairs(g_farmManager:getFarmById(farmId).players) do
+            local id = tostring(player.uniqueUserId or "")
+            if id ~= "" and not schon[id] then
+                schon[id] = true
+                ids[#ids + 1] = id
+            end
+        end
+    end)
+    pcall(function()
+        for conn, player in pairs(g_currentMission.connectionsToPlayer or {}) do
+            if player.farmId == farmId then
+                local _, id = HW.net.userOf(conn)
+                if id ~= "" and not schon[id] then
+                    schon[id] = true
+                    ids[#ids + 1] = id
+                end
+            end
+        end
+    end)
+    table.sort(ids)
+    return ids
+end
+
+-- S: die Gruender einmal festhalten, sobald sie bekannt sind. Hat einer schon einmal gegruendet, gibt es nichts.
+function G.kennen(farmId, st)
+    local g = st ~= nil and st.gruend or nil
+    if g == nil or g.wer ~= "" or not HW.vehicles.isRealFarm(farmId) then return end
+    local ids = kennungen(farmId)
+    if #ids == 0 then return end
+    for _, id in ipairs(ids) do
+        if B.gruenderKonten[id] then g.nein = true end
+    end
+    for _, id in ipairs(ids) do B.gruenderKonten[id] = true end
+    g.wer = table.concat(ids, ",")
+    if g.nein then HW.log(B.ID, string.format("Hof %d: kein Gruenderrecht - ein Gruender hatte es schon einmal", farmId)) end
+end
+
+-- S: so viele Monate gilt das Gruenderrecht noch (0 = gar nicht). p = Zahlen der Bank (B.akte.p()), sonst neu geholt
+function G.rest(farmId, st, p)
+    local g = st ~= nil and st.gruend or nil
+    if g == nil then return 0 end
+    G.kennen(farmId, st)
+    p = p or B.akte.p()
+    if g.nein or (p.gruender or 0) < 1 or not B.an("B9") then return 0 end
+    return math.max(0, math.min(p.gruenderMonate - g.aktiv, p.gruenderSpaetestens - (HW.month() - g.ab)))
+end
+
+-- Kopie der Zahlen mit den milderen Werten (nur milder, nie strenger), dazu die tilgungsfreien Monate
+function G.werte(p)
+    local q = {}
+    for k, v in pairs(p) do q[k] = v end
+    q.sockelKreditMax = math.max(p.sockelKreditMax, p.gruenderKreditMax)
+    q.horizont = math.max(p.horizont, p.gruenderHorizont)
+    q.gegenBasis = 100        -- nie eine stumme Ablehnung: gibt es ein Gegenangebot, nennt die Bank es
+    q.auslastung, q.anzMin = {}, {}
+    for i, x in ipairs(p.auslastung) do q.auslastung[i] = i == 1 and x or math.max(x, p.gruenderGrenze) end     -- "kritisch" bleibt
+    for i, x in ipairs(p.anzMin) do q.anzMin[i] = math.min(x, p.gruenderAnz) end
+    return q, math.max(0, math.floor(p.gruenderPause))
+end
+
+-- ------------------------------------------------------------------ Speichern und Laden der Spielerliste
+
+function G.save(xml, key)
+    local ids = {}
+    for id in pairs(B.gruenderKonten) do ids[#ids + 1] = id end
+    table.sort(ids)
+    for i, id in ipairs(ids) do setXMLString(xml, string.format("%s.gruenderKonten.konto(%d)#id", key, i - 1), id) end
+end
+
+function G.load(xml, key)
+    B.gruenderKonten = {}
+    local i = 0
+    while true do
+        local id = getXMLString(xml, string.format("%s.gruenderKonten.konto(%d)#id", key, i))
+        if id == nil then break end
+        B.gruenderKonten[id] = true
+        i = i + 1
+    end
+end

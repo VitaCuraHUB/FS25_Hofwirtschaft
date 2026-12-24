@@ -184,6 +184,12 @@ function B.zeilenKonto(farmId)
     local jetzt = HW.month()
     antwortZeilen(zeilen, st, false)
 
+    local gruender = B.gruender.rest(farmId, st)
+    if gruender > 0 then
+        local key = gruender == 1 and "hw_bank_gr_hinweis_1" or "hw_bank_gr_hinweis"
+        zeilen[#zeilen + 1] = { text = key, a = tostring(gruender) }
+    end
+
     local stand = R.round(B.kontostand(farmId))
     local linie = B.grenze(st)
     zeilen[#zeilen + 1] = { text = "hw_bank_k_konto", kopf = true }

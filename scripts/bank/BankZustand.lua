@@ -205,6 +205,7 @@ function B.hof(farmId)
     if st == nil then
         st = B.neuerHof()
         B.farms[farmId] = st
+        if B.gruender ~= nil then B.gruender.anlegen(farmId, st) end
     end
     return st
 end
@@ -320,6 +321,7 @@ local function liesReihe(xml, basis)
 end
 
 function B.onSave(xml, key)
+    B.gruender.save(xml, key)
     for h, farmId in ipairs(sortierteSchluessel(B.farms)) do
         local st = B.farms[farmId]
         local k = string.format("%s.hof(%d)", key, h - 1)
@@ -327,6 +329,12 @@ function B.onSave(xml, key)
         setXMLInt(xml, k .. "#score", st.score)
         B.finanz.save(xml, k .. ".fahrzeuge", st)
         B.akte.save(xml, k, st)
+        if st.gruend ~= nil then
+            setXMLInt(xml, k .. ".gruender#ab", st.gruend.ab)
+            setXMLInt(xml, k .. ".gruender#aktiv", st.gruend.aktiv)
+            setXMLString(xml, k .. ".gruender#wer", st.gruend.wer)
+            setXMLBool(xml, k .. ".gruender#nein", st.gruend.nein == true)
+        end
         setXMLInt(xml, k .. "#scoreJahr", st.scoreJahr)
         setXMLInt(xml, k .. "#scorePlus", st.scorePlus)
         setXMLInt(xml, k .. "#getilgt", st.getilgt)
@@ -392,6 +400,7 @@ end
 -- Defensiv lesen: fehlende Felder bekommen den Startwert. version = Version des Abschnitts.
 function B.onLoad(xml, key, version)
     B.farms = {}
+    B.gruender.load(xml, key)
     local h = 0
     while true do
         local k = string.format("%s.hof(%d)", key, h)
@@ -403,6 +412,11 @@ function B.onLoad(xml, key, version)
             st.scoreJahr = getXMLInt(xml, k .. "#scoreJahr") or -1
             B.finanz.load(xml, k .. ".fahrzeuge", st)
             B.akte.load(xml, k, st)
+            local ab = getXMLInt(xml, k .. ".gruender#ab")
+            if ab ~= nil then       -- fehlt bei Hoefen aus aelteren Staenden: sie werden nie nachtraeglich Gruender
+                st.gruend = { ab = ab, aktiv = getXMLInt(xml, k .. ".gruender#aktiv") or 0,
+                    wer = getXMLString(xml, k .. ".gruender#wer") or "", nein = getXMLBool(xml, k .. ".gruender#nein") == true }
+            end
             st.scorePlus = getXMLInt(xml, k .. "#scorePlus") or 0
             st.getilgt = getXMLInt(xml, k .. "#getilgt") or 0
             st.gesaet = getXMLBool(xml, k .. "#gesaet") == true

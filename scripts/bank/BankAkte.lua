@@ -32,7 +32,8 @@ B.akte = A
 
 -- Euro-Werte wachsen mit dem Preisniveau
 local EURO = { tilgJe = true, umsatzBasis = true, umsatzMin = true, ruecklageBasis = true, sockel = true, sockelKreditMax = true,
-    fzMin = true, fzMax = true, gebuehrMin = true, auswegKreditMax = true, hkMin = true, hkMax = true, hkGebuehrMin = true }
+    fzMin = true, fzMax = true, gebuehrMin = true, auswegKreditMax = true, hkMin = true, hkMax = true, hkGebuehrMin = true,
+    gruenderKreditMax = true }
 
 local function round(x) return math.floor((tonumber(x) or 0) + 0.5) end
 
@@ -139,6 +140,7 @@ end
 -- Akte, die schon mit Kundenalter 0 angelegt wurde, obwohl der Hof Einnahmen-Monate hat (Stand bis 0.4.93)
 function A.alterNachholen(farmId, st)
     local b = st.bon
+    if st.gruend ~= nil then return false end       -- neu gegruendeter Hof: Monate ohne Spieler zaehlen nicht
     if type(b) ~= "table" or (b.alter or 0) > 0 or #(b.beendet or {}) > 0 then return false end
     A.historie(farmId, st)
     local n = bekannteMonate(st, HW.month())
@@ -519,6 +521,7 @@ function A.monat(farmId, st, mgr, monat, aktiv)
     local l = A.lage(farmId, st, mgr, monat)
     if aktiv then
         b.alter = b.alter + 1
+        if st.gruend ~= nil then st.gruend.aktiv = st.gruend.aktiv + 1 end
         local rueckstand = A.sperre(st)
         if (l.H > 0 or #(st.fz or {}) > 0) and not rueckstand then b.serie = b.serie + 1 end
         -- Eintraege: offen, solange der Verzug besteht; danach verblassen sie mit jedem aktiven Monat
@@ -670,6 +673,7 @@ end
 function A.testAlter(farmId, st)
     local b = A.von(farmId, st)
     b.alter, b.serie = b.alter + 12, b.serie + 12
+    if st.gruend ~= nil then st.gruend.aktiv = st.gruend.aktiv + 12 end      -- damit ist auch das Gruenderjahr vorbei
     b.beendet[#b.beendet + 1] = { betrag = 40000, raten = 24, monat = HW.month() }
     for _, e in ipairs(b.eintraege) do
         if e.t ~= nil then e.t = e.t + 12 end

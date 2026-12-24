@@ -66,6 +66,10 @@ Q.P = {
     hkMin = 10000, hkMax = 1500000, hkUmsatzFach = 2.0, hkAnzahlMax = 5,
     hkGebuehr = 0.5, hkGebuehrMin = 250, hkSonderGebuehr = 0,
     hkLand = 60, hkGebaeude = 50, hkMaschinen = 40,
+    -- Gruenderpaket (BankGruender.lua): mildere Werte nur fuer die Fahrzeugfinanzierung eines neu gegruendeten Hofs.
+    -- gruender = 0 schaltet alles ab. Q.pruefe kennt diese Werte nicht, es bekommt eine angepasste Kopie.
+    gruender = 1, gruenderMonate = 12, gruenderSpaetestens = 24,
+    gruenderKreditMax = 120000, gruenderGrenze = 85, gruenderHorizont = 60, gruenderAnz = 20, gruenderPause = 12,
 }
 
 local function round(x) return math.floor(x + 0.5) end

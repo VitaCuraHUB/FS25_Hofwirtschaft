@@ -12,7 +12,7 @@
 -- loest den normalen Kauf des Kauffensters aus (Farbe und Kennzeichen wie gewaehlt). Kommt das nicht zustande
 -- (Fenster gewechselt, Geld kommt nicht an), schickt er "fz_storno" { nr }.
 -- Antwort der Vorab-Auskunft (fz_auskunft): { nr, ampel, text, anzahlung, betrag, zins, rate, gebuehr, gesamt
--- [, gegenPct, gegenMonate] } - gegenPct/gegenMonate erlauben "Vorschlag der Bank uebernehmen".
+-- [, pause, zinsRate, gegenPct, gegenMonate] } - pause/zinsRate: tilgungsfreie Monate und Zins je Monat darin; gegenPct/gegenMonate erlauben "Vorschlag der Bank uebernehmen".
 -- UNGETESTET im Spiel: Knopf, Fensterlayout, der ausgeloeste Kauf (ShopConfigScreen.onCallback).
 
 HW.shop = { provider = nil, installed = false, gesendet = {}, offen = nil, wartet = nil, nachlauf = nil }
@@ -134,7 +134,11 @@ function S.zeilen(preis, monate, a, mitAuskunft)
         local w = t.werte
         w.anzahlung = geld(a.anzahlung)
         w.bank = geld(a.betrag)
-        w.rate = T("hw_core_fin_w_rate", geld(a.rate), monate)
+        if (tonumber(a.pause) or 0) > 0 then     -- tilgungsfrei: Rate vorher und nachher
+            w.rate = T("hw_core_fin_w_rate_pause", a.pause, geld(a.zinsRate), monate, geld(a.rate))
+        else
+            w.rate = T("hw_core_fin_w_rate", geld(a.rate), monate)
+        end
         w.zins = T("hw_core_fin_w_zins", a.zins)
         w.gebuehr = geld(a.gebuehr or 0)
         jetzt.wert = geld((tonumber(a.anzahlung) or 0) + (tonumber(a.gebuehr) or 0) + liefer)
@@ -154,6 +158,7 @@ function S.zeilen(preis, monate, a, mitAuskunft)
         t.ok = T("hw_core_fin_ok_rot")
         t.abgelehnt = true      -- dann ohne den Hinweis zu Farbe und Kennzeichen
     end
+    if not t.abgelehnt and (tonumber(a.pause) or 0) > 0 then t.antwort = t.antwort .. "\n" .. T("hw_core_fin_d_pause", a.pause) end
     return t
 end
 

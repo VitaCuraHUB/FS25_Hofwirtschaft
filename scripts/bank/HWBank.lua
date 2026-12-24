@@ -43,6 +43,7 @@ end
 HW.include("bank", "BankVerzug.lua")       -- Raten-Einzug, Rueckstand, eine Mahnleiter je Hof (ab 0.4.90)
 HW.include("bank", "BankPost.lua")         -- Bankpost, Jahresgespraech, Dispo, Auskunft des Steuerberaters (ab 0.4.90)
 HW.include("bank", "BankAkte.lua")         -- Akte und Einstufung je Hof (ab 0.3.99)
+HW.include("bank", "BankGruender.lua")     -- Gruenderpaket fuer neu gegruendete Hoefe
 
 -- ------------------------------------------------------------------ Geld-Arten (Skript-Ladezeit)
 
@@ -145,6 +146,7 @@ HW.registerModule({
                 B.hof(farmId)
                 B.sende(farmId)     -- neu gegruendeter Hof: sofort seine Bank-Seiten
             else
+                pcall(B.gruender.kennen, farmId, B.farms[farmId])      -- wer hat gegruendet (auch ohne Antrag)
                 pcall(B.akte.auffrischen, farmId)
                 HW.net.setState(B.ID, farmId)
             end
@@ -156,6 +158,7 @@ HW.registerModule({
     teardown = function(ctx) B.teardown(ctx) end,
     -- geloeschter Hof: sein Bank-Zustand darf nicht an der Hofnummer haengen bleiben (Durchsicht K13)
     onFarmDeleted = function(farmId)
+        B.gruender.geloescht(farmId)
         if B.farms[farmId] ~= nil then
             B.farms[farmId] = nil
             HW.log(B.ID, string.format("Hof %d wurde geloescht - Bank-Zustand (Vertraege, Festgeld, Akte) entfernt", farmId))
@@ -193,6 +196,7 @@ end
 function B.onStart(ctx)
     B.installHooks()
     if HW.isServer() then
+        B.gruender.start()                 -- merken, welche Hoefe es schon gab (vor dem ersten B.hof)
         -- Tierkaeufe mitzaehlen: sie werden von den Einnahmen abgezogen (BankAkte.lua). UNGETESTET: Name der Statistik.
         HW.money.onCharge(B.ID, "newAnimalsCost", B.akte.tierkauf)
         for _, farmId in ipairs(B.hofIds()) do

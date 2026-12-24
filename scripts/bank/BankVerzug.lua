@@ -629,6 +629,10 @@ function V.gespraech(farmId, st, id, art, connection)
             HW.notifyTo(connection, farmId, "hinweis", "hw_bank_vz_pause_rueck")
             return false
         end
+        if (f.pause or 0) > 0 then      -- Gruender: die tilgungsfreie Zeit laeuft noch - nichts verkuerzen
+            HW.notifyTo(connection, farmId, "hinweis", "hw_bank_vz_pause_laeuft")
+            return false
+        end
         f.pause = B.cfg("B7", "pauseMonate") or 3
         HW.notifyTo(connection, farmId, "fenster", "hw_bank_vz_pause_ok", tostring(f.name), f.pause)
         B.post.brief(farmId, st, { key = "hw_bank_vz_pause_ok", tostring(f.name), f.pause })
@@ -646,7 +650,7 @@ function V.gespraech(farmId, st, id, art, connection)
         f.rueck, f.rueckZins = 0, 0         -- der Rueckstand geht in der Restschuld auf: damit endet der Verzug dieses Vertrags
         local monate = math.min(600, restMonate) + (B.cfg("B7", "streckMonate") or 24)
         f.rate = Q.rate(f.rest, f.zins100 / 100, monate)
-        local args = { tostring(f.name), { geld = f.rate }, monate, { geld = kosten } }
+        local args = { tostring(f.name), { geld = f.rate }, monate + (f.pause or 0), { geld = kosten } }
         HW.notifyTo(connection, farmId, "fenster", "hw_bankv_vz_strecken_ok", args[1], args[2], args[3], args[4])
         B.post.brief(farmId, st, { key = "hw_bankv_vz_strecken_ok", args[1], args[2], args[3], args[4] })
     else

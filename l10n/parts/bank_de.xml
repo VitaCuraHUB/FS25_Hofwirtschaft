@@ -216,6 +216,10 @@
         <text name="hw_bank_fin_z_rueck" text="Rückstand (wird zuerst eingezogen)"/>
         <text name="hw_bank_fin_z_plan" text="Restschuld ohne Fahrzeug, feste Raten"/>
         <text name="hw_bank_fin_z_pause" text="Tilgungspause, Monate übrig"/>
+        <text name="hw_bank_fin_z_rate_danach" text="Monatsrate danach"/>
+        <text name="hw_bank_vz_pause_laeuft" text="Du zahlst gerade schon nur die Zinsen. Eine weitere Pause gibt es danach."/>
+        <text name="hw_bank_gr_hinweis" text="Gründerjahr: Die Bank ist noch %s Monate lang großzügiger, Fahrzeuge zahlst du im ersten Jahr nur mit Zinsen ab."/>
+        <text name="hw_bank_gr_hinweis_1" text="Gründerjahr: Die Bank ist noch %s Monat lang großzügiger, Fahrzeuge zahlst du im ersten Jahr nur mit Zinsen ab."/>
         <text name="hw_bank_fin_btn_rueckstand" text="Rückstand jetzt zahlen"/>
         <text name="hw_bank_fin_btn_pause" text="Mit der Bank reden: Pause"/>
         <text name="hw_bank_fin_btn_strecken" text="Mit der Bank reden: länger zahlen"/>
