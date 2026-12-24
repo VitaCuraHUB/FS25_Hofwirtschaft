@@ -194,6 +194,19 @@ maschine(100, "alt", 1, { operatingTime = 3 * 3600000 })
 HW.vehicles.find = function(_, uid) for _, v in ipairs(g_currentMission.vehicleSystem.vehicles) do if v.uniqueId == uid then return v end end end
 T.eq((D.mutStand(1, darl())), 2, "zwei Stunden mit dem alten")
 
+T.ok(mit("bunterAcker"), "Bunter Acker")
+local altFrucht = g_fruitTypeManager
+g_fruitTypeManager = { getFruitTypeIndexByFillTypeIndex = function(_, i) return i <= 5 and i or nil end }
+local altName = g_fillTypeManager.getFillTypeNameByIndex
+g_fillTypeManager.getFillTypeNameByIndex = function(_, i) return "WARE" .. i end
+D.mutErnte(1, 12000, 1); D.mutErnte(1, 9999, 2); D.mutErnte(1, 50000, 3); D.mutErnte(1, 50000, 9); D.mutErnte(2, 50000, 4)
+T.eq((D.mutStand(1, darl())), 2, "nur Feldfruechte ab 10.000 l, nur vom eigenen Hof")
+D.mutErnte(1, 1, 2)
+T.eq((D.mutStand(1, darl())), 3, "die dritte Frucht")
+Stub.save(); setup({ keepFiles = true, welt = "alt" })
+T.eq((D.mutStand(1, darl())), 3, "gespeichert")
+g_fruitTypeManager = altFrucht; g_fillTypeManager.getFillTypeNameByIndex = altName
+
 T.ok(mit("winterfest"), "Winterfest")
 darl().et[1].nach = 24
 for i = 1, 24 do buche(100, "soldMilk"); buche(999, "harvestIncome"); monate(1) end

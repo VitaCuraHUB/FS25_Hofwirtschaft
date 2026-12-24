@@ -1921,6 +1921,13 @@
     "gross": 5
    },
    {
+    "id": "bunterAcker",
+    "klein": 3,
+    "mittel": 5,
+    "gross": 7,
+    "literJeFrucht": 10000
+   },
+   {
     "id": "winterfest",
     "klein": 20000,
     "mittel": 50000,

@@ -2,7 +2,8 @@
 -- Geschafft: zusaetzlich Schuld gestrichen. Gebrochen: kleine Strafe in Raten. Der Hauptvertrag bleibt davon
 -- unberuehrt. Abgerechnet wird am Vertragsende. Auftragsbuch (FS25_Auftragsketten) wird nur gelesen.
 --   d.mutkarte = { id, wert, verpasst, bonus, strafe, raten, s = "offen" | "ok" | "gebrochen" }
---   d.mut = { done, missed, lose, winter, sonder, alt = { [fahrzeug] = Betriebszeit beim Kauf } }
+--   d.mut = { done, missed, lose, winter, sonder, alt = { [fahrzeug] = Betriebszeit beim Kauf },
+--            acker = { [Feldfrucht] = verkaufte Liter } }
 -- UNGETESTET im Spiel: alles hier.
 
 local B = HWBank
@@ -25,6 +26,7 @@ local function zaehler(d)
     local m = d.mut
     for _, n in ipairs({ "done", "missed", "lose", "winter", "sonder" }) do m[n] = m[n] or 0 end
     m.alt = m.alt or {}
+    m.acker = m.acker or {}
     return m
 end
 
@@ -118,6 +120,16 @@ function D.mutSonder(farmId, betrag)
     end
 end
 
+-- S: Verkauf an einer Stelle: je Feldfrucht mitzaehlen (zugekaufte Ware lohnt nicht, der Einkauf ist teurer als der Verkauf)
+function D.mutErnte(farmId, liter, fillType)
+    local d = mitKarte(farmId)
+    if d == nil or d.mutkarte.id ~= "bunterAcker" or (tonumber(liter) or 0) <= 0 then return end
+    if g_fruitTypeManager:getFruitTypeIndexByFillTypeIndex(fillType) == nil then return end
+    local name = g_fillTypeManager:getFillTypeNameByIndex(fillType)
+    local acker = zaehler(d).acker
+    acker[name] = math.floor(((acker[name] or 0) + liter) * 10 + 0.5) / 10
+end
+
 -- S: ein nach der Unterschrift gebraucht gekauftes, altes Fahrzeug merken
 function D.mutKauf(farmId, vehicle, uid)
     local d = mitKarte(farmId)
@@ -144,6 +156,13 @@ local function ist(farmId, d)
                 if AK.getRepLevel(punkte) >= 3 then n = n + 1 end
             end
         end)
+        return n
+    end
+    if k.id == "bunterAcker" then
+        local n, mindest = 0, karte("bunterAcker").liter or 10000
+        for _, liter in pairs(m.acker) do
+            if liter >= mindest then n = n + 1 end
+        end
         return n
     end
     if k.id == "alterFreund" then

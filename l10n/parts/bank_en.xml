@@ -549,6 +549,9 @@
         <text name="hw_bank_gr_mut_losglueck" text="Lucky lots"/>
         <text name="hw_bank_gr_mutr_losglueck" text="fill %s / %s / %s lots"/>
         <text name="hw_bank_gr_mutz_losglueck" text="Lucky lots: fill %s lots"/>
+        <text name="hw_bank_gr_mut_bunterAcker" text="Colourful fields"/>
+        <text name="hw_bank_gr_mutr_bunterAcker" text="sell %s / %s / %s different field crops, at least 10,000 litres of each"/>
+        <text name="hw_bank_gr_mutz_bunterAcker" text="Colourful fields: %s different crops"/>
         <text name="hw_bank_gr_mut_winterfest" text="Winter proof"/>
         <text name="hw_bank_gr_mutr_winterfest" text="earn %s / %s / %s without harvest in the last winter"/>
         <text name="hw_bank_gr_mutz_winterfest" text="Winter proof: %s in winter"/>

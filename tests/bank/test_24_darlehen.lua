@@ -16,7 +16,7 @@ T.eq(z[8].aktionen[1].wahl[1].name, "v1", "eine Frage je Versprechen")
 T.eq(table.concat(z[8].aktionen[1].wahl[1].werte, " "), "tiere_COW tiere_PIG_SHEEP auftraege", "Liste nach Schwerpunkt gefiltert")
 local frage = z[8].aktionen[1].wahl[2]
 T.eq(frage.name, "mut", "als letzte Frage die Mutkarte"); T.eq(frage.werte[1], "keine", "ueberspringbar")
-T.eq(table.concat(frage.werte, " "), "keine winterfest alterFreund schuldenbremse", "ohne Auftragsbuch nur diese")
+T.eq(table.concat(frage.werte, " "), "keine bunterAcker winterfest alterFreund schuldenbremse", "ohne Auftragsbuch nur diese")
 T.eq(#z[6].aktionen[2].wahl, 3, "gross: zwei Karten und Mutkarte")
 T.ok(z[6].aktionen[1].confirm, "mit Rueckfrage")
 T.eq(z[6].aktionen[2].aus, "hw_bank_gr_spaeter", "nicht freigegeben: grau")

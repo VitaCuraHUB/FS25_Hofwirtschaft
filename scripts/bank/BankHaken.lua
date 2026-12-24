@@ -172,6 +172,7 @@ function B.installHooks()
         HW.hooks.wrap(SellingStation, "sellFillType", B.ID, function(orig, self, farmId, fillDelta, fillType, ...)
             local erloes = orig(self, farmId, fillDelta, fillType, ...)
             if HW.isServer() and B.darlehen ~= nil then
+                pcall(B.darlehen.mutErnte, farmId, fillDelta, fillType)
                 pcall(function()
                     if g_fillTypeManager:getFillTypeNameByIndex(fillType) ~= "WOOL" then return end
                     local geld = tonumber(erloes) or fillDelta * self:getEffectiveFillTypePrice(fillType)

@@ -608,6 +608,7 @@ B.MUTKARTEN = {
         { id = "ehrenwort", klein = 6, mittel = 15, gross = 30, verpasst = { klein = 2, mittel = 2, gross = 3 } },
         { id = "stammkunde", klein = 1, mittel = 2, gross = 3 },
         { id = "losglueck", klein = 1, mittel = 3, gross = 5 },
+        { id = "bunterAcker", klein = 3, mittel = 5, gross = 7, liter = 10000 },
         { id = "winterfest", klein = 20000, mittel = 50000, gross = 100000 },
         { id = "alterFreund", klein = 1, mittel = 3, gross = 5, alter = 60 },
         { id = "schuldenbremse", klein = 10, mittel = 20, gross = 30 },

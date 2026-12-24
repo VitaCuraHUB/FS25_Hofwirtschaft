@@ -549,6 +549,9 @@
         <text name="hw_bank_gr_mut_losglueck" text="Losglück"/>
         <text name="hw_bank_gr_mutr_losglueck" text="%s / %s / %s Lose erfüllen"/>
         <text name="hw_bank_gr_mutz_losglueck" text="Losglück: %s Lose erfüllen"/>
+        <text name="hw_bank_gr_mut_bunterAcker" text="Bunter Acker"/>
+        <text name="hw_bank_gr_mutr_bunterAcker" text="%s / %s / %s verschiedene Feldfrüchte verkaufen, von jeder mindestens 10.000 Liter"/>
+        <text name="hw_bank_gr_mutz_bunterAcker" text="Bunter Acker: %s verschiedene Feldfrüchte"/>
         <text name="hw_bank_gr_mut_winterfest" text="Winterfest"/>
         <text name="hw_bank_gr_mutr_winterfest" text="im letzten Winter %s / %s / %s ohne Ernte einnehmen"/>
         <text name="hw_bank_gr_mutz_winterfest" text="Winterfest: %s im Winter"/>

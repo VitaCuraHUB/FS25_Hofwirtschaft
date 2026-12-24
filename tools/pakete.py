@@ -137,7 +137,7 @@ def mutkarten(d):
     out = []
     for k in m["karten"]:
         out.append({"id": k["id"], "klein": k["klein"], "mittel": k["mittel"], "gross": k["gross"],
-                    "verpasst": k.get("verpasstHoechstens"), "alter": k.get("mindestalterMonate")})
+                    "verpasst": k.get("verpasstHoechstens"), "alter": k.get("mindestalterMonate"), "liter": k.get("literJeFrucht")})
     return {"raten": m["raten"], "belohnung": m["belohnung"], "strafe": m["strafe"], "karten": out}
 
 
