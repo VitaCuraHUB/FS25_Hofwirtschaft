@@ -79,6 +79,7 @@ local function vertragsText(def, sp)
     if def.vorzeitig ~= "verfehlt" then
         teile[#teile + 1] = { geld = D.euro(def.gebuehrHalb) }
     end
+    teile[#teile + 1] = { geld = D.euro(B.GRUENDER_REGELN.neuanfangGeld) }
     return teile
 end
 
@@ -125,7 +126,13 @@ local function groesse(zeilen, def, sp)
             end
         end
     end
-    for _, k in ipairs(e.k) do zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_pflicht", w = mitAllein(k) } end
+    for _, k in ipairs(e.k) do
+        zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_pflicht", w = mitAllein(k) }
+        -- eine Kuh bringt im Jahr gut 2.000 Milchgeld
+        if k.id == "einnahmen" and k.quelle == "milch" then
+            zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_kuehe", w = { key = "hw_bank_gr_kuehe", tostring(round(k.wert / 2000)) } }
+        end
+    end
     local liste = D.liste(def, sp)
     local n = math.min(def.waehle or 0, #liste)
     for _, k in ipairs(liste) do
@@ -157,7 +164,9 @@ end
 local function regelZeilen(zeilen)
     zeilen[#zeilen + 1] = { text = "hw_bank_gr_kopf_regeln", kopf = true }
     for _, key in ipairs({ "besitz", "knapp", "pfand", "insolvenz", "frueher", "geld" }) do
-        zeilen[#zeilen + 1] = { text = "hw_bank_gr_r_" .. key, w = "hw_bank_gr_rt_" .. key }
+        local w = "hw_bank_gr_rt_" .. key
+        if key == "insolvenz" then w = { key = w, { geld = D.euro(B.GRUENDER_REGELN.neuanfangGeld) } } end
+        zeilen[#zeilen + 1] = { text = "hw_bank_gr_r_" .. key, w = w }
     end
     local karten = D.mutKarten()
     if #karten > 0 then

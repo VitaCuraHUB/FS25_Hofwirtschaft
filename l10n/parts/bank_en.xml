@@ -456,7 +456,7 @@
         <text name="hw_bank_gr_z_jahr" text="One year"/>
         <text name="hw_bank_gr_jahr" text="About 5 hours of actual play."/>
         <text name="hw_bank_gr_erkl_acker" text="&quot;Six binders full of plans, now all that is missing is land.&quot;"/>
-        <text name="hw_bank_gr_erkl_milch" text="&quot;Every cow has a name.&quot; 160,000 of milk money needs about 80 cows, 300,000 about 150."/>
+        <text name="hw_bank_gr_erkl_milch" text="&quot;Every cow has a name.&quot;"/>
         <text name="hw_bank_gr_erkl_fabrik" text="&quot;Anyone can sell wheat.&quot;"/>
         <text name="hw_bank_gr_z_pflicht" text="Always"/>
         <text name="hw_bank_gr_mit_allein" text="%s (playing alone: %s)"/>
@@ -524,13 +524,13 @@
         <text name="hw_bank_gr_r_pfand" text="Security"/>
         <text name="hw_bank_gr_rt_pfand" text="If you do not pay, the bank takes machines first, then land."/>
         <text name="hw_bank_gr_r_insolvenz" text="Bankrupt"/>
-        <text name="hw_bank_gr_rt_insolvenz" text="Everything but the farmyard goes, new start with 25,000, 3 years of payments."/>
+        <text name="hw_bank_gr_rt_insolvenz" text="Everything but the farmyard goes, new start with %s, 3 years of payments."/>
         <text name="hw_bank_gr_r_frueher" text="Leaving early"/>
         <text name="hw_bank_gr_rt_frueher" text="Small: repay plus a fee. Medium and Large: counts as missed."/>
         <text name="hw_bank_gr_r_geld" text="Transfers"/>
         <text name="hw_bank_gr_rt_geld" text="While it runs, no money to other farms."/>
-        <text name="hw_bank_gr_vertrag" text="You get %s now. In year one you pay %s a month (interest only), then %s. Goal after %d months of play. What you need to own, you must have at least 3 months before the end and keep. Close (at most one fifth missing): 6 extra months, earn the missing money twice. Made it: %s of debt cancelled. Missed: %s, and higher interest. Leaving early: repay plus %s. If you do not pay, the bank takes machines first, then land. If nothing is left: new start with 25,000 and 3 years of payments. While the contract runs you cannot send money to other farms. Really sign?"/>
-        <text name="hw_bank_gr_vertrag_hart" text="You get %s now. In year one you pay %s a month (interest only), then %s. Goal after %d months of play. What you need to own, you must have at least 3 months before the end and keep. Close (at most one fifth missing): 6 extra months, earn the missing money twice. Made it: %s of debt cancelled. Missed: %s, the whole loan back within 18 months and an extra instalment for 2 to 3 years. Leaving early counts as missed. If you do not pay, the bank takes machines first, then land. If nothing is left: new start with 25,000 and 3 years of payments. While the contract runs you cannot send money to other farms. Really sign?"/>
+        <text name="hw_bank_gr_vertrag" text="You get %s now. In year one you pay %s a month (interest only), then %s. Goal after %d months of play. What you need to own, you must have at least 3 months before the end and keep. Close (at most one fifth missing): 6 extra months, earn the missing money twice. Made it: %s of debt cancelled. Missed: %s, and higher interest. Leaving early: repay plus %s. If you do not pay, the bank takes machines first, then land. If nothing is left: new start with %s and 3 years of payments. While the contract runs you cannot send money to other farms. Really sign?"/>
+        <text name="hw_bank_gr_vertrag_hart" text="You get %s now. In year one you pay %s a month (interest only), then %s. Goal after %d months of play. What you need to own, you must have at least 3 months before the end and keep. Close (at most one fifth missing): 6 extra months, earn the missing money twice. Made it: %s of debt cancelled. Missed: %s, the whole loan back within 18 months and an extra instalment for 2 to 3 years. Leaving early counts as missed. If you do not pay, the bank takes machines first, then land. If nothing is left: new start with %s and 3 years of payments. While the contract runs you cannot send money to other farms. Really sign?"/>
         <text name="hw_bank_gr_folge_verfehlt" text="Repay %s. Leaving early counts as missed: penalty and extra instalment are added."/>
         <text name="hw_bank_gr_wahl_mut" text="Want to raise the stakes?"/>
         <text name="hw_bank_gr_mut_keine" text="No, that is enough"/>
@@ -576,5 +576,7 @@
         <text name="hw_bank_gr_sp_alle" text="Any farm"/>
         <text name="hw_bank_gr_zaehlt_alle" text="All money the farm earns counts."/>
         <text name="hw_bank_gr_erkl_alle" text="For any farm."/>
+        <text name="hw_bank_gr_z_kuehe" text="For that you need"/>
+        <text name="hw_bank_gr_kuehe" text="about %s cows"/>
     </texts>
 </l10n>
