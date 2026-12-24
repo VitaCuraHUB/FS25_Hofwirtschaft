@@ -335,6 +335,7 @@ function B.onSave(xml, key)
             setXMLString(xml, k .. ".gruender#wer", st.gruend.wer)
             setXMLBool(xml, k .. ".gruender#nein", st.gruend.nein == true)
             if st.gruend.hilfe ~= nil then setXMLString(xml, k .. ".gruender#hilfe", st.gruend.hilfe) end
+            if st.gruend.kauf ~= nil then setXMLString(xml, k .. ".gruender#kauf", HW.codec.encode(st.gruend.kauf)) end
             if st.gruend.d ~= nil then setXMLString(xml, k .. ".gruender#darlehen", HW.codec.encode(st.gruend.d)) end
         end
         setXMLInt(xml, k .. "#scoreJahr", st.scoreJahr)
@@ -419,6 +420,11 @@ function B.onLoad(xml, key, version)
                 st.gruend = { ab = ab, aktiv = getXMLInt(xml, k .. ".gruender#aktiv") or 0,
                     wer = getXMLString(xml, k .. ".gruender#wer") or "", nein = getXMLBool(xml, k .. ".gruender#nein") == true }
                 st.gruend.hilfe = getXMLString(xml, k .. ".gruender#hilfe")
+                local kauf = getXMLString(xml, k .. ".gruender#kauf")
+                if kauf ~= nil then
+                    local ok, t = pcall(HW.codec.decode, kauf)
+                    if ok and type(t) == "table" then st.gruend.kauf = t end
+                end
                 local d = getXMLString(xml, k .. ".gruender#darlehen")
                 if d ~= nil then st.gruend.d = B.darlehen.lesen(d) end
             end

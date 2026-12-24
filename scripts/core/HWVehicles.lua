@@ -15,7 +15,7 @@
 -- NICHT gemeldet werden: Leasing, Kaeufe ueber RedTape-Programme (die buchen direkt, ohne BuyVehicleData).
 -- UNGETESTET im Spiel: diese Haken selbst (die Probe hat nur mitgelesen); ein von ServerRules gesperrter Kauf.
 
-HW.vehicles = { bought = {}, sold = {}, hooked = false, sell = nil, fired = { bought = 0, sold = 0 } }
+HW.vehicles = { bought = {}, sold = {}, zukauf = {}, hooked = false, sell = nil, fired = { bought = 0, sold = 0 } }
 
 local V = HW.vehicles
 local unpackFn = unpack or table.unpack
@@ -24,6 +24,13 @@ local unpackFn = unpack or table.unpack
 function V.onBought(fn)
     if type(fn) ~= "function" then return false end
     V.bought[#V.bought + 1] = fn
+    return true
+end
+
+-- S: fn(farmId, preis) - im Laden gekaufte Paletten und BigBags (keine Fahrzeuge, sie melden onBought nicht)
+function V.onZukauf(fn)
+    if type(fn) ~= "function" then return false end
+    V.zukauf[#V.zukauf + 1] = fn
     return true
 end
 
@@ -115,6 +122,18 @@ local function onBoughtHook(orig, data, vehicles, state, ...)
     if p ~= nil then
         if loadedOk(state) then V.vorschussErfuellt(p, data, list)
         else V.vorschussAbbrechen(p, "Laden fehlgeschlagen (" .. tostring(state) .. ")") end
+    end
+    if data.leaseVehicle ~= true and data.isFreeOfCharge ~= true and #list > 0 and V.isRealFarm(data.ownerFarmId) then
+        local paletten = 0
+        for _, vehicle in ipairs(list) do
+            if V.istPalette(vehicle) then paletten = paletten + 1 end
+        end
+        if paletten == #list then
+            for i, fn in ipairs(V.zukauf) do
+                local ok, err = pcall(fn, data.ownerFarmId, tonumber(data.price) or 0)
+                if not ok then HW.warnOnce("veh:zukauf:" .. i, "Zuhoerer fuer Zukauf wirft: " .. tostring(err)) end
+            end
+        end
     end
     if data.leaseVehicle == true or data.isFreeOfCharge == true or keinFahrzeugArtikel(data.storeItem) then return unpackFn(res) end
     if V.isRealFarm(data.ownerFarmId) then

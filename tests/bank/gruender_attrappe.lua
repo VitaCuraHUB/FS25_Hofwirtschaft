@@ -10,7 +10,7 @@ local function strafen(plus)
 end
 
 local function ziel(nach, k)
-    return { id = "stichtag", nach = nach, auszahlung = 0, nachfrist = { monate = 2, ab = 80 }, k = k,
+    return { id = "stichtag", nach = nach, auszahlung = 0, nachfrist = { monate = 3, ab = 80 }, k = k,
         geschafft = { { art = "schuldErlass", betrag = 5000 } }, verfehlt = strafen(),
         unter50 = strafen({ { art = "rueckzahlplan", anteilRestschuld = 25, monate = 6 } }) }
 end

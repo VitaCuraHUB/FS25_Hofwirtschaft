@@ -156,6 +156,7 @@ HW.registerModule({
         end
         B.finanz.minute()
         B.akte.minute()
+        B.darlehen.minute()
     end,
     selfTest = function(ctx) return B.selfTest(ctx) end,
     teardown = function(ctx) B.teardown(ctx) end,
@@ -201,7 +202,16 @@ function B.onStart(ctx)
     if HW.isServer() then
         B.gruender.start()                 -- merken, welche Hoefe es schon gab (vor dem ersten B.hof)
         -- Tierkaeufe mitzaehlen: sie werden von den Einnahmen abgezogen (BankAkte.lua). UNGETESTET: Name der Statistik.
-        HW.money.onCharge(B.ID, "newAnimalsCost", B.akte.tierkauf)
+        HW.money.onCharge(B.ID, "newAnimalsCost", function(farmId, betrag)
+            B.akte.tierkauf(farmId, betrag)
+            B.darlehen.ausgabe(farmId, betrag, "newAnimalsCost")
+        end)
+        -- Startpakete: Zukauf abziehen, bezahlte Preise merken
+        for _, stat in ipairs({ "purchasePallets", "purchaseBales" }) do
+            HW.money.onCharge(B.ID, stat, function(farmId, betrag) B.darlehen.ausgabe(farmId, betrag, stat) end)
+        end
+        HW.vehicles.onBought(B.darlehen.gekauft)
+        HW.vehicles.onZukauf(B.darlehen.zukauf)
         for _, farmId in ipairs(B.hofIds()) do
             local st = B.hof(farmId)
             B.altkredite(farmId)            -- Kredite aus der Zeit davor sind keine neuen Vertraege (E1)

@@ -1,5 +1,11 @@
--- FS25_Hofwirtschaft - Bank: Startpakete messen - die Pruef-Funktionen (Kriterien). Nur Server.
--- UNGETESTET im Spiel: alles hier, besonders das Zaehlen von Maschinen, Land, Tieren und Fabriken.
+-- FS25_Hofwirtschaft - Bank: Startpakete messen - Besitz, Einnahmen, "allein". Nur Server.
+-- Besitz: es zaehlt der kleinste Monatsendwert der letzten Monate (B.GRUENDER_REGELN.messMonate), damit kurz vorher
+-- Gekauftes nicht reicht. Einnahmen: eigene Zaehlung je aktivem Monat ueber die Statistik der Buchung; Tierhandel nur
+-- als Gewinn, Zukauf von Paletten und Ballen wird abgezogen.
+--   d.q[quelle] = Werte je aktivem Monat (hoechstens 12), d.pm[quelle] = laufender Monat,
+--   d.m[ziel] = Monatsendwerte des Besitzes, d.leute = je aktivem Monat die Kennungen der Spieler ("a,b"),
+--   st.gruend.kauf[fahrzeug] = bezahlter Preis
+-- UNGETESTET im Spiel: alles hier.
 
 local B = HWBank
 
@@ -8,48 +14,91 @@ B.darlehen = D
 
 local function round(x) return math.floor((tonumber(x) or 0) + 0.5) end
 
+local function darlehenVon(st)
+    return st ~= nil and st.gruend ~= nil and st.gruend.d or nil
+end
+
+local function anhaengen(reihe, wert, laenge)
+    reihe[#reihe + 1] = wert
+    while #reihe > laenge do table.remove(reihe, 1) end
+end
+
+-- ------------------------------------------------------------------ Maschinen
+
+-- S: bezahlter Preis eines Kaufs (Haken des Kerns), nur fuer neu gegruendete Hoefe
+function D.gekauft(farmId, vehicle, preis)
+    local st = B.farms[farmId]
+    if st == nil or st.gruend == nil or type(preis) ~= "number" or preis <= 0 then return end
+    local uid = HW.vehicles.identify(vehicle)
+    if uid == nil then return end
+    st.gruend.kauf = st.gruend.kauf or {}
+    st.gruend.kauf[tostring(uid)] = round(preis)
+end
+
+-- gekauft und noch da: ohne Miete, Leasing und Leihgeraete
+local function eigen(farmId, v)
+    return v.ownerFarmId == farmId and v.isDeleted ~= true and HW.vehicles.verwertbar(v)
+        and (VehiclePropertyState == nil or v.propertyState == nil or v.propertyState == VehiclePropertyState.OWNED)
+end
+
+-- Verkaufswert der eigenen Maschinen, je hoechstens der bezahlte Preis, finanzierte nur abzueglich Restschuld.
+-- Liefert die Summe und die davon abgezogene Restschuld.
+function D.maschinen(farmId, st)
+    local schuld = {}
+    for _, f in ipairs(st.fz or {}) do
+        if (f.uid or "") ~= "" then schuld[f.uid] = (schuld[f.uid] or 0) + (f.rest or 0) end
+    end
+    local kauf = st.gruend ~= nil and st.gruend.kauf or {}
+    local summe, abzug = 0, 0
+    for _, v in pairs(g_currentMission.vehicleSystem.vehicles) do
+        if eigen(farmId, v) then
+            local wert = HW.vehicles.valueOf(v)
+            local uid = HW.vehicles.identify(v)
+            local bezahlt = uid ~= nil and kauf[tostring(uid)] or tonumber(v.price)
+            if bezahlt ~= nil and bezahlt > 0 then wert = math.min(wert, bezahlt) end
+            local weg = math.min(wert, uid ~= nil and schuld[uid] or 0)
+            summe, abzug = summe + wert - weg, abzug + weg
+        end
+    end
+    return summe, abzug
+end
+
+-- ------------------------------------------------------------------ Land, Tiere, Fabriken
+
 local function besitzer(o)
     if type(o.getOwnerFarmId) == "function" then return o:getOwnerFarmId() end
     return o.ownerFarmId
 end
 
-local function gebaeude(farmId, fn)
+function D.gebaeude(farmId, fn)
     local system = g_currentMission.placeableSystem
     for _, o in pairs((system ~= nil and system.placeables) or {}) do
         if besitzer(o) == farmId then fn(o) end
     end
 end
 
--- eigene Maschinen zum Verkehrswert; gemietete und geleaste zaehlen nicht. Liefert Summe und den finanzierten Teil.
-function D.maschinen(farmId, st)
-    local finanziert = {}
-    for _, f in ipairs(st.fz or {}) do
-        if (f.uid or "") ~= "" then finanziert[f.uid] = true end
+-- gepachtete Flaechen eines Hofs (FieldLeasing setzt den Hof als Eigentuemer, sie zaehlen trotzdem nicht)
+function D.pachtland(farmId)
+    local out = {}
+    if BtrGame ~= nil then
+        pcall(function()
+            for _, v in ipairs(BtrGame.pachtVertraege(farmId)) do out[v.farmlandId] = true end
+        end)
     end
-    local summe, davon = 0, 0
-    for _, v in pairs(g_currentMission.vehicleSystem.vehicles) do
-        if v.ownerFarmId == farmId and v.isDeleted ~= true and HW.vehicles.verwertbar(v)
-            and (VehiclePropertyState == nil or v.propertyState == nil or v.propertyState == VehiclePropertyState.OWNED) then
-            local wert = HW.vehicles.valueOf(v)
-            summe = summe + wert
-            local uid = HW.vehicles.identify(v)
-            if uid ~= nil and finanziert[uid] then davon = davon + wert end
-        end
-    end
-    return summe, davon
+    return out
 end
 
 local function land(farmId)
-    local ha = 0
+    local ha, pacht = 0, D.pachtland(farmId)
     for _, l in pairs(g_farmlandManager:getFarmlands()) do
-        if g_farmlandManager:getFarmlandOwner(l.id) == farmId then ha = ha + (tonumber(l.areaInHa) or 0) end
+        if g_farmlandManager:getFarmlandOwner(l.id) == farmId and not pacht[l.id] then ha = ha + (tonumber(l.areaInHa) or 0) end
     end
     return ha
 end
 
 local function tiere(farmId)
     local zahl, staelle = {}, {}
-    gebaeude(farmId, function(o)
+    D.gebaeude(farmId, function(o)
         if o.spec_husbandryAnimals == nil then return end
         local art = nil
         pcall(function() art = g_currentMission.animalSystem:getTypeByIndex(o:getAnimalTypeIndex()).name end)
@@ -68,42 +117,193 @@ end
 
 local function fabriken(farmId)
     local alle = 0
-    gebaeude(farmId, function(o)
+    D.gebaeude(farmId, function(o)
         if o.spec_productionPoint ~= nil and o.spec_productionPoint.productionPoint ~= nil then alle = alle + 1 end
     end)
     return alle
 end
 
-local function summe(reihe)
+-- ------------------------------------------------------------------ Einnahmen
+
+-- Statistik der Buchung -> Quelle. tierkauf und zukauf sind Abzuege.
+D.QUELLEN = { harvestIncome = "ernte", soldMilk = "milch", soldProducts = "produkte", soldWool = "produkte",
+    soldWood = "holz", soldBales = "ballen", incomeBga = "bga", missionIncome = "auftraege", soldAnimals = "tiere" }
+D.ABZUEGE = { newAnimalsCost = "tierkauf", purchasePallets = "zukauf", purchaseBales = "zukauf" }
+local ZAEHLT = { "ernte", "milch", "produkte", "holz", "ballen", "bga", "auftraege" }
+local ALLE = { "ernte", "milch", "produkte", "holz", "ballen", "bga", "auftraege", "tiere", "tierkauf", "zukauf" }
+-- bekannt und bewusst NICHT gezaehlt: Darlehen, Ueberweisungen, Zuschuesse, Rechnungen, Verkauf von Sachen
+local OHNE = { other = true, soldVehicles = true, soldBuildings = true, soldLand = true, fieldSelling = true,
+    fieldPurchase = true, soldHandTools = true, propertyIncome = true, invoiceIncome = true, schemePayout = true,
+    grantReceived = true, loan = true, loanInterest = true, transferMoney = true, constructionCost = true,
+    newVehiclesCost = true }
+
+local function plus(d, quelle, betrag)
+    d.pm[quelle] = (d.pm[quelle] or 0) + betrag
+end
+
+local function laufend(farmId)
+    local d = darlehenVon(B.farms[farmId])
+    if d ~= nil and d.stand == "offen" then return d end
+    return nil
+end
+
+-- S: jede Gutschrift (Haken an BankCredits Einkommenszaehlung, BankHaken.lua)
+function D.einnahme(farmId, betrag, statistik)
+    local d = laufend(farmId)
+    if d == nil or type(betrag) ~= "number" or betrag <= 0 then return end
+    local quelle = D.QUELLEN[statistik]
+    if quelle ~= nil then
+        plus(d, quelle, betrag)
+    elseif statistik ~= nil and not OHNE[statistik] and not (HW.money.ownStats or {})[statistik]
+        and string.sub(statistik, 1, 4) ~= "bank" then
+        -- nicht still verlieren: eine neue Quelle (andere Mod, anderer Name) steht einmal im Log
+        HW.warnOnce("grquelle:" .. tostring(statistik), string.format(
+            "Startpaket: Einnahmeart '%s' ist unbekannt und zaehlt nicht zum Ziel", tostring(statistik)))
+    end
+end
+
+-- S: Tierkauf oder Zukauf (betrag negativ, Belastungs-Filter des Kerns; aendert nichts)
+function D.ausgabe(farmId, betrag, statistik)
+    local d, quelle = laufend(farmId), D.ABZUEGE[statistik]
+    if d ~= nil and quelle ~= nil and type(betrag) == "number" and betrag < 0 then plus(d, quelle, -betrag) end
+    return nil
+end
+
+-- S: im Laden gekaufte Paletten und BigBags (laufen nicht ueber addMoney)
+function D.zukauf(farmId, preis)
+    local d = laufend(farmId)
+    if d ~= nil and type(preis) == "number" and preis > 0 then plus(d, "zukauf", preis) end
+end
+
+local function reihe(d, quelle)
     local s = 0
-    for _, x in ipairs(reihe or {}) do s = s + x end
+    for _, x in ipairs(d.q[quelle] or {}) do s = s + x end
+    return s
+end
+
+-- Einnahmen der letzten 12 aktiven Monate; quelle = nur diese (abzueglich Zukauf)
+function D.einnahmen(d, quelle)
+    local s = 0
+    if quelle ~= nil then
+        s = reihe(d, quelle) - reihe(d, "zukauf")
+    else
+        for _, x in ipairs(ZAEHLT) do s = s + reihe(d, x) end
+        s = s + math.max(0, reihe(d, "tiere") - reihe(d, "tierkauf")) - reihe(d, "zukauf")
+    end
     return math.max(0, round(s))
 end
 
--- id -> { geld = Betrag statt Zahl, wert(farmId, st, d, k) }
+-- ------------------------------------------------------------------ allein oder zu mehreren
+
+local function merkeSpieler(farmId, d)
+    d.jetzt = d.jetzt or {}
+    pcall(function()
+        for conn, player in pairs(g_currentMission.connectionsToPlayer or {}) do
+            if player.farmId == farmId then
+                local _, id = HW.net.userOf(conn)
+                if id ~= "" then d.jetzt[id] = true end
+            end
+        end
+    end)
+end
+
+-- S: jede Minute
+function D.minute()
+    if not HW.isServer() then return end
+    for farmId in pairs(B.farms) do
+        local d = laufend(farmId)
+        if d ~= nil then merkeSpieler(farmId, d) end
+    end
+end
+
+-- war in den letzten 12 aktiven Monaten nur eine Person da? Nichts gesehen: nein (die hoeheren Zahlen gelten).
+function D.allein(d)
+    local ids, n = {}, 0
+    local function nimm(id)
+        if not ids[id] then ids[id], n = true, n + 1 end
+    end
+    for _, monat in ipairs(d.leute or {}) do
+        for id in string.gmatch(monat, "[^,]+") do nimm(id) end
+    end
+    for id in pairs(d.jetzt or {}) do nimm(id) end
+    return n == 1
+end
+
+-- die Zahl, die fuer diesen Hof gilt
+function D.soll(d, k)
+    if k.allein ~= nil and D.allein(d) then return k.allein end
+    return k.wert or 0
+end
+
+-- ------------------------------------------------------------------ Kriterien
+
+-- id -> { geld = Betrag statt Zahl, besitz = kleinster Monatsendwert zaehlt, wert(farmId, st, d, k) }
 D.KRITERIEN = {
-    maschinenNetto = { geld = true, wert = function(farmId, st) return round((D.maschinen(farmId, st))) end },
-    hektarEigen = { wert = function(farmId) return math.floor(land(farmId) * 10 + 0.5) / 10 end },
-    tiere = { wert = function(farmId, _, _, k) return summeArten((tiere(farmId)), k.tier) end },
-    staelle = { wert = function(farmId, _, _, k) local _, staelle = tiere(farmId) return summeArten(staelle, k.tier) end },
-    fabrikenBesitz = { wert = function(farmId) return fabriken(farmId) end },
-    einnahmen = { geld = true, wert = function(_, _, d, k)
-        if k.quelle == nil then return summe(d.u) end
-        return summe((d.q or {})[k.quelle])
+    maschinenNetto = { geld = true, besitz = true, wert = function(farmId, st) return round((D.maschinen(farmId, st))) end },
+    hektarEigen = { besitz = true, wert = function(farmId) return math.floor(land(farmId) * 10 + 0.5) / 10 end },
+    tiere = { besitz = true, wert = function(farmId, _, _, k) return summeArten((tiere(farmId)), k.tier) end },
+    staelle = { besitz = true, wert = function(farmId, _, _, k)
+        local _, staelle = tiere(farmId)
+        return summeArten(staelle, k.tier)
     end },
+    fabrikenBesitz = { besitz = true, wert = function(farmId) return fabriken(farmId) end },
+    einnahmen = { geld = true, wert = function(_, _, d, k) return D.einnahmen(d, k.quelle) end },
 }
 
--- Liefert den Ist-Wert, ob das Ziel "soll" erreicht ist und wie weit es ist (Prozent). Fehler beim Lesen: nicht erfuellt.
-function D.messen(farmId, st, d, k, soll)
+function D.kritName(k)
+    local name = k.id
+    if k.tier ~= nil then name = name .. "_" .. table.concat(k.tier, "_") end
+    if k.quelle ~= nil then name = name .. "_" .. k.quelle end
+    return name
+end
+
+local function jetzt(farmId, st, d, k)
     local art = D.KRITERIEN[k.id]
-    local wert = nil
-    if art ~= nil then
-        local ok, res = pcall(art.wert, farmId, st, d, k)
-        if ok then wert = res else HW.warnOnce("grkrit:" .. tostring(k.id), "Startpaket-Ziel nicht messbar: " .. tostring(res)) end
-    else
+    if art == nil then
         HW.warnOnce("grkrit:" .. tostring(k.id), "Startpaket-Ziel: Kriterium unbekannt: " .. tostring(k.id))
+        return nil
     end
+    local ok, res = pcall(art.wert, farmId, st, d, k)
+    if ok then return res end
+    HW.warnOnce("grkrit:" .. tostring(k.id), "Startpaket-Ziel nicht messbar: " .. tostring(res))
+    return nil
+end
+
+-- Ist-Wert, ob "soll" erreicht ist und wie weit es ist (Prozent). kleinster = beim Besitz den kleinsten Stand der
+-- letzten Monate nehmen. Fehler beim Lesen: nicht erfuellt.
+function D.messen(farmId, st, d, k, soll, kleinster)
+    local wert = jetzt(farmId, st, d, k)
     if wert == nil then return 0, false, 0 end
+    if kleinster and D.KRITERIEN[k.id].besitz then
+        for _, x in ipairs((d.m or {})[D.kritName(k)] or {}) do wert = math.min(wert, x) end
+    end
     soll = soll or k.wert or 0
     return wert, wert >= soll, math.floor(wert * 100 / math.max(1, soll))
+end
+
+-- S: der abgelaufene Monat war aktiv: Einnahmen, Besitz und Spieler festhalten
+function D.buchen(farmId, st, d)
+    d.q, d.m, d.leute = d.q or {}, d.m or {}, d.leute or {}
+    for _, quelle in ipairs(ALLE) do
+        d.q[quelle] = d.q[quelle] or {}
+        anhaengen(d.q[quelle], round(d.pm[quelle] or 0), 12)
+    end
+    d.beste = math.max(d.beste or 0, D.einnahmen(d))
+    merkeSpieler(farmId, d)
+    local ids = {}
+    for id in pairs(d.jetzt) do ids[#ids + 1] = id end
+    table.sort(ids)
+    anhaengen(d.leute, table.concat(ids, ","), 12)
+    d.jetzt = nil
+    local schon = {}
+    for _, e in ipairs(d.et) do
+        for _, k in ipairs(e.k) do
+            local name = D.kritName(k)
+            if D.KRITERIEN[k.id] ~= nil and D.KRITERIEN[k.id].besitz and not schon[name] then
+                schon[name] = true
+                d.m[name] = d.m[name] or {}
+                anhaengen(d.m[name], jetzt(farmId, st, d, k) or 0, B.GRUENDER_REGELN.messMonate)
+            end
+        end
+    end
 end

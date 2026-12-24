@@ -132,7 +132,7 @@ function D.waehlen(farmId, args, connection)
     local f = D.neuerVertrag(st, 1, HW.menu.text("hw_bank_gr_name"), sofort, round(zins * 100), rate, def.laufzeit, def.pause or 0, wer, werId)
     local d = { paket = def.id, sp = sp, betrag = betrag, fz = f.id, aktiv = 0, start = HW.month(), frist = def.frist,
         beste = 0, geschenk = euro(def.geschenk), gebuehrHalb = euro(def.gebuehrHalb),
-        gebuehrSpaet = euro(def.gebuehrSpaet), stand = "offen", u = {}, q = {}, pm = {}, et = kopie(def, sp) }
+        gebuehrSpaet = euro(def.gebuehrSpaet), stand = "offen", q = {}, pm = {}, m = {}, leute = {}, et = kopie(def, sp) }
     if #d.et == 0 then d.stand = "fertig" end
     st.gruend.d = d
     if werId ~= "" then B.gruenderKonten["d:" .. werId] = true end
@@ -242,25 +242,15 @@ end
 
 -- ------------------------------------------------------------------ Monatswechsel
 
-local MONATE = 12
-
-local function anhaengen(reihe, wert)
-    reihe[#reihe + 1] = round(wert)
-    while #reihe > MONATE do table.remove(reihe, 1) end
-end
-
 function D.frist(e)
     return e.nach + (e.s == "nachfrist" and e.nachfrist.monate or 0)
 end
-
--- die Zahl, die fuer diesen Hof gilt
-function D.soll(d, k) return k.wert or 0 end
 
 -- alle Kriterien einer Etappe: erfuellt, schwaechster Stand in Prozent
 function D.etappeStand(farmId, st, d, e)
     local alle, tief = true, 100
     for _, k in ipairs(e.k) do
-        local _, ok, prozent = D.messen(farmId, st, d, k, D.soll(d, k))
+        local _, ok, prozent = D.messen(farmId, st, d, k, D.soll(d, k), not e.frueh)
         alle, tief = alle and ok, math.min(tief, prozent)
     end
     return alle, tief
@@ -291,7 +281,8 @@ end
 local function etappe(farmId, st, d, e, aktiv, jetzt)
     local alle, tief = D.etappeStand(farmId, st, d, e)
     local amStichtag = jetzt or (aktiv and d.aktiv >= D.frist(e))
-    if alle and (amStichtag or (e.frueh and not B.akte.sperre(st))) then
+    -- in der Nachfrist zaehlt es, sobald es reicht
+    if alle and (amStichtag or (e.s == "nachfrist" and aktiv) or (e.frueh and not B.akte.sperre(st))) then
         erfuellt(farmId, st, d, e)
     elseif amStichtag then
         if e.frueh then
@@ -321,29 +312,13 @@ local function etappe(farmId, st, d, e, aktiv, jetzt)
     end
 end
 
--- was der abgelaufene aktive Monat gebracht hat
-function D.buchen(farmId, st, d, monat)
-    local b = st.bon or {}
-    local roh = (B.akte.einnahmen(st))[monat - 1] or 0
-    if b.tierZaehlt then roh = roh + ((b.tierVk or {})[monat - 1] or 0) - ((b.tier or {})[monat - 1] or 0) end
-    d.u = d.u or {}
-    anhaengen(d.u, roh)
-    local jahr = 0
-    for _, x in ipairs(d.u) do jahr = jahr + x end
-    d.beste = math.max(d.beste or 0, jahr)
-    for _, quelle in pairs(D.QUELLEN or {}) do
-        d.q[quelle] = d.q[quelle] or {}
-        anhaengen(d.q[quelle], d.pm[quelle] or 0)
-    end
-end
-
 -- S: je Monatswechsel, vor dem Raten-Einzug. aktiv = im abgelaufenen Monat war jemand vom Hof online.
 function D.monat(farmId, st, monat, aktiv)
     local d = darlehenVon(st)
     if not laeuft(d) or D.pruefeAbgeloest(farmId, st) then return end
     if aktiv then
         d.aktiv = d.aktiv + 1
-        D.buchen(farmId, st, d, monat)
+        D.buchen(farmId, st, d)
     end
     d.pm = {}
     for _, e in ipairs(d.et) do
@@ -365,7 +340,8 @@ end
 function D.lesen(text)
     local d = HW.codec.decode(text)
     if type(d) ~= "table" or type(d.paket) ~= "string" or type(d.stand) ~= "string" then return nil end
-    d.u = type(d.u) == "table" and d.u or {}
+    d.m = type(d.m) == "table" and d.m or {}
+    d.leute = type(d.leute) == "table" and d.leute or {}
     d.q = type(d.q) == "table" and d.q or {}
     d.pm = type(d.pm) == "table" and d.pm or {}
     d.aktiv = tonumber(d.aktiv) or 0
@@ -387,20 +363,12 @@ local function zahl(k, x)
     return tostring(x)
 end
 
-local function kritName(k)
-    local name = k.id
-    if k.tier ~= nil then name = name .. "_" .. table.concat(k.tier, "_") end
-    if k.quelle ~= nil then name = name .. "_" .. k.quelle end
-    return name
-end
-D.kritName = kritName
-
 -- "nach 24 Monaten: 5 ha, Einnahmen 120.000"
 local function zielZelle(e)
     local zelle = { key = "hw_bank_gr_liste_" .. #e.k, tostring(e.nach) }
     for _, k in ipairs(e.k) do
         local geld = D.KRITERIEN[k.id] ~= nil and D.KRITERIEN[k.id].geld
-        zelle[#zelle + 1] = { key = "hw_bank_gr_s_" .. kritName(k), zahl(k, geld and euro(k.wert) or k.wert) }
+        zelle[#zelle + 1] = { key = "hw_bank_gr_s_" .. D.kritName(k), zahl(k, geld and euro(k.wert) or k.wert) }
     end
     return zelle
 end
@@ -458,7 +426,7 @@ local function fortschritt(farmId, st, d)
             for _, k in ipairs(e.k) do
                 local soll = D.soll(d, k)
                 local ist = D.messen(farmId, st, d, k, soll)
-                zeilen[#zeilen + 1] = { text = "hw_bank_gr_k_" .. kritName(k), w = { key = "hw_bank_gr_von", zahl(k, ist), zahl(k, soll) } }
+                zeilen[#zeilen + 1] = { text = "hw_bank_gr_k_" .. D.kritName(k), w = { key = "hw_bank_gr_von", zahl(k, ist), zahl(k, soll) } }
             end
         end
     end
