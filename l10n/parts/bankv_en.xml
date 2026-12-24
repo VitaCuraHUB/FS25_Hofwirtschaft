@@ -6,6 +6,7 @@
         <text name="hw_bankv_s_pfandkuendigung" text="The bank has terminated because of open payments"/>
         <text name="hw_bankv_s_pfand" text="The bank has collected and auctioned %s"/>
         <text name="hw_bankv_s_pfand_weg" text="The bank wanted to collect %s, but the vehicle is gone"/>
+        <text name="hw_bankv_s_fz_weg" text="%s is gone, the instalments continue"/>
         <text name="hw_bankv_s_pfand_wartet" text="The bank will collect %s as soon as it is free"/>
         <text name="hw_bankv_s_behalten" text="%s stays on the farm, the rest is paid in fixed instalments"/>
         <text name="hw_bankv_s_pfand_einnahmen" text="The bank has withheld %s of your income"/>
