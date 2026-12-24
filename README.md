@@ -9,11 +9,12 @@ Bild) und auf dem Dedicated Server getestet; noch nicht mit zwei Spielern zuglei
 
 - **Bank:** Fahrzeuge finanzieren (auch gebraucht, mit Wunschfarbe und Kennzeichen), Hofkredit, Dispo beim
   Einkaufen, Festgeld, Einstufung, Mahnungen mit Schonung abwesender Höfe und Verwertung als letzter Stufe.
-- **Gründerdarlehen:** Ein neu gegründeter Hof kann in den ersten 12 gespielten Monaten einmal ein Paket wählen (nur
-  Hofleiter, Reiter „Bank und Verträge“): Darlehen mit Etappen, die Kriterien prüfen (z. B. Wert eigener Maschinen) und
-  Folgen haben, wenn sie verfehlt werden. Die Pakete stehen als Daten in `scripts/bank/BankPakete.lua` (Zahlen vorläufig).
-  Ohne Wahl bleibt die Bank wie bisher, nur das Hofdarlehen ohne Einnahmen geht im Gründerjahr bis 50.000.
-  Mildere Fahrzeugregeln im Gründerjahr nur mit `bon_gruender` = 1.
+- **Startpakete:** Ein neu gegründeter Hof kann in den ersten 3 gespielten Monaten einmal ein Paket wählen (nur
+  Hofleiter, Reiter „Bank und Verträge“). Alles Geld kommt sofort, dafür verspricht man Ziele (Pflichtziele plus
+  eigene Auswahl). Verfehlt: Strafe in Raten, Zins höher, bei Nichtzahlung holt die Bank Maschinen und Land, am Ende
+  Insolvenzverfahren (Start mit 25.000, 36 Monate Pfändung). Die Zahlen stehen nur in `scripts/bank/BankPakete.lua`,
+  erzeugt aus `tools/pakete.json` mit `python tools/pakete.py <neue pakete.json>` (Zahlen vorläufig, im Spiel
+  ungetestet). Ohne Paket geht im ersten Jahr nur eins: Maschinenfinanzierung oder Hofdarlehen.
 - **Amt:** Bau-Zuschüsse, Steuer-Vorauszahlungen, Steuerberater.
 - **Richtlinien und Programme:** Fruchtvielfalt, Winterbedeckung, Hauptuntersuchung; Förderprogramme und
   Leihmaschinen aus dem Händlerbestand.
