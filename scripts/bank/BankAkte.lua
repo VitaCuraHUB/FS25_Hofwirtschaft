@@ -100,6 +100,7 @@ end
 -- Sperre fuer neues Geschaeft: die laufende Lage, kein Eintrag. Rueckstand offen oder Mahnstufe ab 2.
 function A.sperre(st)
     return B.verzug.rueckSumme(st) > 0 or B.verzug.stufe(st) >= 2
+        or (B.darlehen ~= nil and B.darlehen.insolvent(st))
 end
 
 -- Frueher gezaehlte Monate aus BankCredit uebernehmen (einmalig), damit ein bestehender Hof nicht als Neukunde gilt.

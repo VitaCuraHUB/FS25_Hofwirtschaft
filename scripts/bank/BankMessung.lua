@@ -149,6 +149,15 @@ end
 
 -- S: jede Gutschrift (Haken an BankCredits Einkommenszaehlung, BankHaken.lua)
 function D.einnahme(farmId, betrag, statistik)
+    -- im Insolvenzverfahren zaehlt jede Einnahme (nur nicht das Geld der Bank)
+    local x = darlehenVon(B.farms[farmId])
+    if x ~= nil and x.stand == "insolvent" and type(betrag) == "number" and betrag > 0 then
+        if statistik ~= "loan" and not (HW.money.ownStats or {})[statistik]
+            and string.sub(tostring(statistik), 1, 4) ~= "bank" then
+            x.ins.ein = x.ins.ein + round(betrag)
+        end
+        return
+    end
     local d = laufend(farmId)
     if d == nil or type(betrag) ~= "number" or betrag <= 0 then return end
     local quelle = D.QUELLEN[statistik]

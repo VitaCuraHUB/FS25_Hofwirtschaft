@@ -318,6 +318,7 @@ function V.etwasZuHolen(farmId, st)
             if vehicle == nil or V.darfHolen(farmId, vehicle) then return true end
         end
     end
+    if B.darlehen ~= nil and B.darlehen.rueckstand(st) > 0 and #B.darlehen.pfandLand(farmId) > 0 then return true end
     local _, _, unter = V.lage(farmId, st)
     return unter > 0 and (B.cfg("B7", "verwertung") or 0) >= 1 and #V.kandidaten(farmId, st) > 0
 end

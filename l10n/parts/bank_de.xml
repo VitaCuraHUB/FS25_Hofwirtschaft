@@ -466,5 +466,14 @@
         <text name="hw_bank_gr_ausstieg_geld" text="Zum Aussteigen brauchst du %s."/>
         <text name="hw_bank_gr_post_hoechst" text="Die Bank wartet nicht ewig: in %d Monaten wird abgerechnet, auch wenn ihr kaum gespielt habt."/>
         <text name="hw_bank_gr_s_hoechst" text="Startpaket: in %d Monaten wird abgerechnet."/>
+        <text name="hw_bank_gr_flaeche" text="Fläche %s"/>
+        <text name="hw_bank_gr_post_pfand" text="Die Bank hat %s geholt und %s angerechnet."/>
+        <text name="hw_bank_gr_s_pfand" text="Die Bank hat Pfand geholt."/>
+        <text name="hw_bank_gr_post_pleite_bald" text="Bei euch ist nichts mehr zu holen. Zahlt ihr den Rückstand nicht, beginnt nächsten Monat das Insolvenzverfahren: alle Fahrzeuge gehen weg."/>
+        <text name="hw_bank_gr_post_insolvenz" text="Insolvenzverfahren: %s Schulden. Ihr fangt mit %s neu an. Ein Teil eurer Einnahmen geht an die Bank, höchstens %d aktive Monate lang."/>
+        <text name="hw_bank_gr_insolvent" text="Das Insolvenzverfahren hat begonnen. Näheres steht in der Bankpost."/>
+        <text name="hw_bank_gr_post_befreit" text="Ihr seid frei. Gezahlt: %s, erlassen: %s."/>
+        <text name="hw_bank_gr_befreit" text="Das Insolvenzverfahren ist zu Ende. Ihr seid schuldenfrei."/>
+        <text name="hw_bank_gr_s_gepfaendet" text="Insolvenzverfahren: %s gepfändet."/>
     </texts>
 </l10n>

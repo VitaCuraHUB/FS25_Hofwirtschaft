@@ -48,6 +48,7 @@ HW.include("bank", "BankPakete.lua")       -- die Startpakete (Daten, erzeugt vo
 HW.include("bank", "BankMessung.lua")      -- Startpakete: Ziele messen
 HW.include("bank", "BankDarlehen.lua")     -- Startpakete: Waehlen, Vertrag, Etappen
 HW.include("bank", "BankFolgen.lua")       -- Startpakete: Folgen, Ausstieg, Ueberweisungssperre
+HW.include("bank", "BankPfand.lua")        -- Startpakete: Pfand und Insolvenzverfahren
 
 -- ------------------------------------------------------------------ Geld-Arten (Skript-Ladezeit)
 

@@ -466,5 +466,14 @@
         <text name="hw_bank_gr_ausstieg_geld" text="You need %s to get out."/>
         <text name="hw_bank_gr_post_hoechst" text="The bank will not wait forever: it settles in %d months, even if you barely played."/>
         <text name="hw_bank_gr_s_hoechst" text="Start package: settled in %d months."/>
+        <text name="hw_bank_gr_flaeche" text="Field %s"/>
+        <text name="hw_bank_gr_post_pfand" text="The bank has taken %s and credited %s."/>
+        <text name="hw_bank_gr_s_pfand" text="The bank has taken security."/>
+        <text name="hw_bank_gr_post_pleite_bald" text="There is nothing left to take. If you do not pay your arrears, insolvency starts next month: all vehicles will be taken."/>
+        <text name="hw_bank_gr_post_insolvenz" text="Insolvency: %s of debt. You start again with %s. Part of your income goes to the bank, for at most %d active months."/>
+        <text name="hw_bank_gr_insolvent" text="Insolvency has started. See the bank mail."/>
+        <text name="hw_bank_gr_post_befreit" text="You are free. Paid: %s, written off: %s."/>
+        <text name="hw_bank_gr_befreit" text="Insolvency is over. You are free of debt."/>
+        <text name="hw_bank_gr_s_gepfaendet" text="Insolvency: %s seized."/>
     </texts>
 </l10n>

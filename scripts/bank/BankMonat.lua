@@ -199,6 +199,7 @@ function B.monatHof(mgr, farmId, monat, nachgeholt)
     B.darlehen.monat(farmId, st, monat, aktiv)                   -- Gruenderziel; eine Strafe wird gleich mit eingezogen
     local stat = B.verzug.einzug(farmId, st, monat)              -- Raten: bis zur Linie, sonst Festgeld, sonst Rueckstand
     B.verzug.leiter(farmId, st, monat, aktiv)                    -- eine Mahnleiter je Hof
+    B.darlehen.pfandMonat(farmId, st, monat, aktiv)              -- Startpaket: Pfand und Insolvenz
     guthabenMonat(st, farmId, mgr, B.kontostand(farmId))
     B.akte.monat(farmId, st, mgr, monat, aktiv)                  -- Kundenalter, Serie, Eintraege, Einstufung
     if HW.monthOfYear(monat) == (B.cfg("B6", "jahresMonat") or 1) then B.post.jahr(farmId, st, mgr, monat) end

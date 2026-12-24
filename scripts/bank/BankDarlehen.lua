@@ -290,6 +290,7 @@ end
 -- S: je Monatswechsel, vor dem Raten-Einzug. aktiv = im abgelaufenen Monat war jemand vom Hof online.
 function D.monat(farmId, st, monat, aktiv)
     local d = darlehenVon(st)
+    if d ~= nil and d.stand == "insolvent" then return D.insolvenzMonat(farmId, st, d, aktiv) end
     if not laeuft(d) or D.pruefeAbgeloest(farmId, st) then return end
     if aktiv then
         d.aktiv = d.aktiv + 1
@@ -335,6 +336,7 @@ function D.lesen(text)
     d.aktiv = tonumber(d.aktiv) or 0
     d.start = tonumber(d.start) or HW.month()
     d.beste = tonumber(d.beste) or 0
+    if d.stand == "insolvent" and type(d.ins) ~= "table" then return nil end
     local et = {}
     for _, e in ipairs(type(d.et) == "table" and d.et or {}) do
         e.k, e.auszahlung = e.k or {}, e.auszahlung or 0
