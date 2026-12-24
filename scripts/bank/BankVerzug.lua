@@ -470,7 +470,8 @@ end
 
 -- Verwertung bei reinem Kontoverzug (Schalter B7 | verwertung): EIN nicht finanziertes, freies Fahrzeug - das mit dem
 -- kleinsten Erloes, der die Luecke bis zur Linie deckt, sonst das wertvollste -, zum selben Kurs wie bei der Abholung.
--- Nie das letzte Zugfahrzeug. Kein "verkauft" an die Programme.
+-- Nie das letzte Zugfahrzeug. Kein "verkauft" an die Programme; ihren anteiligen
+-- Zuschuss (P8) holen sie sich aber ueber ihre Huelle um HW.vehicles.remove.
 function V.verwerten(farmId, st, luecke)
     local wahl = nil
     for _, k in ipairs(V.kandidaten(farmId, st)) do

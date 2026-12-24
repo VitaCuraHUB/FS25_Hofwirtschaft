@@ -220,11 +220,18 @@ end
 
 local AMPEL = { zusage = "gruen", gegen = "gelb", nein = "rot" }
 
+-- S: was beim Kauf sofort vom Konto geht: Anzahlung, Gebuehr der Bank und die Liefergebuehr einer Liefer-Mod (die
+-- bucht das Spiel erst nach dem Kauf - gedeckt sein muss sie trotzdem). w = { anzahlung, gebuehr }
+function F.sofort(w, preis)
+    return w.anzahlung + w.gebuehr + HW.shop.lieferGebuehr(preis, HW.shop.lieferStand())
+end
+
 -- "Du brauchst jetzt X, du hast Y" (Betraege des Angebots, keine Zahl der Bank). w = { pct, anzahlung, gebuehr }
-function F.geldText(farmId, w)
+function F.geldText(farmId, w, preis)
     local konto = B.kontostand(farmId)
-    local key = ((w.pct or 0) > 0 and konto >= w.gebuehr) and "hw_bank_fin_anzahlung" or "hw_bank_fin_anzahlung_ohne"
-    return { key = key, { geld = w.anzahlung + w.gebuehr }, { geld = round(konto) } }
+    local noetig = F.sofort(w, preis)
+    local key = ((w.pct or 0) > 0 and konto >= noetig - w.anzahlung) and "hw_bank_fin_anzahlung" or "hw_bank_fin_anzahlung_ohne"
+    return { key = key, { geld = noetig }, { geld = round(konto) } }
 end
 
 -- Vorab-Auskunft fuers Kauffenster: kostet nichts, zaehlt nirgends. Antwort geht nur an den Spieler, der fragt.
@@ -251,13 +258,13 @@ function F.auskunft(farmId, args, connection)
         antwort.anzahlung, antwort.betrag, antwort.zins, antwort.rate, antwort.gebuehr = w.anzahlung, w.betrag, w.zins, w.rate, w.gebuehr
         antwort.gesamt = w.anzahlung + summe + w.gebuehr
         -- Zusage, aber Anzahlung und Gebuehr sind nicht gedeckt: das sagt schon die Auskunft (Durchsicht K3)
-        if r.art == "zusage" and B.kontostand(farmId) < w.anzahlung + w.gebuehr then
-            antwort.ampel, antwort.text = "rot", F.geldText(farmId, w)
+        if r.art == "zusage" and B.kontostand(farmId) < F.sofort(w, fzg.preis) then
+            antwort.ampel, antwort.text = "rot", F.geldText(farmId, w, fzg.preis)
         end
         -- dasselbe beim Gegenangebot: nichts vorschlagen, was der Hof nicht bezahlen kann
-        if r.art == "gegen" and B.kontostand(farmId) < r.anzahlung + r.gebuehr then
+        if r.art == "gegen" and B.kontostand(farmId) < F.sofort(r, fzg.preis) then
             antwort.ampel, antwort.gegenPct, antwort.gegenMonate = "rot", nil, nil
-            antwort.text = { key = "hw_bank_fin_anzahlung_gegen", r.monate, r.pct, { geld = r.anzahlung + r.gebuehr },
+            antwort.text = { key = "hw_bank_fin_anzahlung_gegen", r.monate, r.pct, { geld = F.sofort(r, fzg.preis) },
                 { geld = round(B.kontostand(farmId)) } }
         end
     end)
@@ -335,8 +342,8 @@ function F.antragIntern(farmId, args, connection)
         B.akte.rechne(farmId, st, B.manager(), HW.month(), false)
     end
     -- Anzahlung und Gebuehr nur aus echtem Geld (kein Dispo)
-    if B.kontostand(farmId) < a.anzahlung + a.gebuehr then
-        local t = F.geldText(farmId, a)
+    if B.kontostand(farmId) < F.sofort(a, preis) then
+        local t = F.geldText(farmId, a, preis)
         return ablehnen(farmId, t.key, "Anzahlung und Gebuehr nicht gedeckt", t[1], t[2])
     end
 
@@ -402,7 +409,8 @@ end
 -- f.pfand: 0 = nichts, 1 = die Bank will das Fahrzeug holen (wartet ggf., bis es frei ist), 2 = versteigert.
 -- Nie das letzte Zugfahrzeug und nichts Unverkaeufliches: dann wird aus dem Rueckstand ein Ratenplan, das Fahrzeug bleibt.
 -- Sitzt jemand drin oder faehrt ein Helfer (auch im ziehenden Fahrzeug), wartet die Bank und versucht es jede Minute
--- wieder. Angehaengtes wird vorher abgekuppelt. Kein "verkauft" an die Programme (kein Zurueckholen von Zuschuessen).
+-- wieder. Angehaengtes wird vorher abgekuppelt. Kein "verkauft" an die Programme; ihren
+-- anteiligen Zuschuss (P8) holen sie sich aber ueber ihre Huelle um HW.vehicles.remove.
 -- Liefert true, wenn der Fall erledigt ist. UNGETESTET im Spiel.
 function F.pfaenden(farmId, st, f)
     if f.pfand ~= 1 then return true end

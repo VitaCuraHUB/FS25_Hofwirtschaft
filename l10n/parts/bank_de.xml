@@ -96,8 +96,8 @@
         <text name="hw_bank_fin_btn_abloesen" text="Komplett ablösen"/>
         <text name="hw_bank_fin_sonder_frage" text="Wie viel möchtest du zusätzlich tilgen?"/>
         <text name="hw_bank_fin_nein" text="Die Bank finanziert dieses Gerät mit diesen Angaben nicht. Mehr Anzahlung oder ein günstigeres Gerät helfen."/>
-        <text name="hw_bank_fin_anzahlung" text="Du brauchst jetzt %s auf dem Konto (Anzahlung und Gebühr), du hast %s. Der Dispo zählt dafür nicht. Verkaufe Ware oder wähle weniger Anzahlung."/>
-        <text name="hw_bank_fin_anzahlung_ohne" text="Du brauchst jetzt %s auf dem Konto (Anzahlung und Gebühr), du hast %s. Der Dispo zählt dafür nicht. Verkaufe erst Ware."/>
+        <text name="hw_bank_fin_anzahlung" text="Du brauchst jetzt %s auf dem Konto (Anzahlung und Gebühren), du hast %s. Der Dispo zählt dafür nicht. Verkaufe Ware oder wähle weniger Anzahlung."/>
+        <text name="hw_bank_fin_anzahlung_ohne" text="Du brauchst jetzt %s auf dem Konto (Anzahlung und Gebühren), du hast %s. Der Dispo zählt dafür nicht. Verkaufe erst Ware."/>
         <text name="hw_bank_fin_anzahlung_gegen" text="Über %d Monate mit %d %% Anzahlung ginge es. Dafür brauchst du jetzt %s auf dem Konto, du hast %s. Der Dispo zählt dafür nicht. Verkaufe erst Ware und frag dann noch einmal."/>
         <text name="hw_bank_fin_fz_weg" text="Das finanzierte Fahrzeug %s ist nicht mehr da. Die Raten laufen trotzdem weiter, noch offen sind %s. Fehlt es nach einer Mod-Änderung, sag dem Server-Betreiber Bescheid."/>
         <text name="hw_bank_fin_z_fz_weg" text="Das Fahrzeug ist nicht mehr da. Die Raten laufen weiter."/>

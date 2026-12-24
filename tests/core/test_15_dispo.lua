@@ -63,14 +63,6 @@ local function setup(o)
     if HW.dispo == nil then loadFileFn(MOD_ROOT .. "scripts/core/HWDispo.lua") end
     spielAttrappe()
     Stub.start()
-    local f = io.open(MOD_ROOT .. "dist/final/texte-kern-kauf.xml", "r")
-    if f ~= nil then
-        local block = string.match(f:read("*a"), '<texts lang="de">(.-)</texts>') or ""
-        f:close()
-        for name, text in string.gmatch(block, '<text name="([^"]+)" text="([^"]*)"') do
-            g_i18n.texts.FS25_Hofwirtschaft[name] = (string.gsub(text, "&#10;", "\n"))
-        end
-    end
     rahmen = { [1] = 20000, [2] = 0 }
     HW.dispo.setProvider("probe", function(farmId) return rahmen[farmId] or 0 end)
     g_farmManager:getFarmById(1).money, g_farmManager:getFarmById(2).money = 10000, 10000

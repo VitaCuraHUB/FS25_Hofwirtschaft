@@ -90,9 +90,10 @@ function S.lieferAntwort(daten)
     if dlg ~= nil and dlg.hwOffen and dlg.hwCtx ~= nil then dlg:hwZeigen() end
 end
 
--- C: Gebuehr fuer einen Fahrzeugkauf zu diesem Preis (0 = keine)
-function S.lieferGebuehr(preis)
-    local l, p = S.liefer, tonumber(preis)
+-- SC: Gebuehr fuer einen Fahrzeugkauf zu diesem Preis (0 = keine). stand: Server = S.lieferStand(); ohne = Antwort
+-- des Servers auf dem Spieler-PC
+function S.lieferGebuehr(preis, stand)
+    local l, p = stand or S.liefer, tonumber(preis)
     if l == nil or l.an ~= true or p == nil or p <= 25 then return 0 end
     return math.floor(math.min(p * l.satz, l.max) + 0.5)
 end

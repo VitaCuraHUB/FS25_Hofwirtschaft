@@ -16,6 +16,16 @@ Bild) und auf dem Dedicated Server getestet; noch nicht mit zwei Spielern zuglei
 - **Menü:** eine Seite „Hofwirtschaft" im Spielmenü. Wenige Meldungen: je Monat eine Sammelmeldung, Fenster nur
   für Antworten auf eigene Anfragen und die letzte Warnung der Bank.
 
+## Neu in 1.0.1
+
+- Keine Raten mehr für BigBags, Paletten, Ballen und IBC.
+- Finanzieren zeigt, was jetzt vom Konto geht, samt Liefergebühr (FS25_storeDeliveries); die Bank prüft das mit.
+- Bank: Fehler bei Festgeld, Dispo, letzter Rate, Verzugszins und Rückfragen behoben; Knöpfe und Meldungen sagen
+  deutlicher, was passiert.
+- Programme: Nimmt die Bank ein bezuschusstes Fahrzeug, geht der Zuschuss anteilig zurück; keine Gebühr für fehlende
+  Leihmaschinen; kein doppeltes Programm derselben Gruppe.
+- Robuster bei Ladefehlern und fehlerhaften Netzpaketen.
+
 ## Voraussetzungen
 
 | Mod | Freigegebene Version |

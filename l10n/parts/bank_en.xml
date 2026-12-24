@@ -96,8 +96,8 @@
         <text name="hw_bank_fin_btn_abloesen" text="Pay off completely"/>
         <text name="hw_bank_fin_sonder_frage" text="How much extra do you want to repay?"/>
         <text name="hw_bank_fin_nein" text="The bank does not finance this equipment on these terms. A larger down payment or cheaper equipment will help."/>
-        <text name="hw_bank_fin_anzahlung" text="You need %s in the account now (down payment and fee), you have %s. The overdraft does not count here. Sell goods or choose a smaller down payment."/>
-        <text name="hw_bank_fin_anzahlung_ohne" text="You need %s in the account now (down payment and fee), you have %s. The overdraft does not count here. Sell goods first."/>
+        <text name="hw_bank_fin_anzahlung" text="You need %s in the account now (down payment and fees), you have %s. The overdraft does not count here. Sell goods or choose a smaller down payment."/>
+        <text name="hw_bank_fin_anzahlung_ohne" text="You need %s in the account now (down payment and fees), you have %s. The overdraft does not count here. Sell goods first."/>
         <text name="hw_bank_fin_anzahlung_gegen" text="Over %d months with %d %% down payment it would work. For that you need %s in the account now, you have %s. The overdraft does not count here. Sell goods first, then ask again."/>
         <text name="hw_bank_fin_fz_weg" text="The financed vehicle %s is gone. The instalments continue anyway, %s is still open. If it is missing after a mod change, tell the server owner."/>
         <text name="hw_bank_fin_z_fz_weg" text="The vehicle is gone. The instalments continue."/>
