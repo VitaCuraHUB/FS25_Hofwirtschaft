@@ -402,7 +402,10 @@ function N.runAction(modulId, name, args, farmId, isAdmin, connection)
         end
         if name == "plan" and connection ~= nil then
             -- die Jahresplanung kostet den Hof Geld: echter Hof und Recht "Geld ueberweisen"
-            if not echterHof(farmId) then return false end
+            if not echterHof(farmId) then
+                HW.notifyTo(connection, farmId, "hinweis", "hw_core_ohne_hof")
+                return false
+            end
             if not N.hasPermission(connection, farmId, "TRANSFER_MONEY") then
                 HW.notifyTo(connection, farmId, "fenster", "hw_core_recht_plan")
                 return false
@@ -411,8 +414,11 @@ function N.runAction(modulId, name, args, farmId, isAdmin, connection)
         return HW.console.run(name, args, farmId, isAdmin, connection)
     end
     if HW.state() ~= "normal" or HW.modules[modulId] == nil or not HW.isModuleOn(modulId) then return false end
-    -- Zuschauer und Spieler ohne Hof (Hof 0) loesen nichts aus
-    if connection ~= nil and not echterHof(farmId) then return false end
+    -- Zuschauer und Spieler ohne Hof (Hof 0) loesen nichts aus - sie erfahren aber, warum
+    if connection ~= nil and not echterHof(farmId) then
+        HW.notifyTo(connection, farmId, "hinweis", "hw_core_ohne_hof")
+        return false
+    end
     if name == "test" and not HW.isTestVersion() then return false end
     local ok, res = HW.call(modulId, "onAction", farmId, name, args, isAdmin, connection)
     return ok and res ~= false
@@ -712,8 +718,9 @@ end
 
 function HWOwnedEvent:writeStream(streamId, connection)
     streamWriteInt32(streamId, self.farmId)
-    streamWriteInt32(streamId, #self.vehicles)
-    for _, vehicle in ipairs(self.vehicles) do NetworkUtil.writeNodeObject(streamId, vehicle) end
+    local n = math.min(#self.vehicles, 20)       -- so viele liest die Gegenseite hoechstens
+    streamWriteInt32(streamId, n)
+    for i = 1, n do NetworkUtil.writeNodeObject(streamId, self.vehicles[i]) end
 end
 
 function HWOwnedEvent:readStream(streamId, connection)
@@ -783,8 +790,10 @@ function HWRequestEvent.new(known)
 end
 
 function HWRequestEvent:writeStream(streamId, connection)
-    streamWriteInt32(streamId, #self.known)
-    for _, kn in ipairs(self.known) do
+    local n = math.min(#self.known, 200)       -- so viele liest die Gegenseite hoechstens
+    streamWriteInt32(streamId, n)
+    for i = 1, n do
+        local kn = self.known[i]
         streamWriteString(streamId, kn[1])
         streamWriteInt32(streamId, kn[2])
         streamWriteInt32(streamId, kn[3])
@@ -838,7 +847,11 @@ end
 function HWActionEvent:run(connection)
     if not HW.isServer() or connection == nil then return end
     local args = HW.codec.decode(self.argText)
-    if type(args) ~= "table" then args = {} end
+    if type(args) ~= "table" then
+        -- unlesbar ist nicht "ohne Angaben": sonst liefe z. B. Festgeld mit dem Mindestbetrag los
+        HW.warnOnce("netargs", "Aktion mit unlesbaren Angaben verworfen")
+        return
+    end
     local farmId, isAdmin = N.identify(connection)
     N.runAction(self.modulId, self.name, args, farmId, isAdmin, connection)
 end

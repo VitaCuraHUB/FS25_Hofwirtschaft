@@ -288,12 +288,17 @@ local function fertigMerken(farmId, st, loan)
     end
 end
 
-function K.sonder(farmId, id, betrag, connection)
+function K.sonder(farmId, id, betrag, connection, gesehen)
     if not HW.isServer() then return false end
     local loan, mgr = eigenes(farmId, id)
-    if loan == nil or loan.type == KREDITLINIE then return false end
+    -- Kredit schon weg (ein anderer Spieler war schneller): sagen statt schweigen
+    if loan == nil then return connection ~= nil and nein(connection, farmId, "hw_bank_antwort_stand") or false end
+    if loan.type == KREDITLINIE then return false end
     betrag = endlich(betrag)
     if betrag == nil or betrag <= 0 then return false end
+    if tonumber(gesehen) ~= nil and tonumber(gesehen) ~= round(loan.restAmount or 0) then
+        return nein(connection, farmId, "hw_bank_antwort_stand")
+    end
     betrag = math.min(betrag, loan.restAmount or 0)
     if betrag <= 0 then return false end
     if B.verfuegbar(farmId) < betrag then
@@ -323,17 +328,22 @@ end
 
 function K.abloesen(farmId, id, connection)
     local loan = eigenes(farmId, id)
-    if loan == nil then return false end
+    if loan == nil then return connection ~= nil and nein(connection, farmId, "hw_bank_antwort_stand") or false end
     return K.sonder(farmId, id, loan.restAmount, connection)
 end
 
 -- alte Kreditlinie: nur noch zurueckzahlen und schliessen
-function K.linieZurueck(farmId, id, betrag, connection)
+function K.linieZurueck(farmId, id, betrag, connection, gesehen)
     if not HW.isServer() then return false end
     local loan, mgr = eigenes(farmId, id)
-    if loan == nil or loan.type ~= KREDITLINIE then return false end
+    if loan == nil then return connection ~= nil and nein(connection, farmId, "hw_bank_antwort_stand") or false end
+    if loan.type ~= KREDITLINIE then return false end
     betrag = endlich(betrag)
     if betrag == nil or betrag <= 0 then return false end
+    -- Mehrere Spieler: hat inzwischen ein anderer zurueckgezahlt, nichts doppelt tun
+    if tonumber(gesehen) ~= nil and tonumber(gesehen) ~= round(loan.restAmount or 0) then
+        return nein(connection, farmId, "hw_bank_antwort_stand")
+    end
     betrag = math.min(betrag, loan.restAmount or 0)
     if betrag <= 0 then return false end
     if B.verfuegbar(farmId) < betrag then
@@ -352,7 +362,8 @@ end
 function K.linieSchliessen(farmId, id, connection)
     if not HW.isServer() then return false end
     local loan, mgr = eigenes(farmId, id)
-    if loan == nil or loan.type ~= KREDITLINIE then return false end
+    if loan == nil then return connection ~= nil and nein(connection, farmId, "hw_bank_antwort_stand") or false end
+    if loan.type ~= KREDITLINIE then return false end
     if (loan.restAmount or 0) > 0 and not K.linieZurueck(farmId, id, loan.restAmount, connection) then return false end
     local ok, err = pcall(function() mgr.loanService:closeRevolving(loan) end)
     if not ok or not loan.paidOff then
@@ -436,7 +447,7 @@ local function kreditEintragZeilen(farmId, loan, kr, konto)
             if x < rest then werte[#werte + 1] = x end
         end
         if #werte > 0 then
-            aktionen[#aktionen + 1] = { name = "hk_linie_zurueck", titel = "hw_bankv_hk_btn_linie_zurueck", args = { id = loan.id },
+            aktionen[#aktionen + 1] = { name = "hk_linie_zurueck", titel = "hw_bankv_hk_btn_linie_zurueck", args = { id = loan.id, stand = round(rest) },
                 recht = "TRANSFER_MONEY", folge = "hw_bankv_folge_hk_linie_zurueck",
                 wahl = { { name = "betrag", titel = "hw_bankv_hk_wahl_zurueck", werte = werte, geld = true } } }
         end
@@ -470,7 +481,7 @@ local function kreditEintragZeilen(farmId, loan, kr, konto)
             if x < rest then werte[#werte + 1] = x end
         end
         if #werte > 0 then
-            aktionen[#aktionen + 1] = { name = "hk_sonder", titel = "hw_bank_fin_btn_sonder", args = { id = loan.id },
+            aktionen[#aktionen + 1] = { name = "hk_sonder", titel = "hw_bank_fin_btn_sonder", args = { id = loan.id, stand = round(rest) },
                 recht = "TRANSFER_MONEY", folge = "hw_bankv_folge_hk_sonder",
                 wahl = { { name = "betrag", titel = "hw_bank_fin_sonder_frage", werte = werte, geld = true } } }
         end

@@ -499,6 +499,7 @@ function HW.onFarmDeleted(farmId)
     local S = HW.noteStore
     S.farms[farmId], S.client[farmId], S.dirty[farmId], S.monatNeu[farmId] = nil, nil, nil, nil
     HW.sammelListe[farmId] = nil
+    if HW.vehicles ~= nil and HW.vehicles.vorschussHofWeg ~= nil then HW.vehicles.vorschussHofWeg(farmId) end
     local ende = ":" .. farmId
     local keys = {}
     for key in pairs(S.seen) do

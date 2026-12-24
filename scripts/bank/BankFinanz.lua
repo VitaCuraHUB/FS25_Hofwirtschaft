@@ -698,7 +698,7 @@ function F.zeilen(farmId)
             folge = { key = "hw_bankv_folge_abloesen", { geld = f.rest } }, aus = konto < f.rest and "hw_bankv_aus_geld" or nil,
             recht = "TRANSFER_MONEY" } }
         if #sonder > 0 then
-            table.insert(aktionen, 1, { name = "fz_sonder", titel = "hw_bank_fin_btn_sonder", args = { id = f.id },
+            table.insert(aktionen, 1, { name = "fz_sonder", titel = "hw_bank_fin_btn_sonder", args = { id = f.id, stand = f.rest },
                 folge = "hw_bankv_folge_sonder", recht = "TRANSFER_MONEY",
                 wahl = { { name = "betrag", titel = "hw_bank_fin_sonder_frage", werte = sonder, geld = true } } })
         end
