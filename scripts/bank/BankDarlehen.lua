@@ -182,43 +182,6 @@ function D.waehlen(farmId, args, connection)
     return true
 end
 
--- ------------------------------------------------------------------ Schutz des Geldes
-
--- Darf der Vertrag noch nicht ganz zurueckgezahlt werden? (Ziel laeuft, noch keine 12 aktiven Monate)
-function D.gebunden(farmId, st)
-    local d = darlehenVon(st)
-    return laeuft(d) and d.aktiv < 12
-end
-
--- Solange eine Etappe laeuft, geht an andere Hoefe nur, was ueber der offenen Restschuld des Darlehens liegt
-function D.darfUeberweisen(connection, betrag)
-    local farmId = nil
-    pcall(function()
-        local userId = g_currentMission.userManager:getUserIdByConnection(connection)
-        farmId = g_farmManager:getFarmByUserId(userId).farmId
-    end)
-    local st = farmId ~= nil and B.farms[farmId] or nil
-    local d = darlehenVon(st)
-    if not laeuft(d) then return true end
-    local f = vertrag(st, d.fz)
-    if f == nil then return true end
-    betrag = tonumber(betrag)
-    if betrag ~= nil and B.kontostand(farmId) - betrag >= f.rest then return true end
-    HW.log(B.ID, string.format("Hof %d: Ueberweisung %s abgelehnt (Startpaket laeuft, Restschuld %d)", farmId, tostring(betrag), f.rest))
-    HW.notifyTo(connection, farmId, "fenster", "hw_bank_gr_ueberweisen", { geld = f.rest })
-    return false
-end
-
--- Vertrag weg = zurueckgezahlt: keine Etappen mehr, keine Folgen, keine Auszahlung
-function D.pruefeAbgeloest(farmId, st)
-    local d = darlehenVon(st)
-    if not laeuft(d) or vertrag(st, d.fz) ~= nil then return false end
-    d.stand = "frei"
-    B.post.brief(farmId, st, { key = "hw_bank_gr_post_abgeloest" })
-    HW.log(B.ID, string.format("Hof %d: Startpaket zurueckgezahlt - keine Etappen mehr", farmId))
-    return true
-end
-
 -- ------------------------------------------------------------------ Folgen
 
 function D.neueRate(f)
@@ -245,20 +208,6 @@ function D.strafHoehe(d, x)
     local anteil = math.floor((d.beste or 0) * x.best / 100)
     return math.max(mindest, math.min(x.hoechstens or anteil, anteil))
 end
-
--- art -> fn(farmId, st, d, f (Darlehen, kann nil sein), x (Folge aus der Kopie))
-D.FOLGEN = {
-    strafe = function(farmId, st, d, _, x)
-        local hoehe, raten = D.strafHoehe(d, x), math.max(1, x.raten or 1)
-        local s = D.neuerVertrag(st, 2, HW.menu.text("hw_bank_gr_strafe_name"), hoehe, 0, math.ceil(hoehe / raten), raten, 0, "", "")
-        s.plan, s.zinsOffen = 1, hoehe
-    end,
-    zins = function(_, _, _, f, x)
-        if f == nil then return end
-        f.zins100 = math.max(0, f.zins100 + round(x.plus * 100))
-        D.neueRate(f)
-    end,
-}
 
 local function folgen(farmId, st, d, liste)
     for _, x in ipairs(liste or {}) do
@@ -291,6 +240,7 @@ local function erfuellt(farmId, st, d, e)
     folgen(farmId, st, d, nachfrist and e.geschafftNachFrist or e.geschafft)
     B.post.brief(farmId, st, { key = "hw_bank_gr_post_erfuellt" })
     HW.notify(farmId, "fenster", "hw_bank_gr_erfuellt")
+    D.meldeAlle(farmId, true)
 end
 
 local function verfehlt(farmId, st, d, e, tief)
@@ -301,6 +251,7 @@ local function verfehlt(farmId, st, d, e, tief)
     folgen(farmId, st, d, liste)
     B.post.brief(farmId, st, { key = "hw_bank_gr_post_" .. e.s })
     HW.notify(farmId, "fenster", "hw_bank_gr_verfehlt")
+    if e.id == "stichtag" then D.meldeAlle(farmId, false) end
 end
 
 -- jetzt = abrechnen, auch ohne Nachfrist (Hoechstdauer)
@@ -330,7 +281,7 @@ local function etappe(farmId, st, d, e, aktiv, jetzt)
             e.halb = e.halb or halb
             e.sechs = e.sechs or sechs
             e.drei = e.drei or drei
-            B.post.brief(farmId, st, { key = "hw_bank_gr_post_erinnerung", rest })
+            B.post.brief(farmId, st, { key = "hw_bank_gr_post_erinnerung", rest, tief })
             HW.sammel(farmId, "hw_bank_gr_s_erinnerung", rest)
         end
     end
@@ -345,9 +296,22 @@ function D.monat(farmId, st, monat, aktiv)
         D.buchen(farmId, st, d)
     end
     d.pm = {}
+    -- Uhr anhalten hilft nicht: nach der doppelten Frist in Spielmonaten wird nach Stand abgerechnet
+    local jetzt = false
+    for _, e in ipairs(d.et) do
+        if e.id == "stichtag" then
+            local bleibt = e.nach * B.GRUENDER_REGELN.hoechstFaktor - (HW.month() - d.start)
+            jetzt = bleibt <= 0
+            if bleibt <= 6 and not jetzt and not d.warnung then
+                d.warnung = true
+                B.post.brief(farmId, st, { key = "hw_bank_gr_post_hoechst", bleibt })
+                HW.sammel(farmId, "hw_bank_gr_s_hoechst", bleibt)
+            end
+        end
+    end
     for _, e in ipairs(d.et) do
         if offen(e) and d.stand == "offen" then
-            etappe(farmId, st, d, e, aktiv)
+            etappe(farmId, st, d, e, aktiv, jetzt and e.id == "stichtag")
             -- der Stichtag beendet das Paket
             if e.id == "stichtag" and not offen(e) then
                 d.stand = "fertig"

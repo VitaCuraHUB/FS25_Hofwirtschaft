@@ -304,7 +304,9 @@ function A.saetze(f, b, n)
     local s = {}
     local function satz(key) s[#s + 1] = "hw_bank_akte_" .. key end
     for _, e in ipairs(b.eintraege) do
-        if e.art == "k" then satz(e.t == nil and "kuendigung_offen" or "kuendigung") else satz("rueckgabe") end
+        if e.art == "k" then satz(e.t == nil and "kuendigung_offen" or "kuendigung")
+        elseif e.art == "p" then satz("startpaket")
+        else satz("rueckgabe") end
     end
     if b.abschluss ~= nil then
         satz("unterlagen")
@@ -436,6 +438,14 @@ function A.kuendigung(farmId, st)
     local p = A.p()
     b.eintraege[#b.eintraege + 1] = { art = "k", gewicht = p.gewichtKuendigung, frist = p.fristKuendigung, gefangen = false }
     HW.log(B.ID, string.format("Hof %d: Eintrag in der Akte: Kuendigung", farmId))
+end
+
+-- Startpaket verfehlt (oder Insolvenz): Eintrag, der ueber "monate" aktive Monate verblasst
+function A.paketEintrag(farmId, st, monate)
+    local b = A.von(farmId, st)
+    b.serie = 0
+    b.eintraege[#b.eintraege + 1] = { art = "p", gewicht = A.p().gewichtKuendigung, frist = monate, t = 0, gefangen = false }
+    HW.log(B.ID, string.format("Hof %d: Eintrag in der Akte: Startpaket", farmId))
 end
 
 -- freiwillige Rueckgabe eines Fahrzeugs: leichter Eintrag, erledigt (verblasst ab sofort)

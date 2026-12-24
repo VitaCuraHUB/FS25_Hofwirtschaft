@@ -551,8 +551,10 @@ function F.sonder(farmId, id, betrag, connection)
         HW.notifyTo(connection, farmId, "hinweis", B.kontostand(farmId) < betrag and "hw_bank_fin_sonder_geld" or "hw_bank_fin_wartet")
         return false
     end
-    if (f.gr or 0) == 1 and betrag >= f.rest and B.darlehen.gebunden(farmId, st) then
-        HW.notifyTo(connection, farmId, "hinweis", "hw_bank_gr_erst_12")
+    -- Ausstieg aus dem Startpaket: die Gebuehr muss mit gedeckt sein (gebucht wird sie beim Schliessen)
+    local gebuehr = (f.gr or 0) == 1 and betrag >= f.rest and B.darlehen.gebuehr(B.darlehen.von(st)) or 0
+    if gebuehr > 0 and B.verfuegbar(farmId) < betrag + gebuehr then
+        HW.notifyTo(connection, farmId, "hinweis", "hw_bank_gr_ausstieg_geld", { geld = betrag + gebuehr })
         return false
     end
     -- die Zahlung tilgt zuerst den Rueckstand (samt Zinsanteil), dann die Restsumme
@@ -732,7 +734,11 @@ function F.zeilen(farmId)
         local aktionen = { { name = "fz_abloesen", titel = "hw_bank_fin_btn_abloesen", args = { id = f.id }, confirm = true,
             folge = { key = "hw_bankv_folge_abloesen", { geld = f.rest } }, aus = konto < f.rest and "hw_bankv_aus_geld" or nil,
             recht = "TRANSFER_MONEY" } }
-        if gr and B.darlehen.gebunden(farmId, st) then aktionen[1].aus = "hw_bank_gr_erst_12" end
+        local gebuehr = gr and B.darlehen.gebuehr(B.darlehen.von(st)) or 0
+        if gebuehr > 0 then
+            aktionen[1].folge = { key = "hw_bank_gr_folge_ausstieg", { geld = f.rest }, { geld = gebuehr } }
+            aktionen[1].aus = konto < f.rest + gebuehr and "hw_bankv_aus_geld" or nil
+        end
         if #sonder > 0 then
             table.insert(aktionen, 1, { name = "fz_sonder", titel = "hw_bank_fin_btn_sonder", args = { id = f.id, stand = f.rest },
                 folge = "hw_bankv_folge_sonder", recht = "TRANSFER_MONEY",

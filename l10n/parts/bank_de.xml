@@ -191,6 +191,7 @@
         <text name="hw_bank_akte_hk_auf" text="Hat den Hofkredit aufgestockt"/>
         <text name="hw_bank_akte_kuendigung_offen" text="Vertrag gekündigt, Zahlungen noch offen"/>
         <text name="hw_bank_akte_kuendigung" text="Vertrag gekündigt, inzwischen erledigt (verliert mit der Zeit an Gewicht)"/>
+        <text name="hw_bank_akte_startpaket" text="Startpaket nicht gehalten oder Insolvenz"/>
         <text name="hw_bank_akte_rueckgabe" text="Hat ein Fahrzeug zurückgegeben"/>
         <!-- ab 0.4.90: Rueckstand, Mahnleiter, Rueckgabe, Bankgespraech, Bankpost, Jahresgespraech, Dispo, Steuerberater -->
         <text name="hw_bank_antwort_fg_gebunden" text="Dieses Festgeld ist gebunden: Wir haben uns bei einer Ihrer Finanzierungen darauf gestützt. Es wird frei, wenn dieser Vertrag bezahlt ist."/>
@@ -404,15 +405,14 @@
         <text name="hw_bank_gr_ende_ok" text="Ziel geschafft."/>
         <text name="hw_bank_gr_ende_verfehlt" text="Ziel verfehlt."/>
         <text name="hw_bank_gr_ende_frei" text="Zurückgezahlt, kein Ziel mehr."/>
-        <text name="hw_bank_gr_erst_12" text="Ganz zurückzahlen geht erst nach 12 aktiven Monaten."/>
-        <text name="hw_bank_gr_ueberweisen" text="Solange dein Gründerziel läuft, müssen nach einer Überweisung %s auf dem Konto bleiben."/>
+        <text name="hw_bank_gr_ueberweisen" text="Solange dein Startpaket, eine Strafe oder ein Rückzahlplan offen ist, geht kein Geld an andere Höfe."/>
         <text name="hw_bank_gr_post_start" text="Gründerdarlehen gewählt: %s. Ausgezahlt: %s."/>
-        <text name="hw_bank_gr_post_abgeloest" text="Gründerdarlehen zurückgezahlt. Es gibt kein Ziel und keine Folgen mehr."/>
+        <text name="hw_bank_gr_post_abgeloest" text="Darlehen zurückgezahlt, Gebühr %s. Kein Ziel und kein Geschenk mehr."/>
         <text name="hw_bank_gr_post_ok" text="Gründerziel geschafft! Dein Zins ist jetzt %s %%. Neue Rate: %s."/>
         <text name="hw_bank_gr_post_erfuellt" text="Gründerziel geschafft!"/>
         <text name="hw_bank_gr_post_nachfrist" text="Fast geschafft: du bekommst %d Monate Nachfrist."/>
         <text name="hw_bank_gr_post_verfehlt" text="Gründerziel verfehlt. Was jetzt fällig wird, steht im Reiter Bank."/>
-        <text name="hw_bank_gr_post_erinnerung" text="Gründerziel: noch %d aktive Monate. Der Stand steht im Reiter Bank."/>
+        <text name="hw_bank_gr_post_erinnerung" text="Startpaket: noch %d aktive Monate. Stand: %d %%."/>
         <text name="hw_bank_gr_ok" text="Gründerziel geschafft, Glückwunsch! Zins jetzt %s %%."/>
         <text name="hw_bank_gr_erfuellt" text="Gründerziel geschafft, Glückwunsch!"/>
         <text name="hw_bank_gr_nachfrist" text="Gründerziel fast geschafft: %d Monate Nachfrist."/>
@@ -456,5 +456,15 @@
         <text name="hw_bank_gr_btn_fabrik" text="Nehmen: Fabrik"/>
         <text name="hw_bank_gr_k_auftraege" text="Aufträge (12 Monate)"/>
         <text name="hw_bank_gr_s_auftraege" text="%s Aufträge"/>
+        <text name="hw_bank_gr_plan_name" text="Rückzahlplan"/>
+        <text name="hw_bank_gr_post_erlass" text="Geschafft: die Bank streicht %s Schulden."/>
+        <text name="hw_bank_gr_post_strafe" text="Vertragsstrafe %s: %s im Monat, %d Raten."/>
+        <text name="hw_bank_gr_post_plan" text="Die Bank will %s vom Darlehen zurück: %s im Monat, %d Raten."/>
+        <text name="hw_bank_gr_an_alle_ja" text="Hof %s hat sein Versprechen gehalten."/>
+        <text name="hw_bank_gr_an_alle_nein" text="Hof %s hat sein Versprechen nicht gehalten."/>
+        <text name="hw_bank_gr_folge_ausstieg" text="%s Restschuld und %s Gebühr. Das Versprechen endet, ohne Geschenk."/>
+        <text name="hw_bank_gr_ausstieg_geld" text="Zum Aussteigen brauchst du %s."/>
+        <text name="hw_bank_gr_post_hoechst" text="Die Bank wartet nicht ewig: in %d Monaten wird abgerechnet, auch wenn ihr kaum gespielt habt."/>
+        <text name="hw_bank_gr_s_hoechst" text="Startpaket: in %d Monaten wird abgerechnet."/>
     </texts>
 </l10n>

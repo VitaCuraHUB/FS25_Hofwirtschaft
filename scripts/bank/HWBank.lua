@@ -47,6 +47,7 @@ HW.include("bank", "BankGruender.lua")     -- Gruenderjahr neu gegruendeter Hoef
 HW.include("bank", "BankPakete.lua")       -- die Startpakete (Daten, erzeugt von tools/pakete.py)
 HW.include("bank", "BankMessung.lua")      -- Startpakete: Ziele messen
 HW.include("bank", "BankDarlehen.lua")     -- Startpakete: Waehlen, Vertrag, Etappen
+HW.include("bank", "BankFolgen.lua")       -- Startpakete: Folgen, Ausstieg, Ueberweisungssperre
 
 -- ------------------------------------------------------------------ Geld-Arten (Skript-Ladezeit)
 

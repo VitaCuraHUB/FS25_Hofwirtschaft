@@ -191,6 +191,7 @@
         <text name="hw_bank_akte_hk_auf" text="Has increased the farm loan"/>
         <text name="hw_bank_akte_kuendigung_offen" text="Contract terminated, payments still open"/>
         <text name="hw_bank_akte_kuendigung" text="Contract terminated, now settled (matters less over time)"/>
+        <text name="hw_bank_akte_startpaket" text="Start package missed or insolvency"/>
         <text name="hw_bank_akte_rueckgabe" text="Has returned a vehicle"/>
         <!-- from 0.4.90: arrears, dunning ladder, return, bank talk, bank mail, annual review, overdraft, tax adviser -->
         <text name="hw_bank_antwort_fg_gebunden" text="This deposit is tied: we relied on it for one of your financing contracts. It becomes free once that contract is paid."/>
@@ -404,15 +405,14 @@
         <text name="hw_bank_gr_ende_ok" text="Target reached."/>
         <text name="hw_bank_gr_ende_verfehlt" text="Target missed."/>
         <text name="hw_bank_gr_ende_frei" text="Repaid, no target any more."/>
-        <text name="hw_bank_gr_erst_12" text="Full repayment only after 12 active months."/>
-        <text name="hw_bank_gr_ueberweisen" text="While your founder target runs, %s must stay on the account after a transfer."/>
+        <text name="hw_bank_gr_ueberweisen" text="While a start package, a penalty or a repayment plan is open, you cannot send money to other farms."/>
         <text name="hw_bank_gr_post_start" text="Founder loan chosen: %s. Paid out: %s."/>
-        <text name="hw_bank_gr_post_abgeloest" text="Founder loan repaid. There is no target any more."/>
+        <text name="hw_bank_gr_post_abgeloest" text="Loan repaid, fee %s. No target and no gift any more."/>
         <text name="hw_bank_gr_post_ok" text="Founder target reached! Your interest is now %s %%. New instalment: %s."/>
         <text name="hw_bank_gr_post_erfuellt" text="Founder target reached!"/>
         <text name="hw_bank_gr_post_nachfrist" text="Almost there: you get %d extra months."/>
         <text name="hw_bank_gr_post_verfehlt" text="Start package target missed. What is due now is shown in the Bank tab."/>
-        <text name="hw_bank_gr_post_erinnerung" text="Founder target: %d active months left. See the Bank page."/>
+        <text name="hw_bank_gr_post_erinnerung" text="Start package: %d active months left. You are at %d %%."/>
         <text name="hw_bank_gr_ok" text="Founder target reached, well done! Interest now %s %%."/>
         <text name="hw_bank_gr_erfuellt" text="Founder target reached, well done!"/>
         <text name="hw_bank_gr_nachfrist" text="Founder target almost reached: %d extra months."/>
@@ -456,5 +456,15 @@
         <text name="hw_bank_gr_btn_fabrik" text="Take: Factory"/>
         <text name="hw_bank_gr_k_auftraege" text="Contracts (12 months)"/>
         <text name="hw_bank_gr_s_auftraege" text="%s contracts"/>
+        <text name="hw_bank_gr_plan_name" text="Repayment plan"/>
+        <text name="hw_bank_gr_post_erlass" text="Made it: the bank cancels %s of your debt."/>
+        <text name="hw_bank_gr_post_strafe" text="Contract penalty %s: %s a month, %d instalments."/>
+        <text name="hw_bank_gr_post_plan" text="The bank wants %s of the loan back: %s a month, %d instalments."/>
+        <text name="hw_bank_gr_an_alle_ja" text="Farm %s kept its promise."/>
+        <text name="hw_bank_gr_an_alle_nein" text="Farm %s did not keep its promise."/>
+        <text name="hw_bank_gr_folge_ausstieg" text="%s remaining debt and %s fee. The promise ends, without a gift."/>
+        <text name="hw_bank_gr_ausstieg_geld" text="You need %s to get out."/>
+        <text name="hw_bank_gr_post_hoechst" text="The bank will not wait forever: it settles in %d months, even if you barely played."/>
+        <text name="hw_bank_gr_s_hoechst" text="Start package: settled in %d months."/>
     </texts>
 </l10n>
