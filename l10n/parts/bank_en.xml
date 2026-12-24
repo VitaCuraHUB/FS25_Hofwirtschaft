@@ -218,8 +218,6 @@
         <text name="hw_bank_fin_z_pause" text="Repayment pause, months left"/>
         <text name="hw_bank_fin_z_rate_danach" text="Monthly instalment afterwards"/>
         <text name="hw_bank_vz_pause_laeuft" text="You are already paying only the interest. Another pause is possible afterwards."/>
-        <text name="hw_bank_gr_hinweis" text="Founder year: the bank is more generous for another %s months, and in the first year you only pay interest on vehicles."/>
-        <text name="hw_bank_gr_hinweis_1" text="Founder year: the bank is more generous for another %s month, and in the first year you only pay interest on vehicles."/>
         <text name="hw_bank_fin_btn_rueckstand" text="Pay arrears now"/>
         <text name="hw_bank_fin_btn_pause" text="Talk to the bank: pause"/>
         <text name="hw_bank_fin_btn_strecken" text="Talk to the bank: pay longer"/>
@@ -364,5 +362,107 @@
         <text name="hw_bank_fin_auszahlung" text="Bank vehicle loan"/>
         <text name="hw_bank_row_hofraten" text="Instalments per month"/>
         <text name="hw_bank_antwort_stand" text="Things have changed in the meantime. Please look at the page again; nothing was done."/>
+        <text name="hw_bank_gr_titel" text="Founder loan"/>
+        <text name="hw_bank_gr_waehlbar" text="Still available for"/>
+        <text name="hw_bank_gr_nicht" text="This farm cannot get a founder loan."/>
+        <text name="hw_bank_gr_sperre" text="Settle the open payments first."/>
+        <text name="hw_bank_gr_schon" text="You have already chosen a founder loan once."/>
+        <text name="hw_bank_gr_name" text="Founder loan"/>
+        <text name="hw_bank_gr_strafe_name" text="Contract penalty"/>
+        <text name="hw_bank_gr_gezahlt" text="Founder loan: %s are on your account."/>
+        <text name="hw_bank_gr_paket_klein" text="Free start: %s"/>
+        <text name="hw_bank_gr_paket_mittel" text="Farm with a plan: %s"/>
+        <text name="hw_bank_gr_paket_gross" text="Big venture: %s"/>
+        <text name="hw_bank_gr_ohne_ziel" text="no target"/>
+        <text name="hw_bank_gr_ziel_nach" text="target after %d months"/>
+        <text name="hw_bank_gr_text" text="Only months in which someone of the farm played count."/>
+        <text name="hw_bank_gr_btn" text="Take this package"/>
+        <text name="hw_bank_gr_wahl_sp" text="Which focus?"/>
+        <text name="hw_bank_gr_folge_frei" text="%s as a loan, no target."/>
+        <text name="hw_bank_gr_folge_ziel" text="%s as a loan. Target after %d active months, otherwise: %s. This can cost you the farm."/>
+        <text name="hw_bank_gr_z_sofort" text="Paid out now"/>
+        <text name="hw_bank_gr_z_zins" text="Interest"/>
+        <text name="hw_bank_gr_z_pause" text="At first interest only, per month"/>
+        <text name="hw_bank_gr_z_rate" text="Then per month (about)"/>
+        <text name="hw_bank_gr_z_sonst" text="Target missed"/>
+        <text name="hw_bank_gr_z_noch" text="Time left"/>
+        <text name="hw_bank_gr_z_nachfrist" text="Extra time left"/>
+        <text name="hw_bank_gr_z_teil2" text="Further part to come"/>
+        <text name="hw_bank_gr_z_finanziert" text="of which still financed"/>
+        <text name="hw_bank_gr_von" text="%s of %s"/>
+        <text name="hw_bank_gr_sp_alle" text="Target"/>
+        <text name="hw_bank_gr_sp_acker" text="Arable farming"/>
+        <text name="hw_bank_gr_sp_milch" text="Dairy"/>
+        <text name="hw_bank_gr_sp_tiere" text="Livestock"/>
+        <text name="hw_bank_gr_sp_verarbeitung" text="Processing"/>
+        <text name="hw_bank_gr_sp_lohn" text="Contracting"/>
+        <text name="hw_bank_gr_liste_1" text="after %s months: %s"/>
+        <text name="hw_bank_gr_liste_2" text="after %s months: %s, %s"/>
+        <text name="hw_bank_gr_liste_3" text="after %s months: %s, %s, %s"/>
+        <text name="hw_bank_gr_folgen_1" text="%s"/>
+        <text name="hw_bank_gr_folgen_2" text="%s and %s"/>
+        <text name="hw_bank_gr_folgen_3" text="%s, %s and %s"/>
+        <text name="hw_bank_gr_f_strafe" text="%s penalty"/>
+        <text name="hw_bank_gr_f_zins" text="interest %s points higher"/>
+        <text name="hw_bank_gr_f_sperre" text="no further payouts"/>
+        <text name="hw_bank_gr_f_faellig" text="%s %% of the debt due at once"/>
+        <text name="hw_bank_gr_f_verwertung" text="%s %% of the debt is debited"/>
+        <text name="hw_bank_gr_ende_ok" text="Target reached."/>
+        <text name="hw_bank_gr_ende_verfehlt" text="Target missed."/>
+        <text name="hw_bank_gr_ende_frei" text="Repaid, no target any more."/>
+        <text name="hw_bank_gr_erst_12" text="Full repayment only after 12 active months."/>
+        <text name="hw_bank_gr_ueberweisen" text="While your founder target runs, %s must stay on the account after a transfer."/>
+        <text name="hw_bank_gr_post_start" text="Founder loan chosen: %s. Paid out: %s."/>
+        <text name="hw_bank_gr_post_teil2" text="Further part %s paid out. New instalment: %s per month."/>
+        <text name="hw_bank_gr_post_abgeloest" text="Founder loan repaid. There is no target any more."/>
+        <text name="hw_bank_gr_post_ok" text="Founder target reached! Your interest is now %s %%. New instalment: %s."/>
+        <text name="hw_bank_gr_post_erfuellt" text="Founder target reached!"/>
+        <text name="hw_bank_gr_post_nachfrist" text="Almost there: you get %d extra months."/>
+        <text name="hw_bank_gr_post_verfehlt" text="Founder target missed: %s."/>
+        <text name="hw_bank_gr_post_erinnerung" text="Founder target: %d active months left. See the Bank page."/>
+        <text name="hw_bank_gr_ok" text="Founder target reached, well done! Interest now %s %%."/>
+        <text name="hw_bank_gr_erfuellt" text="Founder target reached, well done!"/>
+        <text name="hw_bank_gr_nachfrist" text="Founder target almost reached: %d extra months."/>
+        <text name="hw_bank_gr_verfehlt" text="Founder target missed. See the bank mail."/>
+        <text name="hw_bank_gr_s_teil2" text="Founder loan: further part %s paid out."/>
+        <text name="hw_bank_gr_s_erinnerung" text="Founder target: %d months left. See the Bank page."/>
+        <text name="hw_bank_gr_hinweis" text="Founding year: %s months left. The founder loan is further down this page."/>
+        <text name="hw_bank_gr_hinweis_1" text="Founding year: %s month left. The founder loan is further down this page."/>
+        <text name="hw_bank_gr_k_maschinen" text="Own machines (value)"/>
+        <text name="hw_bank_gr_s_maschinen" text="machines worth %s"/>
+        <text name="hw_bank_gr_k_hektar" text="Own land (ha)"/>
+        <text name="hw_bank_gr_s_hektar" text="%s ha own land"/>
+        <text name="hw_bank_gr_k_tiere_COW" text="Cows"/>
+        <text name="hw_bank_gr_s_tiere_COW" text="%s cows"/>
+        <text name="hw_bank_gr_k_tiere_PIG" text="Pigs"/>
+        <text name="hw_bank_gr_s_tiere_PIG" text="%s pigs"/>
+        <text name="hw_bank_gr_k_tiere_SHEEP" text="Sheep"/>
+        <text name="hw_bank_gr_s_tiere_SHEEP" text="%s sheep"/>
+        <text name="hw_bank_gr_k_tiere_CHICKEN" text="Hens"/>
+        <text name="hw_bank_gr_s_tiere_CHICKEN" text="%s hens"/>
+        <text name="hw_bank_gr_k_tierpunkte" text="Animal points (pig, sheep 1, hen 0.1)"/>
+        <text name="hw_bank_gr_s_tierpunkte" text="%s animal points"/>
+        <text name="hw_bank_gr_k_staelle_COW" text="Cow barns"/>
+        <text name="hw_bank_gr_s_staelle_COW" text="%s cow barn"/>
+        <text name="hw_bank_gr_k_staelle_KLEIN" text="Barns (pig, sheep, hen)"/>
+        <text name="hw_bank_gr_s_staelle_KLEIN" text="%s barn"/>
+        <text name="hw_bank_gr_k_umsatz" text="Turnover (12 months)"/>
+        <text name="hw_bank_gr_s_umsatz" text="turnover %s"/>
+        <text name="hw_bank_gr_k_umsatz_produkte" text="Product sales"/>
+        <text name="hw_bank_gr_s_umsatz_produkte" text="products worth %s"/>
+        <text name="hw_bank_gr_k_umsatz_auftraege" text="Contract income"/>
+        <text name="hw_bank_gr_s_umsatz_auftraege" text="contracts worth %s"/>
+        <text name="hw_bank_gr_k_umsatz_ernte" text="Harvest sales"/>
+        <text name="hw_bank_gr_s_umsatz_ernte" text="harvest worth %s"/>
+        <text name="hw_bank_gr_k_auftraege" text="Completed contracts"/>
+        <text name="hw_bank_gr_s_auftraege" text="%s contracts"/>
+        <text name="hw_bank_gr_k_fabriken" text="Factories running"/>
+        <text name="hw_bank_gr_s_fabriken" text="%s factories running"/>
+        <text name="hw_bank_gr_k_fabrikenBesitz" text="Own factories"/>
+        <text name="hw_bank_gr_s_fabrikenBesitz" text="%s factory"/>
+        <text name="hw_bank_gr_k_restschuld" text="Debt at most"/>
+        <text name="hw_bank_gr_s_restschuld" text="debt at most %s"/>
+        <text name="hw_bank_gr_k_eigenkapital" text="Equity"/>
+        <text name="hw_bank_gr_s_eigenkapital" text="equity %s"/>
     </texts>
 </l10n>

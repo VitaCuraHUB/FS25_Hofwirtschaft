@@ -33,7 +33,7 @@ B.akte = A
 -- Euro-Werte wachsen mit dem Preisniveau
 local EURO = { tilgJe = true, umsatzBasis = true, umsatzMin = true, ruecklageBasis = true, sockel = true, sockelKreditMax = true,
     fzMin = true, fzMax = true, gebuehrMin = true, auswegKreditMax = true, hkMin = true, hkMax = true, hkGebuehrMin = true,
-    gruenderKreditMax = true }
+    gruenderKreditMax = true, grHofBoden = true }
 
 local function round(x) return math.floor((tonumber(x) or 0) + 0.5) end
 
@@ -375,6 +375,7 @@ function A.rechne(farmId, st, mgr, monat, wechsel)
     -- wenig nachgewiesene Einnahmen: auch ein neuer Hofkredit bleibt klein (Durchsicht S1: der Deckel galt dort nicht)
     local deckel = Q.deckelMax(l.umsatz, l.q, p)
     if deckel ~= nil then
+        deckel = math.max(deckel, B.gruender.boden(farmId, st, p) or 0)
         local restFz = 0
         for _, v in ipairs(l.vertraege) do
             if not v.hk then restFz = restFz + (v.rest or 0) end

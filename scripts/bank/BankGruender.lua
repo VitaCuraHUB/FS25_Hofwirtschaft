@@ -88,14 +88,20 @@ function G.kennen(farmId, st)
     if g.nein then HW.log(B.ID, string.format("Hof %d: kein Gruenderrecht - ein Gruender hatte es schon einmal", farmId)) end
 end
 
--- S: so viele Monate gilt das Gruenderrecht noch (0 = gar nicht). p = Zahlen der Bank (B.akte.p()), sonst neu geholt
+-- S: so viele Monate laeuft das Gruenderjahr noch (0 = gar nicht). p = Zahlen der Bank (B.akte.p()), sonst neu geholt
 function G.rest(farmId, st, p)
     local g = st ~= nil and st.gruend or nil
     if g == nil then return 0 end
     G.kennen(farmId, st)
     p = p or B.akte.p()
-    if g.nein or (p.gruender or 0) < 1 or not B.an("B9") then return 0 end
+    if g.nein or not B.an("B9") then return 0 end
     return math.max(0, math.min(p.gruenderMonate - g.aktiv, p.gruenderSpaetestens - (HW.month() - g.ab)))
+end
+
+-- S: Untergrenze des Hofdarlehens im Gruenderjahr (nil ausserhalb)
+function G.boden(farmId, st, p)
+    if G.rest(farmId, st, p) <= 0 then return nil end
+    return p.grHofBoden
 end
 
 -- Kopie der Zahlen mit den milderen Werten (nur milder, nie strenger), dazu die tilgungsfreien Monate

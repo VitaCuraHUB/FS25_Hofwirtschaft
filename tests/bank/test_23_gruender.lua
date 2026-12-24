@@ -1,4 +1,4 @@
--- Bank: Gruenderpaket. Neue Welten starten mit 100.000 statt 500.000 Euro; ein neu gegruendeter Hof bekommt in seinen
+-- Bank: Gruenderjahr mit eingeschaltetem Schalter bon_gruender (Vorgabe aus): Neue Welten starten mit 100.000 statt 500.000 Euro; ein neu gegruendeter Hof bekommt in seinen
 -- ersten 12 aktiven Monaten (hoechstens 24 Spielmonate) eine grosszuegigere Fahrzeugfinanzierung mit 12 Monaten ohne
 -- Tilgung - einmal je Spieler, nie beim Hofkredit. Hoefe aus aelteren Staenden bekommen nichts.
 local B, F, V, A, G, f1, st, conn
@@ -22,7 +22,7 @@ local function setup(o)
     HWBankBonitaet.zufall = function() return 0 end     -- keine Kulanz, Gegenangebot wird genannt
     HW.settings.setOn("B4", false)
     Bank.ohneEinfuehrung()
-    if o.aus then HW.settings.set("B6", "bon_gruender", 0) end
+    if not o.aus then HW.settings.set("B6", "bon_gruender", 1) end
     st = B.hof(1)
     if not o.keepFiles then f1.money = 100000 end
     conn = Stub.newConnection(1, false)
@@ -106,9 +106,8 @@ T.eq(rest(), 0, "kein Recht"); T.eq(hinweis(), nil, "kein Hinweis")
 local heute = reihe()
 T.ok(string.find(heute, "^gegen 40 27000") ~= nil, "heute: Trecker nur mit 40 %: " .. heute)
 setup({ aus = true })
-T.ok(st.gruend ~= nil, "Schalter aus: die Gruendung wird trotzdem gemerkt"); T.eq(rest(), 0, "aber es gilt nichts")
-T.eq(hinweis(), nil, "kein Hinweis")
-T.eq(reihe(), heute, "Schalter aus = genau wie heute")
+T.ok(st.gruend ~= nil, "Vorgabe: die Gruendung wird gemerkt"); T.eq(rest(), 12, "das Gruenderjahr laeuft")
+T.eq(reihe(), heute, "Vorgabe: Fahrzeuge genau wie bisher")
 
 -- ------------------------------------------------------------------ nie eine stumme Ablehnung
 setup()
@@ -277,7 +276,7 @@ setup()
 local bGr = A.rechne(1, st, Bank.mgr(), HW.month(), false)
 local luft = bGr.hkLuft
 setup({ welt = "alt" })
-T.eq(A.rechne(1, st, Bank.mgr(), HW.month(), false).hkLuft, luft, "das Gruenderrecht aendert beim Hofkredit nichts")
+T.ok(A.rechne(1, st, Bank.mgr(), HW.month(), false).hkLuft <= luft, "im Gruenderjahr beim Hofkredit nicht weniger als sonst")
 
 -- ------------------------------------------------------------------ Netz: der Mitspieler sieht denselben Stand
 setup()

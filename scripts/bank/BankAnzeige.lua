@@ -185,7 +185,7 @@ function B.zeilenKonto(farmId)
     antwortZeilen(zeilen, st, false)
 
     local gruender = B.gruender.rest(farmId, st)
-    if gruender > 0 then
+    if gruender > 0 and B.darlehen.hindernis(farmId, st, B.akte.p()) == nil then
         local key = gruender == 1 and "hw_bank_gr_hinweis_1" or "hw_bank_gr_hinweis"
         zeilen[#zeilen + 1] = { text = key, a = tostring(gruender) }
     end
@@ -394,6 +394,8 @@ function B.registerAnzeige()
             { name = "dispo_halbieren", titel = "hw_bank_btn_dispo_halbieren", folge = "hw_bank_folge_dispo_weniger", aus = ausHalbieren, recht = geld, args = argsDispo },
             { name = "dispo_kuendigen", titel = "hw_bank_btn_dispo_kuendigen", folge = "hw_bank_folge_dispo_weniger", aus = ausOhneDispo, recht = geld, args = argsDispo },
             { name = "fz_rueckstand", titel = "hw_bank_btn_rueckstand_alle", folge = "hw_bank_folge_rueckstand", aus = ausRueckstand, recht = geld } } })
+    HW.menu.registerSection(B.ID, { key = "bank:gruender", reiter = "bank", titel = "hw_bank_gr_titel", reihenfolge = 15,
+        rows = function(farmId) return B.darlehen.zeilen(farmId) end, actions = {} })
     HW.menu.registerSection(B.ID, { key = "bank:post", reiter = "bank", titel = "hw_bank_titel_post", beschreibung = "hw_bank_text_post",
         reihenfolge = 20, rows = function(farmId) return B.post.zeilen(farmId) end, actions = {} })
     HW.menu.registerSection(B.ID, { key = "bank:historie", reiter = "bank", titel = "hw_bank_titel_historie",

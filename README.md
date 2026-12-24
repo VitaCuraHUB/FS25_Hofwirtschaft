@@ -9,9 +9,11 @@ Bild) und auf dem Dedicated Server getestet; noch nicht mit zwei Spielern zuglei
 
 - **Bank:** Fahrzeuge finanzieren (auch gebraucht, mit Wunschfarbe und Kennzeichen), Hofkredit, Dispo beim
   Einkaufen, Festgeld, Einstufung, Mahnungen mit Schonung abwesender Höfe und Verwertung als letzter Stufe.
-- **Gründerpaket:** Ein neu gegründeter Hof bekommt in seinen ersten 12 gespielten Monaten (höchstens 24 Spielmonate)
-  leichter eine Fahrzeugfinanzierung und zahlt 12 Monate lang nur Zinsen. Nicht beim Hofkredit, je Spieler nur einmal,
-  nicht rückwirkend für vorhandene Höfe. Werte und Schalter: `bon_gruender*` im Baustein B6 (`bon_gruender` = 0 schaltet ab).
+- **Gründerdarlehen:** Ein neu gegründeter Hof kann in den ersten 12 gespielten Monaten einmal ein Paket wählen (nur
+  Hofleiter, Reiter „Bank und Verträge“): Darlehen mit Etappen, die Kriterien prüfen (z. B. Wert eigener Maschinen) und
+  Folgen haben, wenn sie verfehlt werden. Die Pakete stehen als Daten in `scripts/bank/BankPakete.lua` (Zahlen vorläufig).
+  Ohne Wahl bleibt die Bank wie bisher, nur das Hofdarlehen ohne Einnahmen geht im Gründerjahr bis 50.000.
+  Mildere Fahrzeugregeln im Gründerjahr nur mit `bon_gruender` = 1.
 - **Amt:** Bau-Zuschüsse, Steuer-Vorauszahlungen, Steuerberater.
 - **Richtlinien und Programme:** Fruchtvielfalt, Winterbedeckung, Hauptuntersuchung; Förderprogramme und
   Leihmaschinen aus dem Händlerbestand.

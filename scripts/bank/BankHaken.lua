@@ -158,10 +158,20 @@ function B.installHooks()
         end, { label = "BankFrame.onClickNewLoan" })
     end
     HW.collateral.addAdjuster(B.ID, sicherheiten)
+    -- Ueberweisungen an andere Hoefe, solange ein Gruenderziel laeuft. UNGETESTET im Spiel.
+    if type(TransferMoneyEvent) == "table" and type(TransferMoneyEvent.run) == "function" then
+        HW.hooks.wrap(TransferMoneyEvent, "run", B.ID, function(orig, self, connection, ...)
+            if HW.isServer() and B.darlehen ~= nil and not B.darlehen.darfUeberweisen(connection, self.amount) then return end
+            return orig(self, connection, ...)
+        end, { label = "TransferMoneyEvent.run" })
+    end
     -- Tierverkaeufe mitzaehlen: Haken an BankCredits Einkommenszaehlung (nur beobachten, nichts veraendern)
     local tracker = HW.access.env(HW.access.BC, "IncomeTracker")
     if type(tracker) == "table" and type(tracker.onMoneyChange) == "function" then
         HW.hooks.wrap(tracker, "onMoneyChange", B.ID, function(orig, self, amount, farmId, moneyType, ...)
+            if HW.isServer() and type(moneyType) == "table" and B.darlehen ~= nil then
+                pcall(B.darlehen.einnahme, farmId, amount, moneyType.statistic)      -- Gruenderziel: Auftraege und Produkte
+            end
             if HW.isServer() and type(moneyType) == "table" and moneyType.statistic == "soldAnimals" then
                 pcall(B.akte.tierverkauf, farmId, amount)
             end

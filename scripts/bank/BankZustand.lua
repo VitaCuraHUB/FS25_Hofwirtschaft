@@ -334,6 +334,7 @@ function B.onSave(xml, key)
             setXMLInt(xml, k .. ".gruender#aktiv", st.gruend.aktiv)
             setXMLString(xml, k .. ".gruender#wer", st.gruend.wer)
             setXMLBool(xml, k .. ".gruender#nein", st.gruend.nein == true)
+            if st.gruend.d ~= nil then setXMLString(xml, k .. ".gruender#darlehen", HW.codec.encode(st.gruend.d)) end
         end
         setXMLInt(xml, k .. "#scoreJahr", st.scoreJahr)
         setXMLInt(xml, k .. "#scorePlus", st.scorePlus)
@@ -416,6 +417,8 @@ function B.onLoad(xml, key, version)
             if ab ~= nil then       -- fehlt bei Hoefen aus aelteren Staenden: sie werden nie nachtraeglich Gruender
                 st.gruend = { ab = ab, aktiv = getXMLInt(xml, k .. ".gruender#aktiv") or 0,
                     wer = getXMLString(xml, k .. ".gruender#wer") or "", nein = getXMLBool(xml, k .. ".gruender#nein") == true }
+                local d = getXMLString(xml, k .. ".gruender#darlehen")
+                if d ~= nil then st.gruend.d = B.darlehen.lesen(d) end
             end
             st.scorePlus = getXMLInt(xml, k .. "#scorePlus") or 0
             st.getilgt = getXMLInt(xml, k .. "#getilgt") or 0

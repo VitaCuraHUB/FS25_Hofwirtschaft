@@ -196,6 +196,7 @@ function B.monatHof(mgr, farmId, monat, nachgeholt)
     ueberzugMonat(st, farmId, mgr, monat, stand)                 -- Zinsen aufs Minus
     festgeldFaellig(st, farmId, mgr, monat)
     B.post.dispoMonat(farmId, st, monat)
+    B.darlehen.monat(farmId, st, monat, aktiv)                   -- Gruenderziel; eine Strafe wird gleich mit eingezogen
     local stat = B.verzug.einzug(farmId, st, monat)              -- Raten: bis zur Linie, sonst Festgeld, sonst Rueckstand
     B.verzug.leiter(farmId, st, monat, aktiv)                    -- eine Mahnleiter je Hof
     guthabenMonat(st, farmId, mgr, B.kontostand(farmId))

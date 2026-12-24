@@ -189,6 +189,11 @@ function B.onAction(farmId, name, args, isAdmin, connection)
         B.sende(farmId)
         return ok
     end
+    if name == "gr_waehlen" then
+        local ok = B.darlehen.waehlen(farmId, args, connection)
+        B.sende(farmId)
+        return ok
+    end
     if string.sub(name, 1, 3) == "hk_" then
         if B.hk == nil then return false end
         local ok = false

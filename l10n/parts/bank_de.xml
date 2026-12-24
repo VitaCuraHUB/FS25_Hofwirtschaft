@@ -218,8 +218,6 @@
         <text name="hw_bank_fin_z_pause" text="Tilgungspause, Monate übrig"/>
         <text name="hw_bank_fin_z_rate_danach" text="Monatsrate danach"/>
         <text name="hw_bank_vz_pause_laeuft" text="Du zahlst gerade schon nur die Zinsen. Eine weitere Pause gibt es danach."/>
-        <text name="hw_bank_gr_hinweis" text="Gründerjahr: Die Bank ist noch %s Monate lang großzügiger, Fahrzeuge zahlst du im ersten Jahr nur mit Zinsen ab."/>
-        <text name="hw_bank_gr_hinweis_1" text="Gründerjahr: Die Bank ist noch %s Monat lang großzügiger, Fahrzeuge zahlst du im ersten Jahr nur mit Zinsen ab."/>
         <text name="hw_bank_fin_btn_rueckstand" text="Rückstand jetzt zahlen"/>
         <text name="hw_bank_fin_btn_pause" text="Mit der Bank reden: Pause"/>
         <text name="hw_bank_fin_btn_strecken" text="Mit der Bank reden: länger zahlen"/>
@@ -364,5 +362,107 @@
         <text name="hw_bank_fin_auszahlung" text="Fahrzeugkredit der Bank"/>
         <text name="hw_bank_row_hofraten" text="Raten im Monat"/>
         <text name="hw_bank_antwort_stand" text="Der Stand hat sich inzwischen geändert. Bitte sieh dir die Seite neu an; es wurde nichts ausgeführt."/>
+        <text name="hw_bank_gr_titel" text="Gründerdarlehen"/>
+        <text name="hw_bank_gr_waehlbar" text="Noch wählbar"/>
+        <text name="hw_bank_gr_nicht" text="Das Gründerdarlehen gibt es für diesen Hof nicht."/>
+        <text name="hw_bank_gr_sperre" text="Erst die offenen Zahlungen begleichen."/>
+        <text name="hw_bank_gr_schon" text="Du hast schon einmal ein Gründerdarlehen gewählt."/>
+        <text name="hw_bank_gr_name" text="Gründerdarlehen"/>
+        <text name="hw_bank_gr_strafe_name" text="Vertragsstrafe"/>
+        <text name="hw_bank_gr_gezahlt" text="Gründerdarlehen: %s sind auf dem Konto."/>
+        <text name="hw_bank_gr_paket_klein" text="Freier Start: %s"/>
+        <text name="hw_bank_gr_paket_mittel" text="Betrieb mit Plan: %s"/>
+        <text name="hw_bank_gr_paket_gross" text="Großer Wurf: %s"/>
+        <text name="hw_bank_gr_ohne_ziel" text="ohne Ziel"/>
+        <text name="hw_bank_gr_ziel_nach" text="Ziel nach %d Monaten"/>
+        <text name="hw_bank_gr_text" text="Gezählt werden nur Monate, in denen jemand vom Hof gespielt hat."/>
+        <text name="hw_bank_gr_btn" text="Dieses Paket nehmen"/>
+        <text name="hw_bank_gr_wahl_sp" text="Welcher Schwerpunkt?"/>
+        <text name="hw_bank_gr_folge_frei" text="%s als Darlehen, ohne Ziel."/>
+        <text name="hw_bank_gr_folge_ziel" text="%s als Darlehen. Ziel nach %d aktiven Monaten, sonst: %s. Das kann den Hof kosten."/>
+        <text name="hw_bank_gr_z_sofort" text="Sofort aufs Konto"/>
+        <text name="hw_bank_gr_z_zins" text="Zins"/>
+        <text name="hw_bank_gr_z_pause" text="Am Anfang nur Zinsen, je Monat"/>
+        <text name="hw_bank_gr_z_rate" text="Danach je Monat (etwa)"/>
+        <text name="hw_bank_gr_z_sonst" text="Ziel verfehlt"/>
+        <text name="hw_bank_gr_z_noch" text="Noch"/>
+        <text name="hw_bank_gr_z_nachfrist" text="Nachfrist, noch"/>
+        <text name="hw_bank_gr_z_teil2" text="Weiterer Teil folgt"/>
+        <text name="hw_bank_gr_z_finanziert" text="davon noch finanziert"/>
+        <text name="hw_bank_gr_von" text="%s von %s"/>
+        <text name="hw_bank_gr_sp_alle" text="Ziel"/>
+        <text name="hw_bank_gr_sp_acker" text="Ackerbau"/>
+        <text name="hw_bank_gr_sp_milch" text="Milchvieh"/>
+        <text name="hw_bank_gr_sp_tiere" text="Tierhaltung"/>
+        <text name="hw_bank_gr_sp_verarbeitung" text="Verarbeitung"/>
+        <text name="hw_bank_gr_sp_lohn" text="Lohnbetrieb"/>
+        <text name="hw_bank_gr_liste_1" text="nach %s Monaten: %s"/>
+        <text name="hw_bank_gr_liste_2" text="nach %s Monaten: %s, %s"/>
+        <text name="hw_bank_gr_liste_3" text="nach %s Monaten: %s, %s, %s"/>
+        <text name="hw_bank_gr_folgen_1" text="%s"/>
+        <text name="hw_bank_gr_folgen_2" text="%s und %s"/>
+        <text name="hw_bank_gr_folgen_3" text="%s, %s und %s"/>
+        <text name="hw_bank_gr_f_strafe" text="%s Strafe"/>
+        <text name="hw_bank_gr_f_zins" text="Zins %s Punkte höher"/>
+        <text name="hw_bank_gr_f_sperre" text="keine Auszahlung mehr"/>
+        <text name="hw_bank_gr_f_faellig" text="%s %% der Schuld sofort fällig"/>
+        <text name="hw_bank_gr_f_verwertung" text="%s %% der Schuld werden abgebucht"/>
+        <text name="hw_bank_gr_ende_ok" text="Ziel geschafft."/>
+        <text name="hw_bank_gr_ende_verfehlt" text="Ziel verfehlt."/>
+        <text name="hw_bank_gr_ende_frei" text="Zurückgezahlt, kein Ziel mehr."/>
+        <text name="hw_bank_gr_erst_12" text="Ganz zurückzahlen geht erst nach 12 aktiven Monaten."/>
+        <text name="hw_bank_gr_ueberweisen" text="Solange dein Gründerziel läuft, müssen nach einer Überweisung %s auf dem Konto bleiben."/>
+        <text name="hw_bank_gr_post_start" text="Gründerdarlehen gewählt: %s. Ausgezahlt: %s."/>
+        <text name="hw_bank_gr_post_teil2" text="Weiterer Teil %s ausgezahlt. Neue Rate: %s im Monat."/>
+        <text name="hw_bank_gr_post_abgeloest" text="Gründerdarlehen zurückgezahlt. Es gibt kein Ziel und keine Folgen mehr."/>
+        <text name="hw_bank_gr_post_ok" text="Gründerziel geschafft! Dein Zins ist jetzt %s %%. Neue Rate: %s."/>
+        <text name="hw_bank_gr_post_erfuellt" text="Gründerziel geschafft!"/>
+        <text name="hw_bank_gr_post_nachfrist" text="Fast geschafft: du bekommst %d Monate Nachfrist."/>
+        <text name="hw_bank_gr_post_verfehlt" text="Gründerziel verfehlt: %s."/>
+        <text name="hw_bank_gr_post_erinnerung" text="Gründerziel: noch %d aktive Monate. Der Stand steht im Reiter Bank."/>
+        <text name="hw_bank_gr_ok" text="Gründerziel geschafft, Glückwunsch! Zins jetzt %s %%."/>
+        <text name="hw_bank_gr_erfuellt" text="Gründerziel geschafft, Glückwunsch!"/>
+        <text name="hw_bank_gr_nachfrist" text="Gründerziel fast geschafft: %d Monate Nachfrist."/>
+        <text name="hw_bank_gr_verfehlt" text="Gründerziel verfehlt. Die Folgen stehen in der Bankpost."/>
+        <text name="hw_bank_gr_s_teil2" text="Gründerdarlehen: weiterer Teil %s ausgezahlt."/>
+        <text name="hw_bank_gr_s_erinnerung" text="Gründerziel: noch %d Monate. Stand im Reiter Bank."/>
+        <text name="hw_bank_gr_hinweis" text="Gründerjahr: noch %s Monate. Das Gründerdarlehen steht unten auf dieser Seite."/>
+        <text name="hw_bank_gr_hinweis_1" text="Gründerjahr: noch %s Monat. Das Gründerdarlehen steht unten auf dieser Seite."/>
+        <text name="hw_bank_gr_k_maschinen" text="Eigene Maschinen (Wert)"/>
+        <text name="hw_bank_gr_s_maschinen" text="Maschinen für %s"/>
+        <text name="hw_bank_gr_k_hektar" text="Eigenes Land (ha)"/>
+        <text name="hw_bank_gr_s_hektar" text="%s ha eigenes Land"/>
+        <text name="hw_bank_gr_k_tiere_COW" text="Kühe"/>
+        <text name="hw_bank_gr_s_tiere_COW" text="%s Kühe"/>
+        <text name="hw_bank_gr_k_tiere_PIG" text="Schweine"/>
+        <text name="hw_bank_gr_s_tiere_PIG" text="%s Schweine"/>
+        <text name="hw_bank_gr_k_tiere_SHEEP" text="Schafe"/>
+        <text name="hw_bank_gr_s_tiere_SHEEP" text="%s Schafe"/>
+        <text name="hw_bank_gr_k_tiere_CHICKEN" text="Hühner"/>
+        <text name="hw_bank_gr_s_tiere_CHICKEN" text="%s Hühner"/>
+        <text name="hw_bank_gr_k_tierpunkte" text="Tierpunkte (Schwein, Schaf 1, Huhn 0,1)"/>
+        <text name="hw_bank_gr_s_tierpunkte" text="%s Tierpunkte"/>
+        <text name="hw_bank_gr_k_staelle_COW" text="Kuhställe"/>
+        <text name="hw_bank_gr_s_staelle_COW" text="%s Kuhstall"/>
+        <text name="hw_bank_gr_k_staelle_KLEIN" text="Ställe (Schwein, Schaf, Huhn)"/>
+        <text name="hw_bank_gr_s_staelle_KLEIN" text="%s Stall"/>
+        <text name="hw_bank_gr_k_umsatz" text="Umsatz (12 Monate)"/>
+        <text name="hw_bank_gr_s_umsatz" text="Umsatz %s"/>
+        <text name="hw_bank_gr_k_umsatz_produkte" text="Umsatz mit Produkten"/>
+        <text name="hw_bank_gr_s_umsatz_produkte" text="Produkte für %s"/>
+        <text name="hw_bank_gr_k_umsatz_auftraege" text="Umsatz mit Aufträgen"/>
+        <text name="hw_bank_gr_s_umsatz_auftraege" text="Aufträge für %s"/>
+        <text name="hw_bank_gr_k_umsatz_ernte" text="Umsatz mit Ernte"/>
+        <text name="hw_bank_gr_s_umsatz_ernte" text="Ernte für %s"/>
+        <text name="hw_bank_gr_k_auftraege" text="Erledigte Aufträge"/>
+        <text name="hw_bank_gr_s_auftraege" text="%s Aufträge"/>
+        <text name="hw_bank_gr_k_fabriken" text="Fabriken in Betrieb"/>
+        <text name="hw_bank_gr_s_fabriken" text="%s Fabriken in Betrieb"/>
+        <text name="hw_bank_gr_k_fabrikenBesitz" text="Eigene Fabriken"/>
+        <text name="hw_bank_gr_s_fabrikenBesitz" text="%s Fabrik"/>
+        <text name="hw_bank_gr_k_restschuld" text="Restschuld höchstens"/>
+        <text name="hw_bank_gr_s_restschuld" text="Restschuld höchstens %s"/>
+        <text name="hw_bank_gr_k_eigenkapital" text="Eigenkapital"/>
+        <text name="hw_bank_gr_s_eigenkapital" text="Eigenkapital %s"/>
     </texts>
 </l10n>

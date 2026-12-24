@@ -109,7 +109,7 @@ function K.entscheide(farmId, st, zweck, betrag, monate)
         umsatz = l.umsatz, q = l.q, sicherFrei = K.sicherheiten(farmId, st),
         z1 = Q.zufall(b.saat, farmId, "hofkredit:" .. zweck, monat, "kulanz"),
         z2 = Q.zufall(b.saat, farmId, "hofkredit:" .. zweck, monat, "gegen"),
-        betraege = K.BETRAEGE, jahre = K.JAHRE,
+        betraege = K.BETRAEGE, jahre = K.JAHRE, boden = B.gruender.boden(farmId, st, p),
     }, p)
     return r, b
 end
@@ -533,7 +533,7 @@ function K.binHofleiter(farmId)
     return not ok or res ~= false
 end
 
-local LEITER_AKTIONEN = { hk_antrag = true, hk_annehmen = true, hk_verwerfen = true }
+local LEITER_AKTIONEN = { hk_antrag = true, hk_annehmen = true, hk_verwerfen = true, gr_waehlen = true }
 
 local function leiterKnoepfe(farmId, eintraege)
     if type(eintraege) ~= "table" or K.binHofleiter(farmId) then return eintraege end

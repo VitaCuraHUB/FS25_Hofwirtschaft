@@ -66,10 +66,14 @@ Q.P = {
     hkMin = 10000, hkMax = 1500000, hkUmsatzFach = 2.0, hkAnzahlMax = 5,
     hkGebuehr = 0.5, hkGebuehrMin = 250, hkSonderGebuehr = 0,
     hkLand = 60, hkGebaeude = 50, hkMaschinen = 40,
-    -- Gruenderpaket (BankGruender.lua): mildere Werte nur fuer die Fahrzeugfinanzierung eines neu gegruendeten Hofs.
-    -- gruender = 0 schaltet alles ab. Q.pruefe kennt diese Werte nicht, es bekommt eine angepasste Kopie.
-    gruender = 1, gruenderMonate = 12, gruenderSpaetestens = 24,
+    -- Gruenderjahr (BankGruender.lua). gruender = 1 gibt dort zusaetzlich mildere Werte fuer die Fahrzeugfinanzierung
+    -- (Vorgabe aus). Q.pruefe kennt diese Werte nicht, es bekommt eine angepasste Kopie.
+    gruender = 0, gruenderMonate = 12, gruenderSpaetestens = 24,
     gruenderKreditMax = 120000, gruenderGrenze = 85, gruenderHorizont = 60, gruenderAnz = 20, gruenderPause = 12,
+    -- Hofdarlehen im Gruenderjahr: so viel geht auch ohne Einnahmen (Deckel und Grenze nach Umsatz)
+    grHofBoden = 50000,
+    grHofGrenze = 80,      -- und bis zu dieser Auslastung in Prozent (sonst bliebe es bei 25.000)
+    grAn = 1,             -- Gruenderdarlehen anbieten (Pakete: BankPakete.lua)
 }
 
 local function round(x) return math.floor(x + 0.5) end
@@ -573,6 +577,7 @@ Q.HK_GRUND = { sperre = "hw_bank_bon_g_sperre", min = "hw_bank_bon_g_hk_min", ma
 --   sicherFrei       freie Sicherheiten (Land, Gebaeude, Maschinen; Wert nach Abschlag)
 --   z1, z2           feste Zufallszahlen: Kulanz / Gegenangebot
 --   betraege, jahre  waehlbare Betraege und Laufzeiten in Jahren (aufsteigend)
+--   boden            Gruenderjahr: so viel geht auch ohne Einnahmen (nil = keiner)
 -- }
 -- Liefert r = { art = "zusage" | "gegen" | "nein", zweck, betrag, monate, zins, rate, gebuehr, gedeckt, uNeu,
 --               A, grenze, kulanz, stumm, knapp, gruende, wahl = { die gewaehlte Kombination } }
@@ -591,7 +596,8 @@ function Q.pruefeHof(a, p)
     if stufe >= 1 then zuschlag = (a.z1 or 0) * (p.kulanzBasis + p.kulanzMax * Q.vertrauen(a.n)) / 100 end
     local lzMax = Q.hkLaufzeitMax(stufe, zweck, p)
     local frei = math.max(0, a.sicherFrei or 0)
-    local umsatzMax = math.max(p.sockelKreditMax, p.hkUmsatzFach * (a.umsatz or 0))
+    local umsatzMax = math.max(p.sockelKreditMax, p.hkUmsatzFach * (a.umsatz or 0), a.boden or 0)
+    if deckelMax ~= nil then deckelMax = math.max(deckelMax, a.boden or 0) end
 
     local function vertrag(b, m)
         local gedeckt = math.min(b, frei)
@@ -606,6 +612,9 @@ function Q.pruefeHof(a, p)
             deckel = deckelMax ~= nil and uNeu > 0 and (restBest + uNeu - (a.R or 0)) > deckelMax,
             zuviel = (a.hkRest or 0) + b > umsatzMax }
     end
+
+    -- Gruenderjahr: bis zum Boden gilt die hoehere Grenze
+    if a.boden ~= nil and betrag <= a.boden then grenze = math.max(grenze, p.grHofGrenze / 100) end
 
     local v = vertrag(betrag, monate)
     local function antwort(art, w, extra)

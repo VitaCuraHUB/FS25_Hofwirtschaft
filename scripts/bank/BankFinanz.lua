@@ -184,7 +184,7 @@ function F.entscheide(farmId, st, fzg, pct, monate)
     local monat = HW.month()
     local b, l, p = B.akte.rechne(farmId, st, mgr, monat, false)
     local pause = 0
-    if B.gruender.rest(farmId, st, p) > 0 then p, pause = B.gruender.werte(p) end
+    if (p.gruender or 0) >= 1 and B.gruender.rest(farmId, st, p) > 0 then p, pause = B.gruender.werte(p) end
     local r = Q.pruefe({
         preis = fzg.preis, pct = pct, monate = monate, gebraucht = fzg.gebraucht, wertNeu = fzg.wert,
         stufe = b.stufe, n = b.n, sperre = B.akte.sperre(st), mahnStufe = st.mahn ~= nil and st.mahn.stufe or 0,
@@ -548,6 +548,10 @@ function F.sonder(farmId, id, betrag, connection)
         HW.notifyTo(connection, farmId, "hinweis", B.kontostand(farmId) < betrag and "hw_bank_fin_sonder_geld" or "hw_bank_fin_wartet")
         return false
     end
+    if (f.gr or 0) == 1 and betrag >= f.rest and B.darlehen.gebunden(farmId, st) then
+        HW.notifyTo(connection, farmId, "hinweis", "hw_bank_gr_erst_12")
+        return false
+    end
     -- die Zahlung tilgt zuerst den Rueckstand (samt Zinsanteil), dann die Restsumme
     local gebucht = B.verzug.bezahle(farmId, f, betrag)
     if gebucht <= 0 then
@@ -565,6 +569,7 @@ function F.sonder(farmId, id, betrag, connection)
         HW.notifyTo(connection, farmId, "hinweis", "hw_bank_fin_sonder_ok", { geld = gebucht }, { geld = f.rest }, monate + (f.pause or 0))
     end
     B.verzug.pruefeFrei(farmId, st)        -- nichts mehr offen: Mahnstufe und Sperre fallen sofort
+    if (f.gr or 0) == 1 then B.darlehen.pruefeAbgeloest(farmId, st) end
     B.sende(farmId)
     return true
 end
@@ -681,6 +686,7 @@ function F.zeilen(farmId)
         for _, betrag in ipairs(F.SONDER) do
             if betrag < f.rest then sonder[#sonder + 1] = betrag end
         end
+        local gr = (f.gr or 0) == 1
         local zeilen = {
             { "hw_bank_fin_z_rest", { geld = f.rest }, "" },
             { "hw_bank_fin_z_rate", { geld = jetztRate }, "" },
@@ -689,6 +695,10 @@ function F.zeilen(farmId)
             { "hw_bank_fin_z_kauf", { geld = f.preis }, { monat = f.start } },
             { "hw_bank_fin_z_anzahlung", { geld = f.anzahlung }, "" },
         }
+        if gr or (f.preis or 0) <= 0 then      -- Gruenderdarlehen und Strafe: es wurde nichts gekauft
+            table.remove(zeilen)
+            table.remove(zeilen)
+        end
         if (f.wer or "") ~= "" then zeilen[#zeilen + 1] = { "hw_bank_fin_z_wer", f.wer, "" } end
         if (f.weg or 0) == 1 then zeilen[#zeilen + 1] = { "hw_bank_fin_z_fz_weg", "", "" } end
         if (f.ausweg or 0) == 1 then zeilen[#zeilen + 1] = { "hw_bank_fin_z_ausweg", "", "" } end
@@ -719,6 +729,7 @@ function F.zeilen(farmId)
         local aktionen = { { name = "fz_abloesen", titel = "hw_bank_fin_btn_abloesen", args = { id = f.id }, confirm = true,
             folge = { key = "hw_bankv_folge_abloesen", { geld = f.rest } }, aus = konto < f.rest and "hw_bankv_aus_geld" or nil,
             recht = "TRANSFER_MONEY" } }
+        if gr and B.darlehen.gebunden(farmId, st) then aktionen[1].aus = "hw_bank_gr_erst_12" end
         if #sonder > 0 then
             table.insert(aktionen, 1, { name = "fz_sonder", titel = "hw_bank_fin_btn_sonder", args = { id = f.id, stand = f.rest },
                 folge = "hw_bankv_folge_sonder", recht = "TRANSFER_MONEY",
@@ -753,7 +764,7 @@ end
 -- ------------------------------------------------------------------ Speichern, Laden, Abgleich, Abbau
 
 local FELDER = { "id", "preis", "anzahlung", "betrag", "rest", "zins100", "rate", "monate", "start", "gezahlt", "verpasst", "offen",
-    "pfand", "ausweg", "rueck", "rueckZins", "plan", "pause", "gespraech", "brauchte", "zinsOffen", "weg" }
+    "pfand", "ausweg", "rueck", "rueckZins", "plan", "pause", "gespraech", "brauchte", "zinsOffen", "weg", "gr" }
 
 function F.save(xml, key, st)
     setXMLInt(xml, key .. "#fzNr", st.fzNr or 0)
