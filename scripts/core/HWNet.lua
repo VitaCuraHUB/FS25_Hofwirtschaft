@@ -402,7 +402,10 @@ function N.runAction(modulId, name, args, farmId, isAdmin, connection)
         end
         if name == "plan" and connection ~= nil then
             -- die Jahresplanung kostet den Hof Geld: echter Hof und Recht "Geld ueberweisen"
-            if not echterHof(farmId) then return false end
+            if not echterHof(farmId) then
+                HW.notifyTo(connection, farmId, "hinweis", "hw_core_ohne_hof")
+                return false
+            end
             if not N.hasPermission(connection, farmId, "TRANSFER_MONEY") then
                 HW.notifyTo(connection, farmId, "fenster", "hw_core_recht_plan")
                 return false
@@ -411,8 +414,11 @@ function N.runAction(modulId, name, args, farmId, isAdmin, connection)
         return HW.console.run(name, args, farmId, isAdmin, connection)
     end
     if HW.state() ~= "normal" or HW.modules[modulId] == nil or not HW.isModuleOn(modulId) then return false end
-    -- Zuschauer und Spieler ohne Hof (Hof 0) loesen nichts aus
-    if connection ~= nil and not echterHof(farmId) then return false end
+    -- Zuschauer und Spieler ohne Hof (Hof 0) loesen nichts aus - sie erfahren aber, warum
+    if connection ~= nil and not echterHof(farmId) then
+        HW.notifyTo(connection, farmId, "hinweis", "hw_core_ohne_hof")
+        return false
+    end
     if name == "test" and not HW.isTestVersion() then return false end
     local ok, res = HW.call(modulId, "onAction", farmId, name, args, isAdmin, connection)
     return ok and res ~= false

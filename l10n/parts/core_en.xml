@@ -140,6 +140,7 @@
         <text name="hw_core_seit_besuch1_kurz" text="Since your last visit: %d notice (Farm Management, overview)."/>
         <text name="hw_core_seit_besuch" text="Since your last visit: %d notes. You find them under Farm Economy, Overview tab."/>
         <text name="hw_core_seit_besuch_kurz" text="Since your last visit: %d notices (Farm Management, overview)."/>
+        <text name="hw_core_ohne_hof" text="You do not belong to a farm right now. Join a farm first, then this works."/>
         <text name="hw_core_recht_plan" text="Yearly planning needs the permission „transfer money“. The farm manager can grant it in the farm management."/>
         <text name="hw_core_speichern_fehler" text="Farm Economy could not save! Please check the server log before quitting the game."/>
         <text name="hw_core_grund_fehlt" text="The mod %s is missing on the server."/>

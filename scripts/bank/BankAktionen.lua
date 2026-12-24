@@ -139,6 +139,20 @@ local BRAUCHT_GELD = {
     hk_linie_schliessen = true,
 }
 
+local FZ_AKTIONEN = { fz_sonder = true, fz_abloesen = true, fz_rueckgabe = true, fz_pause = true, fz_strecken = true }
+
+local function veraltet(st, name, args, connection)
+    local gesehen = tonumber(args.stand)
+    if name == "festgeld_neu" then return gesehen ~= nil and gesehen ~= (st.festgeldNr or 0) end
+    if connection == nil or not FZ_AKTIONEN[name] then return false end
+    for _, f in ipairs(st.fz or {}) do
+        if f.id == tonumber(args.id) then
+            return name == "fz_sonder" and gesehen ~= nil and gesehen ~= f.rest
+        end
+    end
+    return true
+end
+
 function B.onAction(farmId, name, args, isAdmin, connection)
     if not HW.isServer() or farmId == nil or farmId <= 0 then return false end
     args = type(args) == "table" and args or {}
@@ -148,6 +162,13 @@ function B.onAction(farmId, name, args, isAdmin, connection)
     if BRAUCHT_GELD[name] and not HW.net.hasPermission(connection, farmId, "TRANSFER_MONEY") then
         HW.log(B.ID, string.format("Hof %d: %s abgelehnt (kein Recht 'Geld ueberweisen' im Hof)", farmId, name))
         HW.notifyTo(connection, farmId, "fenster", "hw_bank_fin_recht_geld")      -- Antwort auf den Klick (MP-12a)
+        return false
+    end
+    -- Mehrere Spieler: der Knopf schickt mit, welchen Stand er gezeigt hat (args.stand). Hat inzwischen ein anderer
+    -- gedrueckt (oder gibt es den Vertrag nicht mehr), wird nichts ausgefuehrt und genau dieser Spieler erfaehrt es.
+    if veraltet(st, name, args, connection) then
+        HW.notifyTo(connection, farmId, "hinweis", antwort(st, "hw_bank_antwort_stand"))
+        B.sende(farmId)
         return false
     end
     if name == "fz_auskunft" then return B.finanz.auskunft(farmId, args, connection) end
@@ -174,7 +195,7 @@ function B.onAction(farmId, name, args, isAdmin, connection)
         if name == "hk_antrag" then ok = B.hk.antrag(farmId, args, connection)
         elseif name == "hk_annehmen" then ok = B.hk.annehmen(farmId, connection, args)
         elseif name == "hk_verwerfen" then ok = B.hk.verwerfen(farmId, connection, args)
-        elseif name == "hk_sonder" then ok = B.hk.sonder(farmId, args.id, args.betrag, connection)
+        elseif name == "hk_sonder" then ok = B.hk.sonder(farmId, args.id, args.betrag, connection, args.stand)
         elseif name == "hk_abloesen" then ok = B.hk.abloesen(farmId, args.id, connection)
         elseif name == "hk_linie_zurueck" then ok = B.hk.linieZurueck(farmId, args.id, args.betrag, connection)
         elseif name == "hk_linie_schliessen" then ok = B.hk.linieSchliessen(farmId, args.id, connection)

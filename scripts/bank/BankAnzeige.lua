@@ -304,6 +304,12 @@ local function argsFestgeld(farmId)
     return fg ~= nil and { id = fg.id } or nil
 end
 
+-- welchen Stand der Knopf "Festgeld anlegen" gezeigt hat (zwei Spieler zugleich legen nicht zwei an)
+local function argsFestgeldNeu(farmId)
+    local st = B.farms[farmId]
+    return st ~= nil and { stand = st.festgeldNr or 0 } or nil
+end
+
 local function ausRueckstand(farmId)
     local st = B.farms[farmId]
     if st == nil or B.verzug.rueckSumme(st) <= 0 then return "hw_bank_aus_kein_rueckstand" end
@@ -395,7 +401,7 @@ function B.registerAnzeige()
         end,
         actions = {
             -- ein Knopf: Betrag und Laufzeit werden nacheinander gewaehlt
-            { name = "festgeld_neu", titel = "hw_bank_btn_festgeld_neu", folge = "hw_bank_folge_festgeld_neu", aus = ausFestgeldNeu, recht = geld, wahl = { wahlBetrag, wahlLaufzeit } },
+            { name = "festgeld_neu", titel = "hw_bank_btn_festgeld_neu", folge = "hw_bank_folge_festgeld_neu", aus = ausFestgeldNeu, recht = geld, args = argsFestgeldNeu, wahl = { wahlBetrag, wahlLaufzeit } },
             { name = "festgeld_aufloesen", titel = "hw_bank_btn_festgeld_aufloesen", folge = "hw_bank_folge_festgeld_auf", aus = ausFestgeldAuf, recht = geld, args = argsFestgeld },
         } })
     -- Seite "Hofkredite": BankHofkredit.lua (nutzt B.zeilenHofkredite fuer die Summenzeilen)

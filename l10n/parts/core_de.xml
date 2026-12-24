@@ -140,6 +140,7 @@
         <text name="hw_core_seit_besuch1_kurz" text="Seit deinem letzten Besuch: %d Hinweis (Hofwirtschaft, Übersicht)."/>
         <text name="hw_core_seit_besuch" text="Seit deinem letzten Besuch: %d Hinweise. Du findest sie unter Hofwirtschaft im Reiter Übersicht."/>
         <text name="hw_core_seit_besuch_kurz" text="Seit deinem letzten Besuch: %d Hinweise (Hofwirtschaft, Übersicht)."/>
+        <text name="hw_core_ohne_hof" text="Du gehörst gerade zu keinem Hof. Wähle erst einen Hof, dann geht das."/>
         <text name="hw_core_recht_plan" text="Für die Jahresplanung brauchst du das Recht „Geld überweisen“. Der Hofleiter kann es dir in der Hofverwaltung geben."/>
         <text name="hw_core_speichern_fehler" text="Hofwirtschaft konnte nicht speichern! Bitte ins Server-Log schauen, bevor das Spiel beendet wird."/>
         <text name="hw_core_grund_fehlt" text="Dafür fehlt die Mod %s auf dem Server."/>

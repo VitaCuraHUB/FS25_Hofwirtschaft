@@ -161,7 +161,9 @@ local function sellHook(orig, event, connection, ...)
     if not HW.isServer() then return orig(event, connection, ...) end
     local vehicle = findVehicle(event)
     -- Verkauf nur mit Zustimmung (Bank: finanziertes Fahrzeug). Der Pruefer bekommt den geschaetzten Erloes.
-    if vehicle ~= nil and V.sellCheck ~= nil and HW.state() == "normal" then
+    -- wer im Hof nicht verkaufen darf, bekommt die Antwort des Spiels - nicht die Zahlen der Finanzierung
+    if vehicle ~= nil and V.sellCheck ~= nil and HW.state() == "normal"
+        and HW.net.hasPermission(connection, ownerOf(vehicle), "SELL_VEHICLE") then
         local farmId = ownerOf(vehicle)
         local schaetzung = V.sellEstimate(vehicle, event)
         local okC, erlaubt, textKey, a, b, c = pcall(V.sellCheck, farmId, vehicle, schaetzung)
@@ -854,6 +856,15 @@ local function meldeAbbruch(p, grund)
     if type(p.onAbbruch) ~= "function" then return end
     local ok, err = pcall(p.onAbbruch, p, grund)
     if not ok then HW.warnOnce("vorschussabbruch", "Vorschuss: Rueckruf onAbbruch wirft: " .. tostring(err)) end
+end
+
+-- S: der Hof wurde geloescht: offene Vorschuesse verfallen. Seine Nummer wird neu vergeben, eine spaete
+-- Rueckbuchung traefe sonst den neuen Hof.
+function V.vorschussHofWeg(farmId)
+    VS.liste[farmId] = nil
+    for i = #VS.offen, 1, -1 do
+        if VS.offen[i].farmId == farmId then table.remove(VS.offen, i) end
+    end
 end
 
 -- S: hat der Hof gerade einen finanzierten Kauf offen?
