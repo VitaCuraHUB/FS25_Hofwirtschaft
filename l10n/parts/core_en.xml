@@ -237,13 +237,16 @@
         <text name="hw_core_b_R6" text="Machine inspection"/>
         <text name="hw_core_b_K0" text="Test part"/>
         <text name="hw_core_dispo_titel" text="Purchase on overdraft"/>
-        <text name="hw_core_dispo_frage" text="Your balance: %s&#10;This purchase costs %s.&#10;%s of it goes into the overdraft, you pay overdraft interest on that.&#10;&#10;Buy anyway?"/>
+        <text name="hw_core_dispo_frage" text="Your balance: %s&#10;This purchase costs %s.&#10;Your account will then be %s below zero. You pay overdraft interest on that.&#10;&#10;Buy anyway?"/>
+        <text name="hw_core_dispo_frage_liefer" text="Your balance: %s&#10;This purchase costs %s, plus a delivery fee of %s.&#10;Your account will then be %s below zero. You pay overdraft interest on that.&#10;&#10;Buy anyway?"/>
         <text name="hw_core_fin_l_preis" text="Price"/>
         <text name="hw_core_fin_l_anzahlung" text="Down payment now"/>
         <text name="hw_core_fin_l_bank" text="The bank pays"/>
         <text name="hw_core_fin_l_rate" text="Monthly instalment"/>
         <text name="hw_core_fin_l_zins" text="Interest per year"/>
-        <text name="hw_core_fin_l_gebuehr" text="Contract fee"/>
+        <text name="hw_core_fin_l_gebuehr" text="Fee (once, right away)"/>
+        <text name="hw_core_fin_l_liefer" text="Delivery fee (right away)"/>
+        <text name="hw_core_fin_l_jetzt" text="From your account now"/>
         <text name="hw_core_fin_l_gesamt" text="Total cost"/>
         <text name="hw_core_fin_w_rate" text="%s, %s months"/>
         <text name="hw_core_fin_w_zins" text="%s %%"/>

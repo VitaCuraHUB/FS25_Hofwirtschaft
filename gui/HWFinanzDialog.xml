@@ -41,9 +41,15 @@
             <Text profile="hwfRowLabel" id="hwfL7" position="20px -362px" text=""/>
             <Text profile="hwfRowValue" id="hwfW7" position="-20px -362px" text=""/>
             <RoundCorner profile="hwfSep" position="20px -390px"/>
+            <Text profile="hwfRowLabel" id="hwfL8" position="20px -393px" text=""/>
+            <Text profile="hwfRowValue" id="hwfW8" position="-20px -393px" text=""/>
+            <RoundCorner profile="hwfSep" position="20px -421px"/>
+            <Text profile="hwfRowLabel" id="hwfL9" position="20px -424px" text=""/>
+            <Text profile="hwfRowValue" id="hwfW9" position="-20px -424px" text=""/>
+            <RoundCorner profile="hwfSep" id="hwfSep9" position="20px -452px"/>
 
-            <Text profile="hwfHint" id="hwfHint" position="0px -402px" text=""/>
-            <Text profile="hwfAnswer" id="hwfAnswer" position="0px -452px" text=""/>
+            <Text profile="hwfHint" id="hwfHint" position="0px -464px" text=""/>
+            <Text profile="hwfAnswer" id="hwfAnswer" position="0px -514px" text=""/>
         </GuiElement>
 
         <BoxLayout profile="fs25_dialogButtonBox">
@@ -55,7 +61,7 @@
 
     <GUIProfiles>
         <Profile name="hwfDialogBg" extends="fs25_dialogBg">
-            <size value="720px 690px"/>
+            <size value="720px 752px"/>
         </Profile>
         <Profile name="hwfCenter" extends="baseReference" with="anchorTopCenter">
             <size value="660px 24px"/>

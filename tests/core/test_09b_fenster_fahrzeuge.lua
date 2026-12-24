@@ -45,7 +45,7 @@ local dlg = HW.shop.dialog
 T.eq(dlg.hwAnzIndex, 3, "Start mit 20 % Anzahlung (B-05)"); T.eq(dlg.hwLzIndex, 4, "Start mit 60 Monaten")
 local frage = HW.codec.decode(Stub.toServer[#Stub.toServer].event.argText)
 T.ok(frage.anzahlung == 20 and frage.monate == 60, "Vorab-Auskunft mit dieser Wahl")
-for i, label in ipairs({ "Kaufpreis", "Anzahlung jetzt", "Die Bank zahlt", "Monatsrate", "Zins im Jahr", "Vertragsgebühr", "Gesamtkosten" }) do
+for i, label in ipairs({ "Kaufpreis", "Anzahlung jetzt", "Die Bank zahlt", "Monatsrate", "Zins im Jahr", "Gebühr (sofort, einmalig)", "Gesamtkosten" }) do
     T.eq(dlg["hwfL" .. i].text, label, "Zeile " .. i)
 end
 T.eq(dlg.hwfOk.disabled, true, "ohne Antwort ist die Hauptaktion gesperrt")

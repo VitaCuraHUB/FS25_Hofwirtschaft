@@ -175,7 +175,17 @@ local function frageHook(preisFeld)
         local a = D.pruefe(farmId, preis)
         if a.art ~= "dispo" then return orig(screen, ...) end
         local rest = pack(...)
-        local text = HW.menu.text("hw_core_dispo_frage", HW.menu.geld(a.konto), HW.menu.geld(a.preis), HW.menu.geld(a.dispo))
+        -- Liefergebuehr (FS25_storeDeliveries) geht zusaetzlich ab und vergroessert das Minus
+        local liefer = 0
+        if screen.storeItem == nil or screen.storeItem.species == nil or type(StoreSpecies) ~= "table"
+            or screen.storeItem.species == StoreSpecies.VEHICLE then liefer = HW.shop.lieferGebuehr(preis) end
+        local minus = HW.menu.geld(a.preis + liefer - a.konto)
+        local text
+        if liefer > 0 then
+            text = HW.menu.text("hw_core_dispo_frage_liefer", HW.menu.geld(a.konto), HW.menu.geld(a.preis), HW.menu.geld(liefer), minus)
+        else
+            text = HW.menu.text("hw_core_dispo_frage", HW.menu.geld(a.konto), HW.menu.geld(a.preis), minus)
+        end
         YesNoDialog.show(function(yes)
             if yes then D.mit(farmId, orig, screen, unpackFn(rest, 1, rest.n)) end
         end, nil, text, HW.menu.text("hw_core_dispo_titel"))

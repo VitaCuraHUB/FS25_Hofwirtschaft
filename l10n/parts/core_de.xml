@@ -237,13 +237,16 @@
         <text name="hw_core_b_R6" text="Hauptuntersuchung der Maschinen"/>
         <text name="hw_core_b_K0" text="Test-Baustein"/>
         <text name="hw_core_dispo_titel" text="Kauf im Dispo"/>
-        <text name="hw_core_dispo_frage" text="Dein Konto: %s&#10;Dieser Kauf kostet %s.&#10;Davon gehen %s in den Dispo, dafür zahlst du Dispozinsen.&#10;&#10;Trotzdem kaufen?"/>
+        <text name="hw_core_dispo_frage" text="Dein Konto: %s&#10;Dieser Kauf kostet %s.&#10;Danach ist dein Konto %s im Minus. Dafür zahlst du Dispozinsen.&#10;&#10;Trotzdem kaufen?"/>
+        <text name="hw_core_dispo_frage_liefer" text="Dein Konto: %s&#10;Dieser Kauf kostet %s, dazu %s Liefergebühr.&#10;Danach ist dein Konto %s im Minus. Dafür zahlst du Dispozinsen.&#10;&#10;Trotzdem kaufen?"/>
         <text name="hw_core_fin_l_preis" text="Kaufpreis"/>
         <text name="hw_core_fin_l_anzahlung" text="Anzahlung jetzt"/>
         <text name="hw_core_fin_l_bank" text="Die Bank zahlt"/>
         <text name="hw_core_fin_l_rate" text="Monatsrate"/>
         <text name="hw_core_fin_l_zins" text="Zins im Jahr"/>
-        <text name="hw_core_fin_l_gebuehr" text="Vertragsgebühr"/>
+        <text name="hw_core_fin_l_gebuehr" text="Gebühr (sofort, einmalig)"/>
+        <text name="hw_core_fin_l_liefer" text="Liefergebühr (sofort)"/>
+        <text name="hw_core_fin_l_jetzt" text="Jetzt vom Konto"/>
         <text name="hw_core_fin_l_gesamt" text="Gesamtkosten"/>
         <text name="hw_core_fin_w_rate" text="%s, %s Monate"/>
         <text name="hw_core_fin_w_zins" text="%s %%"/>
