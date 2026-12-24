@@ -115,6 +115,7 @@
         <text name="hw_pg_msg_auflage_einfuehrung" text="Auflage für %s nicht ganz erfüllt – in der Einführung ohne Gebühr, ab %s mit."/>
         <text name="hw_pg_msg_auflage_erfuellt" text="Auflage für %s erfüllt – der günstige Kaufpreis galt bis zuletzt."/>
         <text name="hw_pg_msg_abgeholt" text="%s wurde vom Händler abgeholt."/>
+        <text name="hw_pg_msg_leihe_weg" text="Die Leihmaschine %s ist nicht mehr da – dafür zahlst du keine Gebühr."/>
         <text name="hw_pg_msg_kauf_keine_maschine" text="Die Maschine steht noch nicht auf dem Hof. Warte, bis sie geliefert ist."/>
         <text name="hw_pg_msg_kauf_nicht_moeglich" text="Der Kauf ist zur Zeit nicht möglich. Es wurde nichts gebucht. Sag dem Admin Bescheid."/>
         <text name="hw_pg_msg_kauf_abgelehnt" text="Der Kauf ging nicht durch (Preis %s). Es wurde nichts gebucht. Probier es noch einmal oder sag dem Admin Bescheid."/>
@@ -138,9 +139,12 @@
         <text name="hw_pg_msg_p8_jahr" text="In diesem Jahr hast du schon einen Maschinen-Zuschuss bekommen. Nächstes Jahr wieder."/>
         <text name="hw_pg_msg_p8_unbekannt" text="Für diese Maschine gibt es keinen Zuschuss-Antrag. Gilt nur für gekaufte Maschinen, nicht für Leihmaschinen."/>
         <text name="hw_pg_msg_p8_frist" text="Die Frist für diesen Antrag ist abgelaufen."/>
+        <text name="hw_pg_msg_schon_aktiv" text="So ein Programm läuft auf eurem Hof schon. Erst wenn es zu Ende ist, geht ein neues."/>
+        <text name="hw_pg_msg_p8_weg" text="Diese Maschine gehört dem Hof nicht mehr – dafür gibt es keinen Zuschuss."/>
         <text name="hw_pg_msg_p8_deckel" text="Die Jahres-Obergrenze für Prämien ist erreicht – für diesen Zuschuss ist nichts mehr übrig. Im neuen Jahr wieder möglich."/>
-        <text name="hw_pg_msg_p8_bewilligt" text="Zuschuss für %s bewilligt: %s. Haltefrist: %s. Verkaufst du früher, zahlst du anteilig zurück."/>
+        <text name="hw_pg_msg_p8_bewilligt" text="Zuschuss für %s bewilligt: %s. Haltefrist: %s. Verkaufst du früher oder holt die Bank sie, zahlst du anteilig zurück."/>
         <text name="hw_pg_msg_p8_rueckzahlung" text="%s vor Ende der Haltefrist verkauft: %s Zuschuss anteilig zurückgezahlt (Haltefrist noch: %s)."/>
+        <text name="hw_pg_msg_p8_rueckzahlung_bank" text="%s ging vor Ende der Haltefrist an die Bank: %s Zuschuss anteilig zurückgezahlt (Haltefrist noch: %s)."/>
         <text name="hw_pg_menu_titel" text="Laufende Programme"/>
         <text name="hw_pg_menu_kultur" text="Kultur des Jahres"/>
         <text name="hw_pg_menu_kultur_info" text="Mitmachen bei RedTape unter Förderprogramme. Die Leihmaschine wählst du im Hofmanagement."/>
@@ -163,7 +167,7 @@
         <text name="hw_pg_menu_vorbei" text="für dieses Jahr vorbei"/>
         <text name="hw_pg_menu_p8_leer" text="Kein Antrag offen. Nach dem Kauf einer Maschine erscheint sie hier."/>
         <text name="hw_pg_btn_zuschuss" text="Zuschuss beantragen"/>
-        <text name="hw_pg_p8_folge_kurz" text="Haltefrist: %s. Verkaufst du früher, zahlst du anteilig zurück."/>
+        <text name="hw_pg_p8_folge_kurz" text="Haltefrist: %s. Verkaufst du früher oder holt die Bank sie, zahlst du anteilig zurück."/>
         <text name="hw_pg_n_monat_1" text="1 Monat"/>
         <text name="hw_pg_n_monate" text="%s Monate"/>
         <text name="hw_pg_msg_angenommen_kurz" text="Leihmaschine %s steht für %s bereit."/>
@@ -172,6 +176,7 @@
         <text name="hw_pg_msg_auflage_einfuehrung_kurz" text="Auflage für %s verfehlt, noch ohne Gebühr."/>
         <text name="hw_pg_msg_auflage_erfuellt_kurz" text="Auflage für %s erfüllt."/>
         <text name="hw_pg_msg_abgeholt_kurz" text="%s wurde abgeholt."/>
+        <text name="hw_pg_msg_leihe_weg_kurz" text="%s fehlt: keine Gebühr."/>
         <text name="hw_pg_msg_geschenkt_kurz" text="%s ist ein Geschenk des Händlers!"/>
         <text name="hw_pg_msg_gekauft_kurz" text="%s gekauft für %s."/>
         <text name="hw_pg_msg_abbruch_limit_test_kurz" text="Du testest schon eine Maschine: %s."/>
@@ -194,5 +199,6 @@
         <text name="hw_pg_msg_p8_deckel_kurz" text="Prämien-Obergrenze für dieses Jahr erreicht."/>
         <text name="hw_pg_msg_p8_bewilligt_kurz" text="Zuschuss für %s: %s."/>
         <text name="hw_pg_msg_p8_rueckzahlung_kurz" text="%s verkauft: %s Zuschuss zurückgezahlt."/>
+        <text name="hw_pg_msg_p8_rueckzahlung_bank_kurz" text="%s an die Bank: %s Zuschuss zurückgezahlt."/>
     </texts>
 </l10n>
