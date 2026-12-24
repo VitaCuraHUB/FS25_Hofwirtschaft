@@ -4,7 +4,6 @@ Aufruf:  python -I tools/pakete.py [Quelle.json]     (mit Quelle: wird zuerst na
          python -I tools/pakete.py --pruefen         (Fehler, wenn BankPakete.lua nicht zur JSON passt)
 """
 import json
-import shutil
 import sys
 from pathlib import Path
 
@@ -43,7 +42,12 @@ def lua(wert, tiefe=0):
 
 
 def kriterium(k):
-    return {"id": k["art"], "wert": k["wert"], "allein": k.get("wertAllein"), "tier": k.get("tier"), "quelle": k.get("quelle")}
+    alter = k.get("mindestalterMonate") if k["art"] == "tiere" else None
+    if alter:
+        alter = {a: m for a, m in alter.items() if a in (k.get("tier") or [])}
+    return {"id": k["art"], "wert": k["wert"], "allein": k.get("wertAllein"), "tier": k.get("tier"), "quelle": k.get("quelle"),
+            "alter": alter, "ohne": "GOAT" if k.get("ohneRassen") == "Ziegen" else None,
+            "mindestpreis": k.get("mindestpreisJeStall")}
 
 
 def etappe(e, k):
@@ -51,7 +55,8 @@ def etappe(e, k):
     folgen = e.get("folgen", {})
     out = {"id": e["id"], "nach": e["nachMonaten"], "k": k}
     if frist:
-        out["nachfrist"] = {"monate": frist["monate"], "ab": frist["abProzent"]}
+        out["nachfrist"] = {"monate": frist["monate"], "ab": frist["abProzent"],
+                            "faktor": frist.get("einnahmenFehlbetragFaktor")}
     for name in ("geschafft", "geschafftNachFrist", "verfehlt", "unter50"):
         if folgen.get(name):
             out[name] = folgen[name]
@@ -69,7 +74,9 @@ def versprechen(p):
         v = p["versprechen"]
         liste = [dict(kriterium(k), sp=k.get("schwerpunkte")) for k in v["liste"]]
         pflicht = [kriterium(k) for k in v.get("pflicht", [])]
-        return v["waehle"], liste, {s["id"]: pflicht for s in p["schwerpunkte"]}
+        je = {s["id"]: [kriterium(k) for e in s["etappen"] if e["id"] == "stichtag" for k in e["kriterien"]]
+              for s in p["schwerpunkte"]}
+        return v["waehle"], liste, pflicht and {s["id"]: pflicht for s in p["schwerpunkte"]} or je
     liste, gesehen, pflicht = [], set(), {}
     for s in p["schwerpunkte"]:
         ziel = next(e for e in s["etappen"] if e["id"] == "stichtag")
@@ -98,6 +105,8 @@ def paket(p):
         # "wieStrafe" = nach der Halbzeit die volle Strafe (die Mechanik rechnet sie aus den Folgen)
         "gebuehrSpaet": None if p["ausstiegsGebuehr"]["danach"] == "wieStrafe" else p["ausstiegsGebuehr"]["danach"],
         "frei": p.get("freigegeben", p["id"] != "gross"),
+        # "wie verfehlt" = wer vorher ganz zurueckzahlt, bekommt alle Folgen statt einer Gebuehr
+        "vorzeitig": "verfehlt" if p.get("vorzeitigRaus") == "wie verfehlt" else None,
         "schwerpunkte": None if ids == ["alle"] else ids,
         "waehle": waehle, "liste": liste,
         "etappen": etappen,
@@ -114,15 +123,30 @@ def regeln(d):
         "pfandAnrechnung": d["pfand"]["anrechnungProzent"], "neuanfangGeld": d["neuanfang"]["startgeld"],
         "neuanfangAkte": d["neuanfang"]["akteMonate"], "hoechstFaktor": 2,
         # Insolvenzverfahren (Vorgabe Alex 24.12.2026), solange die Daten nichts anderes sagen
-        "insolvenzMonate": i.get("monate", 36), "insolvenzFreibetrag": i.get("freibetrag", 5000),
+        "insolvenzMonate": i.get("monate", 36),
         "insolvenzAnteil": i.get("anteil", 50),
+        "insolvenzJahr": i.get("jahresFreibetrag", 96000),
     }
+
+
+GESICHTER = ["acker", "lohn", "milch", "fabrik", "vieh", "molkerei"]
+
+
+def mutkarten(d):
+    m = d["mutkarten"]
+    out = []
+    for k in m["karten"]:
+        out.append({"id": k["id"], "klein": k["klein"], "mittel": k["mittel"], "gross": k["gross"],
+                    "verpasst": k.get("verpasstHoechstens"), "alter": k.get("mindestalterMonate")})
+    return {"raten": m["raten"], "belohnung": m["belohnung"], "strafe": m["strafe"], "karten": out}
 
 
 def erzeugen():
     d = json.loads(QUELLE.read_text(encoding="utf-8"))
     teile = [KOPF, "local B = HWBank\n", "B.GRUENDER_REGELN = " + lua(regeln(d)) + "\n",
-             "B.PAKETE = " + lua([paket(p) for p in d["pakete"]]) + "\n"]
+             "B.PAKETE = " + lua([paket(p) for p in d["pakete"]]) + "\n",
+             "-- Reihenfolge im Fenster \"Wer bist du?\"\nB.GESICHTER = " + lua(GESICHTER) + "\n",
+             "B.MUTKARTEN = " + lua(mutkarten(d)) + "\n"]
     return "\n".join(teile)
 
 
@@ -133,7 +157,11 @@ def main(args):
             return 1
         return 0
     if args:
-        shutil.copyfile(args[0], QUELLE)
+        # eine neue Datei ohne Mutkarten behaelt die bisherigen
+        neu = json.loads(Path(args[0]).read_text(encoding="utf-8"))
+        if "mutkarten" not in neu and QUELLE.exists():
+            neu["mutkarten"] = json.loads(QUELLE.read_text(encoding="utf-8")).get("mutkarten")
+        QUELLE.write_text(json.dumps(neu, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     ZIEL.write_text(erzeugen(), encoding="utf-8", newline="\r\n")
     print("geschrieben:", ZIEL)
     return 0

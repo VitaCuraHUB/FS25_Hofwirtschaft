@@ -6,6 +6,7 @@
 --   st.gruend.d = { paket, sp (Schwerpunkt oder "alle"), betrag, fz (Nummer des Vertrags), aktiv (aktive Monate seit
 --                   Unterschrift), start (Monat), frist, strafe, geschenk, gebuehrHalb, gebuehrSpaet,
 --                   stand = "offen" | "fertig" | "frei" (ausgestiegen) | "insolvent" | "befreit",
+--                   vorzeitig ("verfehlt": ganz zurueckzahlen zaehlt wie verfehlt), mutkarte, mut (Zaehler dazu),
 --                   beste (hoechste Einnahmen aus 12 Monaten),
 --                   et = Etappen, beim Waehlen aus dem Paket kopiert (spaetere Datenaenderungen wirken nicht auf
 --                        laufende Vertraege), je mit s = "offen" | "nachfrist" | "ok" | "verfehlt" | "gescheitert" }
@@ -50,6 +51,7 @@ function D.freigegeben(def, p) return def.frei == true or (p.grAlle or 0) >= 1 e
 -- nil = darf waehlen, sonst der Textschluessel des Grunds
 function D.hindernis(farmId, st, p)
     if (p.grAn or 0) < 1 or darlehenVon(st) ~= nil or B.gruender.wahlRest(farmId, st, p) <= 0 then return "hw_bank_gr_nicht" end
+    if st.gruend.normal then return "hw_bank_gr_nicht" end
     if B.gruender.hilfe(farmId, st) ~= nil then return "hw_bank_gr_schon_hilfe" end
     if B.akte.sperre(st) or (st.mahn ~= nil and (st.mahn.stufe or 0) > 0) then return "hw_bank_gr_sperre" end
     return nil
@@ -58,6 +60,19 @@ end
 local function nein(connection, farmId, key)
     HW.notifyTo(connection, farmId, "hinweis", key)
     return false
+end
+
+-- "Normal starten": kein Versprechen, das Angebot verschwindet
+function D.normal(farmId, connection)
+    if not HW.isServer() then return false end
+    if not HW.net.isFarmManager(connection, farmId) then return nein(connection, farmId, "hw_bankv_hk_nur_leiter") end
+    local st = B.hof(farmId)
+    local grund = D.hindernis(farmId, st, B.akte.p())
+    if grund ~= nil then return nein(connection, farmId, grund) end
+    st.gruend.normal = true
+    HW.log(B.ID, string.format("Hof %d: normal gestartet, kein Startpaket", farmId))
+    HW.notify(farmId, "hinweis", "hw_bank_gr_normal_ok")
+    return true
 end
 
 -- ein Vertrag der Bank ohne Fahrzeug. art: 1 Darlehen des Pakets, 2 Strafe, 3 Rueckzahlplan
@@ -77,7 +92,8 @@ local function folgenKopie(liste)
     local out = {}
     for i, x in ipairs(liste) do
         out[i] = { art = x.art, plus = x.plus, anteil = x.anteilRestschuld, monate = x.monate, raten = x.raten, betrag = euro(x.betrag),
-            best = x.anteilBestesEinnahmenJahr, hoechstens = euro(x.hoechstens) }
+            best = x.anteilBestesEinnahmenJahr, hoechstens = euro(x.hoechstens), prozent = x.prozent,
+            freibetrag = euro(x.freibetrag) }
     end
     return out
 end
@@ -85,12 +101,16 @@ end
 -- ein Kriterium aus den Daten als Kopie mit Preisen von heute
 function D.kriteriumKopie(k)
     local geld = D.KRITERIEN[k.id] ~= nil and D.KRITERIEN[k.id].geld
-    local tier = nil
+    local tier, alter = nil, nil
     if k.tier ~= nil then
         tier = {}
         for t, art in ipairs(k.tier) do tier[t] = art end
     end
-    return { id = k.id, tier = tier, quelle = k.quelle,
+    if k.alter ~= nil then
+        alter = {}
+        for art, monate in pairs(k.alter) do alter[art] = monate end
+    end
+    return { id = k.id, tier = tier, quelle = k.quelle, alter = alter, ohne = k.ohne, mindestpreis = k.mindestpreis,
         wert = geld and euro(k.wert) or k.wert, allein = geld and euro(k.allein) or k.allein }
 end
 
@@ -132,7 +152,9 @@ local function kopie(def, sp, wahl)
         if e.id == "stichtag" then
             for _, k in ipairs(wahl) do n.k[#n.k + 1] = D.kriteriumKopie(k) end
         end
-        if e.nachfrist ~= nil then n.nachfrist = { monate = e.nachfrist.monate, ab = e.nachfrist.ab } end
+        if e.nachfrist ~= nil then
+            n.nachfrist = { monate = e.nachfrist.monate, ab = e.nachfrist.ab, faktor = e.nachfrist.faktor }
+        end
         out[i] = n
     end
     return out
@@ -140,7 +162,8 @@ end
 
 function D.zinsVon(def) return math.max(0, B.basisZins(B.manager()) + (def.zins or 0)) end
 
--- args = { paket = Kennung, schwerpunkt = Kennung (nur bei Paketen mit Wahl), v1 .. vn = gewaehlte Versprechen }
+-- args = { paket = Kennung, schwerpunkt = Kennung (nur bei Paketen mit Wahl), v1 .. vn = gewaehlte Versprechen,
+--          mut = Mutkarte oder "keine" }
 function D.waehlen(farmId, args, connection)
     if not HW.isServer() then return false end
     if not HW.net.isFarmManager(connection, farmId) then return nein(connection, farmId, "hw_bankv_hk_nur_leiter") end
@@ -161,6 +184,11 @@ function D.waehlen(farmId, args, connection)
     if werId ~= "" and B.gruenderKonten["d:" .. werId] then return nein(connection, farmId, "hw_bank_gr_schon") end
     local wahl = gewaehlt(def, sp, args)
     if wahl == nil then return nein(connection, farmId, "hw_bank_gr_wahl_falsch") end
+    local mut = nil
+    if args.mut ~= nil and args.mut ~= "keine" then
+        mut = D.mutNeu(args.mut, def.id, betrag or euro(def.betrag))
+        if mut == nil then return nein(connection, farmId, "hw_bank_gr_mut_nicht") end
+    end
 
     local betrag = euro(def.betrag)
     local zins = D.zinsVon(def)
@@ -169,7 +197,8 @@ function D.waehlen(farmId, args, connection)
     local f = D.neuerVertrag(st, 1, HW.menu.text("hw_bank_gr_name"), betrag, round(zins * 100), rate, def.laufzeit, def.pause or 0, wer, werId)
     local d = { paket = def.id, sp = sp, betrag = betrag, fz = f.id, aktiv = 0, start = HW.month(), frist = def.frist,
         beste = 0, geschenk = euro(def.geschenk), gebuehrHalb = euro(def.gebuehrHalb),
-        gebuehrSpaet = euro(def.gebuehrSpaet), stand = "offen", q = {}, pm = {}, m = {}, leute = {}, et = kopie(def, sp, wahl) }
+        gebuehrSpaet = euro(def.gebuehrSpaet), stand = "offen", q = {}, pm = {}, m = {}, leute = {}, et = kopie(def, sp, wahl), vorzeitig = def.vorzeitig,
+        mutkarte = mut, mut = { done = 0, missed = 0, lose = 0, winter = 0, sonder = 0, alt = {} } }
     st.gruend.d = d
     if werId ~= "" then B.gruenderKonten["d:" .. werId] = true end
     local namen = {}
@@ -223,11 +252,24 @@ function D.frist(e)
     return e.nach + (e.s == "nachfrist" and e.nachfrist.monate or 0)
 end
 
+-- Stand eines Ziels: ist, soll, erreicht, Prozent. heute = beim Besitz der heutige Stand statt des kleinsten.
+-- In der Nachfrist muss das Fehlende an Einnahmen doppelt NEU verdient werden (e.q sammelt ab dann).
+function D.kritStand(farmId, st, d, e, k, heute)
+    if e.s == "nachfrist" and k.rest ~= nil then
+        local ist = D.einnahmen({ q = e.q or {} }, k.quelle)
+        local ok = ist >= k.rest
+        return ist, k.rest, ok, ok and 100 or math.floor(ist * 100 / math.max(1, k.rest))
+    end
+    local soll = D.soll(d, k)
+    local ist, ok, prozent = D.messen(farmId, st, d, k, soll, not heute)
+    return ist, soll, ok, prozent
+end
+
 -- alle Kriterien einer Etappe: erfuellt, schwaechster Stand in Prozent
-function D.etappeStand(farmId, st, d, e)
+function D.etappeStand(farmId, st, d, e, heute)
     local alle, tief = true, 100
     for _, k in ipairs(e.k) do
-        local _, ok, prozent = D.messen(farmId, st, d, k, D.soll(d, k), true)
+        local _, _, ok, prozent = D.kritStand(farmId, st, d, e, k, heute)
         alle, tief = alle and ok, math.min(tief, prozent)
     end
     return alle, tief
@@ -249,9 +291,29 @@ local function verfehlt(farmId, st, d, e, tief)
     if tief < 50 and e.unter50 ~= nil then liste, e.s = e.unter50, "gescheitert" end
     if liste == nil then return end
     folgen(farmId, st, d, liste)
+    if e.id ~= "stichtag" then
+        B.post.brief(farmId, st, { key = "hw_bank_gr_post_pruefung" })
+        HW.notify(farmId, "fenster", "hw_bank_gr_post_pruefung")
+        return
+    end
     B.post.brief(farmId, st, { key = "hw_bank_gr_post_" .. e.s })
     HW.notify(farmId, "fenster", "hw_bank_gr_verfehlt")
-    if e.id == "stichtag" then D.meldeAlle(farmId, false) end
+    D.meldeAlle(farmId, false)
+end
+
+D.verfehltStichtag = verfehlt
+
+-- Nachfrist: je Einnahmen-Ziel festhalten, was noch neu zu verdienen ist (Fehlendes mal Faktor)
+local function nachfristBeginn(farmId, st, d, e)
+    for _, k in ipairs(e.k) do
+        if k.id == "einnahmen" and e.nachfrist.faktor ~= nil then
+            local ist, soll = D.kritStand(farmId, st, d, e, k, true)
+            k.rest = math.max(0, soll - ist) * e.nachfrist.faktor
+        end
+    end
+    e.s, e.q = "nachfrist", {}
+    B.post.brief(farmId, st, { key = "hw_bank_gr_post_nachfrist", e.nachfrist.monate })
+    HW.notify(farmId, "fenster", "hw_bank_gr_nachfrist", e.nachfrist.monate)
 end
 
 -- jetzt = abrechnen, auch ohne Nachfrist (Hoechstdauer)
@@ -262,24 +324,27 @@ local function etappe(farmId, st, d, e, aktiv, jetzt)
     if alle and (amStichtag or (e.s == "nachfrist" and aktiv)) then
         erfuellt(farmId, st, d, e)
     elseif amStichtag then
-        if not jetzt and e.s == "offen" and e.nachfrist ~= nil and tief >= e.nachfrist.ab then
-            e.s = "nachfrist"
-            B.post.brief(farmId, st, { key = "hw_bank_gr_post_nachfrist", e.nachfrist.monate })
-            HW.notify(farmId, "fenster", "hw_bank_gr_nachfrist", e.nachfrist.monate)
+        -- ob es "knapp" war, entscheidet beim Besitz der heutige Stand (spaet gekauft ist nicht verfehlt)
+        local _, heute = D.etappeStand(farmId, st, d, e, true)
+        if not jetzt and e.s == "offen" and e.nachfrist ~= nil and heute >= e.nachfrist.ab then
+            nachfristBeginn(farmId, st, d, e)
         else
-            verfehlt(farmId, st, d, e, tief)
+            verfehlt(farmId, st, d, e, e.s == "offen" and math.max(tief, heute) or tief)
         end
-        HW.log(B.ID, string.format("Hof %d: Startpaket, Etappe %s nach %d Monaten: %s (schwaechstes Kriterium %d %%)",
+        HW.log(B.ID, string.format("Hof %d: Startpaket, Etappe %s nach %d Monaten: %s (schwaechstes Ziel %d %%)",
             farmId, tostring(e.id), d.aktiv, e.s, tief))
     elseif aktiv and e.id == "stichtag" then
         -- Erinnerung bei halber Zeit sowie 6 und 3 Monate vor dem Ende
         local rest = D.frist(e) - d.aktiv
         local halb = d.aktiv >= math.floor(e.nach / 2) and not e.halb
+        local sechs = rest <= 6 and not e.sechs and e.nach > 12
         local drei = rest <= 3 and not e.drei
-        if halb or drei then
-            e.halb, e.drei = e.halb or halb, e.drei or drei
-            local key = drei and "hw_bank_gr_post_drei" or "hw_bank_gr_post_erinnerung"
-            B.post.brief(farmId, st, drei and { key = key, rest } or { key = key, rest, tief })
+        if halb or sechs or drei then
+            e.halb, e.sechs, e.drei = e.halb or halb, e.sechs or sechs, e.drei or drei
+            local brief = { key = "hw_bank_gr_post_erinnerung", rest, tief }
+            if drei then brief = { key = "hw_bank_gr_post_drei", rest }
+            elseif sechs then brief = { key = "hw_bank_gr_post_sechs", rest } end
+            B.post.brief(farmId, st, brief)
             HW.sammel(farmId, "hw_bank_gr_s_erinnerung", rest)
         end
     end
@@ -293,6 +358,7 @@ function D.monat(farmId, st, monat, aktiv)
     if aktiv then
         d.aktiv = d.aktiv + 1
         D.buchen(farmId, st, d)
+        D.mutBuchen(d, monat)
     end
     d.pm = {}
     -- Uhr anhalten hilft nicht: nach der doppelten Frist in Spielmonaten wird nach Stand abgerechnet
@@ -310,6 +376,8 @@ function D.monat(farmId, st, monat, aktiv)
     end
     for _, e in ipairs(d.et) do
         if offen(e) and d.stand == "offen" then
+            -- die Mutkarte zaehlt am Vertragsende, vor den Folgen (ein Erlass soll noch wirken)
+            if e.id == "stichtag" and (jetzt or (aktiv and d.aktiv >= e.nach)) then D.mutAbrechnen(farmId, st, d) end
             etappe(farmId, st, d, e, aktiv, jetzt and e.id == "stichtag")
             -- der Stichtag beendet das Paket
             if e.id == "stichtag" and not offen(e) then

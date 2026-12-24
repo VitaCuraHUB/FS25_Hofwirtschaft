@@ -1,5 +1,7 @@
--- FS25_Hofwirtschaft - Bank: Abschnitt "Startpaket" (Angebot, Vertrag in Zeilen, Fortschritt, Insolvenz).
--- Alle Zahlen kommen aus den Daten (BankPakete.lua) bzw. aus dem Vertrag des Hofs.
+-- FS25_Hofwirtschaft - Bank: Abschnitt "Startpaket" (Angebot, Fortschritt, Insolvenz). Alle Zahlen kommen aus den
+-- Daten (BankPakete.lua) bzw. aus dem Vertrag des Hofs.
+-- Reihenfolge der Wahl: Wer bist du (ein Eintrag je Gesicht) -> Wie gross (Knopf) -> Was versprichst du (Fragen)
+-- -> Vertrag und Rueckfrage (Text der Bestaetigung).
 -- UNGETESTET im Spiel: alles hier.
 
 local B = HWBank
@@ -30,7 +32,7 @@ end
 -- "60.000 bis 90.000 Strafe, je nach euren Einnahmen" bzw. der feste Betrag
 function D.strafZelle(x)
     if x == nil then return "hw_bank_gr_f_keine" end
-    if x.best == nil then return { key = "hw_bank_gr_f_strafe", { geld = x.betrag } } end
+    if x.best == nil or (x.hoechstens or 0) <= x.betrag then return { key = "hw_bank_gr_f_strafe", { geld = x.betrag } } end
     return { key = "hw_bank_gr_f_spanne", { geld = x.betrag }, { geld = x.hoechstens } }
 end
 
@@ -54,107 +56,159 @@ local function etappe(etappen, id)
     return nil
 end
 
--- ------------------------------------------------------------------ Angebot
+local function hatGesicht(def, sp)
+    for _, x in ipairs(def.schwerpunkte or { "alle" }) do
+        if x == sp then return true end
+    end
+    return false
+end
 
-local function versprechen(zeilen, def, sps)
-    zeilen[#zeilen + 1] = { text = { key = "hw_bank_gr_kopf_versprechen", def.frist }, kopf = true }
-    for _, sp in ipairs(sps) do
-        local e = etappe(def.etappen[sp], "stichtag")
-        for _, k in ipairs((e and e.k) or {}) do
-            zeilen[#zeilen + 1] = { text = #sps > 1 and ("hw_bank_gr_sp_" .. sp) or "hw_bank_gr_z_pflicht", w = mitAllein(k) }
+-- ------------------------------------------------------------------ Vertrag und Knopf
+
+-- der Vertrag als Text der Rueckfrage
+local function vertragsText(def, sp)
+    local e = etappe(def.etappen[sp], "stichtag")
+    local betrag = D.euro(def.betrag)
+    local zins = D.zinsVon(def)
+    local x = preisStrafe(folge(e.verfehlt, "strafe"))
+    local erlass = folge(e.geschafft, "schuldErlass")
+    local key = def.vorzeitig == "verfehlt" and "hw_bank_gr_vertrag_hart" or "hw_bank_gr_vertrag"
+    local teile = { key = key,
+        { geld = betrag }, { geld = B.finanz.zinsMonat(betrag, zins) }, { geld = Q.rate(betrag, zins, def.laufzeit) },
+        def.frist, { geld = erlass ~= nil and D.euro(erlass.betrag) or 0 }, D.strafZelle(x) }
+    if def.vorzeitig ~= "verfehlt" then
+        teile[#teile + 1] = { geld = D.euro(def.gebuehrHalb) }
+    end
+    return teile
+end
+
+local function mutFrage(def)
+    local werte, texte = { "keine" }, { "hw_bank_gr_mut_keine" }
+    for _, k in ipairs(D.mutKarten()) do
+        if k[def.id] ~= nil then
+            werte[#werte + 1] = k.id
+            local m = D.mutNeu(k.id, def.id, D.euro(def.betrag))
+            local wert = (k.id == "winterfest" or k.id == "schuldenbremse") and { geld = m.wert } or tostring(m.wert)
+            texte[#texte + 1] = { key = "hw_bank_gr_mutz_" .. k.id, wert }
         end
     end
-    local n = math.min(def.waehle or 0, #(def.liste or {}))
-    if n > 0 then
-        zeilen[#zeilen + 1] = { text = { key = "hw_bank_gr_kopf_waehlen", n }, kopf = true }
-        for _, k in ipairs(def.liste) do zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_waehlbar", w = mitAllein(k) } end
+    if #werte == 1 then return nil end
+    return { name = "mut", titel = "hw_bank_gr_wahl_mut", werte = werte, texte = texte }
+end
+
+local function knopf(def, sp, p)
+    local liste = D.liste(def, sp)
+    local wahl, werte, namen = {}, {}, {}
+    for i, k in ipairs(liste) do werte[i], namen[i] = D.kritName(k), zielText(k) end
+    for i = 1, math.min(def.waehle or 0, #liste) do
+        wahl[#wahl + 1] = { name = "v" .. i, titel = "hw_bank_gr_wahl_v", werte = werte, texte = namen }
     end
-    for _, sp in ipairs(sps) do
-        for _, e in ipairs(def.etappen[sp] or {}) do
-            local zins = folge(e.verfehlt, "zins")
-            if e.id ~= "stichtag" then
-                for _, k in ipairs(e.k) do
-                    zeilen[#zeilen + 1] = { text = { key = "hw_bank_gr_z_pruefung", e.nach },
-                        w = { key = "hw_bank_gr_pruefung_wert", zielText(k), tostring(zins ~= nil and zins.plus or 0) } }
-                end
+    wahl[#wahl + 1] = mutFrage(def)
+    return { name = "gr_waehlen", titel = "hw_bank_gr_btn_" .. def.id,
+        args = { paket = def.id, schwerpunkt = sp ~= "alle" and sp or nil }, wahl = #wahl > 0 and wahl or nil,
+        confirm = true, recht = "TRANSFER_MONEY", aus = not D.freigegeben(def, p) and "hw_bank_gr_spaeter" or nil,
+        folge = vertragsText(def, sp) }
+end
+
+-- ------------------------------------------------------------------ Angebot
+
+-- die Zeilen einer Groesse bei diesem Gesicht
+local function groesse(zeilen, def, sp)
+    local betrag = D.euro(def.betrag)
+    local zins = D.zinsVon(def)
+    local e = etappe(def.etappen[sp], "stichtag")
+    zeilen[#zeilen + 1] = { text = { key = "hw_bank_gr_kopf_" .. def.id, { geld = betrag }, def.frist }, kopf = true }
+    for _, v in ipairs(def.etappen[sp]) do
+        if v.id ~= "stichtag" then
+            for _, k in ipairs(v.k) do
+                zeilen[#zeilen + 1] = { text = { key = "hw_bank_gr_z_pruefung", v.nach }, w = mitAllein(k) }
             end
         end
     end
-end
-
-local function folgenZeilen(zeilen, def, sp)
-    local e = etappe(def.etappen[sp], "stichtag")
-    if e == nil then return end
-    zeilen[#zeilen + 1] = { text = "hw_bank_gr_kopf_folgen", kopf = true }
+    for _, k in ipairs(e.k) do zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_pflicht", w = mitAllein(k) } end
+    local liste = D.liste(def, sp)
+    local n = math.min(def.waehle or 0, #liste)
+    for _, k in ipairs(liste) do
+        zeilen[#zeilen + 1] = { text = { key = "hw_bank_gr_z_waehlbar", n }, w = zielText(k) }
+    end
+    zeilen[#zeilen + 1] = { text = { key = "hw_bank_gr_z_pause", def.pause }, w = { geld = B.finanz.zinsMonat(betrag, zins) } }
+    zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_rate", w = { geld = Q.rate(betrag, zins, def.laufzeit) } }
     local erlass = folge(e.geschafft, "schuldErlass")
     if erlass ~= nil then
         zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_geschafft", w = { key = "hw_bank_gr_erlass", { geld = D.euro(erlass.betrag) } } }
     end
-    if e.nachfrist ~= nil then
-        zeilen[#zeilen + 1] = { text = { key = "hw_bank_gr_z_knapp", e.nachfrist.ab },
-            w = { key = "hw_bank_gr_mehr_zeit", e.nachfrist.monate } }
-    end
-    local x = preisStrafe(folge(e.verfehlt, "strafe"))
-    zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_sonst", w = D.strafZelle(x) }
-    if x ~= nil then zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_raten", w = tostring(x.raten or 1) } end
-    local zins = folge(e.verfehlt, "zins")
-    if zins ~= nil then zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_zinsplus", w = { key = "hw_bank_gr_f_zins", tostring(zins.plus) } } end
-    local plan = folge(e.unter50, "rueckzahlplan")
+    zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_sonst", w = D.strafZelle(preisStrafe(folge(e.verfehlt, "strafe"))) }
+    local plan = folge(e.verfehlt, "rueckzahlplan") or folge(e.unter50, "rueckzahlplan")
     if plan ~= nil then
-        zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_unter50",
-            w = { key = "hw_bank_gr_zurueck", tostring(plan.anteilRestschuld), plan.monate } }
+        local key = folge(e.verfehlt, "rueckzahlplan") ~= nil and "hw_bank_gr_z_dazu" or "hw_bank_gr_z_unter50"
+        zeilen[#zeilen + 1] = { text = key, w = { key = "hw_bank_gr_zurueck", tostring(plan.anteilRestschuld), plan.monate } }
     end
-    zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_pfand", w = "hw_bank_gr_pfand_text" }
-    local spaet = def.gebuehrSpaet ~= nil and { geld = D.euro(def.gebuehrSpaet) } or "hw_bank_gr_volle_strafe"
-    zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_ausstieg",
-        w = { key = "hw_bank_gr_ausstieg", { geld = D.euro(def.gebuehrHalb) }, spaet } }
-    zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_waehrend", w = "hw_bank_gr_keine_ueberweisung" }
+    local zusatz = folge(e.verfehlt, "zusatzrate")
+    if zusatz ~= nil then
+        zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_dazu",
+            w = { key = "hw_bank_gr_zusatz", tostring(zusatz.prozent), { geld = D.euro(zusatz.freibetrag) }, zusatz.monate } }
+    end
+    if def.vorzeitig ~= "verfehlt" then
+        local spaet = def.gebuehrSpaet ~= nil and { geld = D.euro(def.gebuehrSpaet) } or "hw_bank_gr_volle_strafe"
+        zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_ausstieg", w = { key = "hw_bank_gr_ausstieg", { geld = D.euro(def.gebuehrHalb) }, spaet } }
+    end
 end
 
-local function angebot(def, p)
-    local betrag = D.euro(def.betrag)
-    local zins = D.zinsVon(def)
-    local zeilen = {
-        { text = "hw_bank_gr_z_sofort", w = { geld = betrag } },
-        { text = "hw_bank_gr_z_zins", w = B.prozent(zins) .. " %" },
-        { text = { key = "hw_bank_gr_z_pause", def.pause }, w = { geld = B.finanz.zinsMonat(betrag, zins) } },
-        { text = "hw_bank_gr_z_rate", w = { geld = Q.rate(betrag, zins, def.laufzeit) } },
-    }
-    local sps = def.schwerpunkte or { "alle" }
-    if def.schwerpunkte ~= nil then
-        zeilen[#zeilen + 1] = { text = "hw_bank_gr_kopf_schwerpunkt", kopf = true }
-        for _, sp in ipairs(sps) do zeilen[#zeilen + 1] = { text = "hw_bank_gr_sp_" .. sp, w = "hw_bank_gr_erkl_" .. sp } end
+local function regelZeilen(zeilen)
+    zeilen[#zeilen + 1] = { text = "hw_bank_gr_kopf_regeln", kopf = true }
+    for _, key in ipairs({ "besitz", "knapp", "pfand", "insolvenz", "frueher", "geld" }) do
+        zeilen[#zeilen + 1] = { text = "hw_bank_gr_r_" .. key, w = "hw_bank_gr_rt_" .. key }
     end
-    versprechen(zeilen, def, sps)
-    folgenZeilen(zeilen, def, sps[1])
-
-    local x = preisStrafe(D.strafEintrag(def.etappen[sps[1]]))
-    local strafe = D.strafZelle(x)
-    local titel = { key = "hw_bank_gr_paket_" .. def.id, { geld = betrag } }
-    -- je Schwerpunkt ein Knopf mit seinen Fragen
-    local aktionen = {}
-    for _, sp in ipairs(sps) do
-        local liste = D.liste(def, sp)
-        local wahl, werte, namen = {}, {}, {}
-        for i, k in ipairs(liste) do werte[i], namen[i] = D.kritName(k), zielText(k) end
-        for i = 1, math.min(def.waehle or 0, #liste) do
-            wahl[i] = { name = "v" .. i, titel = "hw_bank_gr_wahl_v", werte = werte, texte = namen }
+    local karten = D.mutKarten()
+    if #karten > 0 then
+        zeilen[#zeilen + 1] = { text = "hw_bank_gr_kopf_mut", kopf = true }
+        for _, k in ipairs(karten) do
+            local function w(g)
+                local m = D.mutNeu(k.id, g, D.euro(150000))
+                if k.id == "schuldenbremse" then return tostring(k[g]) end
+                if k.id == "winterfest" then return { geld = m.wert } end
+                return tostring(m.wert)
+            end
+            zeilen[#zeilen + 1] = { text = "hw_bank_gr_mut_" .. k.id,
+                w = { key = "hw_bank_gr_mutr_" .. k.id, w("klein"), w("mittel"), w("gross") } }
         end
-        aktionen[#aktionen + 1] = { name = "gr_waehlen",
-            titel = def.schwerpunkte ~= nil and ("hw_bank_gr_btn_" .. sp) or "hw_bank_gr_btn",
-            args = { paket = def.id, schwerpunkt = sp ~= "alle" and sp or nil }, wahl = #wahl > 0 and wahl or nil,
-            confirm = true, recht = "TRANSFER_MONEY", aus = not D.freigegeben(def, p) and "hw_bank_gr_spaeter" or nil,
-            folge = { key = "hw_bank_gr_folge_ziel", titel, def.frist, strafe } }
+        local m = B.MUTKARTEN
+        zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_geschafft",
+            w = { key = "hw_bank_gr_mut_bonus", { geld = D.euro(m.belohnung.klein) }, { geld = D.euro(m.belohnung.mittel) },
+                { geld = D.euro(m.belohnung.gross) } } }
+        zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_gebrochen",
+            w = { key = "hw_bank_gr_mut_strafe", { geld = D.euro(m.strafe.klein) }, { geld = D.euro(m.strafe.mittel) },
+                { geld = D.euro(m.strafe.gross) }, m.raten } }
     end
-    local kurz = x ~= nil and { key = "hw_bank_gr_kurz", def.frist, { geld = x.betrag } } or { key = "hw_bank_gr_ziel_nach", def.frist }
-    return { titel, kurz, "hw_bank_gr_text", eintrag = true, zeilen = zeilen, aktionen = aktionen }
+end
+
+local function gesicht(sp, p)
+    local zeilen, aktionen = {}, {}
+    for _, def in ipairs(B.PAKETE) do
+        if hatGesicht(def, sp) then
+            groesse(zeilen, def, sp)
+            aktionen[#aktionen + 1] = knopf(def, sp, p)
+        end
+    end
+    if #aktionen == 0 then return nil end
+    regelZeilen(zeilen)
+    return { "hw_bank_gr_sp_" .. sp, "hw_bank_gr_zaehlt_" .. sp, "hw_bank_gr_erkl_" .. sp,
+        eintrag = true, zeilen = zeilen, aktionen = aktionen }
+end
+
+local function normal()
+    return { "hw_bank_gr_normal", "hw_bank_gr_normal_kurz", "hw_bank_gr_normal_text", eintrag = true,
+        zeilen = { { text = "hw_bank_gr_z_hilfe", w = { key = "hw_bank_gr_standard",
+            { geld = D.euro(B.GRUENDER_REGELN.standardDarlehen) }, { geld = D.euro(B.GRUENDER_REGELN.standardMaschinen) } } } },
+        aktionen = { { name = "gr_normal", titel = "hw_bank_gr_btn_normal", args = {}, confirm = true,
+            recht = "TRANSFER_MONEY", folge = "hw_bank_gr_folge_normal" } } }
 end
 
 -- ------------------------------------------------------------------ Fortschritt
 
 -- Hochrechnung bis zum Stichtag (nur Werte, die sich ueber 12 Monate summieren)
 local function hochrechnung(d, e, k, ist)
-    if (k.id ~= "einnahmen" and k.id ~= "auftraege") or d.aktiv < 1 then return nil end
+    if k.id ~= "einnahmen" or d.aktiv < 1 or e.s == "nachfrist" then return nil end
     return round(ist / math.min(d.aktiv, 12) * math.min(e.nach, 12))
 end
 
@@ -176,23 +230,23 @@ local function etappeZeilen(zeilen, farmId, st, d, e)
     zeilen[#zeilen + 1] = { text = { key = kopf, rest }, kopf = true }
     local alle = true
     for _, k in ipairs(e.k) do
-        local soll = D.soll(d, k)
-        local ist, ok = D.messen(farmId, st, d, k, soll)
+        local ist, soll, ok = D.kritStand(farmId, st, d, e, k)
         alle = alle and ok
-        zeilen[#zeilen + 1] = { text = "hw_bank_gr_k_" .. D.kritName(k),
-            w = { key = "hw_bank_gr_von", zahl(k, ist), zahl(k, soll), D.wort(d, e, k, ist, soll) } }
-        if k.id == "einnahmen" and d.aktiv < 12 then
+        local text = "hw_bank_gr_k_" .. D.kritName(k)
+        if e.s == "nachfrist" and k.rest ~= nil then text = { key = "hw_bank_gr_k_neu", "hw_bank_gr_k_" .. D.kritName(k) } end
+        zeilen[#zeilen + 1] = { text = text, w = { key = "hw_bank_gr_von", zahl(k, ist), zahl(k, soll), D.wort(d, e, k, ist, soll) } }
+        if k.id == "einnahmen" and e.s ~= "nachfrist" and d.aktiv < 12 then
             zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_bisher", w = { key = "hw_bank_gr_bisher", zahl(k, ist), d.aktiv } }
         end
         local hoch = hochrechnung(d, e, k, ist)
         if hoch ~= nil then zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_tempo", w = { key = "hw_bank_gr_etwa", zahl(k, hoch) } } end
     end
-    if e.id == "stichtag" and d.aktiv >= math.floor(e.nach / 2) then
+    if e.id == "stichtag" and e.s ~= "nachfrist" and d.aktiv >= math.floor(e.nach / 2) then
         zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_heute", w = alle and "hw_bank_gr_w_geschafft" or "hw_bank_gr_w_nicht" }
     end
     if e.id == "stichtag" then
         local erlass = folge(e.geschafft, "schuldErlass")
-        if erlass ~= nil then
+        if erlass ~= nil and e.s ~= "nachfrist" then
             zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_geschafft", w = { key = "hw_bank_gr_erlass", { geld = erlass.betrag } } }
         end
         local x = D.strafEintrag(d.et)
@@ -201,6 +255,20 @@ local function etappeZeilen(zeilen, farmId, st, d, e)
                 w = { key = "hw_bank_gr_strafe_heute", { geld = D.strafHoehe(d, x) }, { geld = x.betrag } } }
         end
     end
+end
+
+local function mutZeile(zeilen, farmId, d)
+    local k = d.mutkarte
+    if k == nil then return end
+    local w
+    if k.s == "offen" then
+        local ist = D.mutStand(farmId, d)
+        local geld = k.id == "winterfest" or k.id == "schuldenbremse"
+        w = { key = "hw_bank_gr_mut_von", geld and { geld = ist } or tostring(ist), geld and { geld = k.wert } or tostring(k.wert) }
+    else
+        w = k.s == "ok" and "hw_bank_gr_w_geschafft" or "hw_bank_gr_w_nicht"
+    end
+    zeilen[#zeilen + 1] = { text = "hw_bank_gr_mut_" .. k.id, w = w }
 end
 
 local function fortschritt(farmId, st, d)
@@ -212,7 +280,9 @@ local function fortschritt(farmId, st, d)
             { text = { key = "hw_bank_gr_z_insolvenz", math.max(0, r.insolvenzMonate - d.ins.monate) }, kopf = true },
             { text = "hw_bank_gr_z_gezahlt", w = { key = "hw_bank_gr_gezahlt_von", { geld = d.ins.bezahlt }, { geld = d.ins.schuld } } },
             { text = "hw_bank_gr_z_pfaendung",
-                w = { key = "hw_bank_gr_pfaendung", tostring(r.insolvenzAnteil), { geld = D.euro(r.insolvenzFreibetrag) } } },
+                w = { key = "hw_bank_gr_pfaendung", tostring(r.insolvenzAnteil), { geld = D.euro(r.insolvenzJahr) } } },
+            { text = "hw_bank_gr_z_jahreskonto", w = { geld = math.max(0, (d.ins.jahr or 0) + (d.ins.ein or 0) - (d.ins.aus or 0)) } },
+            { text = "hw_bank_gr_z_offen", w = { geld = d.ins.offen or 0 } },
         }
     end
     local zeilen = {}
@@ -223,6 +293,7 @@ local function fortschritt(farmId, st, d)
             zeilen[#zeilen + 1] = { text = "hw_bank_gr_ende_" .. e.s }
         end
     end
+    mutZeile(zeilen, farmId, d)
     return zeilen
 end
 
@@ -237,9 +308,10 @@ function D.zeilen(farmId)
     local rows = {
         { text = "hw_bank_gr_waehlbar", w = { key = "hw_bank_fin_monate", B.gruender.wahlRest(farmId, st, p) } },
         { text = "hw_bank_gr_frage", w = { key = "hw_bank_gr_du_hast", { geld = round(B.kontostand(farmId)) } } },
-        { text = "hw_bank_gr_z_standard", w = "hw_bank_gr_standard" },
         { text = "hw_bank_gr_z_jahr", w = "hw_bank_gr_jahr" },
+        { text = "hw_bank_gr_z_ruhig", w = "hw_bank_gr_ruhig" },
+        normal(),
     }
-    for _, def in ipairs(B.PAKETE) do rows[#rows + 1] = angebot(def, p) end
+    for _, sp in ipairs(B.GESICHTER) do rows[#rows + 1] = gesicht(sp, p) end
     return rows
 end

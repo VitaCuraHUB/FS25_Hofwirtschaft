@@ -7,17 +7,19 @@ local land, maschine, monate, sauber = Gr.land, Gr.maschine, Gr.monate, Gr.saube
 -- ------------------------------------------------------------------ Auswahl aus den Daten
 setup()
 local z = D.zeilen(1)
-T.eq(#z, 7, "Frist, Frage, Standard, Jahr und drei Pakete")
-T.eq(z[3].w, "hw_bank_gr_standard", "Standard genannt")
-for _ = 1, 3 do table.remove(z, 2) end
-T.eq(z[2][1][1].geld, 100000, "Betrag aus den Daten")
-T.eq(#z[2].aktionen, 1, "ohne Schwerpunkte ein Knopf"); T.eq(#z[3].aktionen, 2, "je Schwerpunkt ein Knopf")
-T.eq(z[3].aktionen[2].args.schwerpunkt, "milch", "mit Schwerpunkt")
-T.eq(z[3].aktionen[2].wahl[1].name, "v1", "eine Frage je Versprechen")
-T.eq(table.concat(z[3].aktionen[2].wahl[1].werte, " "), "tiere_COW tiere_PIG_SHEEP auftraege", "Liste nach Schwerpunkt gefiltert")
-T.eq(#z[4].aktionen[1].wahl, 2, "waehle 2")
-T.ok(z[2].aktionen[1].confirm, "mit Rueckfrage")
-T.eq(z[4].aktionen[1].aus, "hw_bank_gr_spaeter", "nicht freigegeben: grau")
+T.eq(#z, 8, "vier Hinweise, Normal starten, drei Gesichter")
+T.eq(z[5].aktionen[1].name, "gr_normal", "Normal starten zuerst")
+T.eq(z[6][1], "hw_bank_gr_sp_alle", "Gesicht"); T.eq(#z[6].aktionen, 2, "je Groesse ein Knopf")
+T.eq(z[6].aktionen[1].titel, "hw_bank_gr_btn_klein", "klein")
+T.eq(z[8][1], "hw_bank_gr_sp_milch", "Milch"); T.eq(z[8].aktionen[1].args.schwerpunkt, "milch", "mit Schwerpunkt")
+T.eq(z[8].aktionen[1].wahl[1].name, "v1", "eine Frage je Versprechen")
+T.eq(table.concat(z[8].aktionen[1].wahl[1].werte, " "), "tiere_COW tiere_PIG_SHEEP auftraege", "Liste nach Schwerpunkt gefiltert")
+local frage = z[8].aktionen[1].wahl[2]
+T.eq(frage.name, "mut", "als letzte Frage die Mutkarte"); T.eq(frage.werte[1], "keine", "ueberspringbar")
+T.eq(table.concat(frage.werte, " "), "keine winterfest alterFreund schuldenbremse", "ohne Auftragsbuch nur diese")
+T.eq(#z[6].aktionen[2].wahl, 3, "gross: zwei Karten und Mutkarte")
+T.ok(z[6].aktionen[1].confirm, "mit Rueckfrage")
+T.eq(z[6].aktionen[2].aus, "hw_bank_gr_spaeter", "nicht freigegeben: grau")
 sauber("Auswahl")
 
 -- ------------------------------------------------------------------ Waehlen: Rechte, Eingaben, einmalig, alter Hof
@@ -45,7 +47,7 @@ T.eq(#D.zeilen(1), 0, "bestehender Hof bekommt nichts"); T.ok(not waehle("klein"
 
 -- ------------------------------------------------------------------ Wahlfenster: 3 aktive Monate
 setup()
-monate(2); T.eq(#D.zeilen(1), 7, "im dritten Monat noch waehlbar")
+monate(2); T.eq(#D.zeilen(1), 8, "im dritten Monat noch waehlbar")
 monate(1); T.eq(#D.zeilen(1), 0, "danach nicht mehr"); T.ok(not waehle("klein"), "auch der Server nicht")
 T.eq(B.gruender.wahlRest(1, st, A.p()), 0, "Fenster zu")
 T.ok(B.gruender.boden(1, st, A.p()) ~= nil, "die Starthilfe des Gruenderjahrs bleibt")
@@ -175,7 +177,7 @@ T.eq(#st.fz, 1, "Hof 1 unveraendert")
 
 -- ------------------------------------------------------------------ die echten Daten sind vollstaendig (ohne Zahlen zu pruefen)
 setup({ echt = true })
-T.eq(#D.zeilen(1), #B.PAKETE + 4, "alle Pakete werden angeboten")
+T.eq(#D.zeilen(1), #B.GESICHTER + 5, "jedes Gesicht wird angeboten")
 sauber("echte Auswahl")
 for _, def in ipairs(B.PAKETE) do
     for _, sp in ipairs(def.schwerpunkte or { "alle" }) do
@@ -189,7 +191,7 @@ for _, def in ipairs(B.PAKETE) do
             for _, k in ipairs(e.k) do T.ok(D.KRITERIEN[k.id] ~= nil, "Kriterium bekannt: " .. tostring(k.id)) end
             for _, name in ipairs({ "geschafft", "verfehlt", "unter50" }) do
                 for _, x in ipairs(e[name] or {}) do
-                    T.ok(({ schuldErlass = 1, strafe = 1, zins = 1, eintragBankakte = 1, rueckzahlplan = 1 })[x.art] ~= nil, "Folge bekannt")
+                    T.ok(({ schuldErlass = 1, strafe = 1, zins = 1, eintragBankakte = 1, rueckzahlplan = 1, zusatzrate = 1 })[x.art] ~= nil, "Folge bekannt")
                 end
             end
             stichtag = stichtag or e.id == "stichtag"

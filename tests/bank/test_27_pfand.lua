@@ -79,17 +79,26 @@ T.ok(not waehle("klein"), "nie wieder ein Paket")
 local rest = darl().ins.schuld
 Stub.save(); setup({ keepFiles = true, welt = "alt" })
 T.eq(darl().stand, "insolvent", "geladen"); T.eq(darl().ins.schuld, rest, "Schuld geladen")
-Gr.buche(25000, "harvestIncome")
+-- Jahreskonto: je 12 aktive Monate alles ueber 96.000, Zukauf abgezogen
+Gr.buche(120000, "harvestIncome"); Gr.buche(-4000, "newAnimalsCost")
+monate(11)
+T.eq(darl().ins.bezahlt, 0, "erst nach einem Jahr")
+f1.money = 1000
 monate(1)
-T.eq(darl().ins.bezahlt, 10000, "Haelfte ueber 5.000"); T.eq(darl().ins.monate, 1, "ein Monat")
-Gr.buche(4000, "soldMilk"); monate(1)
-T.eq(darl().ins.bezahlt, 10000, "unter dem Freibetrag nichts")
-darl().ins.monate = 35
+T.eq(darl().ins.bezahlt, 1000, "eingezogen, was da ist"); T.eq(darl().ins.offen, math.min(19000, darl().ins.offen), "Rest offen")
+T.ok(darl().ins.offen > 0, "nichts verfaellt"); T.ok(brief("hw_bank_gr_post_jahr") ~= nil, "Brief")
+f1.money = 100000
 monate(1)
-T.eq(darl().stand, "befreit", "nach 36 aktiven Monaten frei"); T.ok(brief("hw_bank_gr_post_befreit") ~= nil, "Brief")
+T.eq(darl().ins.bezahlt, math.min(20000, rest), "das Offene kommt nach")
+darl().ins.schuld, darl().ins.bezahlt, darl().ins.monate, darl().ins.offen = 50000, 0, 35, 9000
+f1.money = 2000
+monate(1)
+T.eq(darl().stand, "insolvent", "nach 36 Monaten noch offen: bleibt"); T.eq(darl().ins.offen, 7000, "Rest")
+f1.money = 100000; monate(1)
+T.eq(darl().stand, "befreit", "dann frei"); T.ok(brief("hw_bank_gr_post_befreit") ~= nil, "Brief")
 T.ok(not B.akte.sperre(st), "Sperre weg"); T.ok(not D.offeneSache(st), "frei")
 T.ok(not waehle("klein"), "auch danach kein Paket")
 -- frueher frei, wenn alles bezahlt ist
-darl().stand, darl().ins = "insolvent", { schuld = 3000, bezahlt = 0, monate = 0, ein = 0 }
-Gr.buche(50000, "harvestIncome"); monate(1)
+darl().stand, darl().ins = "insolvent", { schuld = 3000, bezahlt = 0, monate = 11, ein = 0, aus = 0, jahr = 0, offen = 0 }
+Gr.buche(150000, "harvestIncome"); monate(1)
 T.eq(darl().stand, "befreit", "alles bezahlt"); T.eq(darl().ins.bezahlt, 3000, "nicht mehr als die Schuld")

@@ -559,6 +559,7 @@ function F.sonder(farmId, id, betrag, connection)
     end
     -- die Zahlung tilgt zuerst den Rueckstand (samt Zinsanteil), dann die Restsumme
     local gebucht = B.verzug.bezahle(farmId, f, betrag)
+    if (f.gr or 0) == 1 and gebucht > 0 then B.darlehen.mutSonder(farmId, math.min(gebucht, f.rest)) end
     if gebucht <= 0 then
         HW.log(B.ID, string.format("Hof %d: Sondertilgung %d auf Finanzierung %d nicht buchbar - Restsumme bleibt", farmId, betrag, f.id))
         HW.notifyTo(connection, farmId, "hinweis", "hw_bank_fin_fehler")
@@ -738,6 +739,10 @@ function F.zeilen(farmId)
         if gebuehr > 0 then
             aktionen[1].folge = { key = "hw_bank_gr_folge_ausstieg", { geld = f.rest }, { geld = gebuehr } }
             aktionen[1].aus = konto < f.rest + gebuehr and "hw_bankv_aus_geld" or nil
+        end
+        local paket = gr and B.darlehen.von(st) or nil
+        if paket ~= nil and paket.stand == "offen" and paket.vorzeitig == "verfehlt" then
+            aktionen[1].folge = { key = "hw_bank_gr_folge_verfehlt", { geld = f.rest } }
         end
         if #sonder > 0 then
             table.insert(aktionen, 1, { name = "fz_sonder", titel = "hw_bank_fin_btn_sonder", args = { id = f.id, stand = f.rest },

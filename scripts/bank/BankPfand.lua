@@ -2,10 +2,12 @@
 --   * Pfand: nach den Mahnungen (Stufe 4) holt die Bank je aktivem Monat mit Rueckstand auf einem Paketvertrag
 --     eine Sache: erst eine nicht finanzierte Maschine (nie das letzte Zugfahrzeug), dann Land (nie gepachtet,
 --     nie der Hofplatz, nie ein Feld mit eigenen Gebaeuden). Gebaeude und Tiere nimmt sie nicht.
---   * Ist nichts mehr zu holen: ein Monat Vorwarnung, dann Insolvenzverfahren. Alle Fahrzeuge gehen weg, der Hof
---     startet mit 25.000, von den Einnahmen ueber dem Freibetrag wird ein Anteil gepfaendet, nach 36 aktiven
---     Monaten (oder wenn alles bezahlt ist) ist man frei.
--- UNGETESTET im Spiel: alles hier (besonders Flaechen und Hofkredit).
+--   * Ist nichts mehr zu holen: ein Monat Vorwarnung, dann Insolvenzverfahren. Verwertet wird alles ausser dem
+--     Hofplatz (Fahrzeuge, Tiere, Gebaeude, Land, Silo-Inhalt, Paletten), der Hof startet mit 25.000.
+--     Jahreskonto: je 12 aktive Monate geht alles ueber dem Freibetrag an die Bank (Einnahmen minus Zukauf und
+--     Tierkauf); was nicht eingezogen werden konnte, bleibt offen. Nach 36 aktiven Monaten (und bezahltem Rest
+--     der Jahreskonten) ist man frei. Die offene Summe bleibt beim Spieler, auch wenn der Hof geloescht wird.
+-- UNGETESTET im Spiel: alles hier (besonders Flaechen, Gebaeude, Tiere, Silos und Hofkredit).
 
 local B = HWBank
 local D = B.darlehen
@@ -185,21 +187,129 @@ local function hofkrediteEnden(farmId)
     return summe
 end
 
-function D.insolvenz(farmId, st, d)
-    local eigene = {}
-    for _, v in pairs(g_currentMission.vehicleSystem.vehicles or {}) do
-        if v.ownerFarmId == farmId and HW.vehicles.verwertbar(v) then
-            if HW.vehicles.inUse(v) then return false end       -- naechsten Monat noch einmal
-            eigene[#eigene + 1] = v
+-- Ware im Lager zum Ankaufspreis (je Liter Grundpreis); das Lager ist danach leer
+local function wareWert(art, liter)
+    local preis = 0
+    pcall(function() preis = tonumber(g_fillTypeManager:getFillTypeByIndex(art).pricePerLiter) or 0 end)
+    return liter * preis
+end
+
+local function leereLager(o)
+    local lager, schon, summe = {}, {}, 0
+    local function nimm(s)
+        if type(s) == "table" and not schon[s] then
+            schon[s] = true
+            lager[#lager + 1] = s
         end
     end
-    local schuld, erloes = 0, 0
-    for _, f in ipairs(st.fz or {}) do schuld = schuld + f.rest end
-    for _, v in ipairs(eigene) do
-        local wert = round(HW.vehicles.valueOf(v) * regeln().pfandAnrechnung / 100)
+    for _, s in pairs((o.spec_silo ~= nil and o.spec_silo.storages) or {}) do nimm(s) end
+    if o.spec_husbandry ~= nil then nimm(o.spec_husbandry.storage) end
+    if o.spec_productionPoint ~= nil and o.spec_productionPoint.productionPoint ~= nil then
+        nimm(o.spec_productionPoint.productionPoint.storage)
+    end
+    for _, s in ipairs(lager) do
+        local arten = {}
+        for art, liter in pairs(s.fillLevels or {}) do
+            if type(liter) == "number" and liter > 0 then arten[art] = liter end
+        end
+        for art, liter in pairs(arten) do
+            if pcall(function() s:setFillLevel(0, art) end) then summe = summe + wareWert(art, liter) end
+        end
+    end
+    return summe
+end
+
+-- Tiere eines Stalls verkaufen (nur was danach wirklich weg ist, wird angerechnet)
+local function leereStall(o)
+    local summe = 0
+    pcall(function()
+        local system = o.spec_husbandryAnimals.clusterSystem
+        local weg = {}
+        for _, c in pairs(o:getClusters()) do
+            weg[#weg + 1] = c
+            summe = summe + (tonumber(c:getSellPrice()) or 0) * (tonumber(c.numAnimals) or 0)
+        end
+        for _, c in ipairs(weg) do system:addPendingRemoveCluster(c) end
+        system:updateNow()
+        if (o:getNumOfAnimals() or 0) > 0 then summe = 0 end
+    end)
+    return summe
+end
+
+local function aufHofplatz(o)
+    local id = o.farmlandId
+    if id == nil and o.rootNode ~= nil then
+        pcall(function()
+            local x, _, z = getWorldTranslation(o.rootNode)
+            id = g_farmlandManager:getFarmlandIdAtWorldPosition(x, z)
+        end)
+    end
+    local l = id ~= nil and g_farmlandManager:getFarmlandById(id) or nil
+    return l ~= nil and l.defaultFarmProperty == true
+end
+
+-- alles verwerten: Fahrzeuge und Paletten, Tiere, Silo-Inhalt, Gebaeude und Land (der Hofplatz bleibt).
+-- Liefert den Erloes fuer die Bank.
+local function verwerteAlles(farmId, fahrzeuge, paletten)
+    local anteil = regeln().pfandAnrechnung / 100
+    local erloes = 0
+    for _, v in ipairs(fahrzeuge) do
+        local wert = HW.vehicles.valueOf(v) * anteil
         HW.vehicles.freimachen(v)
         if HW.vehicles.remove(v) then erloes = erloes + wert end
     end
+    for _, v in ipairs(paletten) do
+        local wert = 0
+        pcall(function()
+            for i, unit in pairs(v.spec_fillUnit.fillUnits) do
+                wert = wert + wareWert(v:getFillUnitFillType(i), v:getFillUnitFillLevel(i))
+            end
+        end)
+        if HW.vehicles.remove(v) then erloes = erloes + wert end
+    end
+    local gebaeude = {}
+    D.gebaeude(farmId, function(o) gebaeude[#gebaeude + 1] = o end)
+    for _, o in ipairs(gebaeude) do
+        if o.spec_husbandryAnimals ~= nil then erloes = erloes + leereStall(o) end
+        erloes = erloes + leereLager(o)
+        if not aufHofplatz(o) then
+            local wert = 0
+            pcall(function() wert = (tonumber(o:getSellPrice()) or 0) * anteil end)
+            if pcall(function() o:delete() end) then erloes = erloes + wert end
+        end
+    end
+    local pacht, flaechen = D.pachtland(farmId), {}
+    pcall(function()
+        for _, l in pairs(g_farmlandManager:getFarmlands()) do
+            if g_farmlandManager:getFarmlandOwner(l.id) == farmId and not pacht[l.id] and not l.defaultFarmProperty then
+                flaechen[#flaechen + 1] = { id = l.id, preis = tonumber(l.price) or 0 }
+            end
+        end
+    end)
+    for _, l in ipairs(flaechen) do
+        if nimmLand(farmId, l) then erloes = erloes + l.preis * anteil end
+    end
+    return round(erloes)
+end
+
+function D.insolvenz(farmId, st, d)
+    local eigene, paletten = {}, {}
+    for _, v in pairs(g_currentMission.vehicleSystem.vehicles or {}) do
+        if v.ownerFarmId == farmId then
+            local palette = false
+            pcall(function() palette = HW.vehicles.istPalette(v) == true end)
+            if palette then
+                paletten[#paletten + 1] = v
+            elseif HW.vehicles.verwertbar(v) then
+                if HW.vehicles.inUse(v) then return false end       -- naechsten Monat noch einmal
+                eigene[#eigene + 1] = v
+            end
+        end
+    end
+    D.mutBrechen(farmId, st, d)
+    local schuld = 0
+    for _, f in ipairs(st.fz or {}) do schuld = schuld + f.rest end
+    local erloes = verwerteAlles(farmId, eigene, paletten)
     schuld = schuld + hofkrediteEnden(farmId)
     pcall(V.ausFestgeld, farmId, st, schuld)
     -- der Hof startet mit genau dem Neuanfangsgeld: was darueber liegt, geht an die Schuld, ein Minus kommt dazu
@@ -212,15 +322,20 @@ function D.insolvenz(farmId, st, d)
     for i = #(st.fz or {}), 1, -1 do B.finanz.schliessen(farmId, st, i, "ins Insolvenzverfahren", false) end
     st.dispo.bewilligt, st.dispo.rahmen, st.dispo.neu = false, 0, nil
     st.mahn.stufe, st.mahn.still = 0, false
-    d.stand, d.pleite, d.pm = "insolvent", nil, {}
-    d.ins = { schuld = schuld, bezahlt = 0, monate = 0, ein = 0 }
+    D.beginneVerfahren(d, schuld)
     B.akte.paketEintrag(farmId, st, regeln().neuanfangAkte)
-    HW.log(B.ID, string.format("Hof %d: Insolvenzverfahren, Schuld %d, %d Fahrzeuge verwertet (%d)", farmId, schuld, #eigene, erloes))
+    HW.log(B.ID, string.format("Hof %d: Insolvenzverfahren, Schuld %d, %d Fahrzeuge, verwertet fuer %d", farmId, schuld, #eigene, erloes))
     B.post.brief(farmId, st, { key = "hw_bank_gr_post_insolvenz", { geld = schuld }, { geld = start }, regeln().insolvenzMonate })
     HW.notify(farmId, "fenster", "hw_bank_gr_insolvent")
     D.meldeAlle(farmId, false)
     if schuld <= 0 then D.befreie(farmId, st, d) end
     return true
+end
+
+-- jahr = Einnahmen des laufenden Verfahrensjahrs, offen = festgestellt, aber noch nicht eingezogen
+function D.beginneVerfahren(d, schuld)
+    d.stand, d.pleite, d.pm = "insolvent", nil, {}
+    d.ins = { schuld = schuld, bezahlt = 0, monate = 0, ein = 0, aus = 0, jahr = 0, offen = 0 }
 end
 
 function D.befreie(farmId, st, d)
@@ -232,18 +347,69 @@ function D.befreie(farmId, st, d)
     HW.notify(farmId, "fenster", "hw_bank_gr_befreit")
 end
 
--- Monatswechsel im Verfahren: Anteil der Einnahmen ueber dem Freibetrag
+-- Monatswechsel im Verfahren: Jahreskonto abrechnen und Offenes einziehen
 function D.insolvenzMonat(farmId, st, d, aktiv)
-    local x = d.ins
-    local frei = D.euro(regeln().insolvenzFreibetrag)
-    local betrag = math.floor(math.max(0, x.ein - frei) * regeln().insolvenzAnteil / 100)
-    betrag = math.min(betrag, x.schuld - x.bezahlt, math.max(0, round(B.kontostand(farmId))))
-    x.ein = 0
+    local x, r = d.ins, regeln()
+    x.jahr = (x.jahr or 0) + (x.ein or 0) - (x.aus or 0)
+    x.ein, x.aus, x.offen = 0, 0, x.offen or 0
+    if aktiv and x.monate < r.insolvenzMonate then
+        x.monate = x.monate + 1
+        if x.monate % 12 == 0 or x.monate >= r.insolvenzMonate then
+            local ueber = math.max(0, x.jahr - D.euro(r.insolvenzJahr))
+            local pfand = math.floor(ueber * r.insolvenzAnteil / 100)
+            x.offen, x.jahr = x.offen + pfand, 0
+            if pfand > 0 then B.post.brief(farmId, st, { key = "hw_bank_gr_post_jahr", { geld = pfand } }) end
+        end
+    end
+    local betrag = math.min(x.offen, x.schuld - x.bezahlt, math.max(0, round(B.kontostand(farmId))))
     if betrag > 0 then
         HW.money.book(farmId, -betrag, "bank_fz_tilgung")
-        x.bezahlt = x.bezahlt + betrag
+        x.bezahlt, x.offen = x.bezahlt + betrag, x.offen - betrag
         HW.sammel(farmId, "hw_bank_gr_s_gepfaendet", { geld = betrag })
     end
-    if aktiv then x.monate = x.monate + 1 end
-    if x.bezahlt >= x.schuld or x.monate >= regeln().insolvenzMonate then D.befreie(farmId, st, d) end
+    if x.bezahlt >= x.schuld or (x.monate >= r.insolvenzMonate and x.offen <= 0) then D.befreie(farmId, st, d) end
+end
+
+-- ------------------------------------------------------------------ Hof geloescht: die Schuld bleibt beim Spieler
+
+local function offeneSumme(st)
+    local d = D.von(st)
+    if d == nil then return 0, nil end
+    local summe = 0
+    if d.stand == "insolvent" then
+        summe = d.ins.schuld - d.ins.bezahlt
+    elseif D.offeneSache(st) then
+        for _, f in ipairs(st.fz or {}) do
+            if (f.gr or 0) >= 1 then summe = summe + f.rest end
+        end
+    end
+    return math.max(0, round(summe)), d
+end
+
+-- S: vor dem Entfernen des Hofs
+function D.hofGeloescht(farmId, st)
+    local summe = offeneSumme(st)
+    if summe <= 0 then return end
+    local ids = {}
+    for id in string.gmatch((st.gruend and st.gruend.wer) or "", "[^,]+") do ids[#ids + 1] = id end
+    local f = D.vertrag(st, st.gruend.d.fz)
+    local id = (f ~= nil and f.werId ~= "" and f.werId) or st.gruend.d.werId or ids[1]
+    if id == nil or id == "" then return end
+    B.schulden[id] = (B.schulden[id] or 0) + summe
+    HW.log(B.ID, string.format("Hof %d geloescht: %d Schuld bleiben beim Spieler", farmId, summe))
+end
+
+-- S: ein neu gegruendeter Hof eines Spielers mit offener Schuld faengt im Verfahren an
+function D.schuldUebernehmen(farmId, st, ids)
+    local summe = 0
+    for _, id in ipairs(ids) do
+        summe = summe + (B.schulden[id] or 0)
+        B.schulden[id] = nil
+    end
+    if summe <= 0 then return end
+    local d = { paket = "alt", sp = "alle", betrag = 0, aktiv = 0, start = HW.month(), q = {}, m = {}, leute = {}, et = {} }
+    D.beginneVerfahren(d, summe)
+    st.gruend.d = d
+    B.post.brief(farmId, st, { key = "hw_bank_gr_post_uebernahme", { geld = summe } })
+    HW.log(B.ID, string.format("Hof %d: %d Schuld aus einem geloeschten Hof - Insolvenzverfahren", farmId, summe))
 end

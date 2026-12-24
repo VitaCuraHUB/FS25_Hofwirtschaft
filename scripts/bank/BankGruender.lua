@@ -12,6 +12,7 @@ local B = HWBank
 local G = {}
 B.gruender = G
 B.gruenderKonten = {}
+B.schulden = {}          -- offene Schuld aus geloeschten Hoefen je Spielerkennung
 
 -- Neue Welt (noch nie gespeichert): dann sind auch die Hoefe, die es beim Start schon gibt, neu gegruendet
 function G.weltNeu()
@@ -86,6 +87,7 @@ function G.kennen(farmId, st)
     end
     for _, id in ipairs(ids) do B.gruenderKonten[id] = true end
     g.wer = table.concat(ids, ",")
+    B.darlehen.schuldUebernehmen(farmId, st, ids)
     if g.nein then HW.log(B.ID, string.format("Hof %d: kein Gruenderrecht - ein Gruender hatte es schon einmal", farmId)) end
 end
 
@@ -157,11 +159,30 @@ function G.save(xml, key)
     local ids = {}
     for id in pairs(B.gruenderKonten) do ids[#ids + 1] = id end
     table.sort(ids)
-    for i, id in ipairs(ids) do setXMLString(xml, string.format("%s.gruenderKonten.konto(%d)#id", key, i - 1), id) end
+    for i, id in ipairs(ids) do
+        local k = string.format("%s.gruenderKonten.konto(%d)", key, i - 1)
+        setXMLString(xml, k .. "#id", id)
+    end
+    -- offene Schuld aus geloeschten Hoefen, je Spieler
+    local n = 0
+    for id, summe in pairs(B.schulden) do
+        local k = string.format("%s.gruenderSchulden.schuld(%d)", key, n)
+        setXMLString(xml, k .. "#id", id)
+        setXMLInt(xml, k .. "#summe", summe)
+        n = n + 1
+    end
 end
 
 function G.load(xml, key)
-    B.gruenderKonten = {}
+    B.gruenderKonten, B.schulden = {}, {}
+    local n = 0
+    while true do
+        local k = string.format("%s.gruenderSchulden.schuld(%d)", key, n)
+        local id = getXMLString(xml, k .. "#id")
+        if id == nil then break end
+        B.schulden[id] = getXMLInt(xml, k .. "#summe") or 0
+        n = n + 1
+    end
     local i = 0
     while true do
         local id = getXMLString(xml, string.format("%s.gruenderKonten.konto(%d)#id", key, i))

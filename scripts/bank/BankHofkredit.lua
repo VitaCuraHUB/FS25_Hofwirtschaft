@@ -536,7 +536,7 @@ function K.binHofleiter(farmId)
     return not ok or res ~= false
 end
 
-local LEITER_AKTIONEN = { hk_antrag = true, hk_annehmen = true, hk_verwerfen = true, gr_waehlen = true }
+local LEITER_AKTIONEN = { hk_antrag = true, hk_annehmen = true, hk_verwerfen = true, gr_waehlen = true, gr_normal = true }
 
 local function leiterKnoepfe(farmId, eintraege)
     if type(eintraege) ~= "table" or K.binHofleiter(farmId) then return eintraege end

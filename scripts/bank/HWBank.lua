@@ -49,6 +49,7 @@ HW.include("bank", "BankMessung.lua")      -- Startpakete: Ziele messen
 HW.include("bank", "BankDarlehen.lua")     -- Startpakete: Waehlen, Vertrag, Etappen
 HW.include("bank", "BankFolgen.lua")       -- Startpakete: Folgen, Ausstieg, Ueberweisungssperre
 HW.include("bank", "BankPfand.lua")        -- Startpakete: Pfand und Insolvenzverfahren
+HW.include("bank", "BankMutkarten.lua")    -- Startpakete: freiwillige Mutkarte
 HW.include("bank", "BankPaketAnzeige.lua") -- Startpakete: Abschnitt im Menue
 
 -- ------------------------------------------------------------------ Geld-Arten (Skript-Ladezeit)
@@ -167,6 +168,7 @@ HW.registerModule({
     onFarmDeleted = function(farmId)
         B.gruender.geloescht(farmId)
         if B.farms[farmId] ~= nil then
+            pcall(B.darlehen.hofGeloescht, farmId, B.farms[farmId])
             B.farms[farmId] = nil
             HW.log(B.ID, string.format("Hof %d wurde geloescht - Bank-Zustand (Vertraege, Festgeld, Akte) entfernt", farmId))
         end

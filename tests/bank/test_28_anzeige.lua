@@ -32,8 +32,9 @@ T.eq(D.wort({ aktiv = 3 }, e, u, 10, 100), "hw_bank_gr_w_gefahr", "zu wenig")
 -- ------------------------------------------------------------------ Angebot: alle Teile des Vertrags
 setup()
 local da = schluessel(D.zeilen(1), {})
-for _, art in ipairs({ "frage", "du_hast", "standard", "jahr", "kopf_versprechen", "kopf_waehlen", "kopf_folgen",
-    "erlass", "mehr_zeit", "pfand_text", "ausstieg", "keine_ueberweisung", "z_pruefung", "kopf_schwerpunkt" }) do
+for _, art in ipairs({ "frage", "du_hast", "jahr", "ruhig", "normal", "standard", "kopf_klein", "kopf_mittel", "kopf_gross",
+    "z_pflicht", "z_waehlbar", "erlass", "z_sonst", "ausstieg", "z_pruefung", "kopf_regeln", "rt_pfand", "rt_insolvenz",
+    "rt_besitz", "kopf_mut", "mut_bonus", "mut_strafe", "vertrag" }) do
     T.ok(da["hw_bank_gr_" .. art], "Angebot: " .. art)
 end
 sauber("Angebot")

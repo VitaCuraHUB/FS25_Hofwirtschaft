@@ -334,6 +334,7 @@ function B.onSave(xml, key)
             setXMLInt(xml, k .. ".gruender#aktiv", st.gruend.aktiv)
             setXMLString(xml, k .. ".gruender#wer", st.gruend.wer)
             setXMLBool(xml, k .. ".gruender#nein", st.gruend.nein == true)
+            if st.gruend.normal then setXMLBool(xml, k .. ".gruender#normal", true) end
             if st.gruend.hilfe ~= nil then setXMLString(xml, k .. ".gruender#hilfe", st.gruend.hilfe) end
             if st.gruend.kauf ~= nil then setXMLString(xml, k .. ".gruender#kauf", HW.codec.encode(st.gruend.kauf)) end
             if st.gruend.d ~= nil then setXMLString(xml, k .. ".gruender#darlehen", HW.codec.encode(st.gruend.d)) end
@@ -419,6 +420,7 @@ function B.onLoad(xml, key, version)
             if ab ~= nil then       -- fehlt bei Hoefen aus aelteren Staenden: sie werden nie nachtraeglich Gruender
                 st.gruend = { ab = ab, aktiv = getXMLInt(xml, k .. ".gruender#aktiv") or 0,
                     wer = getXMLString(xml, k .. ".gruender#wer") or "", nein = getXMLBool(xml, k .. ".gruender#nein") == true }
+                st.gruend.normal = getXMLBool(xml, k .. ".gruender#normal") == true or nil
                 st.gruend.hilfe = getXMLString(xml, k .. ".gruender#hilfe")
                 local kauf = getXMLString(xml, k .. ".gruender#kauf")
                 if kauf ~= nil then

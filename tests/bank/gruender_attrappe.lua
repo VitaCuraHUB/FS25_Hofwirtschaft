@@ -70,7 +70,9 @@ function Gr.setup(o)
         getFarmlandIdAtWorldPosition = function(_, x) return x end }
     Stub.start()
     B, D, V, A, f1 = HWBank, HWBank.darlehen, HWBank.verzug, HWBank.akte, Bank.farm(1)
-    if not o.echt then B.PAKETE = Gr.pakete() end
+    if not o.echt then
+        B.PAKETE, B.GESICHTER = Gr.pakete(), { "alle", "acker", "milch" }
+    end
     g_currentMission.vehicleSystem.vehicles = {}
     HWBankBonitaet.zufall = function() return 0 end
     HW.settings.setOn("B4", false)

@@ -189,8 +189,10 @@ function B.onAction(farmId, name, args, isAdmin, connection)
         B.sende(farmId)
         return ok
     end
-    if name == "gr_waehlen" then
-        local ok = B.darlehen.waehlen(farmId, args, connection)
+    if name == "gr_waehlen" or name == "gr_normal" then
+        local ok
+        if name == "gr_normal" then ok = B.darlehen.normal(farmId, connection)
+        else ok = B.darlehen.waehlen(farmId, args, connection) end
         B.sende(farmId)
         return ok
     end

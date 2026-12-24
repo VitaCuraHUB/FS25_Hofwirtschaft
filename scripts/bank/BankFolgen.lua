@@ -43,6 +43,15 @@ D.FOLGEN = {
         f.zins100 = math.max(0, f.zins100 + round(x.plus * 100))
         D.neueRate(f)
     end,
+    -- feste Rate aus dem besten Jahr, damit Lagern oder Umleiten danach nichts mehr bringt
+    zusatzrate = function(farmId, st, d, _, x)
+        local rate = round(math.max(0, (d.beste or 0) / 12 - (x.freibetrag or 0)) * (x.prozent or 0) / 100)
+        local monate = math.max(1, x.monate or 1)
+        if rate <= 0 then return end
+        local s = D.neuerVertrag(st, 2, HW.menu.text("hw_bank_gr_zusatz_name"), rate * monate, 0, rate, monate, 0, "", "")
+        s.plan, s.zinsOffen = 1, rate * monate
+        B.post.brief(farmId, st, { key = "hw_bank_gr_post_zusatz", { geld = rate }, monate })
+    end,
     eintragBankakte = function(farmId, st) B.akte.paketEintrag(farmId, st, B.GRUENDER_REGELN.neuanfangAkte) end,
     -- ein Anteil der Restschuld wird in festen Raten zurueckverlangt
     rueckzahlplan = function(farmId, st, _, f, x)
@@ -77,7 +86,7 @@ end
 
 -- Gebuehr, wenn das Darlehen jetzt ganz zurueckgezahlt wird (0 = Paket laeuft nicht mehr)
 function D.gebuehr(d)
-    if not D.laeuft(d) then return 0 end
+    if not D.laeuft(d) or d.vorzeitig == "verfehlt" then return 0 end
     local nach = nil
     for _, e in ipairs(d.et) do
         if e.id == "stichtag" then nach = e.nach end
@@ -91,6 +100,17 @@ end
 function D.pruefeAbgeloest(farmId, st)
     local d = D.von(st)
     if not D.laeuft(d) or D.vertrag(st, d.fz) ~= nil then return false end
+    D.mutBrechen(farmId, st, d)
+    if d.vorzeitig == "verfehlt" then
+        d.stand = "fertig"
+        for _, e in ipairs(d.et) do
+            if D.offen(e) then
+                if e.id == "stichtag" then D.verfehltStichtag(farmId, st, d, e, 100) else e.s = "verfehlt" end
+            end
+        end
+        HW.log(B.ID, string.format("Hof %d: Startpaket vorzeitig zurueckgezahlt - zaehlt wie verfehlt", farmId))
+        return true
+    end
     local gebuehr = D.gebuehr(d)
     if gebuehr > 0 then HW.money.book(farmId, -gebuehr, "bank_fz_gebuehr") end
     d.stand = "frei"

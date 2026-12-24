@@ -165,6 +165,22 @@ function B.installHooks()
             return orig(self, connection, ...)
         end, { label = "TransferMoneyEvent.run" })
     end
+    -- Startpakete: Vertraege und Lohnfabrik-Geld des Auftragsbuchs (nur beobachten). UNGETESTET im Spiel.
+    if B.darlehen ~= nil and B.darlehen.hakenAuftragsbuch ~= nil then B.darlehen.hakenAuftragsbuch() end
+    -- Wolle laeuft im Spiel unter "Produkte": je Verkauf mitschreiben, damit sie beim Fabrikziel nicht zaehlt
+    if type(SellingStation) == "table" and type(SellingStation.sellFillType) == "function" then
+        HW.hooks.wrap(SellingStation, "sellFillType", B.ID, function(orig, self, farmId, fillDelta, fillType, ...)
+            local erloes = orig(self, farmId, fillDelta, fillType, ...)
+            if HW.isServer() and B.darlehen ~= nil then
+                pcall(function()
+                    if g_fillTypeManager:getFillTypeNameByIndex(fillType) ~= "WOOL" then return end
+                    local geld = tonumber(erloes) or fillDelta * self:getEffectiveFillTypePrice(fillType)
+                    B.darlehen.wolle(farmId, math.floor(geld + 0.5))
+                end)
+            end
+            return erloes
+        end, { label = "SellingStation.sellFillType" })
+    end
     -- Tierverkaeufe mitzaehlen: Haken an BankCredits Einkommenszaehlung (nur beobachten, nichts veraendern)
     local tracker = HW.access.env(HW.access.BC, "IncomeTracker")
     if type(tracker) == "table" and type(tracker.onMoneyChange) == "function" then

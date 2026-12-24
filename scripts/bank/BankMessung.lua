@@ -33,6 +33,7 @@ function D.gekauft(farmId, vehicle, preis)
     if uid == nil then return end
     st.gruend.kauf = st.gruend.kauf or {}
     st.gruend.kauf[tostring(uid)] = round(preis)
+    D.mutKauf(farmId, vehicle, uid)
 end
 
 -- gekauft und noch da: ohne Miete, Leasing und Leihgeraete
@@ -96,15 +97,39 @@ local function land(farmId)
     return ha
 end
 
-local function tiere(farmId)
+-- Tiere eines Stalls, die zaehlen: ab dem Mindestalter der Art, ohne die ausgenommene Rasse (Ziegen sind
+-- im Spiel eine Sorte der Schafe)
+local function zaehlende(o, art, k)
+    local mindest, ohne = k.alter ~= nil and k.alter[art] or nil, k.ohne
+    if mindest == nil and ohne == nil then return o:getNumOfAnimals() or 0 end
+    local ok, zahl = pcall(function()
+        local n = 0
+        for _, c in pairs(o:getClusters()) do
+            local passt = mindest == nil or (tonumber(c.age) or 0) >= mindest
+            if passt and ohne ~= nil then
+                local sorte = g_currentMission.animalSystem:getSubTypeByIndex(c.subTypeIndex).name
+                passt = string.find(sorte, ohne, 1, true) == nil
+            end
+            if passt then n = n + (tonumber(c.numAnimals) or (c.getNumAnimals ~= nil and c:getNumAnimals()) or 0) end
+        end
+        return n
+    end)
+    if ok then return zahl end
+    HW.warnOnce("grtiere", "Startpaket: Alter und Rasse der Tiere nicht lesbar, alle zaehlen: " .. tostring(zahl))
+    return o:getNumOfAnimals() or 0
+end
+
+-- Tiere je Art (nach den Regeln des Ziels k) und Staelle je Art (ab dem Mindestpreis)
+local function tiere(farmId, k)
     local zahl, staelle = {}, {}
     D.gebaeude(farmId, function(o)
         if o.spec_husbandryAnimals == nil then return end
         local art = nil
         pcall(function() art = g_currentMission.animalSystem:getTypeByIndex(o:getAnimalTypeIndex()).name end)
         if art == nil then return end
-        staelle[art] = (staelle[art] or 0) + 1
-        zahl[art] = (zahl[art] or 0) + (o:getNumOfAnimals() or 0)
+        local preis = tonumber(o.price)
+        if k.mindestpreis == nil or preis == nil or preis >= k.mindestpreis then staelle[art] = (staelle[art] or 0) + 1 end
+        zahl[art] = (zahl[art] or 0) + zaehlende(o, art, k)
     end)
     return zahl, staelle
 end
@@ -126,11 +151,14 @@ end
 -- ------------------------------------------------------------------ Einnahmen
 
 -- Statistik der Buchung -> Quelle. tierkauf und zukauf sind Abzuege.
-D.QUELLEN = { harvestIncome = "ernte", soldMilk = "milch", soldProducts = "produkte", soldWool = "produkte",
+D.QUELLEN = { harvestIncome = "ernte", soldMilk = "milch", soldProducts = "produkte",
     soldWood = "holz", soldBales = "ballen", incomeBga = "bga", missionIncome = "auftraege", soldAnimals = "tiere" }
 D.ABZUEGE = { newAnimalsCost = "tierkauf", purchasePallets = "zukauf", purchaseBales = "zukauf" }
 local ZAEHLT = { "ernte", "milch", "produkte", "holz", "ballen", "bga", "auftraege" }
-local ALLE = { "ernte", "milch", "produkte", "holz", "ballen", "bga", "auftraege", "tiere", "tierkauf", "zukauf", "auftragszahl" }
+local ALLE = { "ernte", "milch", "produkte", "holz", "ballen", "bga", "auftraege", "tiere", "tierkauf", "zukauf", "auftragszahl",
+    "lohnfabrik", "wolle" }
+-- zaehlt zu den Einnahmen insgesamt, aber nicht zu diesem Ziel: Geld aus Lohnfabriken der Karte, Wolle
+local OHNE_IM_ZIEL = { auftraege = "lohnfabrik", produkte = "wolle" }
 -- bekannt und bewusst NICHT gezaehlt: Darlehen, Ueberweisungen, Zuschuesse, Rechnungen, Verkauf von Sachen
 local OHNE = { other = true, soldVehicles = true, soldBuildings = true, soldLand = true, fieldSelling = true,
     fieldPurchase = true, soldHandTools = true, propertyIncome = true, invoiceIncome = true, schemePayout = true,
@@ -172,8 +200,27 @@ function D.einnahme(farmId, betrag, statistik)
     end
 end
 
+-- S: Lohn einer Kartenfabrik (Auftragsmod, Vertragsart "toll"): wurde schon als Auftrag gezaehlt
+function D.lohnfabrik(farmId, betrag)
+    local d = laufend(farmId)
+    if d == nil or type(betrag) ~= "number" or betrag <= 0 then return end
+    plus(d, "lohnfabrik", betrag)
+    plus(d, "auftragszahl", -1)
+end
+
+-- S: Erloes aus verkaufter Wolle (laeuft im Spiel unter soldProducts)
+function D.wolle(farmId, betrag)
+    local d = laufend(farmId)
+    if d ~= nil and type(betrag) == "number" and betrag > 0 then plus(d, "wolle", betrag) end
+end
+
 -- S: Tierkauf oder Zukauf (betrag negativ, Belastungs-Filter des Kerns; aendert nichts)
 function D.ausgabe(farmId, betrag, statistik)
+    local x = darlehenVon(B.farms[farmId])
+    if x ~= nil and x.stand == "insolvent" then
+        if D.ABZUEGE[statistik] ~= nil and type(betrag) == "number" and betrag < 0 then x.ins.aus = x.ins.aus - round(betrag) end
+        return nil
+    end
     local d, quelle = laufend(farmId), D.ABZUEGE[statistik]
     if d ~= nil and quelle ~= nil and type(betrag) == "number" and betrag < 0 then plus(d, quelle, -betrag) end
     return nil
@@ -181,6 +228,11 @@ end
 
 -- S: im Laden gekaufte Paletten und BigBags (laufen nicht ueber addMoney)
 function D.zukauf(farmId, preis)
+    local x = darlehenVon(B.farms[farmId])
+    if x ~= nil and x.stand == "insolvent" and type(preis) == "number" and preis > 0 then
+        x.ins.aus = x.ins.aus + round(preis)
+        return
+    end
     local d = laufend(farmId)
     if d ~= nil and type(preis) == "number" and preis > 0 then plus(d, "zukauf", preis) end
 end
@@ -196,6 +248,7 @@ function D.einnahmen(d, quelle)
     local s = 0
     if quelle ~= nil then
         s = reihe(d, quelle) - reihe(d, "zukauf")
+        if OHNE_IM_ZIEL[quelle] ~= nil then s = s - reihe(d, OHNE_IM_ZIEL[quelle]) end
     else
         for _, x in ipairs(ZAEHLT) do s = s + reihe(d, x) end
         s = s + math.max(0, reihe(d, "tiere") - reihe(d, "tierkauf")) - reihe(d, "zukauf")
@@ -253,9 +306,9 @@ end
 D.KRITERIEN = {
     maschinenNetto = { geld = true, besitz = true, wert = function(farmId, st) return round((D.maschinen(farmId, st))) end },
     hektarEigen = { besitz = true, wert = function(farmId) return math.floor(land(farmId) * 10 + 0.5) / 10 end },
-    tiere = { besitz = true, wert = function(farmId, _, _, k) return summeArten((tiere(farmId)), k.tier) end },
+    tiere = { besitz = true, wert = function(farmId, _, _, k) return summeArten((tiere(farmId, k)), k.tier) end },
     staelle = { besitz = true, wert = function(farmId, _, _, k)
-        local _, staelle = tiere(farmId)
+        local _, staelle = tiere(farmId, k)
         return summeArten(staelle, k.tier)
     end },
     fabrikenBesitz = { besitz = true, wert = function(farmId) return fabriken(farmId) end },
@@ -301,6 +354,16 @@ function D.buchen(farmId, st, d)
     for _, quelle in ipairs(ALLE) do
         d.q[quelle] = d.q[quelle] or {}
         anhaengen(d.q[quelle], round(d.pm[quelle] or 0), 12)
+    end
+    -- in der Nachfrist zaehlt nur, was ab dann neu verdient wird
+    for _, e in ipairs(d.et) do
+        if e.s == "nachfrist" then
+            e.q = e.q or {}
+            for _, quelle in ipairs(ALLE) do
+                e.q[quelle] = e.q[quelle] or {}
+                anhaengen(e.q[quelle], round(d.pm[quelle] or 0), 12)
+            end
+        end
     end
     d.beste = math.max(d.beste or 0, D.einnahmen(d))
     merkeSpieler(farmId, d)
