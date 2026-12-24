@@ -1,0 +1,928 @@
+{
+  "stand": "2026-12-24",
+  "status": "Vorschlag, nicht im Spiel getestet; Zielwerte vorlaeufig bis zur Messung",
+  "einheiten": {
+    "geld": "Euro vor Preisniveau des Spiels (wie HW.preis)",
+    "monate": "aktive Monate (jemand vom Hof war da)"
+  },
+  "luaZuordnung": {
+    "art": "entspricht k.id in BankDarlehen.lua (maschinenNetto=maschinen netto, einnahmen=umsatz, hektarEigen=hektar ohne Pacht)",
+    "tier": "entspricht k.art; Liste mit mehreren Arten ist neu",
+    "quelle": "entspricht k.quelle"
+  },
+  "standard": {
+    "startgeld": 100000,
+    "wahlEntwederOder": [
+      {
+        "art": "fahrzeugfinanzierung",
+        "hoechstens": 52000
+      },
+      {
+        "art": "hofdarlehen",
+        "betrag": 50000
+      }
+    ],
+    "ziele": []
+  },
+  "regeln": {
+    "wahlfensterAktiveMonate": 3,
+    "paketeJeHof": 1,
+    "paketeJeSpieler": 1,
+    "wer": "nur Hofleiter",
+    "ersetztGruenderSonderrechte": true,
+    "besitzMessung": {
+      "art": "kleinster Monatsendwert",
+      "monate": 3
+    },
+    "einnahmenFensterAktiveMonate": 12,
+    "alleinWenn": "in den letzten 12 aktiven Monaten war nur eine Person auf dem Hof",
+    "einnahmenZaehlen": [
+      "Ernte",
+      "Milch",
+      "Produkte",
+      "Holz",
+      "BGA",
+      "Auftraege",
+      "Tierhandel nur als Gewinn (Verkauf minus Kauf, nie unter 0)"
+    ],
+    "einnahmenZaehlenNicht": [
+      "Darlehen",
+      "Ueberweisungen",
+      "Zuschuesse",
+      "Rechnungen",
+      "Fahrzeug-, Gebaeude- und Landverkauf"
+    ],
+    "abzug": [
+      "Zukauf von Paletten und Ballen"
+    ],
+    "maschinenwert": "Verkaufswert eigener Maschinen; ohne Miete, Leasing, Leihgeraete; finanzierte nur Wert minus Restschuld; hoechstens der bezahlte Preis",
+    "bewertung": "es zaehlt das schwaechste Kriterium in Prozent",
+    "ueberweisungenAnAndereHoefe": "gesperrt solange Paket, Strafe oder Rueckzahlplan offen ist",
+    "hoechstdauer": "nach doppelter Frist in Spielmonaten Abrechnung nach Stand, Brief 6 Monate vorher",
+    "hofLoeschen": "Schuld und Paketsperre bleiben beim Spieler, kein Deckel"
+  },
+  "pfand": {
+    "ab": "Unterschrift",
+    "holtErst": "ueber die Mahnleiter",
+    "reihenfolge": [
+      "Maschinen ohne Finanzierung",
+      "Land, kleinste passende Flaeche zuerst"
+    ],
+    "nie": [
+      "letztes Zugfahrzeug",
+      "Grundstueck mit Hofplatz",
+      "Stall mit Tieren"
+    ],
+    "anrechnungProzent": 50
+  },
+  "neuanfang": {
+    "behaelt": [
+      "1 Traktor",
+      "1 Anhaenger",
+      "1 Arbeitsgeraet",
+      "Hofplatz"
+    ],
+    "startgeld": 25000,
+    "akteMonate": 24,
+    "keinPaketMehr": true
+  },
+  "pakete": [
+    {
+      "id": "klein",
+      "name": {
+        "de": "Eigener Fuhrpark",
+        "en": "Own Machine Fleet"
+      },
+      "betrag": 150000,
+      "sofortProzent": 100,
+      "zinsAufschlag": 2.0,
+      "pauseMonate": 12,
+      "laufzeitMonate": 120,
+      "fristMonate": 12,
+      "strafe": 40000,
+      "geschenk": 20000,
+      "ausstiegsGebuehr": {
+        "bisHalbzeit": 20000,
+        "danach": 40000
+      },
+      "freigabe": "sobald Pfand und Ausstiegsregel gebaut sind",
+      "schwerpunkte": [
+        {
+          "id": "alle",
+          "name": {
+            "de": "Freier Betrieb",
+            "en": "Any farm"
+          },
+          "etappen": [
+            {
+              "id": "stichtag",
+              "nachMonaten": 12,
+              "frueh": false,
+              "kriterien": [
+                {
+                  "art": "maschinenNetto",
+                  "wert": 150000,
+                  "wertAllein": 150000
+                },
+                {
+                  "art": "einnahmen",
+                  "wert": 60000,
+                  "wertAllein": 30000
+                }
+              ],
+              "auszahlung": 0,
+              "nachfrist": {
+                "monate": 6,
+                "abProzent": 80
+              },
+              "folgen": {
+                "geschafft": [
+                  {
+                    "art": "schuldErlass",
+                    "betrag": 20000
+                  }
+                ],
+                "geschafftNachFrist": [],
+                "verfehlt": [
+                  {
+                    "art": "strafe",
+                    "betrag": 40000,
+                    "raten": 12
+                  },
+                  {
+                    "art": "zins",
+                    "plus": 2
+                  },
+                  {
+                    "art": "eintragBankakte"
+                  }
+                ],
+                "unter50": [
+                  {
+                    "art": "strafe",
+                    "betrag": 40000,
+                    "raten": 12
+                  },
+                  {
+                    "art": "zins",
+                    "plus": 2
+                  },
+                  {
+                    "art": "eintragBankakte"
+                  },
+                  {
+                    "art": "rueckzahlplan",
+                    "anteilRestschuld": 25,
+                    "monate": 12
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mittel",
+      "name": {
+        "de": "Betrieb mit Plan",
+        "en": "Farm With a Plan"
+      },
+      "betrag": 300000,
+      "sofortProzent": 60,
+      "zinsAufschlag": 2.0,
+      "pauseMonate": 12,
+      "laufzeitMonate": 120,
+      "fristMonate": 24,
+      "strafe": 90000,
+      "geschenk": 45000,
+      "ausstiegsGebuehr": {
+        "bisHalbzeit": 45000,
+        "danach": 90000
+      },
+      "freigabe": "sobald Pfand und Ausstiegsregel gebaut sind",
+      "schwerpunkte": [
+        {
+          "id": "acker",
+          "name": {
+            "de": "Ackerbau",
+            "en": "Crops"
+          },
+          "etappen": [
+            {
+              "id": "startnachweis",
+              "nachMonaten": 30,
+              "frueh": true,
+              "kriterien": [
+                {
+                  "art": "hektarEigen",
+                  "wert": 2
+                }
+              ],
+              "auszahlung": 40,
+              "folgen": {}
+            },
+            {
+              "id": "stichtag",
+              "nachMonaten": 24,
+              "frueh": false,
+              "kriterien": [
+                {
+                  "art": "hektarEigen",
+                  "wert": 4,
+                  "wertAllein": 3
+                },
+                {
+                  "art": "einnahmen",
+                  "wert": 80000,
+                  "wertAllein": 40000
+                }
+              ],
+              "auszahlung": 0,
+              "nachfrist": {
+                "monate": 6,
+                "abProzent": 80
+              },
+              "folgen": {
+                "geschafft": [
+                  {
+                    "art": "schuldErlass",
+                    "betrag": 45000
+                  }
+                ],
+                "geschafftNachFrist": [],
+                "verfehlt": [
+                  {
+                    "art": "strafe",
+                    "betrag": 90000,
+                    "raten": 12
+                  },
+                  {
+                    "art": "zins",
+                    "plus": 2
+                  },
+                  {
+                    "art": "eintragBankakte"
+                  }
+                ],
+                "unter50": [
+                  {
+                    "art": "strafe",
+                    "betrag": 90000,
+                    "raten": 12
+                  },
+                  {
+                    "art": "zins",
+                    "plus": 2
+                  },
+                  {
+                    "art": "eintragBankakte"
+                  },
+                  {
+                    "art": "rueckzahlplan",
+                    "anteilRestschuld": 25,
+                    "monate": 12
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "milch",
+          "name": {
+            "de": "Milch",
+            "en": "Dairy"
+          },
+          "etappen": [
+            {
+              "id": "startnachweis",
+              "nachMonaten": 30,
+              "frueh": true,
+              "kriterien": [
+                {
+                  "art": "staelle",
+                  "wert": 1,
+                  "tier": [
+                    "COW"
+                  ]
+                }
+              ],
+              "auszahlung": 40,
+              "folgen": {}
+            },
+            {
+              "id": "stichtag",
+              "nachMonaten": 24,
+              "frueh": false,
+              "kriterien": [
+                {
+                  "art": "tiere",
+                  "wert": 70,
+                  "wertAllein": 70,
+                  "tier": [
+                    "COW"
+                  ]
+                },
+                {
+                  "art": "einnahmen",
+                  "wert": 180000,
+                  "wertAllein": 160000
+                }
+              ],
+              "auszahlung": 0,
+              "nachfrist": {
+                "monate": 6,
+                "abProzent": 80
+              },
+              "folgen": {
+                "geschafft": [
+                  {
+                    "art": "schuldErlass",
+                    "betrag": 45000
+                  }
+                ],
+                "geschafftNachFrist": [],
+                "verfehlt": [
+                  {
+                    "art": "strafe",
+                    "betrag": 90000,
+                    "raten": 12
+                  },
+                  {
+                    "art": "zins",
+                    "plus": 2
+                  },
+                  {
+                    "art": "eintragBankakte"
+                  }
+                ],
+                "unter50": [
+                  {
+                    "art": "strafe",
+                    "betrag": 90000,
+                    "raten": 12
+                  },
+                  {
+                    "art": "zins",
+                    "plus": 2
+                  },
+                  {
+                    "art": "eintragBankakte"
+                  },
+                  {
+                    "art": "rueckzahlplan",
+                    "anteilRestschuld": 25,
+                    "monate": 12
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "tiere",
+          "name": {
+            "de": "Schweine und Schafe",
+            "en": "Pigs and Sheep"
+          },
+          "etappen": [
+            {
+              "id": "startnachweis",
+              "nachMonaten": 30,
+              "frueh": true,
+              "kriterien": [
+                {
+                  "art": "staelle",
+                  "wert": 1,
+                  "tier": [
+                    "PIG",
+                    "SHEEP",
+                    "CHICKEN"
+                  ]
+                }
+              ],
+              "auszahlung": 40,
+              "folgen": {}
+            },
+            {
+              "id": "stichtag",
+              "nachMonaten": 24,
+              "frueh": false,
+              "kriterien": [
+                {
+                  "art": "tiere",
+                  "wert": 80,
+                  "wertAllein": 80,
+                  "tier": [
+                    "PIG",
+                    "SHEEP"
+                  ]
+                },
+                {
+                  "art": "einnahmen",
+                  "wert": 180000,
+                  "wertAllein": 165000
+                }
+              ],
+              "auszahlung": 0,
+              "nachfrist": {
+                "monate": 6,
+                "abProzent": 80
+              },
+              "folgen": {
+                "geschafft": [
+                  {
+                    "art": "schuldErlass",
+                    "betrag": 45000
+                  }
+                ],
+                "geschafftNachFrist": [],
+                "verfehlt": [
+                  {
+                    "art": "strafe",
+                    "betrag": 90000,
+                    "raten": 12
+                  },
+                  {
+                    "art": "zins",
+                    "plus": 2
+                  },
+                  {
+                    "art": "eintragBankakte"
+                  }
+                ],
+                "unter50": [
+                  {
+                    "art": "strafe",
+                    "betrag": 90000,
+                    "raten": 12
+                  },
+                  {
+                    "art": "zins",
+                    "plus": 2
+                  },
+                  {
+                    "art": "eintragBankakte"
+                  },
+                  {
+                    "art": "rueckzahlplan",
+                    "anteilRestschuld": 25,
+                    "monate": 12
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "fabrik",
+          "name": {
+            "de": "Fabrik",
+            "en": "Factory"
+          },
+          "etappen": [
+            {
+              "id": "startnachweis",
+              "nachMonaten": 30,
+              "frueh": true,
+              "kriterien": [
+                {
+                  "art": "fabrikenBesitz",
+                  "wert": 1
+                }
+              ],
+              "auszahlung": 40,
+              "folgen": {}
+            },
+            {
+              "id": "stichtag",
+              "nachMonaten": 24,
+              "frueh": false,
+              "kriterien": [
+                {
+                  "art": "fabrikenBesitz",
+                  "wert": 1,
+                  "wertAllein": 1
+                },
+                {
+                  "art": "einnahmen",
+                  "wert": 170000,
+                  "wertAllein": 150000,
+                  "quelle": "produkte"
+                }
+              ],
+              "auszahlung": 0,
+              "nachfrist": {
+                "monate": 6,
+                "abProzent": 80
+              },
+              "folgen": {
+                "geschafft": [
+                  {
+                    "art": "schuldErlass",
+                    "betrag": 45000
+                  }
+                ],
+                "geschafftNachFrist": [],
+                "verfehlt": [
+                  {
+                    "art": "strafe",
+                    "betrag": 90000,
+                    "raten": 12
+                  },
+                  {
+                    "art": "zins",
+                    "plus": 2
+                  },
+                  {
+                    "art": "eintragBankakte"
+                  }
+                ],
+                "unter50": [
+                  {
+                    "art": "strafe",
+                    "betrag": 90000,
+                    "raten": 12
+                  },
+                  {
+                    "art": "zins",
+                    "plus": 2
+                  },
+                  {
+                    "art": "eintragBankakte"
+                  },
+                  {
+                    "art": "rueckzahlplan",
+                    "anteilRestschuld": 25,
+                    "monate": 12
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gross",
+      "name": {
+        "de": "Großbetrieb",
+        "en": "Large Operation"
+      },
+      "betrag": 500000,
+      "sofortProzent": 60,
+      "zinsAufschlag": 2.0,
+      "pauseMonate": 12,
+      "laufzeitMonate": 180,
+      "fristMonate": 36,
+      "strafe": 150000,
+      "geschenk": 80000,
+      "ausstiegsGebuehr": {
+        "bisHalbzeit": 75000,
+        "danach": 150000
+      },
+      "freigabe": "erst nach Neuanfang-Regel; Milch zusaetzlich erst nach Messung des Kuhstalls",
+      "schwerpunkte": [
+        {
+          "id": "milch",
+          "name": {
+            "de": "Milch",
+            "en": "Dairy"
+          },
+          "etappen": [
+            {
+              "id": "startnachweis",
+              "nachMonaten": 42,
+              "frueh": true,
+              "kriterien": [
+                {
+                  "art": "staelle",
+                  "wert": 1,
+                  "tier": [
+                    "COW"
+                  ]
+                }
+              ],
+              "auszahlung": 40,
+              "folgen": {}
+            },
+            {
+              "id": "jahrespruefung",
+              "nachMonaten": 24,
+              "frueh": false,
+              "kriterien": [
+                {
+                  "art": "einnahmen",
+                  "wert": 320000,
+                  "wertAllein": 300000
+                }
+              ],
+              "auszahlung": 0,
+              "folgen": {
+                "verfehlt": [
+                  {
+                    "art": "zins",
+                    "plus": 2
+                  }
+                ]
+              }
+            },
+            {
+              "id": "stichtag",
+              "nachMonaten": 36,
+              "frueh": false,
+              "kriterien": [
+                {
+                  "art": "tiere",
+                  "wert": 150,
+                  "wertAllein": 150,
+                  "tier": [
+                    "COW"
+                  ]
+                },
+                {
+                  "art": "einnahmen",
+                  "wert": 400000,
+                  "wertAllein": 380000
+                }
+              ],
+              "auszahlung": 0,
+              "nachfrist": {
+                "monate": 6,
+                "abProzent": 80
+              },
+              "folgen": {
+                "geschafft": [
+                  {
+                    "art": "schuldErlass",
+                    "betrag": 80000
+                  }
+                ],
+                "geschafftNachFrist": [],
+                "verfehlt": [
+                  {
+                    "art": "strafe",
+                    "betrag": 150000,
+                    "raten": 12
+                  },
+                  {
+                    "art": "zins",
+                    "plus": 2
+                  },
+                  {
+                    "art": "eintragBankakte"
+                  }
+                ],
+                "unter50": [
+                  {
+                    "art": "strafe",
+                    "betrag": 150000,
+                    "raten": 12
+                  },
+                  {
+                    "art": "zins",
+                    "plus": 2
+                  },
+                  {
+                    "art": "eintragBankakte"
+                  },
+                  {
+                    "art": "rueckzahlplan",
+                    "anteilRestschuld": 100,
+                    "monate": 24
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "tiere",
+          "name": {
+            "de": "Schweine und Schafe",
+            "en": "Pigs and Sheep"
+          },
+          "etappen": [
+            {
+              "id": "startnachweis",
+              "nachMonaten": 42,
+              "frueh": true,
+              "kriterien": [
+                {
+                  "art": "staelle",
+                  "wert": 1,
+                  "tier": [
+                    "PIG",
+                    "SHEEP",
+                    "CHICKEN"
+                  ]
+                }
+              ],
+              "auszahlung": 40,
+              "folgen": {}
+            },
+            {
+              "id": "jahrespruefung",
+              "nachMonaten": 24,
+              "frueh": false,
+              "kriterien": [
+                {
+                  "art": "einnahmen",
+                  "wert": 280000,
+                  "wertAllein": 260000
+                }
+              ],
+              "auszahlung": 0,
+              "folgen": {
+                "verfehlt": [
+                  {
+                    "art": "zins",
+                    "plus": 2
+                  }
+                ]
+              }
+            },
+            {
+              "id": "stichtag",
+              "nachMonaten": 36,
+              "frueh": false,
+              "kriterien": [
+                {
+                  "art": "tiere",
+                  "wert": 200,
+                  "wertAllein": 200,
+                  "tier": [
+                    "PIG",
+                    "SHEEP"
+                  ]
+                },
+                {
+                  "art": "einnahmen",
+                  "wert": 360000,
+                  "wertAllein": 330000
+                }
+              ],
+              "auszahlung": 0,
+              "nachfrist": {
+                "monate": 6,
+                "abProzent": 80
+              },
+              "folgen": {
+                "geschafft": [
+                  {
+                    "art": "schuldErlass",
+                    "betrag": 80000
+                  }
+                ],
+                "geschafftNachFrist": [],
+                "verfehlt": [
+                  {
+                    "art": "strafe",
+                    "betrag": 150000,
+                    "raten": 12
+                  },
+                  {
+                    "art": "zins",
+                    "plus": 2
+                  },
+                  {
+                    "art": "eintragBankakte"
+                  }
+                ],
+                "unter50": [
+                  {
+                    "art": "strafe",
+                    "betrag": 150000,
+                    "raten": 12
+                  },
+                  {
+                    "art": "zins",
+                    "plus": 2
+                  },
+                  {
+                    "art": "eintragBankakte"
+                  },
+                  {
+                    "art": "rueckzahlplan",
+                    "anteilRestschuld": 100,
+                    "monate": 24
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "fabrik",
+          "name": {
+            "de": "Fabrik",
+            "en": "Factory"
+          },
+          "etappen": [
+            {
+              "id": "startnachweis",
+              "nachMonaten": 42,
+              "frueh": true,
+              "kriterien": [
+                {
+                  "art": "fabrikenBesitz",
+                  "wert": 1
+                }
+              ],
+              "auszahlung": 40,
+              "folgen": {}
+            },
+            {
+              "id": "jahrespruefung",
+              "nachMonaten": 24,
+              "frueh": false,
+              "kriterien": [
+                {
+                  "art": "einnahmen",
+                  "wert": 250000,
+                  "wertAllein": 220000,
+                  "quelle": "produkte"
+                }
+              ],
+              "auszahlung": 0,
+              "folgen": {
+                "verfehlt": [
+                  {
+                    "art": "zins",
+                    "plus": 2
+                  }
+                ]
+              }
+            },
+            {
+              "id": "stichtag",
+              "nachMonaten": 36,
+              "frueh": false,
+              "kriterien": [
+                {
+                  "art": "fabrikenBesitz",
+                  "wert": 2,
+                  "wertAllein": 2
+                },
+                {
+                  "art": "einnahmen",
+                  "wert": 340000,
+                  "wertAllein": 300000,
+                  "quelle": "produkte"
+                }
+              ],
+              "auszahlung": 0,
+              "nachfrist": {
+                "monate": 6,
+                "abProzent": 80
+              },
+              "folgen": {
+                "geschafft": [
+                  {
+                    "art": "schuldErlass",
+                    "betrag": 80000
+                  }
+                ],
+                "geschafftNachFrist": [],
+                "verfehlt": [
+                  {
+                    "art": "strafe",
+                    "betrag": 150000,
+                    "raten": 12
+                  },
+                  {
+                    "art": "zins",
+                    "plus": 2
+                  },
+                  {
+                    "art": "eintragBankakte"
+                  }
+                ],
+                "unter50": [
+                  {
+                    "art": "strafe",
+                    "betrag": 150000,
+                    "raten": 12
+                  },
+                  {
+                    "art": "zins",
+                    "plus": 2
+                  },
+                  {
+                    "art": "eintragBankakte"
+                  },
+                  {
+                    "art": "rueckzahlplan",
+                    "anteilRestschuld": 100,
+                    "monate": 24
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

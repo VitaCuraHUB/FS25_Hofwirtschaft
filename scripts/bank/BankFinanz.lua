@@ -184,7 +184,7 @@ function F.entscheide(farmId, st, fzg, pct, monate)
     local monat = HW.month()
     local b, l, p = B.akte.rechne(farmId, st, mgr, monat, false)
     local pause = 0
-    if (p.gruender or 0) >= 1 and B.gruender.rest(farmId, st, p) > 0 then p, pause = B.gruender.werte(p) end
+    if (p.gruender or 0) >= 1 and B.gruender.rest(farmId, st, p) > 0 and st.gruend.d == nil then p, pause = B.gruender.werte(p) end
     local r = Q.pruefe({
         preis = fzg.preis, pct = pct, monate = monate, gebraucht = fzg.gebraucht, wertNeu = fzg.wert,
         stufe = b.stufe, n = b.n, sperre = B.akte.sperre(st), mahnStufe = st.mahn ~= nil and st.mahn.stufe or 0,
@@ -256,6 +256,7 @@ function F.auskunft(farmId, args, connection)
         if fzg == nil then antwort.text = { key = key } return end
         if not HW.vehicles.rulesAllow(farmId, fzg.item) then antwort.text = { key = "hw_bank_fin_regeln" } return end
         local _, st = F.liste(farmId)
+        if B.gruender.nurEins(farmId, st, "fz") then antwort.text = { key = "hw_bank_gr_nur_eins_fz" } return end
         local r, _, pause = F.entscheide(farmId, st, fzg, pct, monate)
         local w = r.wahl
         local _, summe = F.plan(w.betrag, w.zins, w.rate)
@@ -317,6 +318,7 @@ function F.antragIntern(farmId, args, connection)
     local pct, monate = tonumber(args.anzahlung), tonumber(args.monate)
     if not stufeGueltig(pct, monate) then return ablehnen(farmId, "hw_bank_fin_fehler", "Eingabe") end
     if HW.vehicles.vorschussOffen(farmId) then return ablehnen(farmId, "hw_bank_fin_wartet", "ein finanzierter Kauf laeuft noch") end
+    if B.gruender.nurEins(farmId, st, "fz") then return ablehnen(farmId, "hw_bank_gr_nur_eins_fz", "Starthilfe: schon ein Hofdarlehen") end
     local fzg, key, grund = F.fahrzeug(farmId, args)
     if fzg == nil then
         if key == "hw_bank_fin_geaendert" then B.sende(farmId) end
@@ -394,6 +396,7 @@ function F.vertragAnlegen(farmId, v, vehicles)
         monate = v.monate, start = HW.month(), gezahlt = 0, verpasst = 0, offen = 0, ausweg = a.ausweg and 1 or 0,
         rueck = 0, rueckZins = 0, plan = 0, pause = v.pause or 0, gespraech = 0, brauchte = v.brauchte, wer = v.wer, werId = v.werId }
     list[#list + 1] = f
+    B.gruender.merkeHilfe(farmId, st, "fz")
     -- ab hier darf nichts mehr den Vertrag kippen: Gebuehr, Akte, Post und Meldung einzeln abgesichert
     local ok, err = pcall(function()
         local gebuehr = 0

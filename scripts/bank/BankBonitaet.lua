@@ -73,7 +73,8 @@ Q.P = {
     -- Hofdarlehen im Gruenderjahr: so viel geht auch ohne Einnahmen (Deckel und Grenze nach Umsatz)
     grHofBoden = 50000,
     grHofGrenze = 80,      -- und bis zu dieser Auslastung in Prozent (sonst bliebe es bei 25.000)
-    grAn = 1,             -- Gruenderdarlehen anbieten (Pakete: BankPakete.lua)
+    grAn = 1,             -- Startpakete anbieten (BankPakete.lua)
+    grAlle = 0,           -- 1: auch noch nicht freigegebene Pakete waehlbar (nur zum Testen)
 }
 
 local function round(x) return math.floor(x + 0.5) end

@@ -44,8 +44,9 @@ HW.include("bank", "BankVerzug.lua")       -- Raten-Einzug, Rueckstand, eine Mah
 HW.include("bank", "BankPost.lua")         -- Bankpost, Jahresgespraech, Dispo, Auskunft des Steuerberaters (ab 0.4.90)
 HW.include("bank", "BankAkte.lua")         -- Akte und Einstufung je Hof (ab 0.3.99)
 HW.include("bank", "BankGruender.lua")     -- Gruenderjahr neu gegruendeter Hoefe
-HW.include("bank", "BankPakete.lua")       -- die Pakete des Gruenderdarlehens (Daten)
-HW.include("bank", "BankDarlehen.lua")     -- Gruenderdarlehen mit Etappen
+HW.include("bank", "BankPakete.lua")       -- die Startpakete (Daten, erzeugt von tools/pakete.py)
+HW.include("bank", "BankMessung.lua")      -- Startpakete: Ziele messen
+HW.include("bank", "BankDarlehen.lua")     -- Startpakete: Waehlen, Vertrag, Etappen
 
 -- ------------------------------------------------------------------ Geld-Arten (Skript-Ladezeit)
 

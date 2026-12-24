@@ -1,7 +1,8 @@
 -- FS25_Hofwirtschaft - Bank: Gruenderpaket. Ein neu gegruendeter Hof faengt mit wenig Startgeld an; die Bank ist
 -- deshalb in seinen ersten aktiven Monaten bei der zweckgebundenen Fahrzeugfinanzierung grosszuegiger (nie beim
 -- Hofkredit, der zahlt Bargeld aus). Nur Server.
---   st.gruend = { ab (Monat der Gruendung), aktiv (aktive Monate seither), wer (Spielerkennungen), nein }
+--   st.gruend = { ab (Monat der Gruendung), aktiv (aktive Monate seither), wer (Spielerkennungen), nein,
+--                 hilfe = "hk" | "fz" (Starthilfe ohne Paket: nur EINS von beiden), d = Startpaket (BankDarlehen.lua) }
 --   B.gruenderKonten[kennung] = true   wer schon einmal gegruendet hat - bleibt auch, wenn der Hof geloescht wird
 -- Hoefe aus aelteren Staenden haben kein st.gruend und bekommen es nie nachtraeglich.
 -- UNGETESTET im Spiel: alles hier.
@@ -98,9 +99,42 @@ function G.rest(farmId, st, p)
     return math.max(0, math.min(p.gruenderMonate - g.aktiv, p.gruenderSpaetestens - (HW.month() - g.ab)))
 end
 
--- S: Untergrenze des Hofdarlehens im Gruenderjahr (nil ausserhalb)
+-- S: so viele aktive Monate laeuft noch das Fenster fuer die Wahl eines Startpakets
+function G.wahlRest(farmId, st, p)
+    local rest = G.rest(farmId, st, p)
+    if rest <= 0 then return 0 end
+    return math.max(0, math.min(rest, B.GRUENDER_REGELN.fenster - st.gruend.aktiv))
+end
+
+-- S: welche Starthilfe hat der Hof genommen ("hk" | "fz" | nil)? Ein laufender finanzierter Kauf zaehlt schon.
+function G.hilfe(farmId, st)
+    local g = st ~= nil and st.gruend or nil
+    if g == nil then return nil end
+    if g.hilfe ~= nil then return g.hilfe end
+    if HW.vehicles.vorschussOffen(farmId) then return "fz" end
+    return nil
+end
+
+-- Sonderrechte eines neuen Hofs gibt es nur ohne Paket und nur im Gruenderjahr
+local function starthilfe(farmId, st, p)
+    return G.rest(farmId, st, p) > 0 and st.gruend.d == nil
+end
+
+-- S: Standard heisst ENTWEDER Maschinenfinanzierung ODER Hofdarlehen. art = was jetzt gewollt ist.
+function G.nurEins(farmId, st, art, p)
+    if not starthilfe(farmId, st, p) then return false end
+    local hat = G.hilfe(farmId, st)
+    return hat ~= nil and hat ~= art
+end
+
+-- S: eine Starthilfe ist ausgezahlt
+function G.merkeHilfe(farmId, st, art, p)
+    if starthilfe(farmId, st, p) and st.gruend.hilfe == nil then st.gruend.hilfe = art end
+end
+
+-- S: Untergrenze des Hofdarlehens im Gruenderjahr (nil ausserhalb, mit Paket oder nach Maschinenfinanzierung)
 function G.boden(farmId, st, p)
-    if G.rest(farmId, st, p) <= 0 then return nil end
+    if not starthilfe(farmId, st, p) or G.hilfe(farmId, st) == "fz" then return nil end
     return p.grHofBoden
 end
 

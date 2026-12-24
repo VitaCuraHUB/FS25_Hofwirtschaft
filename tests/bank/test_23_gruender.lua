@@ -71,7 +71,7 @@ local function rest() return G.rest(1, st) end
 -- ------------------------------------------------------------------ Kette in Monat 0, Startgeld 100.000
 setup()
 T.ok(st.gruend ~= nil and st.gruend.ab == HW.month(), "neue Welt: der Hof ist Gruender")
-T.eq(rest(), 12, "zwoelf Monate"); T.eq(hinweis().a, "12", "Hinweis im Reiter Bank und Vertraege")
+T.eq(rest(), 12, "zwoelf Monate"); T.eq(hinweis().a, "3", "Hinweis: Paketwahl noch drei Monate")
 local r = frage(45000, 20, 48); T.eq(r.art, "zusage", "Trecker 45.000 mit 20 %")
 T.ok(kaufe(45000, 20, 48), "Trecker gekauft")
 r = frage(25500, 20, 48); T.eq(r.art, "zusage", "Saemaschine 25.500"); T.ok(kaufe(25500, 20, 48), "Saemaschine gekauft")
@@ -133,7 +133,8 @@ T.ok(stumm, "Gegenprobe: ein alter Hof kann stumm abgelehnt werden")
 
 -- ------------------------------------------------------------------ Ende: 12 aktive bzw. 24 Spielmonate
 setup()
-st.gruend.aktiv = 11; T.eq(rest(), 1, "im 12. aktiven Monat noch"); T.eq(hinweis().text, "hw_bank_gr_hinweis_1", "Einzahl")
+st.gruend.aktiv = 2; T.eq(hinweis().text, "hw_bank_gr_hinweis_1", "Einzahl")
+st.gruend.aktiv = 11; T.eq(rest(), 1, "im 12. aktiven Monat noch"); T.eq(hinweis(), nil, "Wahlfenster laengst zu")
 st.gruend.aktiv = 12; T.eq(rest(), 0, "danach nicht mehr"); T.eq(hinweis(), nil, "Hinweis weg")
 r = frage(45000, 20, 48); T.eq(r.art, "gegen", "wieder die normalen Regeln")
 st.gruend.aktiv = 0
@@ -280,7 +281,7 @@ T.ok(A.rechne(1, st, Bank.mgr(), HW.month(), false).hkLuft <= luft, "im Gruender
 
 -- ------------------------------------------------------------------ Netz: der Mitspieler sieht denselben Stand
 setup()
-T.ok(kaufe(45000, 20, 48), "Vertrag")
+-- (ohne Starthilfe: sonst gibt es keinen Hinweis auf die Pakete mehr)
 conn.sent = {}
 Stub.nextMonth(1)
 local paket = nil

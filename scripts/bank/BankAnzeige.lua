@@ -184,7 +184,7 @@ function B.zeilenKonto(farmId)
     local jetzt = HW.month()
     antwortZeilen(zeilen, st, false)
 
-    local gruender = B.gruender.rest(farmId, st)
+    local gruender = B.gruender.wahlRest(farmId, st)
     if gruender > 0 and B.darlehen.hindernis(farmId, st, B.akte.p()) == nil then
         local key = gruender == 1 and "hw_bank_gr_hinweis_1" or "hw_bank_gr_hinweis"
         zeilen[#zeilen + 1] = { text = key, a = tostring(gruender) }

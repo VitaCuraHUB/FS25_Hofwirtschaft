@@ -159,6 +159,7 @@ function K.antrag(farmId, args, connection)
     if mgr == nil or mgr.bankService == nil then return nein(connection, farmId, "hw_bankv_hk_fehler") end
     if not bankHatPlatz(mgr, farmId, betrag) then return nein(connection, farmId, "hw_bankv_hk_bank_voll") end
     local st = B.hof(farmId)
+    if B.gruender.nurEins(farmId, st, "hk") then return nein(connection, farmId, "hw_bank_gr_nur_eins_hk") end
     local r, b = K.entscheide(farmId, st, zweck, betrag, jahre * 12)
     HW.log(B.ID, string.format("Hof %d: Hofkredit-Antrag Zweck %d, %d ueber %d Jahre, Einstufung %d, Auslastung %.1f %% bei Grenze %.0f %% -> %s [%s]",
         farmId, zweck, betrag, jahre, b.stufe, r.A == math.huge and 999 or r.A * 100, r.grenze * 100, r.art, table.concat(r.gruende, ", ")))
@@ -228,6 +229,7 @@ local function auszahlen(farmId, st, a, r, b, connection)
     kr.hk, kr.zweck, kr.gedeckt, kr.ungedeckt, kr.gebuehr = 1, a.zweck, a.gedeckt or 0, a.ungedeckt or a.betrag, a.gebuehr
     kr.wer, kr.werId = a.wer, a.werId
     st.kredite[loan.id] = kr
+    B.gruender.merkeHilfe(farmId, st, "hk")
     st.hkAngebot = nil
     local fertig, fehler = pcall(function()
         B.akte.vertrag(farmId, st, false)
@@ -246,6 +248,7 @@ function K.annehmen(farmId, connection, args)
     if not B.an("B9") then return nein(connection, farmId, "hw_bankv_hk_aus") end
     if not HW.net.isFarmManager(connection, farmId) then return nein(connection, farmId, "hw_bankv_hk_nur_leiter") end
     local st = B.hof(farmId)
+    if B.gruender.nurEins(farmId, st, "hk") then return nein(connection, farmId, "hw_bank_gr_nur_eins_hk") end
     local a = K.angebot(st)
     if a == nil then
         st.hkAngebot = nil
