@@ -75,6 +75,9 @@
         <Profile name="hwfTitle" extends="hwfCenter">
             <textSize value="20px"/>
             <textBold value="true"/>
+            <textLayoutMode value="resize"/>
+            <textMinSize value="13px"/>
+            <textMaxNumLines value="1"/>
         </Profile>
         <Profile name="hwfLabel" extends="hwfCenter">
             <textSize value="14px"/>
@@ -88,6 +91,9 @@
             <textColor value="$preset_colorWhite_50"/>
             <textAlignment value="left"/>
             <textVerticalAlignment value="middle"/>
+            <textLayoutMode value="resize"/>
+            <textMinSize value="13px"/>
+            <textMaxNumLines value="1"/>
         </Profile>
         <Profile name="hwfRowValue" extends="baseReference" with="anchorTopRight">
             <size value="380px 26px"/>
@@ -97,6 +103,9 @@
             <textColor value="$preset_fs25_colorMainLight"/>
             <textAlignment value="right"/>
             <textVerticalAlignment value="middle"/>
+            <textLayoutMode value="resize"/>
+            <textMinSize value="13px"/>
+            <textMaxNumLines value="1"/>
         </Profile>
         <Profile name="hwfRowBig" extends="hwfRowValue">
             <textSize value="19px"/>

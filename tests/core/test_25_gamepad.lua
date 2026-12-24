@@ -64,3 +64,11 @@ frame.hwList:shouldFocusChange("top")
 T.eq(alt, 1, "zweites Oeffnen verschachtelt nicht")
 frame:onFrameClose()
 FocusManager = nil
+
+-- Finanzierungsfenster: lange Fahrzeugnamen und hohe Betraege werden verkleinert statt abgeschnitten oder ueberlappt
+f = io.open(MOD_ROOT .. "gui/HWFinanzDialog.xml", "r"); local x = f:read("*a"); f:close()
+for _, name in ipairs({ "hwfTitle", "hwfRowLabel", "hwfRowValue" }) do
+    local profil = string.match(x, '<Profile name="' .. name .. '".-</Profile>') or ""
+    T.ok(string.find(profil, 'textLayoutMode value="resize"', 1, true) ~= nil and string.find(profil, 'textMaxNumLines value="1"', 1, true) ~= nil,
+        name .. ": eine Zeile, bei Bedarf kleiner")
+end
