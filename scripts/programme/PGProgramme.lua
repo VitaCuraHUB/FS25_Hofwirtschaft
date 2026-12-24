@@ -128,7 +128,7 @@ local function kulturFensterOffen()
     local naechster = HW.month() + 1
     local p3 = PG.s ~= nil and PG.s.p3 or {}
     if p3.cur == nil or p3.jahr ~= HW.yearOf(naechster) then return true end     -- neues Jahr: beim Angebot gezogen
-    return HW.monthOfYear(naechster) <= PGR.kulturInfo(p3.cur).saatEnde
+    return HW.monthOfYear(naechster) <= PG.kulturInfo(p3.cur).saatEnde
 end
 
 local function wahrscheinlichkeit(p)
