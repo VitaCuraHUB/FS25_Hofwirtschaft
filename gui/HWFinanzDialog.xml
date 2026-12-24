@@ -15,7 +15,7 @@
             <Text profile="hwfTitle" id="hwfTitle" position="0px -6px" text=""/>
 
             <Text profile="hwfLabel" id="hwfLabelAnz" position="0px -42px" text=""/>
-            <MultiTextOption profile="hwfOption" id="hwfAnz" position="0px -66px" wrap="false" onClick="onChangeAnz"/>
+            <MultiTextOption profile="hwfOption" id="hwfAnz" position="0px -66px" wrap="false" onClick="onChangeAnz" focusInit="onOpen"/>
 
             <Text profile="hwfLabel" id="hwfLabelLz" position="0px -108px" text=""/>
             <MultiTextOption profile="hwfOption" id="hwfLz" position="0px -132px" wrap="false" onClick="onChangeLz"/>
@@ -75,6 +75,9 @@
         <Profile name="hwfTitle" extends="hwfCenter">
             <textSize value="20px"/>
             <textBold value="true"/>
+            <textLayoutMode value="resize"/>
+            <textMinSize value="13px"/>
+            <textMaxNumLines value="1"/>
         </Profile>
         <Profile name="hwfLabel" extends="hwfCenter">
             <textSize value="14px"/>
@@ -88,6 +91,9 @@
             <textColor value="$preset_colorWhite_50"/>
             <textAlignment value="left"/>
             <textVerticalAlignment value="middle"/>
+            <textLayoutMode value="resize"/>
+            <textMinSize value="13px"/>
+            <textMaxNumLines value="1"/>
         </Profile>
         <Profile name="hwfRowValue" extends="baseReference" with="anchorTopRight">
             <size value="380px 26px"/>
@@ -97,6 +103,9 @@
             <textColor value="$preset_fs25_colorMainLight"/>
             <textAlignment value="right"/>
             <textVerticalAlignment value="middle"/>
+            <textLayoutMode value="resize"/>
+            <textMinSize value="13px"/>
+            <textMaxNumLines value="1"/>
         </Profile>
         <Profile name="hwfRowBig" extends="hwfRowValue">
             <textSize value="19px"/>

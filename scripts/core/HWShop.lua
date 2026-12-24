@@ -264,6 +264,8 @@ local function createDialog()
             self.hwfLz:setState(self.hwLzIndex, false)
         end
         self:hwRefresh()
+        -- ohne Maus: beim Oeffnen liegt der Fokus auf der Anzahlung (sonst auf dem zuletzt benutzten Knopf oder nirgends)
+        if self.hwfAnz ~= nil and FocusManager ~= nil then pcall(FocusManager.setFocus, FocusManager, self.hwfAnz) end
     end
 
     function cls:onClose()
@@ -533,6 +535,8 @@ function S.refreshButton(screen, storeItem, vehicle, saleItem)
     if button == nil then
         button = buy:clone(buy.parent)
         button.name = "hwFinanceButton"
+        -- setInputAction laedt auch das Tastenbild neu; sonst zeigt der Knopf die Taste von "Kaufen"
+        if type(button.setInputAction) == "function" then pcall(button.setInputAction, button, "MENU_EXTRA_2") end
         button.inputActionName = "MENU_EXTRA_2"
         screen.hwFinanceButton = button
         if screen.buyUsedButton ~= nil then

@@ -422,8 +422,28 @@ local function createFrame()
         HW.menu.onChanged = function() self:hwReload() end
         HW.net.sendAction("core", "menu", {})
         self:hwReload()
+        pcall(function() self:hwListeVerlassen() end)
         -- Tastatur: Auswahl beginnt in der linken Liste
         pcall(function() FocusManager:setFocus(self.hwList) end)
+    end
+
+    -- Steuerkreuz "hoch" auf dem ersten Eintrag: die Liste verlassen (zu den Reitern). Sonst springt die Auswahl
+    -- von der Zwischenueberschrift darueber sofort zurueck und die Reiter sind ohne Maus nicht erreichbar.
+    function cls:hwListeVerlassen()
+        local list = self.hwList
+        if list == nil or FocusManager == nil then return end
+        if not list.hwVerlassen then
+            list.hwVerlassen = true
+            local original = list.shouldFocusChange
+            list.shouldFocusChange = function(l, direction, ...)
+                if direction == FocusManager.TOP and (self.hwSelected or 1) <= self:hwNextEntry(1, 1) then return true end
+                if original ~= nil then return original(l, direction, ...) end
+                return true
+            end
+        end
+        if FocusManager.linkElements ~= nil and self.subCategoryPaging ~= nil then
+            FocusManager:linkElements(list, FocusManager.TOP, self.subCategoryPaging)
+        end
     end
 
     function cls:onFrameClose()
