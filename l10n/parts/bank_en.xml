@@ -60,12 +60,14 @@
         <text name="hw_bank_antwort_dispo_schon" text="You already have an overdraft."/>
         <text name="hw_bank_antwort_dispo_sperrfrist" text="We already decided on your request this month. Please ask again next month."/>
         <text name="hw_bank_antwort_dispo_mahnung" text="While payments are or were overdue we grant no overdraft. Balance the account and pay on time."/>
-        <text name="hw_bank_antwort_dispo_historie" text="An overdraft needs at least the rating solid. Pay on time and ask again later."/>
+        <text name="hw_bank_antwort_dispo_historie" text="For an overdraft the bank needs to know your farm better (rating solid). Sell regularly, keep the account in credit and ask again in a few months."/>
         <text name="hw_bank_antwort_dispo_umsatz" text="We see money coming in too rarely. Sell more regularly and ask again later."/>
         <text name="hw_bank_antwort_dispo_entwicklung" text="Your farm is doing worse than a few months ago. Ask again once things improve."/>
         <text name="hw_bank_antwort_fg_ja" text="Your term deposit is set up."/>
         <text name="hw_bank_antwort_fg_laufzeit" text="Fixed deposits are available for 3, 6 or 12 months."/>
-        <text name="hw_bank_antwort_fg_min" text="The amount is too small for a fixed deposit."/>
+        <text name="hw_bank_antwort_dispo_klein" text="Your overdraft is already small. The only way down is to give it back."/>
+        <text name="hw_bank_antwort_fg_min" text="The amount is too small. A fixed deposit starts at %s."/>
+        <text name="hw_bank_antwort_fg_wartet" text="A financed purchase is in progress. Please try again in a moment."/>
         <text name="hw_bank_antwort_fg_viele" text="You already have many term deposits. End one first."/>
         <text name="hw_bank_antwort_fg_geld" text="There is not enough money on the account."/>
         <text name="hw_bank_antwort_fg_keins" text="This fixed deposit does not exist (any more). Nothing was closed."/>
@@ -74,6 +76,7 @@
         <text name="hw_bank_wahl_betrag" text="Which amount?"/>
         <text name="hw_bank_wahl_laufzeit" text="Which term?"/>
         <text name="hw_bank_wahl_monate" text="%d months"/>
+        <text name="hw_bank_wahl_laufzeit_zins" text="%d months: %s a year"/>
         <text name="hw_bank_wahl_jahre" text="Over how many years?"/>
         <text name="hw_bank_wahl_jahre_n" text="%d years"/>
         <text name="hw_bank_fin_titel" text="Vehicle financing"/>
@@ -93,7 +96,11 @@
         <text name="hw_bank_fin_btn_abloesen" text="Pay off completely"/>
         <text name="hw_bank_fin_sonder_frage" text="How much extra do you want to repay?"/>
         <text name="hw_bank_fin_nein" text="The bank does not finance this equipment on these terms. A larger down payment or cheaper equipment will help."/>
-        <text name="hw_bank_fin_anzahlung" text="There is not enough money in the account for the down payment and the agreement fee."/>
+        <text name="hw_bank_fin_anzahlung" text="You need %s in the account now (down payment and fee), you have %s. The overdraft does not count here. Sell goods or choose a smaller down payment."/>
+        <text name="hw_bank_fin_anzahlung_ohne" text="You need %s in the account now (down payment and fee), you have %s. The overdraft does not count here. Sell goods first."/>
+        <text name="hw_bank_fin_anzahlung_gegen" text="Over %d months with %d %% down payment it would work. For that you need %s in the account now, you have %s. The overdraft does not count here. Sell goods first, then ask again."/>
+        <text name="hw_bank_fin_fz_weg" text="The financed vehicle %s is gone. The instalments continue anyway, %s is still open. If it is missing after a mod change, tell the server owner."/>
+        <text name="hw_bank_fin_z_fz_weg" text="The vehicle is gone. The instalments continue."/>
         <text name="hw_bank_fin_aus" text="Vehicle financing is switched off on this server."/>
         <text name="hw_bank_fin_fehler" text="Something went wrong at the bank – this is not your fault. Nothing was debited. Please reopen the purchase window and ask again; if it happens again, tell the server operator."/>
         <text name="hw_bank_fin_fehler_kurz" text="Something went wrong at the bank. Nothing charged – please try again."/>
@@ -318,6 +325,7 @@
         <text name="hw_bank_aus_dispo_bis" text="Next request possible from %s."/>
         <text name="hw_bank_aus_dispo_frist" text="Only one request per month."/>
         <text name="hw_bank_aus_kein_dispo" text="You have no overdraft."/>
+        <text name="hw_bank_aus_dispo_klein" text="Your overdraft is already small. The only way down is to give it back."/>
         <text name="hw_bank_aus_kein_rueckstand" text="Nothing is open."/>
         <text name="hw_bank_aus_kein_festgeld" text="You have no term deposit."/>
         <text name="hw_bank_aus_gebunden" text="The deposit is tied to a financing contract."/>
@@ -325,6 +333,7 @@
         <text name="hw_bank_folge_dispo_weniger" text="After this the bank accepts no new overdraft request for six months."/>
         <text name="hw_bank_folge_rueckstand" text="The whole arrears amount is taken from the account at once."/>
         <text name="hw_bank_folge_festgeld_neu" text="The money is tied until the end of the term. Ending early loses the interest."/>
+        <text name="hw_bank_folge_festgeld_ertrag" text="You lock %s for %d months. At the end you get about %s interest on top. Before that you only get the money without interest."/>
         <text name="hw_bank_folge_festgeld_auf" text="The newest term deposit is ended. Its interest is lost."/>
         <text name="hw_bank_antwort_dispo_gesperrt" text="You gave back or lost your overdraft only recently. We will accept a new request later."/>
         <text name="hw_bank_row_hilft" text="What helps: pay on time, sell regularly and keep the account positive."/>

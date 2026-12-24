@@ -6,6 +6,7 @@
         <text name="hw_bankv_s_pfandkuendigung" text="Die Bank hat wegen offener Zahlungen gekündigt"/>
         <text name="hw_bankv_s_pfand" text="Die Bank hat %s abgeholt und versteigert"/>
         <text name="hw_bankv_s_pfand_weg" text="Die Bank wollte %s abholen, aber das Fahrzeug fehlt"/>
+        <text name="hw_bankv_s_fz_weg" text="%s ist nicht mehr da, die Raten laufen weiter"/>
         <text name="hw_bankv_s_pfand_wartet" text="Die Bank holt %s ab, sobald es frei ist"/>
         <text name="hw_bankv_s_behalten" text="%s bleibt beim Hof, der Rest wird in festen Raten bezahlt"/>
         <text name="hw_bankv_s_pfand_einnahmen" text="Die Bank hat %s von euren Einnahmen einbehalten"/>

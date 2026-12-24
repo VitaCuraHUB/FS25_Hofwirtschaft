@@ -202,13 +202,19 @@ function P.dispoAntrag(farmId, st, mgr)
     return "hw_bank_antwort_dispo_ja"
 end
 
+function P.halbZuKlein(st)
+    local halb = math.floor((st.dispo.rahmen or 0) / 2 / 1000) * 1000
+    return halb <= 0 or halb < B.euroCfg("B3", "dispoMin")
+end
+
 -- Dispo zurueckgeben ("kuendigen") oder halbieren: gibt Spielraum fuer Fahrzeuge zurueck
 function P.dispoWeniger(farmId, st, art)
     if not st.dispo.bewilligt then return "hw_bank_antwort_dispo_keiner" end
     local geduldet = B.euroCfg("B3", "ueberzugMax")
     local neu = art == "halbieren" and math.floor((st.dispo.rahmen or 0) / 2 / 1000) * 1000 or 0
-    if neu < B.euroCfg("B3", "dispoMin") then neu = 0 end
-    if -B.kontostand(farmId) > neu + geduldet then return "hw_bank_antwort_dispo_minus" end
+    -- "halbieren" kuendigt nie still: liegt die Haelfte unter dem kleinsten Rahmen, bleibt der Dispo, wie er ist
+    if art == "halbieren" and P.halbZuKlein(st) then return "hw_bank_antwort_dispo_klein" end
+    if -B.verfuegbar(farmId) > neu + geduldet then return "hw_bank_antwort_dispo_minus" end
     st.dispo.rahmen, st.dispo.neu = neu, nil
     st.dispo.sperrBis = HW.month() + 6
     if neu == 0 then st.dispo.bewilligt = false end

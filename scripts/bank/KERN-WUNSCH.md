@@ -78,3 +78,9 @@ gegen fremde Zustände und Abschnitte machen. Gegenprobe der Bank-Sitzung: Mit e
   Formatstring in `TakeLoanWizard.lua`). Nur Kosmetik.
 - Alle Einstellungen reisen im Zustand `core` zum Client, also auch `B9|quote`. Das ist nötig (der Client rechnet
   die Zusage mit), sie steht aber in keiner Zeile, keinem Text und nicht im Menü-Zustand.
+
+## Nach 1.0.0: zwei Huellen um das Menue (zum Zusammenfuehren)
+
+Die Bank huellt `HW.menu.entries` (Hofkredit-Knoepfe grau fuer Nicht-Hofleiter) und `HW.menu.confirmText`
+(Zinsertrag in der Festgeld-Rueckfrage). Sauberer waere im Kern: je Aktion ein Recht "Hofleiter" mit eigenem Grund und
+eine `folge`, die die getroffene Wahl bekommt. Ebenso `HW.vehicles.vorschussBetrag(farmId)` statt `vorschussExport`.

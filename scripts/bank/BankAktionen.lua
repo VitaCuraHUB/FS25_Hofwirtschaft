@@ -30,7 +30,9 @@ local function festgeldNeu(farmId, st, mgr, betrag, laufzeit)
     if satz == nil then return antwort(st, "hw_bank_antwort_fg_laufzeit") end
     if betrag ~= betrag or betrag < minimum then return antwort(st, "hw_bank_antwort_fg_min") end
     if #st.festgeld >= B.MAX_FESTGELD then return antwort(st, "hw_bank_antwort_fg_viele") end
-    if B.kontostand(farmId) < betrag then return antwort(st, "hw_bank_antwort_fg_geld") end
+    if B.verfuegbar(farmId) < betrag then
+        return antwort(st, B.kontostand(farmId) < betrag and "hw_bank_antwort_fg_geld" or "hw_bank_antwort_fg_wartet")
+    end
     local gebucht = HW.money.book(farmId, -betrag, "bank_festgeld")
     if gebucht ~= -betrag then
         if gebucht ~= 0 then HW.money.book(farmId, -gebucht, "bank_festgeld") end
@@ -170,8 +172,8 @@ function B.onAction(farmId, name, args, isAdmin, connection)
         if B.hk == nil then return false end
         local ok = false
         if name == "hk_antrag" then ok = B.hk.antrag(farmId, args, connection)
-        elseif name == "hk_annehmen" then ok = B.hk.annehmen(farmId, connection)
-        elseif name == "hk_verwerfen" then ok = B.hk.verwerfen(farmId, connection)
+        elseif name == "hk_annehmen" then ok = B.hk.annehmen(farmId, connection, args)
+        elseif name == "hk_verwerfen" then ok = B.hk.verwerfen(farmId, connection, args)
         elseif name == "hk_sonder" then ok = B.hk.sonder(farmId, args.id, args.betrag, connection)
         elseif name == "hk_abloesen" then ok = B.hk.abloesen(farmId, args.id, connection)
         elseif name == "hk_linie_zurueck" then ok = B.hk.linieZurueck(farmId, args.id, args.betrag, connection)
@@ -210,7 +212,11 @@ function B.onAction(farmId, name, args, isAdmin, connection)
             return false
         end
         -- Antwort der Bank sofort als ruhige Einblendung (sonst wurde Festgeld doppelt angelegt)
-        HW.notifyTo(connection, farmId, "hinweis", ergebnis)
+        if ergebnis == "hw_bank_antwort_fg_min" then
+            HW.notifyTo(connection, farmId, "hinweis", ergebnis, { geld = B.euroCfg("B4", "festgeldMin") })
+        else
+            HW.notifyTo(connection, farmId, "hinweis", ergebnis)
+        end
     end
     B.sende(farmId)
     return ergebnis

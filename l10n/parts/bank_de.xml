@@ -60,12 +60,14 @@
         <text name="hw_bank_antwort_dispo_schon" text="Sie haben bereits einen Dispo."/>
         <text name="hw_bank_antwort_dispo_sperrfrist" text="Wir haben diesen Monat schon über Ihren Antrag entschieden. Fragen Sie nächsten Monat noch einmal."/>
         <text name="hw_bank_antwort_dispo_mahnung" text="Solange Zahlungen offen sind oder waren, geben wir keinen Dispo. Gleichen Sie das Konto aus und zahlen Sie pünktlich."/>
-        <text name="hw_bank_antwort_dispo_historie" text="Für einen Dispo braucht Ihr Hof mindestens die Einstufung solide. Zahlen Sie pünktlich und fragen Sie später wieder."/>
+        <text name="hw_bank_antwort_dispo_historie" text="Für einen Dispo muss die Bank Ihren Hof besser kennen (Einstufung solide). Verkaufen Sie regelmäßig, halten Sie das Konto im Plus und fragen Sie in einigen Monaten wieder."/>
         <text name="hw_bank_antwort_dispo_umsatz" text="Wir sehen bei Ihnen zu selten Geld hereinkommen. Verkaufen Sie regelmäßiger und fragen Sie später wieder."/>
         <text name="hw_bank_antwort_dispo_entwicklung" text="Ihr Hof steht schlechter da als vor einigen Monaten. Wenn es wieder aufwärts geht, fragen Sie noch einmal."/>
         <text name="hw_bank_antwort_fg_ja" text="Ihr Festgeld ist angelegt."/>
         <text name="hw_bank_antwort_fg_laufzeit" text="Festgeld gibt es für 3, 6 oder 12 Monate."/>
-        <text name="hw_bank_antwort_fg_min" text="Der Betrag ist der Bank für ein Festgeld zu klein."/>
+        <text name="hw_bank_antwort_dispo_klein" text="Ihr Dispo ist schon klein. Weniger geht nur mit Zurückgeben."/>
+        <text name="hw_bank_antwort_fg_min" text="Der Betrag ist zu klein. Ein Festgeld gibt es ab %s."/>
+        <text name="hw_bank_antwort_fg_wartet" text="Gerade läuft ein finanzierter Kauf. Bitte gleich noch einmal versuchen."/>
         <text name="hw_bank_antwort_fg_viele" text="Sie haben schon sehr viele Festgelder. Lösen Sie erst eines auf."/>
         <text name="hw_bank_antwort_fg_geld" text="Dafür ist nicht genug Geld auf dem Konto."/>
         <text name="hw_bank_antwort_fg_keins" text="Dieses Festgeld gibt es nicht (mehr). Es wurde nichts aufgelöst."/>
@@ -74,6 +76,7 @@
         <text name="hw_bank_wahl_betrag" text="Welcher Betrag?"/>
         <text name="hw_bank_wahl_laufzeit" text="Welche Laufzeit?"/>
         <text name="hw_bank_wahl_monate" text="%d Monate"/>
+        <text name="hw_bank_wahl_laufzeit_zins" text="%d Monate: %s im Jahr"/>
         <text name="hw_bank_wahl_jahre" text="Über wie viele Jahre?"/>
         <text name="hw_bank_wahl_jahre_n" text="%d Jahre"/>
         <text name="hw_bank_fin_titel" text="Fahrzeugfinanzierungen"/>
@@ -93,7 +96,11 @@
         <text name="hw_bank_fin_btn_abloesen" text="Komplett ablösen"/>
         <text name="hw_bank_fin_sonder_frage" text="Wie viel möchtest du zusätzlich tilgen?"/>
         <text name="hw_bank_fin_nein" text="Die Bank finanziert dieses Gerät mit diesen Angaben nicht. Mehr Anzahlung oder ein günstigeres Gerät helfen."/>
-        <text name="hw_bank_fin_anzahlung" text="Für Anzahlung und Vertragsgebühr ist nicht genug Geld auf dem Konto."/>
+        <text name="hw_bank_fin_anzahlung" text="Du brauchst jetzt %s auf dem Konto (Anzahlung und Gebühr), du hast %s. Der Dispo zählt dafür nicht. Verkaufe Ware oder wähle weniger Anzahlung."/>
+        <text name="hw_bank_fin_anzahlung_ohne" text="Du brauchst jetzt %s auf dem Konto (Anzahlung und Gebühr), du hast %s. Der Dispo zählt dafür nicht. Verkaufe erst Ware."/>
+        <text name="hw_bank_fin_anzahlung_gegen" text="Über %d Monate mit %d %% Anzahlung ginge es. Dafür brauchst du jetzt %s auf dem Konto, du hast %s. Der Dispo zählt dafür nicht. Verkaufe erst Ware und frag dann noch einmal."/>
+        <text name="hw_bank_fin_fz_weg" text="Das finanzierte Fahrzeug %s ist nicht mehr da. Die Raten laufen trotzdem weiter, noch offen sind %s. Fehlt es nach einer Mod-Änderung, sag dem Server-Betreiber Bescheid."/>
+        <text name="hw_bank_fin_z_fz_weg" text="Das Fahrzeug ist nicht mehr da. Die Raten laufen weiter."/>
         <text name="hw_bank_fin_aus" text="Fahrzeugfinanzierung ist auf diesem Server abgeschaltet."/>
         <text name="hw_bank_fin_fehler" text="Bei der Bank ist etwas schiefgegangen – das liegt nicht an dir. Es wurde nichts abgebucht. Bitte das Kauffenster neu öffnen und noch einmal anfragen; wenn es wieder passiert, sag dem Server-Betreiber Bescheid."/>
         <text name="hw_bank_fin_fehler_kurz" text="Bei der Bank ging etwas schief. Nichts abgebucht – bitte noch einmal anfragen."/>
@@ -318,6 +325,7 @@
         <text name="hw_bank_aus_dispo_bis" text="Nächster Antrag möglich ab %s."/>
         <text name="hw_bank_aus_dispo_frist" text="Nur ein Antrag pro Monat."/>
         <text name="hw_bank_aus_kein_dispo" text="Du hast keinen Dispo."/>
+        <text name="hw_bank_aus_dispo_klein" text="Dein Dispo ist schon klein. Weniger geht nur mit Zurückgeben."/>
         <text name="hw_bank_aus_kein_rueckstand" text="Es ist nichts offen."/>
         <text name="hw_bank_aus_kein_festgeld" text="Du hast kein Festgeld."/>
         <text name="hw_bank_aus_gebunden" text="Festgeld ist an eine Finanzierung gebunden."/>
@@ -325,6 +333,7 @@
         <text name="hw_bank_folge_dispo_weniger" text="Danach nimmt die Bank sechs Monate lang keinen neuen Dispo-Antrag an."/>
         <text name="hw_bank_folge_rueckstand" text="Der ganze Rückstand wird sofort vom Konto abgebucht."/>
         <text name="hw_bank_folge_festgeld_neu" text="Das Geld ist bis zum Ende der Laufzeit gebunden. Wer früher auflöst, verliert die Zinsen."/>
+        <text name="hw_bank_folge_festgeld_ertrag" text="Du legst %s für %d Monate fest. Am Ende bekommst du etwa %s Zinsen dazu. Vorher kommst du nur ohne Zinsen an das Geld."/>
         <text name="hw_bank_folge_festgeld_auf" text="Aufgelöst wird das zuletzt angelegte Festgeld. Die Zinsen darauf gehen verloren."/>
         <text name="hw_bank_antwort_dispo_gesperrt" text="Sie haben Ihren Dispo erst vor Kurzem zurückgegeben oder verloren. Einen neuen Antrag nehmen wir später wieder an."/>
         <text name="hw_bank_row_hilft" text="Es hilft: pünktlich zahlen, regelmäßig verkaufen und das Konto im Plus halten."/>

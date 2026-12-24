@@ -37,14 +37,19 @@ function F.rate(betrag, zins, monate)
     return math.ceil(betrag * i / (1 - (1 + i) ^ (-monate)))
 end
 
+-- so viel Rundungsrest geht in der Rate davor mit (bis 1 % der Rate), sonst haengte die Laufzeit einen Monat an
+function F.restKlein(rate)
+    return math.max(2, math.floor((tonumber(rate) or 0) / 100))
+end
+
 -- ein Monat: Zins auf die Restsumme, der Rest der Rate tilgt. Liefert zins, tilgung, zahlung, restNeu.
--- Bleiben nur noch ein, zwei Euro Rundungsrest, gehen sie in dieser Rate mit (sonst kaeme ein Monat extra).
+-- Bleibt nur ein kleiner Rundungsrest (F.restKlein), geht er in dieser Rate mit (sonst kaeme ein Monat extra).
 function F.monatsschritt(rest, zins, rate)
     local z = round(rest * zins / 100 / 12)
     local zahlung = math.min(rate, rest + z)
     local tilgung = zahlung - z
     if tilgung < 0 then tilgung = 0 end
-    if tilgung > 0 and rest - tilgung <= 2 then
+    if tilgung > 0 and rest - tilgung <= F.restKlein(rate) then
         tilgung, zahlung = rest, rest + z
     end
     return z, tilgung, zahlung, rest - tilgung
@@ -215,6 +220,13 @@ end
 
 local AMPEL = { zusage = "gruen", gegen = "gelb", nein = "rot" }
 
+-- "Du brauchst jetzt X, du hast Y" (Betraege des Angebots, keine Zahl der Bank). w = { pct, anzahlung, gebuehr }
+function F.geldText(farmId, w)
+    local konto = B.kontostand(farmId)
+    local key = ((w.pct or 0) > 0 and konto >= w.gebuehr) and "hw_bank_fin_anzahlung" or "hw_bank_fin_anzahlung_ohne"
+    return { key = key, { geld = w.anzahlung + w.gebuehr }, { geld = round(konto) } }
+end
+
 -- Vorab-Auskunft fuers Kauffenster: kostet nichts, zaehlt nirgends. Antwort geht nur an den Spieler, der fragt.
 -- args = { xml, anzahlung, monate, cfg [, preis, sale, nr] }
 function F.auskunft(farmId, args, connection)
@@ -240,7 +252,13 @@ function F.auskunft(farmId, args, connection)
         antwort.gesamt = w.anzahlung + summe + w.gebuehr
         -- Zusage, aber Anzahlung und Gebuehr sind nicht gedeckt: das sagt schon die Auskunft (Durchsicht K3)
         if r.art == "zusage" and B.kontostand(farmId) < w.anzahlung + w.gebuehr then
-            antwort.ampel, antwort.text = "rot", { key = "hw_bank_fin_anzahlung" }
+            antwort.ampel, antwort.text = "rot", F.geldText(farmId, w)
+        end
+        -- dasselbe beim Gegenangebot: nichts vorschlagen, was der Hof nicht bezahlen kann
+        if r.art == "gegen" and B.kontostand(farmId) < r.anzahlung + r.gebuehr then
+            antwort.ampel, antwort.gegenPct, antwort.gegenMonate = "rot", nil, nil
+            antwort.text = { key = "hw_bank_fin_anzahlung_gegen", r.monate, r.pct, { geld = r.anzahlung + r.gebuehr },
+                { geld = round(B.kontostand(farmId)) } }
         end
     end)
     if not ok then
@@ -317,7 +335,10 @@ function F.antragIntern(farmId, args, connection)
         B.akte.rechne(farmId, st, B.manager(), HW.month(), false)
     end
     -- Anzahlung und Gebuehr nur aus echtem Geld (kein Dispo)
-    if B.kontostand(farmId) < a.anzahlung + a.gebuehr then return ablehnen(farmId, "hw_bank_fin_anzahlung", "Anzahlung und Gebuehr nicht gedeckt") end
+    if B.kontostand(farmId) < a.anzahlung + a.gebuehr then
+        local t = F.geldText(farmId, a)
+        return ablehnen(farmId, t.key, "Anzahlung und Gebuehr nicht gedeckt", t[1], t[2])
+    end
 
     local wer, werId = HW.net.userOf(connection)
     local nr = tonumber(args.nr)
@@ -464,7 +485,9 @@ function F.minute()
                     if f.fehlt >= 3 then
                         HW.log(B.ID, string.format("Hof %d, Finanzierung %d (%s): Fahrzeug %s nicht gefunden - laeuft ohne Sicherheit weiter",
                             farmId, f.id, tostring(f.name), tostring(f.uid)))
-                        f.uid, f.fehlt = "", nil
+                        f.uid, f.fehlt, f.weg = "", nil, 1
+                        B.verzug.melde(farmId, st, { key = "hw_bank_fin_fz_weg", tostring(f.name), { geld = f.rest } },
+                            "hw_bankv_s_fz_weg", tostring(f.name))
                         B.sende(farmId)
                     end
                 else
@@ -496,8 +519,8 @@ function F.sonder(farmId, id, betrag, connection)
     if betrag == nil or betrag ~= betrag or betrag == math.huge then return false end
     betrag = math.min(round(betrag), f.rest)
     if betrag <= 0 then return false end
-    if B.kontostand(farmId) < betrag then
-        HW.notifyTo(connection, farmId, "hinweis", "hw_bank_fin_sonder_geld")
+    if B.verfuegbar(farmId) < betrag then
+        HW.notifyTo(connection, farmId, "hinweis", B.kontostand(farmId) < betrag and "hw_bank_fin_sonder_geld" or "hw_bank_fin_wartet")
         return false
     end
     -- die Zahlung tilgt zuerst den Rueckstand (samt Zinsanteil), dann die Restsumme
@@ -640,6 +663,7 @@ function F.zeilen(farmId)
             { "hw_bank_fin_z_anzahlung", { geld = f.anzahlung }, "" },
         }
         if (f.wer or "") ~= "" then zeilen[#zeilen + 1] = { "hw_bank_fin_z_wer", f.wer, "" } end
+        if (f.weg or 0) == 1 then zeilen[#zeilen + 1] = { "hw_bank_fin_z_fz_weg", "", "" } end
         if (f.ausweg or 0) == 1 then zeilen[#zeilen + 1] = { "hw_bank_fin_z_ausweg", "", "" } end
         if (f.rueck or 0) > 0 then zeilen[#zeilen + 1] = { "hw_bank_fin_z_rueck", { geld = f.rueck }, "" } end
         if (f.plan or 0) == 1 then
@@ -698,7 +722,7 @@ end
 -- ------------------------------------------------------------------ Speichern, Laden, Abgleich, Abbau
 
 local FELDER = { "id", "preis", "anzahlung", "betrag", "rest", "zins100", "rate", "monate", "start", "gezahlt", "verpasst", "offen",
-    "pfand", "ausweg", "rueck", "rueckZins", "plan", "pause", "gespraech", "brauchte" }
+    "pfand", "ausweg", "rueck", "rueckZins", "plan", "pause", "gespraech", "brauchte", "zinsOffen", "weg" }
 
 function F.save(xml, key, st)
     setXMLInt(xml, key .. "#fzNr", st.fzNr or 0)
