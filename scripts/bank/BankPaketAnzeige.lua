@@ -273,7 +273,7 @@ local function mutZeile(zeilen, farmId, d)
     if k.s == "offen" then
         local ist = D.mutStand(farmId, d)
         local geld = k.id == "winterfest" or k.id == "schuldenbremse"
-        w = { key = "hw_bank_gr_mut_von", geld and { geld = ist } or tostring(ist), geld and { geld = k.wert } or tostring(k.wert) }
+        w = { key = "hw_bank_gr_mut_von", geld and { geld = ist } or ist, geld and { geld = k.wert } or k.wert }
     else
         w = k.s == "ok" and "hw_bank_gr_w_geschafft" or "hw_bank_gr_w_nicht"
     end
