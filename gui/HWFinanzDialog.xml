@@ -15,7 +15,7 @@
             <Text profile="hwfTitle" id="hwfTitle" position="0px -6px" text=""/>
 
             <Text profile="hwfLabel" id="hwfLabelAnz" position="0px -42px" text=""/>
-            <MultiTextOption profile="hwfOption" id="hwfAnz" position="0px -66px" wrap="false" onClick="onChangeAnz"/>
+            <MultiTextOption profile="hwfOption" id="hwfAnz" position="0px -66px" wrap="false" onClick="onChangeAnz" focusInit="onOpen"/>
 
             <Text profile="hwfLabel" id="hwfLabelLz" position="0px -108px" text=""/>
             <MultiTextOption profile="hwfOption" id="hwfLz" position="0px -132px" wrap="false" onClick="onChangeLz"/>
