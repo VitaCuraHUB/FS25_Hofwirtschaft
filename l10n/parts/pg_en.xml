@@ -63,7 +63,7 @@
         <text name="hw_pg_p3_kultur_bericht" text="Crop of the year"/>
         <text name="hw_pg_p4_bluehstreifen_name" text="Flower strip premium"/>
         <text name="hw_pg_p4_bluehstreifen_beschr" text="Leave a whole piece of grassland standing so bees and bumblebees find food. The office pays a small premium - meant as a thank-you, not as a source of income."/>
-        <text name="hw_pg_p4_bluehstreifen_auflage" text="Condition: a whole field with grass, not mown or ploughed from May to August. At most %s hectares count."/>
+        <text name="hw_pg_p4_bluehstreifen_auflage" text="Condition: a whole field with grass, not mown or ploughed from May to August. Only whole fields count, %s hectares in total at most. A larger field does not count."/>
         <text name="hw_pg_p4_bluehstreifen_folge" text="Met: %s per hectare in September. Not met: no premium, no penalty."/>
         <text name="hw_pg_p4_bluehstreifen_bericht" text="Flower strip premium"/>
         <text name="hw_pg_p8_zuschuss_name" text="Machinery grant"/>

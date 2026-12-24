@@ -348,7 +348,7 @@ function M.installTextHook()
                 local def = M.ownStats[string.sub(text, 9)]
                 if def ~= nil then return orig(self, def.textKey, HW.modName) end
             elseif string.sub(text, 1, 3) == "hw_" then
-                return orig(self, text, HW.modName)
+                return HW.monthShift(orig(self, text, HW.modName))
             end
         end
         return orig(self, text, modEnv)

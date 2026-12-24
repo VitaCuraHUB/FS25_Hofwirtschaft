@@ -264,7 +264,7 @@ local function textHook(cls, clsName, method, indexField, tblName, field)
                 if ok and type(text) == "string" then return text end
             end
             local key = info[field] or info.name or PLACEHOLDER_TEXT
-            local ok, text = pcall(function() return g_i18n:getText(key, HW.modName) end)
+            local ok, text = pcall(function() return HW.monthShift(g_i18n:getText(key, HW.modName)) end)
             return ok and text or tostring(key)
         end
         local ok, text = pcall(orig, self, ...)

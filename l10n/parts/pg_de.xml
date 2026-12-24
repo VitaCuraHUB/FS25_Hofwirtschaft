@@ -63,7 +63,7 @@
         <text name="hw_pg_p3_kultur_bericht" text="Kultur des Jahres"/>
         <text name="hw_pg_p4_bluehstreifen_name" text="Blühstreifen-Prämie"/>
         <text name="hw_pg_p4_bluehstreifen_beschr" text="Lass ein ganzes Stück Grünland stehen, damit Bienen und Hummeln Futter finden. Das Amt zahlt dafür eine kleine Prämie – gedacht als Dankeschön, nicht als Geldquelle."/>
-        <text name="hw_pg_p4_bluehstreifen_auflage" text="Auflage: Ein ganzes Feld mit Gras, von Mai bis August nicht mähen und nicht umbrechen. Höchstens %s Hektar zählen."/>
+        <text name="hw_pg_p4_bluehstreifen_auflage" text="Auflage: Ein ganzes Feld mit Gras, von Mai bis August nicht mähen und nicht umbrechen. Es zählen nur ganze Felder, zusammen höchstens %s Hektar. Ein größeres Feld zählt nicht."/>
         <text name="hw_pg_p4_bluehstreifen_folge" text="Erfüllt: %s je Hektar im September. Nicht erfüllt: keine Prämie, keine Strafe."/>
         <text name="hw_pg_p4_bluehstreifen_bericht" text="Blühstreifen-Prämie"/>
         <text name="hw_pg_p8_zuschuss_name" text="Maschinen-Zuschuss"/>

@@ -220,6 +220,58 @@ function HW.yearOf(monat)
     return math.floor((monat - 1) / 12)
 end
 
+-- ------------------------------------------------------------------ Monatsnamen wie im Spiel
+
+-- Auf Karten der Suedhalbkugel nennt das Spiel die Monate versetzt (g_i18n:formatPeriod). Gerechnet wird weiter mit
+-- Periode + 2 (wie RedTape); nur die NAMEN folgen dem Spiel, damit Menue und Spielanzeige dasselbe sagen.
+local function uiMonat(m)
+    local ok, t = pcall(function() return g_i18n:getText("ui_month" .. m) end)
+    if ok and type(t) == "string" and t ~= "" and string.sub(t, 1, 7) ~= "Missing" then return t end
+    return nil
+end
+
+-- Name zum Kalendermonat 1..12 (3 = erster Fruehlingsmonat); nil, wenn das Spiel keinen hat
+function HW.monthName(m)
+    local normal = uiMonat(m)
+    if g_i18n == nil or g_i18n.formatPeriod == nil then return normal end
+    local ok, t = pcall(g_i18n.formatPeriod, g_i18n, ((m - 3) % 12) + 1, false)
+    if ok and type(t) == "string" then
+        for i = 1, 12 do
+            if t == uiMonat(i) then return t end     -- nur echte Monatsnamen uebernehmen
+        end
+    end
+    return normal
+end
+
+local function istBuchstabe(c)
+    return c ~= "" and string.find(c, "^%a") ~= nil
+end
+
+-- Monatsnamen, die fest in einem Text stehen ("im April"), auf die Namen der Karte umschreiben
+function HW.monthShift(text)
+    if type(text) ~= "string" or g_i18n == nil or g_i18n.formatPeriod == nil then return text end
+    if HW.monthName(3) == uiMonat(3) then return text end       -- Nordhalbkugel: nichts zu tun
+    for i = 1, 12 do
+        local alt = uiMonat(i)
+        if alt ~= nil then
+            local ab = 1
+            while true do
+                local a, b = string.find(text, alt, ab, true)
+                if a == nil then break end
+                local davor = a > 1 and string.sub(text, a - 1, a - 1) or ""
+                if istBuchstabe(davor) or istBuchstabe(string.sub(text, b + 1, b + 1)) then
+                    ab = b + 1
+                else
+                    local marke = "\1" .. i .. "\2"             -- erst markieren, damit nichts doppelt wandert
+                    text = string.sub(text, 1, a - 1) .. marke .. string.sub(text, b + 1)
+                    ab = a + #marke
+                end
+            end
+        end
+    end
+    return (string.gsub(text, "\1(%d+)\2", function(n) return HW.monthName(tonumber(n)) or "" end))
+end
+
 -- Preisniveau (V4). 1.0 ohne V4. SC (Client: vom Server gelieferter Stand)
 function HW.index()
     return HW._index

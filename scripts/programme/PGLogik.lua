@@ -52,7 +52,7 @@ end
 
 function PG.T(key, ...)
     local raw = key
-    pcall(function() raw = g_i18n:getText(key, HW.modName) end)
+    pcall(function() raw = HW.monthShift(g_i18n:getText(key, HW.modName)) end)
     if select("#", ...) == 0 then return raw end
     local ok, text = pcall(string.format, raw, ...)
     if ok then return text end
@@ -612,13 +612,41 @@ end
 
 -- ------------------------------------------------------------------ P3 Kulturpraemie
 
--- Feldfruechte der Karte. UNGETESTET im Spiel.
+-- Monate, in denen die Karte diese Frucht saeen bzw. ernten laesst; nil, wenn das Spiel nichts dazu sagt
+function PG.kalenderMonate(ft)
+    if ft == nil or ft.getIsPlantableInPeriod == nil or ft.getIsHarvestableInPeriod == nil then return nil end
+    local mi = g_currentMission ~= nil and g_currentMission.missionInfo or nil
+    if mi == nil or mi.growthMode == nil then return nil end
+    local saat, ernte = {}, {}
+    for periode = 1, 12 do
+        local m = PGR.periodeZuMonat(periode)
+        local okS, s = pcall(ft.getIsPlantableInPeriod, ft, mi.growthMode, periode)
+        local okE, e = pcall(ft.getIsHarvestableInPeriod, ft, mi.growthMode, periode)
+        if not okS or not okE then return nil end
+        if s then saat[m] = true end
+        if e then ernte[m] = true end
+    end
+    return saat, ernte
+end
+
+-- Saatende und Erntemonat der Frucht auf DIESER Karte
+function PG.kulturInfo(name)
+    local ft = nil
+    pcall(function() ft = g_fruitTypeManager.nameToFruitType[string.upper(tostring(name))] end)
+    local saat, ernte = PG.kalenderMonate(ft)
+    return PGR.kalender(name, saat, ernte)
+end
+
+-- Feldfruechte der Karte: ohne Zwischenfruechte und ohne Fruechte, die man auf dieser Karte nie saeen kann
 function PG.kulturPoolSpiel()
     local fruechte = {}
     pcall(function()
         for _, ft in pairs(g_fruitTypeManager.fruitTypes) do
-            fruechte[#fruechte + 1] = { name = ft.name, allowsSeeding = ft.allowsSeeding,
-                useForFieldMissions = ft.useForFieldMissions, seedRequiredFieldType = ft.seedRequiredFieldType }
+            local saat = PG.kalenderMonate(ft)
+            if ft.isCatchCrop ~= true and (saat == nil or next(saat) ~= nil) then
+                fruechte[#fruechte + 1] = { name = ft.name, allowsSeeding = ft.allowsSeeding,
+                    useForFieldMissions = ft.useForFieldMissions, seedRequiredFieldType = ft.seedRequiredFieldType }
+            end
         end
     end)
     return PGR.kulturPool(fruechte)
@@ -633,7 +661,7 @@ function PG.p3Jahresziehung(jahr, pool)
     local moeglich = nil
     local mj = HW.monthOfYear()
     if jahr == HW.yearOf() and mj > 1 then
-        moeglich = function(name) return PGR.kulturInfo(name).saatEnde >= mj end
+        moeglich = function(name) return PG.kulturInfo(name).saatEnde >= mj end
     end
     local kultur, drawn, neu = PGR.ziehung(pool, p3.drawn, p3.letzte, PG.rnd, moeglich)
     if kultur == nil then return nil, false end
@@ -687,7 +715,7 @@ function PG.angebotKultur(prog, scheme)
     local kultur = PG.p3Jahresziehung(jahr)
     if kultur == nil then scheme:setProp("leer", "1"); return false end
     PGL.sicher()
-    local info = PGR.kulturInfo(kultur)
+    local info = PG.kulturInfo(kultur)
     local mj = HW.monthOfYear()
     scheme:setProp("fruitType", kultur)
     scheme:setProp("titelKultur", PG.kulturTitel(kultur))
@@ -784,7 +812,7 @@ function PG.kulturMaschinenStellen()
         local scheme, prog = a.scheme, a.prog
         if prog.art == "kultur" and scheme.props.mit == "1" then
             local run = PG.lauf(scheme, "kultur")
-            local info = PGR.kulturInfo(scheme.props.fruitType)
+            local info = PG.kulturInfo(scheme.props.fruitType)
             local mj = HW.monthOfYear()
             if not run.gestellt and mj >= info.ernte and mj < 12 then
                 scheme:spawnVehicles()

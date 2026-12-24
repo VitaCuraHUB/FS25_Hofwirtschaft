@@ -231,6 +231,43 @@ function PGR.kulturInfo(name)
     return PGR.KULTUR[string.upper(tostring(name or ""))] or PGR.KULTUR_STANDARD
 end
 
+-- Kalender der Karte: andere Karten haben andere Saat- und Erntezeiten (Wintergerste, Suedhalbkugel).
+-- saat/ernte = Mengen { [Kalendermonat] = true }, wie das Spiel sie meldet. Keine Angabe oder ganzjaehrig: Tabelle.
+function PGR.periodeZuMonat(periode)
+    return ((periode + 1) % 12) + 1          -- Periode 1 = Maerz
+end
+
+function PGR.kalender(name, saat, ernte)
+    local basis = PGR.kulturInfo(name)
+    local r = { ernte = basis.ernte, saatEnde = basis.saatEnde, maschine = basis.maschine, vorsatz = basis.vorsatz }
+    local function anzahl(menge)
+        local n = 0
+        for m = 1, 12 do
+            if menge ~= nil and menge[m] then n = n + 1 end
+        end
+        return n
+    end
+    local n = anzahl(saat)
+    if n > 0 and n < 12 then
+        for m = 1, 12 do
+            if saat[m] then r.saatEnde = m end
+        end
+    end
+    n = anzahl(ernte)
+    if n > 0 and n < 12 then
+        -- Beginn des ersten Erntezeitraums; die Leihmaschine kommt nur bis November, deshalb Monate 1 bis 11
+        local start, erster = nil, nil
+        for m = 1, 11 do
+            if ernte[m] then
+                erster = erster or m
+                if start == nil and not ernte[(m - 2) % 12 + 1] then start = m end
+            end
+        end
+        r.ernte = start or erster or r.ernte
+    end
+    return r
+end
+
 -- Annahmeschluss als fortlaufender Monat: Januar-Zaehler "monatJetzt" (fortlaufend) und aktueller Kalendermonat.
 -- liefert den fortlaufenden Monat, AB dem das Angebot nicht mehr gilt (RedTape: expiryMonth <= aktueller Monat).
 function PGR.p3Annahmeschluss(monatFortlaufend, kalenderMonat, saatEnde)

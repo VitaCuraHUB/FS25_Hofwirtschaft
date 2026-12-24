@@ -64,7 +64,7 @@ function PG.menueKultur(farmId)
             stand = a.scheme.props.mit == "1" and "hw_pg_bericht_mit" or "hw_pg_bericht_ohne"
         end
     end
-    local offen = HW.monthOfYear() <= PGR.kulturInfo(cur).saatEnde
+    local offen = HW.monthOfYear() <= PG.kulturInfo(cur).saatEnde
     return {
         { "hw_pg_bericht_kultur", PG.kulturKey(cur) },
         { "hw_pg_menu_teilnahme", stand or (offen and "hw_pg_menu_offen" or "hw_pg_menu_vorbei"), farbe = stand ~= nil and "gut" or nil },
