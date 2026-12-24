@@ -9,7 +9,11 @@ setup()
 local z = D.zeilen(1)
 T.eq(#z, 4, "Hinweiszeile und drei Pakete")
 T.eq(z[2][1][1].geld, 100000, "Betrag aus den Daten")
-T.eq(z[2].aktionen[1].wahl, nil, "ohne Schwerpunkte keine Frage"); T.eq(z[3].aktionen[1].wahl[1].name, "schwerpunkt", "sonst wird gefragt")
+T.eq(#z[2].aktionen, 1, "ohne Schwerpunkte ein Knopf"); T.eq(#z[3].aktionen, 2, "je Schwerpunkt ein Knopf")
+T.eq(z[3].aktionen[2].args.schwerpunkt, "milch", "mit Schwerpunkt")
+T.eq(z[3].aktionen[2].wahl[1].name, "v1", "eine Frage je Versprechen")
+T.eq(table.concat(z[3].aktionen[2].wahl[1].werte, " "), "tiere_COW tiere_PIG_SHEEP auftraege", "Liste nach Schwerpunkt gefiltert")
+T.eq(#z[4].aktionen[1].wahl, 2, "waehle 2")
 T.ok(z[2].aktionen[1].confirm, "mit Rueckfrage")
 T.eq(z[4].aktionen[1].aus, "hw_bank_gr_spaeter", "nicht freigegeben: grau")
 sauber("Auswahl")
@@ -83,19 +87,24 @@ T.eq(B.gruender.boden(1, st, A.p()), nil, "keine 50.000 mehr dazu")
 B.gruender.merkeHilfe(1, st, "hk", A.p()); T.eq(st.gruend.hilfe, nil, "normale Bankgeschaefte zaehlen nicht als Starthilfe")
 T.eq(B.gruender.nurEins(1, st, "fz", A.p()), false, "und sperren sich nicht")
 
--- ------------------------------------------------------------------ Startnachweis: zweite Auszahlung, Stichtag
+-- ------------------------------------------------------------------ Versprechen waehlen, alles sofort, Stichtag
 setup()
-T.ok(waehle("mittel", "acker"), "Ackerbau")
-T.eq(f1.money, 200000, "die Haelfte sofort")
-monate(1); T.eq(vertrag().betrag, 100000, "ohne Land nichts weiter")
-land(2); monate(1)
-T.eq(vertrag().betrag, 200000, "frueh erfuellt: zweiter Teil"); T.ok(brief("hw_bank_gr_post_teil2") ~= nil, "Bankpost")
-monate(1); T.eq(vertrag().betrag, 200000, "nur einmal")
-land(4)
-monate(2, 5000); T.eq(darl().et[2].s, "offen", "ein Ziel zaehlt erst am Stichtag")
-monate(1, 10000)
-T.eq(darl().et[2].s, "ok", "am Stichtag geschafft"); T.eq(darl().stand, "fertig", "Paket zu Ende")
+T.ok(not waehle("mittel", "acker", nil, { "tiere_COW" }), "passt nicht zum Schwerpunkt")
+T.ok(not waehle("mittel", "acker", nil, { "gibtsNicht" }), "unbekannt")
+T.ok(meldung("hw_bank_gr_wahl_falsch") ~= nil, "mit Grund"); T.eq(f1.money, 100000, "kein Geld")
+T.ok(not D.waehlen(1, { paket = "mittel", schwerpunkt = "acker" }, conn), "ohne Versprechen nicht")
+T.ok(waehle("mittel", "acker", nil, { "auftraege" }), "Ackerbau mit Auftraegen")
+T.eq(f1.money, 300000, "alles sofort"); T.eq(vertrag().betrag, 200000, "voller Vertrag")
+T.eq(#darl().et[1].k, 2, "Pflicht und Wahl"); T.eq(darl().et[1].k[1].id, "einnahmen", "Pflicht"); T.eq(darl().et[1].k[2].id, "auftraege", "Wahl")
+for _ = 1, 3 do Gr.buche(10, "missionIncome") end
+monate(2, 5000); T.eq(darl().et[1].s, "offen", "ein Ziel zaehlt erst am Stichtag")
+monate(4, 5000)
+T.eq(darl().et[1].s, "ok", "am Stichtag geschafft"); T.eq(darl().stand, "fertig", "Paket zu Ende")
 sauber("geschafft")
+setup()
+local p = A.p; A.p = function() local x = p() x.grAlle = 1 return x end
+T.ok(not waehle("gross", nil, nil, { "fabrikenBesitz", "fabrikenBesitz" }), "nicht zweimal dasselbe")
+T.ok(waehle("gross"), "zwei verschiedene"); T.eq(#darl().et[1].k, 2, "beide")
 
 -- ------------------------------------------------------------------ verfehlt, Nachfrist, gescheitert
 setup()
@@ -125,7 +134,7 @@ setup()
 T.ok(waehle("mittel", "milch"), "Milch")
 satz = vertrag().zins100
 monate(3)
-T.eq(darl().et[2].s, "verfehlt", "ohne Einnahmen")
+T.eq(darl().et[1].s, "verfehlt", "ohne Einnahmen")
 T.eq(vertrag().zins100, satz + 200, "Zins zwei Punkte hoeher"); T.eq(darl().stand, "offen", "sonst passiert nichts")
 
 -- ------------------------------------------------------------------ Monate ohne Spieler
@@ -144,8 +153,8 @@ local vorher = { rest = vertrag().rest, aktiv = darl().aktiv }
 Stub.save()
 setup({ keepFiles = true, welt = "alt" })
 T.ok(darl().paket == "mittel" and darl().sp == "milch" and darl().aktiv == vorher.aktiv, "Paket geladen")
-T.eq(#darl().et, 3, "Etappen"); T.eq(darl().et[1].k[1].tier[1], "COW", "Tierliste"); T.eq(D.strafEintrag(darl().et).betrag, 10000, "Zahlen")
-T.eq(darl().et[3].unter50[4].anteil, 25, "Folgen")
+T.eq(#darl().et, 2, "Etappen"); T.eq(darl().et[2].k[2].tier[1], "COW", "Tierliste"); T.eq(D.strafEintrag(darl().et).betrag, 10000, "Zahlen")
+T.eq(darl().et[2].unter50[4].anteil, 25, "Folgen")
 T.ok(vertrag() ~= nil and vertrag().rest == vorher.rest, "Vertrag bleibt Paketdarlehen")
 T.ok(B.gruenderKonten["spieler-a"] == true, "Spieler gemerkt")
 setup()
@@ -156,10 +165,10 @@ T.eq(st.gruend.hilfe, "hk", "Starthilfe gemerkt")
 -- ------------------------------------------------------------------ Datenaenderung, zweiter Hof
 setup()
 T.ok(waehle("klein"), "klein")
-B.PAKETE[1].etappen.alle[1].k[1].wert = 1
+B.PAKETE[1].liste[1].wert = 1
 T.eq(darl().et[1].k[1].wert, 50000, "beim Waehlen kopiert")
 local st2 = B.hof(2)
-T.ok(D.waehlen(2, { paket = "klein" }, Stub.newConnection(2, false)), "Hof 2 waehlt fuer sich"); T.eq(#st2.fz, 1, "eigener Vertrag")
+T.ok(D.waehlen(2, Gr.args("klein"), Stub.newConnection(2, false)), "Hof 2 waehlt fuer sich"); T.eq(#st2.fz, 1, "eigener Vertrag")
 T.eq(#st.fz, 1, "Hof 1 unveraendert")
 
 -- ------------------------------------------------------------------ die echten Daten sind vollstaendig (ohne Zahlen zu pruefen)
@@ -174,7 +183,7 @@ for _, def in ipairs(B.PAKETE) do
         T.ok(#darl().et > 0, "hat Etappen")
         local stichtag = false
         for _, e in ipairs(darl().et) do
-            T.ok(#e.k >= 1 and #e.k <= 3, "ein bis drei Kriterien")
+            T.ok(#e.k >= 1 and #e.k <= 4, "ein bis vier Kriterien")
             for _, k in ipairs(e.k) do T.ok(D.KRITERIEN[k.id] ~= nil, "Kriterium bekannt: " .. tostring(k.id)) end
             for _, name in ipairs({ "geschafft", "verfehlt", "unter50" }) do
                 for _, x in ipairs(e[name] or {}) do

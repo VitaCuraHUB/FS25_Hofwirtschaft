@@ -46,11 +46,10 @@ def kriterium(k):
     return {"id": k["art"], "wert": k["wert"], "allein": k.get("wertAllein"), "tier": k.get("tier"), "quelle": k.get("quelle")}
 
 
-def etappe(e):
+def etappe(e, k):
     frist = e.get("nachfrist")
     folgen = e.get("folgen", {})
-    out = {"id": e["id"], "nach": e["nachMonaten"], "frueh": e.get("frueh", False), "auszahlung": e.get("auszahlung", 0),
-           "k": [kriterium(k) for k in e["kriterien"]]}
+    out = {"id": e["id"], "nach": e["nachMonaten"], "k": k}
     if frist:
         out["nachfrist"] = {"monate": frist["monate"], "ab": frist["abProzent"]}
     for name in ("geschafft", "geschafftNachFrist", "verfehlt", "unter50"):
@@ -59,23 +58,54 @@ def etappe(e):
     return out
 
 
+def versprechen(p):
+    """Waehlbare Versprechen (n aus m) und die Pflichtversprechen je Schwerpunkt.
+
+    Steht im Paket "versprechen" = {"waehle": n, "liste": [...], "pflicht": [...]}, gilt das (ein Eintrag der
+    Liste darf "schwerpunkte": [...] tragen). Sonst vorlaeufig aus den Stichtags-Zielen abgeleitet: die
+    Einnahmen sind Pflicht, dazu ein Besitzziel nach Wahl aus allen Besitzzielen des Pakets.
+    """
+    if "versprechen" in p:
+        v = p["versprechen"]
+        liste = [dict(kriterium(k), sp=k.get("schwerpunkte")) for k in v["liste"]]
+        pflicht = [kriterium(k) for k in v.get("pflicht", [])]
+        return v["waehle"], liste, {s["id"]: pflicht for s in p["schwerpunkte"]}
+    liste, gesehen, pflicht = [], set(), {}
+    for s in p["schwerpunkte"]:
+        ziel = next(e for e in s["etappen"] if e["id"] == "stichtag")
+        pflicht[s["id"]] = [kriterium(k) for k in ziel["kriterien"] if k["art"] == "einnahmen"]
+        for k in ziel["kriterien"]:
+            name = (k["art"], tuple(k.get("tier") or ()))
+            if k["art"] != "einnahmen" and name not in gesehen:
+                gesehen.add(name)
+                liste.append(kriterium(k))
+    return 1, liste, pflicht
+
+
 def paket(p):
     sps = p["schwerpunkte"]
     ids = [s["id"] for s in sps]
+    waehle, liste, pflicht = versprechen(p)
+    etappen = {}
+    for s in sps:
+        # ausgezahlt wird immer alles sofort: Startnachweise entfallen
+        etappen[s["id"]] = [etappe(e, pflicht[s["id"]] if e["id"] == "stichtag" else [kriterium(k) for k in e["kriterien"]])
+                            for e in s["etappen"] if e["id"] != "startnachweis"]
     return {
-        "id": p["id"], "betrag": p["betrag"], "sofort": p["sofortProzent"], "zins": p["zinsAufschlag"],
+        "id": p["id"], "betrag": p["betrag"], "zins": p["zinsAufschlag"],
         "pause": p["pauseMonate"], "laufzeit": p["laufzeitMonate"], "frist": p["fristMonate"],
         "geschenk": p["geschenk"], "gebuehrHalb": p["ausstiegsGebuehr"]["bisHalbzeit"],
         # "wieStrafe" = nach der Halbzeit die volle Strafe (die Mechanik rechnet sie aus den Folgen)
         "gebuehrSpaet": None if p["ausstiegsGebuehr"]["danach"] == "wieStrafe" else p["ausstiegsGebuehr"]["danach"],
         "frei": p.get("freigegeben", p["id"] != "gross"),
         "schwerpunkte": None if ids == ["alle"] else ids,
-        "etappen": {s["id"]: [etappe(e) for e in s["etappen"]] for s in sps},
+        "waehle": waehle, "liste": liste,
+        "etappen": etappen,
     }
 
 
 def regeln(d):
-    r, s = d["regeln"], d["standard"]
+    r, s, i = d["regeln"], d["standard"], d.get("insolvenz", {})
     oder = {x["art"]: x for x in s["wahlEntwederOder"]}
     return {
         "fenster": r["wahlfensterAktiveMonate"], "messMonate": r["besitzMessung"]["monate"],
@@ -83,6 +113,9 @@ def regeln(d):
         "standardMaschinen": oder["fahrzeugfinanzierung"]["hoechstens"], "standardDarlehen": oder["hofdarlehen"]["betrag"],
         "pfandAnrechnung": d["pfand"]["anrechnungProzent"], "neuanfangGeld": d["neuanfang"]["startgeld"],
         "neuanfangAkte": d["neuanfang"]["akteMonate"], "hoechstFaktor": 2,
+        # Insolvenzverfahren (Vorgabe Alex 24.12.2026), solange die Daten nichts anderes sagen
+        "insolvenzMonate": i.get("monate", 36), "insolvenzFreibetrag": i.get("freibetrag", 5000),
+        "insolvenzAnteil": i.get("anteil", 50),
     }
 
 

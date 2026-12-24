@@ -376,7 +376,6 @@
         <text name="hw_bank_gr_ziel_nach" text="target after %d months"/>
         <text name="hw_bank_gr_text" text="Only months in which someone of the farm played count."/>
         <text name="hw_bank_gr_btn" text="Take this package"/>
-        <text name="hw_bank_gr_wahl_sp" text="Which focus?"/>
         <text name="hw_bank_gr_folge_ziel" text="%s as a loan. Target after %d active months, otherwise: %s. This can cost you the farm."/>
         <text name="hw_bank_gr_z_sofort" text="Paid out now"/>
         <text name="hw_bank_gr_z_zins" text="Interest"/>
@@ -385,7 +384,6 @@
         <text name="hw_bank_gr_z_sonst" text="Target missed"/>
         <text name="hw_bank_gr_z_noch" text="Time left"/>
         <text name="hw_bank_gr_z_nachfrist" text="Extra time left"/>
-        <text name="hw_bank_gr_z_teil2" text="Further part to come"/>
         <text name="hw_bank_gr_z_finanziert" text="of which still financed"/>
         <text name="hw_bank_gr_von" text="%s of %s"/>
         <text name="hw_bank_gr_sp_alle" text="Target"/>
@@ -409,7 +407,6 @@
         <text name="hw_bank_gr_erst_12" text="Full repayment only after 12 active months."/>
         <text name="hw_bank_gr_ueberweisen" text="While your founder target runs, %s must stay on the account after a transfer."/>
         <text name="hw_bank_gr_post_start" text="Founder loan chosen: %s. Paid out: %s."/>
-        <text name="hw_bank_gr_post_teil2" text="Further part %s paid out. New instalment: %s per month."/>
         <text name="hw_bank_gr_post_abgeloest" text="Founder loan repaid. There is no target any more."/>
         <text name="hw_bank_gr_post_ok" text="Founder target reached! Your interest is now %s %%. New instalment: %s."/>
         <text name="hw_bank_gr_post_erfuellt" text="Founder target reached!"/>
@@ -420,7 +417,6 @@
         <text name="hw_bank_gr_erfuellt" text="Founder target reached, well done!"/>
         <text name="hw_bank_gr_nachfrist" text="Founder target almost reached: %d extra months."/>
         <text name="hw_bank_gr_verfehlt" text="Founder target missed. See the bank mail."/>
-        <text name="hw_bank_gr_s_teil2" text="Founder loan: further part %s paid out."/>
         <text name="hw_bank_gr_s_erinnerung" text="Founder target: %d months left. See the Bank page."/>
         <text name="hw_bank_gr_hinweis" text="New farm: you can pick a start package for %s more months. It is at the bottom of this page."/>
         <text name="hw_bank_gr_hinweis_1" text="New farm: you can pick a start package for %s more month. It is at the bottom of this page."/>
@@ -451,5 +447,14 @@
         <text name="hw_bank_gr_ende_gescheitert" text="Promise failed."/>
         <text name="hw_bank_gr_f_spanne" text="%s to %s penalty, depending on your income"/>
         <text name="hw_bank_gr_f_keine" text="none"/>
+        <text name="hw_bank_gr_z_waehlbar" text="To choose from"/>
+        <text name="hw_bank_gr_wahl_v" text="What do you promise?"/>
+        <text name="hw_bank_gr_wahl_falsch" text="Please pick different promises from the list."/>
+        <text name="hw_bank_gr_btn_milch" text="Take: Dairy"/>
+        <text name="hw_bank_gr_btn_acker" text="Take: Crops"/>
+        <text name="hw_bank_gr_btn_tiere" text="Take: Pigs, Sheep"/>
+        <text name="hw_bank_gr_btn_fabrik" text="Take: Factory"/>
+        <text name="hw_bank_gr_k_auftraege" text="Contracts (12 months)"/>
+        <text name="hw_bank_gr_s_auftraege" text="%s contracts"/>
     </texts>
 </l10n>

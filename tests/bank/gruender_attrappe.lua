@@ -15,30 +15,35 @@ local function ziel(nach, k)
         unter50 = strafen({ { art = "rueckzahlplan", anteilRestschuld = 25, monate = 6 } }) }
 end
 
-local function paket(id, betrag, sofort, extra)
-    local p = { id = id, betrag = betrag, sofort = sofort, zins = 2.0, pause = 3, laufzeit = 60, frist = 6, strafe = 10000,
-        geschenk = 5000, gebuehrHalb = 4000, gebuehrSpaet = 8000, frei = true }
+local function paket(id, betrag, extra)
+    local p = { id = id, betrag = betrag, zins = 2.0, pause = 3, laufzeit = 60, frist = 6,
+        geschenk = 5000, gebuehrHalb = 4000, gebuehrSpaet = 8000, frei = true, waehle = 1 }
     for k, v in pairs(extra) do p[k] = v end
     return p
 end
 
 function Gr.pakete()
     return {
-        paket("klein", 100000, 100, { etappen = { alle = { ziel(6, { { id = "maschinenNetto", wert = 50000, allein = 40000 } }) } } }),
-        paket("mittel", 200000, 50, { schwerpunkte = { "acker", "milch" }, etappen = {
-            acker = {
-                { id = "startnachweis", nach = 8, frueh = true, auszahlung = 50, k = { { id = "hektarEigen", wert = 2 } } },
-                ziel(6, { { id = "hektarEigen", wert = 4, allein = 3 }, { id = "einnahmen", wert = 20000, allein = 10000 } }),
+        paket("klein", 100000, { liste = { { id = "maschinenNetto", wert = 50000, allein = 40000 } },
+            etappen = { alle = { ziel(6, {}) } } }),
+        paket("mittel", 200000, { schwerpunkte = { "acker", "milch" },
+            liste = {
+                { id = "hektarEigen", wert = 4, allein = 3, sp = { "acker" } },
+                { id = "tiere", wert = 10, tier = { "COW" }, sp = { "milch" } },
+                { id = "tiere", wert = 30, tier = { "PIG", "SHEEP" } },
+                { id = "auftraege", wert = 3 },
             },
-            milch = {
-                { id = "startnachweis", nach = 8, frueh = true, auszahlung = 50, k = { { id = "staelle", wert = 1, tier = { "COW" } } } },
-                { id = "jahrespruefung", nach = 3, auszahlung = 0, k = { { id = "einnahmen", wert = 6000 } },
-                    verfehlt = { { art = "zins", plus = 2 } } },
-                ziel(6, { { id = "tiere", wert = 10, tier = { "COW" } }, { id = "einnahmen", wert = 5000, quelle = "produkte" } }),
-            },
-        } }),
-        paket("gross", 300000, 100, { frei = false, etappen = { alle = {
-            ziel(6, { { id = "tiere", wert = 20, tier = { "PIG", "SHEEP" } }, { id = "fabrikenBesitz", wert = 2 } }) } } }),
+            etappen = {
+                acker = { ziel(6, { { id = "einnahmen", wert = 20000, allein = 10000 } }) },
+                milch = {
+                    { id = "jahrespruefung", nach = 3, k = { { id = "einnahmen", wert = 6000 } },
+                        verfehlt = { { art = "zins", plus = 2 } } },
+                    ziel(6, { { id = "einnahmen", wert = 5000, quelle = "produkte" } }),
+                },
+            } }),
+        paket("gross", 300000, { frei = false, waehle = 2,
+            liste = { { id = "tiere", wert = 20, tier = { "PIG", "SHEEP" } }, { id = "fabrikenBesitz", wert = 2 } },
+            etappen = { alle = { ziel(6, {}) } } }),
     }
 end
 
@@ -92,7 +97,17 @@ function Gr.brief(key)
     end
     return nil
 end
-function Gr.waehle(paket_, sp, c) return D.waehlen(1, { paket = paket_, schwerpunkt = sp }, c or conn) end
+-- ohne Angabe die ersten Versprechen der Liste
+function Gr.args(paket_, sp, v)
+    local args = { paket = paket_, schwerpunkt = sp }
+    local def = D.paket(paket_)
+    if def ~= nil then
+        local liste = D.liste(def, sp or "alle")
+        for i = 1, def.waehle or 0 do args["v" .. i] = v ~= nil and v[i] or (liste[i] ~= nil and D.kritName(liste[i]) or nil) end
+    end
+    return args
+end
+function Gr.waehle(paket_, sp, c, v) return D.waehlen(1, Gr.args(paket_, sp, v), c or conn) end
 function Gr.darl() return st.gruend.d end
 function Gr.vertrag(art)
     for _, f in ipairs(st.fz) do

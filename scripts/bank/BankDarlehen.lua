@@ -5,9 +5,12 @@
 -- Rueckstand, Mahnleiter und "zaehlt als Schuld" kommen von dort.
 --   st.gruend.d = { paket, sp (Schwerpunkt oder "alle"), betrag, fz (Nummer des Vertrags), aktiv (aktive Monate seit
 --                   Unterschrift), start (Monat), frist, strafe, geschenk, gebuehrHalb, gebuehrSpaet,
---                   stand = "offen" | "fertig" | "frei",
+--                   stand = "offen" | "fertig" | "frei" (ausgestiegen) | "insolvent" | "befreit",
+--                   beste (hoechste Einnahmen aus 12 Monaten),
 --                   et = Etappen, beim Waehlen aus dem Paket kopiert (spaetere Datenaenderungen wirken nicht auf
 --                        laufende Vertraege), je mit s = "offen" | "nachfrist" | "ok" | "verfehlt" | "gescheitert" }
+-- Ausgezahlt wird immer alles sofort. Die Versprechen sind waehlbar: je Paket "waehle" Stueck aus "liste"
+-- (nach Schwerpunkt gefiltert), dazu die festen Pflichtversprechen der Etappe "stichtag".
 -- UNGETESTET im Spiel: alles hier.
 
 local B = HWBank
@@ -79,22 +82,55 @@ local function folgenKopie(liste)
     return out
 end
 
--- die Etappen eines Pakets fuer diesen Schwerpunkt, als eigene Kopie mit Preisen von heute
-local function kopie(def, sp)
+-- ein Kriterium aus den Daten als Kopie mit Preisen von heute
+function D.kriteriumKopie(k)
+    local geld = D.KRITERIEN[k.id] ~= nil and D.KRITERIEN[k.id].geld
+    local tier = nil
+    if k.tier ~= nil then
+        tier = {}
+        for t, art in ipairs(k.tier) do tier[t] = art end
+    end
+    return { id = k.id, tier = tier, quelle = k.quelle,
+        wert = geld and euro(k.wert) or k.wert, allein = geld and euro(k.allein) or k.allein }
+end
+
+-- die waehlbaren Versprechen eines Pakets fuer diesen Schwerpunkt: Liste und Nachschlagen nach Name
+function D.liste(def, sp)
+    local out, nach = {}, {}
+    for _, k in ipairs(def.liste or {}) do
+        local passt = k.sp == nil
+        for _, x in ipairs(k.sp or {}) do passt = passt or x == sp end
+        if passt then
+            out[#out + 1] = k
+            nach[D.kritName(k)] = k
+        end
+    end
+    return out, nach
+end
+
+-- die gewaehlten Versprechen (args.v1 .. args.vn): genau "waehle" verschiedene aus der Liste, sonst nil
+local function gewaehlt(def, sp, args)
+    local liste, nach = D.liste(def, sp)
+    local out, schon = {}, {}
+    for i = 1, math.min(def.waehle or 0, #liste) do
+        local name = args["v" .. i]
+        if nach[name] == nil or schon[name] then return nil end
+        schon[name] = true
+        out[i] = nach[name]
+    end
+    return out
+end
+
+-- die Etappen eines Pakets fuer diesen Schwerpunkt, als eigene Kopie; beim Stichtag kommen die Versprechen dazu
+local function kopie(def, sp, wahl)
     local out = {}
     for i, e in ipairs(def.etappen[sp] or {}) do
-        local n = { id = e.id, nach = e.nach, frueh = e.frueh == true, auszahlung = e.auszahlung or 0, s = "offen", k = {},
+        local n = { id = e.id, nach = e.nach, s = "offen", k = {},
             geschafft = folgenKopie(e.geschafft), geschafftNachFrist = folgenKopie(e.geschafftNachFrist),
             verfehlt = folgenKopie(e.verfehlt), unter50 = folgenKopie(e.unter50) }
-        for j, k in ipairs(e.k) do
-            local geld = D.KRITERIEN[k.id] ~= nil and D.KRITERIEN[k.id].geld
-            local tier = nil
-            if k.tier ~= nil then
-                tier = {}
-                for t, art in ipairs(k.tier) do tier[t] = art end
-            end
-            n.k[j] = { id = k.id, tier = tier, quelle = k.quelle,
-                wert = geld and euro(k.wert) or k.wert, allein = geld and euro(k.allein) or k.allein }
+        for _, k in ipairs(e.k) do n.k[#n.k + 1] = D.kriteriumKopie(k) end
+        if e.id == "stichtag" then
+            for _, k in ipairs(wahl) do n.k[#n.k + 1] = D.kriteriumKopie(k) end
         end
         if e.nachfrist ~= nil then n.nachfrist = { monate = e.nachfrist.monate, ab = e.nachfrist.ab } end
         out[i] = n
@@ -104,7 +140,7 @@ end
 
 function D.zinsVon(def) return math.max(0, B.basisZins(B.manager()) + (def.zins or 0)) end
 
--- args = { paket = Kennung, schwerpunkt = Kennung (nur bei Paketen mit Wahl) }
+-- args = { paket = Kennung, schwerpunkt = Kennung (nur bei Paketen mit Wahl), v1 .. vn = gewaehlte Versprechen }
 function D.waehlen(farmId, args, connection)
     if not HW.isServer() then return false end
     if not HW.net.isFarmManager(connection, farmId) then return nein(connection, farmId, "hw_bankv_hk_nur_leiter") end
@@ -123,24 +159,26 @@ function D.waehlen(farmId, args, connection)
     if not D.freigegeben(def, p) then return nein(connection, farmId, "hw_bank_gr_spaeter") end
     local wer, werId = HW.net.userOf(connection)
     if werId ~= "" and B.gruenderKonten["d:" .. werId] then return nein(connection, farmId, "hw_bank_gr_schon") end
+    local wahl = gewaehlt(def, sp, args)
+    if wahl == nil then return nein(connection, farmId, "hw_bank_gr_wahl_falsch") end
 
     local betrag = euro(def.betrag)
-    local sofort = round(betrag * (def.sofort or 100) / 100)
     local zins = D.zinsVon(def)
-    local rate = Q.rate(sofort, zins, def.laufzeit)
-    if HW.money.book(farmId, sofort, "bank_fz_auszahlung") == 0 then return nein(connection, farmId, "hw_bankv_hk_fehler") end
-    local f = D.neuerVertrag(st, 1, HW.menu.text("hw_bank_gr_name"), sofort, round(zins * 100), rate, def.laufzeit, def.pause or 0, wer, werId)
+    local rate = Q.rate(betrag, zins, def.laufzeit)
+    if HW.money.book(farmId, betrag, "bank_fz_auszahlung") == 0 then return nein(connection, farmId, "hw_bankv_hk_fehler") end
+    local f = D.neuerVertrag(st, 1, HW.menu.text("hw_bank_gr_name"), betrag, round(zins * 100), rate, def.laufzeit, def.pause or 0, wer, werId)
     local d = { paket = def.id, sp = sp, betrag = betrag, fz = f.id, aktiv = 0, start = HW.month(), frist = def.frist,
         beste = 0, geschenk = euro(def.geschenk), gebuehrHalb = euro(def.gebuehrHalb),
-        gebuehrSpaet = euro(def.gebuehrSpaet), stand = "offen", q = {}, pm = {}, m = {}, leute = {}, et = kopie(def, sp) }
-    if #d.et == 0 then d.stand = "fertig" end
+        gebuehrSpaet = euro(def.gebuehrSpaet), stand = "offen", q = {}, pm = {}, m = {}, leute = {}, et = kopie(def, sp, wahl) }
     st.gruend.d = d
     if werId ~= "" then B.gruenderKonten["d:" .. werId] = true end
-    HW.log(B.ID, string.format("Hof %d: Startpaket %s / %s: %d (sofort %d), Zins %.2f, gewaehlt von '%s'",
-        farmId, def.id, sp, betrag, sofort, zins, wer))
+    local namen = {}
+    for i, k in ipairs(wahl) do namen[i] = D.kritName(k) end
+    HW.log(B.ID, string.format("Hof %d: Startpaket %s / %s: %d, Zins %.2f, versprochen: %s, gewaehlt von '%s'",
+        farmId, def.id, sp, betrag, zins, table.concat(namen, ", "), wer))
     pcall(B.akte.vertrag, farmId, st, false)
-    B.post.brief(farmId, st, { key = "hw_bank_gr_post_start", { key = "hw_bank_gr_paket_" .. def.id, { geld = betrag } }, { geld = sofort } })
-    HW.notify(farmId, "hinweis", "hw_bank_gr_gezahlt", { geld = sofort })
+    B.post.brief(farmId, st, { key = "hw_bank_gr_post_start", { key = "hw_bank_gr_paket_" .. def.id, { geld = betrag } }, { geld = betrag } })
+    HW.notify(farmId, "hinweis", "hw_bank_gr_gezahlt", { geld = betrag })
     return true
 end
 
@@ -181,20 +219,10 @@ function D.pruefeAbgeloest(farmId, st)
     return true
 end
 
--- ------------------------------------------------------------------ Auszahlung und Folgen
+-- ------------------------------------------------------------------ Folgen
 
 function D.neueRate(f)
     f.rate = Q.rate(f.rest, f.zins100 / 100, math.max(1, f.monate - (f.gezahlt or 0)))
-end
-
-local function auszahlen(farmId, st, d, f, prozent)
-    local betrag = math.min(round(d.betrag * prozent / 100), d.betrag - f.betrag)
-    if betrag <= 0 or HW.money.book(farmId, betrag, "bank_fz_auszahlung") == 0 then return end
-    f.betrag, f.rest = f.betrag + betrag, f.rest + betrag
-    D.neueRate(f)
-    B.post.brief(farmId, st, { key = "hw_bank_gr_post_teil2", { geld = betrag }, { geld = f.rate } })
-    HW.sammel(farmId, "hw_bank_gr_s_teil2", { geld = betrag })
-    HW.log(B.ID, string.format("Hof %d: Startpaket: weiterer Teil %d ausgezahlt, Rate jetzt %d", farmId, betrag, f.rate))
 end
 
 -- der Strafen-Eintrag des Stichtags (Folgen "verfehlt"), egal ob aus den Daten oder aus der Kopie
@@ -250,7 +278,7 @@ end
 function D.etappeStand(farmId, st, d, e)
     local alle, tief = true, 100
     for _, k in ipairs(e.k) do
-        local _, ok, prozent = D.messen(farmId, st, d, k, D.soll(d, k), not e.frueh)
+        local _, ok, prozent = D.messen(farmId, st, d, k, D.soll(d, k), true)
         alle, tief = alle and ok, math.min(tief, prozent)
     end
     return alle, tief
@@ -259,8 +287,6 @@ end
 local function erfuellt(farmId, st, d, e)
     local nachfrist = e.s == "nachfrist"
     e.s = "ok"
-    local f = vertrag(st, d.fz)
-    if e.auszahlung > 0 and f ~= nil then auszahlen(farmId, st, d, f, e.auszahlung) end
     if e.id ~= "stichtag" then return end
     folgen(farmId, st, d, nachfrist and e.geschafftNachFrist or e.geschafft)
     B.post.brief(farmId, st, { key = "hw_bank_gr_post_erfuellt" })
@@ -282,12 +308,10 @@ local function etappe(farmId, st, d, e, aktiv, jetzt)
     local alle, tief = D.etappeStand(farmId, st, d, e)
     local amStichtag = jetzt or (aktiv and d.aktiv >= D.frist(e))
     -- in der Nachfrist zaehlt es, sobald es reicht
-    if alle and (amStichtag or (e.s == "nachfrist" and aktiv) or (e.frueh and not B.akte.sperre(st))) then
+    if alle and (amStichtag or (e.s == "nachfrist" and aktiv)) then
         erfuellt(farmId, st, d, e)
     elseif amStichtag then
-        if e.frueh then
-            e.s = "verfehlt"
-        elseif not jetzt and e.s == "offen" and e.nachfrist ~= nil and tief >= e.nachfrist.ab then
+        if not jetzt and e.s == "offen" and e.nachfrist ~= nil and tief >= e.nachfrist.ab then
             e.s = "nachfrist"
             B.post.brief(farmId, st, { key = "hw_bank_gr_post_nachfrist", e.nachfrist.monate })
             HW.notify(farmId, "fenster", "hw_bank_gr_nachfrist", e.nachfrist.monate)
@@ -363,14 +387,10 @@ local function zahl(k, x)
     return tostring(x)
 end
 
--- "nach 24 Monaten: 5 ha, Einnahmen 120.000"
-local function zielZelle(e)
-    local zelle = { key = "hw_bank_gr_liste_" .. #e.k, tostring(e.nach) }
-    for _, k in ipairs(e.k) do
-        local geld = D.KRITERIEN[k.id] ~= nil and D.KRITERIEN[k.id].geld
-        zelle[#zelle + 1] = { key = "hw_bank_gr_s_" .. D.kritName(k), zahl(k, geld and euro(k.wert) or k.wert) }
-    end
-    return zelle
+-- "70 Kuehe", "Maschinen fuer 150.000"
+local function zielText(k, preise)
+    local geld = D.KRITERIEN[k.id] ~= nil and D.KRITERIEN[k.id].geld
+    return { key = "hw_bank_gr_s_" .. D.kritName(k), zahl(k, (geld and preise) and euro(k.wert) or k.wert) }
 end
 
 -- "60.000 bis 90.000 Strafe, je nach euren Einnahmen" bzw. der feste Betrag
@@ -384,42 +404,49 @@ local function angebot(def, p)
     local betrag = euro(def.betrag)
     local zins = D.zinsVon(def)
     local zeilen = {
-        { text = "hw_bank_gr_z_sofort", w = { geld = round(betrag * (def.sofort or 100) / 100) } },
+        { text = "hw_bank_gr_z_sofort", w = { geld = betrag } },
         { text = "hw_bank_gr_z_zins", w = B.prozent(zins) .. " %" },
         { text = "hw_bank_gr_z_pause", w = { geld = B.finanz.zinsMonat(betrag, zins) } },
         { text = "hw_bank_gr_z_rate", w = { geld = Q.rate(betrag, zins, def.laufzeit) } },
     }
-    for _, sp in ipairs(def.schwerpunkte or { "alle" }) do
+    local sps = def.schwerpunkte or { "alle" }
+    for _, sp in ipairs(sps) do
         for _, e in ipairs(def.etappen[sp] or {}) do
-            if e.id == "stichtag" then zeilen[#zeilen + 1] = { text = "hw_bank_gr_sp_" .. sp, w = zielZelle(e) } end
+            for _, k in ipairs(e.id == "stichtag" and e.k or {}) do
+                zeilen[#zeilen + 1] = { text = "hw_bank_gr_sp_" .. sp, w = zielText(k, true) }
+            end
         end
     end
-    local x = D.strafEintrag(def.etappen[(def.schwerpunkte or { "alle" })[1]])
+    for _, k in ipairs(def.liste or {}) do zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_waehlbar", w = zielText(k, true) } end
+    local x = D.strafEintrag(def.etappen[sps[1]])
     local strafe = D.strafZelle(x ~= nil and { betrag = euro(x.betrag), best = x.anteilBestesEinnahmenJahr, hoechstens = euro(x.hoechstens) } or nil)
     zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_sonst", w = strafe }
     local titel = { key = "hw_bank_gr_paket_" .. def.id, { geld = betrag } }
-    local aktion = { name = "gr_waehlen", titel = "hw_bank_gr_btn", args = { paket = def.id }, confirm = true, recht = "TRANSFER_MONEY",
-        aus = not D.freigegeben(def, p) and "hw_bank_gr_spaeter" or nil,
-        folge = { key = "hw_bank_gr_folge_ziel", titel, def.frist, strafe } }
-    if def.schwerpunkte ~= nil then
-        local namen = {}
-        for i, sp in ipairs(def.schwerpunkte) do namen[i] = "hw_bank_gr_sp_" .. sp end
-        aktion.wahl = { { name = "schwerpunkt", titel = "hw_bank_gr_wahl_sp", werte = def.schwerpunkte, texte = namen } }
+    -- je Schwerpunkt ein Knopf mit seinen Fragen
+    local aktionen = {}
+    for _, sp in ipairs(sps) do
+        local liste = D.liste(def, sp)
+        local wahl, werte, namen = {}, {}, {}
+        for i, k in ipairs(liste) do werte[i], namen[i] = D.kritName(k), zielText(k, true) end
+        for i = 1, math.min(def.waehle or 0, #liste) do
+            wahl[i] = { name = "v" .. i, titel = "hw_bank_gr_wahl_v", werte = werte, texte = namen }
+        end
+        aktionen[#aktionen + 1] = { name = "gr_waehlen",
+            titel = def.schwerpunkte ~= nil and ("hw_bank_gr_btn_" .. sp) or "hw_bank_gr_btn",
+            args = { paket = def.id, schwerpunkt = sp ~= "alle" and sp or nil }, wahl = #wahl > 0 and wahl or nil,
+            confirm = true, recht = "TRANSFER_MONEY", aus = not D.freigegeben(def, p) and "hw_bank_gr_spaeter" or nil,
+            folge = { key = "hw_bank_gr_folge_ziel", titel, def.frist, strafe } }
     end
     return { titel, { key = "hw_bank_gr_ziel_nach", def.frist }, "hw_bank_gr_text",
-        eintrag = true, zeilen = zeilen, aktionen = { aktion } }
+        eintrag = true, zeilen = zeilen, aktionen = aktionen }
 end
 
 local function fortschritt(farmId, st, d)
     if d.stand == "frei" then return { { text = "hw_bank_gr_ende_frei" } } end
     local zeilen = {}
     for _, e in ipairs(d.et) do
-        if e.frueh then
-            if offen(e) and e.auszahlung > 0 then
-                zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_teil2", w = { geld = round(d.betrag * e.auszahlung / 100) } }
-            end
-        elseif not offen(e) then
-            zeilen[#zeilen + 1] = { text = "hw_bank_gr_ende_" .. e.s }
+        if not offen(e) then
+            if e.id == "stichtag" then zeilen[#zeilen + 1] = { text = "hw_bank_gr_ende_" .. e.s } end
         else
             zeilen[#zeilen + 1] = { text = e.s == "nachfrist" and "hw_bank_gr_z_nachfrist" or "hw_bank_gr_z_noch",
                 w = { key = "hw_bank_fin_monate", math.max(0, D.frist(e) - d.aktiv) } }

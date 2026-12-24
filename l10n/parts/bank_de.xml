@@ -376,7 +376,6 @@
         <text name="hw_bank_gr_ziel_nach" text="Ziel nach %d Monaten"/>
         <text name="hw_bank_gr_text" text="Gezählt werden nur Monate, in denen jemand vom Hof gespielt hat."/>
         <text name="hw_bank_gr_btn" text="Dieses Paket nehmen"/>
-        <text name="hw_bank_gr_wahl_sp" text="Welcher Schwerpunkt?"/>
         <text name="hw_bank_gr_folge_ziel" text="%s als Darlehen. Ziel nach %d aktiven Monaten, sonst: %s. Das kann den Hof kosten."/>
         <text name="hw_bank_gr_z_sofort" text="Sofort aufs Konto"/>
         <text name="hw_bank_gr_z_zins" text="Zins"/>
@@ -385,7 +384,6 @@
         <text name="hw_bank_gr_z_sonst" text="Ziel verfehlt"/>
         <text name="hw_bank_gr_z_noch" text="Noch"/>
         <text name="hw_bank_gr_z_nachfrist" text="Nachfrist, noch"/>
-        <text name="hw_bank_gr_z_teil2" text="Weiterer Teil folgt"/>
         <text name="hw_bank_gr_z_finanziert" text="davon noch finanziert"/>
         <text name="hw_bank_gr_von" text="%s von %s"/>
         <text name="hw_bank_gr_sp_alle" text="Ziel"/>
@@ -409,7 +407,6 @@
         <text name="hw_bank_gr_erst_12" text="Ganz zurückzahlen geht erst nach 12 aktiven Monaten."/>
         <text name="hw_bank_gr_ueberweisen" text="Solange dein Gründerziel läuft, müssen nach einer Überweisung %s auf dem Konto bleiben."/>
         <text name="hw_bank_gr_post_start" text="Gründerdarlehen gewählt: %s. Ausgezahlt: %s."/>
-        <text name="hw_bank_gr_post_teil2" text="Weiterer Teil %s ausgezahlt. Neue Rate: %s im Monat."/>
         <text name="hw_bank_gr_post_abgeloest" text="Gründerdarlehen zurückgezahlt. Es gibt kein Ziel und keine Folgen mehr."/>
         <text name="hw_bank_gr_post_ok" text="Gründerziel geschafft! Dein Zins ist jetzt %s %%. Neue Rate: %s."/>
         <text name="hw_bank_gr_post_erfuellt" text="Gründerziel geschafft!"/>
@@ -420,7 +417,6 @@
         <text name="hw_bank_gr_erfuellt" text="Gründerziel geschafft, Glückwunsch!"/>
         <text name="hw_bank_gr_nachfrist" text="Gründerziel fast geschafft: %d Monate Nachfrist."/>
         <text name="hw_bank_gr_verfehlt" text="Gründerziel verfehlt. Die Folgen stehen in der Bankpost."/>
-        <text name="hw_bank_gr_s_teil2" text="Gründerdarlehen: weiterer Teil %s ausgezahlt."/>
         <text name="hw_bank_gr_s_erinnerung" text="Gründerziel: noch %d Monate. Stand im Reiter Bank."/>
         <text name="hw_bank_gr_hinweis" text="Neuer Hof: noch %s Monate kannst du ein Startpaket wählen. Es steht unten auf dieser Seite."/>
         <text name="hw_bank_gr_hinweis_1" text="Neuer Hof: noch %s Monat kannst du ein Startpaket wählen. Es steht unten auf dieser Seite."/>
@@ -451,5 +447,14 @@
         <text name="hw_bank_gr_ende_gescheitert" text="Versprechen gescheitert."/>
         <text name="hw_bank_gr_f_spanne" text="%s bis %s Strafe, je nach euren Einnahmen"/>
         <text name="hw_bank_gr_f_keine" text="keine"/>
+        <text name="hw_bank_gr_z_waehlbar" text="Zur Wahl"/>
+        <text name="hw_bank_gr_wahl_v" text="Was versprichst du?"/>
+        <text name="hw_bank_gr_wahl_falsch" text="Bitte verschiedene Versprechen aus der Liste wählen."/>
+        <text name="hw_bank_gr_btn_milch" text="Nehmen: Milch"/>
+        <text name="hw_bank_gr_btn_acker" text="Nehmen: Ackerbau"/>
+        <text name="hw_bank_gr_btn_tiere" text="Nehmen: Schweine, Schafe"/>
+        <text name="hw_bank_gr_btn_fabrik" text="Nehmen: Fabrik"/>
+        <text name="hw_bank_gr_k_auftraege" text="Aufträge (12 Monate)"/>
+        <text name="hw_bank_gr_s_auftraege" text="%s Aufträge"/>
     </texts>
 </l10n>

@@ -130,7 +130,7 @@ D.QUELLEN = { harvestIncome = "ernte", soldMilk = "milch", soldProducts = "produ
     soldWood = "holz", soldBales = "ballen", incomeBga = "bga", missionIncome = "auftraege", soldAnimals = "tiere" }
 D.ABZUEGE = { newAnimalsCost = "tierkauf", purchasePallets = "zukauf", purchaseBales = "zukauf" }
 local ZAEHLT = { "ernte", "milch", "produkte", "holz", "ballen", "bga", "auftraege" }
-local ALLE = { "ernte", "milch", "produkte", "holz", "ballen", "bga", "auftraege", "tiere", "tierkauf", "zukauf" }
+local ALLE = { "ernte", "milch", "produkte", "holz", "ballen", "bga", "auftraege", "tiere", "tierkauf", "zukauf", "auftragszahl" }
 -- bekannt und bewusst NICHT gezaehlt: Darlehen, Ueberweisungen, Zuschuesse, Rechnungen, Verkauf von Sachen
 local OHNE = { other = true, soldVehicles = true, soldBuildings = true, soldLand = true, fieldSelling = true,
     fieldPurchase = true, soldHandTools = true, propertyIncome = true, invoiceIncome = true, schemePayout = true,
@@ -154,6 +154,7 @@ function D.einnahme(farmId, betrag, statistik)
     local quelle = D.QUELLEN[statistik]
     if quelle ~= nil then
         plus(d, quelle, betrag)
+        if quelle == "auftraege" then plus(d, "auftragszahl", 1) end
     elseif statistik ~= nil and not OHNE[statistik] and not (HW.money.ownStats or {})[statistik]
         and string.sub(statistik, 1, 4) ~= "bank" then
         -- nicht still verlieren: eine neue Quelle (andere Mod, anderer Name) steht einmal im Log
@@ -192,6 +193,8 @@ function D.einnahmen(d, quelle)
     end
     return math.max(0, round(s))
 end
+
+function D.auftraege(d) return reihe(d, "auftragszahl") end
 
 -- ------------------------------------------------------------------ allein oder zu mehreren
 
@@ -248,6 +251,8 @@ D.KRITERIEN = {
     end },
     fabrikenBesitz = { besitz = true, wert = function(farmId) return fabriken(farmId) end },
     einnahmen = { geld = true, wert = function(_, _, d, k) return D.einnahmen(d, k.quelle) end },
+    -- erledigte Auftraege der letzten 12 aktiven Monate
+    auftraege = { wert = function(_, _, d) return D.auftraege(d) end },
 }
 
 function D.kritName(k)

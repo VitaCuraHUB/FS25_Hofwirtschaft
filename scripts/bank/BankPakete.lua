@@ -15,13 +15,15 @@ B.GRUENDER_REGELN = {
     neuanfangGeld = 25000,
     neuanfangAkte = 24,
     hoechstFaktor = 2,
+    insolvenzMonate = 36,
+    insolvenzFreibetrag = 5000,
+    insolvenzAnteil = 50,
 }
 
 B.PAKETE = {
     {
         id = "klein",
         betrag = 150000,
-        sofort = 100,
         zins = 2,
         pause = 12,
         laufzeit = 120,
@@ -29,17 +31,14 @@ B.PAKETE = {
         geschenk = 20000,
         gebuehrHalb = 30000,
         frei = true,
+        waehle = 1,
+        liste = { { id = "maschinenNetto", wert = 150000, allein = 150000 } },
         etappen = {
             alle = {
                 {
                     id = "stichtag",
                     nach = 12,
-                    frueh = false,
-                    auszahlung = 0,
-                    k = {
-                        { id = "maschinenNetto", wert = 150000, allein = 150000 },
-                        { id = "einnahmen", wert = 90000, allein = 45000 },
-                    },
+                    k = { { id = "einnahmen", wert = 90000, allein = 45000 } },
                     nachfrist = { monate = 6, ab = 80 },
                     geschafft = { { art = "schuldErlass", betrag = 20000 } },
                     verfehlt = {
@@ -72,7 +71,6 @@ B.PAKETE = {
     {
         id = "mittel",
         betrag = 300000,
-        sofort = 60,
         zins = 2,
         pause = 12,
         laufzeit = 120,
@@ -81,24 +79,19 @@ B.PAKETE = {
         gebuehrHalb = 70000,
         frei = true,
         schwerpunkte = { "acker", "milch", "tiere", "fabrik" },
+        waehle = 1,
+        liste = {
+            { id = "hektarEigen", wert = 5, allein = 3 },
+            { id = "tiere", wert = 70, allein = 70, tier = { "COW" } },
+            { id = "tiere", wert = 80, allein = 80, tier = { "PIG", "SHEEP" } },
+            { id = "fabrikenBesitz", wert = 1, allein = 1 },
+        },
         etappen = {
             acker = {
                 {
-                    id = "startnachweis",
-                    nach = 30,
-                    frueh = true,
-                    auszahlung = 40,
-                    k = { { id = "hektarEigen", wert = 2 } },
-                },
-                {
                     id = "stichtag",
                     nach = 24,
-                    frueh = false,
-                    auszahlung = 0,
-                    k = {
-                        { id = "hektarEigen", wert = 5, allein = 3 },
-                        { id = "einnahmen", wert = 120000, allein = 65000 },
-                    },
+                    k = { { id = "einnahmen", wert = 120000, allein = 65000 } },
                     nachfrist = { monate = 6, ab = 80 },
                     geschafft = { { art = "schuldErlass", betrag = 45000 } },
                     verfehlt = {
@@ -128,21 +121,9 @@ B.PAKETE = {
             },
             milch = {
                 {
-                    id = "startnachweis",
-                    nach = 30,
-                    frueh = true,
-                    auszahlung = 40,
-                    k = { { id = "staelle", wert = 1, tier = { "COW" } } },
-                },
-                {
                     id = "stichtag",
                     nach = 24,
-                    frueh = false,
-                    auszahlung = 0,
-                    k = {
-                        { id = "tiere", wert = 70, allein = 70, tier = { "COW" } },
-                        { id = "einnahmen", wert = 220000, allein = 180000 },
-                    },
+                    k = { { id = "einnahmen", wert = 220000, allein = 180000 } },
                     nachfrist = { monate = 6, ab = 80 },
                     geschafft = { { art = "schuldErlass", betrag = 45000 } },
                     verfehlt = {
@@ -172,21 +153,9 @@ B.PAKETE = {
             },
             tiere = {
                 {
-                    id = "startnachweis",
-                    nach = 30,
-                    frueh = true,
-                    auszahlung = 40,
-                    k = { { id = "staelle", wert = 1, tier = { "PIG", "SHEEP", "CHICKEN" } } },
-                },
-                {
                     id = "stichtag",
                     nach = 24,
-                    frueh = false,
-                    auszahlung = 0,
-                    k = {
-                        { id = "tiere", wert = 80, allein = 80, tier = { "PIG", "SHEEP" } },
-                        { id = "einnahmen", wert = 250000, allein = 190000 },
-                    },
+                    k = { { id = "einnahmen", wert = 250000, allein = 190000 } },
                     nachfrist = { monate = 6, ab = 80 },
                     geschafft = { { art = "schuldErlass", betrag = 45000 } },
                     verfehlt = {
@@ -216,21 +185,9 @@ B.PAKETE = {
             },
             fabrik = {
                 {
-                    id = "startnachweis",
-                    nach = 30,
-                    frueh = true,
-                    auszahlung = 40,
-                    k = { { id = "fabrikenBesitz", wert = 1 } },
-                },
-                {
                     id = "stichtag",
                     nach = 24,
-                    frueh = false,
-                    auszahlung = 0,
-                    k = {
-                        { id = "fabrikenBesitz", wert = 1, allein = 1 },
-                        { id = "einnahmen", wert = 200000, allein = 170000, quelle = "produkte" },
-                    },
+                    k = { { id = "einnahmen", wert = 200000, allein = 170000, quelle = "produkte" } },
                     nachfrist = { monate = 6, ab = 80 },
                     geschafft = { { art = "schuldErlass", betrag = 45000 } },
                     verfehlt = {
@@ -263,7 +220,6 @@ B.PAKETE = {
     {
         id = "gross",
         betrag = 500000,
-        sofort = 60,
         zins = 2,
         pause = 12,
         laufzeit = 180,
@@ -272,32 +228,25 @@ B.PAKETE = {
         gebuehrHalb = 125000,
         frei = false,
         schwerpunkte = { "acker", "milch", "tiere", "fabrik" },
+        waehle = 1,
+        liste = {
+            { id = "hektarEigen", wert = 8, allein = 6 },
+            { id = "tiere", wert = 150, allein = 150, tier = { "COW" } },
+            { id = "tiere", wert = 200, allein = 200, tier = { "PIG", "SHEEP" } },
+            { id = "fabrikenBesitz", wert = 2, allein = 2 },
+        },
         etappen = {
             acker = {
                 {
-                    id = "startnachweis",
-                    nach = 42,
-                    frueh = true,
-                    auszahlung = 40,
-                    k = { { id = "hektarEigen", wert = 3 } },
-                },
-                {
                     id = "jahrespruefung",
                     nach = 24,
-                    frueh = false,
-                    auszahlung = 0,
                     k = { { id = "einnahmen", wert = 140000, allein = 55000 } },
                     verfehlt = { { art = "zins", plus = 2 } },
                 },
                 {
                     id = "stichtag",
                     nach = 36,
-                    frueh = false,
-                    auszahlung = 0,
-                    k = {
-                        { id = "hektarEigen", wert = 8, allein = 6 },
-                        { id = "einnahmen", wert = 170000, allein = 70000 },
-                    },
+                    k = { { id = "einnahmen", wert = 170000, allein = 70000 } },
                     nachfrist = { monate = 6, ab = 80 },
                     geschafft = { { art = "schuldErlass", betrag = 80000 } },
                     verfehlt = {
@@ -327,29 +276,15 @@ B.PAKETE = {
             },
             milch = {
                 {
-                    id = "startnachweis",
-                    nach = 42,
-                    frueh = true,
-                    auszahlung = 40,
-                    k = { { id = "staelle", wert = 1, tier = { "COW" } } },
-                },
-                {
                     id = "jahrespruefung",
                     nach = 24,
-                    frueh = false,
-                    auszahlung = 0,
                     k = { { id = "einnahmen", wert = 380000, allein = 360000 } },
                     verfehlt = { { art = "zins", plus = 2 } },
                 },
                 {
                     id = "stichtag",
                     nach = 36,
-                    frueh = false,
-                    auszahlung = 0,
-                    k = {
-                        { id = "tiere", wert = 150, allein = 150, tier = { "COW" } },
-                        { id = "einnahmen", wert = 460000, allein = 400000 },
-                    },
+                    k = { { id = "einnahmen", wert = 460000, allein = 400000 } },
                     nachfrist = { monate = 6, ab = 80 },
                     geschafft = { { art = "schuldErlass", betrag = 80000 } },
                     verfehlt = {
@@ -379,29 +314,15 @@ B.PAKETE = {
             },
             tiere = {
                 {
-                    id = "startnachweis",
-                    nach = 42,
-                    frueh = true,
-                    auszahlung = 40,
-                    k = { { id = "staelle", wert = 1, tier = { "PIG", "SHEEP", "CHICKEN" } } },
-                },
-                {
                     id = "jahrespruefung",
                     nach = 24,
-                    frueh = false,
-                    auszahlung = 0,
                     k = { { id = "einnahmen", wert = 320000, allein = 280000 } },
                     verfehlt = { { art = "zins", plus = 2 } },
                 },
                 {
                     id = "stichtag",
                     nach = 36,
-                    frueh = false,
-                    auszahlung = 0,
-                    k = {
-                        { id = "tiere", wert = 200, allein = 200, tier = { "PIG", "SHEEP" } },
-                        { id = "einnahmen", wert = 420000, allein = 370000 },
-                    },
+                    k = { { id = "einnahmen", wert = 420000, allein = 370000 } },
                     nachfrist = { monate = 6, ab = 80 },
                     geschafft = { { art = "schuldErlass", betrag = 80000 } },
                     verfehlt = {
@@ -431,29 +352,15 @@ B.PAKETE = {
             },
             fabrik = {
                 {
-                    id = "startnachweis",
-                    nach = 42,
-                    frueh = true,
-                    auszahlung = 40,
-                    k = { { id = "fabrikenBesitz", wert = 1 } },
-                },
-                {
                     id = "jahrespruefung",
                     nach = 24,
-                    frueh = false,
-                    auszahlung = 0,
                     k = { { id = "einnahmen", wert = 340000, allein = 300000, quelle = "produkte" } },
                     verfehlt = { { art = "zins", plus = 2 } },
                 },
                 {
                     id = "stichtag",
                     nach = 36,
-                    frueh = false,
-                    auszahlung = 0,
-                    k = {
-                        { id = "fabrikenBesitz", wert = 2, allein = 2 },
-                        { id = "einnahmen", wert = 460000, allein = 400000, quelle = "produkte" },
-                    },
+                    k = { { id = "einnahmen", wert = 460000, allein = 400000, quelle = "produkte" } },
                     nachfrist = { monate = 6, ab = 80 },
                     geschafft = { { art = "schuldErlass", betrag = 80000 } },
                     verfehlt = {
