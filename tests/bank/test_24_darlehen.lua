@@ -143,7 +143,7 @@ local vorher = { rest = vertrag().rest, aktiv = darl().aktiv }
 Stub.save()
 setup({ keepFiles = true, welt = "alt" })
 T.ok(darl().paket == "mittel" and darl().sp == "milch" and darl().aktiv == vorher.aktiv, "Paket geladen")
-T.eq(#darl().et, 3, "Etappen"); T.eq(darl().et[1].k[1].tier[1], "COW", "Tierliste"); T.eq(darl().strafe, 10000, "Zahlen")
+T.eq(#darl().et, 3, "Etappen"); T.eq(darl().et[1].k[1].tier[1], "COW", "Tierliste"); T.eq(D.strafEintrag(darl().et).betrag, 10000, "Zahlen")
 T.eq(darl().et[3].unter50[4].anteil, 25, "Folgen")
 T.ok(vertrag() ~= nil and vertrag().rest == vorher.rest, "Vertrag bleibt Paketdarlehen")
 T.ok(B.gruenderKonten["spieler-a"] == true, "Spieler gemerkt")

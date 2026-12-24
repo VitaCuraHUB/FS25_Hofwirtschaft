@@ -64,9 +64,11 @@ def paket(p):
     ids = [s["id"] for s in sps]
     return {
         "id": p["id"], "betrag": p["betrag"], "sofort": p["sofortProzent"], "zins": p["zinsAufschlag"],
-        "pause": p["pauseMonate"], "laufzeit": p["laufzeitMonate"], "frist": p["fristMonate"], "strafe": p["strafe"],
+        "pause": p["pauseMonate"], "laufzeit": p["laufzeitMonate"], "frist": p["fristMonate"],
         "geschenk": p["geschenk"], "gebuehrHalb": p["ausstiegsGebuehr"]["bisHalbzeit"],
-        "gebuehrSpaet": p["ausstiegsGebuehr"]["danach"], "frei": p.get("freigegeben", p["id"] != "gross"),
+        # "wieStrafe" = nach der Halbzeit die volle Strafe (die Mechanik rechnet sie aus den Folgen)
+        "gebuehrSpaet": None if p["ausstiegsGebuehr"]["danach"] == "wieStrafe" else p["ausstiegsGebuehr"]["danach"],
+        "frei": p.get("freigegeben", p["id"] != "gross"),
         "schwerpunkte": None if ids == ["alle"] else ids,
         "etappen": {s["id"]: [etappe(e) for e in s["etappen"]] for s in sps},
     }

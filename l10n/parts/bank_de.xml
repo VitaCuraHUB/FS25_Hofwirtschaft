@@ -449,5 +449,7 @@
         <text name="hw_bank_gr_s_einnahmen_produkte" text="%s aus Fabrikprodukten"/>
         <text name="hw_bank_gr_post_gescheitert" text="Gründerziel gescheitert. Was die Bank jetzt will, steht im Reiter Bank."/>
         <text name="hw_bank_gr_ende_gescheitert" text="Versprechen gescheitert."/>
+        <text name="hw_bank_gr_f_spanne" text="%s bis %s Strafe, je nach euren Einnahmen"/>
+        <text name="hw_bank_gr_f_keine" text="keine"/>
     </texts>
 </l10n>

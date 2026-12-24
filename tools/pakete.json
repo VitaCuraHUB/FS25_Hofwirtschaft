@@ -1,6 +1,7 @@
 {
   "stand": "2026-12-24",
   "status": "Vorschlag, nicht im Spiel getestet; Zielwerte vorlaeufig bis zur Messung",
+  "preisstand": "Paket 7: warenpreise.csv (Erntepreise ca. 1,5-fach), Auftragsloehne x1,5, tempo-gebaeude.csv",
   "einheiten": {
     "geld": "Euro vor Preisniveau des Spiels (wie HW.preis)",
     "monate": "aktive Monate (jemand vom Hof war da)"
@@ -57,6 +58,7 @@
     ],
     "maschinenwert": "Verkaufswert eigener Maschinen; ohne Miete, Leasing, Leihgeraete; finanzierte nur Wert minus Restschuld; hoechstens der bezahlte Preis",
     "bewertung": "es zaehlt das schwaechste Kriterium in Prozent",
+    "strafhoehe": "mindestens betrag, sonst anteilBestesEinnahmenJahr Prozent der hoechsten Einnahmen aus 12 aktiven Monaten seit Unterschrift, gedeckelt bei hoechstens; wieStrafe = dieselbe Formel",
     "ueberweisungenAnAndereHoefe": "gesperrt solange Paket, Strafe oder Rueckzahlplan offen ist",
     "hoechstdauer": "nach doppelter Frist in Spielmonaten Abrechnung nach Stand, Brief 6 Monate vorher",
     "hofLoeschen": "Schuld und Paketsperre bleiben beim Spieler, kein Deckel"
@@ -99,11 +101,11 @@
       "pauseMonate": 12,
       "laufzeitMonate": 120,
       "fristMonate": 12,
-      "strafe": 40000,
+      "strafe": 60000,
       "geschenk": 20000,
       "ausstiegsGebuehr": {
-        "bisHalbzeit": 20000,
-        "danach": 40000
+        "bisHalbzeit": 30000,
+        "danach": "wieStrafe"
       },
       "freigabe": "sobald Pfand und Ausstiegsregel gebaut sind",
       "schwerpunkte": [
@@ -126,8 +128,8 @@
                 },
                 {
                   "art": "einnahmen",
-                  "wert": 60000,
-                  "wertAllein": 30000
+                  "wert": 90000,
+                  "wertAllein": 45000
                 }
               ],
               "auszahlung": 0,
@@ -146,7 +148,9 @@
                 "verfehlt": [
                   {
                     "art": "strafe",
-                    "betrag": 40000,
+                    "betrag": 60000,
+                    "anteilBestesEinnahmenJahr": 50,
+                    "hoechstens": 90000,
                     "raten": 12
                   },
                   {
@@ -160,7 +164,9 @@
                 "unter50": [
                   {
                     "art": "strafe",
-                    "betrag": 40000,
+                    "betrag": 60000,
+                    "anteilBestesEinnahmenJahr": 50,
+                    "hoechstens": 90000,
                     "raten": 12
                   },
                   {
@@ -194,11 +200,11 @@
       "pauseMonate": 12,
       "laufzeitMonate": 120,
       "fristMonate": 24,
-      "strafe": 90000,
+      "strafe": 140000,
       "geschenk": 45000,
       "ausstiegsGebuehr": {
-        "bisHalbzeit": 45000,
-        "danach": 90000
+        "bisHalbzeit": 70000,
+        "danach": "wieStrafe"
       },
       "freigabe": "sobald Pfand und Ausstiegsregel gebaut sind",
       "schwerpunkte": [
@@ -229,13 +235,13 @@
               "kriterien": [
                 {
                   "art": "hektarEigen",
-                  "wert": 4,
+                  "wert": 5,
                   "wertAllein": 3
                 },
                 {
                   "art": "einnahmen",
-                  "wert": 80000,
-                  "wertAllein": 40000
+                  "wert": 120000,
+                  "wertAllein": 65000
                 }
               ],
               "auszahlung": 0,
@@ -254,7 +260,9 @@
                 "verfehlt": [
                   {
                     "art": "strafe",
-                    "betrag": 90000,
+                    "betrag": 140000,
+                    "anteilBestesEinnahmenJahr": 50,
+                    "hoechstens": 200000,
                     "raten": 12
                   },
                   {
@@ -268,7 +276,9 @@
                 "unter50": [
                   {
                     "art": "strafe",
-                    "betrag": 90000,
+                    "betrag": 140000,
+                    "anteilBestesEinnahmenJahr": 50,
+                    "hoechstens": 200000,
                     "raten": 12
                   },
                   {
@@ -326,8 +336,8 @@
                 },
                 {
                   "art": "einnahmen",
-                  "wert": 180000,
-                  "wertAllein": 160000
+                  "wert": 220000,
+                  "wertAllein": 180000
                 }
               ],
               "auszahlung": 0,
@@ -346,7 +356,9 @@
                 "verfehlt": [
                   {
                     "art": "strafe",
-                    "betrag": 90000,
+                    "betrag": 140000,
+                    "anteilBestesEinnahmenJahr": 50,
+                    "hoechstens": 200000,
                     "raten": 12
                   },
                   {
@@ -360,7 +372,9 @@
                 "unter50": [
                   {
                     "art": "strafe",
-                    "betrag": 90000,
+                    "betrag": 140000,
+                    "anteilBestesEinnahmenJahr": 50,
+                    "hoechstens": 200000,
                     "raten": 12
                   },
                   {
@@ -421,8 +435,8 @@
                 },
                 {
                   "art": "einnahmen",
-                  "wert": 180000,
-                  "wertAllein": 165000
+                  "wert": 250000,
+                  "wertAllein": 190000
                 }
               ],
               "auszahlung": 0,
@@ -441,7 +455,9 @@
                 "verfehlt": [
                   {
                     "art": "strafe",
-                    "betrag": 90000,
+                    "betrag": 140000,
+                    "anteilBestesEinnahmenJahr": 50,
+                    "hoechstens": 200000,
                     "raten": 12
                   },
                   {
@@ -455,7 +471,9 @@
                 "unter50": [
                   {
                     "art": "strafe",
-                    "betrag": 90000,
+                    "betrag": 140000,
+                    "anteilBestesEinnahmenJahr": 50,
+                    "hoechstens": 200000,
                     "raten": 12
                   },
                   {
@@ -507,8 +525,8 @@
                 },
                 {
                   "art": "einnahmen",
-                  "wert": 170000,
-                  "wertAllein": 150000,
+                  "wert": 200000,
+                  "wertAllein": 170000,
                   "quelle": "produkte"
                 }
               ],
@@ -528,7 +546,9 @@
                 "verfehlt": [
                   {
                     "art": "strafe",
-                    "betrag": 90000,
+                    "betrag": 140000,
+                    "anteilBestesEinnahmenJahr": 50,
+                    "hoechstens": 200000,
                     "raten": 12
                   },
                   {
@@ -542,7 +562,9 @@
                 "unter50": [
                   {
                     "art": "strafe",
-                    "betrag": 90000,
+                    "betrag": 140000,
+                    "anteilBestesEinnahmenJahr": 50,
+                    "hoechstens": 200000,
                     "raten": 12
                   },
                   {
@@ -576,14 +598,125 @@
       "pauseMonate": 12,
       "laufzeitMonate": 180,
       "fristMonate": 36,
-      "strafe": 150000,
+      "strafe": 250000,
       "geschenk": 80000,
       "ausstiegsGebuehr": {
-        "bisHalbzeit": 75000,
-        "danach": 150000
+        "bisHalbzeit": 125000,
+        "danach": "wieStrafe"
       },
-      "freigabe": "erst nach Neuanfang-Regel; Milch zusaetzlich erst nach Messung des Kuhstalls",
+      "freigabe": "erst nach Neuanfang-Regel und nach Messung (Kuhstall, Tiere, Fabrik-Auslastung)",
       "schwerpunkte": [
+        {
+          "id": "acker",
+          "name": {
+            "de": "Ackerbau",
+            "en": "Crops"
+          },
+          "etappen": [
+            {
+              "id": "startnachweis",
+              "nachMonaten": 42,
+              "frueh": true,
+              "kriterien": [
+                {
+                  "art": "hektarEigen",
+                  "wert": 3
+                }
+              ],
+              "auszahlung": 40,
+              "folgen": {}
+            },
+            {
+              "id": "jahrespruefung",
+              "nachMonaten": 24,
+              "frueh": false,
+              "kriterien": [
+                {
+                  "art": "einnahmen",
+                  "wert": 140000,
+                  "wertAllein": 55000
+                }
+              ],
+              "auszahlung": 0,
+              "folgen": {
+                "verfehlt": [
+                  {
+                    "art": "zins",
+                    "plus": 2
+                  }
+                ]
+              }
+            },
+            {
+              "id": "stichtag",
+              "nachMonaten": 36,
+              "frueh": false,
+              "kriterien": [
+                {
+                  "art": "hektarEigen",
+                  "wert": 8,
+                  "wertAllein": 6
+                },
+                {
+                  "art": "einnahmen",
+                  "wert": 170000,
+                  "wertAllein": 70000
+                }
+              ],
+              "auszahlung": 0,
+              "nachfrist": {
+                "monate": 6,
+                "abProzent": 80
+              },
+              "folgen": {
+                "geschafft": [
+                  {
+                    "art": "schuldErlass",
+                    "betrag": 80000
+                  }
+                ],
+                "geschafftNachFrist": [],
+                "verfehlt": [
+                  {
+                    "art": "strafe",
+                    "betrag": 250000,
+                    "anteilBestesEinnahmenJahr": 75,
+                    "hoechstens": 400000,
+                    "raten": 24
+                  },
+                  {
+                    "art": "zins",
+                    "plus": 2
+                  },
+                  {
+                    "art": "eintragBankakte"
+                  }
+                ],
+                "unter50": [
+                  {
+                    "art": "strafe",
+                    "betrag": 250000,
+                    "anteilBestesEinnahmenJahr": 75,
+                    "hoechstens": 400000,
+                    "raten": 24
+                  },
+                  {
+                    "art": "zins",
+                    "plus": 2
+                  },
+                  {
+                    "art": "eintragBankakte"
+                  },
+                  {
+                    "art": "rueckzahlplan",
+                    "anteilRestschuld": 100,
+                    "monate": 24
+                  }
+                ]
+              }
+            }
+          ]
+        },
         {
           "id": "milch",
           "name": {
@@ -614,8 +747,8 @@
               "kriterien": [
                 {
                   "art": "einnahmen",
-                  "wert": 320000,
-                  "wertAllein": 300000
+                  "wert": 380000,
+                  "wertAllein": 360000
                 }
               ],
               "auszahlung": 0,
@@ -643,8 +776,8 @@
                 },
                 {
                   "art": "einnahmen",
-                  "wert": 400000,
-                  "wertAllein": 380000
+                  "wert": 460000,
+                  "wertAllein": 400000
                 }
               ],
               "auszahlung": 0,
@@ -663,8 +796,10 @@
                 "verfehlt": [
                   {
                     "art": "strafe",
-                    "betrag": 150000,
-                    "raten": 12
+                    "betrag": 250000,
+                    "anteilBestesEinnahmenJahr": 75,
+                    "hoechstens": 400000,
+                    "raten": 24
                   },
                   {
                     "art": "zins",
@@ -677,8 +812,10 @@
                 "unter50": [
                   {
                     "art": "strafe",
-                    "betrag": 150000,
-                    "raten": 12
+                    "betrag": 250000,
+                    "anteilBestesEinnahmenJahr": 75,
+                    "hoechstens": 400000,
+                    "raten": 24
                   },
                   {
                     "art": "zins",
@@ -729,8 +866,8 @@
               "kriterien": [
                 {
                   "art": "einnahmen",
-                  "wert": 280000,
-                  "wertAllein": 260000
+                  "wert": 320000,
+                  "wertAllein": 280000
                 }
               ],
               "auszahlung": 0,
@@ -759,8 +896,8 @@
                 },
                 {
                   "art": "einnahmen",
-                  "wert": 360000,
-                  "wertAllein": 330000
+                  "wert": 420000,
+                  "wertAllein": 370000
                 }
               ],
               "auszahlung": 0,
@@ -779,8 +916,10 @@
                 "verfehlt": [
                   {
                     "art": "strafe",
-                    "betrag": 150000,
-                    "raten": 12
+                    "betrag": 250000,
+                    "anteilBestesEinnahmenJahr": 75,
+                    "hoechstens": 400000,
+                    "raten": 24
                   },
                   {
                     "art": "zins",
@@ -793,8 +932,10 @@
                 "unter50": [
                   {
                     "art": "strafe",
-                    "betrag": 150000,
-                    "raten": 12
+                    "betrag": 250000,
+                    "anteilBestesEinnahmenJahr": 75,
+                    "hoechstens": 400000,
+                    "raten": 24
                   },
                   {
                     "art": "zins",
@@ -840,8 +981,8 @@
               "kriterien": [
                 {
                   "art": "einnahmen",
-                  "wert": 250000,
-                  "wertAllein": 220000,
+                  "wert": 340000,
+                  "wertAllein": 300000,
                   "quelle": "produkte"
                 }
               ],
@@ -867,8 +1008,8 @@
                 },
                 {
                   "art": "einnahmen",
-                  "wert": 340000,
-                  "wertAllein": 300000,
+                  "wert": 460000,
+                  "wertAllein": 400000,
                   "quelle": "produkte"
                 }
               ],
@@ -888,8 +1029,10 @@
                 "verfehlt": [
                   {
                     "art": "strafe",
-                    "betrag": 150000,
-                    "raten": 12
+                    "betrag": 250000,
+                    "anteilBestesEinnahmenJahr": 75,
+                    "hoechstens": 400000,
+                    "raten": 24
                   },
                   {
                     "art": "zins",
@@ -902,8 +1045,10 @@
                 "unter50": [
                   {
                     "art": "strafe",
-                    "betrag": 150000,
-                    "raten": 12
+                    "betrag": 250000,
+                    "anteilBestesEinnahmenJahr": 75,
+                    "hoechstens": 400000,
+                    "raten": 24
                   },
                   {
                     "art": "zins",

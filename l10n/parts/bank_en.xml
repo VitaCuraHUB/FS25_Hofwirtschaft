@@ -449,5 +449,7 @@
         <text name="hw_bank_gr_s_einnahmen_produkte" text="%s from factory products"/>
         <text name="hw_bank_gr_post_gescheitert" text="Start package failed. What the bank wants now is shown in the Bank tab."/>
         <text name="hw_bank_gr_ende_gescheitert" text="Promise failed."/>
+        <text name="hw_bank_gr_f_spanne" text="%s to %s penalty, depending on your income"/>
+        <text name="hw_bank_gr_f_keine" text="none"/>
     </texts>
 </l10n>

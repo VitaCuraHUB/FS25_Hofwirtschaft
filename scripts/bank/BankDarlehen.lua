@@ -73,7 +73,8 @@ local function folgenKopie(liste)
     if liste == nil then return nil end
     local out = {}
     for i, x in ipairs(liste) do
-        out[i] = { art = x.art, plus = x.plus, anteil = x.anteilRestschuld, monate = x.monate, raten = x.raten, betrag = euro(x.betrag) }
+        out[i] = { art = x.art, plus = x.plus, anteil = x.anteilRestschuld, monate = x.monate, raten = x.raten, betrag = euro(x.betrag),
+            best = x.anteilBestesEinnahmenJahr, hoechstens = euro(x.hoechstens) }
     end
     return out
 end
@@ -130,7 +131,7 @@ function D.waehlen(farmId, args, connection)
     if HW.money.book(farmId, sofort, "bank_fz_auszahlung") == 0 then return nein(connection, farmId, "hw_bankv_hk_fehler") end
     local f = D.neuerVertrag(st, 1, HW.menu.text("hw_bank_gr_name"), sofort, round(zins * 100), rate, def.laufzeit, def.pause or 0, wer, werId)
     local d = { paket = def.id, sp = sp, betrag = betrag, fz = f.id, aktiv = 0, start = HW.month(), frist = def.frist,
-        strafe = euro(def.strafe), geschenk = euro(def.geschenk), gebuehrHalb = euro(def.gebuehrHalb),
+        beste = 0, geschenk = euro(def.geschenk), gebuehrHalb = euro(def.gebuehrHalb),
         gebuehrSpaet = euro(def.gebuehrSpaet), stand = "offen", u = {}, q = {}, pm = {}, et = kopie(def, sp) }
     if #d.et == 0 then d.stand = "fertig" end
     st.gruend.d = d
@@ -196,11 +197,33 @@ local function auszahlen(farmId, st, d, f, prozent)
     HW.log(B.ID, string.format("Hof %d: Startpaket: weiterer Teil %d ausgezahlt, Rate jetzt %d", farmId, betrag, f.rate))
 end
 
+-- der Strafen-Eintrag des Stichtags (Folgen "verfehlt"), egal ob aus den Daten oder aus der Kopie
+function D.strafEintrag(etappen)
+    for _, e in ipairs(etappen or {}) do
+        if e.id == "stichtag" then
+            for _, x in ipairs(e.verfehlt or {}) do
+                if x.art == "strafe" then return x end
+            end
+        end
+    end
+    return nil
+end
+
+-- Hoehe der Strafe: der Mindestbetrag, bei viel Umsatz ein Anteil der besten 12 Monate seit Unterschrift, gedeckelt
+function D.strafHoehe(d, x)
+    if x == nil then return 0 end
+    local mindest = x.betrag or 0
+    if x.best == nil then return mindest end
+    local anteil = math.floor((d.beste or 0) * x.best / 100)
+    return math.max(mindest, math.min(x.hoechstens or anteil, anteil))
+end
+
 -- art -> fn(farmId, st, d, f (Darlehen, kann nil sein), x (Folge aus der Kopie))
 D.FOLGEN = {
-    strafe = function(farmId, st, _, _, x)
-        local s = D.neuerVertrag(st, 2, HW.menu.text("hw_bank_gr_strafe_name"), x.betrag, 0, x.betrag, 1, 0, "", "")
-        s.plan, s.zinsOffen = 1, x.betrag
+    strafe = function(farmId, st, d, _, x)
+        local hoehe, raten = D.strafHoehe(d, x), math.max(1, x.raten or 1)
+        local s = D.neuerVertrag(st, 2, HW.menu.text("hw_bank_gr_strafe_name"), hoehe, 0, math.ceil(hoehe / raten), raten, 0, "", "")
+        s.plan, s.zinsOffen = 1, hoehe
     end,
     zins = function(_, _, _, f, x)
         if f == nil then return end
@@ -305,6 +328,9 @@ function D.buchen(farmId, st, d, monat)
     if b.tierZaehlt then roh = roh + ((b.tierVk or {})[monat - 1] or 0) - ((b.tier or {})[monat - 1] or 0) end
     d.u = d.u or {}
     anhaengen(d.u, roh)
+    local jahr = 0
+    for _, x in ipairs(d.u) do jahr = jahr + x end
+    d.beste = math.max(d.beste or 0, jahr)
     for _, quelle in pairs(D.QUELLEN or {}) do
         d.q[quelle] = d.q[quelle] or {}
         anhaengen(d.q[quelle], d.pm[quelle] or 0)
@@ -344,6 +370,7 @@ function D.lesen(text)
     d.pm = type(d.pm) == "table" and d.pm or {}
     d.aktiv = tonumber(d.aktiv) or 0
     d.start = tonumber(d.start) or HW.month()
+    d.beste = tonumber(d.beste) or 0
     local et = {}
     for _, e in ipairs(type(d.et) == "table" and d.et or {}) do
         e.k, e.auszahlung = e.k or {}, e.auszahlung or 0
@@ -378,6 +405,13 @@ local function zielZelle(e)
     return zelle
 end
 
+-- "60.000 bis 90.000 Strafe, je nach euren Einnahmen" bzw. der feste Betrag
+function D.strafZelle(x)
+    if x == nil then return "hw_bank_gr_f_keine" end
+    if x.best == nil then return { key = "hw_bank_gr_f_strafe", { geld = x.betrag } } end
+    return { key = "hw_bank_gr_f_spanne", { geld = x.betrag }, { geld = x.hoechstens } }
+end
+
 local function angebot(def, p)
     local betrag = euro(def.betrag)
     local zins = D.zinsVon(def)
@@ -392,7 +426,8 @@ local function angebot(def, p)
             if e.id == "stichtag" then zeilen[#zeilen + 1] = { text = "hw_bank_gr_sp_" .. sp, w = zielZelle(e) } end
         end
     end
-    local strafe = { key = "hw_bank_gr_f_strafe", { geld = euro(def.strafe) } }
+    local x = D.strafEintrag(def.etappen[(def.schwerpunkte or { "alle" })[1]])
+    local strafe = D.strafZelle(x ~= nil and { betrag = euro(x.betrag), best = x.anteilBestesEinnahmenJahr, hoechstens = euro(x.hoechstens) } or nil)
     zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_sonst", w = strafe }
     local titel = { key = "hw_bank_gr_paket_" .. def.id, { geld = betrag } }
     local aktion = { name = "gr_waehlen", titel = "hw_bank_gr_btn", args = { paket = def.id }, confirm = true, recht = "TRANSFER_MONEY",
