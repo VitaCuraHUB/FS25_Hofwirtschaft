@@ -275,13 +275,11 @@ local function etappe(farmId, st, d, e, aktiv, jetzt)
         -- Erinnerung bei halber Zeit sowie 6 und 3 Monate vor dem Ende
         local rest = D.frist(e) - d.aktiv
         local halb = d.aktiv >= math.floor(e.nach / 2) and not e.halb
-        local sechs = rest <= 6 and not e.sechs
         local drei = rest <= 3 and not e.drei
-        if halb or sechs or drei then
-            e.halb = e.halb or halb
-            e.sechs = e.sechs or sechs
-            e.drei = e.drei or drei
-            B.post.brief(farmId, st, { key = "hw_bank_gr_post_erinnerung", rest, tief })
+        if halb or drei then
+            e.halb, e.drei = e.halb or halb, e.drei or drei
+            local key = drei and "hw_bank_gr_post_drei" or "hw_bank_gr_post_erinnerung"
+            B.post.brief(farmId, st, drei and { key = key, rest } or { key = key, rest, tief })
             HW.sammel(farmId, "hw_bank_gr_s_erinnerung", rest)
         end
     end
@@ -344,97 +342,4 @@ function D.lesen(text)
     end
     d.et = et
     return d
-end
-
--- ------------------------------------------------------------------ Anzeige
-
-local function zahl(k, x)
-    if D.KRITERIEN[k.id] ~= nil and D.KRITERIEN[k.id].geld then return { geld = x } end
-    return tostring(x)
-end
-
--- "70 Kuehe", "Maschinen fuer 150.000"
-local function zielText(k, preise)
-    local geld = D.KRITERIEN[k.id] ~= nil and D.KRITERIEN[k.id].geld
-    return { key = "hw_bank_gr_s_" .. D.kritName(k), zahl(k, (geld and preise) and euro(k.wert) or k.wert) }
-end
-
--- "60.000 bis 90.000 Strafe, je nach euren Einnahmen" bzw. der feste Betrag
-function D.strafZelle(x)
-    if x == nil then return "hw_bank_gr_f_keine" end
-    if x.best == nil then return { key = "hw_bank_gr_f_strafe", { geld = x.betrag } } end
-    return { key = "hw_bank_gr_f_spanne", { geld = x.betrag }, { geld = x.hoechstens } }
-end
-
-local function angebot(def, p)
-    local betrag = euro(def.betrag)
-    local zins = D.zinsVon(def)
-    local zeilen = {
-        { text = "hw_bank_gr_z_sofort", w = { geld = betrag } },
-        { text = "hw_bank_gr_z_zins", w = B.prozent(zins) .. " %" },
-        { text = "hw_bank_gr_z_pause", w = { geld = B.finanz.zinsMonat(betrag, zins) } },
-        { text = "hw_bank_gr_z_rate", w = { geld = Q.rate(betrag, zins, def.laufzeit) } },
-    }
-    local sps = def.schwerpunkte or { "alle" }
-    for _, sp in ipairs(sps) do
-        for _, e in ipairs(def.etappen[sp] or {}) do
-            for _, k in ipairs(e.id == "stichtag" and e.k or {}) do
-                zeilen[#zeilen + 1] = { text = "hw_bank_gr_sp_" .. sp, w = zielText(k, true) }
-            end
-        end
-    end
-    for _, k in ipairs(def.liste or {}) do zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_waehlbar", w = zielText(k, true) } end
-    local x = D.strafEintrag(def.etappen[sps[1]])
-    local strafe = D.strafZelle(x ~= nil and { betrag = euro(x.betrag), best = x.anteilBestesEinnahmenJahr, hoechstens = euro(x.hoechstens) } or nil)
-    zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_sonst", w = strafe }
-    local titel = { key = "hw_bank_gr_paket_" .. def.id, { geld = betrag } }
-    -- je Schwerpunkt ein Knopf mit seinen Fragen
-    local aktionen = {}
-    for _, sp in ipairs(sps) do
-        local liste = D.liste(def, sp)
-        local wahl, werte, namen = {}, {}, {}
-        for i, k in ipairs(liste) do werte[i], namen[i] = D.kritName(k), zielText(k, true) end
-        for i = 1, math.min(def.waehle or 0, #liste) do
-            wahl[i] = { name = "v" .. i, titel = "hw_bank_gr_wahl_v", werte = werte, texte = namen }
-        end
-        aktionen[#aktionen + 1] = { name = "gr_waehlen",
-            titel = def.schwerpunkte ~= nil and ("hw_bank_gr_btn_" .. sp) or "hw_bank_gr_btn",
-            args = { paket = def.id, schwerpunkt = sp ~= "alle" and sp or nil }, wahl = #wahl > 0 and wahl or nil,
-            confirm = true, recht = "TRANSFER_MONEY", aus = not D.freigegeben(def, p) and "hw_bank_gr_spaeter" or nil,
-            folge = { key = "hw_bank_gr_folge_ziel", titel, def.frist, strafe } }
-    end
-    return { titel, { key = "hw_bank_gr_ziel_nach", def.frist }, "hw_bank_gr_text",
-        eintrag = true, zeilen = zeilen, aktionen = aktionen }
-end
-
-local function fortschritt(farmId, st, d)
-    if d.stand == "frei" then return { { text = "hw_bank_gr_ende_frei" } } end
-    local zeilen = {}
-    for _, e in ipairs(d.et) do
-        if not offen(e) then
-            if e.id == "stichtag" then zeilen[#zeilen + 1] = { text = "hw_bank_gr_ende_" .. e.s } end
-        else
-            zeilen[#zeilen + 1] = { text = e.s == "nachfrist" and "hw_bank_gr_z_nachfrist" or "hw_bank_gr_z_noch",
-                w = { key = "hw_bank_fin_monate", math.max(0, D.frist(e) - d.aktiv) } }
-            for _, k in ipairs(e.k) do
-                local soll = D.soll(d, k)
-                local ist = D.messen(farmId, st, d, k, soll)
-                zeilen[#zeilen + 1] = { text = "hw_bank_gr_k_" .. D.kritName(k), w = { key = "hw_bank_gr_von", zahl(k, ist), zahl(k, soll) } }
-            end
-        end
-    end
-    return zeilen
-end
-
--- Abschnitt "Startpaket" im Reiter "Bank und Vertraege". Ohne Recht und ohne Paket: leer (erscheint nicht).
-function D.zeilen(farmId)
-    local st = B.farms[farmId]
-    if st == nil or st.gruend == nil or B.manager() == nil then return {} end
-    local d = darlehenVon(st)
-    if d ~= nil then return fortschritt(farmId, st, d) end
-    local p = B.akte.p()
-    if D.hindernis(farmId, st, p) ~= nil then return {} end
-    local rows = { { text = "hw_bank_gr_waehlbar", w = { key = "hw_bank_fin_monate", B.gruender.wahlRest(farmId, st, p) } } }
-    for _, def in ipairs(B.PAKETE) do rows[#rows + 1] = angebot(def, p) end
-    return rows
 end

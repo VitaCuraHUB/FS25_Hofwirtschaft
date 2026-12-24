@@ -7,7 +7,9 @@ local land, maschine, monate, sauber = Gr.land, Gr.maschine, Gr.monate, Gr.saube
 -- ------------------------------------------------------------------ Auswahl aus den Daten
 setup()
 local z = D.zeilen(1)
-T.eq(#z, 4, "Hinweiszeile und drei Pakete")
+T.eq(#z, 7, "Frist, Frage, Standard, Jahr und drei Pakete")
+T.eq(z[3].w, "hw_bank_gr_standard", "Standard genannt")
+for _ = 1, 3 do table.remove(z, 2) end
 T.eq(z[2][1][1].geld, 100000, "Betrag aus den Daten")
 T.eq(#z[2].aktionen, 1, "ohne Schwerpunkte ein Knopf"); T.eq(#z[3].aktionen, 2, "je Schwerpunkt ein Knopf")
 T.eq(z[3].aktionen[2].args.schwerpunkt, "milch", "mit Schwerpunkt")
@@ -43,7 +45,7 @@ T.eq(#D.zeilen(1), 0, "bestehender Hof bekommt nichts"); T.ok(not waehle("klein"
 
 -- ------------------------------------------------------------------ Wahlfenster: 3 aktive Monate
 setup()
-monate(2); T.eq(#D.zeilen(1), 4, "im dritten Monat noch waehlbar")
+monate(2); T.eq(#D.zeilen(1), 7, "im dritten Monat noch waehlbar")
 monate(1); T.eq(#D.zeilen(1), 0, "danach nicht mehr"); T.ok(not waehle("klein"), "auch der Server nicht")
 T.eq(B.gruender.wahlRest(1, st, A.p()), 0, "Fenster zu")
 T.ok(B.gruender.boden(1, st, A.p()) ~= nil, "die Starthilfe des Gruenderjahrs bleibt")
@@ -173,7 +175,7 @@ T.eq(#st.fz, 1, "Hof 1 unveraendert")
 
 -- ------------------------------------------------------------------ die echten Daten sind vollstaendig (ohne Zahlen zu pruefen)
 setup({ echt = true })
-T.eq(#D.zeilen(1), #B.PAKETE + 1, "alle Pakete werden angeboten")
+T.eq(#D.zeilen(1), #B.PAKETE + 4, "alle Pakete werden angeboten")
 sauber("echte Auswahl")
 for _, def in ipairs(B.PAKETE) do
     for _, sp in ipairs(def.schwerpunkte or { "alle" }) do

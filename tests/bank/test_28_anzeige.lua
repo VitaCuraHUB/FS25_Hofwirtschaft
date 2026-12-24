@@ -1,0 +1,64 @@
+-- Bank: Startpakete, Anzeige (BankPaketAnzeige.lua): Angebot in Zeilen, die vier Woerter, Hochrechnung,
+-- Insolvenzstand. Testdaten aus gruender_attrappe.lua.
+loadFileFn(MOD_ROOT .. "tests/bank/gruender_attrappe.lua")
+local setup, waehle, darl, maschine, monate, buche, sauber = Gr.setup, Gr.waehle, Gr.darl, Gr.maschine, Gr.monate, Gr.buche, Gr.sauber
+
+local function zeile(key)
+    for _, z in ipairs(D.zeilen(1)) do
+        local t = type(z.text) == "table" and z.text.key or z.text
+        if t == key then return z end
+    end
+    return nil
+end
+-- alle Textschluessel, die irgendwo im Abschnitt stecken
+local function schluessel(x, out)
+    if type(x) == "string" then out[x] = true
+    elseif type(x) == "table" then for _, v in pairs(x) do schluessel(v, out) end end
+    return out
+end
+
+-- ------------------------------------------------------------------ die Woerter
+local e = { nach = 12 }
+local m = { id = "maschinenNetto" }
+T.eq(D.wort({ aktiv = 6 }, e, m, 100, 100), "hw_bank_gr_w_geschafft", "erreicht")
+T.eq(D.wort({ aktiv = 6 }, e, m, 50, 100), "hw_bank_gr_w_kurs", "Haelfte nach halber Zeit")
+T.eq(D.wort({ aktiv = 6 }, e, m, 40, 100), "hw_bank_gr_w_knapp", "knapp")
+T.eq(D.wort({ aktiv = 6 }, e, m, 39, 100), "hw_bank_gr_w_gefahr", "in Gefahr")
+local u = { id = "einnahmen" }
+T.eq(D.wort({ aktiv = 3 }, e, u, 25, 100), "hw_bank_gr_w_kurs", "Einnahmen hochgerechnet")
+T.eq(D.wort({ aktiv = 3 }, e, u, 20, 100), "hw_bank_gr_w_knapp", "80 Prozent")
+T.eq(D.wort({ aktiv = 3 }, e, u, 10, 100), "hw_bank_gr_w_gefahr", "zu wenig")
+
+-- ------------------------------------------------------------------ Angebot: alle Teile des Vertrags
+setup()
+local da = schluessel(D.zeilen(1), {})
+for _, art in ipairs({ "frage", "du_hast", "standard", "jahr", "kopf_versprechen", "kopf_waehlen", "kopf_folgen",
+    "erlass", "mehr_zeit", "pfand_text", "ausstieg", "keine_ueberweisung", "z_pruefung", "kopf_schwerpunkt" }) do
+    T.ok(da["hw_bank_gr_" .. art], "Angebot: " .. art)
+end
+sauber("Angebot")
+
+-- ------------------------------------------------------------------ Fortschritt
+setup()
+T.ok(waehle("klein"), "klein")
+maschine(20000, "m")
+T.ok(zeile("hw_bank_gr_z_noch") ~= nil, "Restzeit"); T.eq(zeile("hw_bank_gr_z_heute"), nil, "vor der Halbzeit nicht")
+monate(3)
+T.ok(zeile("hw_bank_gr_z_heute") ~= nil, "ab der Halbzeit"); T.eq(zeile("hw_bank_gr_z_heute").w, "hw_bank_gr_w_nicht", "noch nicht")
+T.ok(zeile("hw_bank_gr_z_sonst") ~= nil, "Strafe und Geschenk stehen da"); T.ok(zeile("hw_bank_gr_z_geschafft") ~= nil, "Geschenk")
+maschine(40000, "m2"); monate(1)
+T.ok(zeile("hw_bank_gr_k_maschinenNetto") ~= nil, "Kriterium")
+sauber("Fortschritt")
+setup()
+T.ok(waehle("mittel", "acker"), "mittel")
+monate(2, 1000)
+T.ok(zeile("hw_bank_gr_z_bisher") ~= nil, "bisher x in n Monaten"); T.ok(zeile("hw_bank_gr_z_tempo") ~= nil, "Hochrechnung")
+sauber("Einnahmen")
+
+-- ------------------------------------------------------------------ Insolvenz
+darl().stand, darl().ins = "insolvent", { schuld = 9000, bezahlt = 1000, monate = 6, ein = 0 }
+local z = zeile("hw_bank_gr_z_insolvenz")
+T.ok(z ~= nil and z.text[1] == 30, "Restlaufzeit"); T.eq(zeile("hw_bank_gr_z_gezahlt").w[1].geld, 1000, "gezahlt")
+T.ok(zeile("hw_bank_gr_z_pfaendung") ~= nil, "Freibetrag und Anteil"); sauber("Insolvenz")
+darl().stand = "befreit"
+T.ok(zeile("hw_bank_gr_ende_befreit") ~= nil, "schuldenfrei")

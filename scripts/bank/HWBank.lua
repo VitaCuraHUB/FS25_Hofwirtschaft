@@ -49,6 +49,7 @@ HW.include("bank", "BankMessung.lua")      -- Startpakete: Ziele messen
 HW.include("bank", "BankDarlehen.lua")     -- Startpakete: Waehlen, Vertrag, Etappen
 HW.include("bank", "BankFolgen.lua")       -- Startpakete: Folgen, Ausstieg, Ueberweisungssperre
 HW.include("bank", "BankPfand.lua")        -- Startpakete: Pfand und Insolvenzverfahren
+HW.include("bank", "BankPaketAnzeige.lua") -- Startpakete: Abschnitt im Menue
 
 -- ------------------------------------------------------------------ Geld-Arten (Skript-Ladezeit)
 
