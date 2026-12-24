@@ -9,18 +9,30 @@ Bild) und auf dem Dedicated Server getestet; noch nicht mit zwei Spielern zuglei
 
 - **Bank:** Fahrzeuge finanzieren (auch gebraucht, mit Wunschfarbe und Kennzeichen), Hofkredit, Dispo beim
   Einkaufen, Festgeld, Einstufung, Mahnungen mit Schonung abwesender Höfe und Verwertung als letzter Stufe.
-- **Startpakete:** Ein neu gegründeter Hof kann in den ersten 3 gespielten Monaten einmal ein Paket wählen (nur
-  Hofleiter, Reiter „Bank und Verträge“). Alles Geld kommt sofort, dafür verspricht man Ziele (Pflichtziele plus
-  eigene Auswahl). Verfehlt: Strafe in Raten, Zins höher, bei Nichtzahlung holt die Bank Maschinen und Land, am Ende
-  Insolvenzverfahren (Start mit 25.000, 36 Monate Pfändung). Die Zahlen stehen nur in `scripts/bank/BankPakete.lua`,
-  erzeugt aus `tools/pakete.json` mit `python tools/pakete.py <neue pakete.json>` (Zahlen vorläufig, im Spiel
-  ungetestet). Ohne Paket geht im ersten Jahr nur eins: Maschinenfinanzierung oder Hofdarlehen.
+- **Startpakete:** Ein neu gegründeter Hof kann in den ersten 3 gespielten Monaten ein Paket wählen oder
+  „Normal starten“ (nur Hofleiter, Reiter „Bank und Verträge“). Details unter „Neu in 1.1.0“.
 - **Amt:** Bau-Zuschüsse, Steuer-Vorauszahlungen, Steuerberater.
 - **Richtlinien und Programme:** Fruchtvielfalt, Winterbedeckung, Hauptuntersuchung; Förderprogramme und
   Leihmaschinen aus dem Händlerbestand.
 - **Betrieb:** Helferlöhne, Versicherung gegen Schäden und echte Unwetter, Pacht, Preisniveau.
 - **Menü:** eine Seite „Hofwirtschaft" im Spielmenü. Wenige Meldungen: je Monat eine Sammelmeldung, Fenster nur
   für Antworten auf eigene Anfragen und die letzte Warnung der Bank.
+
+## Neu in 1.1.0
+
+Alle Zahlen sind vorläufig. Im Spiel ungetestet, geprüft ist nur offline.
+
+- **Startpakete:** erst „Wer bist du“ (Jungbauer, Lohnunternehmer, Milchbäuerin, Müllerin, Viehhalter,
+  Molkerei-Vertrag), dann „Wie groß“ (Klein, Mittel; Groß kommt später), dann die Versprechen. Alles Geld kommt
+  sofort. Knapp verfehlt: 6 Monate Nachfrist, fehlendes Geld doppelt verdienen. Verfehlt: Strafe in Raten, Zins
+  höher, bei Mittel zusätzlich der ganze Kredit in 18 Monaten zurück und eine Zusatzrate von 35 %.
+- **Mutkarte (freiwillig):** ein Zusatzversprechen mit Schuldenerlass als Lohn und kleiner Strafe, ohne Einfluss
+  auf den Hauptvertrag. Drei Karten brauchen FS25_Auftragsketten.
+- **Insolvenz:** Zahlt man nicht, holt die Bank erst Maschinen, dann Land. Ist nichts mehr zu holen, wird alles außer
+  dem Hofplatz verwertet (auch Tiere, Gebäude, Silo-Inhalt), Neuanfang mit 25.000. 36 aktive Monate lang geht je
+  12 Monate alles über 96.000 an die Bank. Die Schuld bleibt beim Spieler, auch wenn der Hof gelöscht wird.
+- Die Zahlen stehen nur in `scripts/bank/BankPakete.lua`, erzeugt aus `tools/pakete.json` mit
+  `python tools/pakete.py <neue pakete.json>`.
 
 ## Neu in 1.0.2
 
