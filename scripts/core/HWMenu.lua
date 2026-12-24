@@ -177,7 +177,7 @@ end
 
 local function T(key, ...)
     local text = key
-    pcall(function() text = g_i18n:getText(key, HW.modName) end)
+    pcall(function() text = HW.monthShift(g_i18n:getText(key, HW.modName)) end)
     if select("#", ...) > 0 then return fill(text, { ... }) end
     return text
 end
@@ -192,10 +192,7 @@ end
 function U.monthText(monat)
     local m = HW.monthOfYear(monat)
     local name = tostring(m)
-    pcall(function()
-        local t = g_i18n:getText("ui_month" .. m)
-        if type(t) == "string" and string.sub(t, 1, 7) ~= "Missing" then name = t end
-    end)
+    name = HW.monthName(m) or name
     return T("hw_core_monat", name, HW.yearOf(monat) + 1)
 end
 

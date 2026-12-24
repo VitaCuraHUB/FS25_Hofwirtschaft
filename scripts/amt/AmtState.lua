@@ -25,7 +25,7 @@ local unpackFn = unpack or table.unpack
 -- Text aus der eigenen Mod-Umgebung, mit string.format. Fehlt der Text, kommt der Schluessel zurueck.
 function A.text(key, ...)
     local raw = nil
-    pcall(function() raw = g_i18n:getText(key, HW.modName) end)
+    pcall(function() raw = HW.monthShift(g_i18n:getText(key, HW.modName)) end)
     if raw == nil then return key end
     if select("#", ...) == 0 then return raw end
     local ok, res = pcall(string.format, raw, ...)

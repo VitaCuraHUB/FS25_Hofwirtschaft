@@ -29,7 +29,7 @@ end
 function HW.anzahlText(n, einKey, mehrKey)
     local key = tonumber(n) == 1 and einKey or mehrKey
     local raw = key
-    pcall(function() raw = g_i18n:getText(key, HW.modName) end)
+    pcall(function() raw = HW.monthShift(g_i18n:getText(key, HW.modName)) end)
     local ok, text = pcall(string.format, raw, tostring(n))
     if ok then return text end
     return raw

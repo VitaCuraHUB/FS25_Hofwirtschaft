@@ -550,7 +550,7 @@ end
 
 -- Meldungstext in der Sprache des Clients (Textschluessel, Geld, Monat); Zahlen bleiben Zahlen fuer %d
 function N.formatNotice(textKey, args)
-    local raw = g_i18n:getText(textKey, HW.modName)
+    local raw = HW.monthShift(g_i18n:getText(textKey, HW.modName))
     local shown = {}
     local n = 0
     for i, a in pairs(args or {}) do

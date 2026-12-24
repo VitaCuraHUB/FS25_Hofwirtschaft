@@ -52,7 +52,7 @@ end
 
 function PG.T(key, ...)
     local raw = key
-    pcall(function() raw = g_i18n:getText(key, HW.modName) end)
+    pcall(function() raw = HW.monthShift(g_i18n:getText(key, HW.modName)) end)
     if select("#", ...) == 0 then return raw end
     local ok, text = pcall(string.format, raw, ...)
     if ok then return text end
