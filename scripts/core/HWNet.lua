@@ -718,8 +718,9 @@ end
 
 function HWOwnedEvent:writeStream(streamId, connection)
     streamWriteInt32(streamId, self.farmId)
-    streamWriteInt32(streamId, #self.vehicles)
-    for _, vehicle in ipairs(self.vehicles) do NetworkUtil.writeNodeObject(streamId, vehicle) end
+    local n = math.min(#self.vehicles, 20)       -- so viele liest die Gegenseite hoechstens
+    streamWriteInt32(streamId, n)
+    for i = 1, n do NetworkUtil.writeNodeObject(streamId, self.vehicles[i]) end
 end
 
 function HWOwnedEvent:readStream(streamId, connection)
@@ -789,8 +790,10 @@ function HWRequestEvent.new(known)
 end
 
 function HWRequestEvent:writeStream(streamId, connection)
-    streamWriteInt32(streamId, #self.known)
-    for _, kn in ipairs(self.known) do
+    local n = math.min(#self.known, 200)       -- so viele liest die Gegenseite hoechstens
+    streamWriteInt32(streamId, n)
+    for i = 1, n do
+        local kn = self.known[i]
         streamWriteString(streamId, kn[1])
         streamWriteInt32(streamId, kn[2])
         streamWriteInt32(streamId, kn[3])
@@ -844,7 +847,11 @@ end
 function HWActionEvent:run(connection)
     if not HW.isServer() or connection == nil then return end
     local args = HW.codec.decode(self.argText)
-    if type(args) ~= "table" then args = {} end
+    if type(args) ~= "table" then
+        -- unlesbar ist nicht "ohne Angaben": sonst liefe z. B. Festgeld mit dem Mindestbetrag los
+        HW.warnOnce("netargs", "Aktion mit unlesbaren Angaben verworfen")
+        return
+    end
     local farmId, isAdmin = N.identify(connection)
     N.runAction(self.modulId, self.name, args, farmId, isAdmin, connection)
 end
