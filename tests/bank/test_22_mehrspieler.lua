@@ -151,6 +151,20 @@ if T.ok(loan ~= nil, "genau ein Hofkredit") ~= false and loan ~= nil then
     T.eq(zahl("hw_bank_antwort_stand", zwei) - vorher, 2, "Sondertilgung auf einen abbezahlten Kredit: Hinweis")
 end
 
+-- ------------------------------------------------------------------ alte Kreditlinie: zwei zahlen gleichzeitig zurueck
+setup()
+zwei = Stub.newConnection(1, false)
+local linie = Bank.kredit(1, 100000, 0, 8.5, 3)
+linie.restAmount = 40000
+local k = gesehen().hk_linie_zurueck
+T.ok(k ~= nil and k.args.stand == 40000, "der Knopf 'Zurueckzahlen' kennt den gesehenen Stand")
+local konto0 = f1.money
+local a = { id = linie.id, betrag = 10000, stand = k and k.args.stand or nil }
+druecken("hk_linie_zurueck", a, conn); druecken("hk_linie_zurueck", a, zwei)
+T.eq(linie.restAmount, 30000, "zwei Spieler: nur eine Rueckzahlung auf die Kreditlinie")
+T.eq(konto0 - f1.money, 10000, "Geld nur einmal")
+T.eq(zahl("hw_bank_antwort_stand", zwei), 1, "der zweite bekommt den Hinweis")
+
 -- ------------------------------------------------------------------ Spieler ohne Hof (Zuschauer): Antwort statt Schweigen
 setup()
 local zuschauer = Stub.newConnection(0, false)

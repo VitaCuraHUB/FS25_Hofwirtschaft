@@ -333,13 +333,17 @@ function K.abloesen(farmId, id, connection)
 end
 
 -- alte Kreditlinie: nur noch zurueckzahlen und schliessen
-function K.linieZurueck(farmId, id, betrag, connection)
+function K.linieZurueck(farmId, id, betrag, connection, gesehen)
     if not HW.isServer() then return false end
     local loan, mgr = eigenes(farmId, id)
     if loan == nil then return connection ~= nil and nein(connection, farmId, "hw_bank_antwort_stand") or false end
     if loan.type ~= KREDITLINIE then return false end
     betrag = endlich(betrag)
     if betrag == nil or betrag <= 0 then return false end
+    -- Mehrere Spieler: hat inzwischen ein anderer zurueckgezahlt, nichts doppelt tun
+    if tonumber(gesehen) ~= nil and tonumber(gesehen) ~= round(loan.restAmount or 0) then
+        return nein(connection, farmId, "hw_bank_antwort_stand")
+    end
     betrag = math.min(betrag, loan.restAmount or 0)
     if betrag <= 0 then return false end
     if B.verfuegbar(farmId) < betrag then
@@ -443,7 +447,7 @@ local function kreditEintragZeilen(farmId, loan, kr, konto)
             if x < rest then werte[#werte + 1] = x end
         end
         if #werte > 0 then
-            aktionen[#aktionen + 1] = { name = "hk_linie_zurueck", titel = "hw_bankv_hk_btn_linie_zurueck", args = { id = loan.id },
+            aktionen[#aktionen + 1] = { name = "hk_linie_zurueck", titel = "hw_bankv_hk_btn_linie_zurueck", args = { id = loan.id, stand = round(rest) },
                 recht = "TRANSFER_MONEY", folge = "hw_bankv_folge_hk_linie_zurueck",
                 wahl = { { name = "betrag", titel = "hw_bankv_hk_wahl_zurueck", werte = werte, geld = true } } }
         end

@@ -197,7 +197,7 @@ function B.onAction(farmId, name, args, isAdmin, connection)
         elseif name == "hk_verwerfen" then ok = B.hk.verwerfen(farmId, connection, args)
         elseif name == "hk_sonder" then ok = B.hk.sonder(farmId, args.id, args.betrag, connection, args.stand)
         elseif name == "hk_abloesen" then ok = B.hk.abloesen(farmId, args.id, connection)
-        elseif name == "hk_linie_zurueck" then ok = B.hk.linieZurueck(farmId, args.id, args.betrag, connection)
+        elseif name == "hk_linie_zurueck" then ok = B.hk.linieZurueck(farmId, args.id, args.betrag, connection, args.stand)
         elseif name == "hk_linie_schliessen" then ok = B.hk.linieSchliessen(farmId, args.id, connection)
         end
         B.sende(farmId)
