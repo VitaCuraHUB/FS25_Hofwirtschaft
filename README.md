@@ -23,7 +23,7 @@ Bild) und auf dem Dedicated Server getestet; noch nicht mit zwei Spielern zuglei
 - Neue Höfe bekommen Maschinen auf Raten bis 52.000 € (20 % Anzahlung, zwölf Monate nur Zinsen), wie es „Normal starten“ verspricht.
 - Vor Finanzierung und Hofdarlehen steht, dass es danach kein Startpaket mehr gibt. Die Bank erinnert beim Gründen und jeden Monat an die offene Wahl.
 - Startpaket: Selbst gekaufte Maschinen zählen dauerhaft mit mindestens 85 % vom Kaufpreis. Bisher konnte ein erreichtes Maschinenziel nur durch das Altern der Maschinen wieder verfehlt werden.
-- Startpaket erst in der Nachfrist geschafft: keine Strafe, aber auch kein Schuldenerlass, wie es im Vertrag steht.
+- Startpaket erst in der Nachfrist geschafft: keine Strafe, aber auch kein Schuldenerlass. Der Vertrag sagt das jetzt deutlich.
 - Startpaket „Müllerin“: Gemüse aus Gewächshäusern zählt nicht als Fabrikware.
 
 ## Neu in 1.1.1

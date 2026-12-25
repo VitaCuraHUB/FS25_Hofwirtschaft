@@ -11,7 +11,7 @@
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
     $repo = 'VitaCuraHUB/FS25_Hofwirtschaft'
     $tag = 'v1.1.2'
-    $soll = '4851833C25EE95E36AE581F7A47E1FE933BCE51B80DAEA97B6E2EBC1A71D13E0'
+    $soll = '2920B6D0159E6E0BD6913822B7E3BC2C61BCEF9D167B17A4F57C41884919CB17'
     $name = 'FS25_Hofwirtschaft.zip'
     $alt = 'FS25_HWProbe.zip'
     try {
