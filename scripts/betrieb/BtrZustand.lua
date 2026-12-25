@@ -224,10 +224,10 @@ end
 -- ------------------------------------------------------------------ Zustand zum Client (nur Kurzstand)
 
 function Z.encode(farmId)
-    local f = Z.farms[farmId]
-    if farmId == 0 or f == nil then
+    if farmId == 0 or (Z.farms[farmId] == nil and not HW.vehicles.isRealFarm(farmId)) then
         return HW.codec.encode({ g = 1 })
     end
+    local f = Z.farm(farmId)      -- ein neuer Hof hat noch keinen Zustand, die Angebote braucht er trotzdem
     local basis, voll = nil, nil
     if HWBtr.angebot ~= nil and HW.settings.isOn("V1") then basis, voll = HWBtr.angebot(farmId) end
     local hu = 0
@@ -244,5 +244,8 @@ end
 
 function Z.apply(farmId, text)
     local data = HW.codec.decode(text)
-    if type(data) == "table" then Z.client[farmId] = data end
+    if type(data) == "table" then
+        Z.client[farmId] = data
+        if HW.menu ~= nil and HW.menu.changed ~= nil then HW.menu.changed() end      -- offene Seite: Preise neu zeichnen
+    end
 end

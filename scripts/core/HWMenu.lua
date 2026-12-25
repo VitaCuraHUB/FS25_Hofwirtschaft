@@ -35,22 +35,22 @@
 
 HW.menu = {
     sections = {}, order = {}, client = {},
-    REITER = { uebersicht = true, hof = true, bank = true, jahr = true },
-    TABS = { "uebersicht", "hof", "bank", "jahr", "admin" },
+    REITER = { uebersicht = true, start = true, hof = true, bank = true, jahr = true },
+    TABS = { "uebersicht", "start", "hof", "bank", "jahr", "admin" },      -- "start" (Startpaket) nur, solange es etwas zeigt
 }
 
 local U = HW.menu
 local unpackFn = unpack or table.unpack
 
 -- Themen je Modul (linke Liste) und je Wahl der Planung
-U.GRUPPE = { rl = "hw_core_g_richtlinien", pg = "hw_core_g_programme", amt = "hw_core_g_amt", bank = "hw_core_g_bank",
+U.GRUPPE = { rl = "hw_core_g_richtlinien", pg = "hw_core_g_programme", amt = "hw_core_g_amt", bank = "hw_core_g_konto",
     btr = "hw_core_g_vertraege", probe = "hw_core_g_test" }
 U.GRUPPE_PLAN = { btr = "hw_core_g_vertraege", amt = "hw_core_g_amt", bank = "hw_core_g_bank", pg = "hw_core_g_programme" }
 -- feste Reihenfolge der Gruppen; jede Gruppe steht genau einmal in der Liste
 U.RANG = {
-    hw_bank_gr_titel = 4,     -- Startpaket: ganz oben, solange es gewaehlt werden kann
     hw_core_g_testhilfen = 5, hw_core_g_ueberblick = 10, hw_core_g_richtlinien = 20, hw_core_g_programme = 30,
-    hw_core_g_amt = 40, hw_core_g_bank = 50, hw_bank_fin_titel = 52, hw_core_g_vertraege = 60, hw_core_g_planung = 65,
+    hw_bank_gr_g_euer = 6, hw_bank_gr_g_info = 7, hw_bank_gr_g_ohne = 11, hw_bank_gr_g_mit = 12, hw_bank_gr_g_lesen = 13,
+    hw_core_g_amt = 40, hw_core_g_bank = 50, hw_core_g_konto = 51, hw_core_g_leihen = 52, hw_core_g_sparen = 54, hw_core_g_vertraege = 60, hw_core_g_planung = 65,
     hw_core_g_test = 68, hw_core_g_sonst = 70, hw_core_g_server = 80, hw_core_g_module = 90,
     hw_core_g_tests = 97,
 }
@@ -263,10 +263,17 @@ end
 U.isAdminClient = isAdminClient
 
 -- Reiter, die dieser Spieler sieht
-function U.tabs(isAdmin)
+local function hatInhalt(farmId, tab)
+    for _, sec in ipairs((U.get(farmId) or {}).sections or {}) do
+        if sec.reiter == tab and (#(sec.rows or {}) > 0 or #(sec.actions or {}) > 0) then return true end
+    end
+    return false
+end
+
+function U.tabs(isAdmin, farmId)
     local list = {}
     for _, t in ipairs(U.TABS) do
-        if t ~= "admin" or isAdmin then list[#list + 1] = t end
+        if (t ~= "admin" or isAdmin) and (t ~= "start" or hatInhalt(farmId, t)) then list[#list + 1] = t end
     end
     return list
 end
@@ -465,7 +472,7 @@ local function sectionEntries(list, data, tab, isAdmin)
                 else
                     local texts = U.rowTexts(r, data.monat)
                     if r.eintrag == true then
-                        local own = entry(texts[1].c1, texts[1].wort and "" or texts[1].c2, gruppeKey)
+                        local own = entry(texts[1].c1, texts[1].wort and "" or texts[1].c2, r.gruppe or gruppeKey)
                         own.statusFarbe = texts[1].farbe
                         own.reihenfolge = sec.reihenfolge
                         own.text = texts[1].c3
@@ -535,7 +542,7 @@ end
 local function ruheEintrag(list, tab)
     local saetze = ruheSaetze(TAB_MODULE[tab] or {})
     if #saetze == 0 then return end
-    local e = entry(T("hw_core_e_ruht"), "", tab == "bank" and "hw_core_g_bank" or "hw_core_g_richtlinien")
+    local e = entry(T("hw_core_e_ruht"), "", tab == "bank" and "hw_core_g_konto" or "hw_core_g_richtlinien")
     e.reihenfolge = 0
     e.statusFarbe = "warnung"
     e.text = table.concat(saetze, "\n")

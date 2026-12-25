@@ -362,6 +362,23 @@
         <text name="hw_bank_row_hofraten" text="Raten im Monat"/>
         <text name="hw_bank_antwort_stand" text="Der Stand hat sich inzwischen geändert. Bitte seht euch die Seite neu an; es wurde nichts ausgeführt."/>
         <text name="hw_bank_gr_titel" text="Startpaket"/>
+        <text name="hw_bank_gr_g_info" text="Startpaket"/>
+        <text name="hw_bank_gr_g_ohne" text="Ohne Versprechen"/>
+        <text name="hw_bank_gr_g_mit" text="Mit Versprechen"/>
+        <text name="hw_bank_gr_g_lesen" text="Nachlesen"/>
+        <text name="hw_bank_gr_worum" text="Worum geht's?"/>
+        <text name="hw_bank_gr_euer" text="Euer Versprechen"/>
+        <text name="hw_bank_gr_z_oder" text="oder"/>
+        <text name="hw_bank_gr_letztes_jahr" text="%s im letzten Jahr"/>
+        <text name="hw_bank_gr_kurz_lohn" text="Aufträge"/>
+        <text name="hw_bank_gr_kurz_acker" text="alles vom Hof"/>
+        <text name="hw_bank_gr_kurz_milch" text="Milch"/>
+        <text name="hw_bank_gr_kurz_fabrik" text="Fabriken"/>
+        <text name="hw_bank_gr_kurz_vieh" text="alles vom Hof"/>
+        <text name="hw_bank_gr_kurz_molkerei" text="2 Jahre Milch"/>
+        <text name="hw_bank_gr_kurz_alle" text="alles vom Hof"/>
+        <text name="hw_bank_gr_text" text="%s Das Einnahmeziel und euer gewähltes Versprechen müssen am Ende beide stimmen. Den Stand seht ihr danach jederzeit in diesem Reiter."/>
+        <text name="hw_bank_gr_text_lohn" text="%s Bei Leihgeräten zählt, was nach Abzug der Miete ankommt. Das Einnahmeziel und euer gewähltes Versprechen müssen am Ende beide stimmen. Den Stand seht ihr danach jederzeit in diesem Reiter."/>
         <text name="hw_bank_gr_waehlbar" text="Noch wählbar"/>
         <text name="hw_bank_gr_nicht" text="Ein Startpaket gibt es für diesen Hof nicht."/>
         <text name="hw_bank_gr_sperre" text="Erst die offenen Zahlungen begleichen."/>
@@ -399,13 +416,13 @@
         <text name="hw_bank_gr_erfuellt" text="Versprechen gehalten, Glückwunsch!"/>
         <text name="hw_bank_gr_nachfrist" text="Fast geschafft: %d Monate mehr Zeit."/>
         <text name="hw_bank_gr_verfehlt" text="Versprechen verfehlt. Die Folgen stehen in der Bankpost."/>
-        <text name="hw_bank_gr_s_erinnerung" text="Startpaket: noch %d Monate. Stand im Reiter Bank."/>
+        <text name="hw_bank_gr_s_erinnerung" text="Startpaket: noch %d Monate. Den Stand seht ihr im Reiter Startpaket."/>
         <text name="hw_bank_gr_dannkein" text="%s Achtung: Danach gibt es für euren Hof kein Startpaket mehr."/>
-        <text name="hw_bank_gr_s_willkommen" text="Neuer Hof: Die Bank bietet euch ein Startpaket an. Ihr findet es unter Hofwirtschaft, Bank und Verträge."/>
-        <text name="hw_bank_gr_s_wahl" text="Startpaket: noch %d Monate wählbar (Hofwirtschaft, Bank und Verträge)."/>
-        <text name="hw_bank_gr_s_wahl_1" text="Startpaket: nur noch %d Monat wählbar (Hofwirtschaft, Bank und Verträge)."/>
-        <text name="hw_bank_gr_hinweis" text="Neuer Hof: noch %s Monate könnt ihr ein Startpaket wählen. Es steht ganz oben in der Liste."/>
-        <text name="hw_bank_gr_hinweis_1" text="Neuer Hof: noch %s Monat könnt ihr ein Startpaket wählen. Es steht ganz oben in der Liste."/>
+        <text name="hw_bank_gr_s_willkommen" text="Neuer Hof: Die Bank bietet euch ein Startpaket an. Ihr findet es unter Hofwirtschaft, Startpaket."/>
+        <text name="hw_bank_gr_s_wahl" text="Startpaket: noch %d Monate wählbar (Hofwirtschaft, Startpaket)."/>
+        <text name="hw_bank_gr_s_wahl_1" text="Startpaket: nur noch %d Monat wählbar (Hofwirtschaft, Startpaket)."/>
+        <text name="hw_bank_gr_hinweis" text="Neuer Hof: noch %s Monate könnt ihr ein Startpaket wählen, im Reiter „Startpaket“."/>
+        <text name="hw_bank_gr_hinweis_1" text="Neuer Hof: noch %s Monat könnt ihr ein Startpaket wählen, im Reiter „Startpaket“."/>
         <text name="hw_bank_gr_k_tiere_COW" text="Kühe"/>
         <text name="hw_bank_gr_s_tiere_COW" text="%s Kühe"/>
         <text name="hw_bank_gr_k_staelle_COW" text="Kuhställe"/>
@@ -433,7 +450,7 @@
         <text name="hw_bank_gr_ende_gescheitert" text="Versprechen gescheitert."/>
         <text name="hw_bank_gr_f_spanne" text="%s bis %s Strafe, je nach euren Einnahmen"/>
         <text name="hw_bank_gr_f_keine" text="keine"/>
-        <text name="hw_bank_gr_z_waehlbar" text="Ihr wählt %d davon"/>
+        <text name="hw_bank_gr_z_waehlbar" text="Dazu %d davon"/>
         <text name="hw_bank_gr_wahl_v" text="Was versprecht ihr?"/>
         <text name="hw_bank_gr_wahl_falsch" text="Bitte verschiedene Versprechen aus der Liste wählen."/>
         <text name="hw_bank_gr_k_auftraege" text="Aufträge (12 Monate)"/>
@@ -465,7 +482,7 @@
         <text name="hw_bank_gr_erkl_acker" text="&quot;Sechs Ordner Pläne, jetzt fehlt nur noch Land.&quot;"/>
         <text name="hw_bank_gr_erkl_milch" text="&quot;Jede Kuh hat einen Namen.&quot;"/>
         <text name="hw_bank_gr_erkl_fabrik" text="&quot;Weizen verkaufen kann jeder.&quot;"/>
-        <text name="hw_bank_gr_z_pflicht" text="Ihr versprecht"/>
+        <text name="hw_bank_gr_z_pflicht" text="Das müsst ihr schaffen"/>
         <text name="hw_bank_gr_mit_allein" text="%s (allein: %s)"/>
         <text name="hw_bank_gr_z_pruefung" text="Prüfung nach %d Monaten"/>
         <text name="hw_bank_gr_z_geschafft" text="Geschafft"/>
@@ -498,7 +515,7 @@
         <text name="hw_bank_gr_ruhig" text="Unsicher? Startet normal. Mit Startpaket müsst ihr regelmäßig dranbleiben, sonst wird es teuer."/>
         <text name="hw_bank_gr_normal" text="Normal starten"/>
         <text name="hw_bank_gr_normal_kurz" text="Ohne Versprechen."/>
-        <text name="hw_bank_gr_normal_text" text="Ihr versprecht nichts. Die Bank hilft trotzdem."/>
+        <text name="hw_bank_gr_normal_text" text="Ihr versprecht nichts und bekommt kein Extrageld. Die Bank hilft trotzdem."/>
         <text name="hw_bank_gr_z_hilfe" text="Die Bank hilft"/>
         <text name="hw_bank_gr_btn_normal" text="Normal starten"/>
         <text name="hw_bank_gr_folge_normal" text="Danach gibt es für diesen Hof kein Startpaket mehr."/>
@@ -705,7 +722,7 @@
         <text name="hw_bank_grund_zweck" text="ein Teil des Bau-Darlehens ist nicht verbaut"/>
         <text name="hw_bank_gr_ueber" text="Startpaket: noch %d Monate wählbar"/>
         <text name="hw_bank_gr_ueber_1" text="Startpaket: noch %d Monat wählbar"/>
-        <text name="hw_bank_gr_ueber_weg" text="So kommt ihr hin: oben auf den Reiter „Bank und Verträge“. Das Startpaket steht dort ganz oben in der Liste."/>
+        <text name="hw_bank_gr_ueber_weg" text="Es ist freiwillig. Ihr findet es oben im Reiter „Startpaket“."/>
         <text name="hw_bank_gr_post_zweit" text="Sie liegen zur Halbzeit mit allen Versprechen auf Kurs. Deshalb dürfen Sie einmal ein zweites kleines Gerät auf Raten kaufen, auch wenn das erste noch läuft. Wie beim kleinen Geschäft gilt: mindestens %d %% anzahlen, höchstens %s Kredit."/>
         <text name="hw_bank_gr_msg_zweit" text="Halbzeit auf Kurs: Die Bank erlaubt euch einmal ein zweites kleines Gerät auf Raten."/>
         <text name="hw_bank_k_weg" text="Bis zur nächsten Stufe"/>

@@ -220,3 +220,10 @@ local geld = farm2.money
 g_currentMission:addMoney(-1000, 1, MoneyType.AI, true, true)
 T.near(farm2.money, geld - 1000, "abgebaut: Helferlohn zum Normalpreis")
 T.eq(HW.money.book(1, -50, "btr_praemie_masch"), 0, "abgebaut: Hofwirtschaft bucht nichts")
+
+-- neuer Hof ohne gespeicherten Betriebszustand: die Versicherungspreise reisen trotzdem mit (im Spiel fehlten sie)
+HWBtr.Z.farms[1] = nil
+local neuerStand = HW.codec.decode(HW.modules.btr.encodeState(1))
+T.ok(type(neuerStand.angebotBasis) == "number" and neuerStand.angebotBasis > 0, "Preis fuer Basis: " .. tostring(neuerStand.angebotBasis))
+T.ok(type(neuerStand.angebotVoll) == "number" and neuerStand.angebotVoll >= neuerStand.angebotBasis, "Preis fuer Voll: " .. tostring(neuerStand.angebotVoll))
+T.eq(neuerStand.paket, "keine", "ohne Vertrag")

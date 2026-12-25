@@ -689,7 +689,7 @@ function K.register()
     HW.hooks.wrap(HW.menu, "entries", B.ID, function(orig, farmId, ...)
         return leiterKnoepfe(farmId, orig(farmId, ...))
     end, { label = "HW.menu.entries (Bank)" })
-    HW.menu.registerSection(B.ID, { key = "bank:hofkredite", reiter = "bank", titel = "hw_bank_titel_hofkredite",
+    HW.menu.registerSection(B.ID, { key = "bank:hofkredite", reiter = "bank", gruppe = "hw_core_g_leihen", titel = "hw_bank_titel_hofkredite",
         beschreibung = "hw_bankv_hk_text", reihenfolge = 50, rows = K.zeilen, actions = {} })
 end
 

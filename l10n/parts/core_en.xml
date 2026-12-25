@@ -94,7 +94,10 @@
         <text name="hw_core_g_programme" text="Subsidy programmes"/>
         <text name="hw_core_g_amt" text="Office and taxes"/>
         <text name="hw_core_g_bank" text="Bank"/>
-        <text name="hw_core_g_vertraege" text="Contracts and insurance"/>
+        <text name="hw_core_g_konto" text="Account"/>
+        <text name="hw_core_g_leihen" text="Borrowing"/>
+        <text name="hw_core_g_sparen" text="Saving and goals"/>
+        <text name="hw_core_g_vertraege" text="Insurance and contracts"/>
         <text name="hw_core_g_test" text="Test"/>
         <text name="hw_core_g_sonst" text="Other"/>
         <text name="hw_core_g_planung" text="Planning"/>

@@ -94,7 +94,10 @@
         <text name="hw_core_g_programme" text="Förderprogramme"/>
         <text name="hw_core_g_amt" text="Amt und Steuern"/>
         <text name="hw_core_g_bank" text="Bank"/>
-        <text name="hw_core_g_vertraege" text="Verträge und Versicherung"/>
+        <text name="hw_core_g_konto" text="Konto"/>
+        <text name="hw_core_g_leihen" text="Geld leihen"/>
+        <text name="hw_core_g_sparen" text="Sparen und Ziele"/>
+        <text name="hw_core_g_vertraege" text="Versicherung und Verträge"/>
         <text name="hw_core_g_test" text="Test"/>
         <text name="hw_core_g_sonst" text="Sonstiges"/>
         <text name="hw_core_g_planung" text="Planung"/>

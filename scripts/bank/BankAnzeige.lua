@@ -298,7 +298,7 @@ function B.zeilenHofkredite(farmId)
             rest, zahl, raten = rest + (loan.restAmount or 0), zahl + 1, raten + B.rateVon(loan, 1)
         end
     end
-    if zahl == 0 then return { { text = "hw_bank_row_hofkredite_keine" } } end
+    if zahl == 0 then return zeilen end      -- ohne Darlehen steht nur "Neues Hofdarlehen" in der Liste
     zeilen[1] = { text = "hw_bank_row_hofkredite", w = { key = "hw_bank_w_hofkredite", tostring(zahl), { geld = R.round(rest) } } }
     zeilen[2] = { text = "hw_bank_row_hofraten", w = { geld = R.round(raten) } }
     return zeilen
@@ -467,20 +467,19 @@ function B.registerAnzeige()
             { name = "dispo_halbieren", titel = "hw_bank_btn_dispo_halbieren", folge = "hw_bank_folge_dispo_weniger", aus = ausHalbieren, recht = geld, args = argsDispo },
             { name = "dispo_kuendigen", titel = "hw_bank_btn_dispo_kuendigen", folge = "hw_bank_folge_dispo_weniger", aus = ausOhneDispo, recht = geld, args = argsDispo },
             { name = "fz_rueckstand", titel = "hw_bank_btn_rueckstand_alle", folge = "hw_bank_folge_rueckstand", aus = ausRueckstand, recht = geld } } })
-    -- solange ein Hof waehlen kann, steht das Startpaket als eigene Gruppe ganz oben (dazu ein Hinweis in der
-    -- Uebersicht); nach der Wahl steht der Stand wieder an seinem Platz
-    HW.menu.registerSection(B.ID, { key = "bank:startpaket", reiter = "bank", titel = "hw_bank_gr_titel", reihenfolge = 1,
-        gruppe = "hw_bank_gr_titel", rows = function(farmId) return B.darlehen.zeilenWahl(farmId) end, actions = {} })
+    -- eigener Reiter, nur solange gewaehlt werden kann oder ein Paket laeuft (HWMenu blendet leere Startpaket-Reiter aus)
+    HW.menu.registerSection(B.ID, { key = "bank:gruender", reiter = "start", gruppe = "hw_bank_gr_g_info", reihenfolge = 15,
+        titel = function(farmId) return B.darlehen.von(B.farms[farmId]) ~= nil and "hw_bank_gr_euer" or "hw_bank_gr_worum" end,
+        rows = function(farmId) return B.darlehen.reiterZeilen(farmId) end, actions = {} })
+    -- dazu, solange gewaehlt werden kann, ein kurzer Hinweis mit dem Weg in der Uebersicht
     HW.menu.registerSection(B.ID, { key = "bank:startpaket_hinweis", reiter = "uebersicht", titel = "hw_bank_gr_titel",
         rows = function(farmId) return B.darlehen.zeilenHinweis(farmId) end, actions = {} })
-    HW.menu.registerSection(B.ID, { key = "bank:gruender", reiter = "bank", titel = "hw_bank_gr_titel", reihenfolge = 15,
-        rows = function(farmId) return B.darlehen.zeilenStand(farmId) end, actions = {} })
     HW.menu.registerSection(B.ID, { key = "bank:post", reiter = "bank", titel = "hw_bank_titel_post", beschreibung = "hw_bank_text_post",
-        reihenfolge = 20, rows = function(farmId) return B.post.zeilen(farmId) end, actions = {} })
+        reihenfolge = 35, rows = function(farmId) return B.post.zeilen(farmId) end, actions = {} })
     HW.menu.registerSection(B.ID, { key = "bank:historie", reiter = "bank", titel = "hw_bank_titel_historie",
         beschreibung = "hw_bank_text_historie", reihenfolge = 30,
         rows = B.zeilenEinstufung, actions = {} })
-    HW.menu.registerSection(B.ID, { key = "bank:festgeld", reiter = "bank", titel = "hw_bank_titel_festgeld",
+    HW.menu.registerSection(B.ID, { key = "bank:festgeld", reiter = "bank", gruppe = "hw_core_g_sparen", titel = "hw_bank_titel_festgeld",
         beschreibung = "hw_bank_text_festgeld", reihenfolge = 40,
         rows = function(farmId)
             festgeldWahl(wahlBetrag, wahlLaufzeit)      -- der Kern liest die Wahl erst nach den Zeilen

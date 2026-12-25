@@ -262,7 +262,7 @@ function g_gui:loadGui(path, name, frame)
     for _, id in ipairs({ "hwHeaderText", "hwDetailTitle", "hwDetailStatus", "hwDetailText", "hwDetailActions", "currentBalanceText" }) do frame[id] = fakeText() end
     frame.hwList, frame.hwDetailList = fakeList(), fakeList()
     frame.hwDetailImage = { setVisible = function(self, v) self.visible = v end, setImageFilename = function(self, f) self.file = f end }
-    frame.subCategoryTabs = { fakeText(), fakeText(), fakeText(), fakeText(), fakeText() }
+    frame.subCategoryTabs = { fakeText(), fakeText(), fakeText(), fakeText(), fakeText(), fakeText() }
     frame.subCategoryBox = { maxFlowSize = 500, invalidateLayout = function() end }
     frame.subCategoryPaging = { state = 1, setTexts = function(self, t) self.texts = t end, setSize = function(self, w) self.width = w end,
         getState = function(self) return self.state end,

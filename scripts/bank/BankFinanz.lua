@@ -804,7 +804,6 @@ function F.zeilen(farmId)
             eintrag = true, zeilen = zeilen, aktionen = aktionen }
     end
     -- ohne Finanzierung: sagen, wo man eine bekommt
-    if st ~= nil and #rows == 0 then rows[1] = { "hw_bank_fin_keine", "", "" } end
     return rows
 end
 
@@ -888,5 +887,5 @@ function F.register()
     })
     HW.vehicles.setSellCheck(B.ID, F.verkaufErlaubt)
     HW.vehicles.setSellConfirm(B.ID, F.verkaufFenster)
-    HW.menu.registerSection(B.ID, { key = "bank:finanzierungen", reiter = "bank", titel = "hw_bank_fin_titel", gruppe = "hw_bank_fin_titel", rows = F.zeilen })
+    HW.menu.registerSection(B.ID, { key = "bank:finanzierungen", reiter = "bank", titel = "hw_bank_fin_titel", gruppe = "hw_core_g_leihen", reihenfolge = 60, rows = F.zeilen })
 end

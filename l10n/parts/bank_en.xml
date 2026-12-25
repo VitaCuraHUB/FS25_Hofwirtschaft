@@ -362,6 +362,23 @@
         <text name="hw_bank_row_hofraten" text="Instalments per month"/>
         <text name="hw_bank_antwort_stand" text="Things have changed in the meantime. Please look at the page again; nothing was done."/>
         <text name="hw_bank_gr_titel" text="Start package"/>
+        <text name="hw_bank_gr_g_info" text="Start package"/>
+        <text name="hw_bank_gr_g_ohne" text="Without a promise"/>
+        <text name="hw_bank_gr_g_mit" text="With a promise"/>
+        <text name="hw_bank_gr_g_lesen" text="Read up"/>
+        <text name="hw_bank_gr_worum" text="What is it about?"/>
+        <text name="hw_bank_gr_euer" text="Your promise"/>
+        <text name="hw_bank_gr_z_oder" text="or"/>
+        <text name="hw_bank_gr_letztes_jahr" text="%s in the last year"/>
+        <text name="hw_bank_gr_kurz_lohn" text="contracts"/>
+        <text name="hw_bank_gr_kurz_acker" text="all farm income"/>
+        <text name="hw_bank_gr_kurz_milch" text="milk"/>
+        <text name="hw_bank_gr_kurz_fabrik" text="factories"/>
+        <text name="hw_bank_gr_kurz_vieh" text="all farm income"/>
+        <text name="hw_bank_gr_kurz_molkerei" text="2 years of milk"/>
+        <text name="hw_bank_gr_kurz_alle" text="all farm income"/>
+        <text name="hw_bank_gr_text" text="%s In the end both must be right: the income goal and the promise you picked. You can always see how you are doing on this tab."/>
+        <text name="hw_bank_gr_text_lohn" text="%s With leased equipment, what counts is what arrives after the rent. In the end both must be right: the income goal and the promise you picked. You can always see how you are doing on this tab."/>
         <text name="hw_bank_gr_waehlbar" text="Still available for"/>
         <text name="hw_bank_gr_nicht" text="This farm cannot get a start package."/>
         <text name="hw_bank_gr_sperre" text="Settle the open payments first."/>
@@ -399,13 +416,13 @@
         <text name="hw_bank_gr_erfuellt" text="Promise kept, congratulations!"/>
         <text name="hw_bank_gr_nachfrist" text="Almost there: %d more months."/>
         <text name="hw_bank_gr_verfehlt" text="Promise missed. See the bank mail for what follows."/>
-        <text name="hw_bank_gr_s_erinnerung" text="Start package: %d months left. See the Bank tab."/>
+        <text name="hw_bank_gr_s_erinnerung" text="Start package: %d months left. See the Start package tab."/>
         <text name="hw_bank_gr_dannkein" text="%s Careful: after this your farm can no longer choose a start package."/>
-        <text name="hw_bank_gr_s_willkommen" text="New farm: the bank offers you a start package. You find it under Farm economy, Bank and contracts."/>
-        <text name="hw_bank_gr_s_wahl" text="Start package: %d months left to choose (Farm economy, Bank and contracts)."/>
-        <text name="hw_bank_gr_s_wahl_1" text="Start package: only %d month left to choose (Farm economy, Bank and contracts)."/>
-        <text name="hw_bank_gr_hinweis" text="New farm: you can pick a start package for %s more months. It is at the very top of the list."/>
-        <text name="hw_bank_gr_hinweis_1" text="New farm: you can pick a start package for %s more month. It is at the very top of the list."/>
+        <text name="hw_bank_gr_s_willkommen" text="New farm: the bank offers you a start package. You find it under Farm Economy, Start package."/>
+        <text name="hw_bank_gr_s_wahl" text="Start package: %d more months to choose (Farm Economy, Start package)."/>
+        <text name="hw_bank_gr_s_wahl_1" text="Start package: only %d more month to choose (Farm Economy, Start package)."/>
+        <text name="hw_bank_gr_hinweis" text="New farm: %s more months to choose a start package, on the tab “Start package”."/>
+        <text name="hw_bank_gr_hinweis_1" text="New farm: %s more month to choose a start package, on the tab “Start package”."/>
         <text name="hw_bank_gr_k_tiere_COW" text="Cows"/>
         <text name="hw_bank_gr_s_tiere_COW" text="%s cows"/>
         <text name="hw_bank_gr_k_staelle_COW" text="Cow barns"/>
@@ -433,7 +450,7 @@
         <text name="hw_bank_gr_ende_gescheitert" text="Promise failed."/>
         <text name="hw_bank_gr_f_spanne" text="%s to %s penalty, depending on your income"/>
         <text name="hw_bank_gr_f_keine" text="none"/>
-        <text name="hw_bank_gr_z_waehlbar" text="You pick %d of these"/>
+        <text name="hw_bank_gr_z_waehlbar" text="Plus %d of these"/>
         <text name="hw_bank_gr_wahl_v" text="What do you promise?"/>
         <text name="hw_bank_gr_wahl_falsch" text="Please pick different promises from the list."/>
         <text name="hw_bank_gr_k_auftraege" text="Contracts (12 months)"/>
@@ -465,7 +482,7 @@
         <text name="hw_bank_gr_erkl_acker" text="&quot;Six binders full of plans, now all that is missing is land.&quot;"/>
         <text name="hw_bank_gr_erkl_milch" text="&quot;Every cow has a name.&quot;"/>
         <text name="hw_bank_gr_erkl_fabrik" text="&quot;Anyone can sell wheat.&quot;"/>
-        <text name="hw_bank_gr_z_pflicht" text="You promise"/>
+        <text name="hw_bank_gr_z_pflicht" text="You have to manage"/>
         <text name="hw_bank_gr_mit_allein" text="%s (playing alone: %s)"/>
         <text name="hw_bank_gr_z_pruefung" text="Check after %d months"/>
         <text name="hw_bank_gr_z_geschafft" text="Made it"/>
@@ -498,7 +515,7 @@
         <text name="hw_bank_gr_ruhig" text="Not sure? Start normally. With a starter package you have to keep at it, otherwise it gets expensive."/>
         <text name="hw_bank_gr_normal" text="Start normally"/>
         <text name="hw_bank_gr_normal_kurz" text="No promise."/>
-        <text name="hw_bank_gr_normal_text" text="You promise nothing. The bank still helps."/>
+        <text name="hw_bank_gr_normal_text" text="You promise nothing and get no extra money. The bank still helps."/>
         <text name="hw_bank_gr_z_hilfe" text="The bank helps"/>
         <text name="hw_bank_gr_btn_normal" text="Start normally"/>
         <text name="hw_bank_gr_folge_normal" text="There will be no start package for this farm afterwards."/>
@@ -705,7 +722,7 @@
         <text name="hw_bank_grund_zweck" text="part of the building loan has not been spent"/>
         <text name="hw_bank_gr_ueber" text="Start package: %d months left to choose"/>
         <text name="hw_bank_gr_ueber_1" text="Start package: %d month left to choose"/>
-        <text name="hw_bank_gr_ueber_weg" text="How to get there: open the tab “Bank and contracts” at the top. The start package is at the very top of the list."/>
+        <text name="hw_bank_gr_ueber_weg" text="It is optional. You find it at the top on the tab “Start package”."/>
         <text name="hw_bank_gr_post_zweit" text="At half time you are on course with all your promises. You may therefore buy one second small machine on instalments, even while the first one is still running. As for any small deal: pay at least %d %% down, borrow no more than %s."/>
         <text name="hw_bank_gr_msg_zweit" text="On course at half time: the bank allows you one second small machine on instalments."/>
         <text name="hw_bank_k_weg" text="Up to the next level"/>
