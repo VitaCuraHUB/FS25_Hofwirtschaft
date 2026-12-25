@@ -263,7 +263,7 @@
         <text name="hw_bank_akte_verlust" text="Makes a loss"/>
         <text name="hw_bank_akte_aufschub" text="Has asked for a deferral"/>
         <text name="hw_bank_akte_abzug" text="Has withdrawn reserves"/>
-        <text name="hw_bank_sb_ohne" text="With a tax adviser you learn here how the bank sees your farm."/>
+        <text name="hw_bank_sb_ohne" text="With a tax adviser you learn here how the bank sees your farm. You hire one under farm management."/>
         <text name="hw_bank_sb_gut" text="The bank sees you rather well."/>
         <text name="hw_bank_sb_mittel" text="The bank sees you as average."/>
         <text name="hw_bank_sb_kritisch" text="The bank sees you rather critically."/>
@@ -374,6 +374,11 @@
         <text name="hw_bank_gr_paket_gross" text="Large Operation: %s"/>
         <text name="hw_bank_gr_z_pause" text="First %d months interest only, per month"/>
         <text name="hw_bank_gr_z_rate" text="Then per month (about)"/>
+        <text name="hw_bank_gr_z_kosten" text="Cost per month"/>
+        <text name="hw_bank_gr_kosten" text="%s, after %d months about %s"/>
+        <text name="hw_bank_gr_z_auch" text="Missed, plus"/>
+        <text name="hw_bank_gr_klein_titel" text="The small print"/>
+        <text name="hw_bank_gr_klein_text" text="Only matters if you want a starter package. The contract shows the rules again before you sign."/>
         <text name="hw_bank_gr_z_sonst" text="Missed"/>
         <text name="hw_bank_gr_z_noch" text="Your promise: %d months left"/>
         <text name="hw_bank_gr_z_nachfrist" text="Extra time: %d months left"/>
@@ -452,15 +457,15 @@
         <text name="hw_bank_gr_post_befreit" text="You are free. Paid: %s, written off: %s."/>
         <text name="hw_bank_gr_befreit" text="Insolvency is over. You are free of debt."/>
         <text name="hw_bank_gr_s_gepfaendet" text="Insolvency: %s seized."/>
-        <text name="hw_bank_gr_frage" text="How do you want to start?"/>
-        <text name="hw_bank_gr_du_hast" text="You have %s. The bank lends more, but wants results."/>
+        <text name="hw_bank_gr_frage" text="Optional"/>
+        <text name="hw_bank_gr_du_hast" text="You have %s and can simply start playing. A starter package gives you more money, but the bank wants to see results."/>
         <text name="hw_bank_gr_standard" text="%s loan or machines on instalments up to %s."/>
         <text name="hw_bank_gr_z_jahr" text="One year"/>
         <text name="hw_bank_gr_jahr" text="About 5 hours if you sleep every night."/>
         <text name="hw_bank_gr_erkl_acker" text="&quot;Six binders full of plans, now all that is missing is land.&quot;"/>
         <text name="hw_bank_gr_erkl_milch" text="&quot;Every cow has a name.&quot;"/>
         <text name="hw_bank_gr_erkl_fabrik" text="&quot;Anyone can sell wheat.&quot;"/>
-        <text name="hw_bank_gr_z_pflicht" text="Always"/>
+        <text name="hw_bank_gr_z_pflicht" text="You promise"/>
         <text name="hw_bank_gr_mit_allein" text="%s (playing alone: %s)"/>
         <text name="hw_bank_gr_z_pruefung" text="Check after %d months"/>
         <text name="hw_bank_gr_z_geschafft" text="Made it"/>
@@ -490,7 +495,7 @@
         <text name="hw_bank_gr_pfaendung" text="%s %% of everything above %s a year"/>
         <text name="hw_bank_gr_post_drei" text="%d months to go: the bank will look soon. You can still act."/>
         <text name="hw_bank_gr_z_ruhig" text="Honestly"/>
-        <text name="hw_bank_gr_ruhig" text="If you play at a relaxed pace you will usually miss the goals. Take Small or start normally."/>
+        <text name="hw_bank_gr_ruhig" text="Not sure? Start normally. With a starter package you have to keep at it, otherwise it gets expensive."/>
         <text name="hw_bank_gr_normal" text="Start normally"/>
         <text name="hw_bank_gr_normal_kurz" text="No promise."/>
         <text name="hw_bank_gr_normal_text" text="You promise nothing. The bank still helps."/>
@@ -607,7 +612,7 @@
         <text name="hw_bank_mittel_weiter" text="keep it up"/>
         <text name="hw_bank_grund_rueckstand" text="payments are overdue"/>
         <text name="hw_bank_grund_konto" text="the account was often overdrawn"/>
-        <text name="hw_bank_grund_einnahmen" text="money does not come in regularly"/>
+        <text name="hw_bank_grund_einnahmen" text="money did not come in regularly over the last twelve months"/>
         <text name="hw_bank_grund_sinkt" text="income has gone down"/>
         <text name="hw_bank_grund_kosten" text="running costs eat up the income"/>
         <text name="hw_bank_grund_eintrag" text="there is still an entry on file"/>

@@ -133,6 +133,7 @@
         <text name="hw_bankv_ueberweisen_rueck" text="You have open instalments. Until they are paid, no money goes to other farms."/>
         <text name="hw_bankv_ueberweisen_plan" text="While you are repaying an instalment plan, no money goes to other farms."/>
         <text name="hw_bankv_ueberweisen_minus" text="You do not have that much: money from an overdraft cannot be sent to other farms."/>
+        <text name="hw_bankv_ueberweisen_bau" text="Your farm loan has not been built up yet. Until then no money can go to other farms."/>
         <text name="hw_bankv_recht_unbekannt" text="The game does not say whether you may do this. So nothing happens. The admin can do it for you."/>
         <text name="hw_bankv_post_vorbelastet" text="The termination from your deleted farm is also recorded in the file of your new farm."/>
         <text name="hw_bankv_plan_uebernahme" text="Debt from the old farm" />

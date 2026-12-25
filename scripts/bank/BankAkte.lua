@@ -10,6 +10,7 @@
 --   n, stufe, zaehler  Punkte, Note 0..4, Monatswechsel in Folge mit besserer Note in Aussicht
 --   abZaehler, abMonat Monatswechsel in Folge mit schlechterer Note in Aussicht; Monat des letzten Abstiegs
 --   warnung, warnMonat Grund der laufenden Vorwarnung; Monat des letzten Vorwarnbriefs
+--   mahnMonat          Monat der letzten Mahnung (ab Stufe 2): so ein Jahr nennt die Bank nicht "gut"
 --   vorfall            Kuendigung/Rueckgabe/Startpaket: die Note faellt sofort
 --   tal                { stufe, umsatz } nach einem Abstieg wegen zu wenig Einnahmen: erst wieder hoch, wenn sie steigen
 --   glatt              monat -> geglaetteter Jahresumsatz (36 Monate, fuer das beste Jahr)
@@ -588,6 +589,9 @@ function A.rechne(farmId, st, mgr, monat, wechsel)
     local sofort = b.vorfall == true or (st.mahn ~= nil and (st.mahn.stufe or 0) >= 4)
         or (B.darlehen ~= nil and B.darlehen.insolvent(st) == true)
     local alt = b.stufe
+    -- ohne einen benennbaren schwachen Punkt keine Rueckstufung: faellt nur der Bonus fuers Wachsen weg, bleibt ein
+    -- gleichbleibend guter Hof, wo er ist
+    if alt ~= nil and roh < alt and not sofort and A.schwachstelle(f, deckelGrund, b) == "sonst" then roh = alt end
     if alt == nil then
         b.stufe, b.zaehler, b.abZaehler = roh, 0, 0
     elseif wechsel or (sofort and roh < alt) then
@@ -642,8 +646,8 @@ function A.rechne(farmId, st, mgr, monat, wechsel)
     b.zutrauen = A.zutrauen(farmId, st, mgr, b, l, p)
     if wechsel and b.zutrauen ~= nil and b.zutrauen >= 0 then      -- ohne Preis (unter 0) gibt es keinen Brief
         local neu = b.zutrauen
-        if b.zutrauenAlt == nil then
-            b.zutrauenAlt = neu
+        if b.zutrauenAlt == nil or (neu < b.zutrauenAlt and #liste(b.vertraege, monat - 1) > 0) then
+            b.zutrauenAlt = neu         -- weniger, weil der Hof gerade selbst etwas finanziert hat: das ist kein Brief wert
         elseif neu ~= b.zutrauenAlt then
             local zuletzt = (b.sprossen or {})[neu]
             if zuletzt == nil or monat - zuletzt >= p.sprosseAbstand then

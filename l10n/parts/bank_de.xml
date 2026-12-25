@@ -263,7 +263,7 @@
         <text name="hw_bank_akte_verlust" text="Schreibt Verlust"/>
         <text name="hw_bank_akte_aufschub" text="Hat um Aufschub gebeten"/>
         <text name="hw_bank_akte_abzug" text="Hat Rücklagen abgezogen"/>
-        <text name="hw_bank_sb_ohne" text="Mit einem Steuerberater erfahrt ihr hier, wie die Bank euren Hof sieht."/>
+        <text name="hw_bank_sb_ohne" text="Mit einem Steuerberater erfahrt ihr hier, wie die Bank euren Hof sieht. Ihr bestellt ihn im Hofmanagement."/>
         <text name="hw_bank_sb_gut" text="Die Bank sieht euch eher gut."/>
         <text name="hw_bank_sb_mittel" text="Die Bank sieht euch mittel."/>
         <text name="hw_bank_sb_kritisch" text="Die Bank sieht euch eher kritisch."/>
@@ -374,6 +374,11 @@
         <text name="hw_bank_gr_paket_gross" text="Großbetrieb: %s"/>
         <text name="hw_bank_gr_z_pause" text="Erste %d Monate nur Zinsen, je Monat"/>
         <text name="hw_bank_gr_z_rate" text="Danach je Monat (etwa)"/>
+        <text name="hw_bank_gr_z_kosten" text="Kostet im Monat"/>
+        <text name="hw_bank_gr_kosten" text="%s, nach %d Monaten etwa %s"/>
+        <text name="hw_bank_gr_z_auch" text="Verfehlt, dazu"/>
+        <text name="hw_bank_gr_klein_titel" text="Das Kleingedruckte"/>
+        <text name="hw_bank_gr_klein_text" text="Nur wichtig, wenn ihr ein Startpaket nehmen wollt. Die Regeln stehen vor dem Unterschreiben noch einmal im Vertrag."/>
         <text name="hw_bank_gr_z_sonst" text="Verfehlt"/>
         <text name="hw_bank_gr_z_noch" text="Euer Versprechen: noch %d Monate"/>
         <text name="hw_bank_gr_z_nachfrist" text="Nachfrist: noch %d Monate"/>
@@ -452,15 +457,15 @@
         <text name="hw_bank_gr_post_befreit" text="Sie sind frei. Gezahlt: %s, erlassen: %s."/>
         <text name="hw_bank_gr_befreit" text="Das Insolvenzverfahren ist zu Ende. Ihr seid schuldenfrei."/>
         <text name="hw_bank_gr_s_gepfaendet" text="Insolvenzverfahren: %s gepfändet."/>
-        <text name="hw_bank_gr_frage" text="Wie wollt ihr starten?"/>
-        <text name="hw_bank_gr_du_hast" text="Ihr habt %s. Die Bank gibt mehr, will dafür Ergebnisse sehen."/>
+        <text name="hw_bank_gr_frage" text="Muss nicht sein"/>
+        <text name="hw_bank_gr_du_hast" text="Ihr habt %s und könnt einfach losspielen. Mit Startpaket gibt es mehr Geld, dafür will die Bank Ergebnisse sehen."/>
         <text name="hw_bank_gr_standard" text="%s Kredit oder Maschinen auf Raten bis %s."/>
         <text name="hw_bank_gr_z_jahr" text="Ein Jahr"/>
         <text name="hw_bank_gr_jahr" text="Etwa 5 Stunden, wenn ihr jede Nacht schlaft."/>
         <text name="hw_bank_gr_erkl_acker" text="&quot;Sechs Ordner Pläne, jetzt fehlt nur noch Land.&quot;"/>
         <text name="hw_bank_gr_erkl_milch" text="&quot;Jede Kuh hat einen Namen.&quot;"/>
         <text name="hw_bank_gr_erkl_fabrik" text="&quot;Weizen verkaufen kann jeder.&quot;"/>
-        <text name="hw_bank_gr_z_pflicht" text="Immer"/>
+        <text name="hw_bank_gr_z_pflicht" text="Ihr versprecht"/>
         <text name="hw_bank_gr_mit_allein" text="%s (allein: %s)"/>
         <text name="hw_bank_gr_z_pruefung" text="Prüfung nach %d Monaten"/>
         <text name="hw_bank_gr_z_geschafft" text="Geschafft"/>
@@ -490,7 +495,7 @@
         <text name="hw_bank_gr_pfaendung" text="%s %% von allem über %s im Jahr"/>
         <text name="hw_bank_gr_post_drei" text="Noch %d Monate: bald schaut die Bank hin. Jetzt können Sie noch etwas tun."/>
         <text name="hw_bank_gr_z_ruhig" text="Ehrlich gesagt"/>
-        <text name="hw_bank_gr_ruhig" text="Lasst ihr es ruhig angehen, schafft ihr die Ziele meistens nicht. Dann nehmt Klein oder startet normal."/>
+        <text name="hw_bank_gr_ruhig" text="Unsicher? Startet normal. Mit Startpaket müsst ihr regelmäßig dranbleiben, sonst wird es teuer."/>
         <text name="hw_bank_gr_normal" text="Normal starten"/>
         <text name="hw_bank_gr_normal_kurz" text="Ohne Versprechen."/>
         <text name="hw_bank_gr_normal_text" text="Ihr versprecht nichts. Die Bank hilft trotzdem."/>
@@ -607,7 +612,7 @@
         <text name="hw_bank_mittel_weiter" text="so weitermachen"/>
         <text name="hw_bank_grund_rueckstand" text="es sind Zahlungen offen"/>
         <text name="hw_bank_grund_konto" text="das Konto war oft im Minus"/>
-        <text name="hw_bank_grund_einnahmen" text="es kommt nicht regelmäßig Geld herein"/>
+        <text name="hw_bank_grund_einnahmen" text="in den letzten zwölf Monaten kam nicht regelmäßig Geld herein"/>
         <text name="hw_bank_grund_sinkt" text="die Einnahmen sind zurückgegangen"/>
         <text name="hw_bank_grund_kosten" text="die laufenden Kosten fressen die Einnahmen auf"/>
         <text name="hw_bank_grund_eintrag" text="in der Akte steht noch ein Eintrag"/>

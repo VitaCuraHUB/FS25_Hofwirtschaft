@@ -493,7 +493,8 @@ function P.jahr(farmId, st, mgr, monat)
     local offen = B.akte.sperre(st) or B.verzug.rueckSumme(st) > 0 or B.verzug.stufe(st) > 0
     local gehalten = false
     if alt ~= nil then gehalten = neu >= 0.9 * alt else gehalten = neu >= HW.preis(48000) end
-    local zelle = { key = (gehalten and not offen) and "hw_bank_post_jahr_gut" or "hw_bank_post_jahr_schlecht", "hw_bank_note_" .. b.stufe,
+    local gemahnt = b.mahnMonat ~= nil and monat - b.mahnMonat < 12
+    local zelle = { key = (gehalten and not offen and not gemahnt) and "hw_bank_post_jahr_gut" or "hw_bank_post_jahr_schlecht", "hw_bank_note_" .. b.stufe,
         jahresWorte(farmId, st, neu, alt), gut or "hw_bank_post_jahr_nichts", schlecht or "hw_bank_post_jahr_nichts" }
     P.brief(farmId, st, zelle)
     if dispoText ~= nil then P.brief(farmId, st, dispoText) end

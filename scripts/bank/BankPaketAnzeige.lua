@@ -139,21 +139,27 @@ local function groesse(zeilen, def, sp)
     for _, k in ipairs(liste) do
         zeilen[#zeilen + 1] = { text = { key = "hw_bank_gr_z_waehlbar", n }, w = zielText(k) }
     end
-    zeilen[#zeilen + 1] = { text = { key = "hw_bank_gr_z_pause", def.pause }, w = { geld = B.finanz.zinsMonat(betrag, zins) } }
-    zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_rate", w = { geld = Q.rate(betrag, zins, def.laufzeit) } }
+    zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_kosten", w = { key = "hw_bank_gr_kosten",
+        { geld = B.finanz.zinsMonat(betrag, zins) }, def.pause, { geld = Q.rate(betrag, zins, def.laufzeit) } } }
     local erlass = folge(e.geschafft, "schuldErlass")
     if erlass ~= nil then
         zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_geschafft", w = { key = "hw_bank_gr_erlass", { geld = D.euro(erlass.betrag) } } }
     end
     zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_sonst", w = D.strafZelle(preisStrafe(folge(e.verfehlt, "strafe"))) }
+end
+
+-- was bei dieser Groesse ausser der Strafe noch gilt: steht nur im Kleingedruckten (und im Vertrag)
+local function einzelheiten(zeilen, def, sp)
+    local e = etappe(def.etappen[sp], "stichtag")
+    zeilen[#zeilen + 1] = { text = { key = "hw_bank_gr_kopf_" .. def.id, { geld = D.euro(def.betrag) }, def.frist }, kopf = true }
     local plan = folge(e.verfehlt, "rueckzahlplan") or folge(e.unter50, "rueckzahlplan")
     if plan ~= nil then
-        local key = folge(e.verfehlt, "rueckzahlplan") ~= nil and "hw_bank_gr_z_dazu" or "hw_bank_gr_z_unter50"
+        local key = folge(e.verfehlt, "rueckzahlplan") ~= nil and "hw_bank_gr_z_auch" or "hw_bank_gr_z_unter50"
         zeilen[#zeilen + 1] = { text = key, w = { key = "hw_bank_gr_zurueck", tostring(plan.anteilRestschuld), plan.monate } }
     end
     local zusatz = folge(e.verfehlt, "zusatzrate")
     if zusatz ~= nil then
-        zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_dazu",
+        zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_auch",
             w = { key = "hw_bank_gr_zusatz", tostring(zusatz.prozent), { geld = D.euro(zusatz.freibetrag) }, zusatz.monate } }
     end
     if def.vorzeitig ~= "verfehlt" then
@@ -201,9 +207,20 @@ local function gesicht(sp, p)
         end
     end
     if #aktionen == 0 then return nil end
-    regelZeilen(zeilen)
     return { "hw_bank_gr_sp_" .. sp, "hw_bank_gr_zaehlt_" .. sp, "hw_bank_gr_erkl_" .. sp,
         eintrag = true, zeilen = zeilen, aktionen = aktionen }
+end
+
+-- Regeln, Folgen je Groesse und Mutkarten: ein Eintrag fuer alle Gesichter, am Ende der Liste
+local function kleingedrucktes()
+    local zeilen = { { text = "hw_bank_gr_z_jahr", w = "hw_bank_gr_jahr" } }
+    regelZeilen(zeilen)
+    for _, def in ipairs(B.PAKETE) do
+        for _, sp in ipairs(B.GESICHTER) do
+            if hatGesicht(def, sp) then einzelheiten(zeilen, def, sp) break end
+        end
+    end
+    return { "hw_bank_gr_klein_titel", "", "hw_bank_gr_klein_text", eintrag = true, zeilen = zeilen, aktionen = {} }
 end
 
 local function normal()
@@ -318,10 +335,10 @@ function D.zeilen(farmId)
     local rows = {
         { text = "hw_bank_gr_waehlbar", w = { key = "hw_bank_fin_monate", B.gruender.wahlRest(farmId, st, p) } },
         { text = "hw_bank_gr_frage", w = { key = "hw_bank_gr_du_hast", { geld = round(B.kontostand(farmId)) } } },
-        { text = "hw_bank_gr_z_jahr", w = "hw_bank_gr_jahr" },
         { text = "hw_bank_gr_z_ruhig", w = "hw_bank_gr_ruhig" },
         normal(),
     }
     for _, sp in ipairs(B.GESICHTER) do rows[#rows + 1] = gesicht(sp, p) end
+    rows[#rows + 1] = kleingedrucktes()
     return rows
 end

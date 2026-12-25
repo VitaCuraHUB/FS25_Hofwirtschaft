@@ -7,19 +7,23 @@ local land, maschine, monate, sauber = Gr.land, Gr.maschine, Gr.monate, Gr.saube
 -- ------------------------------------------------------------------ Auswahl aus den Daten
 setup()
 local z = D.zeilen(1)
-T.eq(#z, 8, "vier Hinweise, Normal starten, drei Gesichter")
-T.eq(z[5].aktionen[1].name, "gr_normal", "Normal starten zuerst")
-T.eq(z[6][1], "hw_bank_gr_sp_alle", "Gesicht"); T.eq(#z[6].aktionen, 2, "je Groesse ein Knopf")
-T.eq(z[6].aktionen[1].titel, "hw_bank_gr_btn_klein", "klein")
-T.eq(z[8][1], "hw_bank_gr_sp_milch", "Milch"); T.eq(z[8].aktionen[1].args.schwerpunkt, "milch", "mit Schwerpunkt")
-T.eq(z[8].aktionen[1].wahl[1].name, "v1", "eine Frage je Versprechen")
-T.eq(table.concat(z[8].aktionen[1].wahl[1].werte, " "), "tiere_COW tiere_PIG_SHEEP auftraege", "Liste nach Schwerpunkt gefiltert")
-local frage = z[8].aktionen[1].wahl[2]
+T.eq(#z, 8, "drei Hinweise, Normal starten, drei Gesichter, das Kleingedruckte")
+T.eq(z[4].aktionen[1].name, "gr_normal", "Normal starten zuerst")
+T.eq(z[5][1], "hw_bank_gr_sp_alle", "Gesicht"); T.eq(#z[5].aktionen, 2, "je Groesse ein Knopf")
+T.eq(z[5].aktionen[1].titel, "hw_bank_gr_btn_klein", "klein")
+T.eq(z[7][1], "hw_bank_gr_sp_milch", "Milch"); T.eq(z[7].aktionen[1].args.schwerpunkt, "milch", "mit Schwerpunkt")
+T.eq(z[7].aktionen[1].wahl[1].name, "v1", "eine Frage je Versprechen")
+T.eq(table.concat(z[7].aktionen[1].wahl[1].werte, " "), "tiere_COW tiere_PIG_SHEEP auftraege", "Liste nach Schwerpunkt gefiltert")
+local frage = z[7].aktionen[1].wahl[2]
 T.eq(frage.name, "mut", "als letzte Frage die Mutkarte"); T.eq(frage.werte[1], "keine", "ueberspringbar")
 T.eq(table.concat(frage.werte, " "), "keine bunterAcker winterfest alterFreund schuldenbremse", "ohne Auftragsbuch nur diese")
-T.eq(#z[6].aktionen[2].wahl, 3, "gross: zwei Karten und Mutkarte")
-T.ok(z[6].aktionen[1].confirm, "mit Rueckfrage")
-T.eq(z[6].aktionen[2].aus, "hw_bank_gr_spaeter", "nicht freigegeben: grau")
+T.eq(#z[5].aktionen[2].wahl, 3, "gross: zwei Karten und Mutkarte")
+T.ok(z[5].aktionen[1].confirm, "mit Rueckfrage")
+T.eq(z[5].aktionen[2].aus, "hw_bank_gr_spaeter", "nicht freigegeben: grau")
+T.eq(z[8][1], "hw_bank_gr_klein_titel", "Regeln stehen einmal am Ende"); T.eq(#z[8].aktionen, 0, "nur zum Lesen")
+for i = 5, 7 do
+    for _, x in ipairs(z[i].zeilen) do T.ok(x.text ~= "hw_bank_gr_kopf_regeln" and x.text ~= "hw_bank_gr_kopf_mut", "Gesicht ohne Kleingedrucktes") end
+end
 sauber("Auswahl")
 
 -- ------------------------------------------------------------------ Waehlen: Rechte, Eingaben, einmalig, alter Hof
@@ -178,6 +182,28 @@ T.eq(#st.fz, 1, "Hof 1 unveraendert")
 -- ------------------------------------------------------------------ die echten Daten sind vollstaendig (ohne Zahlen zu pruefen)
 setup({ echt = true })
 T.eq(#D.zeilen(1), #B.GESICHTER + 5, "jedes Gesicht wird angeboten")
+T.eq(B.GESICHTER[1], "lohn", "Lohnunternehmer zuerst")
+-- das Kleingedruckte nennt je Groesse nur eine Fassung: sie muss fuer jedes Gesicht dieser Groesse stimmen
+for _, def in ipairs(B.PAKETE) do
+    local muster = nil
+    for _, sp in ipairs(def.schwerpunkte or { "alle" }) do
+        for _, e in ipairs(def.etappen[sp]) do
+            if e.id == "stichtag" then
+                local teile = {}
+                for _, name in ipairs({ "verfehlt", "unter50" }) do
+                    for _, x in ipairs(e[name] or {}) do
+                        if x.art == "rueckzahlplan" then teile[#teile + 1] = name .. x.anteilRestschuld .. "/" .. x.monate end
+                        if x.art == "zusatzrate" then teile[#teile + 1] = name .. x.prozent .. "/" .. x.freibetrag .. "/" .. x.monate end
+                    end
+                end
+                local text = table.concat(teile, " ")
+                muster = muster or text
+                T.eq(text, muster, "gleiche Folgen fuer alle Gesichter: " .. def.id .. " " .. sp)
+            end
+        end
+    end
+end
+for _, r in ipairs(D.zeilen(1)) do if r.eintrag then T.ok(#r.zeilen <= 32, "Seite bleibt kurz: " .. tostring(r[1]) .. " " .. #r.zeilen) end end
 sauber("echte Auswahl")
 for _, def in ipairs(B.PAKETE) do
     for _, sp in ipairs(def.schwerpunkte or { "alle" }) do

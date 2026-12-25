@@ -18,6 +18,16 @@ Bild) und auf dem Dedicated Server getestet; noch nicht mit zwei Spielern zuglei
 - **Menü:** eine Seite „Hofwirtschaft" im Spielmenü. Wenige Meldungen: je Monat eine Sammelmeldung, Fenster nur
   für Antworten auf eigene Anfragen und die letzte Warnung der Bank.
 
+## Neu in 1.2.1
+
+- **Startpaket-Seite nur noch halb so lang:** Oben steht, dass es freiwillig ist. Je Größe stehen dort nur Versprechen, Kosten, Belohnung und Strafe. Regeln und Einzelheiten stehen einmal unter „Das Kleingedruckte“.
+- Nach einer eigenen Finanzierung kommt kein Brief mehr, dass die Bank „nur noch bis …“ mitgeht.
+- Mahnung und Kündigung erscheinen auch als eigene Meldung und gehen nicht mehr in der Monatsmeldung unter.
+- Ein Jahr mit Mahnung nennt die Bank nicht mehr „ein gutes Jahr“.
+- **Gleichbleibend gut heißt gleichbleibend eingestuft:** Ohne benennbaren schwachen Punkt stuft die Bank niemanden mehr zurück. Bisher konnte ein Hof mit einer Ernte im Jahr eine Stufe verlieren, obwohl er so viel einnahm wie im Vorjahr.
+- **Schlupfloch zu:** Solange das Hofdarlehen nicht verbaut ist, geht kein Geld an andere Höfe.
+- Klarere Gründe in den Briefen, und der Hinweis zum Steuerberater sagt, wo man ihn bestellt.
+
 ## Neu in 1.2.0
 
 Die Bank sieht jetzt, wie ihr wirtschaftet.

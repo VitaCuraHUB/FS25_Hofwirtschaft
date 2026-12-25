@@ -598,7 +598,7 @@ B.PAKETE = {
 }
 
 -- Reihenfolge im Fenster "Wer bist du?"
-B.GESICHTER = { "acker", "lohn", "milch", "fabrik", "vieh", "molkerei" }
+B.GESICHTER = { "lohn", "acker", "milch", "fabrik", "vieh", "molkerei" }
 
 B.MUTKARTEN = {
     raten = 12,

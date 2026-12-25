@@ -157,6 +157,13 @@ function D.ueberweisSperre(farmId, st, betrag)
         for _, f in ipairs(st.fz or {}) do
             if (f.plan or 0) == 1 and (f.rest or 0) > 0 then return "hw_bankv_ueberweisen_plan" end
         end
+        -- Bau-Darlehen noch nicht verbaut: sonst liefe die Zweckbindung ueber einen zweiten Hof ins Leere
+        local p = B.akte.p()
+        for _, kr in pairs(st.kredite or {}) do
+            local bind = kr.bind
+            if type(bind) == "table" and not bind.ende and B.hk.offen(bind) > (bind.soll or 0) * p.hkBindToleranz / 100
+                and (bind.fremd or HW.month() < (bind.ab or 0) + p.hkBindMonate) then return "hw_bankv_ueberweisen_bau" end
+        end
     end
     if B.verfuegbar(farmId) - math.max(0, tonumber(betrag) or 0) < 0 then return "hw_bankv_ueberweisen_minus" end
     return nil

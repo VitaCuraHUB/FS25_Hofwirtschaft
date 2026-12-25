@@ -312,3 +312,82 @@ zeilen = B.zeilenLiquiditaet(1)
 T.ok(Bank.zeile(zeilen, "hw_bank_row_gekuendigt") ~= nil, "mit Vertrag wie bisher")
 local neu = g_i18n:getText("hw_bankv_hk_neu_text", HW.modName)
 T.ok(string.find(neu, "finanziert ihr", 1, true) ~= nil and string.find(neu, " du ", 1, true) == nil, "Anrede 'ihr'")
+
+-- ------------------------------------------------------------------ Feinschliff vom 25.12. (Rueckmeldung nach der Bewertung)
+-- weniger Zutrauen direkt nach dem eigenen Vertrag: kein Brief "nur noch bis"; ohne eigenen Vertrag kommt er
+setup(20000, 3)
+local rufe = {}
+B.post.sprosse = function(_, _, von, zu) rufe[#rufe + 1] = { von = von, zu = zu } end
+local echt = A.zutrauen
+local wert = 150000
+A.zutrauen = function() return wert end
+A.rechne(1, st, mgr, HW.month(), true)
+st.bon.zutrauenAlt, st.bon.sprossen, rufe = 150000, {}, {}
+A.vertrag(1, st)
+wert = 75000
+A.rechne(1, st, mgr, HW.month(), true)
+T.eq(#rufe, 0, "nach eigenem Kauf kein Brief"); T.eq(st.bon.zutrauenAlt, 75000, "aber gemerkt")
+wert = 100000
+A.rechne(1, st, mgr, HW.month(), true)
+T.eq(#rufe, 1, "mehr Spielraum meldet sie trotzdem")
+st.bon.vertraege, wert = {}, 50000
+A.rechne(1, st, mgr, HW.month(), true)
+T.eq(#rufe, 2, "ohne eigenen Kauf: Brief wie bisher")
+A.zutrauen = echt
+
+-- ein Jahr mit Mahnung ist kein gutes Jahr, nach zwoelf Monaten ist das vergessen
+local function jahresbrief(her)
+    st.einnahmen = {}
+    for m = HW.month() - 24, HW.month() - 1 do st.einnahmen[m] = 20000 end
+    st.post, st.bon.jahr, st.bon.mahnMonat = {}, nil, her ~= nil and HW.month() - her or nil
+    B.post.jahr(1, st, mgr, HW.month())
+    return st.post[1].text.key
+end
+T.eq(jahresbrief(nil), "hw_bank_post_jahr_gut", "ohne Mahnung: gutes Jahr")
+T.eq(jahresbrief(5), "hw_bank_post_jahr_schlecht", "mit Mahnung im Jahr: kein gutes Jahr")
+T.eq(jahresbrief(12), "hw_bank_post_jahr_gut", "nach zwoelf Monaten vergessen")
+
+-- Mahnung am Monatswechsel: Zeile in der Monatsmeldung UND eigener Hinweis
+local hinweise = 0
+local notifyTo = HW.notifyTo
+HW.notifyTo = function(c, f, art, key, ...) if art == "hinweis" and key == "hw_bankv_s_mahnung" then hinweise = hinweise + 1 end return notifyTo(c, f, art, key, ...) end
+local lauf = B.verzug.imMonatslauf
+for _, im in ipairs({ true, false }) do
+    hinweise = 0
+    B.verzug.imMonatslauf = function() return im end
+    B.verzug.meldeLaut(1, st, { key = "hw_bank_vz_0" }, "hw_bankv_s_mahnung")
+    T.eq(hinweise, 1, "genau ein Hinweis, im Monatslauf: " .. tostring(im))
+end
+B.verzug.imMonatslauf, HW.notifyTo = lauf, notifyTo
+
+-- ohne benennbaren schwachen Punkt keine Rueckstufung und keine Vorwarnung; mit einem schon
+setup(20000, 3)
+local punkteEcht, rohEcht, warn = Q.punkte, Q.noteRoh, 0
+B.post.vorwarnung = function() warn = warn + 1 end
+local minus = 0
+Q.punkte = function(...)
+    local _, f = punkteEcht(...)
+    for k, v in pairs(f) do if type(v) == "number" then f[k] = math.max(0, v) end end
+    f.umsatz = minus
+    return 60, f
+end
+Q.noteRoh = function() return 2, nil end
+st.bon.stufe, st.bon.zaehler, st.bon.abZaehler, st.bon.abMonat, st.bon.warnMonat, st.bon.eintraege = 3, 0, 0, nil, nil, {}
+for i = 1, 8 do Stub.nextMonth(1); A.rechne(1, st, mgr, HW.month(), true) end
+T.eq(st.bon.stufe, 3, "nur weniger Bonus: bleibt gut"); T.eq(warn, 0, "und keine Warnung ohne Grund")
+minus = -5
+for i = 1, 8 do Stub.nextMonth(1); A.rechne(1, st, mgr, HW.month(), true) end
+T.eq(st.bon.stufe, 2, "sinkende Einnahmen: langsam eine Stufe runter"); T.ok(warn >= 1, "mit Vorwarnung")
+Q.punkte, Q.noteRoh = punkteEcht, rohEcht
+
+-- Bau-Darlehen nicht verbaut: kein Geld an andere Hoefe
+setup(20000, 3)
+local D = B.darlehen
+T.eq(D.ueberweisSperre(1, st, 1000), nil, "ohne Darlehen frei")
+st.kredite = { [77] = { bind = { soll = 300000, ab = HW.month(), gebaut = 0, verkauft = 0, zurueck = 0 } } }
+T.ok(K.offen(st.kredite[77].bind) > 0, "Bindung offen")
+T.eq(D.ueberweisSperre(1, st, 1000), "hw_bankv_ueberweisen_bau", "gebunden: gesperrt")
+st.kredite[77].bind.gebaut = 300000
+T.eq(D.ueberweisSperre(1, st, 1000), nil, "verbaut: wieder frei")
+st.kredite[77].bind.gebaut, st.kredite[77].bind.ende = 0, true
+T.eq(D.ueberweisSperre(1, st, 1000), nil, "Bindung beendet: frei")

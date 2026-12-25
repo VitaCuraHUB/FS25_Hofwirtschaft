@@ -88,6 +88,12 @@ function V.melde(farmId, st, brief, zeile, ...)
     if not V.imMonatslauf() then HW.notifyTo(nil, farmId, "hinweis", zeile, ...) end
 end
 
+-- wie V.melde, aber auch am Monatswechsel als eigener Hinweis: eine Mahnung darf nicht in der Monatsmeldung untergehen
+function V.meldeLaut(farmId, st, brief, zeile)
+    V.melde(farmId, st, brief, zeile)
+    if V.imMonatslauf() then HW.notifyTo(nil, farmId, "hinweis", zeile) end
+end
+
 -- ------------------------------------------------------------------ Buchen auf einen Vertrag
 
 -- Tilgung buchen: ein in die Restschuld gewanderter Zins geht zuerst und bleibt Betriebsausgabe. Liefert das Gebuchte.
@@ -619,6 +625,7 @@ local function leiter(farmId, st, monat, aktiv)
         neu = math.min(alt + 1, 3)
     end
     st.mahn.stufe = neu
+    if neu >= 2 and st.bon ~= nil then st.bon.mahnMonat = monat end
     HW.log(B.ID, string.format("Hof %d: Mahnstufe %d -> %d (Rueckstand %d, Konto %d ueber der Linie)", farmId, alt, neu, rueck, round(unter)))
     local vertrag = groessterRueck(st)
     local wovon = vertrag ~= nil and tostring(vertrag.name) or ""
@@ -633,7 +640,7 @@ local function leiter(farmId, st, monat, aktiv)
         -- ohne Fahrzeug (Restschuldplan) passt weder "Laufzeit beim Fahrzeug strecken" noch "Fahrzeug abholen"
         local art = mitFahrzeug(farmId, st) ~= nil and "hw_bankv_vz_2_rate" or "hw_bankv_vz_2_plan"
         gemahnt(farmId)
-        V.melde(farmId, st, rueck > 0 and { key = art, { geld = rueck }, satz } or { key = "hw_bankv_vz_2_konto", satz },
+        V.meldeLaut(farmId, st, rueck > 0 and { key = art, { geld = rueck }, satz } or { key = "hw_bankv_vz_2_konto", satz },
             "hw_bankv_s_mahnung")
     elseif neu == 3 then
         if alt < 3 then letzteWarnung(farmId, st, rueck) end
@@ -643,7 +650,7 @@ local function leiter(farmId, st, monat, aktiv)
         local f = mitFahrzeug(farmId, st)
         if alt < 4 then
             gemahnt(farmId)
-            V.melde(farmId, st, f ~= nil and { key = "hw_bankv_vz_4", tostring(f.name), { geld = f.rueck } }
+            V.meldeLaut(farmId, st, f ~= nil and { key = "hw_bankv_vz_4", tostring(f.name), { geld = f.rueck } }
                 or { key = rueck > 0 and "hw_bankv_vz_4_plan" or "hw_bankv_vz_4_konto" }, "hw_bankv_s_pfandkuendigung")
         end
         if f ~= nil then
