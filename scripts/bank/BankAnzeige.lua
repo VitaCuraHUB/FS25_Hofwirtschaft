@@ -426,6 +426,7 @@ local function einstufungZusatz(farmId, st)
     end
     zeilen[#zeilen + 1] = { text = "hw_bank_row_weiter", a = "hw_bank_mittel_" .. B.post.punkt(farmId, st) }
     zeilen[#zeilen + 1] = { text = "hw_bank_row_zaehlt" }
+    for _, z in ipairs(B.akte.zeilenWeg(st)) do zeilen[#zeilen + 1] = z end
     return zeilen
 end
 
@@ -466,8 +467,14 @@ function B.registerAnzeige()
             { name = "dispo_halbieren", titel = "hw_bank_btn_dispo_halbieren", folge = "hw_bank_folge_dispo_weniger", aus = ausHalbieren, recht = geld, args = argsDispo },
             { name = "dispo_kuendigen", titel = "hw_bank_btn_dispo_kuendigen", folge = "hw_bank_folge_dispo_weniger", aus = ausOhneDispo, recht = geld, args = argsDispo },
             { name = "fz_rueckstand", titel = "hw_bank_btn_rueckstand_alle", folge = "hw_bank_folge_rueckstand", aus = ausRueckstand, recht = geld } } })
+    -- solange ein Hof waehlen kann, steht das Startpaket als eigene Gruppe ganz oben (dazu ein Hinweis in der
+    -- Uebersicht); nach der Wahl steht der Stand wieder an seinem Platz
+    HW.menu.registerSection(B.ID, { key = "bank:startpaket", reiter = "bank", titel = "hw_bank_gr_titel", reihenfolge = 1,
+        gruppe = "hw_bank_gr_titel", rows = function(farmId) return B.darlehen.zeilenWahl(farmId) end, actions = {} })
+    HW.menu.registerSection(B.ID, { key = "bank:startpaket_hinweis", reiter = "uebersicht", titel = "hw_bank_gr_titel",
+        rows = function(farmId) return B.darlehen.zeilenHinweis(farmId) end, actions = {} })
     HW.menu.registerSection(B.ID, { key = "bank:gruender", reiter = "bank", titel = "hw_bank_gr_titel", reihenfolge = 15,
-        rows = function(farmId) return B.darlehen.zeilen(farmId) end, actions = {} })
+        rows = function(farmId) return B.darlehen.zeilenStand(farmId) end, actions = {} })
     HW.menu.registerSection(B.ID, { key = "bank:post", reiter = "bank", titel = "hw_bank_titel_post", beschreibung = "hw_bank_text_post",
         reihenfolge = 20, rows = function(farmId) return B.post.zeilen(farmId) end, actions = {} })
     HW.menu.registerSection(B.ID, { key = "bank:historie", reiter = "bank", titel = "hw_bank_titel_historie",

@@ -345,6 +345,7 @@ function B.onSave(xml, key)
         B.akte.save(xml, k, st)
         -- Wunschmaschine (BankWunsch.lua)
         if B.wunsch ~= nil then B.wunsch.save(xml, k, st) end
+        if B.ziel ~= nil then B.ziel.save(xml, k, st) end
         if st.gruend ~= nil then
             setXMLInt(xml, k .. ".gruender#ab", st.gruend.ab)
             setXMLInt(xml, k .. ".gruender#aktiv", st.gruend.aktiv)
@@ -440,6 +441,7 @@ function B.onLoad(xml, key, version)
             B.finanz.load(xml, k .. ".fahrzeuge", st)
             B.akte.load(xml, k, st)
             if B.wunsch ~= nil then B.wunsch.load(xml, k, st) end      -- Wunschmaschine
+            if B.ziel ~= nil then B.ziel.load(xml, k, st) end
             local ab = getXMLInt(xml, k .. ".gruender#ab")
             if ab ~= nil then       -- fehlt bei Hoefen aus aelteren Staenden: sie werden nie nachtraeglich Gruender
                 st.gruend = { ab = ab, aktiv = getXMLInt(xml, k .. ".gruender#aktiv") or 0,

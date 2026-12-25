@@ -404,8 +404,8 @@
         <text name="hw_bank_gr_s_willkommen" text="Neuer Hof: Die Bank bietet euch ein Startpaket an. Ihr findet es unter Hofwirtschaft, Bank und Verträge."/>
         <text name="hw_bank_gr_s_wahl" text="Startpaket: noch %d Monate wählbar (Hofwirtschaft, Bank und Verträge)."/>
         <text name="hw_bank_gr_s_wahl_1" text="Startpaket: nur noch %d Monat wählbar (Hofwirtschaft, Bank und Verträge)."/>
-        <text name="hw_bank_gr_hinweis" text="Neuer Hof: noch %s Monate könnt ihr ein Startpaket wählen. Es steht unten auf dieser Seite."/>
-        <text name="hw_bank_gr_hinweis_1" text="Neuer Hof: noch %s Monat könnt ihr ein Startpaket wählen. Es steht unten auf dieser Seite."/>
+        <text name="hw_bank_gr_hinweis" text="Neuer Hof: noch %s Monate könnt ihr ein Startpaket wählen. Es steht ganz oben in der Liste."/>
+        <text name="hw_bank_gr_hinweis_1" text="Neuer Hof: noch %s Monat könnt ihr ein Startpaket wählen. Es steht ganz oben in der Liste."/>
         <text name="hw_bank_gr_k_tiere_COW" text="Kühe"/>
         <text name="hw_bank_gr_s_tiere_COW" text="%s Kühe"/>
         <text name="hw_bank_gr_k_staelle_COW" text="Kuhställe"/>
@@ -554,8 +554,8 @@
         <text name="hw_bank_gr_mutr_stammkunde" text="bei %s / %s / %s Kunden Stammkunde werden"/>
         <text name="hw_bank_gr_mutz_stammkunde" text="Stammkunde bei %s Kunden"/>
         <text name="hw_bank_gr_mut_losglueck" text="Losglück"/>
-        <text name="hw_bank_gr_mutr_losglueck" text="%s / %s / %s Lose erfüllen"/>
-        <text name="hw_bank_gr_mutz_losglueck" text="Losglück: %s Lose erfüllen"/>
+        <text name="hw_bank_gr_mutr_losglueck" text="%s / %s / %s Festpreise voll liefern"/>
+        <text name="hw_bank_gr_mutz_losglueck" text="Losglück: %s Festpreise voll liefern"/>
         <text name="hw_bank_gr_mut_bunterAcker" text="Bunter Acker"/>
         <text name="hw_bank_gr_mutr_bunterAcker" text="%s / %s / %s verschiedene Feldfrüchte verkaufen, von jeder mindestens 10.000 Liter"/>
         <text name="hw_bank_gr_mutz_bunterAcker" text="Bunter Acker: %s verschiedene Feldfrüchte"/>
@@ -678,9 +678,8 @@
         <text name="hw_bank_wunsch_titel" text="Wunschmaschine"/>
         <text name="hw_bank_wunsch_zeile" text="Eure Wunschmaschine: %s, %s."/>
         <text name="hw_bank_wunsch_bank" text="Die Bank sagt: %s."/>
-        <text name="hw_bank_wunsch_stand_weit" text="noch weit weg"/>
         <text name="hw_bank_wunsch_stand_nah" text="bald in Reichweite"/>
-        <text name="hw_bank_wunsch_stand_geht" text="jetzt möglich"/>
+        <text name="hw_bank_wunsch_stand_geht" text="jetzt machbar"/>
         <text name="hw_bank_wunsch_machbar" text="Anzahlung ab %s, Rate etwa %s im Monat."/>
         <text name="hw_bank_wunsch_fehlt" text="Es fehlt nur noch das Geld für die Anzahlung: %s."/>
         <text name="hw_bank_wunsch_hilft" text="Das hilft: %s."/>
@@ -704,5 +703,63 @@
         <text name="hw_bank_wunsch_mittel_gruenderjahr" text="das erste Jahr abwarten: bis dahin geht nur Darlehen oder Maschine auf Raten"/>
         <text name="hw_bank_mittel_zweck" text="das restliche Bau-Darlehen verbauen oder zurückzahlen"/>
         <text name="hw_bank_grund_zweck" text="ein Teil des Bau-Darlehens ist nicht verbaut"/>
+        <text name="hw_bank_gr_ueber" text="Startpaket: noch %d Monate wählbar"/>
+        <text name="hw_bank_gr_ueber_1" text="Startpaket: noch %d Monat wählbar"/>
+        <text name="hw_bank_gr_ueber_weg" text="So kommt ihr hin: oben auf den Reiter „Bank und Verträge“. Das Startpaket steht dort ganz oben in der Liste."/>
+        <text name="hw_bank_gr_post_zweit" text="Sie liegen zur Halbzeit mit allen Versprechen auf Kurs. Deshalb dürfen Sie einmal ein zweites kleines Gerät auf Raten kaufen, auch wenn das erste noch läuft. Wie beim kleinen Geschäft gilt: mindestens %d %% anzahlen, höchstens %s Kredit."/>
+        <text name="hw_bank_gr_msg_zweit" text="Halbzeit auf Kurs: Die Bank erlaubt euch einmal ein zweites kleines Gerät auf Raten."/>
+        <text name="hw_bank_k_weg" text="Bis zur nächsten Stufe"/>
+        <text name="hw_bank_weg_einnahmen" text="Einnahmen im Jahr"/>
+        <text name="hw_bank_weg_zeit" text="Zeit als Kunde"/>
+        <text name="hw_bank_weg_finanzierung" text="Eine Finanzierung ganz abbezahlt"/>
+        <text name="hw_bank_weg_konto" text="Konto im Plus halten"/>
+        <text name="hw_bank_weg_kosten" text="Einnahmen decken die Kosten"/>
+        <text name="hw_bank_weg_eindruck" text="Gesamteindruck"/>
+        <text name="hw_bank_weg_raten" text="Pünktliche Raten"/>
+        <text name="hw_bank_weg_anfang" text="am Anfang"/>
+        <text name="hw_bank_weg_halb" text="auf halbem Weg"/>
+        <text name="hw_bank_weg_fast" text="fast geschafft"/>
+        <text name="hw_bank_weg_geschafft" text="geschafft"/>
+        <text name="hw_bank_weg_monat" text="noch %d Monat"/>
+        <text name="hw_bank_weg_monate" text="noch %d Monate"/>
+        <text name="hw_bank_row_top_fehlt" text="Für „ausgezeichnet“ will die Bank sehen, dass ihr eine Finanzierung ganz abbezahlt habt (mit mindestens %d Raten)."/>
+        <text name="hw_bank_wunsch_stand_anfang" text="am Anfang"/>
+        <text name="hw_bank_wunsch_stand_weg" text="auf dem Weg"/>
+        <text name="hw_bank_wunsch_stand_halb" text="auf halbem Weg"/>
+        <text name="hw_bank_wunsch_msg_weiter" text="Eure Wunschmaschine %s: Die Bank sagt jetzt „%s“."/>
+        <text name="hw_bank_ziel_titel" text="Jahresziel"/>
+        <text name="hw_bank_ziel_frage" text="Wollt ihr euch für dieses Jahr ein Ziel setzen? Es ist freiwillig."/>
+        <text name="hw_bank_ziel_lohn" text="Geschafft: ein Jahr lang etwas weniger Zins auf Finanzierungen und Hofdarlehen. Nicht geschafft: nichts passiert."/>
+        <text name="hw_bank_ziel_fremd" text="Geliehenes Geld und Überweisungen anderer Höfe zählen nicht."/>
+        <text name="hw_bank_ziel_bis" text="Wählen könnt ihr bis %s."/>
+        <text name="hw_bank_ziel_btn" text="Jahresziel wählen"/>
+        <text name="hw_bank_ziel_wahl" text="Welches Ziel?"/>
+        <text name="hw_bank_ziel_folge" text="Ihr wählt ein Ziel für dieses Jahr. Ändern lässt es sich nicht. Schafft ihr es nicht, passiert nichts."/>
+        <text name="hw_bank_ziel_stand" text="Stand"/>
+        <text name="hw_bank_ziel_ende" text="Die Bank prüft es"/>
+        <text name="hw_bank_ziel_bonus" text="Jahresziel geschafft: weniger Zins bis %s. Bisher gutgeschrieben: %s."/>
+        <text name="hw_bank_ziel_n_mehr" text="Mehr einnehmen"/>
+        <text name="hw_bank_ziel_n_schulden" text="Schulden senken"/>
+        <text name="hw_bank_ziel_n_ruecklage" text="Rücklage halten"/>
+        <text name="hw_bank_ziel_n_ohneminus" text="Ein Jahr ohne Minus"/>
+        <text name="hw_bank_ziel_n_auftraege" text="Aufträge dranbleiben"/>
+        <text name="hw_bank_ziel_s_mehr" text="Mehr einnehmen: mehr als im Jahr davor."/>
+        <text name="hw_bank_ziel_s_schulden" text="Schulden senken: am Ende höchstens %s, und nicht erst kurz vor Schluss."/>
+        <text name="hw_bank_ziel_s_ruecklage" text="Rücklage: ab dem vierten Monat immer mindestens %s als Festgeld."/>
+        <text name="hw_bank_ziel_s_ohneminus" text="Ein Jahr ohne Minus: das Konto nie unter null."/>
+        <text name="hw_bank_ziel_s_auftraege" text="Aufträge: in mindestens 6 Monaten Geld damit verdienen."/>
+        <text name="hw_bank_ziel_w_erreicht" text="schon erreicht"/>
+        <text name="hw_bank_ziel_w_offen" text="noch nicht erreicht"/>
+        <text name="hw_bank_ziel_w_gut" text="läuft gut"/>
+        <text name="hw_bank_ziel_w_festgeld" text="es fehlt noch Festgeld"/>
+        <text name="hw_bank_ziel_w_vorbei" text="dieses Jahr nicht mehr zu schaffen"/>
+        <text name="hw_bank_ziel_recht" text="Dafür braucht ihr im Hof das Recht, Geld zu verwalten."/>
+        <text name="hw_bank_ziel_msg_frage" text="Die Bank schlägt ein Jahresziel vor. Ihr findet es unter „Bank und Verträge“."/>
+        <text name="hw_bank_ziel_msg_gewaehlt" text="Euer Jahresziel: %s."/>
+        <text name="hw_bank_ziel_msg_ja" text="Jahresziel geschafft. Die Bank verlangt ein Jahr lang etwas weniger Zins."/>
+        <text name="hw_bank_ziel_msg_nein" text="Jahresziel nicht geschafft. Es passiert nichts weiter."/>
+        <text name="hw_bank_post_ziel_frage" text="Für dieses Jahr schlagen wir Ihnen ein Ziel vor. Sie finden die Vorschläge unter „Jahresziel“. Die Teilnahme ist freiwillig."/>
+        <text name="hw_bank_post_ziel_ja" text="Glückwunsch, Sie haben Ihr Jahresziel „%s“ erreicht. Bis %s schreiben wir Ihnen jeden Monat einen Teil der Zinsen auf Finanzierungen und Hofdarlehen gut."/>
+        <text name="hw_bank_post_ziel_nein" text="Ihr Jahresziel „%s“ haben Sie diesmal nicht erreicht. Für Sie ändert sich nichts."/>
     </texts>
 </l10n>

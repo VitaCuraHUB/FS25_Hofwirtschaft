@@ -53,7 +53,7 @@ preisMax = 0
 local conn = Stub.newConnection(1, false)
 T.ok(setzen({ xml = XML, cfg = {}, preis = 100000 }, conn), "gemerkt")
 T.eq(st.wunsch.xml, XML, "Fahrzeug"); T.eq(st.wunsch.name, "Testtraktor", "Name aus dem Laden"); T.eq(st.wunsch.preis, 100000, "Preis des Servers")
-T.eq(st.wunsch.stand, "weit", "noch weit weg"); T.eq(meldungen(conn, "hw_bank_wunsch_msg_gemerkt"), 1, "Meldung: gemerkt")
+T.eq(st.wunsch.stand, "anfang", "am Anfang"); T.eq(meldungen(conn, "hw_bank_wunsch_msg_gemerkt"), 1, "Meldung: gemerkt")
 for _, g in ipairs(gefragt) do T.ok(g.pct <= 30 and g.monate == 84, "bis 30 % Anzahlung, laengste erlaubte Laufzeit") end
 T.ok(not setzen({ xml = XML, preis = 1 }, conn), "gezeigter Preis weicht ab: nicht gemerkt")
 T.ok(setzen({ xml = XML2, preis = 200000 }, conn), "ein neuer Wunsch ueberschreibt den alten")
@@ -89,7 +89,7 @@ local conn2 = Stub.newConnection(1, false)
 setzen({ xml = XML }, conn)
 local z = W.zeilen(1)
 T.eq(z[1].aktion, "wunsch_weg", "Knopf 'Wunsch streichen'"); T.eq(z[1].a, "Testtraktor", "Zeile nennt die Maschine"); T.eq(z[1].b, 100000, "und den Preis")
-T.eq(z[2].a, "hw_bank_wunsch_stand_weit", "noch weit weg"); T.eq(z[3].a, "hw_bank_mittel_einnahmen", "was hilft")
+T.eq(z[2].a, "hw_bank_wunsch_stand_anfang", "am Anfang"); T.eq(z[3].a, "hw_bank_mittel_einnahmen", "was hilft")
 preisMax = 70000
 Stub.nextMonth(1)
 T.eq(st.wunsch.stand, "nah", "eine Preisklasse darunter ginge"); T.eq(briefe("hw_bank_post_wunsch_nah"), 1, "Satz in der Bankpost")
@@ -137,7 +137,7 @@ T.eq(st.wunsch.stand, "geht", "machbar: sofort Brief")
 T.eq(briefe("hw_bank_post_wunsch_geht"), 1, "Brief schon beim Merken")
 g_storeManager.items[XML].price = 250000
 Stub.nextMonth(1)
-T.eq(st.wunsch.preis, 250000, "neuer Preis"); T.eq(st.wunsch.stand, "weit", "und neuer Stand")
+T.eq(st.wunsch.preis, 250000, "neuer Preis"); T.eq(st.wunsch.stand, "weg", "und neuer Stand (auf dem Weg: ein Drittel ginge)")
 
 -- mit den echten Regeln: ein starker Hof kann, ein Hof ohne Einnahmen nicht
 setup()
@@ -149,7 +149,7 @@ setup()
 Bank.kunde(1, 0, 1)
 f1.money = 1000
 setzen({ xml = XML2 }, conn)
-T.eq(st.wunsch.stand, "weit", "ohne Einnahmen: weit weg (echte Regeln)")
+T.eq(st.wunsch.stand, "anfang", "ohne Einnahmen: am Anfang (echte Regeln)")
 T.ok(string.find(W.zeilen(1)[3].a, "^hw_bank_") ~= nil, "ein Satz, was hilft: " .. tostring(W.zeilen(1)[3].a))
 
 -- ------------------------------------------------------------------ Kauf erfuellt den Wunsch

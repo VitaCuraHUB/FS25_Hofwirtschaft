@@ -1,7 +1,8 @@
 -- FS25_Hofwirtschaft - Bank: die Wunschmaschine (ab 1.2.0). Ein Hof merkt genau EINE neue Maschine vor; die Bank sagt in
 -- Worten, wie weit er davon entfernt ist, und meldet sich, sobald es geht. Kein Sparkonto, keine Prozente, keine Punkte.
---   st.wunsch = { xml (Netz-Schreibweise), name, preis, cfg, wer, monat, stand = "weit"|"nah"|"geht", gemeldet,
---                 nahGemeldet, ohne (Monate ohne "geht"), weit (Monate "weit"), grund, anz, rate }
+--   st.wunsch = { xml (Netz-Schreibweise), name, preis, cfg, wer, monat,
+--                 stand = "anfang"|"weg"|"halb"|"nah"|"geht", told (hoechstes schon gesagtes Wort, 1..5),
+--                 meldMonat (letzte Meldung), unter (Monate unter told), grund, anz, rate }
 -- Entscheiden und melden nur auf dem Server. Geprueft wird beim Merken und an jedem Monatswechsel (nach der Einstufung).
 -- Spieltests: Pruefbefehle 137 bis 175, 495 bis 622, 649 bis 659 und 701 bis 710 (Dedicated Server und Bild); mit echtem zweiten PC noch offen.
 
@@ -12,8 +13,20 @@ local W = {}
 B.wunsch = W
 
 local ANZ_MAX = 30          -- bis zu so viel Prozent Anzahlung rechnet die Bank beim Wunsch
-local KLEINER = 0.7         -- "eine Preisklasse darunter"
-local ERNEUT = 3            -- so viele Monate nicht machbar / weit, dann darf wieder gemeldet werden
+-- so viel Prozent des Wunschpreises sagt die Bank heute schon zu -> Wort
+local KLEINER = { { 0.7, "nah" }, { 0.5, "halb" }, { 0.3, "weg" } }
+local RANG = { anfang = 1, weg = 2, halb = 3, nah = 4, geht = 5 }
+local ABSTAND = 2           -- nie oefter als alle so viele Monate eine Meldung
+local ERNEUT = 3            -- so viele Monate unter dem Gesagten, dann darf es wieder gemeldet werden
+
+-- alte Spielstaende (weit / nah / geht, gemeldet, nahGemeldet)
+local function uebersetzen(w)
+    if RANG[w.stand] == nil then w.stand = "anfang" end
+    if tonumber(w.told) == nil then
+        w.told = w.gemeldet and RANG.geht or (w.nahGemeldet and RANG.nah or RANG[w.stand])
+    end
+    w.gemeldet, w.nahGemeldet, w.ohne, w.weit = nil, nil, nil, nil
+end
 
 local function round(x) return math.floor((tonumber(x) or 0) + 0.5) end
 
@@ -60,7 +73,7 @@ end
 
 -- liefert stand, { grund, anz, rate }
 function W.lage(farmId, st, fzg)
-    if B.gruender.nurEins(farmId, st, "fz") then return "weit", { grund = "gruenderjahr" } end
+    if B.gruender.nurEins(farmId, st, "fz") then return "anfang", { grund = "gruenderjahr" } end
     local monate = laengste(farmId, st)
     local r, letzte = zusage(farmId, st, fzg, monate)
     if r ~= nil then
@@ -69,11 +82,13 @@ function W.lage(farmId, st, fzg)
         return "nah", { grund = "anzahlung", anz = round(B.finanz.sofort(r, fzg.preis)) }
     end
     local grund = letzte ~= nil and (letzte.gruende[1] or (letzte.art == "gegen" and "gegen")) or nil
-    local klein = {}
-    for k, v in pairs(fzg) do klein[k] = v end
-    klein.preis, klein.wert = round(fzg.preis * KLEINER), round(fzg.wert * KLEINER)
-    if zusage(farmId, st, klein, monate) ~= nil then return "nah", { grund = grund } end
-    return "weit", { grund = grund }
+    for _, stufe in ipairs(KLEINER) do
+        local klein = {}
+        for k, v in pairs(fzg) do klein[k] = v end
+        klein.preis, klein.wert = round(fzg.preis * stufe[1]), round(fzg.wert * stufe[1])
+        if zusage(farmId, st, klein, monate) ~= nil then return stufe[2], { grund = grund } end
+    end
+    return "anfang", { grund = grund }
 end
 
 local function melden(farmId, st, art, ...)
@@ -81,30 +96,30 @@ local function melden(farmId, st, art, ...)
     HW.notify(farmId, "hinweis", "hw_bank_wunsch_msg_" .. art, ...)
 end
 
--- neu bewerten und bei einem Wechsel melden. beimMerken = der Spieler hat den Wunsch gerade erst gesetzt.
+-- neu bewerten; gemeldet wird nur, wenn es ein Wort weiter geht als schon gesagt, hoechstens alle ABSTAND Monate
+-- (rueckwaerts nie). beimMerken = der Spieler hat den Wunsch gerade erst gesetzt: die Seite sagt es ihm selbst.
 local function bewerte(farmId, st, fzg, beimMerken)
     local w = st.wunsch
-    local alt = w.stand
+    uebersetzen(w)
     local stand, info = W.lage(farmId, st, fzg)
     w.stand, w.preis, w.grund, w.anz, w.rate = stand, fzg.preis, info.grund, info.anz, info.rate
-    if not beimMerken then
-        w.ohne = stand == "geht" and 0 or (w.ohne or 0) + 1
-        w.weit = stand == "weit" and (w.weit or 0) + 1 or 0
-        if w.ohne >= ERNEUT then w.gemeldet = nil end
-        if w.weit >= ERNEUT then w.nahGemeldet = nil end
+    local rang, monat = RANG[stand], HW.month()
+    if beimMerken then
+        w.told, w.unter = rang, 0
+        if stand ~= "geht" then return stand end
+    else
+        w.unter = rang < w.told and (w.unter or 0) + 1 or 0
+        if w.unter >= ERNEUT then w.told, w.unter = rang, 0 end
+        if rang <= w.told or (w.meldMonat ~= nil and monat - w.meldMonat < ABSTAND) then return stand end
+        w.told = rang
     end
+    w.meldMonat = monat
     if stand == "geht" then
-        if not w.gemeldet then
-            w.gemeldet, w.ohne = true, 0
-            melden(farmId, st, "geht", w.name, { geld = w.anz }, { geld = w.rate })
-        end
+        melden(farmId, st, "geht", w.name, { geld = w.anz }, { geld = w.rate })
     elseif stand == "nah" then
-        if beimMerken then
-            w.nahGemeldet = true        -- die Seite sagt es ihm gerade selbst
-        elseif alt == "weit" and not w.nahGemeldet and not w.gemeldet then
-            w.nahGemeldet = true
-            melden(farmId, st, "nah", w.name)
-        end
+        melden(farmId, st, "nah", w.name)
+    else
+        HW.notify(farmId, "hinweis", "hw_bank_wunsch_msg_weiter", w.name, "hw_bank_wunsch_stand_" .. stand)
     end
     return stand
 end
@@ -152,7 +167,7 @@ function W.setzen(farmId, args, connection)
     local st = B.hof(farmId)
     local name = tostring(fzg.item.name or fzg.xml)
     st.wunsch = { xml = HW.vehicles.netFilename(fzg.item.xmlFilename or fzg.xml), name = name, preis = fzg.preis, cfg = fzg.cfg,
-        wer = (HW.net.userOf(connection)), monat = HW.month(), stand = "weit" }
+        wer = (HW.net.userOf(connection)), monat = HW.month(), stand = "anfang", told = 1 }
     HW.notify(farmId, "hinweis", "hw_bank_wunsch_msg_gemerkt", name)
     local ok, err = pcall(bewerte, farmId, st, fzg, true)
     if not ok then HW.warnOnce("wunsch", "Bank: Wunschmaschine nicht bewertbar: " .. tostring(err)) end
@@ -205,10 +220,11 @@ function W.zeilen(farmId)
     local st = B.farms[farmId]
     local w = st ~= nil and st.wunsch or nil
     if w == nil then return {} end
+    uebersetzen(w)
     local zeilen = {
         { text = "hw_bank_wunsch_zeile", a = w.name, b = round(w.preis), aktion = "wunsch_weg", aktionTitel = "hw_bank_wunsch_btn_weg",
             args = { xml = w.xml }, recht = "BUY_VEHICLE" },
-        { text = "hw_bank_wunsch_bank", a = "hw_bank_wunsch_stand_" .. (w.stand or "weit"), stil = w.stand == "geht" and "ok" or nil },
+        { text = "hw_bank_wunsch_bank", a = "hw_bank_wunsch_stand_" .. w.stand, stil = w.stand == "geht" and "ok" or nil },
     }
     if w.stand == "geht" then
         zeilen[#zeilen + 1] = { text = "hw_bank_wunsch_machbar", a = round(w.anz), b = round(w.rate) }
@@ -230,6 +246,7 @@ function W.load(xml, key, st)
     local text = getXMLString(xml, key .. "#wunsch")
     local w = type(text) == "string" and text ~= "" and HW.codec.decode(text) or nil
     st.wunsch = type(w) == "table" and type(w.xml) == "string" and type(w.name) == "string" and w or nil
+    if st.wunsch ~= nil then uebersetzen(st.wunsch) end
 end
 
 -- ------------------------------------------------------------------ Anmeldung

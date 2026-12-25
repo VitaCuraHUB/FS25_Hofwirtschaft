@@ -47,6 +47,8 @@ Q.P = {
     vertragMinus = 2, vertragMax = 8,
     ruecklageTeiler = 3, ruecklageBasis = 2000, ruecklageMax = 5,
     hkSchritt = 5, hkVerlaufMax = 5,        -- Punkte, nicht mit hkMax (Kreditbetrag in Euro) verwechseln
+    -- Jahresziel (BankZiel.lua): so viele Zinspunkte weniger, ein Jahr lang; bei "ausgezeichnet" etwas mehr
+    zielZins = 0.25, zielZinsTop = 0.4,
     abschlussAmt = 2, abschlussKanzlei = 3, gewinnPlus = 3, gewinnMinus = 3, steuerOffen = 2,
     stetig9 = 2, stetig6 = 1,
     gespraech = 2, gespraechFrist = 12, gespraechOhneRueck = 50,     -- frueh reden (ohne Rueckstand) kostet halb so viel
@@ -495,6 +497,7 @@ end
 --   R                Ruecklage (Q.ruecklage), dispo (Rahmen)
 --   umsatz, q        Jahresumsatz und Gewinnquote
 --   maschinen        laufende Maschinenfinanzierungen und Restschuldplaene (ohne Startpaket und Strafen)
+--   zweites          Startpaket-Belohnung: EINMAL ein zweites kleines Geschaeft, auch wenn das erste noch laeuft
 --   schulden         alle Schulden des Hofs heute (nil = Gesamtschulden-Deckel nicht pruefen)
 --   maschSchulden    davon Maschinen auf Raten und Restschuldplaene;  deckelStufe = Stufe fuer die Deckel (nil = stufe)
 --   zweckfremd       nicht verbautes Bau-Darlehen nach Ablauf der Frist (Euro): solange keine neue Maschine
@@ -555,12 +558,14 @@ function Q.pruefe(a, p)
     if v.betrag > p.fzMax then return antwort("nein", v, { gruende = { "max" } }) end
     -- Fruehphase: solange die Einnahmen den Deckel nicht aufheben, laeuft nur EINE Maschine zur Zeit (auch beim
     -- kleinen Geschaeft)
+    local nurKlein = false
     if stufe >= 1 and deckelMax ~= nil and (a.maschinen or 0) >= 1 and not p.mehrereMaschinen then
-        return antwort("nein", v, { gruende = { "eins" } })
+        if not (a.zweites and a.maschinen == 1) then return antwort("nein", v, { gruende = { "eins" } }) end
+        nurKlein = true     -- nur als kleines Geschaeft, mit dessen Regeln und Deckeln
     end
 
     -- normale Pruefung
-    if stufe >= 1 and a.pct >= anzMin and a.monate <= lzMax and not v.deckel and not v.schulden then
+    if not nurKlein and stufe >= 1 and a.pct >= anzMin and a.monate <= lzMax and not v.deckel and not v.schulden then
         if v.A <= grenze then return antwort("zusage", v) end
         if v.A <= grenze + zuschlag then return antwort("zusage", v, { kulanz = true }) end
     end
@@ -575,11 +580,11 @@ function Q.pruefe(a, p)
         return w.pct >= p.auswegAnzahlung and w.betrag >= p.fzMin and w.betrag <= p.auswegKreditMax and (a.mahnStufe or 0) <= 1
             and w.monate <= lzMax and wertReicht(w)
     end
-    if alsAusweg(v) and (a.auswegZahl or 0) < p.auswegJahr then return antwort("zusage", v, { ausweg = true }) end
+    if alsAusweg(v) and (a.auswegZahl or 0) < p.auswegJahr then return antwort("zusage", v, { ausweg = true, zweites = nurKlein }) end
 
     -- Gegenangebot suchen: erst mehr Anzahlung bei der gewaehlten Laufzeit, dann die laengste erlaubte Laufzeit
     local treffer = nil
-    if stufe >= 1 then
+    if stufe >= 1 and not nurKlein then
         local function suche(monate, abPct)
             for _, pct in ipairs(a.anzahlungen or {}) do
                 if treffer == nil and pct >= abPct and not (pct == a.pct and monate == a.monate) then
@@ -635,7 +640,7 @@ function Q.pruefe(a, p)
             end
             if w ~= nil and w.betrag <= p.auswegKreditMax then
                 if frei then
-                    if w.pct == a.pct and w.monate == a.monate then return antwort("zusage", w, { ausweg = true }) end
+                    if w.pct == a.pct and w.monate == a.monate then return antwort("zusage", w, { ausweg = true, zweites = nurKlein }) end
                     return antwort("gegen", w, { ausweg = true })
                 end
                 auswegVerbraucht = true
@@ -643,6 +648,10 @@ function Q.pruefe(a, p)
                 auswegGross = true      -- das kleine Geschaeft gaebe es, aber das Geraet ist dafuer zu teuer
             end
         end
+    end
+
+    if nurKlein then
+        return antwort("nein", v, { gruende = { auswegVerbraucht and "ausweg" or "eins" } })
     end
 
     -- Ablehnung mit hoechstens zwei Gruenden

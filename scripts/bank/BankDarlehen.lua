@@ -322,6 +322,36 @@ local function nachfristBeginn(farmId, st, d, e)
     HW.notify(farmId, "fenster", "hw_bank_gr_nachfrist", e.nachfrist.monate)
 end
 
+-- Halbzeit: alle Versprechen geschafft oder auf Kurs (dieselben Woerter wie auf der Seite)
+function D.aufKurs(farmId, st, d, e)
+    for _, k in ipairs(e.k) do
+        local ist, soll = D.kritStand(farmId, st, d, e, k)
+        local wort = D.wort(d, e, k, ist, soll)
+        if wort ~= "hw_bank_gr_w_geschafft" and wort ~= "hw_bank_gr_w_kurs" then return false end
+    end
+    return #e.k > 0
+end
+
+-- d.zweit: 1 = ein zweites kleines Geraet auf Raten ist erlaubt, 2 = genutzt
+function D.zweitesKlein(st)
+    local d = darlehenVon(st)
+    return d ~= nil and d.zweit == 1 and d.stand ~= "insolvent"
+end
+
+function D.zweitesGenutzt(st)
+    local d = darlehenVon(st)
+    if d ~= nil and d.zweit == 1 then d.zweit = 2 end
+end
+
+local function halbzeitBelohnung(farmId, st, d, e)
+    if d.zweit ~= nil or e.s ~= "offen" or not D.aufKurs(farmId, st, d, e) then return end
+    d.zweit = 1
+    local p = B.akte.p()
+    B.post.brief(farmId, st, { key = "hw_bank_gr_post_zweit", p.auswegAnzahlung, { geld = p.auswegKreditMax } })
+    HW.notify(farmId, "hinweis", "hw_bank_gr_msg_zweit")
+    HW.log(B.ID, string.format("Hof %d: Startpaket zur Halbzeit auf Kurs - einmal ein zweites kleines Geraet erlaubt", farmId))
+end
+
 -- jetzt = abrechnen, auch ohne Nachfrist (Hoechstdauer)
 local function etappe(farmId, st, d, e, aktiv, jetzt)
     local alle, tief = D.etappeStand(farmId, st, d, e)
@@ -353,6 +383,7 @@ local function etappe(farmId, st, d, e, aktiv, jetzt)
             B.post.brief(farmId, st, brief)
             HW.sammel(farmId, "hw_bank_gr_s_erinnerung", rest)
         end
+        if halb then halbzeitBelohnung(farmId, st, d, e) end
     end
 end
 

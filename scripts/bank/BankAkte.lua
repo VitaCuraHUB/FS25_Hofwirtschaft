@@ -513,6 +513,8 @@ function A.zutrauen(farmId, st, mgr, b, l, p)
     local q = l.q
     local stufe = b.stufe or 1
     if stufe >= 1 and (l.maschinen or 0) >= 1 and Q.deckelMax(l.umsatz, q, p) ~= nil and not p.mehrereMaschinen then
+        -- mit der Halbzeit-Belohnung des Startpakets geht noch ein kleines Geraet
+        if l.maschinen == 1 and B.darlehen ~= nil and B.darlehen.zweitesKlein(st) then return 0 end
         return A.ZUTRAUEN.eins
     end
     local pct = math.max(30, p.anzMin[stufe + 1])
@@ -539,6 +541,79 @@ function A.deckelStufe(b)
     local s = b.stufe or 1
     if s > 1 and b.schwach then s = s - 1 end
     return s
+end
+
+-- ------------------------------------------------------------------ Bis zur naechsten Stufe
+
+local function standWort(anteil)
+    if anteil >= 0.75 then return "hw_bank_weg_fast" end
+    if anteil >= 0.4 then return "hw_bank_weg_halb" end
+    return "hw_bank_weg_anfang"
+end
+
+local WEG_MAX = 4
+
+-- Was fehlt zur naechsten Stufe? Jede Bedingung prueft Q.noteRoh selbst (alles andere auf "erfuellt" gesetzt), damit
+-- die Anzeige nie etwas anderes sagt als die Berechnung. l = A.lage, minus = Minusmonate. Liefert Liste { k, w } mit
+-- hoechstens WEG_MAX Zeilen oder nil (beste Stufe).
+function A.weg(st, b, l, p, minus, kostenUeber)
+    local s = (b.stufe or 1) + 1
+    if s > 4 then return nil end
+    local function reicht(n, alter, zahl, lage) return Q.noteRoh(n, alter, zahl, p, lage) >= s end
+    local zeilen = {}
+    local function zeile(k, erfuellt, anteil, wort)
+        zeilen[#zeilen + 1] = { k = k, ok = erfuellt or nil,
+            w = erfuellt and "hw_bank_weg_geschafft" or wort or standWort(anteil or 0) }
+    end
+    -- Einnahmen (nach einem Abstieg wegen zu wenig Einnahmen muessen sie erst wieder steigen)
+    local min = ({ [2] = p.minSolide, [3] = p.minGut, [4] = p.minTop })[s]
+    local tal = b.tal ~= nil and math.max(b.tal.umsatz, 12000) * p.talErholung / 100 or nil
+    if min ~= nil or tal ~= nil then
+        local soll = math.max(min or 0, tal or 0)
+        zeile("einnahmen", tal == nil and reicht(100, 100000, 100000, { umsatz = l.umsatz, stufe = b.stufe }), l.umsatz / math.max(1, soll))
+    end
+    local alter = p.alter[s + 1] or 0
+    if alter > 0 then
+        local rest = math.max(0, alter - (b.alter or 0))
+        zeile("zeit", reicht(100, b.alter, 100000), nil, { key = rest == 1 and "hw_bank_weg_monat" or "hw_bank_weg_monate", rest })
+    end
+    if not reicht(100, 100000, 0) or (s == 4 and (p.topBraucht or 0) > 0) then
+        zeile("finanzierung", reicht(100, 100000, beendetZahl(b, p)), 0)
+    end
+    local kontoOk = reicht(100, 100000, 100000, { kontoMinus = minus })
+    if not kontoOk or s >= 3 then
+        local zuViel = minus - (p.kontoSperre - 1)
+        zeile("konto", kontoOk, zuViel <= 2 and 0.75 or (zuViel <= 4 and 0.5 or 0))
+    end
+    if not reicht(100, 100000, 100000, { kostenUeber = kostenUeber, kostenLang = (b.kostenLang or 0) >= p.kostenLang }) then
+        zeile("kosten", false, 0)
+    end
+    -- der Gesamteindruck (die Punkte): nur, solange er noch nicht reicht
+    if not reicht(b.n, 100000, 100000) then
+        local von, bis = p.schwellen[s], p.schwellen[s + 1]
+        zeile("eindruck", false, (b.n - von) / math.max(1, bis - von))
+        local voll = p.serieMax / math.max(0.01, p.seriePlus)
+        if A.sperre(st) then
+            zeile("raten", false, 0)
+        elseif (b.serie or 0) < voll and (l.H > 0 or #(st.fz or {}) > 0) then
+            zeile("raten", false, (b.serie or 0) / voll)
+        end
+    end
+    -- zu viele Zeilen: Erfuelltes faellt zuerst weg, von hinten
+    for i = #zeilen, 1, -1 do
+        if #zeilen > WEG_MAX and zeilen[i].ok then table.remove(zeilen, i) end
+    end
+    while #zeilen > WEG_MAX do table.remove(zeilen) end
+    return zeilen
+end
+
+-- Abschnitt auf der Seite "Einstufung der Bank"
+function A.zeilenWeg(st)
+    local weg = st.bon ~= nil and st.bon.weg or nil
+    if type(weg) ~= "table" or #weg == 0 then return {} end
+    local zeilen = { { text = "hw_bank_k_weg", kopf = true } }
+    for _, z in ipairs(weg) do zeilen[#zeilen + 1] = { text = "hw_bank_weg_" .. z.k, w = z.w, stil = z.ok and "ok" or nil } end
+    return zeilen
 end
 
 -- Punkte, Note, Tendenz, Akte und Hofkredit-Luft neu rechnen. wechsel = am Monatswechsel (nur dann steigt die Note,
@@ -625,6 +700,7 @@ function A.rechne(farmId, st, mgr, monat, wechsel)
         b.tendenz = Q.tendenz(n, b.nReihe[monat - 3])
     end
     b.saetze = A.saetze(f, b, n, A.herkunft(farmId, st))
+    b.weg = B.an("B6") and b.stufe ~= nil and A.weg(st, b, l, p, minus, Q.kostenUeber(akte)) or nil
     local ue, sockel = Q.ueberschuss(l.umsatz, l.q, p)
     local lage = { H = l.H, F = raten, U = ungedeckt, R = l.R, ue = ue, dispo = l.dispo }
     b.hkLuft = A.sperre(st) and 0 or Q.hofkreditLuft(lage, b.stufe, p)
@@ -914,6 +990,12 @@ function A.zeilen(farmId)
     local tendenz, hk = b.tendenz or "haelt", b.hkStatus or "zu"
     zeilen[#zeilen + 1] = { text = "hw_bank_k_einstufung", kopf = true }
     zeilen[#zeilen + 1] = { text = "hw_bank_row_note", a = "hw_bank_note_" .. b.stufe, w = "hw_bank_note_" .. b.stufe, stil = STIL[b.stufe] }
+    if b.stufe == 3 then
+        local p = A.p()
+        if beendetZahl(b, p) < p.topBraucht then
+            zeilen[#zeilen + 1] = { text = { key = "hw_bank_row_top_fehlt", p.tilgMinRaten } }
+        end
+    end
     zeilen[#zeilen + 1] = { text = "hw_bank_row_tendenz", w = "hw_bank_tendenz_" .. tendenz, stil = TENDENZ_STIL[tendenz] }
     zeilen[#zeilen + 1] = { text = "hw_bank_row_hk", w = "hw_bank_w_hk_" .. hk, stil = HK_STIL[hk] }
     -- was jetzt hilft

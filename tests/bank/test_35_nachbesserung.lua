@@ -295,7 +295,7 @@ T.eq(rat("gruenderjahr"), "hw_bank_wunsch_mittel_gruenderjahr", "Gruenderjahr")
 T.eq(rat("zweckfremd"), "hw_bank_mittel_zweck", "Bau-Darlehen")
 B.gruender.nurEins = function() return true end
 local s2, i2 = B.wunsch.lage(1, st, { xml = xml(30000), preis = 30000, wert = 25500, gebraucht = false })
-T.ok(s2 == "weit" and i2.grund == "gruenderjahr", "nur Darlehen oder Maschine")
+T.ok(s2 == "anfang" and i2.grund == "gruenderjahr", "nur Darlehen oder Maschine")
 T.eq(rechne().zutrauen, A.ZUTRAUEN.gruenderjahr, "und kein Preis in der Einstufung")
 
 -- ------------------------------------------------------------------ Statuszeile ohne Vertrag, Anrede

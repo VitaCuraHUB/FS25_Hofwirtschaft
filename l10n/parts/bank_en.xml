@@ -404,8 +404,8 @@
         <text name="hw_bank_gr_s_willkommen" text="New farm: the bank offers you a start package. You find it under Farm economy, Bank and contracts."/>
         <text name="hw_bank_gr_s_wahl" text="Start package: %d months left to choose (Farm economy, Bank and contracts)."/>
         <text name="hw_bank_gr_s_wahl_1" text="Start package: only %d month left to choose (Farm economy, Bank and contracts)."/>
-        <text name="hw_bank_gr_hinweis" text="New farm: you can pick a start package for %s more months. It is at the bottom of this page."/>
-        <text name="hw_bank_gr_hinweis_1" text="New farm: you can pick a start package for %s more month. It is at the bottom of this page."/>
+        <text name="hw_bank_gr_hinweis" text="New farm: you can pick a start package for %s more months. It is at the very top of the list."/>
+        <text name="hw_bank_gr_hinweis_1" text="New farm: you can pick a start package for %s more month. It is at the very top of the list."/>
         <text name="hw_bank_gr_k_tiere_COW" text="Cows"/>
         <text name="hw_bank_gr_s_tiere_COW" text="%s cows"/>
         <text name="hw_bank_gr_k_staelle_COW" text="Cow barns"/>
@@ -554,8 +554,8 @@
         <text name="hw_bank_gr_mutr_stammkunde" text="become a regular with %s / %s / %s customers"/>
         <text name="hw_bank_gr_mutz_stammkunde" text="Regular with %s customers"/>
         <text name="hw_bank_gr_mut_losglueck" text="Lucky lots"/>
-        <text name="hw_bank_gr_mutr_losglueck" text="fill %s / %s / %s lots"/>
-        <text name="hw_bank_gr_mutz_losglueck" text="Lucky lots: fill %s lots"/>
+        <text name="hw_bank_gr_mutr_losglueck" text="deliver %s / %s / %s fixed prices in full"/>
+        <text name="hw_bank_gr_mutz_losglueck" text="Lucky lots: fill %s fixed prices"/>
         <text name="hw_bank_gr_mut_bunterAcker" text="Colourful fields"/>
         <text name="hw_bank_gr_mutr_bunterAcker" text="sell %s / %s / %s different field crops, at least 10,000 litres of each"/>
         <text name="hw_bank_gr_mutz_bunterAcker" text="Colourful fields: %s different crops"/>
@@ -678,7 +678,6 @@
         <text name="hw_bank_wunsch_titel" text="Dream machine"/>
         <text name="hw_bank_wunsch_zeile" text="Your dream machine: %s, %s."/>
         <text name="hw_bank_wunsch_bank" text="The bank says: %s."/>
-        <text name="hw_bank_wunsch_stand_weit" text="still a long way off"/>
         <text name="hw_bank_wunsch_stand_nah" text="almost within reach"/>
         <text name="hw_bank_wunsch_stand_geht" text="possible now"/>
         <text name="hw_bank_wunsch_machbar" text="Down payment from %s, instalment about %s a month."/>
@@ -704,5 +703,63 @@
         <text name="hw_bank_wunsch_mittel_gruenderjahr" text="wait out the first year: until then only a loan or a machine on instalments"/>
         <text name="hw_bank_mittel_zweck" text="spend or pay back the rest of the building loan"/>
         <text name="hw_bank_grund_zweck" text="part of the building loan has not been spent"/>
+        <text name="hw_bank_gr_ueber" text="Start package: %d months left to choose"/>
+        <text name="hw_bank_gr_ueber_1" text="Start package: %d month left to choose"/>
+        <text name="hw_bank_gr_ueber_weg" text="How to get there: open the tab “Bank and contracts” at the top. The start package is at the very top of the list."/>
+        <text name="hw_bank_gr_post_zweit" text="At half time you are on course with all your promises. You may therefore buy one second small machine on instalments, even while the first one is still running. As for any small deal: pay at least %d %% down, borrow no more than %s."/>
+        <text name="hw_bank_gr_msg_zweit" text="On course at half time: the bank allows you one second small machine on instalments."/>
+        <text name="hw_bank_k_weg" text="Up to the next level"/>
+        <text name="hw_bank_weg_einnahmen" text="Income per year"/>
+        <text name="hw_bank_weg_zeit" text="Time as a customer"/>
+        <text name="hw_bank_weg_finanzierung" text="One loan fully paid off"/>
+        <text name="hw_bank_weg_konto" text="Keep the account in credit"/>
+        <text name="hw_bank_weg_kosten" text="Income covers the costs"/>
+        <text name="hw_bank_weg_eindruck" text="Overall impression"/>
+        <text name="hw_bank_weg_raten" text="Instalments on time"/>
+        <text name="hw_bank_weg_anfang" text="just started"/>
+        <text name="hw_bank_weg_halb" text="halfway"/>
+        <text name="hw_bank_weg_fast" text="almost there"/>
+        <text name="hw_bank_weg_geschafft" text="done"/>
+        <text name="hw_bank_weg_monat" text="%d month to go"/>
+        <text name="hw_bank_weg_monate" text="%d months to go"/>
+        <text name="hw_bank_row_top_fehlt" text="For “excellent” the bank wants to see that you have fully paid off one vehicle loan (with at least %d instalments)."/>
+        <text name="hw_bank_wunsch_stand_anfang" text="just started"/>
+        <text name="hw_bank_wunsch_stand_weg" text="on the way"/>
+        <text name="hw_bank_wunsch_stand_halb" text="halfway"/>
+        <text name="hw_bank_wunsch_msg_weiter" text="Your dream machine %s: the bank now says “%s”."/>
+        <text name="hw_bank_ziel_titel" text="Goal of the year"/>
+        <text name="hw_bank_ziel_frage" text="Do you want to set a goal for this year? It is voluntary."/>
+        <text name="hw_bank_ziel_lohn" text="If you make it: a little less interest on vehicle and farm loans for a year. If not: nothing happens."/>
+        <text name="hw_bank_ziel_fremd" text="Borrowed money and transfers from other farms do not count."/>
+        <text name="hw_bank_ziel_bis" text="You can choose until %s."/>
+        <text name="hw_bank_ziel_btn" text="Choose a goal"/>
+        <text name="hw_bank_ziel_wahl" text="Which goal?"/>
+        <text name="hw_bank_ziel_folge" text="You choose a goal for this year. It cannot be changed. If you miss it, nothing happens."/>
+        <text name="hw_bank_ziel_stand" text="Progress"/>
+        <text name="hw_bank_ziel_ende" text="The bank checks it"/>
+        <text name="hw_bank_ziel_bonus" text="Goal reached: less interest until %s. Credited so far: %s."/>
+        <text name="hw_bank_ziel_n_mehr" text="Earn more"/>
+        <text name="hw_bank_ziel_n_schulden" text="Reduce debt"/>
+        <text name="hw_bank_ziel_n_ruecklage" text="Keep a reserve"/>
+        <text name="hw_bank_ziel_n_ohneminus" text="A year in credit"/>
+        <text name="hw_bank_ziel_n_auftraege" text="Keep doing contracts"/>
+        <text name="hw_bank_ziel_s_mehr" text="Earn more: more than the year before."/>
+        <text name="hw_bank_ziel_s_schulden" text="Reduce debt: no more than %s at the end, and not only just before the end."/>
+        <text name="hw_bank_ziel_s_ruecklage" text="Reserve: from the fourth month on, always at least %s as a term deposit."/>
+        <text name="hw_bank_ziel_s_ohneminus" text="A year in credit: the account never below zero."/>
+        <text name="hw_bank_ziel_s_auftraege" text="Contracts: earn money with them in at least 6 months."/>
+        <text name="hw_bank_ziel_w_erreicht" text="already reached"/>
+        <text name="hw_bank_ziel_w_offen" text="not reached yet"/>
+        <text name="hw_bank_ziel_w_gut" text="going well"/>
+        <text name="hw_bank_ziel_w_festgeld" text="term deposit still missing"/>
+        <text name="hw_bank_ziel_w_vorbei" text="no longer possible this year"/>
+        <text name="hw_bank_ziel_recht" text="You need the farm permission to manage money for this."/>
+        <text name="hw_bank_ziel_msg_frage" text="The bank suggests a goal for the year. You find it under “Bank and contracts”."/>
+        <text name="hw_bank_ziel_msg_gewaehlt" text="Your goal for the year: %s."/>
+        <text name="hw_bank_ziel_msg_ja" text="Goal reached. The bank charges a little less interest for a year."/>
+        <text name="hw_bank_ziel_msg_nein" text="Goal missed. Nothing else happens."/>
+        <text name="hw_bank_post_ziel_frage" text="We suggest a goal for this year. You find the suggestions under “Goal of the year”. Taking part is voluntary."/>
+        <text name="hw_bank_post_ziel_ja" text="Congratulations, you reached your goal “%s”. Until %s we credit you part of the interest on vehicle and farm loans every month."/>
+        <text name="hw_bank_post_ziel_nein" text="You did not reach your goal “%s” this time. Nothing changes for you."/>
     </texts>
 </l10n>

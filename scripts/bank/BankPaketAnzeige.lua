@@ -342,3 +342,30 @@ function D.zeilen(farmId)
     rows[#rows + 1] = kleingedrucktes()
     return rows
 end
+
+-- nur die Wahl (eigene Gruppe ganz oben) bzw. nur der Stand eines gewaehlten Pakets
+local function gewaehlt(farmId)
+    local st = B.farms[farmId]
+    return st ~= nil and D.von(st) ~= nil
+end
+
+function D.zeilenWahl(farmId)
+    if gewaehlt(farmId) then return {} end
+    return D.zeilen(farmId)
+end
+
+function D.zeilenStand(farmId)
+    if not gewaehlt(farmId) then return {} end
+    return D.zeilen(farmId)
+end
+
+-- Reiter "Uebersicht": ein kurzer Eintrag mit dem Weg, solange gewaehlt werden kann
+function D.zeilenHinweis(farmId)
+    local st = B.farms[farmId]
+    if st == nil or st.gruend == nil or B.manager() == nil then return {} end
+    local p = B.akte.p()
+    if D.hindernis(farmId, st, p) ~= nil then return {} end
+    local n = B.gruender.wahlRest(farmId, st, p)
+    return { { text = { key = n == 1 and "hw_bank_gr_ueber_1" or "hw_bank_gr_ueber", n }, w = "", w3 = "hw_bank_gr_ueber_weg",
+        eintrag = true } }
+end

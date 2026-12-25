@@ -204,6 +204,7 @@ function B.monatHof(mgr, farmId, monat, nachgeholt)
     B.darlehen.pfandMonat(farmId, st, monat, aktiv)              -- Startpaket: Pfand und Insolvenz
     if B.hk ~= nil then B.hk.bindung(farmId, st, monat) end     -- Zweckbindung Hofdarlehen, nach dem Einzug der Raten
     guthabenMonat(st, farmId, mgr, B.kontostand(farmId))
+    B.ziel.monat(farmId, st, monat)                              -- Jahresziel: vor akte.monat (Kontotief)
     B.akte.monat(farmId, st, mgr, monat, aktiv)                  -- Kundenalter, Serie, Eintraege, Einstufung
     if HW.monthOfYear(monat) == (B.cfg("B6", "jahresMonat") or 1) then B.post.jahr(farmId, st, mgr, monat) end
     B.post.monat(farmId, st, mgr, monat, vorher, stat)

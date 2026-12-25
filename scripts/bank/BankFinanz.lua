@@ -191,6 +191,7 @@ function F.entscheide(farmId, st, fzg, pct, monate)
         auswegZahl = B.akte.auswegZahl(farmId, st), basisZins = B.basisZins(mgr) or 3.5,
         H = l.H, vertraege = l.vertraege, maschinen = l.maschinen, R = l.R, dispo = l.dispo, umsatz = l.umsatz, q = l.q, schulden = l.schulden,
         maschSchulden = l.maschSchulden, deckelStufe = B.akte.deckelStufe(b), zweckfremd = l.zweckfremd,
+        zweites = B.darlehen ~= nil and B.darlehen.zweitesKlein(st),
         z1 = Q.zufall(b.saat, farmId, "", monat, "kulanz"), z2 = Q.zufall(b.saat, farmId, fzg.xml, monat, "gegen"),
         anzahlungen = F.ANZAHLUNGEN, laufzeiten = F.LAUFZEITEN,
     }, p)
@@ -411,6 +412,7 @@ function F.vertragAnlegen(farmId, v, vehicles)
         rueck = 0, rueckZins = 0, plan = 0, pause = v.pause or 0, gespraech = 0, brauchte = v.brauchte, wer = v.wer, werId = v.werId }
     list[#list + 1] = f
     B.gruender.merkeHilfe(farmId, st, "fz")
+    if a.zweites then B.darlehen.zweitesGenutzt(st) end
     -- ab hier darf nichts mehr den Vertrag kippen: Gebuehr, Akte, Post und Meldung einzeln abgesichert
     local ok, err = pcall(function()
         local gebuehr = 0

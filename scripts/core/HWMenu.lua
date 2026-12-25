@@ -48,6 +48,7 @@ U.GRUPPE = { rl = "hw_core_g_richtlinien", pg = "hw_core_g_programme", amt = "hw
 U.GRUPPE_PLAN = { btr = "hw_core_g_vertraege", amt = "hw_core_g_amt", bank = "hw_core_g_bank", pg = "hw_core_g_programme" }
 -- feste Reihenfolge der Gruppen; jede Gruppe steht genau einmal in der Liste
 U.RANG = {
+    hw_bank_gr_titel = 4,     -- Startpaket: ganz oben, solange es gewaehlt werden kann
     hw_core_g_testhilfen = 5, hw_core_g_ueberblick = 10, hw_core_g_richtlinien = 20, hw_core_g_programme = 30,
     hw_core_g_amt = 40, hw_core_g_bank = 50, hw_bank_fin_titel = 52, hw_core_g_vertraege = 60, hw_core_g_planung = 65,
     hw_core_g_test = 68, hw_core_g_sonst = 70, hw_core_g_server = 80, hw_core_g_module = 90,
@@ -659,11 +660,24 @@ local function geldEintrag(farmId, data, jetzt, isAdmin)
         if ra ~= rb then return ra < rb end
         return a.i < b.i
     end)
+    local einzeln = {}      -- Zeilen mit eintrag = true: eigener kurzer Eintrag ganz oben
     for _, s in ipairs(secs) do
         local sec = s.sec
-        if #(sec.rows or {}) > 0 then
+        local zeilen = {}
+        for _, r in ipairs(sec.rows or {}) do
+            if r.eintrag == true then
+                local texts = U.rowTexts(r, data.monat)
+                local own = entry(texts[1].c1, texts[1].c2, "hw_core_g_ueberblick")
+                own.reihenfolge = 0
+                own.text = texts[1].c3
+                einzeln[#einzeln + 1] = own
+            else
+                zeilen[#zeilen + 1] = r
+            end
+        end
+        if #zeilen > 0 then
             e.rows[#e.rows + 1] = { head = true, c1 = U.cell(sec.titel), c2 = "", c3 = "" }
-            for _, r in ipairs(sec.rows) do
+            for _, r in ipairs(zeilen) do
                 for _, row in ipairs(U.rowTexts(r, data.monat)) do copyRow(e, row) end
                 if type(r.aktion) == "string" then addAction(e, T(r.aktionTitel or "hw_core_btn_ausfuehren"), sec.modul, rowAction(r)) end
             end
@@ -672,7 +686,7 @@ local function geldEintrag(farmId, data, jetzt, isAdmin)
             if isAdmin or not a.admin then addAction(e, T(a.titel), sec.modul, a) end
         end
     end
-    return e
+    return e, einzeln
 end
 
 local function keptNotices(farmId)
@@ -734,7 +748,9 @@ end
 local function overviewEntries(list, farmId, data, isAdmin)
     local jetzt = data.monat or HW.month()
     list[#list + 1] = standEintrag(farmId, data, jetzt)
-    list[#list + 1] = geldEintrag(farmId, data, jetzt, isAdmin)
+    local geld, einzeln = geldEintrag(farmId, data, jetzt, isAdmin)
+    list[#list + 1] = geld
+    for _, e in ipairs(einzeln) do list[#list + 1] = e end
     list[#list + 1] = hinweisEintrag(farmId)
 end
 
