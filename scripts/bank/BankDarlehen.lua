@@ -345,7 +345,11 @@ end
 
 local function halbzeitBelohnung(farmId, st, d, e)
     if d.zweit ~= nil or e.s ~= "offen" or not D.aufKurs(farmId, st, d, e) then return end
+    if B.akte.sperre(st) or B.verzug.stufe(st) > 0 then return end     -- bei Mahnung oder Rueckstand kein Lob
     d.zweit = 1
+    -- dass es jetzt nur um ein kleines Geraet geht, ist kein eigener Brief wert
+    local b = st.bon
+    if b ~= nil and b.zutrauenAlt ~= nil and (b.zutrauen or 0) < 0 then b.zutrauenAlt = 0 end
     local p = B.akte.p()
     B.post.brief(farmId, st, { key = "hw_bank_gr_post_zweit", p.auswegAnzahlung, { geld = p.auswegKreditMax } })
     HW.notify(farmId, "hinweis", "hw_bank_gr_msg_zweit")
