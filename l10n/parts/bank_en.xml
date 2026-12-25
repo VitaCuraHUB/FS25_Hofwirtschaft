@@ -737,8 +737,9 @@
         <text name="hw_bank_weg_halb" text="halfway"/>
         <text name="hw_bank_weg_fast" text="almost there"/>
         <text name="hw_bank_weg_geschafft" text="done"/>
-        <text name="hw_bank_weg_monat" text="%d month to go"/>
-        <text name="hw_bank_weg_monate" text="%d months to go"/>
+        <text name="hw_bank_weg_monat" text="%d played month to go"/>
+        <text name="hw_bank_weg_monate" text="%d played months to go"/>
+        <text name="hw_bank_weg_bald" text="The bank will move you up shortly."/>
         <text name="hw_bank_row_top_fehlt" text="For “excellent” the bank wants to see that you have fully paid off one vehicle loan (with at least %d instalments)."/>
         <text name="hw_bank_wunsch_stand_anfang" text="just started"/>
         <text name="hw_bank_wunsch_stand_weg" text="on the way"/>

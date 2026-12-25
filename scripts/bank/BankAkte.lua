@@ -613,6 +613,9 @@ function A.zeilenWeg(st)
     if type(weg) ~= "table" or #weg == 0 then return {} end
     local zeilen = { { text = "hw_bank_k_weg", kopf = true } }
     for _, z in ipairs(weg) do zeilen[#zeilen + 1] = { text = "hw_bank_weg_" .. z.k, w = z.w, stil = z.ok and "ok" or nil } end
+    local alle = true
+    for _, z in ipairs(weg) do alle = alle and z.ok == true end
+    if alle then zeilen[#zeilen + 1] = { text = "hw_bank_weg_bald", stil = "ok" } end
     return zeilen
 end
 

@@ -737,8 +737,9 @@
         <text name="hw_bank_weg_halb" text="auf halbem Weg"/>
         <text name="hw_bank_weg_fast" text="fast geschafft"/>
         <text name="hw_bank_weg_geschafft" text="geschafft"/>
-        <text name="hw_bank_weg_monat" text="noch %d Monat"/>
-        <text name="hw_bank_weg_monate" text="noch %d Monate"/>
+        <text name="hw_bank_weg_monat" text="noch %d gespielter Monat"/>
+        <text name="hw_bank_weg_monate" text="noch %d gespielte Monate"/>
+        <text name="hw_bank_weg_bald" text="Die Bank hebt euch in Kürze hoch."/>
         <text name="hw_bank_row_top_fehlt" text="Für „ausgezeichnet“ will die Bank sehen, dass ihr eine Finanzierung ganz abbezahlt habt (mit mindestens %d Raten)."/>
         <text name="hw_bank_wunsch_stand_anfang" text="am Anfang"/>
         <text name="hw_bank_wunsch_stand_weg" text="auf dem Weg"/>

@@ -1,7 +1,7 @@
 -- FS25_Hofwirtschaft - Bank: das Jahresziel. Ab Einstufung "gut" schlaegt die Bank nach dem Jahresgespraech bis zu
 -- drei Ziele vor; der Hof darf EINES waehlen (freiwillig). Geschafft: ein Jahr lang etwas weniger Zins, als monatliche
 -- Gutschrift (die Vertraege selbst bleiben, wie sie sind; das Hofdarlehen fuehrt BankCredit). Verfehlt: nur ein Brief.
---   st.ziel = { ab (Monat des Vorschlags), ids = { Vorschlaege }, wahl, base, schulden, hk, betrag (Ausgangswerte),
+--   st.ziel = { ab (Monat des Vorschlags), ids = { Vorschlaege }, wahl, base, schulden, grenze, hk, betrag (Ausgang),
 --               reihe (monat -> Schulden), fremd (von anderen Hoefen ueberwiesen), minus, leer (nicht mehr zu schaffen),
 --               zuletzt (zuletzt gewaehlt), bonus = { bis, satz100, summe } }
 -- Nicht ausnutzbar: Ausgangswerte stehen beim Vorschlag fest, waehlen nur in den ersten Monaten, Schulden zaehlen auch
@@ -14,7 +14,7 @@ local Z = {}
 B.ziel = Z
 
 local WAHL_MONATE = 3       -- so lange kann gewaehlt werden
-local SENKEN = 0.85         -- "Schulden senken": am Ende hoechstens so viel vom Anfang
+local SENKEN = 0.85         -- "Schulden senken": hoechstens so viel von dem, was die Raten allein uebrig liessen
 local SCHNITT = 6           -- ... auch im Schnitt der letzten so vielen Monatswechsel
 local AUFTRAG_MONATE = 6
 local FESTGELD = { 25000, 50000, 100000, 250000, 500000 }
@@ -30,6 +30,26 @@ end
 local function schuldenHeute(farmId, st, monat)
     local l = B.akte.lage(farmId, st, B.manager(), monat)
     return round(l.schulden + math.max(0, -B.kontostand(farmId))), round(l.hkRest)
+end
+
+-- was die laufenden Raten in zwoelf Monaten von selbst tilgen (Tilgungspause: nichts)
+local function planTilgung(farmId, st)
+    local summe = 0
+    local function dazu(rest, zins, rate, pause)
+        rest = rest or 0
+        for i = 1, 12 do
+            if i > (pause or 0) then
+                local tilg = math.max(0, math.min(rest, (rate or 0) - rest * (zins or 0) / 1200))
+                rest, summe = rest - tilg, summe + tilg
+            end
+        end
+    end
+    for _, f in ipairs(st.fz or {}) do dazu(f.rest, (f.zins100 or 0) / 100, f.rate, f.pause) end
+    local mgr = B.manager()
+    for _, loan in pairs(B.kredite(farmId, mgr ~= nil and mgr.repository or nil)) do
+        if not loan.paidOff then dazu(loan.restAmount, loan.interestRate, loan.monthlyPayment) end
+    end
+    return round(summe)
 end
 
 -- Festgeld, das wirklich eigenes ist: neues Bargeld aus Hofdarlehen, Minus und Ueberweisungen zaehlen nicht
@@ -88,9 +108,10 @@ function Z.jahr(farmId, st, mgr, monat)
     z.base = round(einnahmen(st, monat - 12, monat - 1))
     z.schulden, z.hk = schuldenHeute(farmId, st, monat)
     z.betrag = festgeldZiel(st, l.umsatz)
+    z.grenze = math.floor(math.max(0, z.schulden - planTilgung(farmId, st)) * SENKEN)
     local geht = {
         mehr = z.base > 0,
-        schulden = z.schulden >= HW.preis(20000),
+        schulden = z.schulden >= HW.preis(20000) and z.grenze >= HW.preis(10000),
         ruecklage = B.an("B4") and l.umsatz >= z.betrag,
         ohneminus = B.kontostand(farmId) >= 0,
         auftraege = auftragMonate(st, monat - 12, monat - 1) >= 1,
@@ -116,7 +137,7 @@ local function geschafft(farmId, st, z, monat)
     if art == "auftraege" then return auftragMonate(st, z.ab, monat - 1) >= AUFTRAG_MONATE end
     if art == "ruecklage" then return not z.leer end
     if art == "ohneminus" then return not z.minus end
-    local grenze = math.floor(z.schulden * SENKEN) - (z.fremd or 0)
+    local grenze = z.grenze - (z.fremd or 0)
     local summe, n = 0, 0
     for m = monat - SCHNITT + 1, monat do
         if z.reihe[m] ~= nil then summe, n = summe + z.reihe[m], n + 1 end
@@ -156,7 +177,7 @@ function Z.monat(farmId, st, monat)
     if z.ids == nil then return end
     local stand = B.kontostand(farmId)
     local tief = math.min((st.bon or {}).tief or stand, stand)
-    if tief < 0 or stand - (z.fremd or 0) < 0 then z.minus = true end
+    if tief < 0 then z.minus = true end
     z.reihe[monat] = schuldenHeute(farmId, st, monat)
     if monat >= z.ab + WAHL_MONATE and eigenesFestgeld(farmId, st, z) < z.betrag then z.leer = true end
     if monat >= z.ab + 12 then
@@ -185,7 +206,10 @@ end
 function Z.erhalten(farmId, betrag)
     local st = B.farms[farmId]
     local z = st ~= nil and st.ziel or nil
-    if z ~= nil and z.ids ~= nil and betrag > 0 then z.fremd = (z.fremd or 0) + round(betrag) end
+    if z ~= nil and z.ids ~= nil and betrag > 0 then
+        z.fremd = (z.fremd or 0) + round(betrag)
+        if B.kontostand(farmId) - betrag < 0 then z.minus = true end      -- aus dem Minus geholfen: es war da
+    end
 end
 
 -- ------------------------------------------------------------------ Aktion (Server)
@@ -217,9 +241,22 @@ end
 
 local function satzZelle(z, id)
     local key = "hw_bank_ziel_s_" .. id
-    if id == "schulden" then return { key = key, { geld = math.floor(z.schulden * SENKEN) } } end
+    if id == "schulden" then return { key = key, { geld = z.grenze } } end
     if id == "ruecklage" then return { key = key, { geld = z.betrag } } end
     return key
+end
+
+-- "schon erreicht" erst, wenn auch der Schnitt am Ende passt, falls die Schulden so bleiben wie heute
+local function schuldenErreicht(farmId, st, z, monat)
+    local heute = schuldenHeute(farmId, st, monat)
+    local summe, n = 0, 0
+    for m = z.ab + 12 - SCHNITT + 1, z.ab + 12 do
+        local wert = z.reihe[m]
+        if m > monat then wert = heute end
+        if wert ~= nil then summe, n = summe + wert, n + 1 end
+    end
+    local grenze = z.grenze - (z.fremd or 0)
+    return heute <= grenze and (n == 0 or summe / n <= grenze)
 end
 
 -- der Stand in Worten
@@ -227,7 +264,7 @@ function Z.stand(farmId, st, z)
     local art, monat = z.wahl, HW.month()
     local function wort(ok) return ok and "hw_bank_ziel_w_erreicht" or "hw_bank_ziel_w_offen" end
     if art == "mehr" then return wort(einnahmen(st, z.ab, monat - 1) > z.base) end
-    if art == "schulden" then return wort(schuldenHeute(farmId, st, monat) + (z.fremd or 0) <= math.floor(z.schulden * SENKEN)) end
+    if art == "schulden" then return wort(schuldenErreicht(farmId, st, z, monat)) end
     if art == "auftraege" then
         local n = auftragMonate(st, z.ab, monat - 1)
         if n < AUFTRAG_MONATE and n + z.ab + 12 - monat < AUFTRAG_MONATE then return "hw_bank_ziel_w_vorbei" end
@@ -284,6 +321,7 @@ function Z.load(xml, key, st)
     if type(z) ~= "table" or type(z.ab) ~= "number" then return end
     for _, name in ipairs({ "base", "schulden", "hk", "betrag", "fremd" }) do z[name] = tonumber(z[name]) or 0 end
     z.reihe = type(z.reihe) == "table" and z.reihe or {}
+    z.grenze = tonumber(z.grenze) or math.floor(z.schulden * SENKEN)
     if type(z.ids) ~= "table" then z.ids, z.wahl = nil, nil end
     if type(z.bonus) ~= "table" or type(z.bonus.bis) ~= "number" or type(z.bonus.satz100) ~= "number" then z.bonus = nil end
     st.ziel = z

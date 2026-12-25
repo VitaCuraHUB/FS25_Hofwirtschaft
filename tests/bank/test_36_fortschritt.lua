@@ -104,6 +104,33 @@ T.ok(Gr.waehle("klein"), "klein")
 Gr.monate(3)
 T.eq(st.gruend.d.zweit, nil, "nicht auf Kurs: nichts")
 
+-- Mahnung oder Rueckstand: kein Lob zur Halbzeit
+for _, fall in ipairs({ "mahnung", "rueckstand" }) do
+    Gr.setup()
+    st, B = HWBank.hof(1), HWBank
+    T.ok(Gr.waehle("klein"), "klein")
+    Gr.maschine(30000, "m")
+    Gr.monate(2)
+    if fall == "mahnung" then
+        st.mahn.stufe = 1
+    else
+        B.darlehen.neuerVertrag(st, 0, "T", 5000, 400, 0, 24, 0).rueck = 920
+    end
+    Gr.monate(1)
+    T.ok(st.gruend.d.zweit == nil and Gr.brief("hw_bank_gr_post_zweit") == nil, fall .. ": keine Belohnung")
+end
+-- zur Belohnung kommt nicht der Brief "nur noch ein kleines Geraet"
+Gr.setup()
+st, B = HWBank.hof(1), HWBank
+T.ok(Gr.waehle("klein"), "klein")
+Gr.maschine(30000, "m")
+Gr.monate(2)
+st.bon.zutrauen, st.bon.zutrauenAlt = -1, 50000
+Gr.monate(1)
+T.eq(st.gruend.d.zweit, 1, "Belohnung")
+T.eq(st.bon.zutrauenAlt, 0, "das kleine Geraet gilt als schon genannt")
+T.eq(Gr.brief("hw_bank_post_sprosse_klein"), nil, "kein zweiter Brief")
+
 -- die Pruefung selbst: nur das zweite, nur als kleines Geschaeft mit dessen Regeln
 setup()
 local p = A.p()
@@ -140,6 +167,10 @@ local b = kunde(1000, 1, 3)
 T.ok(#b.weg >= 1 and #b.weg <= 4, "hoechstens vier Zeilen")
 T.ok(weg(b).einnahmen ~= nil and weg(b).einnahmen.w == "hw_bank_weg_anfang", "12.000 von 60.000: am Anfang")
 T.eq(weg(b).zeit.w.key, "hw_bank_weg_monate", "Zeit in Monaten"); T.eq(weg(b).zeit.w[1], 3, "noch drei")
+T.ok(string.find(lesbar(A.zeilenWeg(st), "Weg"), "noch 3 gespielte Monate", 1, true) ~= nil, "nur gespielte Monate")
+T.eq(Bank.zeile(A.zeilenWeg(st), "hw_bank_weg_bald"), nil, "noch nicht alles geschafft")
+st.bon.weg = { { k = "zeit", ok = true, w = "hw_bank_weg_geschafft" } }
+T.ok(string.find(lesbar(A.zeilenWeg(st), "Weg"), "in Kürze hoch", 1, true) ~= nil, "alles geschafft: Hinweis")
 b = kunde(6000, 2, 12)
 T.eq(weg(b).zeit.w, "hw_bank_weg_geschafft", "Zeit reicht")
 T.eq(weg(b).einnahmen.w, "hw_bank_weg_halb", "72.000 von 150.000")
@@ -304,6 +335,20 @@ vorher = f1.money
 for m = st.ziel.ab + 2, st.ziel.ab + 12 do Z.monat(1, st, m) end
 T.ok(briefe("hw_bank_post_ziel_nein") == 1 and st.ziel.bonus == nil and f1.money == vorher, "nichts Schlimmes, nur ein Brief")
 
+-- Geld eines anderen Hofs ausgegeben, Konto immer im Plus: kein Minus
+ziel()
+anbieten()
+st.ziel.ids = { "ohneminus" }
+T.ok(waehle("ohneminus"), "gewaehlt")
+f1.money = 250000
+Z.erhalten(1, 150000)
+f1.money = 90000
+Z.monat(1, st, st.ziel.ab + 1)
+T.ok(not st.ziel.minus, "Ueberweisung ausgegeben ist kein Minus")
+f1.money = 4000                       -- vorher bei -1.000, ein anderer Hof hilft aus
+Z.erhalten(1, 5000)
+T.eq(st.ziel.minus, true, "aus dem Minus geholfen zaehlt nicht")
+
 -- Festgeld nur am Stichtag zaehlt nicht, geliehenes auch nicht
 ziel()
 anbieten()
@@ -336,8 +381,32 @@ local function schulden(verlauf, fremd)
     return briefe("hw_bank_post_ziel_ja")
 end
 T.eq(schulden(function(i) return i < 12 and 100000 or 50000 end), 0, "nur am Schluss gesenkt")
-T.eq(schulden(function() return 70000 end), 1, "frueh gesenkt")
-T.eq(schulden(function() return 70000 end, 50000), 0, "mit Geld eines anderen Hofs: zaehlt nicht")
+T.eq(st.ziel.grenze < 60000 and st.ziel.grenze > 55000, true, "unter dem, was die Raten allein ergeben")
+local function nurRaten(i)
+    local rest = 100000
+    for _ = 1, i do rest = rest - (3000 - rest * 4 / 1200) end
+    return math.floor(rest)
+end
+T.eq(schulden(nurRaten), 0, "nur die Raten: nicht geschafft")
+T.eq(schulden(function() return 70000 end), 0, "zu wenig gesenkt")
+T.eq(schulden(function() return 50000 end), 1, "frueh gesenkt")
+T.eq(schulden(function() return 50000 end, 50000), 0, "mit Geld eines anderen Hofs: zaehlt nicht")
+
+-- erst spaet abbezahlt: nicht "schon erreicht", solange der Schnitt nicht passt
+ziel()
+st.fz = { { id = 1, rest = 100000, zins100 = 400, rate = 3000, gr = 0, plan = 0 } }
+anbieten()
+st.ziel.ids = { "schulden" }
+T.ok(waehle("schulden"), "gewaehlt")
+for i = 1, 10 do
+    Stub.nextMonth(1)
+    st.fz[1].rest = 100000
+    st.ziel.reihe[st.ziel.ab + i] = 100000
+end
+st.fz[1].rest = 0
+T.eq(Z.stand(1, st, st.ziel), "hw_bank_ziel_w_offen", "Schnitt noch zu hoch")
+for i = 7, 10 do st.ziel.reihe[st.ziel.ab + i] = 40000 end
+T.eq(Z.stand(1, st, st.ziel), "hw_bank_ziel_w_erreicht", "bleibt es so, ist es geschafft")
 
 -- mehr einnehmen: Vergleich mit dem Vorjahr
 local function mehr(je)
