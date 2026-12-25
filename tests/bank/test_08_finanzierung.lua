@@ -203,7 +203,8 @@ local e
 for _, x in ipairs(HW.menu.entries(1, "bank", false)) do if string.find(x.titel, "Testtraktor", 1, true) then e = x end end
 T.ok(e ~= nil, "Eintrag im Reiter Bank und Vertraege")
 T.ok(string.find(e.status, "Rate", 1, true) ~= nil and string.find(e.status, "Monate", 1, true) == nil, "Liste zeigt nur Name und Rate (0.3.95: Zeile war abgeschnitten): " .. tostring(e and e.status))
-T.eq(e.rows[1].c1, "Restsumme", "Detail: Restsumme"); T.eq(e.rows[1].c2, "80000 EUR", "mit Betrag")
+-- 1.2.0 (T9): ein Wort fuer "was noch offen ist" und die Anrede "ihr" in Fenstern
+T.eq(e.rows[1].c1, "Restbetrag", "Detail: Restbetrag"); T.eq(e.rows[1].c2, "80000 EUR", "mit Betrag")
 T.eq(#e.actions, 5, "Knoepfe: Sondertilgung, Abloesen, zweimal Bankgespraech, Rueckgabe")
 for _, row in ipairs(e.rows) do T.ok(not string.find(row.c1 .. row.c2 .. row.c3, "Missing", 1, true), "kein fehlender Text: " .. row.c1) end
 -- 0.3.93: kein roher Platzhalter mehr; Verkaufserloes und Rest als eigene Zeilen mit Betrag in der Spalte
@@ -271,11 +272,11 @@ T.ok(info.erlaubt, "Konto deckt die Differenz: Verkauf moeglich")
 for _, teil in ipairs({ "35000 EUR", "25000 EUR", "10000 EUR", "12000 EUR" }) do
     T.ok(string.find(info.text, teil, 1, true) ~= nil, "Fenster nennt " .. teil .. " (Restsumme, Erloes, Differenz, Kontostand)")
 end
-T.ok(string.find(info.text, "von deinem Konto", 1, true) ~= nil, "und dass die Differenz vom Konto kommt")
+T.ok(string.find(info.text, "von eurem Konto", 1, true) ~= nil, "und dass die Differenz vom Konto kommt")
 kasse.money = 4000
 info = HWBank.finanz.verkaufFenster(fzc)
 T.ok(not info.erlaubt, "Konto deckt die Differenz nicht: kein Verkauf")
-T.ok(string.find(info.text, "fehlen dir 6000 EUR", 1, true) ~= nil, "das Fenster sagt, wie viel fehlt: " .. info.text)
+T.ok(string.find(info.text, "fehlen euch 6000 EUR", 1, true) ~= nil, "das Fenster sagt, wie viel fehlt: " .. info.text)
 fzc.sellPrice = 50000
 info = HWBank.finanz.verkaufFenster(fzc)
 T.ok(info.erlaubt and string.find(info.text, "15000 EUR ausgezahlt", 1, true) ~= nil, "Erloes hoeher als die Restsumme: du bekommst den Rest")

@@ -80,21 +80,18 @@
         <text name="hw_bank_wahl_jahre" text="Over how many years?"/>
         <text name="hw_bank_wahl_jahre_n" text="%d years"/>
         <text name="hw_bank_fin_titel" text="Vehicle financing"/>
-        <text name="hw_bank_fin_text" text="The vehicle is the bank's security. Interest always runs on the remaining amount. After an extra repayment the instalment stays the same and the term gets shorter."/>
+        <text name="hw_bank_fin_text" text="The vehicle is the bank's security. Interest always runs on the amount still open. Pay back extra and the instalment stays the same, you are just done sooner."/>
         <text name="hw_bank_fin_kurz" text="Instalment %s"/>
         <text name="hw_bank_fin_monate" text="%d months"/>
-        <text name="hw_bank_fin_z_rest" text="Remaining amount"/>
+        <text name="hw_bank_fin_z_rest" text="Still open"/>
         <text name="hw_bank_fin_z_rate" text="Monthly instalment"/>
         <text name="hw_bank_fin_z_laufzeit" text="Remaining term"/>
         <text name="hw_bank_fin_z_zins" text="Interest per year"/>
-        <text name="hw_bank_fin_z_kauf" text="Price and month of purchase"/>
-        <text name="hw_bank_fin_z_anzahlung" text="Down payment"/>
-        <text name="hw_bank_fin_z_verpasst" text="Instalments that could not be collected"/>
-        <text name="hw_bank_fin_z_verkauf_plus" text="Left after payoff, about"/>
+        <text name="hw_bank_fin_z_verkauf_plus" text="Left after paying it off, about"/>
         <text name="hw_bank_fin_z_verkauf_minus" text="Additionally needed from your account about"/>
-        <text name="hw_bank_fin_btn_sonder" text="Extra repayment"/>
-        <text name="hw_bank_fin_btn_abloesen" text="Pay off completely"/>
-        <text name="hw_bank_fin_sonder_frage" text="How much extra do you want to repay?"/>
+        <text name="hw_bank_fin_btn_sonder" text="Pay back extra"/>
+        <text name="hw_bank_fin_btn_abloesen" text="Pay it all at once"/>
+        <text name="hw_bank_fin_sonder_frage" text="How much extra do you want to pay back?"/>
         <text name="hw_bank_fin_nein" text="The bank does not finance this equipment on these terms. A larger down payment or cheaper equipment will help."/>
         <text name="hw_bank_fin_anzahlung" text="You need %s in the account now (down payment and fees), you have %s. The overdraft does not count here. Sell goods or choose a smaller down payment."/>
         <text name="hw_bank_fin_anzahlung_ohne" text="You need %s in the account now (down payment and fees), you have %s. The overdraft does not count here. Sell goods first."/>
@@ -106,15 +103,15 @@
         <text name="hw_bank_fin_fehler_kurz" text="Something went wrong at the bank. Nothing charged – please try again."/>
         <text name="hw_bank_fin_wartet" text="The bank is processing another financing. Please try again in a moment."/>
         <text name="hw_bank_fin_fertig" text="Financing paid off: %s is now entirely yours."/>
-        <text name="hw_bank_fin_sonder_ok" text="Extra repayment %s booked. Remaining %s, %d months left at the same instalment."/>
-        <text name="hw_bank_fin_sonder_geld" text="There is not enough money in the account for this extra repayment."/>
-        <text name="hw_bank_fin_verkauf_nein" text="Sale not possible: the vehicle is financed. Remaining %s, proceeds about %s - %s are missing. Raise the money first or finish paying the financing."/>
+        <text name="hw_bank_fin_sonder_ok" text="Extra %s paid back. Still open %s, %d months left at the same instalment."/>
+        <text name="hw_bank_fin_sonder_geld" text="There is not enough money in the account for this."/>
+        <text name="hw_bank_fin_verkauf_nein" text="Sale not possible: the vehicle is financed. Still open %s, proceeds about %s - %s are missing. Raise the money first or finish paying the financing."/>
         <text name="hw_bank_fin_verkauf_ok" text="Financed vehicle sold: proceeds %s, of which %s went to the bank. %s remain for you."/>
         <text name="hw_bank_fin_verkauf_ok_kurz" text="Sold: %s proceeds, %s to the bank, %s for you."/>
-        <text name="hw_bank_fin_verkauf_diff" text="Financed vehicle sold: proceeds %s, remaining amount %s to the bank. The difference of %s was taken from your account."/>
+        <text name="hw_bank_fin_verkauf_diff" text="Financed vehicle sold: proceeds %s, open amount %s to the bank. The difference of %s was taken from your account."/>
         <text name="hw_bank_fin_verkauf_diff_kurz" text="Sold: %s proceeds, %s to the bank, %s paid extra."/>
         <text name="hw_bank_fin_vf_kopf" text="This vehicle is financed.&#10;Open financing: %s&#10;Sale proceeds: %s"/>
-        <text name="hw_bank_fin_vf_plus" text="The bank gets its remaining amount, you are paid %s."/>
+        <text name="hw_bank_fin_vf_plus" text="The bank gets the open amount, you are paid %s."/>
         <text name="hw_bank_fin_vf_minus" text="The proceeds are not enough: you pay the difference of %s from your account."/>
         <text name="hw_bank_fin_vf_konto" text="Your balance: %s"/>
         <text name="hw_bank_fin_vf_frage" text="Sell now and settle the financing?"/>
@@ -138,7 +135,7 @@
         <text name="hw_bank_fin_pfand_fertig" text="The bank has collected and auctioned %s.&#10;&#10;Auction proceeds: %s. This pays off the financing; %s were paid out to you."/>
         <text name="hw_bank_fin_pfand_wartet" text="The bank is collecting %s because the instalments were not paid. It takes the vehicle as soon as nobody is sitting in it and no helper is driving it. Attached implements are uncoupled and stay with you."/>
         <text name="hw_bank_fin_pfand_weg" text="The bank wanted to collect %s, but the vehicle no longer exists. The debt of %s remains – the instalments continue until everything is paid."/>
-        <text name="hw_bank_fin_z_pfand" text="Auctioned by the bank – only remaining debt"/>
+        <text name="hw_bank_fin_z_pfand" text="Auctioned by the bank – only the rest is left"/>
         <text name="hw_bank_fin_z_pfand_wartet" text="The bank collects the vehicle as soon as it is free"/>
         <!-- new credit rating (from 0.3.99) -->
         <text name="hw_bank_bon_eins" text="%s"/>
@@ -197,7 +194,7 @@
         <text name="hw_bank_antwort_fg_gebunden" text="This deposit is tied: we relied on it for one of your financing contracts. It becomes free once that contract is paid."/>
         <text name="hw_bank_antwort_fg_gebunden_kurz" text="Bank: this fixed deposit is tied to a financing."/>
         <text name="hw_bank_vz_festgeld" text="Your account was not enough. The bank took %s from your fixed deposit."/>
-        <text name="hw_bank_vz_plan_fertig" text="Remaining debt for %s paid. That is settled."/>
+        <text name="hw_bank_vz_plan_fertig" text="Rest for %s paid. That is settled."/>
         <text name="hw_bank_vz_0" text="The bank: Everything is settled. New business is possible again."/>
         <text name="hw_bank_vz_zahlen_geld" text="There is not enough credit in the account for the arrears of %s."/>
         <text name="hw_bank_vz_rueckgabe_fehlt" text="%s cannot be found right now. Try again in a moment."/>
@@ -209,13 +206,13 @@
         <text name="hw_bank_vz_rueckgabe_belegt" text="%s is in use. Get out and dismiss the helper, then the bank takes it back."/>
         <text name="hw_bank_vz_rueckgabe_belegt_kurz" text="%s is in use – get out first."/>
         <text name="hw_bank_vz_rueckgabe_ok" text="The bank took back %s and credited %s. The debt is paid; %s go to your account."/>
-        <text name="hw_bank_vz_rueckgabe_rest" text="The bank took back %s and credited %s. A remaining debt of %s is left, which you pay in fixed instalments."/>
+        <text name="hw_bank_vz_rueckgabe_rest" text="The bank took back %s and credited %s. An open amount of %s is left, which you pay in fixed instalments."/>
         <text name="hw_bank_vz_gespraech_schon" text="The bank has already accommodated you once for this agreement."/>
         <text name="hw_bank_vz_gespraech_spaet" text="Too late for that: the bank has already sent the final warning."/>
         <text name="hw_bank_vz_pause_rueck" text="A pause is only possible without arrears. With arrears the longer term helps."/>
         <text name="hw_bank_vz_pause_ok" text="The bank: Agreed. For %s you pay only the interest for %d months. The term is extended accordingly."/>
         <text name="hw_bank_fin_z_rueck" text="Arrears (collected first)"/>
-        <text name="hw_bank_fin_z_plan" text="Remaining debt without vehicle, fixed instalments"/>
+        <text name="hw_bank_fin_z_plan" text="Rest without vehicle, fixed instalments"/>
         <text name="hw_bank_fin_z_pause" text="Repayment pause, months left"/>
         <text name="hw_bank_fin_z_rate_danach" text="Monthly instalment afterwards"/>
         <text name="hw_bank_vz_pause_laeuft" text="You are already paying only the interest. Another pause is possible afterwards."/>
@@ -243,9 +240,9 @@
         <text name="hw_bank_post_leer" text="No mail yet."/>
         <text name="hw_bank_post_monat" text="Collected: %d instalments, %s in total."/>
         <text name="hw_bank_post_monat_geplatzt" text="We could not collect everything: %s payments are now in arrears. We collected %s instalments, %s in total."/>
-        <text name="hw_bank_post_note_auf" text="We now rate you better: %s (before %s)."/>
+        <text name="hw_bank_post_note_auf" text="We now rate you better: %s (before %s).%s%s"/>
         <text name="hw_bank_post_note_auf_kurz" text="Rating up: %s"/>
-        <text name="hw_bank_post_note_ab" text="We now rate you worse: %s (before %s)."/>
+        <text name="hw_bank_post_note_ab" text="We now rate you worse: %s (before %s).%s%s"/>
         <text name="hw_bank_post_note_ab_kurz" text="Rating down: %s"/>
         <text name="hw_bank_post_akte" text="New in your file: %s."/>
         <text name="hw_bank_post_ende" text="Last instalment paid – %s is now yours. We remember things like that."/>
@@ -256,8 +253,8 @@
         <text name="hw_bank_post_dispo_mehr" text="Annual review: your overdraft rises to %s."/>
         <text name="hw_bank_post_dispo_weniger" text="Annual review: your overdraft drops to %s from %s."/>
         <text name="hw_bank_post_dispo_ende" text="Annual review: we cancel your overdraft (%s) from %s."/>
-        <text name="hw_bank_post_jahr_gut" text="Annual review with the bank.&#10;&#10;A good year. Rating: %s.&#10;We like:&#10;– %s&#10;What still bothers us:&#10;– %s"/>
-        <text name="hw_bank_post_jahr_schlecht" text="Annual review with the bank.&#10;&#10;Not an easy year. Rating: %s.&#10;We like:&#10;– %s&#10;What bothers us:&#10;– %s"/>
+        <text name="hw_bank_post_jahr_gut" text="Annual review with the bank.&#10;&#10;A good year. Rating: %s.%s&#10;We like:&#10;– %s&#10;What still bothers us:&#10;– %s"/>
+        <text name="hw_bank_post_jahr_schlecht" text="Annual review with the bank.&#10;&#10;Not an easy year. Rating: %s.%s&#10;We like:&#10;– %s&#10;What bothers us:&#10;– %s"/>
         <text name="hw_bank_post_jahr_nichts" text="Nothing special at the moment"/>
         <text name="hw_bank_post_abzug" text="The bank: You have withdrawn reserves we relied on for your loan. We note that."/>
         <text name="hw_bank_akte_unterlagen" text="Documents complete"/>
@@ -299,7 +296,7 @@
         <text name="hw_bank_w_gz_satz" text="none – rates too low"/>
         <text name="hw_bank_w_gz_null" text="none"/>
         <text name="hw_bank_w_festgeld" text="%s, interest %s"/>
-        <text name="hw_bank_w_hofkredite" text="%s loans, outstanding %s"/>
+        <text name="hw_bank_w_hofkredite" text="%s loans, still open %s"/>
         <text name="hw_bank_row_tendenz" text="Trend"/>
         <text name="hw_bank_row_hk" text="Room for farm loans"/>
         <text name="hw_bank_w_hk_frei" text="free"/>
@@ -441,7 +438,7 @@
         <text name="hw_bank_gr_post_plan" text="The bank wants %s of the loan back: %s a month, %d instalments."/>
         <text name="hw_bank_gr_an_alle_ja" text="Farm %s kept its promise."/>
         <text name="hw_bank_gr_an_alle_nein" text="Farm %s did not keep its promise."/>
-        <text name="hw_bank_gr_folge_ausstieg" text="%s remaining debt and %s fee. The promise ends, without a gift."/>
+        <text name="hw_bank_gr_folge_ausstieg" text="%s still open and a fee of %s. The promise ends, without a gift."/>
         <text name="hw_bank_gr_ausstieg_geld" text="You need %s to get out."/>
         <text name="hw_bank_gr_post_hoechst" text="The bank will not wait forever: it settles in %d months, even if you barely played."/>
         <text name="hw_bank_gr_s_hoechst" text="Start package: settled in %d months."/>
@@ -535,7 +532,7 @@
         <text name="hw_bank_gr_rt_geld" text="While it runs, no money to other farms."/>
         <text name="hw_bank_gr_vertrag" text="You get %s now. In year one you pay %s a month (interest only), then %s. Goal after %d months of play. What you need to own, you must have at least 3 months before the end and keep. Close (at most one fifth missing): 6 extra months, earn the missing money twice, then no penalty but no gift either. Made it: %s of debt cancelled. Missed: %s, and higher interest. Leaving early: repay plus %s. If you do not pay, the bank takes machines first, then land. If nothing is left: new start with %s and 3 years of payments. While the contract runs you cannot send money to other farms."/>
         <text name="hw_bank_gr_vertrag_hart" text="You get %s now. In year one you pay %s a month (interest only), then %s. Goal after %d months of play. What you need to own, you must have at least 3 months before the end and keep. Close (at most one fifth missing): 6 extra months, earn the missing money twice, then no penalty but no gift either. Made it: %s of debt cancelled. Missed: %s, the whole loan back within 18 months and an extra instalment for 2 to 3 years. Leaving early counts as missed. If you do not pay, the bank takes machines first, then land. If nothing is left: new start with %s and 3 years of payments. While the contract runs you cannot send money to other farms."/>
-        <text name="hw_bank_gr_folge_verfehlt" text="Repay %s. Leaving early counts as missed: penalty and extra instalment are added."/>
+        <text name="hw_bank_gr_folge_verfehlt" text="Pay back %s. Leaving early counts as missed: penalty and extra instalment are added."/>
         <text name="hw_bank_gr_wahl_mut" text="Want to raise the stakes?"/>
         <text name="hw_bank_gr_mut_keine" text="No, that is enough"/>
         <text name="hw_bank_gr_mut_nicht" text="That dare card is not available."/>
@@ -585,5 +582,87 @@
         <text name="hw_bank_gr_erkl_alle" text="For any farm."/>
         <text name="hw_bank_gr_z_kuehe" text="For that you need"/>
         <text name="hw_bank_gr_kuehe" text="about %s cows"/>
+        <!-- TEXTE 1.2.0: Einstufung, Briefe, Meldungen zu zweit, seit dem letzten Besuch -->
+        <text name="hw_bank_row_raten_alle" text="All instalments together: %s a month, %s contracts"/>
+        <text name="hw_bank_row_raten_alle_1" text="All instalments together: %s a month, %s contract"/>
+        <text name="hw_bank_row_gekuendigt" text="Contract cancelled: still to pay %s, instalment %s, overdue %s."/>
+        <text name="hw_bank_row_holt" text="The bank is collecting vehicles."/>
+        <text name="hw_bank_row_zutrauen" text="The bank currently goes along"/>
+        <text name="hw_bank_w_zutrauen" text="up to about %s (new machine, 30 %% down)"/>
+        <text name="hw_bank_w_zutrauen_klein" text="only a small machine with a big down payment"/>
+        <text name="hw_bank_row_weiter" text="What gets you further: %s."/>
+        <text name="hw_bank_row_zaehlt" text="The bank counts contracts and sales of the last 12 months. Selling machines or land, transfers and loans do not count."/>
+        <text name="hw_bank_mittel_rueckstand" text="pay the overdue amount"/>
+        <text name="hw_bank_mittel_konto" text="get the account back into the plus"/>
+        <text name="hw_bank_mittel_einnahmen" text="earn money regularly (contracts, harvest, animals)"/>
+        <text name="hw_bank_mittel_sinkt" text="earn more again (contracts, harvest, animals)"/>
+        <text name="hw_bank_mittel_kosten" text="cut the costs"/>
+        <text name="hw_bank_mittel_eintrag" text="pay on time until the entry fades"/>
+        <text name="hw_bank_mittel_vertraege" text="finish one financing first"/>
+        <text name="hw_bank_mittel_schulden" text="pay back a bit extra"/>
+        <text name="hw_bank_mittel_ruecklage" text="put money aside as a fixed deposit"/>
+        <text name="hw_bank_mittel_finanzierung" text="see one financing through cleanly"/>
+        <text name="hw_bank_mittel_festgeld" text="put money aside as a fixed deposit"/>
+        <text name="hw_bank_mittel_weiter" text="keep it up"/>
+        <text name="hw_bank_grund_rueckstand" text="payments are overdue"/>
+        <text name="hw_bank_grund_konto" text="the account was often overdrawn"/>
+        <text name="hw_bank_grund_einnahmen" text="money does not come in regularly"/>
+        <text name="hw_bank_grund_sinkt" text="income has gone down"/>
+        <text name="hw_bank_grund_kosten" text="running costs eat up the income"/>
+        <text name="hw_bank_grund_eintrag" text="there is still an entry on file"/>
+        <text name="hw_bank_grund_vertraege" text="many contracts are running at once"/>
+        <text name="hw_bank_grund_schulden" text="the debt is high compared to the income"/>
+        <text name="hw_bank_grund_ruecklage" text="reserves were withdrawn"/>
+        <text name="hw_bank_grund_allgemein" text="the figures are weaker overall"/>
+        <text name="hw_bank_post_absatz" text="&#10;&#10;%s"/>
+        <text name="hw_bank_post_als_naechstes" text="&#10;What counts for us next: %s."/>
+        <text name="hw_bank_post_grund" text="&#10;&#10;The reason: %s."/>
+        <text name="hw_bank_post_hilft" text="&#10;What helps: %s."/>
+        <text name="hw_bank_neu_1" text="For new financing you can now put less down and take longer to pay."/>
+        <text name="hw_bank_neu_2" text="You can now put less down, take longer to pay and apply for an overdraft."/>
+        <text name="hw_bank_neu_3" text="You can now put even less down and take longer to pay, and the overdraft may be larger."/>
+        <text name="hw_bank_neu_4" text="You can now finance with no down payment and the longest term, with the largest overdraft."/>
+        <text name="hw_bank_msg_note_auf" text="The bank now rates you better: %s (before %s)."/>
+        <text name="hw_bank_msg_note_auf_kurz" text="Rating up: %s"/>
+        <text name="hw_bank_msg_note_ab" text="The bank now rates you worse: %s (before %s). The bank mail says why."/>
+        <text name="hw_bank_msg_note_ab_kurz" text="Rating down: %s"/>
+        <text name="hw_bank_post_vorwarnung" text="Your figures have become weaker: %s. If it stays that way, we will lower your rating.&#10;&#10;What helps: %s."/>
+        <text name="hw_bank_msg_vorwarnung" text="Bank warning: your figures have become weaker. See the bank mail."/>
+        <text name="hw_bank_post_sprosse_auf" text="We now trust your farm with machines up to about %s."/>
+        <text name="hw_bank_post_sprosse_ab" text="At the moment we only go along up to about %s."/>
+        <text name="hw_bank_post_sprosse_klein" text="At the moment we only go along with a small machine and a big down payment."/>
+        <text name="hw_bank_msg_sprosse_auf" text="The bank now trusts you with machines up to about %s."/>
+        <text name="hw_bank_msg_sprosse_ab" text="The bank now only goes up to about %s."/>
+        <text name="hw_bank_msg_sprosse_klein" text="The bank now only backs small machines with a big down payment."/>
+        <text name="hw_bank_jahr_zusatz" text="%s%s"/>
+        <text name="hw_bank_jahr_ein_mehr" text="&#10;Income compared with last year: clearly more."/>
+        <text name="hw_bank_jahr_ein_gleich" text="&#10;Income compared with last year: about the same."/>
+        <text name="hw_bank_jahr_ein_weniger" text="&#10;Income compared with last year: clearly less."/>
+        <text name="hw_bank_jahr_lohn_0" text="&#10;Hardly any of it came from contract work."/>
+        <text name="hw_bank_jahr_lohn_1" text="&#10;About a quarter of it came from contract work."/>
+        <text name="hw_bank_jahr_lohn_2" text="&#10;About half of it came from contract work."/>
+        <text name="hw_bank_jahr_lohn_3" text="&#10;Contract work brought in most of it."/>
+        <text name="hw_bank_msg_vertrag" text="%s signed: %s, %s a month."/>
+        <text name="hw_bank_msg_vertrag_kurz" text="%s signed: %s."/>
+        <text name="hw_bank_msg_vertrag_ohne" text="New financing: %s, %s a month."/>
+        <text name="hw_bank_msg_vertrag_ohne_kurz" text="New financing: %s."/>
+        <text name="hw_bank_msg_hk_neu" text="%s signed a farm loan of %s."/>
+        <text name="hw_bank_msg_hk_neu_ohne" text="New farm loan of %s."/>
+        <text name="hw_bank_msg_hk_fertig" text="The farm loan is paid off."/>
+        <text name="hw_bank_msg_abgeloest" text="%s paid off %s - it is yours now."/>
+        <text name="hw_bank_msg_abgeloest_kurz" text="%s paid off %s."/>
+        <text name="hw_bank_msg_gehoert" text="Done: %s is yours now."/>
+        <text name="hw_bank_msg_neues" text="News from the bank: %s. See farm business, bank mail."/>
+        <text name="hw_bank_msg_neues2" text="News from the bank: %s and %s. See farm business, bank mail."/>
+        <text name="hw_bank_msg_neues2_kurz" text="News from the bank: %s, %s."/>
+        <text name="hw_bank_neues_kuendigung" text="a cancellation"/>
+        <text name="hw_bank_neues_mahnung" text="a reminder"/>
+        <text name="hw_bank_neues_warnung" text="an early warning"/>
+        <text name="hw_bank_neues_stufe" text="a new rating"/>
+        <text name="hw_bank_neues_vertrag" text="a new contract"/>
+        <text name="hw_bank_neues_startpaket" text="the start package"/>
+        <text name="hw_bank_bon_mehr" text="%s %s"/>
+        <text name="hw_bank_bon_stumm" text="With a bigger down payment or another term it might look different. Trying costs nothing."/>
+        <text name="hw_bank_hk_stumm" text="With a smaller amount or a longer term it might look different. Trying costs nothing."/>
     </texts>
 </l10n>

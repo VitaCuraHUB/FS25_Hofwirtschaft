@@ -118,8 +118,11 @@ local function ablehnZelle(r)
     local knapp = r.knapp and "hw_bank_bon_knapp" or "hw_bank_bon_deutlich"
     local zellen = {}
     for i, g in ipairs(r.gruende or {}) do zellen[i] = { key = Q.HK_GRUND[g] or "hw_bank_bon_g_hk_gross", knapp } end
-    if #zellen >= 2 then return { key = "hw_bank_bon_zwei", zellen[1], zellen[2] } end
-    return zellen[1] or { key = "hw_bank_bon_g_hk_gross" }
+    local zelle = zellen[1] or { key = "hw_bank_bon_g_hk_gross" }
+    if #zellen >= 2 then zelle = { key = "hw_bank_bon_zwei", zellen[1], zellen[2] } end
+    -- ohne genanntes Gegenangebot: sagen, dass ein anderer Antrag anders ausgehen kann
+    if r.stumm then return { key = "hw_bank_bon_mehr", zelle, "hw_bank_hk_stumm" } end
+    return zelle
 end
 
 -- Brief in die Bankpost und dieselbe Antwort als Fenster an den, der gefragt hat

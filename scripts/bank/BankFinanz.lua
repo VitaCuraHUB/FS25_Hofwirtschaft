@@ -221,8 +221,11 @@ function F.antwortText(r)
     local knapp = r.knapp and "hw_bank_bon_knapp" or "hw_bank_bon_deutlich"
     local zellen = {}
     for i, g in ipairs(r.gruende) do zellen[i] = { key = "hw_bank_bon_g_" .. g, knapp } end
-    if #zellen >= 2 then return { key = "hw_bank_bon_zwei", zellen[1], zellen[2] } end
-    return zellen[1] or { key = "hw_bank_fin_nein" }
+    local zelle = zellen[1] or { key = "hw_bank_fin_nein" }
+    if #zellen >= 2 then zelle = { key = "hw_bank_bon_zwei", zellen[1], zellen[2] } end
+    -- ohne genanntes Gegenangebot: sagen, dass andere Zahlen anders ausgehen koennen
+    if r.stumm then return { key = "hw_bank_bon_mehr", zelle, "hw_bank_bon_stumm" } end
+    return zelle
 end
 
 local AMPEL = { zusage = "gruen", gegen = "gelb", nein = "rot" }
@@ -679,6 +682,30 @@ end
 
 -- ------------------------------------------------------------------ Anzeige
 
+-- "Abgeschlossen von" nur, wenn es etwas sagt: der Hof hat mehrere Mitglieder, oder jemand anders als das einzige
+-- Mitglied hat unterschrieben. Ohne Mitgliederliste des Spiels steht der Name immer da.
+local function unterschriftZeigen(farmId, f)
+    if (f.wer or "") == "" then return false end
+    local ids, n = {}, 0
+    local function nimm(id)
+        id = tostring(id or "")
+        if id ~= "" and not ids[id] then ids[id], n = true, n + 1 end
+    end
+    local bekannt = pcall(function()
+        for _, player in pairs(g_farmManager:getFarmById(farmId).players) do nimm(player.uniqueUserId) end
+    end)
+    if not bekannt then return true end
+    pcall(function()
+        for conn, player in pairs(g_currentMission.connectionsToPlayer or {}) do
+            if player.farmId == farmId then
+                local _, id = HW.net.userOf(conn)
+                nimm(id)
+            end
+        end
+    end)
+    return n ~= 1 or not ids[f.werId or ""]
+end
+
 -- Zeilen fuer den Reiter "Bank und Vertraege": je Finanzierung ein eigener Eintrag mit Knoepfen
 function F.zeilen(farmId)
     local rows = {}
@@ -699,14 +726,8 @@ function F.zeilen(farmId)
             { "hw_bank_fin_z_rate", { geld = jetztRate }, "" },
             { "hw_bank_fin_z_laufzeit", { key = "hw_bank_fin_monate", restMonate }, "" },
             { "hw_bank_fin_z_zins", B.prozent(f.zins100 / 100) .. " %", "" },
-            { "hw_bank_fin_z_kauf", { geld = f.preis }, { monat = f.start } },
-            { "hw_bank_fin_z_anzahlung", { geld = f.anzahlung }, "" },
         }
-        if gr or (f.preis or 0) <= 0 then      -- Gruenderdarlehen und Strafe: es wurde nichts gekauft
-            table.remove(zeilen)
-            table.remove(zeilen)
-        end
-        if (f.wer or "") ~= "" then zeilen[#zeilen + 1] = { "hw_bank_fin_z_wer", f.wer, "" } end
+        if unterschriftZeigen(farmId, f) then zeilen[#zeilen + 1] = { "hw_bank_fin_z_wer", f.wer, "" } end
         if (f.weg or 0) == 1 then zeilen[#zeilen + 1] = { "hw_bank_fin_z_fz_weg", "", "" } end
         if (f.ausweg or 0) == 1 then zeilen[#zeilen + 1] = { "hw_bank_fin_z_ausweg", "", "" } end
         if (f.rueck or 0) > 0 then zeilen[#zeilen + 1] = { "hw_bank_fin_z_rueck", { geld = f.rueck }, "" } end
@@ -717,7 +738,6 @@ function F.zeilen(farmId)
             zeilen[#zeilen + 1] = { "hw_bank_fin_z_pause", pause, "" }
             zeilen[#zeilen + 1] = { "hw_bank_fin_z_rate_danach", { geld = f.rate }, "" }
         end
-        if (f.verpasst or 0) > 0 then zeilen[#zeilen + 1] = { "hw_bank_fin_z_verpasst", f.verpasst, "" } end
         if f.pfand == 2 then zeilen[#zeilen + 1] = { "hw_bank_fin_z_pfand", "", "" } end
         if f.pfand == 1 then zeilen[#zeilen + 1] = { "hw_bank_fin_z_pfand_wartet", "", "" } end
         -- was ein Verkauf jetzt bedeuten wuerde (die Bank muss zustimmen)

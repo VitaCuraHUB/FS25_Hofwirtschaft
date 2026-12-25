@@ -130,6 +130,26 @@ local function abbuchung(zeilen, faellig, von, bis, text, textPlus)
     zeilen[#zeilen + 1] = { text = summe > 0 and textPlus or text, w = { geld = math.abs(summe) } }
 end
 
+-- Verzug: ab der Kuendigung sagt die Zeile, was offen ist (Restbetrag, Rate, Rueckstand) und ob wirklich
+-- Fahrzeuge geholt werden. Die Zahlen liefert der Verzug selbst; ohne sie bleibt die kurze Zeile wie bisher.
+local function verzugZeilen(zeilen, farmId, st)
+    local stufe = math.min(5, st.mahn.stufe)
+    local lage = nil
+    if stufe >= 4 and type(B.verzug.kurzlage) == "function" then
+        local ok, res = pcall(B.verzug.kurzlage, farmId, st)
+        if ok and type(res) == "table" then lage = res end
+    end
+    local kurz = { text = "hw_bank_row_stufe_" .. stufe, a = B.verzug.rueckSumme(st) + (st.ueber or 0), stil = stufe >= 2 and "rot" or "warn" }
+    if lage == nil then
+        zeilen[#zeilen + 1] = kurz
+        return
+    end
+    if stufe >= 5 then zeilen[#zeilen + 1] = kurz end
+    zeilen[#zeilen + 1] = { text = "hw_bank_row_gekuendigt", a = R.round(lage.restschuld or 0), b = R.round(lage.rate or 0),
+        c = R.round(lage.offen or 0), stil = "rot" }
+    if lage.holt == true then zeilen[#zeilen + 1] = { text = "hw_bank_row_holt", stil = "rot" } end
+end
+
 function B.zeilenLiquiditaet(farmId)
     local zeilen = {}
     if not B.an("B12") then return zeilen end
@@ -142,7 +162,7 @@ function B.zeilenLiquiditaet(farmId)
 
     -- offene Zahlungen zuerst
     if st.mahn.stufe > 0 then
-        zeilen[#zeilen + 1] = { text = "hw_bank_row_stufe_" .. math.min(5, st.mahn.stufe), a = B.verzug.rueckSumme(st) + (st.ueber or 0), stil = st.mahn.stufe >= 2 and "rot" or "warn" }
+        verzugZeilen(zeilen, farmId, st)
     elseif st.warn then
         zeilen[#zeilen + 1] = { text = "hw_bank_row_achtung_grenze", a = B.grenze(st), stil = "warn" }
     end
@@ -150,6 +170,13 @@ function B.zeilenLiquiditaet(farmId)
     abbuchung(zeilen, faellig, jetzt + 1, jetzt + 1, "hw_bank_row_faellig_monat", "hw_bank_row_zufluss_monat")
     abbuchung(zeilen, faellig, jetzt + 1, jetzt + 3, "hw_bank_row_faellig_3", "hw_bank_row_zufluss_3")
     zeilen[#zeilen + 1] = { text = "hw_bank_text_ampel" }
+    -- eine Zeile fuer alles, was die Bank am naechsten Monatswechsel an Raten einzieht (mit Hofkredit)
+    local m = B.ratenPlan(farmId, st, 1)[1]
+    local vertraege = m.nHk + m.nFz
+    if vertraege > 0 then
+        zeilen[#zeilen + 1] = { text = vertraege == 1 and "hw_bank_row_raten_alle_1" or "hw_bank_row_raten_alle",
+            a = R.round(m.hk + m.fz), b = tostring(vertraege) }
+    end
     for _, z in ipairs(faellig) do
         if z.modul == B.ID and z.monat == jetzt + 1 and z.text == "hw_bank_due_steuer" then
             zeilen[#zeilen + 1] = { text = "hw_bank_row_achtung_steuer", a = -z.betrag, stil = "warn" }
@@ -378,6 +405,41 @@ end
 
 -- ------------------------------------------------------------------ Anmeldung beim Kern
 
+-- ------------------------------------------------------------------ Reiter "Bank": Einstufung der Bank
+
+-- was die Bank zurzeit mitgeht, was am meisten weiterbringt (immer nur ein Punkt) und was ueberhaupt zaehlt
+local function einstufungZusatz(farmId, st)
+    local zeilen = {}
+    local zutrauen = st.bon ~= nil and tonumber(st.bon.zutrauen) or nil
+    if zutrauen ~= nil then
+        zeilen[#zeilen + 1] = { text = "hw_bank_row_zutrauen",
+            w = zutrauen > 0 and { key = "hw_bank_w_zutrauen", { geld = zutrauen } } or "hw_bank_w_zutrauen_klein" }
+    end
+    zeilen[#zeilen + 1] = { text = "hw_bank_row_weiter", a = "hw_bank_mittel_" .. B.post.punkt(farmId, st) }
+    zeilen[#zeilen + 1] = { text = "hw_bank_row_zaehlt" }
+    return zeilen
+end
+
+-- die Zeilen der Akte (BankAkte), davor "Aus deiner Akte" eingeschoben, was der Hof wissen will. Die allgemeinen
+-- Saetze "was hilft" der Akte ersetzt der eine Punkt.
+local ERSETZT = { hw_bank_row_hilft = true, hw_bank_row_hk_hilft = true }
+function B.zeilenEinstufung(farmId)
+    local akte = B.akte.zeilen(farmId)
+    local st = B.farms[farmId]
+    if st == nil or #akte == 0 then return akte end
+    local zeilen, fertig = {}, false
+    local function zusatz()
+        for _, z in ipairs(einstufungZusatz(farmId, st)) do zeilen[#zeilen + 1] = z end
+        fertig = true
+    end
+    for _, z in ipairs(akte) do
+        if z.text == "hw_bank_k_akte" and not fertig then zusatz() end
+        if not ERSETZT[z.text] then zeilen[#zeilen + 1] = z end
+    end
+    if not fertig then zusatz() end
+    return zeilen
+end
+
 function B.registerAnzeige()
     HW.due.add(B.ID, B.faellig)
     HW.menu.registerSection(B.ID, { key = "bank:liquiditaet", reiter = "uebersicht", titel = "hw_bank_titel_liquiditaet",
@@ -387,6 +449,7 @@ function B.registerAnzeige()
     local wahlBetrag = { name = "betrag", titel = "hw_bank_wahl_betrag", werte = FESTGELD_WERTE, geld = true }
     local wahlLaufzeit = { name = "laufzeit", titel = "hw_bank_wahl_laufzeit", werte = { 3, 6, 12 }, einheit = "hw_bank_wahl_monate" }
     HW.hooks.wrap(HW.menu, "confirmText", B.ID, festgeldFrage, { label = "HW.menu.confirmText (Bank)" })
+    B.post.register()      -- Haken der Bankpost: Beitritt, Seite gelesen, Meldungen an alle
     HW.menu.registerSection(B.ID, { key = "bank:konto", reiter = "bank", titel = "hw_bank_titel_konto", reihenfolge = 10,
         rows = B.zeilenKonto,
         actions = {
@@ -400,7 +463,7 @@ function B.registerAnzeige()
         reihenfolge = 20, rows = function(farmId) return B.post.zeilen(farmId) end, actions = {} })
     HW.menu.registerSection(B.ID, { key = "bank:historie", reiter = "bank", titel = "hw_bank_titel_historie",
         beschreibung = "hw_bank_text_historie", reihenfolge = 30,
-        rows = function(farmId) return B.akte.zeilen(farmId) end, actions = {} })
+        rows = B.zeilenEinstufung, actions = {} })
     HW.menu.registerSection(B.ID, { key = "bank:festgeld", reiter = "bank", titel = "hw_bank_titel_festgeld",
         beschreibung = "hw_bank_text_festgeld", reihenfolge = 40,
         rows = function(farmId)
