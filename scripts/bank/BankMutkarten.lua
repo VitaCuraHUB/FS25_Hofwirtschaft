@@ -4,7 +4,7 @@
 --   d.mutkarte = { id, wert, verpasst, bonus, strafe, raten, s = "offen" | "ok" | "gebrochen" }
 --   d.mut = { done, missed, lose, winter, sonder, alt = { [fahrzeug] = Betriebszeit beim Kauf },
 --            acker = { [Feldfrucht] = verkaufte Liter } }
--- UNGETESTET im Spiel: alles hier.
+-- Spieltests: Pruefbefehle 137 bis 175, 495 bis 622, 649 bis 659 und 701 bis 710 (Dedicated Server und Bild); mit echtem zweiten PC noch offen.
 
 local B = HWBank
 local D = B.darlehen

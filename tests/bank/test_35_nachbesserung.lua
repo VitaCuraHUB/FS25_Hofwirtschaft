@@ -254,13 +254,15 @@ setup(20000, 3)
 vertrag(150000, 500)
 r = frage(200000, 30, 60)
 T.ok(r.art == "nein" and r.gruende[1] == "schulden", "zu viel auf Raten: " .. r.art .. " " .. table.concat(r.gruende, ","))
-T.eq(r.frei, 42000, "noch frei: 0,8 * 240.000 - 150.000")
+local freiSoll = math.floor((Q.maschinenDeckel(240000, 3, p, st.bon.n) - 150000) / 1000) * 1000      -- waechst nach dem Aufstieg hinein
+T.ok(freiSoll > 10000 and freiSoll <= 42000, "Platz unter dem Deckel: " .. freiSoll)
+T.eq(r.frei, freiSoll, "noch frei: Deckel - 150.000")
 local function teil(z) if z.key == "hw_bank_bon_zwei" then return z[1] end return z end
 zelle = teil(F.antwortText(r))
-T.ok(zelle.key == "hw_bank_bon_g_schulden" and zelle[1].geld == 42000, "Text mit Betrag")
+T.ok(zelle.key == "hw_bank_bon_g_schulden" and zelle[1].geld == freiSoll, "Text mit Betrag")
 local satz = HW.net.formatNotice(zelle.key, { zelle[1] })
 T.ok(string.find(satz, "So viel auf Raten", 1, true) ~= nil and string.find(satz, "%s", 1, true) == nil, satz)
-local passt = frage(50000, 20, 60)      -- Kredit 40.000 <= 42.000
+local passt = frage(freiSoll, 20, 60)
 for _, g in ipairs(passt.gruende) do T.ok(g ~= "schulden", "was genannt wird, passt unter den Deckel") end
 st.fz = {}
 vertrag(200000, 500)

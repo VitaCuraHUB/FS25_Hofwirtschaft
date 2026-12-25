@@ -45,6 +45,15 @@ local p = B.akte.p()
 T.eq(Q.maschinenDeckel(240000, 3, p), 192000, "Deckel fuer Maschinen: 0,8 Jahresumsaetze bei gut")
 T.ok(Q.maschinenDeckel(240000, 3, p) < Q.schuldenDeckel(240000, 3, p), "enger als der Deckel fuer alle Schulden")
 T.eq(Q.maschinenDeckel(0, 1, p), p.sockelKreditMax, "ohne Umsatz bleibt der Sockel"); T.eq(Q.maschinenDeckel(240000, 0, p), 0, "kritisch: nichts")
+-- nach dem Aufstieg waechst der Spielraum Punkt fuer Punkt hinein, kein Sprung
+local letzter = Q.maschinenDeckel(240000, 2, p, 64.9)
+T.ok(math.abs(Q.maschinenDeckel(240000, 3, p, 65) - letzter) <= 1000, "der Aufstieg selbst verdoppelt nichts")
+for n = 65, 90 do
+    local d = Q.maschinenDeckel(240000, 3, p, n)
+    T.ok(d >= letzter and d - letzter <= 240000 * 0.04, "waechst schrittweise (" .. n .. ")")
+    letzter = d
+end
+T.eq(letzter, 192000, "und erreicht den vollen Wert")
 -- laufende Raten zaehlen gegen den Deckel, und der Grund wird genannt
 local vorher = groesste()
 T.ok(AktionMitKauf(1, "fz_antrag", { xml = xml(160000), anzahlung = 30, monate = 60, cfg = {} }), "160.000 mit 30 % auf Raten")

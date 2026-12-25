@@ -8,7 +8,7 @@
 --   st.gesehen  je Spieler: bis zu welcher Briefnummer er Bescheid weiss (Hinweis beim Wiederkommen)
 --   st.bon.abschluss / .gewinn / .q   Abschluss vom Steuerberater, im Jahresgespraech uebernommen
 -- Briefe warten im Spielstand: Wer nicht online war, liest sie spaeter im Reiter "Bank und Vertraege" unter "Bankpost".
--- UNGETESTET im Spiel: alles hier.
+-- Spieltests: Pruefbefehle 137 bis 175, 495 bis 622, 649 bis 659 und 701 bis 710 (Dedicated Server und Bild); mit echtem zweiten PC noch offen.
 
 local B = HWBank
 local Q = HWBankBonitaet

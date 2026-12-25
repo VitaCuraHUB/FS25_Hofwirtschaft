@@ -7,7 +7,7 @@ Bild) und auf dem Dedicated Server getestet; noch nicht mit zwei Spielern zuglei
 
 ## Was drin ist
 
-- **Bank:** Fahrzeuge finanzieren (auch gebraucht, mit Wunschfarbe und Kennzeichen), Hofkredit, Dispo beim
+- **Bank:** Fahrzeuge finanzieren (auch gebraucht, mit Wunschfarbe und Kennzeichen), Hofdarlehen, Dispo beim
   Einkaufen, Festgeld, Einstufung, Mahnungen mit Schonung abwesender Höfe und Verwertung als letzter Stufe.
 - **Startpakete:** Ein neu gegründeter Hof kann in den ersten 3 gespielten Monaten ein Paket wählen oder
   „Normal starten“ (nur Hofleiter, Reiter „Bank und Verträge“). Details unter „Neu in 1.1.0“.
@@ -17,6 +17,20 @@ Bild) und auf dem Dedicated Server getestet; noch nicht mit zwei Spielern zuglei
 - **Betrieb:** Helferlöhne, Versicherung gegen Schäden und echte Unwetter, Pacht, Preisniveau.
 - **Menü:** eine Seite „Hofwirtschaft" im Spielmenü. Wenige Meldungen: je Monat eine Sammelmeldung, Fenster nur
   für Antworten auf eigene Anfragen und die letzte Warnung der Bank.
+
+## Neu in 1.2.0
+
+Die Bank sieht jetzt, wie ihr wirtschaftet.
+
+- **Einstufung folgt dem Betrieb:** Es zählen Einnahmen (Aufträge, Ernte, Tiere, Produkte), laufende Kosten, Kontoführung und pünktliche Raten. Läuft es schlechter, kommt erst ein Brief mit Grund und Gegenmittel. Bleibt es so, geht die Einstufung langsam runter, langsamer als sie hochgeht.
+- **Status erarbeiten:** Am Anfang gibt es ein kleines Gerät auf Raten. Das nächste erst, wenn das erste bezahlt ist oder der Hof mehr einnimmt. Wie viel insgesamt auf Raten geht, hängt am Jahresumsatz und an der Einstufung.
+- **Ihr seht, wie weit die Bank mitgeht** („zurzeit bis etwa …“) und was euch weiterbringt. Wird es mehr, schreibt sie euch.
+- **Neu: die Wunschmaschine.** Im Kauffenster vormerken. Die Bank sagt, wie weit ihr weg seid, und meldet sich, sobald es geht.
+- **Hofdarlehen streng:** immer nur eines, ein Fünftel eigenes Geld, in sechs Monaten in Gebäude oder Land verbauen, sonst holt die Bank den Rest zurück. Nach einem Jahr könnt ihr aufstocken. Gebäude und Land gibt es weder auf Raten noch auf Dispo.
+- **Startpaket** blockiert nicht mehr jahrelang jede andere Finanzierung.
+- **Strafen gerechter:** Wer ein paar Abende nicht da ist, verliert nicht ohne Warnung Maschinen. Ein gekündigter Dispo wird ein Ratenplan. Dafür sind Schlupflöcher zu: Geld an den anderen Hof schieben, Festgeld verstecken, Konto knapp im Minus halten.
+- **Zu zweit:** Alle auf dem Hof sehen neue Verträge mit Namen. Wer später kommt, erfährt, was es Neues von der Bank gibt.
+- **Aufträge zählen sichtbar:** in der Akte und im Jahresgespräch, auch wenn der Lohn eine Maschine war.
 
 ## Neu in 1.1.2
 

@@ -85,6 +85,7 @@ Q.P = {
     hkMin = 10000, hkMax = 1500000, hkAnzahlMax = 1,
     -- DARLEHEN 1.2.0: ein Darlehen zur Zeit, Aufstocken, Eigenanteil, Zweckbindung, Gesamtschulden-Deckel
     schuldenFaktor = { 0, 0.3, 0.7, 1.4, 2.0 },     -- alle Schulden zusammen hoechstens Faktor * Jahresumsatz
+    maschinenAnlauf = 12,
     maschinenFaktor = { 0, 0.3, 0.4, 0.8, 1.4 },    -- davon Maschinen auf Raten (Alex: nicht nach zwei Abenden alles finanziert)
     hkStockNach = 12,       -- Aufstocken fruehestens so viele Monate nach der letzten Auszahlung
     hkBetriebTeil = 25,     -- Betriebsmittel: hoechstens so viel Prozent des Jahresumsatzes
@@ -236,9 +237,16 @@ function Q.schuldenDeckel(umsatz, stufe, p, boden)
 end
 
 -- Dasselbe nur fuer Maschinen auf Raten (und Restschuldplaene)
-function Q.maschinenDeckel(umsatz, stufe, p)
+-- n (Punkte, nil = voller Wert): nach einem Aufstieg waechst der Faktor ueber die ersten maschinenAnlauf Punkte der neuen Stufe hinein,
+-- statt sich in einem Monat zu verdoppeln (im Spiel gemessen: 82.000 -> 312.000)
+function Q.maschinenDeckel(umsatz, stufe, p, n)
     stufe = stufe or 1
-    local d = (p.maschinenFaktor[stufe + 1] or 0) * math.max(0, umsatz or 0)
+    local faktor = p.maschinenFaktor[stufe + 1] or 0
+    if n ~= nil and stufe >= 2 and (p.maschinenAnlauf or 0) > 0 then
+        local vorher = p.maschinenFaktor[stufe] or 0
+        faktor = vorher + (faktor - vorher) * clamp((n - p.schwellen[stufe + 1]) / p.maschinenAnlauf, 0, 1)
+    end
+    local d = faktor * math.max(0, umsatz or 0)
     if stufe >= 1 then d = math.max(d, p.sockelKreditMax) end
     return math.floor(d + 0.5)
 end
@@ -512,7 +520,7 @@ function Q.pruefe(a, p)
     local ds = a.deckelStufe or stufe
     local platz = a.schulden ~= nil and Q.schuldenPlatz(a.umsatz, ds, a.schulden, p, nil, a.R) or nil
     if platz ~= nil and a.maschSchulden ~= nil then
-        platz = math.min(platz, math.max(0, Q.maschinenDeckel(a.umsatz, ds, p) - a.maschSchulden + (a.R or 0)))
+        platz = math.min(platz, math.max(0, Q.maschinenDeckel(a.umsatz, ds, p, ds == stufe and a.n or nil) - a.maschSchulden + (a.R or 0)))
     end
 
     local function vertrag(pct, monate)

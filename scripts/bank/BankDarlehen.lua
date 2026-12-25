@@ -12,7 +12,7 @@
 --                        laufende Vertraege), je mit s = "offen" | "nachfrist" | "ok" | "verfehlt" | "gescheitert" }
 -- Ausgezahlt wird immer alles sofort. Die Versprechen sind waehlbar: je Paket "waehle" Stueck aus "liste"
 -- (nach Schwerpunkt gefiltert), dazu die festen Pflichtversprechen der Etappe "stichtag".
--- UNGETESTET im Spiel: alles hier.
+-- Spieltests: Pruefbefehle 137 bis 175, 495 bis 622, 649 bis 659 und 701 bis 710 (Dedicated Server und Bild); mit echtem zweiten PC noch offen.
 
 local B = HWBank
 local Q = HWBankBonitaet

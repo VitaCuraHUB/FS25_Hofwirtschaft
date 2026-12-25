@@ -9,7 +9,7 @@
 --     ausser den naechsten Raten hergibt; bis dahin keine neue Maschinenfinanzierung und kein Aufstocken. Kein anderer Weg zu Gebaeuden und Land auf Raten: BankCredit nur noch ueber uns (BankHaken.lua),
 --     kein Dispo beim Gebaeudekauf (HWDispo.lua).
 -- Die Zahlen der Pruefung stehen nirgends in Texten oder Zeilen (nur die Werte des eigenen Vertrags).
--- UNGETESTET im Spiel: alles hier.
+-- Spieltests: Pruefbefehle 137 bis 175, 495 bis 622, 649 bis 659 und 701 bis 710 (Dedicated Server und Bild); mit echtem zweiten PC noch offen.
 
 local B = HWBank
 local Q = HWBankBonitaet

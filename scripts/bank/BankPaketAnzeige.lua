@@ -2,7 +2,7 @@
 -- Daten (BankPakete.lua) bzw. aus dem Vertrag des Hofs.
 -- Reihenfolge der Wahl: Wer bist du (ein Eintrag je Gesicht) -> Wie gross (Knopf) -> Was versprichst du (Fragen)
 -- -> Vertrag und Rueckfrage (Text der Bestaetigung).
--- UNGETESTET im Spiel: alles hier.
+-- Spieltests: Pruefbefehle 137 bis 175, 495 bis 622, 649 bis 659 und 701 bis 710 (Dedicated Server und Bild); mit echtem zweiten PC noch offen.
 
 local B = HWBank
 local Q = HWBankBonitaet

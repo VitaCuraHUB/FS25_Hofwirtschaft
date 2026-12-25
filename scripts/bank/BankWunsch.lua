@@ -3,7 +3,7 @@
 --   st.wunsch = { xml (Netz-Schreibweise), name, preis, cfg, wer, monat, stand = "weit"|"nah"|"geht", gemeldet,
 --                 nahGemeldet, ohne (Monate ohne "geht"), weit (Monate "weit"), grund, anz, rate }
 -- Entscheiden und melden nur auf dem Server. Geprueft wird beim Merken und an jedem Monatswechsel (nach der Einstufung).
--- UNGETESTET im Spiel: alles hier.
+-- Spieltests: Pruefbefehle 137 bis 175, 495 bis 622, 649 bis 659 und 701 bis 710 (Dedicated Server und Bild); mit echtem zweiten PC noch offen.
 
 local B = HWBank
 local Q = HWBankBonitaet

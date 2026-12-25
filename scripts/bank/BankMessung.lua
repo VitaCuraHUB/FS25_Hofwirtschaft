@@ -5,7 +5,7 @@
 --   d.q[quelle] = Werte je aktivem Monat (hoechstens 12), d.pm[quelle] = laufender Monat,
 --   d.m[ziel] = Monatsendwerte des Besitzes, d.leute = je aktivem Monat die Kennungen der Spieler ("a,b"),
 --   st.gruend.kauf[fahrzeug] = bezahlter Preis
--- UNGETESTET im Spiel: alles hier.
+-- Spieltests: Pruefbefehle 137 bis 175, 495 bis 622, 649 bis 659 und 701 bis 710 (Dedicated Server und Bild); mit echtem zweiten PC noch offen.
 
 local B = HWBank
 

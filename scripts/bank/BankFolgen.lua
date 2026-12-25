@@ -1,7 +1,7 @@
 -- FS25_Hofwirtschaft - Bank: was am Ende eines Startpakets passiert - Geschenk, Strafe, Zins, Eintrag,
 -- Rueckzahlplan -, der Ausstieg und der Schutz gegen das Wegschieben von Geld. Nur Server.
 -- Vertraege in st.fz: gr = 1 Darlehen, gr = 2 Strafe, gr = 3 Rueckzahlplan (2 und 3 sind Plaene mit festen Raten).
--- UNGETESTET im Spiel: alles hier.
+-- Spieltests: Pruefbefehle 137 bis 175, 495 bis 622, 649 bis 659 und 701 bis 710 (Dedicated Server und Bild); mit echtem zweiten PC noch offen.
 
 local B = HWBank
 local Q = HWBankBonitaet

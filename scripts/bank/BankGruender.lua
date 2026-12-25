@@ -5,7 +5,7 @@
 --                 hilfe = "hk" | "fz" (Starthilfe ohne Paket: nur EINS von beiden), d = Startpaket (BankDarlehen.lua) }
 --   B.gruenderKonten[kennung] = true   wer schon einmal gegruendet hat - bleibt auch, wenn der Hof geloescht wird
 -- Hoefe aus aelteren Staenden haben kein st.gruend und bekommen es nie nachtraeglich.
--- UNGETESTET im Spiel: alles hier.
+-- Spieltests: Pruefbefehle 137 bis 175, 495 bis 622, 649 bis 659 und 701 bis 710 (Dedicated Server und Bild); mit echtem zweiten PC noch offen.
 
 local B = HWBank
 

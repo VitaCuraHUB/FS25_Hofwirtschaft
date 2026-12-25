@@ -22,7 +22,7 @@
 -- Felder je Vertrag (st.fz): rueck (Rueckstand in Euro, in rest enthalten), rueckZins (Zinsanteil darin),
 --   plan (1 = Restschuldplan), pause (Monate Tilgungspause uebrig), gespraech (1 = Bankgespraech genutzt),
 --   brauchte (1 = ohne Ruecklage abgelehnt)
--- UNGETESTET im Spiel: alles hier.
+-- Spieltests: Pruefbefehle 137 bis 175, 495 bis 622, 649 bis 659 und 701 bis 710 (Dedicated Server und Bild); mit echtem zweiten PC noch offen.
 
 local B = HWBank
 local Q = HWBankBonitaet

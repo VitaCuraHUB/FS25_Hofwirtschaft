@@ -12,7 +12,7 @@
 -- Zustand je Hof: st.fz = Liste { id, uid, name, xml, preis, anzahlung, betrag, rest, zins100, rate, monate,
 --                                 start, gezahlt, verpasst, rueck, rueckZins, plan, ... } (Geld in ganzen Euro,
 --                                 zins100 = Zins x 100)
--- UNGETESTET im Spiel: alles hier.
+-- Spieltests: Pruefbefehle 137 bis 175, 495 bis 622, 649 bis 659 und 701 bis 710 (Dedicated Server und Bild); mit echtem zweiten PC noch offen.
 
 local B = HWBank
 local R = HWBankRegeln
