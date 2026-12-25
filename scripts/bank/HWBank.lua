@@ -167,8 +167,11 @@ HW.registerModule({
     -- geloeschter Hof: sein Bank-Zustand darf nicht an der Hofnummer haengen bleiben (Durchsicht K13)
     onFarmDeleted = function(farmId)
         B.gruender.geloescht(farmId)
+        -- Schuld bei der Person merken und BankCredits Kredite der Nummer erledigen - auch wenn die Bank den Hof
+        -- noch nicht kannte
+        local ok, err = pcall(B.darlehen.hofGeloescht, farmId, B.farms[farmId])
+        if not ok then HW.log(B.ID, "Hof geloescht: Schulden nicht uebernommen: " .. tostring(err)) end
         if B.farms[farmId] ~= nil then
-            pcall(B.darlehen.hofGeloescht, farmId, B.farms[farmId])
             B.farms[farmId] = nil
             HW.log(B.ID, string.format("Hof %d wurde geloescht - Bank-Zustand (Vertraege, Festgeld, Akte) entfernt", farmId))
         end

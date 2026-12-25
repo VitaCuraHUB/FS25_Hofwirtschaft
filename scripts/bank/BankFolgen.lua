@@ -139,9 +139,25 @@ function D.darfUeberweisen(connection, betrag)
         local userId = g_currentMission.userManager:getUserIdByConnection(connection)
         farmId = g_farmManager:getFarmByUserId(userId).farmId
     end)
-    local st = farmId ~= nil and B.farms[farmId] or nil
-    if not D.offeneSache(st) then return true end
-    HW.log(B.ID, string.format("Hof %d: Ueberweisung %s abgelehnt (Startpaket offen)", farmId, tostring(betrag)))
-    HW.notifyTo(connection, farmId, "fenster", "hw_bank_gr_ueberweisen")
+    if farmId == nil then return true end
+    local key = D.ueberweisSperre(farmId, B.farms[farmId], betrag)
+    if key == nil then return true end
+    HW.log(B.ID, string.format("Hof %d: Ueberweisung %s abgelehnt (%s)", farmId, tostring(betrag), key))
+    HW.notifyTo(connection, farmId, "fenster", key)
     return false
+end
+
+-- Warum geht gerade kein Geld an andere Hoefe? Textschluessel oder nil. Geliehenes Geld soll nicht weitergereicht
+-- werden, waehrend die Bank auf ihres wartet.
+function D.ueberweisSperre(farmId, st, betrag)
+    if D.offeneSache(st) then return "hw_bank_gr_ueberweisen" end
+    if st ~= nil then
+        if B.verzug.stufe(st) > 0 then return "hw_bankv_ueberweisen_mahnung" end
+        if B.verzug.rueckSumme(st) > 0 then return "hw_bankv_ueberweisen_rueck" end
+        for _, f in ipairs(st.fz or {}) do
+            if (f.plan or 0) == 1 and (f.rest or 0) > 0 then return "hw_bankv_ueberweisen_plan" end
+        end
+    end
+    if B.verfuegbar(farmId) - math.max(0, tonumber(betrag) or 0) < 0 then return "hw_bankv_ueberweisen_minus" end
+    return nil
 end

@@ -98,7 +98,9 @@ T.ok(not aktion(1, "fz_abloesen", { id = st.fz[1].id }, ohne), "S6: Abloesen ohn
 T.eq(st.fz[1].rest, rest1, "S6: Restsumme unveraendert"); T.eq(meldung(ohne), "hw_bank_fin_recht_geld", "S6: mit Grund")
 T.ok(aktion(1, "fz_sonder", { id = st.fz[1].id, betrag = 5000 }, mit), "S6: mit Recht geht die Sondertilgung")
 Stub.permThrows = true
-T.ok(HW.net.hasPermission(mit, 1, "BUY_VEHICLE"), "S6: wirft die Abfrage des Spiels, wird nicht blockiert")
+-- 1.2.0 (S7): nicht mehr "im Zweifel ja". Wirft die Abfrage und ist auch die Hofleitung nicht abfragbar: nein
+T.ok(not HW.net.hasPermission(mit, 1, "BUY_VEHICLE"), "S7: wirft die Abfrage und kein Hofleiter abfragbar: abgelehnt")
+T.ok(HW.net.hasPermission(nil, 1, "BUY_VEHICLE"), "S7: ohne Verbindung weiter ja")
 T.ok(T.logHas("Abfrage wirft"), "S6: aber es steht im Log")
 Stub.permThrows = false
 -- ServerRules: nur gelesen
