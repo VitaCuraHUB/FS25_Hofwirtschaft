@@ -23,6 +23,10 @@ end
 
 local function festgeldNeu(farmId, st, mgr, betrag, laufzeit)
     if not B.an("B4") then return antwort(st, "hw_bank_antwort_aus") end
+    -- wartet die Bank auf Geld, legt sie keins fest (sonst laege es dort geschuetzt und verzinst)
+    if B.darlehen.insolvent(st) or B.verzug.stufe(st) > 0 or B.verzug.rueckSumme(st) > 0 then
+        return antwort(st, "hw_bank_antwort_fg_verzug")
+    end
     local minimum = B.euroCfg("B4", "festgeldMin")
     betrag = math.floor(tonumber(betrag) or minimum)
     laufzeit = math.floor(tonumber(laufzeit) or 12)

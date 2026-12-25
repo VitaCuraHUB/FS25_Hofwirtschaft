@@ -3,6 +3,8 @@
 --   * Eine Rate wird ganz oder gar nicht eingezogen: bis zur Linie (Dispo + geduldeter Ueberzug), sonst aus dem
 --     Festgeld, sonst wird sie Rueckstand des Vertrags (in Euro). Auf den Rueckstand laeuft der Verzugszins STATT des
 --     Vertragszinses (Vertragszins laeuft auf die ganze Restsumme, dazu nur der Aufschlag auf den Rueckstand).
+--     Ausnahme ab der Kuendigung (Stufe 4): dann nimmt die Bank auch Teilbetraege - Festgeld wird aufgeloest, und
+--     was bis zur Linie da ist, geht nach den laufenden Raten auf den Rueckstand. Im Verzug gibt es kein neues Festgeld.
 --   * Eine Mahnleiter je Hof fuer Konto und Finanzierungen, sie steigt am Monatswechsel:
 --     1 Erinnerung, 2 Mahnung (Gebuehr, kein neues Geschaeft), 3 letzte Warnung (Dispo gekuendigt, das Genutzte wird
 --     ein Ratenplan), 4 Kuendigung (Fahrzeug wird geholt, Eintrag in der Akte), 5 Pfaendung.
@@ -223,10 +225,11 @@ end
 -- ------------------------------------------------------------------ Festgeld als Reserve der Bank
 
 -- Loest Festgeld auf (juengste Anlage zuerst), bis "betrag" bis zur Linie aufs Konto passt. Liefert true, wenn es reicht.
-function V.ausFestgeld(farmId, st, betrag)
+-- teil = true (Teilzahlung ab der Kuendigung): aufloesen, auch wenn es zusammen nicht fuer den ganzen Betrag reicht.
+function V.ausFestgeld(farmId, st, betrag, teil)
     local genommen = 0
     -- reicht es auch mit dem ganzen Festgeld nicht, bleibt es liegen (die Rate platzt ohnehin, der Zins ginge verloren)
-    if betrag > 0 and B.kontostand(farmId) + B.festgeldSumme(st) - betrag < -B.linie(st) then return false, 0 end
+    if not teil and betrag > 0 and B.kontostand(farmId) + B.festgeldSumme(st) - betrag < -B.linie(st) then return false, 0 end
     while #st.festgeld > 0 and B.kontostand(farmId) - betrag < -B.linie(st) do
         local fg = st.festgeld[#st.festgeld]
         if HW.money.book(farmId, fg.betrag, "bank_festgeld") ~= fg.betrag then break end
@@ -269,7 +272,29 @@ local function fertig(farmId, st, f)
     return true
 end
 
--- Liefert stat = { raten, summe, geplatzt, fertig } fuer den Monatsbrief. Offene Vertraege laufen auch dann weiter,
+-- Ab der Kuendigung (Stufe 4) nimmt die Bank Teilbetraege: Festgeld aufloesen, und was bis zur Linie da ist, geht auf
+-- den Rueckstand (aeltester Vertrag zuerst). Liefert das Gebuchte.
+local function teilEinzug(farmId, st, liste, stat)
+    local offen = V.rueckSumme(st)
+    if V.stufe(st) < 4 or offen <= 0 then return 0 end
+    V.ausFestgeld(farmId, st, offen, true)
+    local da = math.floor(B.kontostand(farmId) + B.linie(st))
+    local summe = 0
+    for _, f in ipairs(liste) do
+        if summe < da and (f.rueck or 0) > 0 then
+            summe = summe + V.bucheRueck(farmId, f, da - summe)
+            if f.rest <= 0 and fertig(farmId, st, f) then stat.fertig = stat.fertig + 1 end
+        end
+    end
+    if summe > 0 then
+        stat.summe = stat.summe + summe
+        HW.log(B.ID, string.format("Hof %d: Teilzahlung %d auf den Rueckstand, offen bleiben %d", farmId, summe, V.rueckSumme(st)))
+        V.melde(farmId, st, { key = "hw_bankv_vz_teil", { geld = summe }, { geld = V.rueckSumme(st) } }, "hw_bankv_s_teil", { geld = summe })
+    end
+    return summe
+end
+
+-- Liefert stat = { raten, summe, geplatzt, fertig, teil } fuer den Monatsbrief. Offene Vertraege laufen auch dann weiter,
 -- wenn neue Finanzierungen (B9) abgeschaltet sind.
 function V.einzug(farmId, st, monat)
     local stat = { raten = 0, summe = 0, geplatzt = 0, fertig = 0 }
@@ -333,6 +358,7 @@ function V.einzug(farmId, st, monat)
         end
         if f.rest <= 0 and fertig(farmId, st, f) then stat.fertig = stat.fertig + 1 end
     end
+    stat.teil = teilEinzug(farmId, st, liste, stat)       -- erst die laufenden Raten, dann der Rest auf den Rueckstand
     -- Konto jenseits der Linie und Festgeld da: aufloesen, bis die Linie erreicht ist
     if B.kontostand(farmId) < -B.linie(st) and #st.festgeld > 0 then V.ausFestgeld(farmId, st, 0) end
     V.stat[farmId] = stat
@@ -420,6 +446,8 @@ function V.etwasZuHolen(farmId, st)
     end
     if B.darlehen ~= nil and B.darlehen.rueckstand(st) > 0 and #B.darlehen.pfandLand(farmId) > 0 then return true end
     local _, rueck, unter = V.lage(farmId, st)
+    -- Festgeld und Guthaben nimmt der naechste Einzug als Teilzahlung
+    if rueck > 0 and (B.festgeldSumme(st) > 0 or B.kontostand(farmId) >= 1) then return true end
     return (unter > 0 or rueck > 0) and verwertungAn() and #V.kandidaten(farmId, st) > 0
 end
 
@@ -462,7 +490,10 @@ local function pfaendung(farmId, st, monat)
     if b.tierZaehlt then
         einnahme = einnahme + math.max(0, ((b.tierVk or {})[monat - 1] or 0) - ((b.tier or {})[monat - 1] or 0))
     end
-    local uebrig = math.min(rueck, round(einnahme * (B.cfg("B7", "pfandQuote") or 30) / 100))
+    -- was die Teilzahlung dieses Monats schon geholt hat, zaehlt an (sonst triebe die Pfaendung das Konto danach ueber
+    -- die Linie und es entstuende ein neuer Kontoverzug)
+    local schon = (V.stat[farmId] or {}).teil or 0
+    local uebrig = math.min(rueck, math.max(0, round(einnahme * (B.cfg("B7", "pfandQuote") or 30) / 100) - schon))
     local betrag = 0
     local liste = {}
     for _, f in ipairs(st.fz or {}) do liste[#liste + 1] = f end
@@ -550,8 +581,9 @@ local function leiter(farmId, st, monat, aktiv)
         st.mahn.stufe, st.mahn.still = 0, false
         return
     end
-    st.mahn.weg = not aktiv and math.min(999, (st.mahn.weg or 0) + 1) or 0
     local verzug, rueck, unter = V.lage(farmId, st)
+    -- Monate ohne Besuch zaehlen erst ab Beginn des Verzugs (wer lange weg und puenktlich war, hat die volle Frist)
+    st.mahn.weg = (not aktiv and verzug) and math.min(999, (st.mahn.weg or 0) + 1) or 0
     local alt = V.stufe(st)
     st.ueber = round(unter)
     st.mahn.minusMonate = unter > 0 and (st.mahn.minusMonate or 0) + 1 or 0

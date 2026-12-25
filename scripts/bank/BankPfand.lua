@@ -317,7 +317,14 @@ function D.insolvenz(farmId, st, d)
     for _, f in ipairs(st.fz or {}) do schuld = schuld + f.rest end
     local erloes = verwerteAlles(farmId, eigene, paletten)
     schuld = schuld + hofkrediteEnden(farmId)
-    pcall(V.ausFestgeld, farmId, st, schuld)
+    -- auch das ganze Festgeld wird verwertet (aufs Konto; was ueber dem Neuanfangsgeld liegt, geht an die Schuld)
+    for i = #(st.festgeld or {}), 1, -1 do
+        local fg = st.festgeld[i]
+        if HW.money.book(farmId, fg.betrag, "bank_festgeld") == fg.betrag then
+            table.remove(st.festgeld, i)
+            HW.log(B.ID, string.format("Hof %d: Insolvenz: Festgeld %d (%d) aufgeloest", farmId, fg.id, fg.betrag))
+        end
+    end
     -- der Hof startet mit genau dem Neuanfangsgeld: was darueber liegt, geht an die Schuld, ein Minus kommt dazu
     local start, konto = D.euro(regeln().neuanfangGeld), round(B.kontostand(farmId))
     if konto ~= start then
@@ -499,9 +506,23 @@ local function frischeKuendigung(st)
     return nil
 end
 
+-- eine offene oder noch frische Kuendigung bzw. Startpaket-Strafe in der Akte?
+local function eintragFrisch(st)
+    for _, e in ipairs((st.bon or {}).eintraege or {}) do
+        if (e.art == "k" or e.art == "p") and (e.t == nil or e.t < FRISCH) then return true end
+    end
+    return false
+end
+
 -- S: vor dem Entfernen des Hofs (st = nil: die Bank kannte den Hof nicht, nur BankCredits Kredite)
 function D.hofGeloescht(farmId, st)
     local summe, groesster = offeneSumme(farmId, st)
+    -- das Festgeld des Hofs verschwindet mit ihm: es wird gegen die Schuld gerechnet
+    local fest = st ~= nil and math.min(summe, round(B.festgeldSumme(st))) or 0
+    if fest > 0 then
+        summe = summe - fest
+        HW.log(B.ID, string.format("Hof %d geloescht: %d Festgeld gegen die Schuld gerechnet, offen bleiben %d", farmId, fest, summe))
+    end
     local eintrag = st ~= nil and frischeKuendigung(st) or nil
     local id = st ~= nil and (summe > 0 or eintrag ~= nil) and wem(farmId, st, groesster) or nil
     krediteErledigen(farmId)
@@ -512,7 +533,8 @@ function D.hofGeloescht(farmId, st)
     if summe > 0 then
         B.schulden[id] = (B.schulden[id] or 0) + summe
         -- ein gesunder Hof, der nur aufgeloest wird, landet nicht im Verfahren: die Schuld laeuft als Ratenplan weiter
-        if eintrag == nil and D.von(st) == nil and #((st.bon or {}).eintraege or {}) == 0 and (st.mahn.stufe or 0) < 3 then
+        -- (ein erfuelltes Startpaket, alte verblasste Eintraege oder eine freiwillige Rueckgabe zaehlen nicht)
+        if eintrag == nil and not D.offeneSache(st) and not eintragFrisch(st) and (st.mahn.stufe or 0) < 3 then
             B.schuldenSanft[id] = (B.schuldenSanft[id] or 0) + summe
         end
     end
@@ -540,12 +562,15 @@ function D.schuldUebernehmen(farmId, st, ids)
         if summe <= 0 then B.post.brief(farmId, st, { key = "hw_bankv_post_vorbelastet" }) end
     end
     if summe <= 0 then return end
-    if eintrag == nil and sanft >= summe then
+    -- ein gewaehltes Startpaket (st.gruend.d) wird nie ueberschrieben: dann laeuft auch eine harte Schuld als Plan
+    local mild = eintrag == nil and sanft >= summe
+    if mild or st.gruend.d ~= nil then
         local monate = math.max(36, math.min(120, math.ceil(summe / 2000)))
         local zins = (B.basisZins(B.manager()) or 3.5) + 2
         local f = D.neuerVertrag(st, 0, HW.menu.text("hw_bankv_plan_uebernahme"), summe, round(zins * 100), HWBankBonitaet.rate(summe, zins, monate), monate, 0, "", "")
         f.plan = 1
-        B.post.brief(farmId, st, { key = "hw_bankv_post_uebernahme_plan", { geld = summe }, { geld = f.rate }, monate })
+        B.post.brief(farmId, st, { key = mild and "hw_bankv_post_uebernahme_plan" or "hw_bankv_post_uebernahme_hart",
+            { geld = summe }, { geld = f.rate }, monate })
         HW.log(B.ID, string.format("Hof %d: %d Schuld aus einem aufgeloesten Hof laeuft als Ratenplan weiter, Rate %d, %d Monate", farmId, summe, f.rate, monate))
         return
     end

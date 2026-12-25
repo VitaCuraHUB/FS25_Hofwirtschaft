@@ -146,3 +146,13 @@ beim Leihmaschinen-Kauf (pg). Alle stehen in `ENTSCHEIDUNGEN-OFFEN.md` oder in d
   Hof mit 30.000 bis 40.000 im Monat ohne Kredit nur knapp an der Schwelle zu „gut"). Der Abzug für schwache
   Ertragskraft setzt nicht schlagartig ein, sondern wächst über das zweite Jahr hinein.
 - **Lohn als Fahrzeug:** Das Auftragsbuch meldet den Geldwert über `HWBank.sachEinnahme` (ohne Buchung).
+
+## J. 1.2.0: Nachbesserung Strafen und Schulden
+
+- **Ganz oder gar nicht** gilt nur noch bis zur letzten Warnung. Ab der Kündigung (Stufe 4) nimmt die Bank nach den laufenden
+  Raten auch **Teilbeträge**: Festgeld wird aufgelöst, und was bis zur Linie da ist, geht auf den Rückstand. Die Pfändung
+  desselben Monats rechnet das an.
+- Im Verzug und im Insolvenzverfahren gibt es kein neues Festgeld, fälliges wird nicht verlängert (gebundenes bleibt).
+- Das Insolvenzverfahren verwertet auch das Festgeld; beim Löschen eines Hofs wird es gegen die Schuld gerechnet.
+- Ein gewähltes Startpaket wird nie durch eine Altschuld ersetzt (dann Ratenplan); mit harter Altschuld ist keins wählbar.
+- **Offen (bewusst):** Eine Altschuld ruht, solange die Person keinen neuen Hof mitgründet - auch auf einem fremden Hof.

@@ -67,6 +67,7 @@
         <text name="hw_bank_antwort_fg_laufzeit" text="Festgeld gibt es für 3, 6 oder 12 Monate."/>
         <text name="hw_bank_antwort_dispo_klein" text="Ihr Dispo ist schon klein. Weniger geht nur mit Zurückgeben."/>
         <text name="hw_bank_antwort_fg_min" text="Der Betrag ist zu klein. Ein Festgeld gibt es ab %s."/>
+        <text name="hw_bank_antwort_fg_verzug" text="Solange bei uns etwas offen ist, legen wir kein Festgeld an. Zahlen Sie erst das Offene."/>
         <text name="hw_bank_antwort_fg_wartet" text="Gerade läuft ein finanzierter Kauf. Bitte gleich noch einmal versuchen."/>
         <text name="hw_bank_antwort_fg_viele" text="Sie haben schon sehr viele Festgelder. Lösen Sie erst eines auf."/>
         <text name="hw_bank_antwort_fg_geld" text="Dafür ist nicht genug Geld auf dem Konto."/>

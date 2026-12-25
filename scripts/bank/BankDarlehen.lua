@@ -182,6 +182,11 @@ function D.waehlen(farmId, args, connection)
     if not D.freigegeben(def, p) then return nein(connection, farmId, "hw_bank_gr_spaeter") end
     local wer, werId = HW.net.userOf(connection)
     if werId ~= "" and B.gruenderKonten["d:" .. werId] then return nein(connection, farmId, "hw_bank_gr_schon") end
+    -- harte Altschuld aus einem geloeschten Hof (Admin, der vor dem ersten Geschaeft noch nicht zaehlt): kein Paket
+    local alt = B.schulden[werId] or 0
+    if alt > 0 and (B.vorbelastet[werId] ~= nil or alt > (B.schuldenSanft[werId] or 0)) then
+        return nein(connection, farmId, "hw_bankv_gr_altschuld")
+    end
     local wahl = gewaehlt(def, sp, args)
     if wahl == nil then return nein(connection, farmId, "hw_bank_gr_wahl_falsch") end
     local mut = nil

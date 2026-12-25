@@ -67,6 +67,7 @@
         <text name="hw_bank_antwort_fg_laufzeit" text="Fixed deposits are available for 3, 6 or 12 months."/>
         <text name="hw_bank_antwort_dispo_klein" text="Your overdraft is already small. The only way down is to give it back."/>
         <text name="hw_bank_antwort_fg_min" text="The amount is too small. A fixed deposit starts at %s."/>
+        <text name="hw_bank_antwort_fg_verzug" text="While something is still open with us, we do not take term deposits. Please pay what is open first."/>
         <text name="hw_bank_antwort_fg_wartet" text="A financed purchase is in progress. Please try again in a moment."/>
         <text name="hw_bank_antwort_fg_viele" text="You already have many term deposits. End one first."/>
         <text name="hw_bank_antwort_fg_geld" text="There is not enough money on the account."/>

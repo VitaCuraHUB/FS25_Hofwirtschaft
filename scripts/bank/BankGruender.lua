@@ -107,14 +107,14 @@ function G.kennen(farmId, st)
         ids = ohne
     end
     if #ids == 0 then return end
-    local frei = {}
+    local alle, frei = ids, {}       -- Schulden folgen jedem, der mitgruendet - auch neben einem frischen Gruender
     for _, id in ipairs(ids) do
         if not B.gruenderKonten[id] then frei[#frei + 1] = id end
     end
     if #frei == 0 then g.nein = true else ids = frei end
     for _, id in ipairs(ids) do B.gruenderKonten[id] = true end
     g.wer = table.concat(ids, ",")
-    B.darlehen.schuldUebernehmen(farmId, st, ids)
+    B.darlehen.schuldUebernehmen(farmId, st, alle)
     if g.nein then
         HW.log(B.ID, string.format("Hof %d: kein Gruenderrecht - ein Gruender hatte es schon einmal", farmId))
     elseif G.paketOffen(farmId, st) then
