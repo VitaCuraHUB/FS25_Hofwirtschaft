@@ -98,3 +98,24 @@ Stub.save()
 setup({ keepFiles = true, welt = "alt" })
 T.ok(vertrag(2) ~= nil and vertrag(3) ~= nil and vertrag() ~= nil, "drei Vertraege geladen")
 T.ok(D.offeneSache(st), "Sperre bleibt"); T.eq(eintraege()[#eintraege()].art, "p", "Eintrag geladen")
+
+-- ------------------------------------------------------------------ 1.2.0 (S5): kein Geld an andere Hoefe im Verzug
+setup()
+local hof = HWBank.hof(1)
+f1.money = 50000
+T.eq(D.ueberweisSperre(1, hof, 10000), nil, "S5: ohne offene Sache frei")
+T.eq(D.ueberweisSperre(1, hof, 60000), "hw_bankv_ueberweisen_minus", "S5: nicht ins Minus")
+T.eq(D.ueberweisSperre(1, nil, 60000), "hw_bankv_ueberweisen_minus", "auch wenn die Bank den Hof noch nicht kennt")
+hof.mahn.stufe = 1
+T.eq(D.ueberweisSperre(1, hof, 1), "hw_bankv_ueberweisen_mahnung", "S5: mit Mahnung gesperrt")
+hof.mahn.stufe = 0
+hof.fz = { { id = 1, uid = "", name = "x", rest = 5000, rate = 200, rueck = 200, plan = 0 } }
+T.eq(D.ueberweisSperre(1, hof, 1), "hw_bankv_ueberweisen_rueck", "S5: offene Rate")
+hof.fz[1].rueck, hof.fz[1].plan = 0, 1
+T.eq(D.ueberweisSperre(1, hof, 1), "hw_bankv_ueberweisen_plan", "S5: Ratenplan")
+local vorher = Gr.ueberwiesen
+TransferMoneyEvent.run({ amount = 1 }, vomSpieler)
+T.eq(Gr.ueberwiesen, vorher, "der Haken haelt die Ueberweisung an")
+hof.fz = {}
+TransferMoneyEvent.run({ amount = 1 }, vomSpieler)
+T.eq(Gr.ueberwiesen, vorher + 1, "danach geht sie wieder")

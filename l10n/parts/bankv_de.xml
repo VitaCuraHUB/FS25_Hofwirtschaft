@@ -11,33 +11,33 @@
         <text name="hw_bankv_s_behalten" text="%s bleibt beim Hof, der Rest wird in festen Raten bezahlt"/>
         <text name="hw_bankv_s_pfand_einnahmen" text="Die Bank hat %s von euren Einnahmen einbehalten"/>
         <text name="hw_bankv_s_pfand_einnahmen_ohne" text="Die Bank behält ab jetzt einen Teil der Einnahmen ein"/>
-        <text name="hw_bankv_s_verwertung" text="Die Bank hat %s versteigert, weil das Konto zu tief im Minus ist"/>
+        <text name="hw_bankv_s_verwertung" text="Die Bank hat %s versteigert (Bankpost)"/>
         <text name="hw_bankv_s_stillstand" text="Die Bank berechnet keine Strafzinsen mehr (Bankpost)"/>
         <text name="hw_bankv_s_festgeld" text="Die Bank hat %s aus dem Festgeld genommen"/>
         <text name="hw_bankv_s_fertig" text="%s ist abbezahlt"/>
         <text name="hw_bankv_s_plan_fertig" text="Die Restschuld für %s ist bezahlt"/>
         <text name="hw_bankv_s_hk_fertig" text="Hofkredit über %s ist abbezahlt"/>
-        <text name="hw_bankv_vz_1_rate" text="Die Bank: Raten über %s konnten wir nicht einziehen. Bitte sorgen Sie bis zum nächsten Monatswechsel für Deckung oder zahlen Sie den Rückstand unter Bank und Verträge. Dann bleibt das ohne Folgen."/>
-        <text name="hw_bankv_vz_1_konto" text="Die Bank: Ihr Konto liegt tiefer im Minus, als wir erlauben. Bitte gleichen Sie es bis zum nächsten Monatswechsel aus, zum Beispiel durch den Verkauf von Ware. Dann bleibt das ohne Folgen."/>
+        <text name="hw_bankv_vz_1_rate" text="Die Bank erinnert: Raten sind nicht durchgegangen, %s sind offen (vor allem %s). Drücken Sie jetzt „Rückstand jetzt zahlen“ (Bank und Verträge, beim Vertrag). Oder haben Sie bis zum Monatswechsel diesen Betrag und die nächste Rate auf dem Konto. Dann gibt es keinen Eintrag in der Akte."/>
+        <text name="hw_bankv_vz_1_konto" text="Die Bank erinnert: Ihr Konto ist tiefer im Minus, als wir erlauben. Bringen Sie es bis zum Monatswechsel zurück, zum Beispiel mit dem Verkauf von Ware. Dann gibt es keinen Eintrag in der Akte."/>
         <text name="hw_bankv_vz_gebuehr" text="Wir berechnen %s Mahngebühr."/>
         <text name="hw_bankv_vz_gebuehr_keine" text="Eine Mahngebühr berechnen wir diesmal nicht."/>
         <text name="hw_bankv_vz_2_rate" text="Mahnung der Bank.&#10;&#10;Raten über %s sind offen. %s Bis der Rückstand bezahlt ist, machen wir kein neues Geschäft.&#10;&#10;Sprechen Sie mit uns: Unter Bank und Verträge können Sie bei Ihrem Fahrzeug eine längere Laufzeit vereinbaren. Das kostet eine Gebühr und steht als kleiner Vermerk in Ihrer Akte – das ist viel besser als eine Kündigung."/>
-        <text name="hw_bankv_vz_2_plan" text="Mahnung der Bank.&#10;&#10;Raten über %s aus Ihrer Restschuld sind offen. %s Bis der Rückstand bezahlt ist, machen wir kein neues Geschäft. Zahlen können Sie ihn unter Bank und Verträge."/>
-        <text name="hw_bankv_vz_3_plan" text="Letzte Warnung der Bank.&#10;&#10;Raten über %s aus Ihrer Restschuld sind offen. %s&#10;&#10;Zahlen Sie den Rückstand bis zum nächsten Monatswechsel unter Bank und Verträge. Sonst kündigen wir und behalten einen Teil Ihrer Verkaufserlöse ein, bis alles bezahlt ist."/>
+        <text name="hw_bankv_vz_2_plan" text="Mahnung der Bank.&#10;&#10;Raten über %s aus Ihrem Ratenplan sind offen. %s Neues Geschäft gibt es erst wieder, wenn sie bezahlt sind (Bank und Verträge)."/>
+        <text name="hw_bankv_vz_3_plan" text="Letzte Warnung: Raten über %s aus Ihrem Ratenplan sind offen. %s&#10;&#10;Zahlen Sie bis zum Monatswechsel (Bank und Verträge). Sonst kündigen wir, behalten einen Teil Ihrer Einnahmen ein und können eine Maschine versteigern."/>
         <text name="hw_bankv_vz_2_konto" text="Mahnung der Bank.&#10;&#10;Ihr Konto ist weiterhin tiefer im Minus, als wir erlauben. %s Bis es ausgeglichen ist, machen wir kein neues Geschäft. Gleichen Sie das Konto aus, zum Beispiel durch den Verkauf von Ware."/>
         <text name="hw_bankv_vz_dispo_weg" text="Ihr Dispo ist gekündigt."/>
         <text name="hw_bankv_vz_dispo_kein" text="Neues Geschäft machen wir vorerst nicht."/>
-        <text name="hw_bankv_vz_3_rate" text="Letzte Warnung der Bank.&#10;&#10;Raten über %s sind offen. %s&#10;&#10;Zahlen Sie den Rückstand bis zum nächsten Monatswechsel (Bank und Verträge, bei Ihrem Fahrzeug: Rückstand jetzt zahlen) oder geben Sie das Fahrzeug dort freiwillig zurück. Sonst kündigen wir den Vertrag, holen das Fahrzeug ab und versteigern es weit unter Wert, mit allem, was geladen ist. Was dann noch offen ist, zahlen Sie weiter ab. Ihr letztes Zugfahrzeug lassen wir Ihnen."/>
-        <text name="hw_bankv_vz_folge_verwertung" text="Sonst versteigert die Bank jeden Monat ein Fahrzeug Ihres Hofs, auch ein nicht finanziertes, weit unter Wert und schreibt den Erlös Ihrem Konto gut. Ihr letztes Zugfahrzeug lassen wir Ihnen."/>
-        <text name="hw_bankv_vz_folge_sperre" text="Bis dahin machen wir kein neues Geschäft."/>
-        <text name="hw_bankv_vz_3_konto" text="Letzte Warnung der Bank.&#10;&#10;Ihr Konto ist seit Monaten tiefer überzogen, als wir dulden. %s&#10;&#10;Gleichen Sie das Konto bis zum nächsten Monatswechsel aus, zum Beispiel durch den Verkauf von Ware oder Maschinen. %s"/>
-        <text name="hw_bankv_vz_4" text="Die Bank kündigt: Ihre Zahlungen sind weiter offen. Die Kündigung steht jetzt in Ihrer Akte."/>
-        <text name="hw_bankv_vz_5" text="Ihre Raten werden nicht bezahlt. Wir haben %s Ihrer Verkaufserlöse einbehalten und tun das weiter, bis der Rückstand weg ist."/>
-        <text name="hw_bankv_vz_5_ohne" text="Ihre Raten werden nicht bezahlt. Wir behalten ab jetzt einen Teil Ihrer Verkaufserlöse ein, bis der Rückstand weg ist."/>
+        <text name="hw_bankv_vz_3_rate" text="Letzte Warnung: %s sind offen. %s&#10;&#10;Zahlen Sie bis zum Monatswechsel (Bank und Verträge) oder geben Sie das Fahrzeug zurück. Sonst kündigen wir und versteigern es weit unter Wert. Ihr letztes Zugfahrzeug bleibt."/>
+        <text name="hw_bankv_vz_folge_verwertung" text="Gleichen Sie es bis zum Monatswechsel aus, sonst versteigern wir Maschinen weit unter Wert. Das letzte Zugfahrzeug bleibt Ihnen."/>
+        <text name="hw_bankv_vz_folge_sperre" text="Gleichen Sie es aus. Bis dahin machen wir kein neues Geschäft."/>
+        <text name="hw_bankv_vz_3_konto" text="Letzte Warnung: Ihr Konto ist zu tief im Minus. %s&#10;&#10;%s"/>
+        <text name="hw_bankv_vz_4" text="Kündigung: Der Vertrag für %s ist gekündigt, %s sind offen. Wir holen das Fahrzeug ab, sobald es frei ist, und versteigern es. Was dann noch fehlt, zahlen Sie in festen Raten.&#10;&#10;So kommen Sie zurück: Offenes zahlen (Bank und Verträge, beim Vertrag). Dann gibt es sofort wieder kleine Geschäfte; der Eintrag in der Akte wird Monat für Monat leichter und ist nach zwei bis drei Jahren weg."/>
+        <text name="hw_bankv_vz_5" text="Pfändung: Ihre Raten werden weiter nicht bezahlt. Wir haben %s Ihrer Einnahmen einbehalten und tun das jeden Monat, bis nichts mehr offen ist. Ab drei offenen Raten aus einem Ratenplan versteigern wir auch eine Maschine.&#10;&#10;So kommen Sie zurück: Offenes zahlen (Bank und Verträge, beim Vertrag). Dann gibt es sofort wieder kleine Geschäfte; der Eintrag in der Akte wird Monat für Monat leichter und ist nach zwei bis drei Jahren weg."/>
+        <text name="hw_bankv_vz_5_ohne" text="Pfändung: Ihre Raten werden weiter nicht bezahlt. Ab jetzt behalten wir jeden Monat einen Teil Ihrer Einnahmen ein, bis nichts mehr offen ist. Ab drei offenen Raten aus einem Ratenplan versteigern wir auch eine Maschine.&#10;&#10;So kommen Sie zurück: Offenes zahlen (Bank und Verträge, beim Vertrag). Dann gibt es sofort wieder kleine Geschäfte; der Eintrag in der Akte wird Monat für Monat leichter und ist nach zwei bis drei Jahren weg."/>
         <text name="hw_bankv_vz_verwertung" text="Die Bank hat %s versteigert, weil Ihr Konto seit Monaten weit überzogen ist. Erlös: %s, auf Ihrem Konto gutgeschrieben. Bleibt das Konto überzogen, kann im nächsten Monat ein weiteres Fahrzeug folgen."/>
         <text name="hw_bankv_vz_still" text="Die Bank holt nichts mehr: Es gibt kein Fahrzeug, das wir nehmen dürfen. Auf den Rückstand und das Minus berechnen wir ab jetzt keine Strafzinsen mehr. Neues Geschäft gibt es erst wieder, wenn alles ausgeglichen ist. Verkaufen Sie Ware, Land oder Gebäude."/>
         <text name="hw_bankv_vz_strecken_ok" text="Die Bank: Einverstanden. Für %s gilt ab jetzt die Rate %s über etwa %d Monate, mit etwas höherem Zins. Ein Rückstand ist darin aufgegangen. Die Gebühr von %s kommt zur Restschuld dazu."/>
-        <text name="hw_bankv_post_behalten" text="Die Bank holt %s nicht ab, weil Ihr Hof das Fahrzeug braucht oder es sich nicht versteigern lässt. Ihre Schuld ist jetzt eine Restschuld in festen Raten von %s im Monat."/>
+        <text name="hw_bankv_post_behalten" text="Die Bank holt %s nicht ab, weil Ihr Hof das Fahrzeug braucht oder es sich nicht versteigern lässt. Was offen ist, zahlen Sie jetzt in festen Raten von %s im Monat."/>
         <text name="hw_bankv_fz_kein_kauf" text="Der Kauf ist nicht zustande gekommen. Die Gutschrift der Bank wurde zurückgebucht; es gibt keinen Vertrag."/>
         <text name="hw_bankv_fz_vertrag" text="Finanzierung für %s abgeschlossen: %s im Monat, %d Monate."/>
         <text name="hw_bankv_fz_vertrag_pause" text="%s: %d Monate nur Zinsen (%s), danach %s im Monat."/>
@@ -120,5 +120,20 @@
         <text name="hw_bankv_hk_bc_hinweis" text="Neue Kredite beantragst du jetzt bei der Hofwirtschaft: Menü Hofwirtschaft, Bank und Verträge, Hofkredite."/>
         <text name="hw_bankv_post_zusage" text="Finanzierung für %s zugesagt: Rate %s im Monat, %d Monate, Zins %s %% im Jahr."/>
         <text name="hw_bankv_post_zusage_pause" text="Finanzierung für %s zugesagt: %d Monate lang nur Zinsen (%s im Monat), danach Rate %s für %d Monate, Zins %s %% im Jahr. Die Laufzeit verlängert sich um die Zeit ohne Tilgung."/>
+        <text name="hw_bankv_vz_dispo_plan" text="Dispo gekündigt: %s zahlen Sie jetzt in Raten von %s im Monat."/>
+        <text name="hw_bankv_vz_folge_raten" text="Zahlen Sie die Raten pünktlich, dann ist weiter nichts zu tun."/>
+        <text name="hw_bankv_vz_4_plan" text="Kündigung: Die Raten aus Ihrem Ratenplan sind weiter offen. Ab dem nächsten Monat behalten wir einen Teil Ihrer Einnahmen ein. Ab drei offenen Raten versteigern wir auch eine Maschine.&#10;&#10;So kommen Sie zurück: Offenes zahlen (Bank und Verträge, beim Vertrag). Dann gibt es sofort wieder kleine Geschäfte; der Eintrag in der Akte wird Monat für Monat leichter und ist nach zwei bis drei Jahren weg."/>
+        <text name="hw_bankv_vz_4_konto" text="Kündigung: Ihr Konto ist weiter tiefer im Minus, als wir dulden. Wir holen das Geld jetzt aus Ihrem Hof: mit einer Versteigerung oder, wenn jede Maschine viel zu groß dafür wäre, als Ratenplan.&#10;&#10;So kommen Sie zurück: Konto ausgleichen. Dann gibt es sofort wieder kleine Geschäfte; der Eintrag in der Akte wird Monat für Monat leichter und ist nach zwei bis drei Jahren weg."/>
+        <text name="hw_bankv_vz_verwertung_plan" text="Die Bank hat %s versteigert, weil Raten aus Ihrem Ratenplan offen sind. Erlös: %s, davon %s für die offenen Raten, der Rest steht auf Ihrem Konto. Zahlen Sie die nächsten Raten pünktlich, dann bleibt es dabei."/>
+        <text name="hw_bankv_vz_luecke" text="Ihr Konto ist zu tief im Minus, aber jede Maschine wäre viel mehr wert als die Lücke. Darum versteigern wir nichts, sondern gleichen %s für Sie aus. Sie zahlen das in festen Raten von %s im Monat."/>
+        <text name="hw_bankv_s_luecke" text="Die Bank macht aus dem Minus einen Ratenplan (Bankpost)"/>
+        <text name="hw_bankv_plan_dispo" text="Dispo-Ausgleich"/>
+        <text name="hw_bankv_plan_konto" text="Konto-Ausgleich"/>
+        <text name="hw_bankv_ueberweisen_mahnung" text="Die Bank hat euch gemahnt. Bis alles ausgeglichen ist, geht kein Geld an andere Höfe."/>
+        <text name="hw_bankv_ueberweisen_rueck" text="Ihr habt offene Raten. Bis sie bezahlt sind, geht kein Geld an andere Höfe."/>
+        <text name="hw_bankv_ueberweisen_plan" text="Solange ihr einen Ratenplan abzahlt, geht kein Geld an andere Höfe."/>
+        <text name="hw_bankv_ueberweisen_minus" text="So viel habt ihr nicht: Geld aus dem Minus lässt sich nicht an andere Höfe überweisen."/>
+        <text name="hw_bankv_recht_unbekannt" text="Das Spiel verrät gerade nicht, ob du das darfst. Darum passiert nichts. Der Admin kann es für dich tun."/>
+        <text name="hw_bankv_post_vorbelastet" text="Die Kündigung aus Ihrem gelöschten Hof steht auch in der Akte Ihres neuen Hofs."/>
     </texts>
 </l10n>

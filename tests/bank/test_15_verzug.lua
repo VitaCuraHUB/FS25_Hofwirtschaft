@@ -100,7 +100,27 @@ Stub.nextMonth(1)
 T.ok(f.rueck >= 3 * f.rate, "drei Raten Rueckstand"); T.eq(V.stufe(st), 1, "jetzt beginnt die Mahnleiter trotz Abwesenheit")
 f1.money = -9500
 Stub.nextMonth(3)
-T.eq(V.stufe(st), 4, "und laeuft bis zur Kuendigung"); T.ok(v.deleted, "ein Hof, auf dem niemand spielt, behaelt ein unbezahltes Fahrzeug nicht fuer immer")
+-- 1.2.0 (S3): ohne Besuch geht es hoechstens bis zur letzten Warnung; gekuendigt und geholt wird nichts
+T.eq(V.stufe(st), 3, "ohne Besuch: hoechstens letzte Warnung"); T.ok(not v.deleted, "das Fahrzeug bleibt")
+T.eq(#st.bon.eintraege, 0, "kein Eintrag"); T.eq(st.mahn.weg, 6, "Monate ohne Besuch gezaehlt")
+f1.money = -9500
+Stub.nextMonth(5)
+T.eq(V.stufe(st), 3, "auch nach elf Monaten"); T.ok(not v.deleted, "noch nichts geholt")
+f1.money = -9500
+Stub.nextMonth(1)
+T.eq(V.stufe(st), 4, "nach zwoelf Monaten ohne Besuch laeuft sie weiter"); T.ok(v.deleted, "ein geparkter Hof behaelt ein unbezahltes Fahrzeug nicht fuer immer")
+
+-- wer nach der letzten Warnung wiederkommt, hat noch einen Monat
+setup()
+f, v = finanziere()
+g_currentMission.connectionsToPlayer[conn] = nil
+f1.money = -9500
+Stub.nextMonth(8)
+T.eq(V.stufe(st), 3, "abwesend bis zur letzten Warnung"); T.eq(st.mahn.weg, 8, "acht Monate weg")
+Stub.newConnection(1, false)
+f1.money = -9500
+Stub.nextMonth(1)
+T.eq(V.stufe(st), 4, "ein Monat mit Besuch nach der Warnung: Kuendigung"); T.ok(v.deleted, "jetzt wird geholt"); T.eq(st.mahn.weg, 0, "Zaehler wieder null")
 
 -- ------------------------------------------------------------------ Festgeld: die Bank greift zu, bevor ein Rueckstand entsteht
 setup()
@@ -686,4 +706,124 @@ T.ok(brief("hw_bankv_vz_2_plan") ~= nil and brief("hw_bankv_vz_3_plan") ~= nil, 
 T.eq(brief("hw_bankv_vz_3_rate"), nil, "keine Abholung angedroht, wo es nichts abzuholen gibt")
 for _, key in ipairs({ "hw_bankv_vz_2_plan", "hw_bankv_vz_3_plan" }) do
     T.ok(string.find(g_i18n:getText(key, HW.modName), "Fahrzeug", 1, true) == nil, "Text ohne Fahrzeug: " .. key)
+end
+
+-- ------------------------------------------------------------------ 1.2.0 (S1): offene Raten aus Ratenplaenen
+local function geraet(name, preis, erloes)
+    g_storeManager.items[name] = { xmlFilename = name, price = preis, name = name, categoryName = "plows", species = "vehicle" }
+    local x = Stub.vehicle(1, name, preis)
+    x.propertyState, x.sellPrice = VehiclePropertyState.OWNED, erloes
+    function x:delete() self.deleted, self.isDeleted = true, true end
+    return x
+end
+local function ratenplan(rest, rate, rueck)
+    return { id = 1, uid = "", name = "Restschuld", preis = 0, anzahlung = 0, betrag = rest, rest = rest, rate = rate, zins100 = 600, monate = 36,
+        start = 1, gezahlt = 0, verpasst = 0, offen = 0, ausweg = 0, rueck = rueck or 0, rueckZins = 0, plan = 1, pfand = 2, pause = 0 }
+end
+local function monate(n, konto) for _ = 1, n do f1.money = konto; Stub.nextMonth(1) end end
+
+setup()
+local a, b = geraet("pflug", 40000, 30000), geraet("egge", 60000, 50000)
+st.fz = { ratenplan(30000, 900) }
+monate(4, -9500)
+T.eq(V.stufe(st), 4, "S1: Ratenplan nicht bedient, Kuendigung"); T.ok(brief("hw_bankv_vz_4_plan") ~= nil, "eigener Text ohne Fahrzeug")
+T.ok(not a.deleted and not b.deleted, "vor Stufe 5 holt die Bank dafuer nichts")
+T.ok(st.fz[1].rueck >= 3 * st.fz[1].rate, "mehr als drei Raten offen")
+T.ok(V.etwasZuHolen(1, st), "es ist noch etwas zu holen: kein Stillstand")
+monate(1, -9500)
+T.eq(V.stufe(st), 5, "Stufe 5")
+T.ok(a.deleted and not b.deleted, "das kleinste Fahrzeug, das reicht - und nur eines je Monat")
+T.ok(brief("hw_bankv_vz_verwertung_plan") ~= nil, "mit Brief")
+T.eq(st.fz[1].rueck, 0, "die offenen Raten sind bezahlt"); T.ok(st.mahn.still ~= true, "kein Stillstand")
+
+-- ein Plan, der bis auf den Rest faellig ist, zaehlt auch ohne drei volle Raten; ohne Kandidaten: Stillstand
+setup()
+st.fz = { ratenplan(1500, 900, 1500) }
+monate(5, -9500)
+T.ok(V.stufe(st) == 5 and st.mahn.still == true, "S1: nichts da, was die Bank nehmen darf: Stillstand")
+
+-- ------------------------------------------------------------------ 1.2.0 (S2): Dispo-Kuendigung, Mindestluecke, Uebergroesse
+setup()
+local gross = geraet("haecksler", 200000, 150000)
+st.dispo.bewilligt, st.dispo.rahmen = true, 100000
+monate(2, -111000)
+T.eq(V.stufe(st), 2, "Ausgangslage: Mahnung")
+monate(1, -111000)
+T.eq(V.stufe(st), 3, "letzte Warnung"); T.ok(not st.dispo.bewilligt and st.dispo.rahmen == 0, "Dispo gekuendigt")
+T.ok(#st.fz == 1 and st.fz[1].plan == 1 and st.fz[1].uid == "", "S2: der genutzte Dispo wird ein Ratenplan")
+T.eq(st.fz[1].betrag, 100000, "so viel wie genutzt, hoechstens der Rahmen")
+T.ok(st.fz[1].rate > 0 and st.fz[1].rate < 5000, "feste Raten")
+T.ok(gebucht("loan", 100000) + gebucht("bankLoan", 100000) >= 0 and B.kontostand(1) > -20000, "das Konto ist damit entlastet")
+local w3 = brief("hw_bankv_vz_3_konto")
+T.ok(w3 ~= nil and w3.text[1].key == "hw_bankv_vz_dispo_plan", "die letzte Warnung nennt den Ratenplan")
+monate(2, -5000)
+T.ok(V.stufe(st) == 0 and st.fz[1].gezahlt == 2 and not gross.deleted, "wer die Raten zahlt, ist raus - die Maschine bleibt")
+
+-- kleine Luecke (unter 5.000): keine Versteigerung, keine Kuendigung
+setup()
+gross = geraet("haecksler", 200000, 150000)
+monate(7, -10900)
+T.ok(not gross.deleted, "S2: eine kleine Luecke kostet keine Maschine")
+T.eq(V.stufe(st), 3, "und keine Kuendigung"); T.eq(#st.bon.eintraege, 0, "kein Eintrag")
+local w = brief("hw_bankv_vz_3_konto")
+T.eq(w.text[2].key, "hw_bankv_vz_folge_sperre", "und es wird nichts angedroht, was nicht passiert")
+
+-- Luecke ueber der Grenze, aber jede Maschine viel zu gross: einmal Ratenplan statt Versteigerung
+setup()
+gross = geraet("haecksler", 200000, 150000)
+monate(3, -18000)
+T.eq(V.stufe(st), 3, "letzte Warnung")
+monate(1, -18000)
+T.eq(V.stufe(st), 4, "Kuendigung"); T.ok(not gross.deleted, "S2: die viel zu grosse Maschine bleibt")
+T.ok(brief("hw_bankv_vz_4_konto") ~= nil and brief("hw_bankv_vz_luecke") ~= nil, "Briefe dazu")
+T.ok(#st.fz == 1 and st.fz[1].plan == 1 and st.fz[1].betrag >= 8000 and st.fz[1].betrag < 9000, "die Luecke ist ein Ratenplan (" .. tostring(st.fz[1] and st.fz[1].betrag) .. ")")
+T.eq(st.mahn.luecke, st.fz[1].id, "gemerkt")
+monate(1, -40000)
+T.ok(gross.deleted, "nur einmal: beim naechsten Mal wird versteigert")
+
+-- ------------------------------------------------------------------ 1.2.0 (S4): Pfaendung nimmt auch den Netto-Tierhandel
+setup()
+st.fz = { ratenplan(60000, 2000, 20000) }
+st.mahn.stufe = 4
+local m = HW.month()
+st.bon.tierZaehlt, st.bon.tierVk, st.bon.tier = true, { [m - 1] = 8000 }, { [m - 1] = 3000 }
+f1.money = -9500
+V.leiter(1, st, m, true)
+T.ok(T.logHas("Pfaendung: 11100 von 37000 Einnahmen einbehalten"), "S4: 40000 - 8000 Tierverkauf + 5000 netto")
+
+-- ------------------------------------------------------------------ 1.2.0 (S8): ein Brief je Lauf, Kurzlage, Texte
+setup()
+f, v = finanziere()
+f1.money = -9500
+local stat = V.einzug(1, st, HW.month())
+V.leiter(1, st, HW.month(), true)
+T.ok(stat.geplatzt == 1 and stat.gemahnt == true, "S8: Mahnbrief im selben Lauf ist vermerkt")
+f1.money = 500000
+V.zahlen(1, st, nil, conn)
+f1.money = -9500
+stat = V.einzug(1, st, HW.month())
+V.leiter(1, st, HW.month(), false)
+T.ok(stat.gemahnt == nil, "ohne Mahnbrief kein Vermerk")
+local k = V.kurzlage(1, st)
+T.ok(k.offen > 0 and k.restschuld == math.floor(f.rest + 0.5) and k.rate == f.rate and k.holt == false, "S8: Kurzlage im Verzug")
+for _ = 1, 4 do admin("verzug") admin("mahn") end
+k = V.kurzlage(1, st)
+T.ok(k.restschuld > 0 and k.rate > 0 and k.offen == 0 and k.holt == false, "nach der Kuendigung: Restschuld und Rate, nichts mehr zu holen")
+
+local function zeichen(t) local n = 0 for c in string.gmatch(t, "[^\128-\191]") do n = n + 1 end return n end
+local function text(key, ...) return string.format(g_i18n:getText(key, HW.modName), ...) end
+local dispo = text("hw_bankv_vz_dispo_plan", "100.000 EUR", "3.050 EUR")
+for _, t in ipairs({
+    text("hw_bankv_vz_3_rate", "12.000 EUR", dispo),
+    text("hw_bankv_vz_3_plan", "12.000 EUR", dispo),
+    text("hw_bankv_vz_3_konto", dispo, text("hw_bankv_vz_folge_verwertung")),
+}) do
+    T.ok(zeichen(t) <= 320, "letzte Warnung bleibt kurz: " .. zeichen(t))
+end
+for _, key in ipairs({ "hw_bankv_vz_1_rate", "hw_bankv_vz_1_konto" }) do
+    local t = g_i18n:getText(key, HW.modName)
+    T.ok(string.find(t, "ohne Folgen", 1, true) == nil and string.find(t, "Eintrag in der Akte", 1, true) ~= nil, "Erinnerung ehrlich: " .. key)
+end
+for _, key in ipairs({ "hw_bankv_vz_4", "hw_bankv_vz_4_plan", "hw_bankv_vz_4_konto", "hw_bankv_vz_5", "hw_bankv_vz_5_ohne" }) do
+    T.ok(string.find(g_i18n:getText(key, HW.modName), "So kommen Sie zurück", 1, true) ~= nil, "Weg zurueck steht drin: " .. key)
 end

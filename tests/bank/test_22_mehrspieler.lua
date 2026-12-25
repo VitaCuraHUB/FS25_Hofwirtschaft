@@ -172,3 +172,73 @@ T.eq(HW.net.runAction("bank", "dispo_antrag", {}, 0, false, zuschauer), false, "
 T.eq(zahl("hw_core_ohne_hof", zuschauer), 1, "und bekommt gesagt, warum")
 T.eq(HW.net.runAction("core", "plan", { key = "x", wert = "y" }, 0, false, zuschauer), false, "auch keine Jahresplanung")
 T.eq(zahl("hw_core_ohne_hof", zuschauer), 2, "mit Antwort")
+
+-- ------------------------------------------------------------------ 1.2.0 (S6): Hof geloescht - die Schuld folgt der Person
+setup()
+local alt = Bank.kredit(1, 50000, 48)
+T.ok(aktion("fz_antrag", { xml = XML, anzahlung = 20, monate = 48, cfg = {} }), "S6: Finanzierung laeuft")
+local f = st.fz[1]
+f.werId = "spieler-x"
+local v = HW.vehicles.find(1, f.uid)
+v.sellPrice = 60000
+B.akte.von(1, st)
+B.akte.kuendigung(1, st)
+local offenRest = f.rest
+Bank.kredit(2, 7000, 12)             -- Hof 2 kennt die Bank noch nicht: seine Kredite verfallen trotzdem nicht an den Nachfolger
+HW.onFarmDeleted(2)
+T.eq(#B.kredite(2, mgr.repository) > 0 and B.kredite(2, mgr.repository)[1].paidOff, true, "S6: Kredit eines unbekannten Hofs erledigt")
+HW.onFarmDeleted(1)
+T.ok(alt.paidOff and alt.restAmount == 0 and alt.restDuration == 0, "S6: Hofkredit als erledigt markiert")
+T.eq(kredit(), nil, "kein offener Kredit an der Hofnummer")
+T.ok(v.deleted, "die finanzierte Maschine holt die Bank")
+local erwartet = offenRest - 30000 + 50000
+T.eq(B.schulden["spieler-x"], erwartet, "Hofkredit plus Rest der Finanzierung abzueglich der Maschine")
+T.ok(B.vorbelastet["spieler-x"] ~= nil, "die frische Kuendigung geht mit")
+
+Stub.save()
+laden({ keepFiles = true })
+g_currentMission.missionInfo.isValid = true
+Stub.start()
+B, mgr, f1 = HWBank, Bank.mgr(), Bank.farm(1)
+T.eq(B.schulden["spieler-x"], erwartet, "gespeichert: Schuld")
+T.ok(B.vorbelastet["spieler-x"] ~= nil and B.vorbelastet["spieler-x"].gewicht > 0, "gespeichert: Kuendigung")
+local neu = B.hof(1)
+neu.gruend = { ab = HW.month(), aktiv = 0, wer = "", nein = false }
+f1.players = { { uniqueUserId = "spieler-x" } }
+B.gruender.kennen(1, neu)
+T.eq(B.akte.von(1, neu).eintraege[1].art, "k", "der neue Hof hat den Eintrag in der Akte")
+T.ok(B.darlehen.insolvent(neu), "und faengt im Verfahren an")
+T.eq(B.darlehen.von(neu).ins.schuld, erwartet, "mit der alten Summe")
+T.eq(B.vorbelastet["spieler-x"], nil, "einmal uebernommen"); T.eq(B.schulden["spieler-x"], nil, "Schuld auch")
+
+-- ------------------------------------------------------------------ 1.2.0 (S7): Rechte ohne "im Zweifel ja"
+setup()
+local mit = Stub.newConnection(1, false)
+mit.userId = 7
+local perms = Farm.PERMISSION
+Farm.PERMISSION = nil
+local farm = g_farmManager:getFarmById(1)
+farm.userIdToPlayer = { [g_currentMission.userManager:getUserIdByConnection(mit)] = { isFarmManager = true } }
+T.ok(HW.net.hasPermission(mit, 1, "BUY_VEHICLE"), "S7: Recht nicht abfragbar: der Hofleiter darf")
+farm.userIdToPlayer[g_currentMission.userManager:getUserIdByConnection(mit)].isFarmManager = false
+T.ok(not HW.net.hasPermission(mit, 1, "BUY_VEHICLE"), "S7: wer nicht Hofleiter ist, darf nicht")
+farm.userIdToPlayer = nil
+mit.sent = {}
+T.ok(not HW.net.hasPermission(mit, 1, "BUY_VEHICLE"), "S7: beides nicht abfragbar: nein")
+T.ok(hat("hw_bankv_recht_unbekannt", mit) ~= nil, "mit Meldung"); T.ok(T.logHas("abgelehnt"), "und Log")
+T.ok(not HW.net.isFarmManager(mit, 1), "auch die Hofleitung: nein")
+T.ok(HW.net.hasPermission(nil, 1, "BUY_VEHICLE") and HW.net.isFarmManager(nil, 1), "ohne Verbindung weiter ja")
+Farm.PERMISSION = perms
+T.ok(HW.net.isFarmManager(mit, 1), "Hofleitung nicht abfragbar: es gilt das Recht Geld ueberweisen")
+local _, _, text = HW.net.rechteTest()
+T.ok(T.logHas("Rechte-Selbsttest") and string.find(text, "Hof-Rechte abfragbar", 1, true) ~= nil, "S7: Selbsttest schreibt eine Logzeile")
+
+-- ------------------------------------------------------------------ 1.2.0: neue Felder der Mahnleiter ueberstehen das Speichern
+setup()
+st.mahn.stufe, st.mahn.weg, st.mahn.luecke, st.mahn.leute = 3, 4, 2, "spieler-a,spieler-b"
+Stub.save()
+laden({ keepFiles = true })
+g_currentMission.missionInfo.isValid = true
+Stub.start()
+local m = HWBank.hof(1).mahn
+T.ok(m.stufe == 3 and m.weg == 4 and m.luecke == 2 and m.leute == "spieler-a,spieler-b", "weg, luecke, leute gespeichert")

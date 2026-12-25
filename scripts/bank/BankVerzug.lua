@@ -3,14 +3,17 @@
 --   * Eine Rate wird ganz oder gar nicht eingezogen: bis zur Linie (Dispo + geduldeter Ueberzug), sonst aus dem
 --     Festgeld, sonst wird sie Rueckstand des Vertrags (in Euro). Auf den Rueckstand laeuft der Verzugszins STATT des
 --     Vertragszinses (Vertragszins laeuft auf die ganze Restsumme, dazu nur der Aufschlag auf den Rueckstand).
---   * Eine Mahnleiter je Hof fuer Konto und Finanzierungen. Sie steigt nur an einem Monatswechsel mit Verzug in einem
---     Monat, in dem jemand vom Hof online war (abwesende Hoefe schont die Bank nur eine Weile):
---     1 Erinnerung, 2 Mahnung (Gebuehr, kein neues Geschaeft), 3 letzte Warnung (Dispo gekuendigt),
---     4 Kuendigung (Fahrzeug wird geholt, Eintrag in der Akte), 5 Pfaendung.
+--   * Eine Mahnleiter je Hof fuer Konto und Finanzierungen, sie steigt am Monatswechsel:
+--     1 Erinnerung, 2 Mahnung (Gebuehr, kein neues Geschaeft), 3 letzte Warnung (Dispo gekuendigt, das Genutzte wird
+--     ein Ratenplan), 4 Kuendigung (Fahrzeug wird geholt, Eintrag in der Akte), 5 Pfaendung.
+--   * Abwesende Hoefe: hoechstens bis Stufe 3. Gekuendigt und geholt wird erst, nachdem jemand vom Hof nach der
+--     letzten Warnung einen Monat da war - oder nach 12 Monaten ohne Besuch (Schutz gegen Parken).
 --   * Mahnungen hinterlassen nichts in der Akte. Erst die Kuendigung (Entscheidung Alex 20.12.2026).
 --   * Nach der Abholung bleibt der Rest als Restschuldplan mit festen Raten.
 --   * Reiner Kontoverzug ueber Monate (Schalter B7 | verwertung): die Bank versteigert auch nicht finanzierte Fahrzeuge,
---     nie das letzte Zugfahrzeug. Ist nichts mehr zu holen: Stillstand, keine Strafzinsen mehr.
+--     nie das letzte Zugfahrzeug - aber erst ab einer Mindestluecke, und nie eine viel zu grosse Maschine (dann
+--     einmalig ein Ratenplan). Dasselbe bei drei offenen Raten aus Ratenplaenen ab Stufe 5.
+--     Ist nichts mehr zu holen: Stillstand, keine Strafzinsen mehr.
 --   * Freiwillige Rueckgabe, "Rueckstand jetzt zahlen" und das Bankgespraech (Tilgungspause oder Streckung).
 --   * Meldungen: Fenster nur fuer die letzte Warnung und Antworten auf Aktionen; am Monatswechsel Zeilen in der einen
 --     Sammelmeldung; alles steht in der Bankpost.
@@ -24,6 +27,12 @@ local Q = HWBankBonitaet
 
 local V = {}
 B.verzug = V
+
+V.VERWERTUNG_AB = 5000     -- erst ab dieser Luecke beim Konto wird versteigert (Preisniveau)
+V.LUECKE_FAKTOR = 4        -- waere die kleinste passende Maschine mehr als so viel mal die Luecke wert: Ratenplan
+V.PLAN_RATEN = 3           -- so viele offene Raten aus Ratenplaenen, dann holt die Bank ab Stufe 5
+V.ABWESEND_MAX = 12        -- Monate ohne Besuch, nach denen die Leiter auch ohne Anwesenheit weiterlaeuft
+V.stat = {}                -- farmId -> Monatsstatistik aus dem Einzug: die Leiter vermerkt darin ihren Mahnbrief
 
 local function round(x) return math.floor((tonumber(x) or 0) + 0.5) end
 
@@ -128,6 +137,38 @@ function V.zumPlan(f)
     f.zinsOffen = (f.zinsOffen or 0) + (f.rueckZins or 0)
     f.rueck, f.rueckZins, f.plan, f.pause = 0, 0, 1, 0
     f.rate = Q.rate(f.rest, f.zins100 / 100, B.cfg("B7", "planMonate") or 36)
+end
+
+-- Eine Summe wird ein Ratenplan: die Bank legt das Geld aufs Konto, der Hof zahlt es in festen Raten zurueck.
+-- Liefert den Vertrag oder nil (nicht buchbar).
+function V.neuerPlan(farmId, st, summe, nameKey)
+    summe = round(summe)
+    if summe <= 0 or B.darlehen == nil then return nil end
+    if HW.money.book(farmId, summe, "bank_fz_auszahlung") == 0 then return nil end
+    local zins = B.basisZins() + (B.cfg("B3", "dispoAufschlag") or 0)
+    local monate = B.cfg("B7", "planMonate") or 36
+    local f = B.darlehen.neuerVertrag(st, 0, HW.menu.text(nameKey), summe, round(zins * 100), Q.rate(summe, zins / 100, monate), monate, 0, "", "")
+    f.plan = 1
+    HW.log(B.ID, string.format("Hof %d: %d werden Ratenplan %d, Rate %d", farmId, summe, f.id, f.rate))
+    return f
+end
+
+-- Dispo-Kuendigung (letzte Warnung): der genutzte Betrag wird nicht sofort faellig, sondern ein Ratenplan.
+-- Liefert genutzt, rate (0, 0 = nichts umzuwandeln).
+function V.dispoZumPlan(farmId, st)
+    local genutzt = math.min(st.dispo.rahmen or 0, math.max(0, round(-B.verfuegbar(farmId))))
+    local f = V.neuerPlan(farmId, st, genutzt, "hw_bankv_plan_dispo")
+    if f == nil then return 0, 0 end
+    return genutzt, f.rate
+end
+
+-- laeuft noch ein Ratenplan, den die Bank statt einer Versteigerung eingeraeumt hat?
+function V.lueckeOffen(st)
+    local id = st.mahn.luecke or 0
+    for _, f in ipairs(st.fz or {}) do
+        if f.id == id and (f.rest or 0) > 0 then return true end
+    end
+    return false
 end
 
 -- ------------------------------------------------------------------ was die Bank holen darf
@@ -294,19 +335,78 @@ function V.einzug(farmId, st, monat)
     end
     -- Konto jenseits der Linie und Festgeld da: aufloesen, bis die Linie erreicht ist
     if B.kontostand(farmId) < -B.linie(st) and #st.festgeld > 0 then V.ausFestgeld(farmId, st, 0) end
+    V.stat[farmId] = stat
     return stat
 end
 
 -- ------------------------------------------------------------------ Mahnleiter (Monatswechsel)
 
+-- darf die Bank das Fahrzeug dieses Vertrags holen? (nicht auffindbar zaehlt als ja: pfaenden klaert das)
+local function holbar(farmId, f)
+    local vehicle = HW.vehicles.find(farmId, f.uid)
+    return vehicle == nil or V.darfHolen(farmId, vehicle)
+end
+
+-- Vertrag mit Rueckstand, dessen Fahrzeug die Bank holen kann. Ein Ratenplan, dessen Fahrzeug dem Hof bleiben muss
+-- (letztes Zugfahrzeug), zaehlt nicht: sein Rueckstand laeuft weiter in die Pfaendung.
 local function mitFahrzeug(farmId, st)
     local bester = nil
     for _, f in ipairs(st.fz or {}) do
-        if (f.rueck or 0) > 0 and (f.uid or "") ~= "" and (f.pfand or 0) == 0 then
+        if (f.rueck or 0) > 0 and (f.uid or "") ~= "" and (f.pfand or 0) == 0 and ((f.plan or 0) ~= 1 or holbar(farmId, f)) then
             if bester == nil or f.rueck > bester.rueck then bester = f end
         end
     end
     return bester
+end
+
+-- Rueckstaende ohne holbares Fahrzeug (Ratenplaene, Fahrzeug weg oder letztes Zugfahrzeug): Summe und Zahl der
+-- offenen Raten. Startpaket-Vertraege (gr) haben ihr eigenes Pfand (BankPfand.lua).
+local function planRueck(farmId, st)
+    local summe, raten = 0, 0
+    for _, f in ipairs(st.fz or {}) do
+        if (f.gr or 0) == 0 and (f.rueck or 0) > 0 and (f.rate or 0) > 0
+            and ((f.uid or "") == "" or ((f.plan or 0) == 1 and not holbar(farmId, f))) then
+            -- ist der ganze Rest faellig, zaehlt das wie die volle Zahl (ein kleiner Rest erreicht sie sonst nie)
+            summe, raten = summe + f.rueck, raten + (f.rueck >= f.rest - 0.5 and V.PLAN_RATEN or f.rueck / f.rate)
+        end
+    end
+    return summe, raten
+end
+
+-- Vertrag mit dem groessten Rueckstand (fuer die Briefe)
+local function groessterRueck(st)
+    local bester = nil
+    for _, f in ipairs(st.fz or {}) do
+        if (f.rueck or 0) > 0 and (bester == nil or f.rueck > bester.rueck) then bester = f end
+    end
+    return bester
+end
+
+-- Ist jetzt etwas Hartes erlaubt (kuendigen, holen)? aktiv = im abgelaufenen Monat war jemand vom Hof da. Ohne
+-- Besuch erst nach ABWESEND_MAX Monaten; mit Schalter B7 | schonungRaten = 0 nie.
+function V.hart(st, aktiv)
+    if aktiv then return true end
+    if (B.cfg("B7", "schonungRaten") or 3) <= 0 then return false end
+    return (st.mahn.weg or 0) >= V.ABWESEND_MAX
+end
+
+local function verwertungAn()
+    return (B.cfg("B7", "verwertung") or 0) >= 1
+end
+
+-- Was macht die Bank mit einer Luecke beim Konto: "nichts" (unter der Mindestluecke), "plan" (auch die kleinste
+-- passende Maschine waere viel zu gross) oder "holen"
+function V.kontoWeg(farmId, st, unter)
+    if not verwertungAn() or unter < HW.preis(V.VERWERTUNG_AB) then return "nichts" end
+    local passend = nil
+    for _, k in ipairs(V.kandidaten(farmId, st)) do
+        if not HW.vehicles.inUse(k.v) and k.erloes >= unter then
+            passend = k
+            break
+        end
+    end
+    if passend ~= nil and passend.erloes > V.LUECKE_FAKTOR * unter and not V.lueckeOffen(st) then return "plan" end
+    return "holen"
 end
 
 -- gibt es noch etwas, das die Bank holen darf (besetzte Fahrzeuge zaehlen: die Bank wartet auf sie)?
@@ -319,8 +419,34 @@ function V.etwasZuHolen(farmId, st)
         end
     end
     if B.darlehen ~= nil and B.darlehen.rueckstand(st) > 0 and #B.darlehen.pfandLand(farmId) > 0 then return true end
+    local _, rueck, unter = V.lage(farmId, st)
+    return (unter > 0 or rueck > 0) and verwertungAn() and #V.kandidaten(farmId, st) > 0
+end
+
+-- holt die Bank beim naechsten Mal wirklich etwas? (fuer die Statuszeile)
+function V.holtJetzt(farmId, st)
+    for _, f in ipairs(st.fz or {}) do
+        if f.pfand == 1 then return true end
+    end
+    if V.stufe(st) < 4 then return false end
+    if mitFahrzeug(farmId, st) ~= nil then return true end
+    if B.darlehen ~= nil and B.darlehen.rueckstand(st) > 0
+        and (#B.darlehen.pfandLand(farmId) > 0 or #V.kandidaten(farmId, st) > 0) then return true end
+    if not verwertungAn() or #V.kandidaten(farmId, st) == 0 then return false end
     local _, _, unter = V.lage(farmId, st)
-    return unter > 0 and (B.cfg("B7", "verwertung") or 0) >= 1 and #V.kandidaten(farmId, st) > 0
+    local _, raten = planRueck(farmId, st)
+    return V.kontoWeg(farmId, st, unter) == "holen" or raten >= V.PLAN_RATEN
+end
+
+-- Fuer die Statuszeile: { stufe, offen (Rueckstand und Konto ueber der Grenze), restschuld, rate (der Vertraege mit
+-- Rueckstand oder Ratenplan), holt }
+function V.kurzlage(farmId, st)
+    local _, rueck, unter = V.lage(farmId, st)
+    local rest, rate = 0, 0
+    for _, f in ipairs(st.fz or {}) do
+        if (f.plan or 0) == 1 or (f.rueck or 0) > 0 then rest, rate = rest + (f.rest or 0), rate + (f.rate or 0) end
+    end
+    return { stufe = V.stufe(st), offen = round(rueck + unter), restschuld = round(rest), rate = round(rate), holt = V.holtJetzt(farmId, st) }
 end
 
 -- Pfaendung: ein Teil der Betriebseinnahmen des abgelaufenen Monats geht an die Bank, ohne Ruecksicht auf die Linie
@@ -331,6 +457,11 @@ local function pfaendung(farmId, st, monat)
         rueck = rueck + (f.rueck or 0)
     end
     local einnahme = (B.akte.einnahmen(st))[monat - 1] or 0
+    -- Tierverkaeufe sind dort herausgerechnet: was der Hof netto mit Tieren verdient hat, gehoert dazu
+    local b = st.bon or {}
+    if b.tierZaehlt then
+        einnahme = einnahme + math.max(0, ((b.tierVk or {})[monat - 1] or 0) - ((b.tier or {})[monat - 1] or 0))
+    end
     local uebrig = math.min(rueck, round(einnahme * (B.cfg("B7", "pfandQuote") or 30) / 100))
     local betrag = 0
     local liste = {}
@@ -350,9 +481,30 @@ local function pfaendung(farmId, st, monat)
     return betrag
 end
 
+-- die Luecke beim Konto wird ein Ratenplan (statt eine viel zu grosse Maschine zu versteigern)
+local function lueckeZumPlan(farmId, st, unter)
+    local f = V.neuerPlan(farmId, st, unter, "hw_bankv_plan_konto")
+    if f == nil then return false end
+    st.mahn.luecke = f.id
+    st.ueber = 0
+    V.melde(farmId, st, { key = "hw_bankv_vz_luecke", { geld = f.betrag }, { geld = f.rate } }, "hw_bankv_s_luecke")
+    return true
+end
+
 local function verwerteWennNoetig(farmId, st)
     local _, _, unter = V.lage(farmId, st)
-    if unter > 0 and (B.cfg("B7", "verwertung") or 0) >= 1 then V.verwerten(farmId, st, unter) end
+    if unter <= 0 then return end
+    local weg = V.kontoWeg(farmId, st, unter)
+    if weg == "holen" then V.verwerten(farmId, st, unter)
+    elseif weg == "plan" then lueckeZumPlan(farmId, st, unter) end
+end
+
+-- offene Raten aus Ratenplaenen (ab Stufe 5): dafuer holt die Bank ein nicht finanziertes Fahrzeug
+local function verwertePlan(farmId, st)
+    if not verwertungAn() then return false end
+    local summe, raten = planRueck(farmId, st)
+    if raten < V.PLAN_RATEN then return false end
+    return V.verwerten(farmId, st, summe, true)
 end
 
 local function frei(farmId, st, alt)
@@ -361,12 +513,44 @@ local function frei(farmId, st, alt)
     B.post.brief(farmId, st, { key = "hw_bank_vz_0" })
 end
 
--- aktiv = im abgelaufenen Monat war jemand vom Hof online.
-function V.leiter(farmId, st, monat, aktiv)
+-- in diesem Lauf geht ein Mahnbrief raus: BankPost schickt dann keinen zweiten "nicht alles eingezogen"
+local function gemahnt(farmId)
+    local stat = V.stat[farmId]
+    if stat ~= nil then stat.gemahnt = true end
+end
+
+-- Meldungen und Brief der letzten Warnung; das Genutzte aus dem Dispo wird dabei ein Ratenplan
+local function letzteWarnung(farmId, st, rueck)
+    local dispo = { key = "hw_bankv_vz_dispo_kein" }
+    if st.dispo.bewilligt then
+        local genutzt, rate = V.dispoZumPlan(farmId, st)
+        st.dispo.bewilligt, st.dispo.rahmen, st.dispo.neu = false, 0, nil
+        dispo = genutzt > 0 and { key = "hw_bankv_vz_dispo_plan", { geld = genutzt }, { geld = rate } } or { key = "hw_bankv_vz_dispo_weg" }
+        HW.log(B.ID, string.format("Hof %d: Dispo gekuendigt (letzte Warnung), genutzt %d", farmId, genutzt))
+    end
+    local _, _, unter = V.lage(farmId, st)
+    st.ueber = round(unter)
+    local brief
+    if rueck > 0 then
+        brief = { key = mitFahrzeug(farmId, st) ~= nil and "hw_bankv_vz_3_rate" or "hw_bankv_vz_3_plan", { geld = rueck }, dispo }
+    else
+        local folge = "hw_bankv_vz_folge_sperre"
+        if unter <= 0 then folge = "hw_bankv_vz_folge_raten"
+        elseif verwertungAn() and unter >= HW.preis(V.VERWERTUNG_AB) then folge = "hw_bankv_vz_folge_verwertung" end
+        brief = { key = "hw_bankv_vz_3_konto", dispo, { key = folge } }
+    end
+    -- die einzige Meldung der Mahnleiter mit Fenster
+    gemahnt(farmId)
+    HW.notify(farmId, "fenster", brief.key, brief[1], brief[2])
+    B.post.brief(farmId, st, brief)
+end
+
+local function leiter(farmId, st, monat, aktiv)
     if not B.an("B7") then
         st.mahn.stufe, st.mahn.still = 0, false
         return
     end
+    st.mahn.weg = not aktiv and math.min(999, (st.mahn.weg or 0) + 1) or 0
     local verzug, rueck, unter = V.lage(farmId, st)
     local alt = V.stufe(st)
     st.ueber = round(unter)
@@ -376,36 +560,39 @@ function V.leiter(farmId, st, monat, aktiv)
         if alt > 0 then frei(farmId, st, alt) end
         return
     end
-    -- Schonung abwesender Hoefe hat eine Grenze: ab so vielen Raten Rueckstand bei einem Vertrag oder so vielen
-    -- Monaten im Minus laeuft die Leiter auch ohne Anwesenheit (sonst behaelt ein Hof, auf dem niemand spielt, sein
-    -- finanziertes Fahrzeug fuer immer)
-    local schon = B.cfg("B7", "schonungRaten") or 3
-    if not aktiv and schon > 0 then
-        for _, f in ipairs(st.fz or {}) do
-            if (f.rueck or 0) > 0 and (f.rate or 0) > 0 and f.rueck >= math.min(schon * f.rate, f.rest or 0) then aktiv = true end
+    -- Abwesende Hoefe: Mahnen (bis zur letzten Warnung) ab so vielen Raten Rueckstand bei einem Vertrag oder so vielen
+    -- Monaten im Minus; kuendigen und holen erst, wenn wieder jemand da war (oder nach ABWESEND_MAX Monaten)
+    local hart = V.hart(st, aktiv)
+    if not hart then
+        local schon = B.cfg("B7", "schonungRaten") or 3
+        local mahnen = schon > 0 and (st.mahn.minusMonate or 0) >= schon
+        for _, f in ipairs(schon > 0 and st.fz or {}) do
+            if (f.rueck or 0) > 0 and (f.rate or 0) > 0 and f.rueck >= math.min(schon * f.rate, f.rest or 0) then mahnen = true end
         end
-        if (st.mahn.minusMonate or 0) >= schon then aktiv = true end
+        if not mahnen or alt >= 3 then
+            HW.log(B.ID, string.format("Hof %d: Verzug (Rueckstand %d, Konto %d ueber der Linie), aber im Monat war niemand vom Hof online - Mahnstufe bleibt %d", farmId, rueck, round(unter), alt))
+            return
+        end
     end
-    if not aktiv then
-        HW.log(B.ID, string.format("Hof %d: Verzug (Rueckstand %d, Konto %d ueber der Linie), aber im Monat war niemand vom Hof online - Mahnstufe bleibt %d", farmId, rueck, round(unter), alt))
-        return
-    end
-    local verwertung = (B.cfg("B7", "verwertung") or 0) >= 1
     local neu
     if rueck > 0 then
         neu = math.min(alt + 1, 4)
         -- wartet die Bank auf ein besetztes Fahrzeug, pfaendet sie inzwischen (Durchsicht M6: sonst liess sich die
         -- Abholung durch Sitzenbleiben auf Dauer aufhalten)
         if alt >= 4 and mitFahrzeug(farmId, st) == nil then neu = 5 end
-    elseif verwertung and alt >= 3 then
-        neu = 4
+    elseif verwertungAn() and alt >= 3 then
+        -- ohne Luecke ueber der Mindestgrenze wird nicht gekuendigt
+        neu = (alt >= 4 or unter >= HW.preis(V.VERWERTUNG_AB)) and 4 or 3
     else
         neu = math.min(alt + 1, 3)
     end
     st.mahn.stufe = neu
     HW.log(B.ID, string.format("Hof %d: Mahnstufe %d -> %d (Rueckstand %d, Konto %d ueber der Linie)", farmId, alt, neu, rueck, round(unter)))
+    local vertrag = groessterRueck(st)
+    local wovon = vertrag ~= nil and tostring(vertrag.name) or ""
     if neu == 1 then
-        V.melde(farmId, st, rueck > 0 and { key = "hw_bankv_vz_1_rate", { geld = rueck } } or { key = "hw_bankv_vz_1_konto" },
+        gemahnt(farmId)
+        V.melde(farmId, st, rueck > 0 and { key = "hw_bankv_vz_1_rate", { geld = rueck }, wovon } or { key = "hw_bankv_vz_1_konto" },
             "hw_bankv_s_erinnerung")
     elseif neu == 2 then
         local gebuehr = alt < 2 and B.euroCfg("B7", "mahnGebuehr") or 0
@@ -413,31 +600,20 @@ function V.leiter(farmId, st, monat, aktiv)
         local satz = gebuehr > 0 and { key = "hw_bankv_vz_gebuehr", { geld = gebuehr } } or { key = "hw_bankv_vz_gebuehr_keine" }
         -- ohne Fahrzeug (Restschuldplan) passt weder "Laufzeit beim Fahrzeug strecken" noch "Fahrzeug abholen"
         local art = mitFahrzeug(farmId, st) ~= nil and "hw_bankv_vz_2_rate" or "hw_bankv_vz_2_plan"
+        gemahnt(farmId)
         V.melde(farmId, st, rueck > 0 and { key = art, { geld = rueck }, satz } or { key = "hw_bankv_vz_2_konto", satz },
             "hw_bankv_s_mahnung")
     elseif neu == 3 then
-        if alt < 3 then
-            local dispo = { key = "hw_bankv_vz_dispo_kein" }
-            if st.dispo.bewilligt then
-                st.dispo.bewilligt, st.dispo.rahmen, st.dispo.neu = false, 0, nil
-                dispo = { key = "hw_bankv_vz_dispo_weg" }
-                HW.log(B.ID, string.format("Hof %d: Dispo gekuendigt (letzte Warnung)", farmId))
-            end
-            local brief
-            if rueck > 0 then
-                brief = { key = mitFahrzeug(farmId, st) ~= nil and "hw_bankv_vz_3_rate" or "hw_bankv_vz_3_plan", { geld = rueck }, dispo }
-            else
-                brief = { key = "hw_bankv_vz_3_konto", dispo, { key = verwertung and "hw_bankv_vz_folge_verwertung" or "hw_bankv_vz_folge_sperre" } }
-            end
-            -- die einzige Meldung der Mahnleiter mit Fenster
-            HW.notify(farmId, "fenster", brief.key, brief[1], brief[2])
-            B.post.brief(farmId, st, brief)
-        end
+        if alt < 3 then letzteWarnung(farmId, st, rueck) end
     elseif neu == 4 then
         -- Kuendigung: Eintrag in der Akte (einer je Kette), dann holt die Bank je aktivem Monat ein Fahrzeug
         B.akte.kuendigung(farmId, st)
-        if alt < 4 then V.melde(farmId, st, { key = "hw_bankv_vz_4" }, "hw_bankv_s_pfandkuendigung") end
         local f = mitFahrzeug(farmId, st)
+        if alt < 4 then
+            gemahnt(farmId)
+            V.melde(farmId, st, f ~= nil and { key = "hw_bankv_vz_4", tostring(f.name), { geld = f.rueck } }
+                or { key = rueck > 0 and "hw_bankv_vz_4_plan" or "hw_bankv_vz_4_konto" }, "hw_bankv_s_pfandkuendigung")
+        end
         if f ~= nil then
             f.pfand = 1
             HW.log(B.ID, string.format("Hof %d: Kuendigung der Finanzierung %d (Rueckstand %d) - die Bank holt das Fahrzeug", farmId, f.id, f.rueck))
@@ -448,6 +624,7 @@ function V.leiter(farmId, st, monat, aktiv)
     elseif neu == 5 then
         local betrag = pfaendung(farmId, st, monat)
         if alt < 5 then
+            gemahnt(farmId)
             B.post.brief(farmId, st, betrag > 0 and { key = "hw_bankv_vz_5", { geld = betrag } } or { key = "hw_bankv_vz_5_ohne" })
         end
         if betrag > 0 then
@@ -455,13 +632,16 @@ function V.leiter(farmId, st, monat, aktiv)
         elseif alt < 5 then
             V.melde(farmId, st, nil, "hw_bankv_s_pfand_einnahmen_ohne")
         end
-        verwerteWennNoetig(farmId, st)
+        -- hoechstens ein Fahrzeug je Monat: erst fuer den Ratenplan, sonst fuer das Konto
+        if not verwertePlan(farmId, st) then verwerteWennNoetig(farmId, st) end
     end
-    -- Stillstand: nichts mehr zu holen -> keine Strafzinsen mehr, die Sperre bleibt
-    if V.stufe(st) >= 4 and not V.etwasZuHolen(farmId, st) then
+    -- Stillstand: es ist noch etwas offen, aber nichts mehr zu holen -> keine Strafzinsen mehr, die Sperre bleibt
+    -- (hat die Bank in diesem Lauf alles Offene gedeckt, gibt es keinen Stillstand-Brief)
+    if V.stufe(st) >= 4 and V.lage(farmId, st) and not V.etwasZuHolen(farmId, st) then
         if not st.mahn.still then
             st.mahn.still = true
             HW.log(B.ID, string.format("Hof %d: Stillstand - nichts mehr zu holen, keine Strafzinsen", farmId))
+            gemahnt(farmId)
             V.melde(farmId, st, { key = "hw_bankv_vz_still" }, "hw_bankv_s_stillstand")
         end
     else
@@ -469,11 +649,18 @@ function V.leiter(farmId, st, monat, aktiv)
     end
 end
 
+-- aktiv = im abgelaufenen Monat war jemand vom Hof online.
+function V.leiter(farmId, st, monat, aktiv)
+    if B.darlehen ~= nil then B.darlehen.leuteMerken(farmId, st) end
+    leiter(farmId, st, monat, aktiv)
+    V.stat[farmId] = nil
+end
+
 -- Verwertung bei reinem Kontoverzug (Schalter B7 | verwertung): EIN nicht finanziertes, freies Fahrzeug - das mit dem
 -- kleinsten Erloes, der die Luecke bis zur Linie deckt, sonst das wertvollste -, zum selben Kurs wie bei der Abholung.
 -- Nie das letzte Zugfahrzeug. Kein "verkauft" an die Programme; ihren anteiligen
 -- Zuschuss (P8) holen sie sich aber ueber ihre Huelle um HW.vehicles.remove.
-function V.verwerten(farmId, st, luecke)
+function V.verwerten(farmId, st, luecke, fuerPlan)
     local wahl = nil
     for _, k in ipairs(V.kandidaten(farmId, st)) do
         if not HW.vehicles.inUse(k.v) then
@@ -490,8 +677,24 @@ function V.verwerten(farmId, st, luecke)
     HW.vehicles.freimachen(wahl.v)
     if not HW.vehicles.remove(wahl.v) then return false end
     HW.money.book(farmId, wahl.erloes, "bank_fz_erloes")
-    HW.log(B.ID, string.format("Hof %d: Verwertung wegen Kontoverzug: %s versteigert, %d gutgeschrieben (Luecke war %d)", farmId, name, wahl.erloes, round(luecke)))
-    V.melde(farmId, st, { key = "hw_bankv_vz_verwertung", name, { geld = wahl.erloes } }, "hw_bankv_s_verwertung", name)
+    HW.log(B.ID, string.format("Hof %d: Verwertung wegen %s: %s versteigert, %d gutgeschrieben (offen war %d)", farmId,
+        fuerPlan and "offener Raten aus Ratenplaenen" or "Kontoverzug", name, wahl.erloes, round(luecke)))
+    local brief = { key = "hw_bankv_vz_verwertung", name, { geld = wahl.erloes } }
+    if fuerPlan then
+        -- der Erloes bezahlt zuerst die offenen Raten, der Rest bleibt auf dem Konto
+        local topf, bezahlt, liste = wahl.erloes, 0, {}
+        for _, f in ipairs(st.fz or {}) do liste[#liste + 1] = f end
+        for _, f in ipairs(liste) do
+            if topf > 0 and (f.gr or 0) == 0 and (f.rueck or 0) > 0 and ((f.uid or "") == "" or (f.plan or 0) == 1) then
+                local teil = V.bucheRueck(farmId, f, topf)
+                topf, bezahlt = topf - teil, bezahlt + teil
+                if f.rest <= 0 then fertig(farmId, st, f) end
+            end
+        end
+        brief = { key = "hw_bankv_vz_verwertung_plan", name, { geld = wahl.erloes }, { geld = bezahlt } }
+    end
+    gemahnt(farmId)
+    V.melde(farmId, st, brief, "hw_bankv_s_verwertung", name)
     -- im Monatswechsel nicht in derselben Meldung "alles ausgeglichen" hinterherschicken
     if not V.imMonatslauf() then V.pruefeFrei(farmId, st) end
     return true

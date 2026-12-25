@@ -7,6 +7,8 @@
 --     Jahreskonto: je 12 aktive Monate geht alles ueber dem Freibetrag an die Bank (Einnahmen minus Zukauf und
 --     Tierkauf); was nicht eingezogen werden konnte, bleibt offen. Nach 36 aktiven Monaten (und bezahltem Rest
 --     der Jahreskonten) ist man frei. Die offene Summe bleibt beim Spieler, auch wenn der Hof geloescht wird.
+--   * Hof geloescht: dasselbe gilt fuer jede offene Schuld (Hofkredit, Finanzierungen, Ratenplaene) und eine frische
+--     Kuendigung - siehe unten.
 -- UNGETESTET im Spiel: alles hier (besonders Flaechen, Gebaeude, Tiere, Silos und Hofkredit).
 
 local B = HWBank
@@ -135,6 +137,7 @@ end
 function D.pfandMonat(farmId, st, monat, aktiv)
     local d = D.von(st)
     if d == nil or d.stand == "insolvent" or d.stand == "befreit" then return end
+    aktiv = V.hart(st, aktiv)       -- wie die Mahnleiter: geholt wird erst, wenn wieder jemand da war (oder nach 12 Monaten)
     if not aktiv or V.stufe(st) < 4 or D.rueckstand(st) <= 0 then
         if D.rueckstand(st) <= 0 then d.pleite = nil end
         return
@@ -374,40 +377,160 @@ function D.insolvenzMonat(farmId, st, d, aktiv)
 end
 
 -- ------------------------------------------------------------------ Hof geloescht: die Schuld bleibt beim Spieler
+-- Alles, was offen ist (Hofkredit, Finanzierungen abzueglich der geholten Maschinen, Ratenplaene, Startpaket), und
+-- eine frische Kuendigung folgen der Person zu ihrem naechsten neuen Hof. Die Kredite in BankCredits Bestand werden
+-- als erledigt markiert: die Hofnummer wird neu vergeben, der naechste Hof darf sie nicht erben.
 
-local function offeneSumme(st)
-    local d = D.von(st)
-    if d == nil then return 0, nil end
-    local summe = 0
-    if d.stand == "insolvent" then
-        summe = d.ins.schuld - d.ins.bezahlt
-    elseif D.offeneSache(st) then
-        for _, f in ipairs(st.fz or {}) do
-            if (f.gr or 0) >= 1 then summe = summe + f.rest end
+local FRISCH = 12            -- Monate, so lange gilt eine erledigte Kuendigung noch als frisch
+
+B.vorbelastet = {}           -- Spielerkennung -> Kuendigungs-Eintrag aus einem geloeschten Hof
+
+-- Kennungen der Leute, die gerade zum Hof gehoeren (beim Loeschen ist der Hof meist schon leer, deshalb merkt sich
+-- die Mahnleiter sie jeden Monat)
+local function mitglieder(farmId)
+    local ids, schon = {}, {}
+    local function nimm(id)
+        id = tostring(id or "")
+        if id ~= "" and not schon[id] then
+            schon[id] = true
+            ids[#ids + 1] = id
         end
     end
-    return math.max(0, round(summe)), d
+    pcall(function()
+        for _, player in pairs(g_farmManager:getFarmById(farmId).players) do nimm(player.uniqueUserId) end
+    end)
+    pcall(function()
+        for conn, player in pairs(g_currentMission.connectionsToPlayer or {}) do
+            if player.farmId == farmId then
+                local _, id = HW.net.userOf(conn)
+                nimm(id)
+            end
+        end
+    end)
+    table.sort(ids)
+    return ids
 end
 
--- S: vor dem Entfernen des Hofs
+function D.leuteMerken(farmId, st)
+    local ids = mitglieder(farmId)
+    if #ids > 0 and st.mahn ~= nil then st.mahn.leute = table.concat(ids, ",") end
+end
+
+local function kreditBestand(farmId)
+    local mgr = B.manager()
+    if mgr == nil or mgr.repository == nil then return {}, mgr end
+    local out = {}
+    for _, loan in pairs(B.kredite(farmId, mgr.repository)) do
+        if not loan.paidOff then out[#out + 1] = loan end
+    end
+    table.sort(out, function(a, b) return (a.id or 0) < (b.id or 0) end)
+    return out, mgr
+end
+
+-- BankCredits Kredite des Hofs als erledigt markieren (Daten am Objekt), auch auf den Spieler-PCs
+local function krediteErledigen(farmId)
+    local loans, mgr = kreditBestand(farmId)
+    for _, loan in ipairs(loans) do
+        local rest = tonumber(loan.restAmount) or 0
+        loan.paidOff, loan.restAmount, loan.restDuration = true, 0, 0
+        pcall(function() mgr.bankService:onRepaymentReceived(rest, loan.riskLevel) end)
+        pcall(function()
+            local ev = HW.access.env(HW.access.BC, "LoanPaymentEvent")
+            if ev ~= nil and g_server ~= nil then
+                g_server:broadcastEvent(ev.new(loan.id, 0, 0, true, 0, rest, loan.riskLevel), false)
+            end
+        end)
+        HW.log(B.ID, string.format("Hof %d geloescht: Kredit %s (Rest %d) als erledigt markiert", farmId, tostring(loan.id), round(rest)))
+    end
+end
+
+-- Die Bank holt beim Loeschen die finanzierte Maschine. Liefert, was sie von der Schuld deckt.
+local function holeMaschine(farmId, f)
+    if (f.uid or "") == "" then return 0 end
+    local vehicle = HW.vehicles.find(farmId, f.uid)
+    local wert = f.preis or 0       -- schon weg (das Spiel hat sie mit dem Hof entfernt): Kaufpreis als Massstab
+    if vehicle ~= nil then
+        wert = HW.vehicles.valueOf(vehicle)
+        HW.vehicles.freimachen(vehicle)
+        if not HW.vehicles.remove(vehicle) then return 0 end
+    end
+    return round(wert * (100 - (B.cfg("B9", "fzPfandVerlust") or 50)) / 100)
+end
+
+-- offene Summe und die Person, die unterschrieben hat (der groesste Posten mit Namen)
+local function offeneSumme(farmId, st)
+    local summe, wer, groesste = 0, nil, 0
+    local function posten(betrag, id)
+        betrag = math.max(0, round(betrag))
+        summe = summe + betrag
+        if betrag > groesste and id ~= nil and id ~= "" then wer, groesste = id, betrag end
+    end
+    local d = st ~= nil and D.von(st) or nil
+    if d ~= nil and d.stand == "insolvent" then posten(d.ins.schuld - d.ins.bezahlt) end
+    for _, f in ipairs(st ~= nil and st.fz or {}) do
+        posten((f.rest or 0) - holeMaschine(farmId, f), f.werId)
+    end
+    for _, loan in ipairs((kreditBestand(farmId))) do
+        local kr = st ~= nil and st.kredite[loan.id] or nil
+        posten(loan.restAmount or 0, kr ~= nil and kr.werId or nil)
+    end
+    return summe, wer
+end
+
+local function wem(farmId, st, groesster)
+    -- Startpaket: wie bisher, wer es unterschrieben hat
+    if D.von(st) ~= nil then
+        local f = D.vertrag(st, st.gruend.d.fz)
+        local id = (f ~= nil and f.werId ~= "" and f.werId) or st.gruend.d.werId
+        if id ~= nil and id ~= "" then return id end
+    end
+    if groesster ~= nil then return groesster end
+    for _, text in ipairs({ (st.gruend and st.gruend.wer) or "", st.mahn.leute or "", table.concat(mitglieder(farmId), ",") }) do
+        local id = string.match(text, "[^,]+")
+        if id ~= nil then return id end
+    end
+    return nil
+end
+
+local function frischeKuendigung(st)
+    for _, e in ipairs((st.bon or {}).eintraege or {}) do
+        if e.art == "k" and (e.t == nil or e.t < FRISCH) then return e end
+    end
+    return nil
+end
+
+-- S: vor dem Entfernen des Hofs (st = nil: die Bank kannte den Hof nicht, nur BankCredits Kredite)
 function D.hofGeloescht(farmId, st)
-    local summe = offeneSumme(st)
-    if summe <= 0 then return end
-    local ids = {}
-    for id in string.gmatch((st.gruend and st.gruend.wer) or "", "[^,]+") do ids[#ids + 1] = id end
-    local f = D.vertrag(st, st.gruend.d.fz)
-    local id = (f ~= nil and f.werId ~= "" and f.werId) or st.gruend.d.werId or ids[1]
-    if id == nil or id == "" then return end
-    B.schulden[id] = (B.schulden[id] or 0) + summe
-    HW.log(B.ID, string.format("Hof %d geloescht: %d Schuld bleiben beim Spieler", farmId, summe))
+    local summe, groesster = offeneSumme(farmId, st)
+    local eintrag = st ~= nil and frischeKuendigung(st) or nil
+    local id = st ~= nil and (summe > 0 or eintrag ~= nil) and wem(farmId, st, groesster) or nil
+    krediteErledigen(farmId)
+    if id == nil then
+        if summe > 0 then HW.log(B.ID, string.format("Hof %d geloescht: %d Schuld, aber niemand bekannt - erlassen", farmId, summe)) end
+        return
+    end
+    if summe > 0 then B.schulden[id] = (B.schulden[id] or 0) + summe end
+    if eintrag ~= nil then
+        B.vorbelastet[id] = { gewicht = eintrag.gewicht, frist = eintrag.frist, t = eintrag.t or 0, gefangen = eintrag.gefangen == true }
+    end
+    HW.log(B.ID, string.format("Hof %d geloescht: %d Schuld%s bleiben beim Spieler", farmId, summe,
+        eintrag ~= nil and " und eine Kuendigung" or ""))
 end
 
 -- S: ein neu gegruendeter Hof eines Spielers mit offener Schuld faengt im Verfahren an
 function D.schuldUebernehmen(farmId, st, ids)
-    local summe = 0
+    local summe, eintrag = 0, nil
     for _, id in ipairs(ids) do
         summe = summe + (B.schulden[id] or 0)
         B.schulden[id] = nil
+        eintrag = eintrag or B.vorbelastet[id]
+        B.vorbelastet[id] = nil
+    end
+    if eintrag ~= nil then
+        local b = B.akte.von(farmId, st)
+        b.eintraege[#b.eintraege + 1] = { art = "k", gewicht = eintrag.gewicht, frist = eintrag.frist, t = eintrag.t, gefangen = eintrag.gefangen }
+        HW.log(B.ID, string.format("Hof %d: Kuendigung aus einem geloeschten Hof uebernommen", farmId))
+        if summe <= 0 then B.post.brief(farmId, st, { key = "hw_bankv_post_vorbelastet" }) end
     end
     if summe <= 0 then return end
     local d = { paket = "alt", sp = "alle", betrag = 0, aktiv = 0, start = HW.month(), q = {}, m = {}, leute = {}, et = {} }
@@ -415,4 +538,35 @@ function D.schuldUebernehmen(farmId, st, ids)
     st.gruend.d = d
     B.post.brief(farmId, st, { key = "hw_bank_gr_post_uebernahme", { geld = summe } })
     HW.log(B.ID, string.format("Hof %d: %d Schuld aus einem geloeschten Hof - Insolvenzverfahren", farmId, summe))
+end
+
+-- ------------------------------------------------------------------ Speichern und Laden der Vorbelastung
+
+function D.savePersonen(xml, key)
+    local ids = {}
+    for id in pairs(B.vorbelastet) do ids[#ids + 1] = id end
+    table.sort(ids)
+    for i, id in ipairs(ids) do
+        local e, k = B.vorbelastet[id], string.format("%s.vorbelastet.person(%d)", key, i - 1)
+        setXMLString(xml, k .. "#id", id)
+        setXMLInt(xml, k .. "#gewicht", e.gewicht)
+        setXMLInt(xml, k .. "#frist", e.frist)
+        setXMLInt(xml, k .. "#t", e.t)
+        setXMLBool(xml, k .. "#gefangen", e.gefangen)
+    end
+end
+
+function D.loadPersonen(xml, key)
+    B.vorbelastet = {}
+    local i = 0
+    while true do
+        local k = string.format("%s.vorbelastet.person(%d)", key, i)
+        if not hasXMLProperty(xml, k) then break end
+        local id = getXMLString(xml, k .. "#id")
+        if id ~= nil and id ~= "" then
+            B.vorbelastet[id] = { gewicht = getXMLInt(xml, k .. "#gewicht") or 0, frist = getXMLInt(xml, k .. "#frist") or 36,
+                t = getXMLInt(xml, k .. "#t") or 0, gefangen = getXMLBool(xml, k .. "#gefangen") == true }
+        end
+        i = i + 1
+    end
 end

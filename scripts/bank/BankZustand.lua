@@ -322,6 +322,8 @@ end
 
 function B.onSave(xml, key)
     B.gruender.save(xml, key)
+    -- Kuendigungen aus geloeschten Hoefen (BankPfand.lua)
+    if B.darlehen ~= nil then B.darlehen.savePersonen(xml, key) end
     for h, farmId in ipairs(sortierteSchluessel(B.farms)) do
         local st = B.farms[farmId]
         local k = string.format("%s.hof(%d)", key, h - 1)
@@ -366,6 +368,10 @@ function B.onSave(xml, key)
         setXMLInt(xml, k .. ".mahn#stufe", st.mahn.stufe)
         setXMLInt(xml, k .. ".mahn#minusMonate", st.mahn.minusMonate)
         setXMLBool(xml, k .. ".mahn#still", st.mahn.still == true)       -- Stillstand (BankVerzug.lua)
+        -- Mahnleiter: Monate ohne Besuch, Ratenplan statt Versteigerung, wer zum Hof gehoert
+        setXMLInt(xml, k .. ".mahn#weg", st.mahn.weg or 0)
+        setXMLInt(xml, k .. ".mahn#luecke", st.mahn.luecke or 0)
+        if st.mahn.leute ~= nil then setXMLString(xml, k .. ".mahn#leute", st.mahn.leute) end
         setXMLInt(xml, k .. ".festgelder#naechsteNr", st.festgeldNr)
         for i, fg in ipairs(st.festgeld) do
             local e = string.format("%s.festgelder.festgeld(%d)", k, i - 1)
@@ -405,6 +411,7 @@ end
 function B.onLoad(xml, key, version)
     B.farms = {}
     B.gruender.load(xml, key)
+    if B.darlehen ~= nil then B.darlehen.loadPersonen(xml, key) end
     local h = 0
     while true do
         local k = string.format("%s.hof(%d)", key, h)
@@ -457,6 +464,9 @@ function B.onLoad(xml, key, version)
             st.mahn.stufe = R.clamp(getXMLInt(xml, k .. ".mahn#stufe") or 0, 0, 5)
             st.mahn.minusMonate = getXMLInt(xml, k .. ".mahn#minusMonate") or 0
             st.mahn.still = getXMLBool(xml, k .. ".mahn#still") == true
+            st.mahn.weg = getXMLInt(xml, k .. ".mahn#weg") or 0
+            st.mahn.luecke = getXMLInt(xml, k .. ".mahn#luecke") or 0
+            st.mahn.leute = getXMLString(xml, k .. ".mahn#leute")
             st.festgeldNr = getXMLInt(xml, k .. ".festgelder#naechsteNr") or 0
             local i = 0
             while true do

@@ -352,7 +352,13 @@ end
 -- SC: je Frame. Client fragt alle 10 s nach, bis der Server den gleichen Stand bestaetigt.
 function N.update(dt)
     N.clock = N.clock + dt
-    if HW.isServer() then updateServer(dt) end
+    if HW.isServer() then
+        if not N.rechteGemeldet and g_currentMission ~= nil then
+            N.rechteGemeldet = true
+            pcall(N.rechteTest)
+        end
+        updateServer(dt)
+    end
     if HW.isClient() then
         local f = N.ownFarmId()
         if N.lastFarm ~= nil and f ~= N.lastFarm then N.clientFarmChanged(f) end
@@ -424,40 +430,78 @@ function N.runAction(modulId, name, args, farmId, isAdmin, connection)
     return ok and res ~= false
 end
 
--- S: Hat der Spieler hinter der Verbindung im Hof das Recht name ("BUY_VEHICLE", "SELL_VEHICLE", "TRANSFER_MONEY")?
--- Dasselbe Recht prueft das Spiel beim normalen Kauf. Ohne Verbindung (Server selbst, Einzelspieler, Test) gilt ja.
--- Kennt das Spiel das Recht oder die Abfrage nicht, gilt ebenfalls ja und es steht einmal im Log.
--- UNGETESTET im Spiel (Name der Rechte nach Farm.PERMISSION.SELL_VEHICLE, das eine Mod im Archiv benutzt).
-function N.hasPermission(connection, farmId, name)
-    if connection == nil then return true end
+-- Rechte. Ohne Verbindung (Server, Einzelspieler) immer ja. Mit Verbindung nie "ja" auf Verdacht: ist ein Recht nicht
+-- abfragbar, entscheidet die Hofleitung; ist auch die nicht abfragbar, gilt nein (mit Meldung und Log).
+
+-- nil = nicht abfragbar
+local function rechtAbfragen(connection, farmId, name)
     local perm = type(Farm) == "table" and type(Farm.PERMISSION) == "table" and Farm.PERMISSION[name] or nil
     if perm == nil or g_currentMission == nil or type(g_currentMission.getHasPlayerPermission) ~= "function" then
-        HW.warnOnce("perm:" .. tostring(name), "Hof-Recht " .. tostring(name) .. " ist im Spiel nicht abfragbar - nicht geprueft")
-        return true
+        HW.warnOnce("perm:" .. tostring(name), "Hof-Recht " .. tostring(name) .. " ist im Spiel nicht abfragbar - es gilt die Hofleitung")
+        return nil
     end
     local ok, res = pcall(function() return g_currentMission:getHasPlayerPermission(perm, connection, farmId) end)
     if not ok then
         HW.warnOnce("permcall:" .. tostring(name), "Hof-Recht " .. tostring(name) .. ": Abfrage wirft: " .. tostring(res))
-        return true
+        return nil
     end
     return res == true
 end
 
--- S: Ist der Spieler hinter der Verbindung Hofleiter? Ohne Verbindung (Server, Einzelspiel, Test) ja. Kennt das
--- Spiel die Abfrage nicht, gilt das Recht "Geld ueberweisen". UNGETESTET im Spiel.
-function N.isFarmManager(connection, farmId)
-    if connection == nil then return true end
+-- nil = nicht abfragbar
+local function leiterAbfragen(connection, farmId)
     local ok, res = pcall(function()
         local farm = g_farmManager:getFarmById(farmId)
         local userId = g_currentMission.userManager:getUserIdByConnection(connection)
         if type(farm.isUserFarmManager) == "function" then return farm:isUserFarmManager(userId) == true end
-        return farm.userIdToPlayer[userId].isFarmManager == true
+        local player = farm.userIdToPlayer[userId]
+        if player == nil then return false end      -- gehoert nicht zum Hof
+        assert(player.isFarmManager ~= nil, "isFarmManager fehlt")
+        return player.isFarmManager == true
     end)
     if not ok then
-        HW.warnOnce("farmmanager", "Hofleiter nicht abfragbar, es gilt das Recht Geld ueberweisen: " .. tostring(res))
-        return N.hasPermission(connection, farmId, "TRANSFER_MONEY")
+        HW.warnOnce("farmmanager", "Hofleiter nicht abfragbar: " .. tostring(res))
+        return nil
     end
     return res == true
+end
+
+local function unbekannt(connection, farmId, was)
+    HW.warnOnce("rechtlos:" .. tostring(was), "Weder Hof-Recht noch Hofleitung abfragbar (" .. tostring(was) .. ") - abgelehnt")
+    HW.notifyTo(connection, farmId, "hinweis", "hw_bankv_recht_unbekannt")
+    return false
+end
+
+function N.hasPermission(connection, farmId, name)
+    if connection == nil then return true end
+    local res = rechtAbfragen(connection, farmId, name)
+    if res == nil then res = leiterAbfragen(connection, farmId) end
+    if res == nil then return unbekannt(connection, farmId, name) end
+    return res
+end
+
+function N.isFarmManager(connection, farmId)
+    if connection == nil then return true end
+    local res = leiterAbfragen(connection, farmId)
+    if res == nil then res = rechtAbfragen(connection, farmId, "TRANSFER_MONEY") end
+    if res == nil then return unbekannt(connection, farmId, "Hofleitung") end
+    return res
+end
+
+-- Selbsttest beim Start: eine Logzeile, ob Rechte und Hofleitung abfragbar sind (ohne Verbindung geprueft)
+function N.rechteTest()
+    local recht = type(Farm) == "table" and type(Farm.PERMISSION) == "table" and Farm.PERMISSION.TRANSFER_MONEY ~= nil
+        and g_currentMission ~= nil and type(g_currentMission.getHasPlayerPermission) == "function"
+    local leiter = false
+    pcall(function()
+        for _, farm in pairs(g_farmManager:getFarms()) do
+            if type(farm.isUserFarmManager) == "function" or type(farm.userIdToPlayer) == "table" then leiter = true end
+        end
+    end)
+    local text = string.format("Rechte-Selbsttest: Hof-Rechte %s, Hofleitung %s", recht and "abfragbar" or "NICHT abfragbar",
+        leiter and "abfragbar" or "NICHT abfragbar")
+    HW.log("core", text)
+    return recht, leiter, text
 end
 
 -- ------------------------------------------------------------------ Meldungen

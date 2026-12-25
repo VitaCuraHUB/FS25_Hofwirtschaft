@@ -102,3 +102,15 @@ T.ok(not waehle("klein"), "auch danach kein Paket")
 darl().stand, darl().ins = "insolvent", { schuld = 3000, bezahlt = 0, monate = 11, ein = 0, aus = 0, jahr = 0, offen = 0 }
 Gr.buche(150000, "harvestIncome"); monate(1)
 T.eq(darl().stand, "befreit", "alles bezahlt"); T.eq(darl().ins.bezahlt, 3000, "nicht mehr als die Schuld")
+
+-- ------------------------------------------------------------------ 1.2.0 (S3): Pfand erst, wenn wieder jemand da war
+lage(); ziehen()
+local t3 = zug(30000, "traktor3")
+local g3 = maschine(4000, "g3")
+st.mahn.stufe, st.mahn.weg = 4, 5
+vertrag().rueck = 1500
+D.pfandMonat(1, st, HW.month(), false)
+T.ok(hat(g3), "S3: ohne Besuch holt die Bank kein Pfand")
+st.mahn.weg = 12
+D.pfandMonat(1, st, HW.month(), false)
+T.ok(not hat(g3) and hat(t3), "nach zwoelf Monaten ohne Besuch doch")
