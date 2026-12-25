@@ -319,7 +319,7 @@
         <text name="hw_bank_row_einkaufen" text="Available for shopping"/>
         <text name="hw_bank_row_einzug" text="Last collected instalments"/>
         <text name="hw_bank_w_einzug" text="%s instalments, %s in total"/>
-        <text name="hw_bank_text_dispo" text="With an overdraft you can shop even when the account is empty. The next instalments and a small reserve stay free. Land, animals and transfers are not covered. You pay interest only on the minus."/>
+        <text name="hw_bank_text_dispo" text="With an overdraft you can shop even when the account is empty. The next instalments and a small reserve stay free. Buildings, land, animals and transfers are not covered. You pay interest only on the minus."/>
         <text name="hw_bank_k_festgeld" text="Your term deposits"/>
         <text name="hw_bank_row_festgeld_keins" text="You have no term deposit."/>
         <text name="hw_bank_aus_dispo_bis" text="Next request possible from %s."/>

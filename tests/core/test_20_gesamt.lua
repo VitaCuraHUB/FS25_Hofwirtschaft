@@ -285,7 +285,8 @@ T.eq(#g_currentMission.vehicleSaleSystem.items, 0, "Angebot weg")
 monat(30000, 10000)
 
 -- ------------------------------------------------------------------ Hofkredit
-T.ok(aktion("anna", "hk_antrag", { zweck = 2, betrag = 50000, jahre = 10 }), "Hofkredit beantragt")
+-- DARLEHEN 1.2.0: Zweck Maschinen (2) gibt es nicht mehr; Betriebsmittel hat keine Zweckbindung
+T.ok(aktion("anna", "hk_antrag", { zweck = 3, betrag = 50000, jahre = 3 }), "Hofkredit beantragt")
 local vorHk = f1.money
 aktion("ben", "hk_annehmen")
 T.eq(f1.money, vorHk, "Ben kann nicht annehmen")

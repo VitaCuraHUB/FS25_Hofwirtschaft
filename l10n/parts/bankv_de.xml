@@ -54,19 +54,19 @@
         <text name="hw_bankv_folge_rueckgabe" text="Die Bank nimmt das Fahrzeug mit allem, was geladen ist, und rechnet weniger an, als ein Verkauf bringt. Was offen bleibt, zahlst du in festen Raten."/>
         <text name="hw_bankv_folge_hk_sonder" text="Der gewählte Betrag wird vom Konto abgebucht und senkt die Restschuld. Kosten entstehen dadurch nicht."/>
         <text name="hw_bankv_folge_hk_abloesen" text="%s werden vom Konto abgebucht. Damit ist der Kredit erledigt. Kosten entstehen dadurch nicht."/>
-        <text name="hw_bankv_folge_hk_annehmen" text="%s werden auf das Konto ausgezahlt. Ab dem nächsten Monatswechsel bucht die Bank jeden Monat %s ab. Die einmalige Gebühr von %s wird sofort abgebucht."/>
+        <text name="hw_bankv_folge_hk_annehmen" text="%s werden auf das Konto ausgezahlt. Ab dem nächsten Monatswechsel bucht die Bank jeden Monat %s ab. Die einmalige Gebühr von %s wird sofort abgebucht.%s"/>
         <text name="hw_bankv_folge_hk_linie_zurueck" text="Der gewählte Betrag wird vom Konto abgebucht und auf die Kreditlinie zurückgezahlt."/>
         <text name="hw_bankv_folge_hk_linie_zu" text="%s werden vom Konto abgebucht, dann schließt die Bank die Kreditlinie."/>
         <text name="hw_bankv_hk_text" text="Neue Kredite für den Hof nimmst du hier auf: Antrag stellen, Angebot ansehen, annehmen. Zusätzlich zurückzahlen kostet nichts. Aufnehmen kann nur der Hofleiter."/>
         <text name="hw_bankv_hk_neu" text="Neuer Hofkredit"/>
-        <text name="hw_bankv_hk_neu_text" text="Du wählst Zweck, Betrag und Laufzeit. Die Bank prüft deinen Hof und macht ein Angebot. Nichts wird gebucht, bevor du annimmst."/>
+        <text name="hw_bankv_hk_neu_text" text="Ein Hof hat nur ein Darlehen zur Zeit: für Bauen und Land oder für Betriebsmittel (Maschinen finanzierst du im Kauffenster). Für Bauen und Land bringst du einen Teil selbst mit und steckst das Geld in wenigen Monaten in Gebäude oder Land. Nach einem Jahr kannst du aufstocken: Das neue Darlehen löst das alte ab, aufs Konto kommt nur der Unterschied. Nichts wird gebucht, bevor du annimmst."/>
         <text name="hw_bankv_hk_row_spielraum" text="Spielraum für einen Hofkredit"/>
-        <text name="hw_bankv_hk_zu_grund" text="Einnahmen und laufende Raten lassen gerade keine weitere Rate zu – es hilft, Schulden abzubauen oder höhere Erträge zu zeigen."/>
+        <text name="hw_bankv_hk_zu_grund" text="Einnahmen, Schulden und laufende Raten lassen gerade nichts Weiteres zu – es hilft, Schulden abzubauen oder höhere Erträge zu zeigen."/>
         <text name="hw_bankv_hk_btn_antrag" text="Hofkredit beantragen"/>
         <text name="hw_bankv_hk_wahl_zweck" text="Wofür brauchst du das Geld?"/>
-        <text name="hw_bankv_hk_zweck_1" text="Land und Gebäude"/>
+        <text name="hw_bankv_hk_zweck_1" text="Bauen und Land"/>
         <text name="hw_bankv_hk_zweck_2" text="Maschinen und Ausstattung"/>
-        <text name="hw_bankv_hk_zweck_3" text="Betriebsmittel und Liquidität"/>
+        <text name="hw_bankv_hk_zweck_3" text="Betriebsmittel"/>
         <text name="hw_bankv_hk_zweck_alt" text="Kredit von früher"/>
         <text name="hw_bankv_hk_angebot" text="Angebot der Bank"/>
         <text name="hw_bankv_hk_angebot_text" text="Das Angebot gilt bis zum nächsten Monatswechsel. Erst beim Annehmen wird Geld ausgezahlt."/>
@@ -101,13 +101,13 @@
         <text name="hw_bankv_hk_nur_leiter" text="Einen Hofkredit kann nur der Hofleiter aufnehmen."/>
         <text name="hw_bankv_hk_fehler" text="Bei der Bank ist etwas schiefgegangen – das liegt nicht an Ihnen. Es wurde nichts gebucht."/>
         <text name="hw_bankv_hk_bank_voll" text="Die Bank hat im Moment nicht genug Mittel für diesen Betrag. Versuchen Sie einen kleineren Betrag oder fragen Sie später noch einmal."/>
-        <text name="hw_bankv_hk_antwort_zusage" text="Die Bank: %s&#10;&#10;Unser Angebot: %s über %d Jahre, Zins %s %% im Jahr, Rate %s im Monat, einmalige Gebühr %s.&#10;&#10;Sie nehmen es unter Bank und Verträge bei den Hofkrediten an. Es gilt bis zum nächsten Monatswechsel."/>
-        <text name="hw_bankv_hk_antwort_gegen" text="So wie angefragt geht es nicht. Wir bieten Ihnen an: %s über %d Jahre, Zins %s %% im Jahr, Rate %s im Monat, einmalige Gebühr %s.&#10;&#10;Sie nehmen es unter Bank und Verträge bei den Hofkrediten an. Es gilt bis zum nächsten Monatswechsel."/>
+        <text name="hw_bankv_hk_antwort_zusage" text="Die Bank: %s&#10;&#10;Unser Angebot: %s über %d Jahre, Zins %s %% im Jahr, Rate %s im Monat, einmalige Gebühr %s.&#10;&#10;Sie nehmen es unter Bank und Verträge bei den Hofkrediten an. Es gilt bis zum nächsten Monatswechsel.%s"/>
+        <text name="hw_bankv_hk_antwort_gegen" text="So wie angefragt geht es nicht. Wir bieten Ihnen an: %s über %d Jahre, Zins %s %% im Jahr, Rate %s im Monat, einmalige Gebühr %s.&#10;&#10;Sie nehmen es unter Bank und Verträge bei den Hofkrediten an. Es gilt bis zum nächsten Monatswechsel.%s"/>
         <text name="hw_bankv_hk_antwort_nein" text="Die Bank lehnt den Hofkredit ab.&#10;&#10;%s"/>
         <text name="hw_bankv_hk_kein_angebot" text="Es liegt kein Angebot der Bank mehr vor. Angebote gelten bis zum Monatswechsel."/>
         <text name="hw_bankv_hk_f_geaendert" text="Seit dem Angebot hat sich an Ihrem Hof etwas geändert. Es wurde nichts ausgezahlt. Bitte stellen Sie den Antrag noch einmal."/>
         <text name="hw_bankv_hk_f_auszahlung" text="Die Auszahlung ist nicht gelungen. Es wurde nichts gebucht. Bitte stellen Sie den Antrag noch einmal."/>
-        <text name="hw_bankv_hk_ausgezahlt" text="Der Hofkredit ist ausgezahlt: %s liegen auf Ihrem Konto. Ab dem nächsten Monatswechsel zahlen Sie %s im Monat, %d Jahre lang. Die Gebühr von %s ist abgebucht."/>
+        <text name="hw_bankv_hk_ausgezahlt" text="Der Hofkredit ist ausgezahlt: %s liegen auf Ihrem Konto. Ab dem nächsten Monatswechsel zahlen Sie %s im Monat, %d Jahre lang. Die Gebühr von %s ist abgebucht.%s"/>
         <text name="hw_bankv_hk_verworfen" text="Das Angebot ist verworfen."/>
         <text name="hw_bankv_hk_verfallen" text="Unser Angebot für einen Hofkredit über %s ist abgelaufen."/>
         <text name="hw_bankv_hk_geld" text="Dafür ist nicht genug Geld auf Ihrem Konto."/>
@@ -137,5 +137,39 @@
         <text name="hw_bankv_post_vorbelastet" text="Die Kündigung aus Ihrem gelöschten Hof steht auch in der Akte Ihres neuen Hofs."/>
         <text name="hw_bankv_plan_uebernahme" text="Schulden aus dem alten Hof" />
         <text name="hw_bankv_post_uebernahme_plan" text="Ihr früherer Hof ist aufgelöst. Offen sind noch %s. Das bleibt bei Ihnen, aber ohne schlechten Eintrag: Sie zahlen %s im Monat, %s Monate lang. Früher alles auf einmal bezahlen kostet nichts." />
+        <!-- DARLEHEN 1.2.0: ein Darlehen zur Zeit, Eigenanteil, Zweckbindung, Schulden-Deckel -->
+        <text name="hw_bankv_hk_absatz" text="&#10;&#10;%s"/>
+        <text name="hw_bankv_hk_absatz2" text="&#10;&#10;%s&#10;&#10;%s"/>
+        <text name="hw_bankv_hk_mehr_stock" text="Damit lösen wir Ihr laufendes Darlehen ab (Rest %s). Neu auf Ihr Konto kommen %s, davon geht die Gebühr ab."/>
+        <text name="hw_bankv_hk_mehr_bindung" text="Selbst mitbringen müssen Sie %s auf dem Konto oder als Festgeld. Das neue Geld stecken Sie in den nächsten %d Monaten in Gebäude oder Land, sonst holen wir den Rest zurück. Verkaufen Sie im ersten Jahr Gebäude oder Land, rechnen wir das dagegen."/>
+        <text name="hw_bankv_hk_mehr_abgeloest" text="Davon haben wir Ihr altes Darlehen mit %s abgelöst. Neu dazu bekommen haben Sie %s."/>
+        <text name="hw_bankv_hk_mehr_verbauen" text="Zweckbindung: %s stecken Sie in den nächsten %d Monaten in Gebäude oder Land. Was dann fehlt, holen wir zurück."/>
+        <text name="hw_bankv_hk_folge_bindung" text="Dafür müsst ihr %s selbst haben. Das Geld ist %d Monate lang für Gebäude oder Land bestimmt, sonst holt die Bank den Rest zurück."/>
+        <text name="hw_bankv_hk_folge_stock" text="Euer altes Darlehen (Rest %s) wird abgelöst, neu aufs Konto kommen %s. Ab dem nächsten Monatswechsel bucht die Bank jeden Monat %s ab. Die einmalige Gebühr von %s wird sofort abgebucht.%s"/>
+        <text name="hw_bankv_hk_row_nurein" text="Ein Darlehen zur Zeit: erst zurückzahlen, bis höchstens eines läuft"/>
+        <text name="hw_bankv_hk_row_stock_ab" text="Aufstocken geht ab"/>
+        <text name="hw_bankv_hk_row_stock" text="Aufstocken möglich, löst ab"/>
+        <text name="hw_bankv_hk_row_abloest" text="Löst euer altes Darlehen ab"/>
+        <text name="hw_bankv_hk_row_neu" text="Neu aufs Konto"/>
+        <text name="hw_bankv_hk_row_eigen" text="Selbst mitbringen"/>
+        <text name="hw_bankv_hk_row_bindung" text="Zweckbindung"/>
+        <text name="hw_bankv_hk_w_bindung" text="in %d Monaten verbauen"/>
+        <text name="hw_bankv_hk_row_offen" text="Noch zu verbauen"/>
+        <text name="hw_bankv_hk_row_bis" text="Verbauen bis"/>
+        <text name="hw_bankv_hk_bind_erinnerung" text="Von Ihrem Darlehen sind noch %s nicht in Gebäude oder Land geflossen. Dafür haben Sie noch %d Monate, danach holen wir den Rest als Sondertilgung zurück."/>
+        <text name="hw_bankv_hk_bind_erinnerung_kurz" text="Darlehen: noch %s zu verbauen (%d Monate)"/>
+        <text name="hw_bankv_hk_bind_zurueck" text="Sie haben das Darlehen nicht ganz verbaut. Wie besprochen haben wir %s ohne Gebühr als Sondertilgung vom Konto geholt."/>
+        <text name="hw_bankv_hk_bind_zurueck_kurz" text="Darlehen: %s nicht verbaut, zurückgeholt"/>
+        <text name="hw_bankv_hk_bind_anders" text="%s aus Ihrem Darlehen sind nicht in Gebäude oder Land geflossen. Zurückholen konnten wir %s, die übrigen %s bleiben Darlehen. Das steht jetzt in Ihrer Akte."/>
+        <text name="hw_bankv_hk_bind_anders_kurz" text="Darlehen anders verwendet: Eintrag in der Akte"/>
+        <text name="hw_bankv_hk_g_viele" text="Ein Hof bekommt bei uns nur ein Darlehen zur Zeit. Es hilft: die alten Verträge erst zurückzahlen (eine Kreditlinie auch schließen)."/>
+        <text name="hw_bankv_hk_g_frueh" text="Ihr Darlehen ist noch kein Jahr alt. Es hilft: bis dahin warten, dann können Sie aufstocken."/>
+        <text name="hw_bankv_hk_g_aufstocken" text="Beim Aufstocken muss der neue Betrag deutlich über dem Rest Ihres Darlehens liegen. Es hilft: einen höheren Betrag wählen."/>
+        <text name="hw_bankv_hk_g_schulden" text="Mehr Schulden trägt Ihr Umsatz noch nicht. Es hilft: Schulden abbauen, mehr einnehmen oder Rücklagen als Festgeld bei uns anlegen."/>
+        <text name="hw_bankv_hk_g_umsatz" text="Ihr Hof nimmt für ein so großes Darlehen noch zu wenig ein. Es hilft: erst mehr verdienen oder einen kleineren Betrag wählen."/>
+        <text name="hw_bankv_hk_g_vorsichtig" text="So viel geben wir Ihnen im Moment noch nicht. Es hilft: klein anfangen und einige Monate pünktlich zahlen."/>
+        <text name="hw_bankv_hk_g_betrieb" text="Für Betriebsmittel ist das mehr, als Ihr Hof in kurzer Zeit wieder einnimmt. Es hilft: einen kleineren Betrag wählen."/>
+        <text name="hw_bankv_hk_g_eigenanteil" text="Für Bauen und Land müssen Sie mindestens %s selbst auf dem Konto oder als Festgeld haben. Es hilft: erst ansparen oder einen kleineren Betrag wählen."/>
+        <text name="hw_bankv_akte_zweckbindung" text="Hat Geld anders verwendet als besprochen"/>
     </texts>
 </l10n>

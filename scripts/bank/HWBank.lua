@@ -221,6 +221,8 @@ function B.onStart(ctx)
             HW.money.onCharge(B.ID, stat, function(farmId, betrag) B.darlehen.ausgabe(farmId, betrag, stat) end)
         end
         HW.vehicles.onBought(B.darlehen.gekauft)
+        -- DARLEHEN 1.2.0: Zweckbindung des Hofdarlehens (Kauf und Verkauf von Gebaeuden und Land)
+        HW.vehicles.onBalance(function(farmId, betrag, stat) B.hk.geldbewegung(farmId, betrag, stat) end)
         HW.vehicles.onZukauf(B.darlehen.zukauf)
         for _, farmId in ipairs(B.hofIds()) do
             local st = B.hof(farmId)

@@ -52,7 +52,8 @@ T.ok(aktion(1, "fz_antrag", { xml = GERAET, anzahlung = 30, monate = 48 }, c), "
 T.eq(#st.fz, 2, "zwei Finanzierungen laufen")
 T.ok(not aktion(1, "fz_antrag", { xml = KLEIN, anzahlung = 30, monate = 48 }, c), "ein weiterer Trecker fuer 50.000: abgelehnt")
 local g1, g2 = Bank.grund(c)
-T.eq(g1, "hw_bank_bon_g_raten", "Grund: die laufenden Finanzierungen")
+-- DARLEHEN 1.2.0: zuerst greift der Gesamtschulden-Deckel (zwei Vertraege, dazu 35.000 sind fuer 192.000 Umsatz zu viel)
+T.eq(g1, "hw_bankv_hk_g_schulden", "Grund: die Schulden sind fuer den Umsatz ausgereizt")
 T.ok(T.logHas("-> nein"), "steht im Server-Log")
 T.eq(#st.fz, 2, "nichts angelegt"); T.eq(f1.money, 500000 - 69200 - 6000, "nichts abgebucht")
 -- kein Text der Bank nennt eine Zahl ihrer Regeln

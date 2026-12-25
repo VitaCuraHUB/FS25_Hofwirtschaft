@@ -62,6 +62,7 @@ T.ok(not aktion(1, "fz_antrag", { xml = TRECKER, anzahlung = 50, monate = 48 }, 
 local h1, h2 = Bank.grund(c)
 T.ok(h1 == "hw_bank_bon_g_hof" and h2 == "hw_bank_bon_g_ausweg_gross", "Gruende: Hofkredit und kleines Geschaeft zu teuer: " .. tostring(h1) .. ", " .. tostring(h2))
 -- der Hof zeigt ordentlich Umsatz: die Tuer geht auf
-Bank.kunde(1, 30000, 2)
-T.ok(aktion(1, "fz_antrag", { xml = KLEIN, anzahlung = 30, monate = 48 }, c), "mit 30.000 Umsatz im Monat geht das Kleingeraet mit 30 %")
+-- DARLEHEN 1.2.0: mit 500.000 Hofkredit braucht es wegen des Gesamtschulden-Deckels mehr Umsatz (vorher 30.000 im Monat)
+Bank.kunde(1, 70000, 2)
+T.ok(aktion(1, "fz_antrag", { xml = KLEIN, anzahlung = 30, monate = 48 }, c), "mit 70.000 Umsatz im Monat geht das Kleingeraet mit 30 %")
 T.eq(st.fz[#st.fz].ausweg, 0, "als normales Geschaeft")

@@ -66,7 +66,14 @@ function B.hofkreditRahmen(farmId)
     if rate <= 0 then return 0 end
     local p = HWBankBonitaet.P
     local jeEuro = HWBankBonitaet.annuitaet(1, B.basisZins(B.manager()) or 3.5, p.hkNorm)
-    return math.floor(math.min(p.hkMax, rate / jeEuro) / 1000) * 1000
+    local betrag = math.min(p.hkMax, rate / jeEuro)
+    -- DARLEHEN 1.2.0: nie mehr, als unter den Gesamtschulden-Deckel passt
+    local mgr = B.manager()
+    if mgr ~= nil then
+        local b, l, pp = B.akte.rechne(farmId, st, mgr, HW.month(), false)
+        betrag = math.min(betrag, HWBankBonitaet.schuldenPlatz(l.umsatz, b.stufe, l.schulden, pp, B.gruender.boden(farmId, st, pp), l.R))
+    end
+    return math.floor(betrag / 1000) * 1000
 end
 
 -- Einkaufen im Dispo (HW.dispo im Kern): bewilligter Rahmen minus die Raten des naechsten Monatswechsels minus eine
@@ -407,6 +414,8 @@ function B.onSave(xml, key)
                 setXMLString(xml, e .. "#hk", HW.codec.encode({ zweck = kr.zweck, gedeckt = kr.gedeckt, ungedeckt = kr.ungedeckt,
                     gebuehr = kr.gebuehr, wer = kr.wer, werId = kr.werId }))
             end
+            -- DARLEHEN 1.2.0: Zweckbindung (fehlt in alten Staenden: keine Bindung)
+            if type(kr.bind) == "table" then setXMLString(xml, e .. "#bind", HW.codec.encode(kr.bind)) end
         end
         if type(st.hkAngebot) == "table" then setXMLString(xml, k .. "#hkAngebot", HW.codec.encode(st.hkAngebot)) end
         schreibeReihe(xml, k .. ".einnahmen", st.einnahmen)
@@ -523,6 +532,15 @@ function B.onLoad(xml, key, version)
                             kr.zweck, kr.wer, kr.werId = tonumber(m.zweck), m.wer, m.werId
                             kr.gedeckt, kr.ungedeckt, kr.gebuehr = tonumber(m.gedeckt), tonumber(m.ungedeckt), tonumber(m.gebuehr)
                         end
+                    end
+                    -- DARLEHEN 1.2.0: Zweckbindung
+                    local bindText = getXMLString(xml, e .. "#bind")
+                    local bind = type(bindText) == "string" and bindText ~= "" and HW.codec.decode(bindText) or nil
+                    if type(bind) == "table" and type(bind.soll) == "number" and type(bind.ab) == "number" then
+                        for _, name in ipairs({ "gebaut", "verkauft", "zurueck", "beanstandet" }) do
+                            bind[name] = tonumber(bind[name]) or 0
+                        end
+                        st.kredite[loanId].bind = bind
                     end
                 end
                 i = i + 1

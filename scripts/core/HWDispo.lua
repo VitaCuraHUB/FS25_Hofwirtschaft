@@ -6,8 +6,9 @@
 --   HW.dispo.mit(farmId, fn, ...)     SC  fn mit offenem Pruef-Fenster ausfuehren (immer wieder geschlossen)
 --   HW.dispo.pruefe(farmId, preis)    SC  { art = "konto"|"dispo"|"zuwenig", konto, preis, dispo } ohne Nebenwirkung
 --   HW.dispo.install()                SC  Haken setzen (HW.vehicles.install ruft das)
--- Gilt fuer Fahrzeuge, Geraete, Handwerkzeug, Gebaeude, Umbau und Reparatur, Einkaufsstationen und Helferlohn.
--- NICHT fuer Land, Landschaftsbau, Zaeune, Baeume, Tiere, Ueberweisungen und Tilgungen.
+-- Gilt fuer Fahrzeuge, Geraete, Handwerkzeug, Umbau und Reparatur, Einkaufsstationen und Helferlohn.
+-- NICHT fuer Gebaeude und Land (DARLEHEN 1.2.0: Gebaeude auf Dispo waere ein Kredit ohne Pruefung - dafuer gibt es nur
+-- Eigenes oder das Hofdarlehen), Landschaftsbau, Zaeune, Baeume, Tiere, Ueberweisungen und Tilgungen.
 -- Anzahlungen einer Finanzierung brauchen echtes Geld: solange ein Vorschuss offen ist, gibt es keinen Dispo.
 -- UNGETESTET im Spiel.
 
@@ -138,12 +139,6 @@ end
 
 local configHook = hofEreignis(function(event) return event.vehicle:getOwnerFarmId() end)
 
-local existingPlaceableHook = hofEreignis(function(event, farmId)
-    -- mit Land im Preis bleibt es beim echten Geld
-    if type(event.placeable) ~= "table" or event.placeable.buysFarmland then return nil end
-    return farmId
-end)
-
 -- Einkaufsstation (Saatgut, Duenger, Diesel ...): liefert nur, solange das Konto ueber 0 ist
 local function stationHook(orig, station, fillableObject, ...)
     local farmId = nil
@@ -164,6 +159,11 @@ end
 
 -- ------------------------------------------------------------------ Client: Fenster vor dem Kauf im Dispo
 -- Kauffenster (Kaufen und Leasen): reicht nur der Dispo, fragt ein Fenster "davon ... Dispo"; erst nach Ja prueft das Spiel
+local function istGebaeude(item)
+    return type(item) == "table" and item.species ~= nil and type(StoreSpecies) == "table"
+        and StoreSpecies.PLACEABLE ~= nil and item.species == StoreSpecies.PLACEABLE
+end
+
 local function frageHook(preisFeld)
     return function(orig, screen, ...)
         local farmId = eigenerHof()
@@ -171,7 +171,7 @@ local function frageHook(preisFeld)
         if preisFeld == "initialLeasingCosts" and (screen.vehicle ~= nil or (screen.storeItem ~= nil and screen.storeItem.allowLeasing == false)) then
             preis = nil
         end
-        if farmId == nil or preis == nil then return orig(screen, ...) end
+        if farmId == nil or preis == nil or istGebaeude(screen.storeItem) then return orig(screen, ...) end
         local a = D.pruefe(farmId, preis)
         if a.art ~= "dispo" then return orig(screen, ...) end
         local rest = pack(...)
@@ -202,7 +202,7 @@ end
 -- ShopController.canBeBought(storeItem, price): Objekte, Handwerkzeuge, Fahrzeuge ohne Kauffenster
 local function canBeBoughtHook(orig, controller, storeItem, price, ...)
     local farmId = eigenerHof()
-    if not noetig(farmId, tonumber(price)) then return orig(controller, storeItem, price, ...) end
+    if istGebaeude(storeItem) or not noetig(farmId, tonumber(price)) then return orig(controller, storeItem, price, ...) end
     return D.mit(farmId, orig, controller, storeItem, price, ...)
 end
 
@@ -238,10 +238,7 @@ function D.install()
     if HW.isServer() then
         haken(BuyVehicleEvent, "run", kaufHook("vehicleBuyData", function(d) return d.price end, "Fahrzeug"), "BuyVehicleEvent.run")
         haken(BuyHandToolEvent, "run", kaufHook("handToolBuyData", function(d) return d.price end, "Handwerkzeug"), "BuyHandToolEvent.run")
-        haken(BuyPlaceableEvent, "run", kaufHook("placeableBuyData", function(d) return d.price + (tonumber(d.displacementCosts) or 0) end,
-            "Gebaeude"), "BuyPlaceableEvent.run")
         haken(ChangeVehicleConfigEvent, "run", configHook, "ChangeVehicleConfigEvent.run")
-        haken(BuyExistingPlaceableEvent, "run", existingPlaceableHook, "BuyExistingPlaceableEvent.run")
         haken(BuyingStation, "addFillLevelToFillableObject", stationHook, "BuyingStation.addFillLevelToFillableObject")
         haken(AIJob, "updateCost", jobHook, "AIJob.updateCost")
     end
@@ -250,7 +247,6 @@ function D.install()
         haken(ShopConfigScreen, "onClickLease", frageHook("initialLeasingCosts"), "ShopConfigScreen.onClickLease")
         haken(ShopConfigScreen, "onCallback", still, "ShopConfigScreen.onCallback")
         haken(ShopController, "canBeBought", canBeBoughtHook, "ShopController.canBeBought")
-        haken(ConstructionBrushPlaceable, "verifyPlacement", still, "ConstructionBrushPlaceable.verifyPlacement")
         haken(WorkshopScreen, "onYesNoRepairDialog", still, "WorkshopScreen.onYesNoRepairDialog")
         haken(WorkshopScreen, "onYesNoRepaintDialog", still, "WorkshopScreen.onYesNoRepaintDialog")
         haken(RefillDialog, "onBuyYesNo", still, "RefillDialog.onBuyYesNo")

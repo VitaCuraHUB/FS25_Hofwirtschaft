@@ -91,15 +91,17 @@ T.ok(not kauf(BuyVehicleEvent, "vehicleBuyData", { price = 25000, ownerFarmId = 
 
 g_farmManager:getFarmById(1).money = 10000
 T.ok(kauf(BuyHandToolEvent, "handToolBuyData", { price = 12000, ownerFarmId = 1 }, c1), "Handwerkzeug")
+-- DARLEHEN 1.2.0: Gebaeude und Land gibt es nicht mehr auf Dispo (das waere ein Kredit ohne Pruefung)
 g_farmManager:getFarmById(1).money = 10000
-T.ok(kauf(BuyPlaceableEvent, "placeableBuyData", { price = 25000, displacementCosts = 4000, ownerFarmId = 1 }, c1), "Gebaeude mit Erdarbeiten")
+T.ok(not kauf(BuyPlaceableEvent, "placeableBuyData", { price = 25000, displacementCosts = 4000, ownerFarmId = 1 }, c1), "Gebaeude: nur echtes Geld")
+T.eq(geld(1), 10000, "nichts gebucht")
 g_farmManager:getFarmById(1).money = 10000
 local umbau = { vehicle = Stub.vehicle(1, "x", 1), preis = 25000 }
 ChangeVehicleConfigEvent.run(umbau, c1); T.ok(umbau.ok, "Umbau in der Werkstatt")
 umbau = { vehicle = Stub.vehicle(2, "x", 1), preis = 25000 }
 ChangeVehicleConfigEvent.run(umbau, c1); T.ok(not umbau.ok, "Fahrzeug eines anderen Hofs: kein Dispo")
 local karte = { placeable = {} }
-BuyExistingPlaceableEvent.run(karte, c1); T.ok(karte.ok, "Gebaeude der Karte")
+BuyExistingPlaceableEvent.run(karte, c1); T.ok(not karte.ok, "Gebaeude der Karte: nur echtes Geld")
 karte = { placeable = { buysFarmland = true } }
 BuyExistingPlaceableEvent.run(karte, c1); T.ok(not karte.ok, "mit Land: nur echtes Geld")
 
@@ -171,8 +173,10 @@ T.ok(Stub.dialog == nil and screen.gekauft == false, "reicht auch mit Dispo nich
 screen:onCallback()
 T.eq(screen.ruf, 30000, "Kauf nach dem Ja sieht den Rahmen")
 T.ok(ShopController.canBeBought({}, nil, 25000), "Objekte und Handwerkzeug im Laden")
+StoreSpecies.PLACEABLE = StoreSpecies.PLACEABLE or "placeable"
+T.ok(not ShopController.canBeBought({}, { species = StoreSpecies.PLACEABLE }, 25000), "Gebaeude im Laden: nicht auf Dispo")
 local frei, text = ConstructionBrushPlaceable.verifyPlacement({})
-T.ok(frei and text == "meldung", "Bau-Modus: beide Rueckgabewerte")
+T.ok(not frei and text == "meldung", "Bau-Modus: der echte Kontostand, beide Rueckgabewerte")
 for _, k in ipairs({ { WorkshopScreen, "onYesNoRepairDialog" }, { WorkshopScreen, "onYesNoRepaintDialog" }, { RefillDialog, "onBuyYesNo" },
     { PlaceablePalletBuyingStation, "shopCallback" } }) do
     local s = {}

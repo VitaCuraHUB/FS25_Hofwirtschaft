@@ -1,3 +1,5 @@
+-- DARLEHEN 1.2.0: Zweck "Maschinen" (2) gibt es fuer neue Antraege nicht mehr, ein Darlehen zur Zeit (ein zweiter
+-- Antrag ist erst nach 12 Monaten als Aufstocken moeglich) - die Faelle unten benutzen Zweck 1 bzw. stocken auf.
 -- Bank: Hofkredit direkt bei unserer Bank (BankHofkredit.lua, Entwurf entwurf-hofkredit.md) und ein Dauerlauf
 -- ueber 60 Monate mit zufaelligen Aktionen (fester Startwert), Speichern und Laden mittendrin.
 local B, Q, K, V, F, mgr, f1, st, conn
@@ -118,23 +120,24 @@ T.eq(K.sicherheiten(1, st), 340000, "finanzierte Maschine zaehlt nicht")
 setup()
 local mitglied = Stub.newConnection(1, false)
 mitglied.verboten = { [Farm.PERMISSION.TRANSFER_MONEY] = true }
-T.ok(not aktion("hk_antrag", { zweck = 2, betrag = 100000, jahre = 10 }, mitglied), "Mitglied ohne Leitung: kein Antrag")
+T.ok(not aktion("hk_antrag", { zweck = 1, betrag = 100000, jahre = 10 }, mitglied), "Mitglied ohne Leitung: kein Antrag")
 T.eq(st.hkAngebot, nil, "nichts angelegt")
 T.ok(not aktion("hk_antrag", { zweck = 9, betrag = 100000, jahre = 10 }), "unbekannter Zweck")
+T.ok(not aktion("hk_antrag", { zweck = 2, betrag = 100000, jahre = 10 }), "Zweck Maschinen: dafuer gibt es die Raten im Kauffenster")
 T.ok(not aktion("hk_antrag", { zweck = 1, betrag = 123456, jahre = 10 }), "Betrag nicht aus der Liste")
 T.ok(not aktion("hk_antrag", { zweck = 1, betrag = 100000, jahre = 7 }), "Laufzeit nicht aus der Liste")
 T.ok(not aktion("hk_antrag", { zweck = 1, betrag = 1 / 0, jahre = 10 }), "unendlich")
 T.eq(st.hkAngebot, nil, "immer noch nichts"); T.eq(f1.money, 500000, "nichts gebucht")
 HW.settings.setOn("B9", false)
-T.ok(not aktion("hk_antrag", { zweck = 2, betrag = 100000, jahre = 10 }), "Baustein aus: kein Antrag")
+T.ok(not aktion("hk_antrag", { zweck = 1, betrag = 100000, jahre = 10 }), "Baustein aus: kein Antrag")
 T.ok(hat("hw_bankv_hk_aus"), "mit Grund")
 HW.settings.setOn("B9", true)
 
 -- ------------------------------------------------------------------ Angebot und Annahme
 setup()
-T.ok(aktion("hk_antrag", { zweck = 2, betrag = 100000, jahre = 10 }), "Antrag angenommen")
+T.ok(aktion("hk_antrag", { zweck = 1, betrag = 100000, jahre = 10 }), "Antrag angenommen")
 local a = K.angebot(st)
-T.ok(a ~= nil and a.betrag == 100000 and a.monate == 120 and a.zweck == 2, "Angebot wie beantragt")
+T.ok(a ~= nil and a.betrag == 100000 and a.monate == 120 and a.zweck == 1, "Angebot wie beantragt")
 T.ok(brief("hw_bankv_hk_antwort_zusage") ~= nil, "Antwort in der Bankpost")
 local fenster = hat("hw_bankv_hk_antwort_zusage")
 T.ok(fenster ~= nil and fenster.event.stufe == "fenster", "und als Fenster beim Anfrager")
@@ -149,7 +152,7 @@ T.ok(loan ~= nil and loan.amount == 100000 and loan.type == 1 and loan.duration 
 T.ok(math.abs(loan.monthlyPayment - rate) < 1, "mit der angebotenen Rate: " .. loan.monthlyPayment .. " / " .. rate)
 T.near(loan.interestRate, a.zins100 / 100, "und dem angebotenen Zins")
 local kr = st.kredite[loan.id]
-T.ok(kr ~= nil and kr.hk == 1 and kr.zweck == 2 and kr.gebuehr == gebuehr, "unsere Angaben dazu")
+T.ok(kr ~= nil and kr.hk == 1 and kr.zweck == 1 and kr.gebuehr == gebuehr, "unsere Angaben dazu")
 T.eq(st.hkAngebot, nil, "Angebot verbraucht")
 T.eq(B.hkFreigabe, nil, "Freigabe wieder geschlossen")
 T.ok(brief("hw_bankv_hk_ausgezahlt") ~= nil, "Brief zur Auszahlung")
@@ -176,25 +179,25 @@ end
 -- Ablehnung: nichts liegen lassen, Grund in Worten
 setup()
 st.mahn.stufe = 2
-T.ok(not aktion("hk_antrag", { zweck = 2, betrag = 100000, jahre = 10 }), "Mahnung offen: abgelehnt")
+T.ok(not aktion("hk_antrag", { zweck = 1, betrag = 100000, jahre = 10 }), "Mahnung offen: abgelehnt")
 T.eq(st.hkAngebot, nil, "kein Angebot"); T.ok(brief("hw_bankv_hk_antwort_nein") ~= nil, "Ablehnung in der Bankpost")
 -- zwischen Angebot und Annahme geaendert
 setup()
-aktion("hk_antrag", { zweck = 2, betrag = 100000, jahre = 10 })
+aktion("hk_antrag", { zweck = 1, betrag = 100000, jahre = 10 })
 st.mahn.stufe = 2
 T.ok(not aktion("hk_annehmen"), "Lage geaendert: nicht ausgezahlt"); T.ok(hat("hw_bankv_hk_f_geaendert"), "mit Grund")
 T.eq(f1.money, 500000, "nichts gebucht"); T.eq(anzahlKredite(), 0, "kein Kredit")
 -- Kasse der Bank leer
 setup()
-aktion("hk_antrag", { zweck = 2, betrag = 100000, jahre = 10 })
+aktion("hk_antrag", { zweck = 1, betrag = 100000, jahre = 10 })
 mgr.ledger.totalOutstanding = 5000000
 T.ok(not aktion("hk_annehmen"), "Kasse voll: nicht ausgezahlt"); T.ok(hat("hw_bankv_hk_bank_voll"), "mit Grund")
 T.eq(f1.money, 500000, "nichts gebucht"); T.eq(B.hkFreigabe, nil, "Freigabe geschlossen")
 -- verwerfen und verfallen
 setup()
-aktion("hk_antrag", { zweck = 2, betrag = 100000, jahre = 10 })
+aktion("hk_antrag", { zweck = 1, betrag = 100000, jahre = 10 })
 T.ok(aktion("hk_verwerfen"), "verwerfen"); T.eq(st.hkAngebot, nil, "weg")
-aktion("hk_antrag", { zweck = 2, betrag = 100000, jahre = 10 })
+aktion("hk_antrag", { zweck = 1, betrag = 100000, jahre = 10 })
 Stub.nextMonth(1)
 T.eq(st.hkAngebot, nil, "nicht angenommen: mit dem Monatswechsel verfallen"); T.ok(brief("hw_bankv_hk_verfallen") ~= nil, "Brief")
 T.eq(anzahlKredite(), 0, "kein Kredit")
@@ -245,10 +248,13 @@ T.eq(#offen, 1, "Baustein aus: BankCredit wie gewohnt")
 HW.settings.setOn("B9", true)
 
 -- ------------------------------------------------------------------ Anzeige
+local function einJahr()
+    for _ = 1, 12 do Bank.einnahme(1, 40000); Stub.nextMonth(1) end
+end
 setup()
-aktion("hk_antrag", { zweck = 3, betrag = 50000, jahre = 5 })
-aktion("hk_annehmen")
-aktion("hk_antrag", { zweck = 2, betrag = 25000, jahre = 5 })
+T.ok(aktion("hk_antrag", { zweck = 3, betrag = 50000, jahre = 3 }) and aktion("hk_annehmen"), "erstes Darlehen (Betriebsmittel, ohne Zweckbindung)")
+einJahr()
+T.ok(aktion("hk_antrag", { zweck = 1, betrag = 100000, jahre = 10 }), "nach einem Jahr: Aufstocken geht")
 linie = Bank.kredit(1, 100000, 0, 8.5, 3); linie.restAmount = 3000
 HW.menu.client[1] = HW.codec.decode(HW.menu.encode(1))
 local titel, texte = {}, {}
@@ -270,8 +276,9 @@ T.ok(string.find(alle, "Restschuld nach 1 Jahr|", 1, true) ~= nil, "Tilgungsplan
 
 -- ------------------------------------------------------------------ Speichern und Laden
 setup()
-aktion("hk_antrag", { zweck = 2, betrag = 100000, jahre = 10 }); aktion("hk_annehmen")
-aktion("hk_antrag", { zweck = 1, betrag = 25000, jahre = 3 })
+aktion("hk_antrag", { zweck = 3, betrag = 100000, jahre = 3 }); aktion("hk_annehmen")
+einJahr()
+aktion("hk_antrag", { zweck = 1, betrag = 150000, jahre = 10 })
 local angebot, id = st.hkAngebot, kredit().id
 local k0 = st.kredite[id]
 T.ok(angebot ~= nil, "Angebot offen")

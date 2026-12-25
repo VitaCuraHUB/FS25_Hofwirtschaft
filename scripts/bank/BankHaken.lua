@@ -66,7 +66,9 @@ local function hakenZusage(orig, self, farmId, requestedAmount, loanType, durati
     local t = B.hkFreigabe
     if HW.isServer() and t ~= nil and t.farmId == farmId and t.betrag == requestedAmount and t.monate == durationMonths and loanType == 1 then
         if self.bankService:getAvailableCapacity() < requestedAmount
-            or self.bankService:getFarmExposure(farmId, self.repository) + requestedAmount > self.bankService:getConcentrationLimit() then
+            -- DARLEHEN 1.2.0: beim Aufstocken faellt die abgeloeste Restschuld gleich wieder weg
+            or self.bankService:getFarmExposure(farmId, self.repository) + requestedAmount - (t.abloesen or 0)
+                > self.bankService:getConcentrationLimit() then
             return { ok = false, reason = "concentration_exceeded", hw = "bank_voll" }
         end
         return { ok = true, evaluation = { effectiveAmount = requestedAmount, effectiveRate = t.zins,

@@ -231,7 +231,21 @@ local function sellHook(orig, event, connection, ...)
     return unpackFn(res, 2)
 end
 
+-- S: fn(farmId, betrag, statistik) bei jeder Buchung eines Hofs (z. B. Zweckbindung der Bank). Nur anmelden, nicht neu haken.
+V.balance = {}
+function V.onBalance(fn)
+    if type(fn) ~= "function" then return false end
+    V.balance[#V.balance + 1] = fn
+    return true
+end
+
 local function balanceHook(orig, farm, amount, moneyType, ...)
+    if V.balance[1] ~= nil and type(amount) == "number" and type(moneyType) == "table" and type(farm) == "table" then
+        for i, fn in ipairs(V.balance) do
+            local ok, err = pcall(fn, farm.farmId, amount, moneyType.statistic)
+            if not ok then HW.warnOnce("veh:geld:" .. i, "Zuhoerer fuer Buchungen wirft: " .. tostring(err)) end
+        end
+    end
     local ctx = V.sell
     if ctx ~= nil and moneyType ~= nil and moneyType.statistic == "soldVehicles" and type(amount) == "number" then
         if ctx.farmId == nil or (farm ~= nil and farm.farmId == ctx.farmId) then
