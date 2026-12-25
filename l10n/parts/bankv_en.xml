@@ -135,5 +135,7 @@
         <text name="hw_bankv_ueberweisen_minus" text="You do not have that much: money from an overdraft cannot be sent to other farms."/>
         <text name="hw_bankv_recht_unbekannt" text="The game does not say whether you may do this. So nothing happens. The admin can do it for you."/>
         <text name="hw_bankv_post_vorbelastet" text="The termination from your deleted farm is also recorded in the file of your new farm."/>
+        <text name="hw_bankv_plan_uebernahme" text="Debt from the old farm" />
+        <text name="hw_bankv_post_uebernahme_plan" text="Your former farm has been closed. %s is still open. It stays with you, but without a bad record: you pay %s a month for %s months. Paying it all at once earlier costs nothing." />
     </texts>
 </l10n>

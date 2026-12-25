@@ -13,6 +13,7 @@ local G = {}
 B.gruender = G
 B.gruenderKonten = {}
 B.schulden = {}          -- offene Schuld aus geloeschten Hoefen je Spielerkennung
+B.schuldenSanft = {}     -- davon aus einem gesunden Hof (kein Startpaket, keine Kuendigung): wird nur ein Ratenplan
 
 -- Neue Welt (noch nie gespeichert): dann sind auch die Hoefe, die es beim Start schon gibt, neu gegruendet
 function G.weltNeu()
@@ -202,18 +203,20 @@ function G.save(xml, key)
         local k = string.format("%s.gruenderSchulden.schuld(%d)", key, n)
         setXMLString(xml, k .. "#id", id)
         setXMLInt(xml, k .. "#summe", summe)
+        if (B.schuldenSanft[id] or 0) > 0 then setXMLInt(xml, k .. "#sanft", B.schuldenSanft[id]) end
         n = n + 1
     end
 end
 
 function G.load(xml, key)
-    B.gruenderKonten, B.schulden = {}, {}
+    B.gruenderKonten, B.schulden, B.schuldenSanft = {}, {}, {}
     local n = 0
     while true do
         local k = string.format("%s.gruenderSchulden.schuld(%d)", key, n)
         local id = getXMLString(xml, k .. "#id")
         if id == nil then break end
         B.schulden[id] = getXMLInt(xml, k .. "#summe") or 0
+        B.schuldenSanft[id] = getXMLInt(xml, k .. "#sanft")
         n = n + 1
     end
     local i = 0

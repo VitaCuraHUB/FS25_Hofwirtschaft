@@ -135,5 +135,7 @@
         <text name="hw_bankv_ueberweisen_minus" text="So viel habt ihr nicht: Geld aus dem Minus lässt sich nicht an andere Höfe überweisen."/>
         <text name="hw_bankv_recht_unbekannt" text="Das Spiel verrät gerade nicht, ob du das darfst. Darum passiert nichts. Der Admin kann es für dich tun."/>
         <text name="hw_bankv_post_vorbelastet" text="Die Kündigung aus Ihrem gelöschten Hof steht auch in der Akte Ihres neuen Hofs."/>
+        <text name="hw_bankv_plan_uebernahme" text="Schulden aus dem alten Hof" />
+        <text name="hw_bankv_post_uebernahme_plan" text="Ihr früherer Hof ist aufgelöst. Offen sind noch %s. Das bleibt bei Ihnen, aber ohne schlechten Eintrag: Sie zahlen %s im Monat, %s Monate lang. Früher alles auf einmal bezahlen kostet nichts." />
     </texts>
 </l10n>

@@ -509,7 +509,13 @@ function D.hofGeloescht(farmId, st)
         if summe > 0 then HW.log(B.ID, string.format("Hof %d geloescht: %d Schuld, aber niemand bekannt - erlassen", farmId, summe)) end
         return
     end
-    if summe > 0 then B.schulden[id] = (B.schulden[id] or 0) + summe end
+    if summe > 0 then
+        B.schulden[id] = (B.schulden[id] or 0) + summe
+        -- ein gesunder Hof, der nur aufgeloest wird, landet nicht im Verfahren: die Schuld laeuft als Ratenplan weiter
+        if eintrag == nil and D.von(st) == nil and #((st.bon or {}).eintraege or {}) == 0 and (st.mahn.stufe or 0) < 3 then
+            B.schuldenSanft[id] = (B.schuldenSanft[id] or 0) + summe
+        end
+    end
     if eintrag ~= nil then
         B.vorbelastet[id] = { gewicht = eintrag.gewicht, frist = eintrag.frist, t = eintrag.t or 0, gefangen = eintrag.gefangen == true }
     end
@@ -519,10 +525,11 @@ end
 
 -- S: ein neu gegruendeter Hof eines Spielers mit offener Schuld faengt im Verfahren an
 function D.schuldUebernehmen(farmId, st, ids)
-    local summe, eintrag = 0, nil
+    local summe, sanft, eintrag = 0, 0, nil
     for _, id in ipairs(ids) do
         summe = summe + (B.schulden[id] or 0)
-        B.schulden[id] = nil
+        sanft = sanft + (B.schuldenSanft[id] or 0)
+        B.schulden[id], B.schuldenSanft[id] = nil, nil
         eintrag = eintrag or B.vorbelastet[id]
         B.vorbelastet[id] = nil
     end
@@ -533,6 +540,15 @@ function D.schuldUebernehmen(farmId, st, ids)
         if summe <= 0 then B.post.brief(farmId, st, { key = "hw_bankv_post_vorbelastet" }) end
     end
     if summe <= 0 then return end
+    if eintrag == nil and sanft >= summe then
+        local monate = math.max(36, math.min(120, math.ceil(summe / 2000)))
+        local zins = (B.basisZins(B.manager()) or 3.5) + 2
+        local f = D.neuerVertrag(st, 0, HW.menu.text("hw_bankv_plan_uebernahme"), summe, round(zins * 100), HWBankBonitaet.rate(summe, zins, monate), monate, 0, "", "")
+        f.plan = 1
+        B.post.brief(farmId, st, { key = "hw_bankv_post_uebernahme_plan", { geld = summe }, { geld = f.rate }, monate })
+        HW.log(B.ID, string.format("Hof %d: %d Schuld aus einem aufgeloesten Hof laeuft als Ratenplan weiter, Rate %d, %d Monate", farmId, summe, f.rate, monate))
+        return
+    end
     local d = { paket = "alt", sp = "alle", betrag = 0, aktiv = 0, start = HW.month(), q = {}, m = {}, leute = {}, et = {} }
     D.beginneVerfahren(d, summe)
     st.gruend.d = d

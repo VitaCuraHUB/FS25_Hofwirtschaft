@@ -211,6 +211,28 @@ T.ok(B.darlehen.insolvent(neu), "und faengt im Verfahren an")
 T.eq(B.darlehen.von(neu).ins.schuld, erwartet, "mit der alten Summe")
 T.eq(B.vorbelastet["spieler-x"], nil, "einmal uebernommen"); T.eq(B.schulden["spieler-x"], nil, "Schuld auch")
 
+-- ein gesunder Hof wird nur aufgeloest (nie gemahnt, nie gekuendigt): kein Verfahren, die Schuld laeuft als Ratenplan weiter
+setup()
+Bank.kredit(1, 90000, 120)
+B.akte.von(1, st)
+st.gruend = { ab = HW.month(), aktiv = 0, wer = "spieler-y", nein = false }
+HW.onFarmDeleted(1)
+T.eq(B.schulden["spieler-y"], 90000, "S6: Schuld des gesunden Hofs gemerkt"); T.eq(B.schuldenSanft["spieler-y"], 90000, "als sanfte Schuld")
+Stub.save()
+laden({ keepFiles = true })
+g_currentMission.missionInfo.isValid = true
+Stub.start()
+B, mgr, f1 = HWBank, Bank.mgr(), Bank.farm(1)
+T.eq(B.schuldenSanft["spieler-y"], 90000, "sanft auch nach dem Laden")
+neu = B.hof(1)
+neu.gruend = { ab = HW.month(), aktiv = 0, wer = "", nein = false }
+f1.players = { { uniqueUserId = "spieler-y" } }
+B.gruender.kennen(1, neu)
+T.ok(not B.darlehen.insolvent(neu), "kein Insolvenzverfahren")
+T.eq(#neu.fz, 1, "ein Ratenplan"); T.eq(neu.fz[1].plan, 1, "als Plan"); T.eq(neu.fz[1].rest, 90000, "ueber die alte Summe")
+T.ok(neu.fz[1].rate > 1500 and neu.fz[1].rate < 3500, "mit tragbarer Rate: " .. neu.fz[1].rate)
+T.eq(B.schulden["spieler-y"], nil, "danach nichts mehr gemerkt"); T.eq(B.schuldenSanft["spieler-y"], nil, "auch nicht sanft")
+
 -- ------------------------------------------------------------------ 1.2.0 (S7): Rechte ohne "im Zweifel ja"
 setup()
 local mit = Stub.newConnection(1, false)
