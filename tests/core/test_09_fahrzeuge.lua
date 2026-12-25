@@ -32,6 +32,15 @@ g_farmManager.farmIdToFarm[2].money = 500000
 Stub.buy(2, 90000, { count = 3 })
 T.eq(#bought, 4, "Kauf mit drei Fahrzeugen: drei Meldungen")
 T.eq(bought[2].preis, 30000, "Preis gleichmaessig aufgeteilt")
+-- Buendel mit Listenpreisen (Tieflader 106.000 und Zugkopf 0): der Zugkopf darf nicht die Haelfte bekommen
+do
+    local data = BuyVehicleData.new()
+    data.price, data.ownerFarmId = 106000, 2
+    local n = #bought
+    data:onBought({ { configFileName = "a.xml", getPrice = function() return 0 end }, { configFileName = "b.xml", getPrice = function() return 106000 end } }, VehicleLoadingState.OK, {})
+    T.eq(#bought, n + 2, "Buendel: zwei Meldungen"); T.eq(bought[n + 1].preis, 0, "Teil ohne Preis: 0"); T.eq(bought[n + 2].preis, 106000, "der Rest auf dem teuren Teil")
+    while #bought > n do table.remove(bought) end
+end
 
 -- Verkauf: Erloes aus der Buchung waehrend des Verkaufs
 SellVehicleEvent.new(v, 36125):run(nil)

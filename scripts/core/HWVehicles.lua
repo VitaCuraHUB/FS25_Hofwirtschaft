@@ -142,9 +142,15 @@ local function onBoughtHook(orig, data, vehicles, state, ...)
             if not V.istPalette(vehicle) then fahrzeuge[#fahrzeuge + 1] = vehicle end
         end
         local preis = tonumber(data.price) or 0
-        for _, vehicle in ipairs(fahrzeuge) do
-            -- mehrere Fahrzeuge in einem Kauf: Preis gleichmaessig aufteilen
-            V.fireBought(data.ownerFarmId, vehicle, preis / #fahrzeuge)
+        -- mehrere Fahrzeuge in einem Kauf: Preis nach den Listenpreisen aufteilen, ohne Listenpreise gleichmaessig
+        local liste, summe = {}, 0
+        for i, vehicle in ipairs(fahrzeuge) do
+            local ok, p = pcall(function() return vehicle:getPrice() end)
+            liste[i] = math.max(0, ok and tonumber(p) or 0)
+            summe = summe + liste[i]
+        end
+        for i, vehicle in ipairs(fahrzeuge) do
+            V.fireBought(data.ownerFarmId, vehicle, summe > 0 and preis * liste[i] / summe or preis / #fahrzeuge)
         end
     end
     return unpackFn(res)
