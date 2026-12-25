@@ -32,6 +32,16 @@ g_farmManager.farmIdToFarm[2].money = 500000
 Stub.buy(2, 90000, { count = 3 })
 T.eq(#bought, 4, "Kauf mit drei Fahrzeugen: drei Meldungen")
 T.eq(bought[2].preis, 30000, "Preis gleichmaessig aufgeteilt")
+-- BigBags und Paletten kommen im Laden als Sammelartikel: Zukauf, kein Fahrzeug
+do
+    local data, n, zu = BuyVehicleData.new(), #bought, {}
+    data.price, data.ownerFarmId = 2160, 2
+    HW.vehicles.onZukauf(function(farmId, preis) zu[#zu + 1] = { farmId, preis } end)
+    data:onBought({ { configFileName = "data/objects/bigBagPallet/seeds/multiPurchaseBigBagPallet_seeds.xml", typeName = "multipleItemPurchase", spec_multipleItemPurchase = {} } },
+        VehicleLoadingState.OK, {})
+    T.eq(#bought, n, "Sammelartikel ist kein Fahrzeugkauf")
+    T.ok(#zu == 1 and zu[1][1] == 2 and zu[1][2] == 2160, "Sammelartikel zaehlt als Zukauf")
+end
 -- Buendel mit Listenpreisen (Tieflader 106.000 und Zugkopf 0): der Zugkopf darf nicht die Haelfte bekommen
 do
     local data = BuyVehicleData.new()

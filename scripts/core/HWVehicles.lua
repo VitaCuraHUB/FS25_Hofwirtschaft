@@ -95,12 +95,13 @@ local function ownerOf(vehicle)
     return farmId
 end
 
--- Palette, Ballen oder BigBag? (werden ueber dieselbe BuyVehicleData gekauft, sind aber keine Fahrzeuge)
+-- Palette, Ballen oder BigBag? (werden ueber dieselbe BuyVehicleData gekauft, sind aber keine Fahrzeuge). Im Laden steht dafuer
+-- meist ein Sammelartikel (Typ multipleItemPurchase), der die gewaehlte Zahl Paletten absetzt und dann verschwindet
 function V.istPalette(vehicle)
     if type(vehicle) ~= "table" then return false end
-    if vehicle.isPallet == true or vehicle.spec_pallet ~= nil or vehicle.spec_bigBag ~= nil then return true end
+    if vehicle.isPallet == true or vehicle.spec_pallet ~= nil or vehicle.spec_bigBag ~= nil or vehicle.spec_multipleItemPurchase ~= nil then return true end
     local typ = type(vehicle.typeName) == "string" and string.lower(vehicle.typeName) or ""
-    return string.find(typ, "pallet", 1, true) ~= nil or string.find(typ, "bigbag", 1, true) ~= nil
+    return string.find(typ, "pallet", 1, true) ~= nil or string.find(typ, "bigbag", 1, true) ~= nil or string.find(typ, "multipleitempurchase", 1, true) ~= nil
 end
 
 local function keinFahrzeugArtikel(item)

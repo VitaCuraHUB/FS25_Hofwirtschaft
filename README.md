@@ -24,6 +24,7 @@ Bild) und auf dem Dedicated Server getestet; noch nicht mit zwei Spielern zuglei
 - Vor Finanzierung und Hofdarlehen steht, dass es danach kein Startpaket mehr gibt. Die Bank erinnert beim Gründen und jeden Monat an die offene Wahl.
 - Startpaket: Selbst gekaufte Maschinen zählen dauerhaft mit mindestens 85 % vom Kaufpreis. Bisher konnte ein erreichtes Maschinenziel nur durch das Altern der Maschinen wieder verfehlt werden.
 - Startpaket erst in der Nachfrist geschafft: keine Strafe, aber auch kein Schuldenerlass. Der Vertrag sagt das jetzt deutlich.
+- Im Laden gekaufte Paletten und BigBags werden beim Startpaket jetzt wirklich von den Einnahmen abgezogen und gelten nicht mehr als Fahrzeugkauf.
 - Startpaket „Müllerin“: Gemüse aus Gewächshäusern zählt nicht als Fabrikware.
 
 ## Neu in 1.1.1
