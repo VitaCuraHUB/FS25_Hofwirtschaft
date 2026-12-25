@@ -18,6 +18,14 @@ Bild) und auf dem Dedicated Server getestet; noch nicht mit zwei Spielern zuglei
 - **Menü:** eine Seite „Hofwirtschaft" im Spielmenü. Wenige Meldungen: je Monat eine Sammelmeldung, Fenster nur
   für Antworten auf eigene Anfragen und die letzte Warnung der Bank.
 
+## Neu in 1.3.1
+
+- **Kultur des Jahres:** Wer mitten in der Erntezeit mit Leihmaschine mitmacht, bekommt die Maschine sofort und nicht erst am nächsten Monatswechsel. Ist am Shop kein Platz, sagt die Meldung das. Auf der Seite steht, wann die Maschine kommt.
+- **Förderprogramme:** Nach der Anmeldung steht da, wie es bei diesem Programm weitergeht. Bisher kam immer „Holen Sie alle Fahrzeuge im Shop ab“, auch ohne Fahrzeug.
+- **Kultur des Jahres schon ab 2,5 ha** (bisher 3 ha).
+- **Leihmaschine nie bekommen?** Dann gibt es im Dezember die volle Prämie.
+- **Startpaket:** Bei Tierzielen steht dabei, welche Tiere ab welchem Alter zählen.
+
 ## Neu in 1.3.0
 
 - **Startpaket im eigenen Reiter:** da, solange ihr wählen könnt oder ein Paket läuft. Links geordnet in „Ohne Versprechen“, „Mit Versprechen“ und „Nachlesen“, rechts klar getrennt: was ihr schaffen müsst, was ihr euch aussucht, was es kostet.
