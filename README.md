@@ -18,6 +18,16 @@ Bild) und auf dem Dedicated Server getestet; noch nicht mit zwei Spielern zuglei
 - **Menü:** eine Seite „Hofwirtschaft" im Spielmenü. Wenige Meldungen: je Monat eine Sammelmeldung, Fenster nur
   für Antworten auf eigene Anfragen und die letzte Warnung der Bank.
 
+## Neu in 1.3.0
+
+- **Startpaket im eigenen Reiter:** da, solange ihr wählen könnt oder ein Paket läuft. Links geordnet in „Ohne Versprechen“, „Mit Versprechen“ und „Nachlesen“, rechts klar getrennt: was ihr schaffen müsst, was ihr euch aussucht, was es kostet.
+- **Bank und Verträge aufgeräumt:** Konto, Geld leihen, Sparen und Ziele, Versicherung und Verträge.
+- **Startpakete strenger und im Verhältnis:** Klein, Mittel und Groß verlangen jeweils deutlich mehr als die Größe davor. Schon unterschriebene Verträge behalten ihre Werte. Die Strafen sind unverändert.
+- **Fortschritt sehen:** Die Einstufungsseite zeigt, was bis zur nächsten Stufe fehlt. Die Wunschmaschine kennt fünf Schritte von „am Anfang“ bis „jetzt machbar“.
+- **Halbzeit auf Kurs:** Wer im Startpaket zur Halbzeit auf Kurs ist, darf einmal ein zweites kleines Gerät auf Raten kaufen.
+- **Jahresziel mit der Bank:** ab Einstufung „gut“, freiwillig, drei zur Wahl. Geschafft: ein Jahr lang etwas weniger Zins. Nicht geschafft: nichts passiert.
+- **Versicherung:** Die Preise stehen jetzt auch bei einem ganz neuen Hof da.
+
 ## Neu in 1.2.1
 
 - **Startpaket-Seite nur noch halb so lang:** Oben steht, dass es freiwillig ist. Je Größe stehen dort nur Versprechen, Kosten, Belohnung und Strafe. Regeln und Einzelheiten stehen einmal unter „Das Kleingedruckte“.
