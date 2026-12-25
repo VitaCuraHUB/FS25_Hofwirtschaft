@@ -18,16 +18,19 @@
                 <Button profile="fs25_subCategorySelectorTabbedTab" id="subCategoryTabs[1]" text="$l10n_hw_core_tab_uebersicht" onClick="onClickTab1">
                     <ThreePartBitmap profile="fs25_subCategorySelectorTabbedTabBg" name="background"/>
                 </Button>
-                <Button profile="fs25_subCategorySelectorTabbedTab" id="subCategoryTabs[2]" text="$l10n_hw_core_tab_hof" onClick="onClickTab2">
+                <Button profile="fs25_subCategorySelectorTabbedTab" id="subCategoryTabs[2]" text="$l10n_hw_bank_gr_titel" onClick="onClickTab2">
                     <ThreePartBitmap profile="fs25_subCategorySelectorTabbedTabBg" name="background"/>
                 </Button>
-                <Button profile="fs25_subCategorySelectorTabbedTab" id="subCategoryTabs[3]" text="$l10n_hw_core_tab_bank" onClick="onClickTab3">
+                <Button profile="fs25_subCategorySelectorTabbedTab" id="subCategoryTabs[3]" text="$l10n_hw_core_tab_hof" onClick="onClickTab3">
                     <ThreePartBitmap profile="fs25_subCategorySelectorTabbedTabBg" name="background"/>
                 </Button>
-                <Button profile="fs25_subCategorySelectorTabbedTab" id="subCategoryTabs[4]" text="$l10n_hw_core_tab_jahr" onClick="onClickTab4">
+                <Button profile="fs25_subCategorySelectorTabbedTab" id="subCategoryTabs[4]" text="$l10n_hw_core_tab_bank" onClick="onClickTab4">
                     <ThreePartBitmap profile="fs25_subCategorySelectorTabbedTabBg" name="background"/>
                 </Button>
-                <Button profile="fs25_subCategorySelectorTabbedTab" id="subCategoryTabs[5]" text="$l10n_hw_core_tab_admin" onClick="onClickTab5">
+                <Button profile="fs25_subCategorySelectorTabbedTab" id="subCategoryTabs[5]" text="$l10n_hw_core_tab_jahr" onClick="onClickTab5">
+                    <ThreePartBitmap profile="fs25_subCategorySelectorTabbedTabBg" name="background"/>
+                </Button>
+                <Button profile="fs25_subCategorySelectorTabbedTab" id="subCategoryTabs[6]" text="$l10n_hw_core_tab_admin" onClick="onClickTab6">
                     <ThreePartBitmap profile="fs25_subCategorySelectorTabbedTabBg" name="background"/>
                 </Button>
             </BoxLayout>

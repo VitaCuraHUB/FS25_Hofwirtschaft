@@ -128,7 +128,9 @@ local function groesse(zeilen, def, sp)
         end
     end
     for _, k in ipairs(e.k) do
-        zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_pflicht", w = mitAllein(k) }
+        local ziel = mitAllein(k)
+        if k.id == "einnahmen" and def.frist > 12 then ziel = { key = "hw_bank_gr_letztes_jahr", ziel } end
+        zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_pflicht", w = ziel }
         -- eine Kuh bringt im Jahr gut 2.000 Milchgeld
         if k.id == "einnahmen" and k.quelle == "milch" then
             zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_kuehe", w = { key = "hw_bank_gr_kuehe", tostring(round(k.wert / 2000)) } }
@@ -136,8 +138,8 @@ local function groesse(zeilen, def, sp)
     end
     local liste = D.liste(def, sp)
     local n = math.min(def.waehle or 0, #liste)
-    for _, k in ipairs(liste) do
-        zeilen[#zeilen + 1] = { text = { key = "hw_bank_gr_z_waehlbar", n }, w = zielText(k) }
+    for i, k in ipairs(liste) do      -- "Dazu 1 davon", darunter "oder" ... : eine Auswahl, keine Liste von Pflichten
+        zeilen[#zeilen + 1] = { text = i == 1 and { key = "hw_bank_gr_z_waehlbar", n } or "hw_bank_gr_z_oder", w = zielText(k) }
     end
     zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_kosten", w = { key = "hw_bank_gr_kosten",
         { geld = B.finanz.zinsMonat(betrag, zins) }, def.pause, { geld = Q.rate(betrag, zins, def.laufzeit) } } }
@@ -207,8 +209,9 @@ local function gesicht(sp, p)
         end
     end
     if #aktionen == 0 then return nil end
-    return { "hw_bank_gr_sp_" .. sp, "hw_bank_gr_zaehlt_" .. sp, "hw_bank_gr_erkl_" .. sp,
-        eintrag = true, zeilen = zeilen, aktionen = aktionen }
+    return { "hw_bank_gr_sp_" .. sp, "hw_bank_gr_kurz_" .. sp,
+        { key = sp == "lohn" and "hw_bank_gr_text_lohn" or "hw_bank_gr_text", "hw_bank_gr_zaehlt_" .. sp },
+        eintrag = true, gruppe = "hw_bank_gr_g_mit", zeilen = zeilen, aktionen = aktionen }
 end
 
 -- Regeln, Folgen je Groesse und Mutkarten: ein Eintrag fuer alle Gesichter, am Ende der Liste
@@ -220,11 +223,11 @@ local function kleingedrucktes()
             if hatGesicht(def, sp) then einzelheiten(zeilen, def, sp) break end
         end
     end
-    return { "hw_bank_gr_klein_titel", "", "hw_bank_gr_klein_text", eintrag = true, zeilen = zeilen, aktionen = {} }
+    return { "hw_bank_gr_klein_titel", "", "hw_bank_gr_klein_text", eintrag = true, gruppe = "hw_bank_gr_g_lesen", zeilen = zeilen, aktionen = {} }
 end
 
 local function normal()
-    return { "hw_bank_gr_normal", "hw_bank_gr_normal_kurz", "hw_bank_gr_normal_text", eintrag = true,
+    return { "hw_bank_gr_normal", "", "hw_bank_gr_normal_text", eintrag = true, gruppe = "hw_bank_gr_g_ohne",
         zeilen = { { text = "hw_bank_gr_z_hilfe", w = { key = "hw_bank_gr_standard",
             { geld = D.euro(B.GRUENDER_REGELN.standardDarlehen) }, { geld = D.euro(B.GRUENDER_REGELN.standardMaschinen) } } } },
         aktionen = { { name = "gr_normal", titel = "hw_bank_gr_btn_normal", args = {}, confirm = true,
@@ -324,7 +327,15 @@ local function fortschritt(farmId, st, d)
     return zeilen
 end
 
--- Abschnitt "Startpaket" im Reiter "Bank und Vertraege". Ohne Recht und ohne Paket: leer (erscheint nicht).
+-- Reiter "Startpaket": waehlen oder den Stand sehen; ist alles abgerechnet, verschwindet er
+function D.reiterZeilen(farmId)
+    local st = B.farms[farmId]
+    local d = st ~= nil and D.von(st) or nil
+    if d ~= nil and d.stand ~= "offen" and d.stand ~= "insolvent" then return {} end
+    return D.zeilen(farmId)
+end
+
+-- Inhalt des Reiters "Startpaket". Ohne Recht und ohne Paket: leer (erscheint nicht).
 function D.zeilen(farmId)
     local st = B.farms[farmId]
     if st == nil or st.gruend == nil or B.manager() == nil then return {} end

@@ -217,10 +217,10 @@ end
 T.ok(hatErloes, "Zeile Verkaufserloes mit Betrag")
 local themen = {}
 for _, x in ipairs(HW.menu.entries(1, "bank", false)) do if x.kopf then themen[#themen + 1] = x.titel end end
-T.ok(string.find(table.concat(themen, "|"), "Bank|Fahrzeugfinanzierungen", 1, true) ~= nil, "linke Liste: Thema Bank, dann Fahrzeugfinanzierungen: " .. table.concat(themen, "|"))
+T.ok(string.find(table.concat(themen, "|"), "Konto|Geld leihen|Sparen und Ziele", 1, true) ~= nil, "linke Liste in Themen: " .. table.concat(themen, "|"))
 local titel = {}
 for _, x in ipairs(HW.menu.entries(1, "bank", false)) do if not x.kopf then titel[#titel + 1] = x.titel end end
-T.ok(string.find(table.concat(titel, "|"), "Konto und Dispo|Bankpost|Einstufung der Bank|Festgeld|Hofdarlehen", 1, true) ~= nil, "Bank in Themen geteilt: " .. table.concat(titel, "|"))
+T.ok(string.find(table.concat(titel, "|"), "Konto und Dispo|Einstufung der Bank|Bankpost|Neues Hofdarlehen|", 1, true) ~= nil, "Bank in Themen geteilt: " .. table.concat(titel, "|"))
 Stub.save()
 local restGespeichert, uid = st.fz[1].rest, st.fz[1].uid
 reloadMod{ keepFiles = true }

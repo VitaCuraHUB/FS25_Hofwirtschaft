@@ -53,7 +53,10 @@ function C.run(name, args, farmId, isAdmin, connection)
     if name == "menu" then
         -- Menue-Daten des eigenen Hofs neu senden (jeder Spieler fuer seinen Hof)
         HW.net.setState("core", 0)
-        if farmId ~= 0 then HW.menu.push(farmId) end
+        if farmId ~= 0 then
+            if HW.modules.btr ~= nil and HW.isModuleOn("btr") then HW.net.setState("btr", farmId) end      -- Versicherungspreise von heute
+            HW.menu.push(farmId)
+        end
         return {}
     end
     if not isAdmin then

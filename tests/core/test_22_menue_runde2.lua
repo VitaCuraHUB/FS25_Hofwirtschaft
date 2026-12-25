@@ -80,7 +80,7 @@ T.ok(not string.find(text, "Drei", 1, true), "trivialer Grund weggelassen")
 HW.menu.client[1] = { sections = { { key = "k", modul = "bank", reiter = "bank", titel = "Konto", rows = {},
     actions = { { name = "x", titel = "hw_core_tab_hof", aus = "hw_bank_aus_kein_dispo" } } } }, due = {}, monat = 3 }
 for _, x in ipairs(HW.menu.entries(1, "bank", false)) do
-    if x.titel == "Konto" then T.eq(x.actions[1].ausKey, "hw_bank_aus_kein_dispo", "Schluessel gemerkt") end
+    if not x.kopf and x.titel == "Konto" then T.eq(x.actions[1].ausKey, "hw_bank_aus_kein_dispo", "Schluessel gemerkt") end
 end
 
 -- C1: Stand der markierten Zeile schwarz und fett

@@ -241,7 +241,7 @@ function W.register()
     if HW.shop.provider ~= nil and HW.shop.provider.modul == B.ID then
         HW.shop.provider.wunsch = { aktion = "wunsch_setzen", ist = W.ist }
     end
-    HW.menu.registerSection(B.ID, { key = "bank:wunsch", reiter = "bank", titel = "hw_bank_wunsch_titel", reihenfolge = 12,
+    HW.menu.registerSection(B.ID, { key = "bank:wunsch", reiter = "bank", titel = "hw_bank_wunsch_titel", gruppe = "hw_core_g_leihen", reihenfolge = 70,
         rows = W.zeilen, actions = {} })
     -- nach der Einstufung: der Monatsbrief ist der letzte Schritt des Monatslaufs
     HW.hooks.wrap(B.post, "monat", HAKEN, function(orig, farmId, st, ...)

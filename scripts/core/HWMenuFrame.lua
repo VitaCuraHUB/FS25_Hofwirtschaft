@@ -11,7 +11,7 @@
 HWMenuFrame = { installed = false }
 
 local F = HWMenuFrame
-local TAB_KEYS = { "uebersicht", "hof", "bank", "jahr", "admin" }
+local TAB_KEYS = { "uebersicht", "start", "hof", "bank", "jahr", "admin" }     -- Plaetze der Reiter im XML, in dieser Reihenfolge
 
 -- Farben (linear, wie die Profile des Spiels). "gut" ist das Gruen der Spielmenues.
 F.FARBEN = {
@@ -68,7 +68,8 @@ local function createFrame()
     local mt = Class(cls, TabbedMenuFrameElement)
     local frame = TabbedMenuFrameElement.new(nil, mt)
     frame.name = "hwMenuFrame"
-    frame.hwTab = 1
+    frame.hwTab = 1                 -- der wievielte SICHTBARE Reiter
+    frame.hwTabs = { TAB_KEYS[1] }  -- die sichtbaren Reiter
     frame.hwEntries = {}
     frame.hwShown = {}
     frame.hwSelected = 1
@@ -82,7 +83,7 @@ local function createFrame()
     function cls:hwEntry() return self.hwEntries[self.hwSelected] end
 
     function cls:hwTabKey()
-        return TAB_KEYS[self.hwTab] or TAB_KEYS[1]
+        return self.hwTabs[self.hwTab] or TAB_KEYS[1]
     end
 
     -- beide Listen haengen an der Seite; welche gefragt ist, sagt das Listen-Element
@@ -182,6 +183,10 @@ local function createFrame()
 
     function cls:hwReload()
         local isAdmin = HW.menu.isAdminClient()
+        if self.hwOffen and table.concat(HW.menu.tabs(isAdmin, self:hwFarmId()), " ") ~= table.concat(self.hwTabs, " ") then
+            local ok, err = pcall(function() self:hwSetupTabs() end)
+            if not ok then HW.warnOnce("menutabs", "Reiterleiste der Menueseite: " .. tostring(err)) end
+        end
         self.hwEntries = HW.menu.entries(self:hwFarmId(), self:hwTabKey(), isAdmin)
         -- nach neuen Daten beim selben Eintrag bleiben, auch wenn sich die Liste verschoben hat
         local ziel = nil
@@ -325,7 +330,7 @@ local function createFrame()
 
     -- Zahl der Reiter, die dieser Spieler sieht (Verwaltung nur fuer Admins, immer der letzte)
     function cls:hwTabCount()
-        return #HW.menu.tabs(HW.menu.isAdminClient())
+        return #self.hwTabs
     end
 
     function cls:hwChangeTab(i)
@@ -344,11 +349,23 @@ local function createFrame()
         end
         self:hwChangeTab(i)
     end
-    function cls:onClickTab1() self:hwSetTab(1) end
-    function cls:onClickTab2() self:hwSetTab(2) end
-    function cls:onClickTab3() self:hwSetTab(3) end
-    function cls:onClickTab4() self:hwSetTab(4) end
-    function cls:onClickTab5() self:hwSetTab(5) end
+    -- Platz im XML -> der wievielte sichtbare Reiter; nil = gerade ausgeblendet
+    function cls:hwPlatz(slot)
+        for i, key in ipairs(self.hwTabs) do
+            if key == TAB_KEYS[slot] then return i end
+        end
+        return nil
+    end
+    function cls:hwKlick(slot)
+        local i = self:hwPlatz(slot)
+        if i ~= nil then self:hwSetTab(i) end
+    end
+    function cls:onClickTab1() self:hwKlick(1) end
+    function cls:onClickTab2() self:hwKlick(2) end
+    function cls:onClickTab3() self:hwKlick(3) end
+    function cls:onClickTab4() self:hwKlick(4) end
+    function cls:onClickTab5() self:hwKlick(5) end
+    function cls:onClickTab6() self:hwKlick(6) end
 
     -- vom Umschalter mit den Pfeilen (und von setState) gerufen
     function cls:updateSubCategoryPages(state)
@@ -360,26 +377,33 @@ local function createFrame()
     end
 
     function cls:hwSetupTabs()
+        local vorher = self:hwTabKey()
+        self.hwTabs = HW.menu.tabs(HW.menu.isAdminClient(), self:hwFarmId())
         if self.subCategoryTabs == nil or self.subCategoryPaging == nil then return end
-        local anzahl = self:hwTabCount()
         local texts = {}
+        for i = 1, #self.hwTabs do texts[i] = tostring(i) end
         for i, tab in pairs(self.subCategoryTabs) do
             -- die Beschriftung steht schon im XML: nur so bekommt der Reiter (und seine Markierung) die Breite des Textes
-            tab:setVisible(i <= anzahl)
-            local function selected() return i == self.subCategoryPaging:getState() end
+            tab:setVisible(self:hwPlatz(i) ~= nil)
+            local function selected() return self:hwPlatz(i) == self.subCategoryPaging:getState() end
             local bg = tab:getDescendantByName("background")
             if bg ~= nil then bg.getIsSelected = selected end
             tab.getIsSelected = selected
-            if i <= anzahl then texts[#texts + 1] = tostring(#texts + 1) end
         end
         self.subCategoryBox:invalidateLayout()
         self.subCategoryPaging:setTexts(texts)
         self.subCategoryPaging:setSize(self.subCategoryBox.maxFlowSize + 140 * g_pixelSizeScaledX)
-        if self.hwTab > anzahl then
-            self.hwTab = 1
-            self.hwSelected = 1
-            self.hwSelTitel = nil
-            pcall(function() self.subCategoryPaging:setState(1, true) end)
+        -- beim selben Reiter bleiben, auch wenn davor einer dazukommt oder verschwindet
+        local neu = nil
+        for i, key in ipairs(self.hwTabs) do
+            if key == vorher then neu = i end
+        end
+        if neu == nil then
+            neu, self.hwSelected, self.hwSelTitel = 1, 1, nil
+        end
+        if neu ~= self.hwTab or self.subCategoryPaging:getState() ~= neu then
+            self.hwTab = neu
+            pcall(function() self.subCategoryPaging:setState(neu, true) end)
         end
     end
 

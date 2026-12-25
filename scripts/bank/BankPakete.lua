@@ -34,23 +34,23 @@ B.PAKETE = {
         schwerpunkte = { "lohn", "acker" },
         waehle = 1,
         liste = {
-            { id = "maschinenNetto", wert = 140000, allein = 140000, sp = { "lohn" } },
-            { id = "hektarEigen", wert = 0.5, allein = 0.5, sp = { "lohn" } },
+            { id = "maschinenNetto", wert = 170000, allein = 170000, sp = { "lohn" } },
+            { id = "hektarEigen", wert = 2.5, allein = 2.5, sp = { "lohn" } },
             {
                 id = "tiere",
-                wert = 50,
-                allein = 50,
+                wert = 80,
+                allein = 80,
                 tier = { "PIG", "SHEEP" },
                 alter = { PIG = 6, SHEEP = 8 },
                 ohne = "GOAT",
                 sp = { "lohn" },
             },
-            { id = "maschinenNetto", wert = 140000, allein = 140000, sp = { "acker" } },
-            { id = "hektarEigen", wert = 2.5, allein = 2.5, sp = { "acker" } },
+            { id = "maschinenNetto", wert = 160000, allein = 160000, sp = { "acker" } },
+            { id = "hektarEigen", wert = 3.5, allein = 3.5, sp = { "acker" } },
             {
                 id = "tiere",
-                wert = 40,
-                allein = 40,
+                wert = 100,
+                allein = 100,
                 tier = { "PIG", "SHEEP" },
                 alter = { PIG = 6, SHEEP = 8 },
                 ohne = "GOAT",
@@ -62,7 +62,7 @@ B.PAKETE = {
                 {
                     id = "stichtag",
                     nach = 12,
-                    k = { { id = "einnahmen", wert = 115000, allein = 45000, quelle = "auftraege" } },
+                    k = { { id = "einnahmen", wert = 130000, allein = 60000, quelle = "auftraege" } },
                     nachfrist = { monate = 6, ab = 80, faktor = 2 },
                     geschafft = { { art = "schuldErlass", betrag = 20000 } },
                     verfehlt = {
@@ -94,7 +94,7 @@ B.PAKETE = {
                 {
                     id = "stichtag",
                     nach = 12,
-                    k = { { id = "einnahmen", wert = 105000, allein = 50000 } },
+                    k = { { id = "einnahmen", wert = 130000, allein = 55000 } },
                     nachfrist = { monate = 6, ab = 80, faktor = 2 },
                     geschafft = { { art = "schuldErlass", betrag = 20000 } },
                     verfehlt = {
@@ -138,12 +138,12 @@ B.PAKETE = {
         schwerpunkte = { "acker", "milch", "vieh", "fabrik", "lohn", "molkerei" },
         waehle = 1,
         liste = {
-            { id = "hektarEigen", wert = 3.5, allein = 3.5, sp = { "acker" } },
-            { id = "maschinenNetto", wert = 200000, allein = 200000, sp = { "acker" } },
+            { id = "hektarEigen", wert = 5.5, allein = 5.5, sp = { "acker" } },
+            { id = "maschinenNetto", wert = 230000, allein = 230000, sp = { "acker" } },
             {
                 id = "tiere",
-                wert = 80,
-                allein = 80,
+                wert = 160,
+                allein = 160,
                 tier = { "PIG", "SHEEP" },
                 alter = { PIG = 6, SHEEP = 8 },
                 ohne = "GOAT",
@@ -151,26 +151,26 @@ B.PAKETE = {
             },
             {
                 id = "tiere",
-                wert = 80,
-                allein = 80,
+                wert = 120,
+                allein = 120,
                 tier = { "COW" },
                 alter = { COW = 18 },
                 ohne = "GOAT",
                 sp = { "milch" },
             },
-            { id = "hektarEigen", wert = 3, allein = 3, sp = { "milch" } },
-            { id = "maschinenNetto", wert = 140000, allein = 140000, sp = { "milch" } },
+            { id = "hektarEigen", wert = 4, allein = 4, sp = { "milch" } },
+            { id = "maschinenNetto", wert = 170000, allein = 170000, sp = { "milch" } },
             {
                 id = "tiere",
-                wert = 120,
-                allein = 120,
+                wert = 220,
+                allein = 220,
                 tier = { "PIG", "SHEEP" },
                 alter = { PIG = 6, SHEEP = 8 },
                 ohne = "GOAT",
                 sp = { "vieh" },
             },
-            { id = "maschinenNetto", wert = 120000, allein = 120000, sp = { "vieh" } },
-            { id = "hektarEigen", wert = 2, allein = 2, sp = { "vieh" } },
+            { id = "maschinenNetto", wert = 150000, allein = 150000, sp = { "vieh" } },
+            { id = "hektarEigen", wert = 3.5, allein = 3.5, sp = { "vieh" } },
             {
                 id = "staelle",
                 wert = 3,
@@ -179,12 +179,12 @@ B.PAKETE = {
                 mindestpreis = 40000,
                 sp = { "vieh" },
             },
-            { id = "hektarEigen", wert = 2.5, allein = 2.5, sp = { "fabrik" } },
-            { id = "maschinenNetto", wert = 140000, allein = 140000, sp = { "fabrik" } },
+            { id = "hektarEigen", wert = 4.5, allein = 4.5, sp = { "fabrik" } },
+            { id = "maschinenNetto", wert = 190000, allein = 190000, sp = { "fabrik" } },
             {
                 id = "tiere",
-                wert = 30,
-                allein = 30,
+                wert = 35,
+                allein = 35,
                 tier = { "COW" },
                 alter = { COW = 18 },
                 ohne = "GOAT",
@@ -192,19 +192,19 @@ B.PAKETE = {
             },
             {
                 id = "tiere",
-                wert = 50,
-                allein = 50,
+                wert = 70,
+                allein = 70,
                 tier = { "PIG", "SHEEP" },
                 alter = { PIG = 6, SHEEP = 8 },
                 ohne = "GOAT",
                 sp = { "fabrik" },
             },
-            { id = "maschinenNetto", wert = 220000, allein = 220000, sp = { "lohn" } },
-            { id = "hektarEigen", wert = 1, allein = 1, sp = { "lohn" } },
+            { id = "maschinenNetto", wert = 260000, allein = 260000, sp = { "lohn" } },
+            { id = "hektarEigen", wert = 4.5, allein = 4.5, sp = { "lohn" } },
             {
                 id = "tiere",
-                wert = 50,
-                allein = 50,
+                wert = 110,
+                allein = 110,
                 tier = { "PIG", "SHEEP" },
                 alter = { PIG = 6, SHEEP = 8 },
                 ohne = "GOAT",
@@ -216,7 +216,7 @@ B.PAKETE = {
                 {
                     id = "stichtag",
                     nach = 24,
-                    k = { { id = "einnahmen", wert = 130000, allein = 65000 } },
+                    k = { { id = "einnahmen", wert = 180000, allein = 80000 } },
                     nachfrist = { monate = 6, ab = 80, faktor = 2 },
                     geschafft = { { art = "schuldErlass", betrag = 45000 } },
                     verfehlt = {
@@ -251,7 +251,7 @@ B.PAKETE = {
                 {
                     id = "stichtag",
                     nach = 24,
-                    k = { { id = "einnahmen", wert = 160000, allein = 155000, quelle = "milch" } },
+                    k = { { id = "einnahmen", wert = 190000, allein = 180000, quelle = "milch" } },
                     nachfrist = { monate = 6, ab = 80, faktor = 2 },
                     geschafft = { { art = "schuldErlass", betrag = 45000 } },
                     verfehlt = {
@@ -286,7 +286,7 @@ B.PAKETE = {
                 {
                     id = "stichtag",
                     nach = 24,
-                    k = { { id = "einnahmen", wert = 285000, allein = 230000 } },
+                    k = { { id = "einnahmen", wert = 285000, allein = 235000 } },
                     nachfrist = { monate = 6, ab = 80, faktor = 2 },
                     geschafft = { { art = "schuldErlass", betrag = 45000 } },
                     verfehlt = {
@@ -321,7 +321,7 @@ B.PAKETE = {
                 {
                     id = "stichtag",
                     nach = 24,
-                    k = { { id = "einnahmen", wert = 215000, allein = 180000, quelle = "produkte" } },
+                    k = { { id = "einnahmen", wert = 220000, allein = 185000, quelle = "produkte" } },
                     nachfrist = { monate = 6, ab = 80, faktor = 2 },
                     geschafft = { { art = "schuldErlass", betrag = 45000 } },
                     verfehlt = {
@@ -356,7 +356,7 @@ B.PAKETE = {
                 {
                     id = "stichtag",
                     nach = 24,
-                    k = { { id = "einnahmen", wert = 120000, allein = 45000, quelle = "auftraege" } },
+                    k = { { id = "einnahmen", wert = 190000, allein = 85000, quelle = "auftraege" } },
                     nachfrist = { monate = 6, ab = 80, faktor = 2 },
                     geschafft = { { art = "schuldErlass", betrag = 45000 } },
                     verfehlt = {
@@ -391,7 +391,7 @@ B.PAKETE = {
                 {
                     id = "jahr1",
                     nach = 12,
-                    k = { { id = "einnahmen", wert = 80000, allein = 80000, quelle = "milch" } },
+                    k = { { id = "einnahmen", wert = 90000, allein = 90000, quelle = "milch" } },
                     verfehlt = {
                         {
                             art = "strafe",
@@ -414,7 +414,7 @@ B.PAKETE = {
                 {
                     id = "stichtag",
                     nach = 24,
-                    k = { { id = "einnahmen", wert = 165000, allein = 165000, quelle = "milch" } },
+                    k = { { id = "einnahmen", wert = 195000, allein = 195000, quelle = "milch" } },
                     nachfrist = { monate = 6, ab = 80, faktor = 2 },
                     geschafft = { { art = "schuldErlass", betrag = 45000 } },
                     verfehlt = {
@@ -461,26 +461,26 @@ B.PAKETE = {
         schwerpunkte = { "acker", "milch", "fabrik" },
         waehle = 2,
         liste = {
-            { id = "hektarEigen", wert = 4.5, allein = 4.5, sp = { "acker" } },
-            { id = "maschinenNetto", wert = 220000, allein = 220000, sp = { "acker" } },
-            { id = "einnahmen", wert = 10000, allein = 10000, quelle = "auftraege", sp = { "acker" } },
+            { id = "hektarEigen", wert = 7.5, allein = 7.5, sp = { "acker" } },
+            { id = "maschinenNetto", wert = 300000, allein = 300000, sp = { "acker" } },
+            { id = "einnahmen", wert = 80000, allein = 80000, quelle = "auftraege", sp = { "acker" } },
             {
                 id = "tiere",
-                wert = 150,
-                allein = 150,
+                wert = 200,
+                allein = 200,
                 tier = { "COW" },
                 alter = { COW = 18 },
                 ohne = "GOAT",
                 sp = { "milch" },
             },
-            { id = "hektarEigen", wert = 5, allein = 5, sp = { "milch" } },
-            { id = "maschinenNetto", wert = 180000, allein = 180000, sp = { "milch" } },
-            { id = "hektarEigen", wert = 4, allein = 4, sp = { "fabrik" } },
-            { id = "maschinenNetto", wert = 140000, allein = 140000, sp = { "fabrik" } },
+            { id = "hektarEigen", wert = 6, allein = 6, sp = { "milch" } },
+            { id = "maschinenNetto", wert = 230000, allein = 230000, sp = { "milch" } },
+            { id = "hektarEigen", wert = 5.5, allein = 5.5, sp = { "fabrik" } },
+            { id = "maschinenNetto", wert = 210000, allein = 210000, sp = { "fabrik" } },
             {
                 id = "tiere",
-                wert = 25,
-                allein = 25,
+                wert = 45,
+                allein = 45,
                 tier = { "COW" },
                 alter = { COW = 18 },
                 ohne = "GOAT",
@@ -492,7 +492,7 @@ B.PAKETE = {
                 {
                     id = "stichtag",
                     nach = 36,
-                    k = { { id = "einnahmen", wert = 170000, allein = 70000 } },
+                    k = { { id = "einnahmen", wert = 250000, allein = 110000 } },
                     nachfrist = { monate = 6, ab = 80, faktor = 2 },
                     geschafft = { { art = "schuldErlass", betrag = 80000 } },
                     verfehlt = {
@@ -527,7 +527,7 @@ B.PAKETE = {
                 {
                     id = "stichtag",
                     nach = 36,
-                    k = { { id = "einnahmen", wert = 300000, allein = 300000, quelle = "milch" } },
+                    k = { { id = "einnahmen", wert = 380000, allein = 360000, quelle = "milch" } },
                     nachfrist = { monate = 6, ab = 80, faktor = 2 },
                     geschafft = { { art = "schuldErlass", betrag = 80000 } },
                     verfehlt = {
@@ -562,7 +562,7 @@ B.PAKETE = {
                 {
                     id = "stichtag",
                     nach = 36,
-                    k = { { id = "einnahmen", wert = 360000, allein = 300000, quelle = "produkte" } },
+                    k = { { id = "einnahmen", wert = 400000, allein = 330000, quelle = "produkte" } },
                     nachfrist = { monate = 6, ab = 80, faktor = 2 },
                     geschafft = { { art = "schuldErlass", betrag = 80000 } },
                     verfehlt = {

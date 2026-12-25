@@ -149,7 +149,7 @@ HW.menu.client[2] = { sections = {
     { key = "e", modul = "bank", reiter = "bank", titel = "Geheim", rows = { { "x", "y" } }, nurAdmin = true },
     { key = "f", modul = "bank", reiter = "bank", titel = "Zuerst", rows = { { "x", "y" } }, reihenfolge = 1 },
 }, due = {}, monat = 8 }
-T.eq(titel(HW.menu.entries(2, "bank", false)), "#Bank|Zuerst|Konto|Festgeld|#Verträge und Versicherung|Vertrag C|Vertrag A",
+T.eq(titel(HW.menu.entries(2, "bank", false)), "#Konto|Zuerst|Konto|Festgeld|#Versicherung und Verträge|Vertrag C|Vertrag A",
     "Gruppen einmal, Bank vor Vertraegen, reihenfolge, nurAdmin verborgen")
 T.ok(entryOf(HW.menu.entries(2, "bank", true), "Geheim") ~= nil, "Admin sieht den Admin-Abschnitt")
 local g1 = HW.menu.mitGruppen({ { titel = "a", gruppe = "X" }, { titel = "b", gruppe = "X" } })
@@ -302,7 +302,7 @@ Stub.toServer = {}
 frame:onFrameOpen()
 T.eq(Stub.toServer[1].event.name, "menu", "Oeffnen fordert frische Daten an")
 T.eq(#frame.subCategoryPaging.texts, 5, "Admin: fuenf Reiter im Umschalter")
-T.ok(frame.subCategoryTabs[5].visible, "Verwaltung sichtbar")
+T.ok(frame.subCategoryTabs[6].visible, "Verwaltung sichtbar"); T.ok(not frame.subCategoryTabs[2].visible, "ohne Startpaket kein Reiter dafuer")
 T.ok(frame.subCategoryTabs[1].getIsSelected() and not frame.subCategoryTabs[2].getIsSelected(), "der aktive Reiter ist markiert")
 T.eq(frame.currentBalanceText.text, "100000 EUR", "Kontostand rechts oben"); T.eq(frame.currentBalanceText.profile, "money", "normaler Stand")
 g_farmManager:getFarmById(1).money = -50
@@ -363,13 +363,13 @@ HW.menu.changed()
 T.eq(#Stub.toServer, 1, "nur einmal je Oeffnen")
 HW.noteStore.client[1] = nil
 -- Reiter per Klick und per Pfeil
-frame:onClickTab3()
+frame:onClickTab4()
 T.eq(frame.hwDetailTitle.text, "Hofwirtschaft", "Klick auf Reiter 3: Bank und Vertraege")
 local knoepfe = frame:getMenuButtonInfo()
 T.eq(#knoepfe, 4, "Admin: drei Aktionen = drei Knoepfe plus 'Zurueck'")
-frame:onClickTab5()
+frame:onClickTab6()
 T.eq(frame.hwDetailTitle.text, "Zustand", "Verwaltung beginnt mit dem Zustand")
-frame:onClickTab3()
+frame:onClickTab4()
 knoepfe = frame:getMenuButtonInfo()
 T.eq(knoepfe[2].text, "Vertrag 3", "Knopf traegt den Namen der Aktion")
 Stub.toServer, Stub.dialog = {}, nil
@@ -381,7 +381,7 @@ Stub.dialog.cb(false); T.eq(#Stub.toServer, 0, "Nein: nichts gesendet")
 Stub.dialog.cb(true)
 T.eq(HW.codec.decode(Stub.toServer[1].event.argText)[1], 3, "Ja: Aktion geht mit ihren Argumenten zum Server")
 -- erst waehlen, dann bestaetigen
-frame:onClickTab4()
+frame:onClickTab5()
 T.eq(frame.hwDetailTitle.text, "Bank und Verträge", "Hofmanagement: Wahl")
 OptionDialog = { show = function(cb, title, text, options) Stub.option = { cb = cb, text = text, options = options } end }
 Stub.toServer, Stub.dialog = {}, nil
@@ -434,9 +434,25 @@ T.eq(frame.currentBalanceText.profile, nil, "und nicht mehr am Kontostand")
 -- Nicht-Admin: Verwaltung weder als Reiter noch per Pfeil
 g_currentMission.isMasterUser = false
 frame:onFrameOpen()
-T.eq(#frame.subCategoryPaging.texts, 4, "Nicht-Admin: vier Reiter"); T.ok(not frame.subCategoryTabs[5].visible, "Verwaltung unsichtbar")
+T.eq(#frame.subCategoryPaging.texts, 4, "Nicht-Admin: vier Reiter"); T.ok(not frame.subCategoryTabs[6].visible, "Verwaltung unsichtbar")
 frame:updateSubCategoryPages(5)
 T.ok(frame.hwTab ~= 5, "Reiter 5 nicht erreichbar")
+-- Reiter "Startpaket": erscheint und verschwindet mit seinem Inhalt, der offene Reiter bleibt derselbe
+frame:onClickTab4()
+T.eq(frame:hwTabKey(), "bank", "Bank offen")
+local daten = HW.menu.client[1]
+local ohne = daten.sections
+daten.sections = {}
+for i, s in ipairs(ohne) do daten.sections[i] = s end
+table.insert(daten.sections, { key = "bank:gruender", modul = "bank", reiter = "start", titel = "Worum", rows = { { "x", "", "" } }, actions = {} })
+HW.menu.changed()
+T.ok(frame.subCategoryTabs[2].visible, "Startpaket sichtbar"); T.eq(#frame.subCategoryPaging.texts, 5, "ein Reiter mehr")
+T.eq(frame:hwTabKey(), "bank", "Bank bleibt offen"); T.ok(frame.subCategoryTabs[4].getIsSelected() and not frame.subCategoryTabs[3].getIsSelected(), "und markiert")
+frame:onClickTab2()
+T.eq(frame:hwTabKey(), "start", "Klick oeffnet das Startpaket")
+daten.sections = ohne
+HW.menu.changed()
+T.ok(not frame.subCategoryTabs[2].visible, "abgerechnet: Reiter weg"); T.eq(frame:hwTabKey(), "uebersicht", "zurueck zur Uebersicht")
 frame:onFrameClose()
 
 -- Dedicated Server: keine Seite

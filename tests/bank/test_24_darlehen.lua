@@ -249,3 +249,34 @@ end
 sammle(HW.menu.get(1))
 T.ok(string.find(table.concat(text, "|"), "hw_bank_gr_k_maschinenNetto", 1, true) ~= nil
     or string.find(table.concat(text, "|"), "Eigene Maschinen", 1, true) ~= nil, "Fortschritt beim Mitspieler sichtbar")
+
+-- ------------------------------------------------------------------ Reiter "Startpaket" (1.3.0): Gruppen, verschwindet nach der Abrechnung
+setup({ echt = true })
+HW.menu.apply(1, HW.menu.encode(1))
+local liste = {}
+for _, e in ipairs(HW.menu.entries(1, "start", false)) do liste[#liste + 1] = (e.kopf and "#" or "") .. e.titel end
+T.eq(table.concat(liste, "|"), "#Startpaket|Worum geht's?|#Ohne Versprechen|Normal starten|#Mit Versprechen|Lohnunternehmer|Jungbauer|Milchbäuerin|Müllerin|Viehhalter|Molkerei-Vertrag|#Nachlesen|Das Kleingedruckte", "Startpaket in Gruppen")
+for _, e in ipairs(HW.menu.entries(1, "bank", false)) do T.ok(e.titel ~= "Lohnunternehmer" and e.titel ~= "Startpaket", "die Bankliste bleibt frei davon") end
+T.eq(HW.menu.tabs(false, 1)[2], "start", "Reiter da")
+T.ok(waehle("klein", "lohn"), "gewaehlt")
+HW.menu.apply(1, HW.menu.encode(1))
+T.eq(HW.menu.entries(1, "start", false)[2].titel, "Euer Versprechen", "danach der eigene Stand")
+darl().stand = "fertig"
+HW.menu.apply(1, HW.menu.encode(1))
+T.eq(HW.menu.tabs(false, 1)[2], "hof", "abgerechnet: Reiter weg")
+-- Klein, Mittel, Gross stehen im Verhaeltnis: mehr Geld heisst mehr Einnahmen und mehr Besitz
+local wert = {}
+for _, def in ipairs(B.PAKETE) do
+    for _, sp in ipairs(def.schwerpunkte or {}) do
+        wert[sp] = wert[sp] or {}
+        local w = {}
+        for _, e in ipairs(def.etappen[sp]) do if e.id == "stichtag" then w.einnahmen = e.k[1].wert end end
+        for _, k in ipairs(def.liste) do if k.sp ~= nil and k.sp[1] == sp and k.id ~= "tiere" and k.id ~= "einnahmen" then w[k.id] = k.wert end end
+        for _, alt in ipairs(wert[sp]) do
+            T.ok(w.einnahmen >= alt.einnahmen * 1.35, sp .. " " .. def.id .. ": deutlich mehr Einnahmen als die Groesse davor")
+            for _, id in ipairs({ "maschinenNetto", "hektarEigen" }) do T.ok((w[id] or 0) > (alt[id] or 0), sp .. " " .. def.id .. ": mehr " .. id) end
+        end
+        table.insert(wert[sp], w)
+        T.ok(w.hektarEigen == nil or w.hektarEigen <= 2.6 or w.hektarEigen >= 3.4, "keine Landzahl knapp ueber dem Starthof")
+    end
+end
