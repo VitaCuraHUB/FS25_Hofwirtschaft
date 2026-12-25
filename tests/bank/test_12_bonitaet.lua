@@ -98,12 +98,12 @@ do
     n, f = Q.punkte({ alter = 12, umsatz = 360000, umsatzAlt = 300000 }, p)
     nah(f.umsatz, 6, 1e-9, "wachsender Umsatz: voll")
     n, f = Q.punkte({ alter = 12, umsatz = 150000, umsatzAlt = 300000 }, p)
-    -- KERN 1.2.0 (K1, gewollt geaendert): der Abzug gilt gegen die eigene Staerke und geht bis -20
-    nah(f.umsatz, -16, 1e-9, "halbierter Umsatz: deutlicher Abzug")
+    -- KERN 1.2.0 (K1, gewollt geaendert): der Abzug gilt gegen die eigene Staerke und geht bis -26
+    nah(f.umsatz, -24, 1e-9, "halbierter Umsatz: deutlicher Abzug")
     n, f = Q.punkte({ alter = 12, umsatz = 270000, umsatzAlt = 300000 }, p)
     nah(f.umsatz, 0, 1e-9, "leicht weniger: weder Plus noch Abzug")
     n, f = Q.punkte({ alter = 12, umsatz = 200000, umsatzAlt = 220000, hoch = 400000 }, p)
-    nah(f.umsatz, -(0.9 - 200000 / 320000) * 40, 1e-9, "Vergleich mit 80 % des besten Jahres")
+    nah(f.umsatz, -(0.9 - 200000 / 320000) * 60, 1e-9, "Vergleich mit 80 % des besten Jahres")
     n, f = Q.punkte({ alter = 11, umsatz = 100000, umsatzAlt = 300000 }, p)
     T.eq(f.umsatz, 0, "unter 12 Monaten Kundenalter kein Abzug")
     n, f = Q.punkte({ alter = 12, umsatz = 360000, umsatzAlt = 0, vorjahrOffen = true }, p)
@@ -117,7 +117,7 @@ do
     n, f = Q.punkte({ alter = 12, umsatz = 0, umsatzAlt = 0 }, p)
     T.eq(f.umsatz, 0, "ohne eigenes Vorjahr kein Abzug (K1)")
     n, f = Q.punkte({ alter = 24, umsatz = 0, umsatzAlt = 0, hoch = 300000 }, p)
-    T.eq(f.umsatz, -20, "ein Jahr ohne Umsatz nach guten Jahren: voller Abzug")
+    T.eq(f.umsatz, -26, "ein Jahr ohne Umsatz nach guten Jahren: voller Abzug")
     -- K2 Ertragskraft
     n, f = Q.punkte({ alter = 36, umsatz = 96000, q = 0.5 }, p); nah(f.ertrag, 0, 1e-9, "Ueberschuss gleich Sockel: 0")
     n, f = Q.punkte({ alter = 36, umsatz = 192000, q = 0.5 }, p); nah(f.ertrag, 3.5, 1e-9, "doppelter Ueberschuss: +3,5")

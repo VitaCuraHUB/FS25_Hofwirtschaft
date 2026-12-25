@@ -19,6 +19,8 @@ local function setup(o)
     g_storeManager.items[MOD] = { xmlFilename = MOD, price = 20000, name = "Mod-Geraet", species = "vehicle" }
     g_currentMission.vehicleSaleSystem.items = {}
     st = B.hof(1)
+    -- 1.2.0: hier geht es um den Ablauf (Gegenangebot, zwei Vertraege); den Maschinen-Deckel prueft test_33_kurve.lua
+    for i, x in ipairs({ 0, 0.3, 0.7, 1.4, 2.0 }) do HW.settings.set("B6", "bon_maschinenFaktor" .. i, x) end
     Bank.kunde(1, 16000, 2)             -- solider Hof mit kleinem Umsatz: der grosse Trecker ist eine Nummer zu gross
     Bank.ohneGebuehr()
     f1.money = 500000

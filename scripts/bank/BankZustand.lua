@@ -71,7 +71,7 @@ function B.hofkreditRahmen(farmId)
     local mgr = B.manager()
     if mgr ~= nil then
         local b, l, pp = B.akte.rechne(farmId, st, mgr, HW.month(), false)
-        betrag = math.min(betrag, HWBankBonitaet.schuldenPlatz(l.umsatz, b.stufe, l.schulden, pp, B.gruender.boden(farmId, st, pp), l.R))
+        betrag = math.min(betrag, HWBankBonitaet.schuldenPlatz(l.umsatz, B.akte.deckelStufe(b), l.schulden, pp, B.gruender.boden(farmId, st, pp), l.R))
     end
     return math.floor(betrag / 1000) * 1000
 end

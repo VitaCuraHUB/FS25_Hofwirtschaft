@@ -27,10 +27,10 @@ Q.P = {
     tilgMinRaten = 12, tilgJe = 8000, tilgVoll = 24, tilgMax = 8, tilgSummeMax = 16,
     gefangenPlus = 6,
     alterPlus = 0.25, alterMax = 6,
-    umsatzBasis = 60000, umsatzMin = 72000, umsatzHub = 20, umsatzPlus = 6, umsatzMinus = 20,
+    umsatzBasis = 60000, umsatzMin = 72000, umsatzHub = 20, umsatzPlus = 6, umsatzMinus = 26,
     -- Entwicklung gegen die eigene Staerke: verglichen wird mit dem Vorjahr, mindestens mit hochAnteil Prozent des besten
     -- geglaetteten Jahres der letzten drei Jahre; erst unter 90 % davon gibt es Abzug (umsatzAbHub je 100 %)
-    umsatzAbHub = 40, hochAnteil = 80,
+    umsatzAbHub = 60, hochAnteil = 80,
     -- Ertragskraft aus dem anerkannten Ueberschuss: ertragFach * log2(Ueberschuss / Sockel)
     ertragFach = 3.5, ertragMin = 4, ertragMax = 8,
     -- so viel Jahresumsatz braucht "solide", "gut", "ausgezeichnet"; wer die Stufe schon hat, darf minNachsicht Prozent darunter
@@ -83,6 +83,7 @@ Q.P = {
     hkMin = 10000, hkMax = 1500000, hkAnzahlMax = 1,
     -- DARLEHEN 1.2.0: ein Darlehen zur Zeit, Aufstocken, Eigenanteil, Zweckbindung, Gesamtschulden-Deckel
     schuldenFaktor = { 0, 0.3, 0.7, 1.4, 2.0 },     -- alle Schulden zusammen hoechstens Faktor * Jahresumsatz
+    maschinenFaktor = { 0, 0.3, 0.4, 0.8, 1.4 },    -- davon Maschinen auf Raten (Alex: nicht nach zwei Abenden alles finanziert)
     hkStockNach = 12,       -- Aufstocken fruehestens so viele Monate nach der letzten Auszahlung
     hkBetriebTeil = 25,     -- Betriebsmittel: hoechstens so viel Prozent des Jahresumsatzes
     hkVorsichtigAb = 50000, -- "vorsichtig" bekommt ab diesem Betrag nichts (ausser dem Gruenderdarlehen)
@@ -230,6 +231,14 @@ function Q.schuldenDeckel(umsatz, stufe, p, boden)
     local d = (p.schuldenFaktor[stufe + 1] or 0) * math.max(0, umsatz or 0)
     if stufe >= 1 then d = math.max(d, p.sockelKreditMax) end
     return math.floor(math.max(d, boden or 0) + 0.5)
+end
+
+-- Dasselbe nur fuer Maschinen auf Raten (und Restschuldplaene)
+function Q.maschinenDeckel(umsatz, stufe, p)
+    stufe = stufe or 1
+    local d = (p.maschinenFaktor[stufe + 1] or 0) * math.max(0, umsatz or 0)
+    if stufe >= 1 then d = math.max(d, p.sockelKreditMax) end
+    return math.floor(d + 0.5)
 end
 
 -- So viel neue Schuld passt noch darunter. ruecklage (beliehenes Festgeld) liegt bei der Bank und zaehlt dagegen.
@@ -472,6 +481,7 @@ end
 --   umsatz, q        Jahresumsatz und Gewinnquote
 --   maschinen        laufende Maschinenfinanzierungen und Restschuldplaene (ohne Startpaket und Strafen)
 --   schulden         alle Schulden des Hofs heute (nil = Gesamtschulden-Deckel nicht pruefen)
+--   maschSchulden    davon Maschinen auf Raten und Restschuldplaene;  deckelStufe = Stufe fuer die Deckel (nil = stufe)
 --   z1, z2           feste Zufallszahlen [0, 1): Kulanz / Gegenangebot
 --   anzahlungen, laufzeiten   waehlbare Werte im Kauffenster (aufsteigend)
 -- }
@@ -489,7 +499,12 @@ function Q.pruefe(a, p)
     if stufe >= 1 then zuschlag = (a.z1 or 0) * (p.kulanzBasis + p.kulanzMax * Q.vertrauen(a.n)) / 100 end
     local lzMax = Q.laufzeitMax(stufe, a.gebraucht, p)
     local anzMin = p.anzMin[stufe + 1]
-    local platz = a.schulden ~= nil and Q.schuldenPlatz(a.umsatz, stufe, a.schulden, p, nil, a.R) or nil     -- DARLEHEN 1.2.0
+    -- DARLEHEN 1.2.0. deckelStufe: dauerndes Minus oder zu hohe Kosten zaehlen hier wie eine Stufe tiefer
+    local ds = a.deckelStufe or stufe
+    local platz = a.schulden ~= nil and Q.schuldenPlatz(a.umsatz, ds, a.schulden, p, nil, a.R) or nil
+    if platz ~= nil and a.maschSchulden ~= nil then
+        platz = math.min(platz, math.max(0, Q.maschinenDeckel(a.umsatz, ds, p) - a.maschSchulden + (a.R or 0)))
+    end
 
     local function vertrag(pct, monate)
         local anzahlung = round(a.preis * pct / 100)
@@ -744,7 +759,7 @@ function Q.pruefeHof(a, p)
     local frei = math.max(0, a.sicherFrei or 0)
     local boden = a.boden or 0
     if deckelMax ~= nil then deckelMax = math.max(deckelMax, boden) end
-    local platz = a.schulden ~= nil and Q.schuldenPlatz(a.umsatz, stufe, math.max(0, a.schulden - alt), p, a.boden, a.R) or nil
+    local platz = a.schulden ~= nil and Q.schuldenPlatz(a.umsatz, a.deckelStufe or stufe, math.max(0, a.schulden - alt), p, a.boden, a.R) or nil
 
     local function vertrag(b, m)
         local gedeckt = math.min(b, frei)

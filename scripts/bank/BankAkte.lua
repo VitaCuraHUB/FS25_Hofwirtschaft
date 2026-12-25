@@ -414,10 +414,13 @@ function A.lage(farmId, st, mgr, monat)
     local kqKosten, kqEin = nil, nil
     if kostenMonate >= p.kostenAbMonaten then kqKosten, kqEin = kosten, math.max(1, kostenEin) end
     -- DARLEHEN 1.2.0: alle Schulden des Hofs (Hofkredite, Finanzierungen, Startpaket, Restschuldplaene)
-    local schulden = hkRest
-    for _, f in ipairs(st.fz or {}) do schulden = schulden + (f.rest or 0) end
+    local schulden, maschSchulden = hkRest, 0
+    for _, f in ipairs(st.fz or {}) do
+        schulden = schulden + (f.rest or 0)
+        if (f.gr or 0) == 0 then maschSchulden = maschSchulden + (f.rest or 0) end
+    end
     return {
-        H = H, hkRest = hkRest, hkNeuRest = hkNeuRest, hkAnzahl = hkAnzahl, vertraege = vertraege, maschinen = maschinen, schulden = schulden,
+        H = H, hkRest = hkRest, hkNeuRest = hkNeuRest, hkAnzahl = hkAnzahl, vertraege = vertraege, maschinen = maschinen, schulden = schulden, maschSchulden = maschSchulden,
         R = Q.ruecklage(heute, summe / 6, p), fgRoh = math.min(heute, summe / 6),
         dispo = (B.an("B3") and st.dispo.bewilligt) and (st.dispo.rahmen or 0) or 0,
         umsatz = umsatz, umsatzAlt = umsatzAlt, vorjahr = vorjahr, hoch = hoch,
@@ -515,6 +518,13 @@ function A.zutrauen(farmId, st, mgr, b, l, p)
     return 0
 end
 
+-- Stufe fuer die Schulden-Deckel: wer dauernd im Minus ist oder mehr ausgibt als einnimmt, gilt dort eine Stufe tiefer
+function A.deckelStufe(b)
+    local s = b.stufe or 1
+    if s > 1 and (b.deckelGrund == "konto" or b.deckelGrund == "kosten") then s = s - 1 end
+    return s
+end
+
 -- Punkte, Note, Tendenz, Akte und Hofkredit-Luft neu rechnen. wechsel = am Monatswechsel (nur dann steigt die Note,
 -- und nur dann faellt sie aus wirtschaftlichen Gruenden).
 function A.rechne(farmId, st, mgr, monat, wechsel)
@@ -608,7 +618,7 @@ function A.rechne(farmId, st, mgr, monat, wechsel)
     end
     b.hkStatus = Q.hofkreditStatus(b.hkLuft, ue)
     -- DARLEHEN 1.2.0: ist der Gesamtschulden-Deckel voll, ist auch kein Spielraum da
-    if Q.schuldenPlatz(l.umsatz, b.stufe, l.schulden, p, B.gruender.boden(farmId, st, p), l.R) < p.hkMin then b.hkStatus = "zu" end
+    if Q.schuldenPlatz(l.umsatz, A.deckelStufe(b), l.schulden, p, B.gruender.boden(farmId, st, p), l.R) < p.hkMin then b.hkStatus = "zu" end
     b.zutrauen = A.zutrauen(farmId, st, mgr, b, l, p)
     if wechsel and b.zutrauen ~= nil then
         local neu = b.zutrauen

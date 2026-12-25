@@ -208,7 +208,7 @@ local vertraege = #st.bon.vertraege
 T.ok(aktion(1, "fz_auskunft", { xml = XML, anzahlung = 20, monate = 24, cfg = {}, preis = 100000, nr = 7 }, conn), "Auskunft beantwortet")
 local a, name = antwort(conn)
 T.eq(name, "fz_auskunft", "Antwort traegt den Namen der Auskunft"); T.eq(a.nr, 7, "und die Nummer der Frage")
-T.eq(a.ampel, "gelb", "Trecker 100.000 mit 20 % ueber 24 Monate: geht mit Aenderung"); T.eq(a.text.key, "hw_bank_bon_a_anz", "Gegenangebot als Text"); T.eq(a.text[1], 40, "mit 40 % Anzahlung")
+T.eq(a.ampel, "gelb", "Trecker 100.000 mit 20 % ueber 24 Monate: geht mit Aenderung"); T.eq(a.text.key, "hw_bank_bon_a_anz", "Gegenangebot als Text"); T.eq(a.text[1], 50, "mit 50 % Anzahlung (1.2.0: Maschinen-Deckel)")
 T.eq(a.anzahlung, 20000, "Zahlen der gewaehlten Kombination: Anzahlung"); T.eq(a.betrag, 80000, "Kredit")
 T.ok(a.rate > 3400 and a.rate < 3800 and a.zins > 6 and a.zins < 9, "Rate und Zins: " .. a.rate .. " / " .. a.zins)
 T.eq(a.gebuehr, 800, "Vertragsgebuehr 1 %"); T.ok(a.gesamt > 100000, "Gesamtzahlung einschliesslich Gebuehr")
