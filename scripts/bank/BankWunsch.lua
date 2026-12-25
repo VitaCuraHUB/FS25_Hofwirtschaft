@@ -23,6 +23,8 @@ local HILFT = {
     hof = "hw_bank_mittel_schulden", raten = "hw_bank_mittel_vertraege", eins = "hw_bank_mittel_vertraege",
     gross = "hw_bank_wunsch_mittel_gross", max = "hw_bank_wunsch_mittel_anzahlen", wert = "hw_bank_wunsch_mittel_anzahlen",
     gegen = "hw_bank_wunsch_mittel_anzahlen", ausweg = "hw_bank_wunsch_mittel_zeit",
+    schulden = "hw_bank_wunsch_mittel_gross", kritisch = "hw_bank_wunsch_mittel_zeit",
+    gruenderjahr = "hw_bank_wunsch_mittel_gruenderjahr", zweckfremd = "hw_bank_mittel_zweck",
 }
 
 local function hilft(farmId, st, grund)
@@ -58,7 +60,7 @@ end
 
 -- liefert stand, { grund, anz, rate }
 function W.lage(farmId, st, fzg)
-    if B.gruender.nurEins(farmId, st, "fz") then return "weit", { grund = "eins" } end
+    if B.gruender.nurEins(farmId, st, "fz") then return "weit", { grund = "gruenderjahr" } end
     local monate = laengste(farmId, st)
     local r, letzte = zusage(farmId, st, fzg, monate)
     if r ~= nil then

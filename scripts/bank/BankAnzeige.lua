@@ -144,9 +144,13 @@ local function verzugZeilen(zeilen, farmId, st)
         zeilen[#zeilen + 1] = kurz
         return
     end
-    if stufe >= 5 then zeilen[#zeilen + 1] = kurz end
-    zeilen[#zeilen + 1] = { text = "hw_bank_row_gekuendigt", a = R.round(lage.restschuld or 0), b = R.round(lage.rate or 0),
-        c = R.round(lage.offen or 0), stil = "rot" }
+    -- ohne Vertrag (nur das Konto) gibt es keinen Restbetrag und keine Rate zu nennen
+    local vertrag = (lage.restschuld or 0) > 0
+    if stufe >= 5 or not vertrag then zeilen[#zeilen + 1] = kurz end
+    if vertrag then
+        zeilen[#zeilen + 1] = { text = "hw_bank_row_gekuendigt", a = R.round(lage.restschuld or 0), b = R.round(lage.rate or 0),
+            c = R.round(lage.offen or 0), stil = "rot" }
+    end
     if lage.holt == true then zeilen[#zeilen + 1] = { text = "hw_bank_row_holt", stil = "rot" } end
 end
 
@@ -411,7 +415,12 @@ end
 local function einstufungZusatz(farmId, st)
     local zeilen = {}
     local zutrauen = st.bon ~= nil and tonumber(st.bon.zutrauen) or nil
-    if zutrauen ~= nil then
+    if zutrauen ~= nil and zutrauen < 0 then
+        -- zurzeit kein Preis: ein ganzer Satz sagt, was zuerst kommt
+        for name, wert in pairs(B.akte.ZUTRAUEN) do
+            if wert == zutrauen then zeilen[#zeilen + 1] = { text = "hw_bank_row_zutrauen_" .. name } end
+        end
+    elseif zutrauen ~= nil then
         zeilen[#zeilen + 1] = { text = "hw_bank_row_zutrauen",
             w = zutrauen > 0 and { key = "hw_bank_w_zutrauen", { geld = zutrauen } } or "hw_bank_w_zutrauen_klein" }
     end

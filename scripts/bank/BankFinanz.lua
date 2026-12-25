@@ -190,7 +190,7 @@ function F.entscheide(farmId, st, fzg, pct, monate)
         stufe = b.stufe, n = b.n, sperre = B.akte.sperre(st), mahnStufe = st.mahn ~= nil and st.mahn.stufe or 0,
         auswegZahl = B.akte.auswegZahl(farmId, st), basisZins = B.basisZins(mgr) or 3.5,
         H = l.H, vertraege = l.vertraege, maschinen = l.maschinen, R = l.R, dispo = l.dispo, umsatz = l.umsatz, q = l.q, schulden = l.schulden,
-        maschSchulden = l.maschSchulden, deckelStufe = B.akte.deckelStufe(b),
+        maschSchulden = l.maschSchulden, deckelStufe = B.akte.deckelStufe(b), zweckfremd = l.zweckfremd,
         z1 = Q.zufall(b.saat, farmId, "", monat, "kulanz"), z2 = Q.zufall(b.saat, farmId, fzg.xml, monat, "gegen"),
         anzahlungen = F.ANZAHLUNGEN, laufzeiten = F.LAUFZEITEN,
     }, p)
@@ -221,7 +221,16 @@ function F.antwortText(r)
     end
     local knapp = r.knapp and "hw_bank_bon_knapp" or "hw_bank_bon_deutlich"
     local zellen = {}
-    for i, g in ipairs(r.gruende) do zellen[i] = { key = Q.GRUND_KEY[g] or ("hw_bank_bon_g_" .. g), knapp } end
+    for i, g in ipairs(r.gruende) do
+        local key, wert = Q.GRUND_KEY[g] or ("hw_bank_bon_g_" .. g), knapp
+        -- bei diesen Gruenden steht ein Euro-Betrag im Text
+        if g == "zweckfremd" then
+            wert = { geld = r.zweckfremd }
+        elseif g == "schulden" then
+            if (r.frei or 0) > 0 then wert = { geld = r.frei } else key = key .. "_null" end
+        end
+        zellen[i] = { key = key, wert }
+    end
     local zelle = zellen[1] or { key = "hw_bank_fin_nein" }
     if #zellen >= 2 then zelle = { key = "hw_bank_bon_zwei", zellen[1], zellen[2] } end
     -- ohne genanntes Gegenangebot: sagen, dass andere Zahlen anders ausgehen koennen

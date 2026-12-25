@@ -160,12 +160,17 @@
         <text name="hw_bankv_hk_bind_erinnerung_kurz" text="Loan: %s still to be spent (%d months)"/>
         <text name="hw_bankv_hk_bind_zurueck" text="You did not spend all of the loan. As agreed we took %s back from your account as a free extra repayment."/>
         <text name="hw_bankv_hk_bind_zurueck_kurz" text="Loan: %s not spent, taken back"/>
-        <text name="hw_bankv_hk_bind_anders" text="%s of your loan did not go into buildings or land. We could take back %s, the remaining %s stay as a loan. This is now on your record."/>
+        <text name="hw_bankv_hk_bind_anders" text="%s of your loan did not go into buildings or land. We could take back %s, %s are still open. We will take the rest from your account month by month. Until then there are no machines on instalments and no new loan. It helps to build or to pay it back. This is now on your record."/>
         <text name="hw_bankv_hk_bind_anders_kurz" text="Loan used differently: entry on your record"/>
         <text name="hw_bankv_hk_g_viele" text="A farm gets only one loan at a time from us. It helps to repay the old contracts first (and close a credit line)."/>
         <text name="hw_bankv_hk_g_frueh" text="Your loan is not a year old yet. It helps to wait until then, after that you can top it up."/>
         <text name="hw_bankv_hk_g_aufstocken" text="When topping up, the new amount must be clearly above what is left of your loan. It helps to choose a higher amount."/>
-        <text name="hw_bankv_hk_g_schulden" text="Your turnover does not carry more debt yet. It helps to pay down debt, to earn more or to put savings into a fixed deposit with us."/>
+        <text name="hw_bankv_hk_g_schulden" text="Your turnover does not carry more debt yet: about %s is still possible right now. It helps to pay down debt, to earn more or to put savings into a fixed deposit with us."/>
+        <text name="hw_bankv_hk_g_schulden_null" text="Your turnover does not carry more debt yet: nothing more is possible right now. It helps to pay down debt, to earn more or to put savings into a fixed deposit with us."/>
+        <text name="hw_bankv_hk_g_zweckfremd" text="%s of your building loan have not been spent on buildings or land yet. Build or pay it back first."/>
+        <text name="hw_bankv_hk_bind_erledigt" text="Your building loan has now been spent or paid back. That settles it, the entry on your record fades."/>
+        <text name="hw_bankv_hk_bind_erledigt_kurz" text="Building loan settled"/>
+        <text name="hw_bankv_hk_row_zweckfremd" text="Build or pay back first"/>
         <text name="hw_bankv_hk_g_umsatz" text="Your farm does not earn enough yet for a loan of this size. It helps to earn more first or to choose a smaller amount."/>
         <text name="hw_bankv_hk_g_vorsichtig" text="We cannot give you that much at the moment. It helps to start small and pay on time for a few months."/>
         <text name="hw_bankv_hk_g_betrieb" text="For operating funds this is more than your farm earns back in a short time. It helps to choose a smaller amount."/>

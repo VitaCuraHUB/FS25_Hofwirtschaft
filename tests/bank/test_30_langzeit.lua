@@ -114,7 +114,7 @@ local w = lauf("waechst", 60, { reich = true, verlauf = function(m) return saiso
 } })
 local gut, top = erste(w, 3), erste(w, 4)
 print(string.format("TEST LZ waechst: gut ab M%d, ausgezeichnet ab M%d", gut, top))
-T.ok(gut >= 13 and gut <= 22, "waechst: 'gut' zwischen Monat 13 und 22 (" .. gut .. ")")
+T.ok(gut >= 13 and gut <= 24, "waechst: 'gut' zwischen Monat 13 und 24 (" .. gut .. ")")      -- 1.2.0 Nachbesserung: gut ab 150.000
 T.ok(top >= 36 and top <= 48, "waechst: 'ausgezeichnet' zwischen Monat 36 und 48 (" .. top .. ")")
 T.ok(w[36].r30 >= 200000 and w[6].r30 < 200000, "waechst: ueber 200.000 erst nach Jahren mit gutem Ergebnis, nicht am Anfang")
 T.ok((w[36].zutrauen or 0) >= 200000 and (w[14].zutrauen or 0) < (w[36].zutrauen or 0), "waechst: das Zutrauen der Bank waechst mit")
@@ -140,7 +140,7 @@ end
 T.eq(#faellt, 0, "gleich: nie Tendenz 'faellt' ohne Anlass (" .. table.concat(faellt, ",") .. ")")
 T.ok(ueber <= 100000, "gleich: Zutrauen nie ueber 100.000 (" .. ueber .. ")")
 T.eq(#warnungen, 0, "gleich: keine Vorwarnung")
-T.ok(g[72].stufe >= 2, "gleich: mindestens solide")
+T.eq(g[72].stufe, 2, "gleich: solide, nicht mehr (108.000 im Jahr)"); T.eq(tiefste(g, 24, 72), 2, "gleich: und durchgehend")
 
 -- ------------------------------------------------------------------ 3 Einbruch 40.000 -> 5.000 im Monat 37
 setup()

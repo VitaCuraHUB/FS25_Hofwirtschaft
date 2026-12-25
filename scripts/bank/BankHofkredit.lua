@@ -5,7 +5,8 @@
 --   * Sondertilgung und Abloesung kosten nichts. Alte Kredite und Kreditlinien lassen sich nur noch zurueckzahlen.
 --   * DARLEHEN 1.2.0: ein Darlehen zur Zeit (Aufstocken loest das alte ab), Gesamtschulden-Deckel, Eigenanteil und
 --     Zweckbindung bei "Bauen und Land" (6 Monate zum Verbauen, Rest holt die Bank zurueck, Verkaeufe zaehlen 12 Monate
---     lang zurueck). Kein anderer Weg zu Gebaeuden und Land auf Raten: BankCredit nur noch ueber uns (BankHaken.lua),
+--     lang zurueck). Ist nach den 6 Monaten noch Geld zweckfremd offen, holt die Bank jeden Monat weiter, was das Konto
+--     ausser den naechsten Raten hergibt; bis dahin keine neue Maschinenfinanzierung und kein Aufstocken. Kein anderer Weg zu Gebaeuden und Land auf Raten: BankCredit nur noch ueber uns (BankHaken.lua),
 --     kein Dispo beim Gebaeudekauf (HWDispo.lua).
 -- Die Zahlen der Pruefung stehen nirgends in Texten oder Zeilen (nur die Werte des eigenen Vertrags).
 -- UNGETESTET im Spiel: alles hier.
@@ -137,6 +138,7 @@ function K.entscheide(farmId, st, zweck, betrag, monate)
         z1 = Q.zufall(b.saat, farmId, "hofkredit:" .. zweck, monat, "kulanz"),
         z2 = Q.zufall(b.saat, farmId, "hofkredit:" .. zweck, monat, "gegen"),
         betraege = K.BETRAEGE, jahre = K.JAHRE, boden = B.gruender.boden(farmId, st, p),
+        deckelStufe = B.akte.deckelStufe(b), zweckfremd = l.zweckfremd,
     }, p)
     -- abgeloest wird nur, wenn wirklich ein neues Darlehen das eine alte ersetzt
     r.abloest = r.alt > 0 and stock ~= nil and stock.id or nil
@@ -150,7 +152,13 @@ local function ablehnZelle(r)
         -- beim Eigenanteil steht der Euro-Betrag im Text
         local wert = knapp
         if g == "eigenanteil" then wert = { geld = r.wahl.eigen } end
-        zellen[i] = { key = Q.HK_GRUND[g] or "hw_bank_bon_g_hk_gross", wert }
+        local key = Q.HK_GRUND[g] or "hw_bank_bon_g_hk_gross"
+        if g == "zweckfremd" then
+            wert = { geld = r.zweckfremd }
+        elseif g == "schulden" then
+            if (r.frei or 0) > 0 then wert = { geld = r.frei } else key = key .. "_null" end
+        end
+        zellen[i] = { key = key, wert }
     end
     local zelle = zellen[1] or { key = "hw_bank_bon_g_hk_gross" }
     if #zellen >= 2 then zelle = { key = "hw_bank_bon_zwei", zellen[1], zellen[2] } end
@@ -407,6 +415,11 @@ function K.sonder(farmId, id, betrag, connection, gesehen)
     if not tilgen(mgr, loan, betrag) then return nein(connection, farmId, "hw_bankv_hk_fehler") end
     local st = B.hof(farmId)
     fertigMerken(farmId, st, loan)
+    -- freiwillig Zurueckgezahltes zaehlt auf die Zweckbindung: die Bank holt es nicht ein zweites Mal
+    local kr = (st.kredite or {})[loan.id]
+    if kr ~= nil and type(kr.bind) == "table" and not kr.bind.ende then
+        kr.bind.zurueck = (kr.bind.zurueck or 0) + math.min(betrag, K.offen(kr.bind))
+    end
     HW.log(B.ID, string.format("Hof %d: Sondertilgung %d auf Kredit %d, Rest %d", farmId, round(betrag), loan.id, round(loan.restAmount or 0)))
     if loan.paidOff then
         B.post.brief(farmId, st, { key = "hw_bankv_hk_abbezahlt", { geld = loan.amount or betrag } })
@@ -495,7 +508,10 @@ local function neuEintrag(farmId, st, mgr)
     local zeilen = { { text = "hw_bankv_hk_row_spielraum", w = { key = "hw_bank_w_hk_" .. status } } }
     if status == "zu" then zeilen[#zeilen + 1] = { text = "hw_bankv_hk_zu_grund" } end
     -- ein Darlehen zur Zeit: sagen, ob gerade aufgestockt werden kann
-    if #K.offene(farmId, mgr) > 0 then
+    local fremd = K.zweckfremd(farmId, st)
+    if fremd > 0 then
+        zeilen[#zeilen + 1] = { text = "hw_bankv_hk_row_zweckfremd", w = { geld = fremd } }
+    elseif #K.offene(farmId, mgr) > 0 then
         local stock = K.stock(farmId, st, mgr)
         if stock == nil then
             zeilen[#zeilen + 1] = { text = "hw_bankv_hk_row_nurein" }
@@ -613,9 +629,9 @@ local function kreditEintragZeilen(farmId, loan, kr, konto)
     zeile("hw_bankv_hk_row_zweck", (kr ~= nil and kr.hk == 1 and kr.zweck ~= nil) and ("hw_bankv_hk_zweck_" .. kr.zweck) or "hw_bankv_hk_zweck_alt")
     if kr ~= nil and type(kr.wer) == "string" and kr.wer ~= "" then zeile("hw_bankv_hk_row_wer", kr.wer) end
     local bind = kr ~= nil and kr.bind or nil
-    if type(bind) == "table" and not bind.ende and HW.month() < bind.ab + B.akte.p().hkBindMonate and K.offen(bind) > 0 then
+    if type(bind) == "table" and not bind.ende and (bind.fremd or HW.month() < bind.ab + B.akte.p().hkBindMonate) and K.offen(bind) > 0 then
         zeile("hw_bankv_hk_row_offen", { geld = K.offen(bind) })
-        zeile("hw_bankv_hk_row_bis", { monat = bind.ab + B.akte.p().hkBindMonate })
+        if not bind.fremd then zeile("hw_bankv_hk_row_bis", { monat = bind.ab + B.akte.p().hkBindMonate }) end
     end
     return zeilen, aktionen
 end
@@ -688,17 +704,39 @@ function K.monat(farmId, st, monat)
 end
 
 -- ------------------------------------------------------------------ Zweckbindung "Bauen und Land" (DARLEHEN 1.2.0)
--- kr.bind = { soll (neu ausgezahlt), ab (Monat), gebaut, verkauft, zurueck (geholt), beanstandet, erinnert, eintrag, ende }
+-- kr.bind = { soll (neu ausgezahlt), ab (Monat), gebaut, verkauft, zurueck (geholt oder selbst getilgt), erinnert,
+--             fremd (Frist vorbei, Geld noch offen), verkaufBis (nach spaetem Verbauen), ende }
 -- Die Bank zaehlt Kaeufe von Gebaeuden und Land ab der Auszahlung (Statistik-Namen des Spiels). Welches Gebaeude
 -- verkauft wird, sieht sie nicht: jeder Verkauf im ersten Jahr zaehlt dagegen (die Toleranz faengt Kleines ab).
 
 local KAUF = { constructionCost = true, fieldPurchase = true }
 local VERKAUF = { soldBuildings = true, fieldSelling = true }
+local VERKAUF_NACH = 6      -- so lange zaehlen Verkaeufe nach spaetem Verbauen mindestens noch dagegen
 
 -- so viel vom gebundenen Geld steckt nicht in Gebaeuden oder Land
 function K.offen(bind)
     local netto = math.max(0, (bind.gebaut or 0) - (bind.verkauft or 0))
-    return math.max(0, round((bind.soll or 0) - netto - (bind.zurueck or 0) - (bind.beanstandet or 0)))
+    return math.max(0, round((bind.soll or 0) - netto - (bind.zurueck or 0)))
+end
+
+local function toleranz(bind, p) return (bind.soll or 0) * p.hkBindToleranz / 100 end
+
+-- S: so viel zweckfremdes Geld aus Bau-Darlehen ist nach Ablauf der Frist noch offen (0 = alles in Ordnung). Gilt
+-- sofort nicht mehr, sobald der Hof den Rest verbaut oder zurueckgezahlt hat.
+function K.zweckfremd(farmId, st)
+    local summe, p = 0, nil
+    for loanId, kr in pairs(st.kredite or {}) do
+        local bind = kr.bind
+        if type(bind) == "table" and bind.fremd and not bind.ende then
+            local loan = eigenes(farmId, loanId)
+            if loan ~= nil then
+                p = p or B.akte.p()
+                local offen = math.min(K.offen(bind), round(loan.restAmount or 0))
+                if offen > toleranz(bind, p) then summe = summe + offen end
+            end
+        end
+    end
+    return summe
 end
 
 -- S: jede Buchung eines Hofs (Weiterleitung aus HWVehicles, Farm.changeBalance)
@@ -713,45 +751,81 @@ function K.geldbewegung(farmId, betrag, stat)
         local b = kr.bind
         if type(b) == "table" and not b.ende then
             monat, p = monat or HW.month(), p or B.akte.p()
-            if kauf and monat < b.ab + p.hkBindMonate then
+            if kauf and (b.fremd or monat < b.ab + p.hkBindMonate) then
                 b.gebaut = (b.gebaut or 0) - betrag
-            elseif verkauf and monat < b.ab + p.hkBindVerkauf then
+            elseif verkauf and (b.fremd or monat < (b.verkaufBis or b.ab + p.hkBindVerkauf)) then
                 b.verkauft = (b.verkauft or 0) + betrag
             end
         end
     end
 end
 
--- nicht verbautes Geld als kostenlose Sondertilgung vom Konto; reicht es nicht, steht es in der Akte
-local function zurueckholen(farmId, st, mgr, loan, kr, offen, p)
-    local bind = kr.bind
-    local betrag = math.min(offen, loan.restAmount or 0, math.max(0, math.floor(B.verfuegbar(farmId))))
-    if betrag >= 1 and tilgen(mgr, loan, betrag) then
-        bind.zurueck = (bind.zurueck or 0) + betrag
-        kr.restD = loan.restDuration or 0
-        if loan.paidOff then kr.fertig, kr.fertigMonat, kr.abgeloest = true, HW.month(), true end
-    else
-        betrag = 0
-    end
-    local fehlt = loan.paidOff and 0 or offen - betrag
-    HW.log(B.ID, string.format("Hof %d: Zweckbindung Kredit %d: %d nicht verbaut, %d zurueckgeholt, %d bleibt", farmId, loan.id,
-        round(offen), round(betrag), round(fehlt)))
-    local zelle
-    if fehlt > bind.soll * p.hkBindToleranz / 100 then
-        bind.beanstandet = (bind.beanstandet or 0) + fehlt
-        if not bind.eintrag then
-            bind.eintrag = true
-            local b = B.akte.von(farmId, st)
-            b.eintraege[#b.eintraege + 1] = { art = "z", gewicht = p.hkBindAbzug, frist = p.hkBindFrist, t = 0, gefangen = false }
+-- was auf dem Konto bleiben muss: offene Rueckstaende und die naechsten Raten
+local function reserve(farmId, st, mgr)
+    local summe = B.verzug.rueckSumme(st)
+    for _, f in ipairs(st.fz or {}) do summe = summe + math.min(f.rate or 0, f.rest or 0) end
+    for _, loan in pairs(B.kredite(farmId, mgr.repository)) do
+        if not loan.paidOff and loan.type ~= KREDITLINIE then
+            summe = summe + math.min(loan.monthlyPayment or 0, loan.restAmount or 0)
         end
-        zelle = { key = "hw_bankv_hk_bind_anders", { geld = offen }, { geld = betrag }, { geld = fehlt } }
-    elseif betrag >= 1 then
-        zelle = { key = "hw_bankv_hk_bind_zurueck", { geld = betrag } }
-    else
-        return
     end
+    return math.ceil(summe)
+end
+
+local function bankbrief(farmId, st, zelle)
     B.post.brief(farmId, st, zelle)
     HW.notify(farmId, "wichtig", zelle.key, zelle[1], zelle[2], zelle[3])
+end
+
+-- Eintrag in der Akte: bleibt offen (volles Gewicht), bis das Geld verbaut oder zurueck ist
+local function eintragen(farmId, st, p)
+    local b = B.akte.von(farmId, st)
+    for _, e in ipairs(b.eintraege) do
+        if e.art == "z" then
+            e.t, e.gewicht, e.frist = nil, p.hkBindAbzug, p.hkBindFrist
+            return
+        end
+    end
+    b.eintraege[#b.eintraege + 1] = { art = "z", gewicht = p.hkBindAbzug, frist = p.hkBindFrist, gefangen = false }
+end
+
+-- nicht verbautes Geld als kostenlose Sondertilgung vom Konto; bleibt etwas offen, laeuft es jeden Monat weiter
+local function zurueckholen(farmId, st, mgr, loan, kr, p, monat)
+    local bind = kr.bind
+    local offen, betrag, war = K.offen(bind), 0, bind.fremd == true
+    if offen > toleranz(bind, p) then      -- ein kleiner Rest darf bleiben, auch nach spaetem Verbauen
+        local frei = math.max(0, math.floor(B.verfuegbar(farmId) - reserve(farmId, st, mgr)))
+        betrag = math.min(offen, loan.restAmount or 0, frei)
+        if betrag >= 1 and tilgen(mgr, loan, betrag) then
+            bind.zurueck = (bind.zurueck or 0) + betrag
+            kr.restD = loan.restDuration or 0
+            if loan.paidOff then kr.fertig, kr.fertigMonat, kr.abgeloest = true, HW.month(), true end
+        else
+            betrag = 0
+        end
+    end
+    local fehlt = loan.paidOff and 0 or math.min(K.offen(bind), round(loan.restAmount or 0))
+    if betrag >= 1 or war then
+        HW.log(B.ID, string.format("Hof %d: Zweckbindung Kredit %d: %d nicht verbaut, %d zurueckgeholt, %d bleibt", farmId, loan.id,
+            round(offen), round(betrag), round(fehlt)))
+    end
+    if fehlt > toleranz(bind, p) then
+        if not war then
+            bind.fremd = true
+            eintragen(farmId, st, p)
+            bankbrief(farmId, st, { key = "hw_bankv_hk_bind_anders", { geld = offen }, { geld = betrag }, { geld = fehlt } })
+        elseif betrag >= 1 then
+            bankbrief(farmId, st, { key = "hw_bankv_hk_bind_zurueck", { geld = betrag } })
+        end
+        return
+    end
+    if betrag >= 1 then bankbrief(farmId, st, { key = "hw_bankv_hk_bind_zurueck", { geld = betrag } }) end
+    if war then
+        -- erledigt; wer jetzt gleich wieder verkauft, hat nicht gebaut
+        bind.fremd = nil
+        bind.verkaufBis = math.max(bind.ab + p.hkBindVerkauf, monat + VERKAUF_NACH)
+        bankbrief(farmId, st, { key = "hw_bankv_hk_bind_erledigt" })
+    end
 end
 
 -- Monatswechsel, nach dem Einzug der Raten (BankMonat.lua)
@@ -767,20 +841,20 @@ function K.bindung(farmId, st, monat)
         local bind = kr.bind
         local loan, mgr = eigenes(farmId, loanId)
         if loan == nil then
-            bind.ende = true        -- zurueckgezahlt: nichts mehr zu binden
+            bind.ende, bind.fremd = true, nil        -- zurueckgezahlt: nichts mehr zu binden
         else
             local alter = monat - bind.ab
             local offen = K.offen(bind)
-            local viel = offen > (bind.soll or 0) * p.hkBindToleranz / 100
+            local viel = offen > toleranz(bind, p)
             if alter >= p.hkBindMonate then
-                if viel then zurueckholen(farmId, st, mgr, loan, kr, offen, p) end
+                if viel or bind.fremd then zurueckholen(farmId, st, mgr, loan, kr, p, monat) end
             elseif alter >= p.hkBindWarn and viel and not bind.erinnert then
                 bind.erinnert = true
                 local zelle = { key = "hw_bankv_hk_bind_erinnerung", { geld = offen }, p.hkBindMonate - alter }
                 B.post.brief(farmId, st, zelle)
                 HW.notify(farmId, "hinweis", zelle.key, zelle[1], zelle[2])
             end
-            if alter >= p.hkBindVerkauf then bind.ende = true end
+            if not bind.fremd and monat >= (bind.verkaufBis or bind.ab + p.hkBindVerkauf) then bind.ende = true end
         end
     end
 end

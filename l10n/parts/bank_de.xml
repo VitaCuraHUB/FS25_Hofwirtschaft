@@ -232,7 +232,7 @@
         <text name="hw_bank_row_stufe_1" text="Erinnerung der Bank: %s offen. Wer bis zum Monatswechsel ausgleicht, hat keine Folgen."/>
         <text name="hw_bank_row_stufe_2" text="Mahnung: %s offen. Kein neues Geschäft, bis das ausgeglichen ist."/>
         <text name="hw_bank_row_stufe_3" text="Letzte Warnung: %s offen. Als Nächstes kündigt die Bank."/>
-        <text name="hw_bank_row_stufe_4" text="Vertrag gekündigt: %s offen. Die Bank holt Fahrzeuge."/>
+        <text name="hw_bank_row_stufe_4" text="Gekündigt: %s offen. Bitte das Konto ausgleichen."/>
         <text name="hw_bank_row_stufe_5" text="Pfändung: %s offen. Die Bank behält einen Teil eurer Einnahmen ein."/>
         <text name="hw_bank_titel_post" text="Bankpost"/>
         <text name="hw_bank_text_post" text="Briefe der Bank, der neueste zuerst. Sie warten hier, auch wenn ihr nicht da wart."/>
@@ -690,5 +690,13 @@
         <text name="hw_bank_post_wunsch_nah" text="Ihre Wunschmaschine %s ist bald in Reichweite. Bleiben Sie dran."/>
         <text name="hw_bank_post_wunsch_geht" text="Ihre Wunschmaschine %s ist jetzt machbar: Anzahlung ab %s, Rate etwa %s im Monat. Sie finden sie im Laden unter Finanzieren."/>
         <text name="hw_bank_post_wunsch_weg" text="Ihre Wunschmaschine %s können Sie zurzeit nicht kaufen. Wir haben den Wunsch gestrichen."/>
+        <text name="hw_bank_bon_g_schulden" text="So viel auf Raten trägt Ihr Umsatz noch nicht: zurzeit gehen noch etwa %s. Es hilft: mehr anzahlen, mehr einnehmen oder laufende Schulden abbauen."/>
+        <text name="hw_bank_bon_g_schulden_null" text="So viel auf Raten trägt Ihr Umsatz noch nicht: zurzeit geht nichts mehr dazu. Es hilft: mehr einnehmen oder laufende Schulden abbauen."/>
+        <text name="hw_bank_row_zutrauen_eins" text="Erst euer laufendes Gerät abbezahlen oder mehr einnehmen, dann geht das nächste."/>
+        <text name="hw_bank_row_zutrauen_gruenderjahr" text="Im ersten Jahr geht nur eins: Darlehen oder Maschine auf Raten."/>
+        <text name="hw_bank_row_zutrauen_zweckfremd" text="Erst das restliche Bau-Darlehen verbauen oder zurückzahlen, dann geht wieder etwas auf Raten."/>
+        <text name="hw_bank_wunsch_mittel_gruenderjahr" text="das erste Jahr abwarten: bis dahin geht nur Darlehen oder Maschine auf Raten"/>
+        <text name="hw_bank_mittel_zweck" text="das restliche Bau-Darlehen verbauen oder zurückzahlen"/>
+        <text name="hw_bank_grund_zweck" text="ein Teil des Bau-Darlehens ist nicht verbaut"/>
     </texts>
 </l10n>
