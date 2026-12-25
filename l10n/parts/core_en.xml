@@ -262,5 +262,8 @@
         <text name="hw_core_fin_ok_warten" text="Bank is calculating …"/>
         <text name="hw_core_fin_abbruch" text="The purchase was not carried out because the shop window changed or the money did not arrive. The bank has paid nothing. Please apply again."/>
         <text name="hw_core_geld_reicht_nicht" text="After the next change of month your account would be %s in the red."/>
+        <!-- WUNSCH 1.2.0: die Wunschmaschine -->
+        <text name="hw_core_fin_btn_wunsch" text="Save as dream machine"/>
+        <text name="hw_core_fin_ist_wunsch" text="Is your dream machine"/>
     </texts>
 </l10n>

@@ -664,5 +664,27 @@
         <text name="hw_bank_bon_mehr" text="%s %s"/>
         <text name="hw_bank_bon_stumm" text="Mit mehr Anzahlung oder anderer Laufzeit sähe es vielleicht anders aus. Probieren kostet nichts."/>
         <text name="hw_bank_hk_stumm" text="Mit einem kleineren Betrag oder längerer Laufzeit sähe es vielleicht anders aus. Probieren kostet nichts."/>
+        <!-- WUNSCH 1.2.0: die Wunschmaschine -->
+        <text name="hw_bank_wunsch_titel" text="Wunschmaschine"/>
+        <text name="hw_bank_wunsch_zeile" text="Eure Wunschmaschine: %s, %s."/>
+        <text name="hw_bank_wunsch_bank" text="Die Bank sagt: %s."/>
+        <text name="hw_bank_wunsch_stand_weit" text="noch weit weg"/>
+        <text name="hw_bank_wunsch_stand_nah" text="bald in Reichweite"/>
+        <text name="hw_bank_wunsch_stand_geht" text="jetzt möglich"/>
+        <text name="hw_bank_wunsch_machbar" text="Anzahlung ab %s, Rate etwa %s im Monat."/>
+        <text name="hw_bank_wunsch_fehlt" text="Es fehlt nur noch das Geld für die Anzahlung: %s."/>
+        <text name="hw_bank_wunsch_hilft" text="Das hilft: %s."/>
+        <text name="hw_bank_wunsch_mittel_gross" text="mehr einnehmen oder mehr anzahlen"/>
+        <text name="hw_bank_wunsch_mittel_anzahlen" text="Geld für eine höhere Anzahlung zurücklegen"/>
+        <text name="hw_bank_wunsch_mittel_zeit" text="pünktlich zahlen und etwas Zeit vergehen lassen"/>
+        <text name="hw_bank_wunsch_btn_weg" text="Wunsch streichen"/>
+        <text name="hw_bank_wunsch_msg_gemerkt" text="%s ist jetzt eure Wunschmaschine. Die Bank sagt euch, wenn es so weit ist."/>
+        <text name="hw_bank_wunsch_msg_gestrichen" text="Die Wunschmaschine ist gestrichen."/>
+        <text name="hw_bank_wunsch_msg_nah" text="Eure Wunschmaschine %s ist bald in Reichweite."/>
+        <text name="hw_bank_wunsch_msg_geht" text="Eure Wunschmaschine %s ist jetzt machbar: Anzahlung ab %s, Rate etwa %s im Monat."/>
+        <text name="hw_bank_wunsch_msg_erfuellt" text="Wunsch erfüllt: %s steht auf dem Hof."/>
+        <text name="hw_bank_post_wunsch_nah" text="Ihre Wunschmaschine %s ist bald in Reichweite. Bleiben Sie dran."/>
+        <text name="hw_bank_post_wunsch_geht" text="Ihre Wunschmaschine %s ist jetzt machbar: Anzahlung ab %s, Rate etwa %s im Monat. Sie finden sie im Laden unter Finanzieren."/>
+        <text name="hw_bank_post_wunsch_weg" text="Ihre Wunschmaschine %s können Sie zurzeit nicht kaufen. Wir haben den Wunsch gestrichen."/>
     </texts>
 </l10n>

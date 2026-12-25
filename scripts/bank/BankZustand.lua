@@ -260,6 +260,7 @@ function B.encodeState(farmId)
     local kz = st.dispo.bewilligt and (B.basisZins() + (B.cfg("B3", "dispoAufschlag") or 0)) or 0
     return HW.codec.encode({
         v = 3, stufe = b.stufe or 1, sperre = B.akte.sperre(st), hkLuft = b.hkLuft or 0, festgeld = B.festgeldSumme(st),
+        wunsch = st.wunsch ~= nil and st.wunsch.xml or nil,
         fz = fz, fzRaten = raten, fzRest = restSumme, kauf = B.dispoKaufkraft(farmId), kz = kz,
     })
 end
@@ -276,6 +277,7 @@ function B.applyState(farmId, text)
         fz = type(data.fz) == "table" and data.fz or {},      -- uid -> { rest, name, oid }: fuer das Fenster vor dem Verkauf
         fzRaten = tonumber(data.fzRaten) or 0, fzRest = tonumber(data.fzRest) or 0,
         kauf = math.max(0, tonumber(data.kauf) or 0), kz = tonumber(data.kz) or 0,
+        wunsch = type(data.wunsch) == "string" and data.wunsch or nil,      -- Wunschmaschine (Knopf im Laden)
     }
 end
 
@@ -331,6 +333,8 @@ function B.onSave(xml, key)
         setXMLInt(xml, k .. "#score", st.score)
         B.finanz.save(xml, k .. ".fahrzeuge", st)
         B.akte.save(xml, k, st)
+        -- Wunschmaschine (BankWunsch.lua)
+        if B.wunsch ~= nil then B.wunsch.save(xml, k, st) end
         if st.gruend ~= nil then
             setXMLInt(xml, k .. ".gruender#ab", st.gruend.ab)
             setXMLInt(xml, k .. ".gruender#aktiv", st.gruend.aktiv)
@@ -423,6 +427,7 @@ function B.onLoad(xml, key, version)
             st.scoreJahr = getXMLInt(xml, k .. "#scoreJahr") or -1
             B.finanz.load(xml, k .. ".fahrzeuge", st)
             B.akte.load(xml, k, st)
+            if B.wunsch ~= nil then B.wunsch.load(xml, k, st) end      -- Wunschmaschine
             local ab = getXMLInt(xml, k .. ".gruender#ab")
             if ab ~= nil then       -- fehlt bei Hoefen aus aelteren Staenden: sie werden nie nachtraeglich Gruender
                 st.gruend = { ab = ab, aktiv = getXMLInt(xml, k .. ".gruender#aktiv") or 0,

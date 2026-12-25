@@ -664,5 +664,27 @@
         <text name="hw_bank_bon_mehr" text="%s %s"/>
         <text name="hw_bank_bon_stumm" text="With a bigger down payment or another term it might look different. Trying costs nothing."/>
         <text name="hw_bank_hk_stumm" text="With a smaller amount or a longer term it might look different. Trying costs nothing."/>
+        <!-- WUNSCH 1.2.0: die Wunschmaschine -->
+        <text name="hw_bank_wunsch_titel" text="Dream machine"/>
+        <text name="hw_bank_wunsch_zeile" text="Your dream machine: %s, %s."/>
+        <text name="hw_bank_wunsch_bank" text="The bank says: %s."/>
+        <text name="hw_bank_wunsch_stand_weit" text="still a long way off"/>
+        <text name="hw_bank_wunsch_stand_nah" text="almost within reach"/>
+        <text name="hw_bank_wunsch_stand_geht" text="possible now"/>
+        <text name="hw_bank_wunsch_machbar" text="Down payment from %s, instalment about %s a month."/>
+        <text name="hw_bank_wunsch_fehlt" text="Only the money for the down payment is missing: %s."/>
+        <text name="hw_bank_wunsch_hilft" text="What helps: %s."/>
+        <text name="hw_bank_wunsch_mittel_gross" text="earn more or pay more up front"/>
+        <text name="hw_bank_wunsch_mittel_anzahlen" text="save up for a bigger down payment"/>
+        <text name="hw_bank_wunsch_mittel_zeit" text="pay on time and let some months pass"/>
+        <text name="hw_bank_wunsch_btn_weg" text="Drop the wish"/>
+        <text name="hw_bank_wunsch_msg_gemerkt" text="%s is now your dream machine. The bank will tell you when the time has come."/>
+        <text name="hw_bank_wunsch_msg_gestrichen" text="The dream machine has been dropped."/>
+        <text name="hw_bank_wunsch_msg_nah" text="Your dream machine %s is almost within reach."/>
+        <text name="hw_bank_wunsch_msg_geht" text="Your dream machine %s is possible now: down payment from %s, instalment about %s a month."/>
+        <text name="hw_bank_wunsch_msg_erfuellt" text="Wish fulfilled: %s is on your farm."/>
+        <text name="hw_bank_post_wunsch_nah" text="Your dream machine %s is almost within reach. Keep going."/>
+        <text name="hw_bank_post_wunsch_geht" text="Your dream machine %s is possible now: down payment from %s, instalment about %s a month. You will find it in the shop under Finance."/>
+        <text name="hw_bank_post_wunsch_weg" text="You currently cannot buy your dream machine %s. We have dropped the wish."/>
     </texts>
 </l10n>

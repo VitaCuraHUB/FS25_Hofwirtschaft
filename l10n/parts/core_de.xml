@@ -262,5 +262,8 @@
         <text name="hw_core_fin_ok_warten" text="Bank rechnet …"/>
         <text name="hw_core_fin_abbruch" text="Der Kauf wurde nicht ausgelöst, weil sich das Kauffenster geändert hat oder das Geld nicht ankam. Die Bank hat nichts ausgezahlt. Stelle den Antrag bitte noch einmal."/>
         <text name="hw_core_geld_reicht_nicht" text="Nach dem nächsten Monatswechsel wäre dein Konto mit %s im Minus."/>
+        <!-- WUNSCH 1.2.0: die Wunschmaschine -->
+        <text name="hw_core_fin_btn_wunsch" text="Als Wunschmaschine merken"/>
+        <text name="hw_core_fin_ist_wunsch" text="Ist eure Wunschmaschine"/>
     </texts>
 </l10n>

@@ -117,6 +117,15 @@ HW.menu.geld = HW.money.text
 
 local function geld(n) return HW.menu.cell({ geld = n }) end
 
+-- reine Anzeige-Logik: der Knopf "Als Wunschmaschine merken" (der Anbieter liefert provider.wunsch = { aktion, ist }).
+-- Nur fuer neue Maschinen und nur, wenn die Bank ein Angebot gerechnet hat und es nicht gruen ist.
+function S.wunschKnopf(ctx, a)
+    local w = ctx.provider.wunsch
+    if w == nil or ctx.sale ~= nil or type(a) ~= "table" or a.ampel == "gruen" or type(a.rate) ~= "number" then return nil end
+    if w.ist(ctx.farmId, ctx.xml) then return { text = T("hw_core_fin_ist_wunsch"), aktiv = false } end
+    return { text = T("hw_core_fin_btn_wunsch"), aktiv = HW.menu.darf("BUY_VEHICLE") }
+end
+
 -- reine Anzeige-Logik (offline getestet): Werte der Zeilen, Antwort der Bank und Hauptknopf.
 -- a = Antwort der Vorab-Auskunft bzw. Rechnung des Anbieters; nil = Antwort fehlt noch. mitAuskunft = Bank entscheidet
 function S.zeilen(preis, monate, a, mitAuskunft)
@@ -173,7 +182,8 @@ local function createDialog()
     local cls = {}
     local mt = Class(cls, MessageDialog)
     local dlg = MessageDialog.new(nil, mt)
-    local IDS = { "hwfTitle", "hwfLabelAnz", "hwfAnz", "hwfLabelLz", "hwfLz", "hwfHint", "hwfAnswer", "hwfOk", "hwfBack" }
+    local IDS = { "hwfTitle", "hwfLabelAnz", "hwfAnz", "hwfLabelLz", "hwfLz", "hwfHint", "hwfAnswer", "hwfOk", "hwfBack",
+        "hwfSepOk", "hwfWunsch", "hwfSepWunsch" }
     for i = 1, #S.ZEILEN + S.ZUSATZ do
         IDS[#IDS + 1] = "hwfL" .. i
         IDS[#IDS + 1] = "hwfW" .. i
@@ -183,6 +193,9 @@ local function createDialog()
     function cls:onLoad()
         MessageDialog.onLoad(self)
         if self.registerControls ~= nil then self:registerControls(IDS) end
+        -- eigene Taste fuer den Wunsch-Knopf (Tastatur und Controller), sonst haette er die von "Bestaetigen"
+        local knopf = self.hwfWunsch
+        if knopf ~= nil and type(knopf.setInputAction) == "function" then pcall(knopf.setInputAction, knopf, "MENU_EXTRA_1") end
     end
 
     local function set(el, text)
@@ -220,6 +233,35 @@ local function createDialog()
         end)
         set(self.hwfOk, t.ok)
         pcall(function() if self.hwfOk.setDisabled ~= nil then self.hwfOk:setDisabled(not t.okAktiv) end end)
+        self:hwZeigenWunsch(t, a)
+    end
+
+    -- bei Rot macht der Wunsch-Knopf dem toten "Nicht moeglich" Platz (drei Knoepfe nur bei Gelb)
+    function cls:hwZeigenWunsch(t, a)
+        local wk = S.wunschKnopf(self.hwCtx, a)
+        local function sichtbar(el, an)
+            if el ~= nil and el.setVisible ~= nil then pcall(el.setVisible, el, an) end
+        end
+        sichtbar(self.hwfWunsch, wk ~= nil)
+        sichtbar(self.hwfSepWunsch, wk ~= nil)
+        local ohneOk = wk ~= nil and t.abgelehnt == true
+        sichtbar(self.hwfOk, not ohneOk)
+        sichtbar(self.hwfSepOk, not ohneOk)
+        if wk ~= nil then
+            set(self.hwfWunsch, wk.text)
+            pcall(function() if self.hwfWunsch.setDisabled ~= nil then self.hwfWunsch:setDisabled(not wk.aktiv) end end)
+        end
+        pcall(function() self.hwfBack.parent:invalidateLayout() end)
+    end
+
+    function cls:onClickWunsch()
+        local ctx = self.hwCtx
+        if ctx == nil then return end
+        local _, _, a = self:hwAngebot()
+        local wk = S.wunschKnopf(ctx, a)
+        if wk == nil or not wk.aktiv then return end
+        self:close()
+        HW.net.sendAction(ctx.provider.modul, ctx.provider.wunsch.aktion, { xml = ctx.xml, cfg = ctx.cfg or {}, preis = ctx.preis })
     end
 
     -- nach jeder Aenderung der Wahl: mit Vorab-Auskunft den Server fragen (die Antwort traegt dieselbe Nummer)

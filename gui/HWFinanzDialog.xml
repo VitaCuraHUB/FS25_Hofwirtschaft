@@ -54,7 +54,9 @@
 
         <BoxLayout profile="fs25_dialogButtonBox">
             <Button profile="buttonOK" id="hwfOk" text="$l10n_button_ok" onClick="onClickOk"/>
-            <Bitmap profile="fs25_dialogButtonBoxSeparator"/>
+            <Bitmap profile="fs25_dialogButtonBoxSeparator" id="hwfSepOk"/>
+            <Button profile="buttonOK" id="hwfWunsch" inputAction="MENU_EXTRA_1" text="" visible="false" onClick="onClickWunsch"/>
+            <Bitmap profile="fs25_dialogButtonBoxSeparator" id="hwfSepWunsch" visible="false"/>
             <Button profile="buttonBack" id="hwfBack" text="$l10n_button_back" onClick="onClickBack"/>
         </BoxLayout>
     </GuiElement>
