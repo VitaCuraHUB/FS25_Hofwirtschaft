@@ -44,13 +44,13 @@ local function isOwned(vehicle)
     return true
 end
 
--- eigene (gekaufte, nicht geleaste) Fahrzeuge eines Hofs. Vorschau-Fahrzeuge haben farm=0 und fallen heraus.
+-- eigene (gekaufte, nicht geleaste) Fahrzeuge eines Hofs, ohne Paletten und BigBags. Vorschau-Fahrzeuge haben farm=0 und fallen heraus.
 function G.fahrzeuge(farmId)
     local list = {}
     local sys = g_currentMission ~= nil and g_currentMission.vehicleSystem or nil
     if sys == nil or type(sys.vehicles) ~= "table" then return list end
     for _, v in pairs(sys.vehicles) do
-        if type(v) == "table" and v.ownerFarmId == farmId and isOwned(v) then
+        if type(v) == "table" and v.ownerFarmId == farmId and isOwned(v) and not HW.vehicles.istPalette(v) then
             list[#list + 1] = v
         end
     end

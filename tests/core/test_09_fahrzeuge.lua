@@ -42,6 +42,11 @@ do
     T.eq(#bought, n, "Sammelartikel ist kein Fahrzeugkauf")
     T.ok(#zu == 1 and zu[1][1] == 2 and zu[1][2] == 2160, "Sammelartikel zaehlt als Zukauf")
 end
+-- Maschinen, die nur "Pallet" im Typ- oder Mod-Namen haben, sind keine Paletten
+for typ, soll in pairs({ pallet = true, bigBag = true, treeSaplingPallet = true, multipleItemPurchase = true, attachableCombinePalletFiller = false,
+    ["FS25_TelehandlerPalletFork.dynamicMountAttacherForks"] = false, ["FS25_X.pallet"] = true, tractor = false }) do
+    T.eq(HW.vehicles.istPalette({ typeName = typ }), soll, "Palette oder Maschine: " .. typ)
+end
 -- Buendel mit Listenpreisen (Tieflader 106.000 und Zugkopf 0): der Zugkopf darf nicht die Haelfte bekommen
 do
     local data = BuyVehicleData.new()

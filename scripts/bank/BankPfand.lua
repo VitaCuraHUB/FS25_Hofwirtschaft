@@ -299,7 +299,10 @@ function D.insolvenz(farmId, st, d)
             local palette = false
             pcall(function() palette = HW.vehicles.istPalette(v) == true end)
             if palette then
-                paletten[#paletten + 1] = v
+                -- Ware aus einem laufenden Auftrag gehoert dem Hof nicht
+                if VehiclePropertyState == nil or v.propertyState == nil or v.propertyState == VehiclePropertyState.OWNED then
+                    paletten[#paletten + 1] = v
+                end
             elseif HW.vehicles.verwertbar(v) then
                 if HW.vehicles.inUse(v) then return false end       -- naechsten Monat noch einmal
                 eigene[#eigene + 1] = v

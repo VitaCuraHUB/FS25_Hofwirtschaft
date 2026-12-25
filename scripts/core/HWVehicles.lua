@@ -97,11 +97,14 @@ end
 
 -- Palette, Ballen oder BigBag? (werden ueber dieselbe BuyVehicleData gekauft, sind aber keine Fahrzeuge). Im Laden steht dafuer
 -- meist ein Sammelartikel (Typ multipleItemPurchase), der die gewaehlte Zahl Paletten absetzt und dann verschwindet
+-- Der Typname wird genau verglichen: "attachableCombinePalletFiller" (Dewulf GCCI, Grundspiel) ist eine Maschine, und bei Mods steht
+-- der Mod-Name davor ("FS25_TelehandlerPalletFork.gabel").
+local PALETTEN_TYPEN = { pallet = true, bigbag = true, treesaplingpallet = true, multipleitempurchase = true }
 function V.istPalette(vehicle)
     if type(vehicle) ~= "table" then return false end
     if vehicle.isPallet == true or vehicle.spec_pallet ~= nil or vehicle.spec_bigBag ~= nil or vehicle.spec_multipleItemPurchase ~= nil then return true end
     local typ = type(vehicle.typeName) == "string" and string.lower(vehicle.typeName) or ""
-    return string.find(typ, "pallet", 1, true) ~= nil or string.find(typ, "bigbag", 1, true) ~= nil or string.find(typ, "multipleitempurchase", 1, true) ~= nil
+    return PALETTEN_TYPEN[string.match(typ, "([^%.]*)$")] == true
 end
 
 local function keinFahrzeugArtikel(item)
