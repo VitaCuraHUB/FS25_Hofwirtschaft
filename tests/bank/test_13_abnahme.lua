@@ -195,7 +195,8 @@ do
     r = trecker(40, 70, 0.5, 0.7)
     ist(r, "gegen", 50, 60, "Hausbank: guter Kunde bekommt das Gegenangebot (50 %)"); T.eq(r.kulanz, true, "Hausbank: das Angebot selbst ist Kulanz")
     r = pruefe{ preis = 170000, pct = 20, monate = 60, stufe = 2, n = 50, H = H, umsatz = 360000, z2 = 0.7 }
-    ist(r, "nein", nil, nil, "Hausbank: neuer Kunde, schlechter Tag - die Bank nennt kein Gegenangebot"); T.eq(r.stumm, true, "Hausbank: es gaebe eines")
+    -- 1.2.0 Nachbesserung: gibt es ein Gegenangebot, nennt die Bank es immer (der Zufall wirkt nur noch bei der Kulanz)
+    ist(r, "gegen", 40, 60, "Hausbank: auch der neue Kunde bekommt an jedem Tag das Gegenangebot"); T.eq(r.stumm, false, "Hausbank: nie stumm")
     r = pruefe{ preis = 170000, pct = 40, monate = 60, stufe = 2, n = 50, H = H, umsatz = 360000, z2 = 0.7 }
     ist(r, "zusage", 40, 60, "Hausbank: wer es selbst herausfindet, bekommt die Zusage trotzdem")
     -- innerhalb der Grenze gibt es nie ein zufaelliges Nein

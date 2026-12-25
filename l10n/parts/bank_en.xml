@@ -233,7 +233,7 @@
         <text name="hw_bank_row_stufe_1" text="Reminder from the bank: %s outstanding. Settle before the month ends and there are no consequences."/>
         <text name="hw_bank_row_stufe_2" text="Dunning notice: %s outstanding. No new business until that is settled."/>
         <text name="hw_bank_row_stufe_3" text="Final warning: %s outstanding. Next the bank terminates."/>
-        <text name="hw_bank_row_stufe_4" text="Agreement terminated: %s outstanding. The bank collects vehicles."/>
+        <text name="hw_bank_row_stufe_4" text="Terminated: %s outstanding. Please bring the account back into credit."/>
         <text name="hw_bank_row_stufe_5" text="Garnishment: %s outstanding. The bank withholds part of your income."/>
         <text name="hw_bank_titel_post" text="Bank mail"/>
         <text name="hw_bank_text_post" text="Letters from the bank, newest first. They wait here even if you were offline."/>
@@ -691,5 +691,13 @@
         <text name="hw_bank_post_wunsch_nah" text="Your dream machine %s is almost within reach. Keep going."/>
         <text name="hw_bank_post_wunsch_geht" text="Your dream machine %s is possible now: down payment from %s, instalment about %s a month. You will find it in the shop under Finance."/>
         <text name="hw_bank_post_wunsch_weg" text="You currently cannot buy your dream machine %s. We have dropped the wish."/>
+        <text name="hw_bank_bon_g_schulden" text="Your turnover does not carry that much on instalments yet: about %s is still possible right now. It helps to pay more down, to earn more or to pay down current debt."/>
+        <text name="hw_bank_bon_g_schulden_null" text="Your turnover does not carry that much on instalments yet: nothing more is possible right now. It helps to earn more or to pay down current debt."/>
+        <text name="hw_bank_row_zutrauen_eins" text="Pay off your current machine or earn more first, then the next one is possible."/>
+        <text name="hw_bank_row_zutrauen_gruenderjahr" text="In the first year only one works: a loan or a machine on instalments."/>
+        <text name="hw_bank_row_zutrauen_zweckfremd" text="Spend or pay back the rest of your building loan first, then instalments are possible again."/>
+        <text name="hw_bank_wunsch_mittel_gruenderjahr" text="wait out the first year: until then only a loan or a machine on instalments"/>
+        <text name="hw_bank_mittel_zweck" text="spend or pay back the rest of the building loan"/>
+        <text name="hw_bank_grund_zweck" text="part of the building loan has not been spent"/>
     </texts>
 </l10n>

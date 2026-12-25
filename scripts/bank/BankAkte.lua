@@ -16,12 +16,15 @@
 --   kosten, kostenSeit monat -> laufende Betriebskosten; erster Monat, ab dem sie bekannt sind (0 = noch nicht)
 --   ware, zuschuss     monat -> zugekaufte Handelsware / Bau-Zuschuesse (zaehlen nicht zum Umsatz)
 --   sach, auftrag      monat -> Lohn als Fahrzeug (ohne Buchung) / Einnahmen aus Auftraegen
+--   kostenLang         Monate, seit denen die Kosten ueber den Einnahmen liegen (0 = nicht; beginnt bei 12)
+--   ruht               aktive Monate, die keine Alterspunkte bringen (ein Jahr lang keine Einnahme)
+--   schwach            dauernd im Minus oder mehr ausgegeben als eingenommen: fuer die Deckel eine Stufe tiefer
 --   zutrauen, zutrauenAlt, sprossen   so weit geht die Bank bei einem Neugeraet mit; zuletzt gemeldet; monat je Sprosse
 --   nReihe             monat -> Punkte (fuer die Tendenz)
 --   tendenz            "steigt" | "haelt" | "faellt"
 --   beendet            Liste { betrag, raten, monat } sauber beendeter Finanzierungen
 --   gutschrift         Punkte aus dem alten Punktwert (Uebernahme)
---   eintraege          Liste { art = "k" | "r", gewicht, frist, t (nil = offen), gefangen }
+--   eintraege          Liste { art = "k" | "r" | "p" | "z" (Zweckbindung), gewicht, frist, t (nil = offen), gefangen }
 --   vertraege, ausweg  Listen der Monate neuer Vertraege / kleiner Geschaefte
 --   tier               monat -> Tierkaeufe (werden von den Einnahmen abgezogen)
 --   konto              monat -> 0 | 1 (im Minus) | 2 (im Minus jenseits des Dispos), nur aktive Monate
@@ -94,7 +97,7 @@ function A.neu()
     return { v = 1, saat = 0, alter = 0, aktiv = false, serie = 0, n = 50, zaehler = 0, abZaehler = 0, nReihe = {}, tendenz = "haelt",
         beendet = {}, gutschrift = 0, eintraege = {}, vertraege = {}, ausweg = {}, tier = {}, konto = {}, fg = {}, hk = {},
         saetze = {}, hkLuft = 0, hkStatus = "zu", glatt = {}, kosten = {}, kostenSeit = 0, ware = {}, zuschuss = {},
-        sach = {}, auftrag = {}, sprossen = {} }
+        sach = {}, auftrag = {}, sprossen = {}, kostenLang = 0, ruht = 0 }
 end
 
 -- Kennung fuer den festen Zufall eines Hofs: aus der Laufzeit des Spiels und der Tageszeit im Spiel (einmal, beim
@@ -414,13 +417,16 @@ function A.lage(farmId, st, mgr, monat)
     local kqKosten, kqEin = nil, nil
     if kostenMonate >= p.kostenAbMonaten then kqKosten, kqEin = kosten, math.max(1, kostenEin) end
     -- DARLEHEN 1.2.0: alle Schulden des Hofs (Hofkredite, Finanzierungen, Startpaket, Restschuldplaene)
-    local schulden, maschSchulden = hkRest, 0
+    -- nicht verbautes Bau-Darlehen nach Ablauf der Frist zaehlt wie eine Maschine auf Raten
+    local zweckfremd = B.hk ~= nil and B.hk.zweckfremd(farmId, st) or 0
+    local schulden, maschSchulden = hkRest, zweckfremd
     for _, f in ipairs(st.fz or {}) do
         schulden = schulden + (f.rest or 0)
         if (f.gr or 0) == 0 then maschSchulden = maschSchulden + (f.rest or 0) end
     end
     return {
         H = H, hkRest = hkRest, hkNeuRest = hkNeuRest, hkAnzahl = hkAnzahl, vertraege = vertraege, maschinen = maschinen, schulden = schulden, maschSchulden = maschSchulden,
+        zweckfremd = zweckfremd,
         R = Q.ruecklage(heute, summe / 6, p), fgRoh = math.min(heute, summe / 6),
         dispo = (B.an("B3") and st.dispo.bewilligt) and (st.dispo.rahmen or 0) or 0,
         umsatz = umsatz, umsatzAlt = umsatzAlt, vorjahr = vorjahr, hoch = hoch,
@@ -491,15 +497,23 @@ local function ruf(name, ...)
 end
 
 -- Zutrauen: hoechste Sprosse der Leiter, fuer die die Bank eine normale Zusage gaebe (Neugeraet, Wert 85 %, Anzahlung
--- 30 % oder die Mindestanzahlung der Stufe, laengste Laufzeit, ohne Kulanz). 0 = nur ein kleines Geraet; nil = keine
--- Aussage (neues Geschaeft abgeschaltet, oder es laeuft schon die eine Maschine der Fruehphase).
+-- 30 % oder die Mindestanzahlung der Stufe, laengste Laufzeit, ohne Kulanz). Geprueft wie im Kauffenster, mit den
+-- Schulden-Deckeln. 0 = nur ein kleines Geraet; nil = keine Aussage (neues Geschaeft abgeschaltet); unter 0 = zurzeit
+-- nennt die Bank keinen Preis, der Wert sagt warum (A.ZUTRAUEN).
+A.ZUTRAUEN = { eins = -1, gruenderjahr = -2, zweckfremd = -3 }
 function A.zutrauen(farmId, st, mgr, b, l, p)
     if not B.an("B9") or B.finanz == nil then return nil end
     if A.sperre(st) then return 0 end
-    if B.gruender ~= nil then p = B.gruender.fuerMaschinen(farmId, st, p) end
+    if (l.zweckfremd or 0) > 0 then return A.ZUTRAUEN.zweckfremd end
+    if B.gruender ~= nil then
+        if B.gruender.nurEins(farmId, st, "fz", p) then return A.ZUTRAUEN.gruenderjahr end
+        p = B.gruender.fuerMaschinen(farmId, st, p)
+    end
     local q = l.q
-    if (l.maschinen or 0) >= 1 and Q.deckelMax(l.umsatz, q, p) ~= nil and not p.mehrereMaschinen then return nil end
     local stufe = b.stufe or 1
+    if stufe >= 1 and (l.maschinen or 0) >= 1 and Q.deckelMax(l.umsatz, q, p) ~= nil and not p.mehrereMaschinen then
+        return A.ZUTRAUEN.eins
+    end
     local pct = math.max(30, p.anzMin[stufe + 1])
     local monate = Q.laufzeitMax(stufe, false, p)
     local wertAnteil = B.cfg("B6", "bon_wertAnnahme") or 85
@@ -511,6 +525,7 @@ function A.zutrauen(farmId, st, mgr, b, l, p)
             stufe = stufe, n = b.n, sperre = false, mahnStufe = st.mahn ~= nil and st.mahn.stufe or 0,
             auswegZahl = p.auswegJahr, basisZins = B.basisZins(mgr) or 3.5,
             H = l.H, vertraege = l.vertraege, maschinen = l.maschinen, R = l.R, dispo = l.dispo, umsatz = l.umsatz, q = q,
+            schulden = l.schulden, maschSchulden = l.maschSchulden, deckelStufe = A.deckelStufe(b),
             z1 = 0, z2 = 1, anzahlungen = {}, laufzeiten = {},
         }, p)
         if r.art == "zusage" and not r.ausweg and not r.kulanz then return preis end
@@ -521,7 +536,7 @@ end
 -- Stufe fuer die Schulden-Deckel: wer dauernd im Minus ist oder mehr ausgibt als einnimmt, gilt dort eine Stufe tiefer
 function A.deckelStufe(b)
     local s = b.stufe or 1
-    if s > 1 and (b.deckelGrund == "konto" or b.deckelGrund == "kosten") then s = s - 1 end
+    if s > 1 and b.schwach then s = s - 1 end
     return s
 end
 
@@ -541,7 +556,7 @@ function A.rechne(farmId, st, mgr, monat, wechsel)
         if hkAlt == nil and b.hk[m] ~= nil then hkAlt = b.hk[m] end
     end
     local akte = {
-        alter = b.alter, serie = b.serie, beendet = b.beendet, gutschrift = b.gutschrift, eintraege = b.eintraege,
+        alter = b.alter, alterPunkte = math.max(0, b.alter - (b.ruht or 0)), serie = b.serie, beendet = b.beendet, gutschrift = b.gutschrift, eintraege = b.eintraege,
         umsatz = l.umsatz, umsatzAlt = l.vorjahr, vorjahrOffen = l.vorjahr == nil, hoch = l.hoch, q = l.q,
         kosten = l.kosten, kostenEin = l.kostenEin, kostenMonate = l.kostenMonate, kontoMinus = minus, kontoUeber = ueber,
         neueVertraege = #liste(b.vertraege, monat - 11), ruecklageRoh = l.fgRoh, raten = l.H + raten,
@@ -555,9 +570,12 @@ function A.rechne(farmId, st, mgr, monat, wechsel)
         n = 50
     end
     local roh, deckelGrund = Q.noteRoh(n, b.alter, beendetZahl(b, p), p,
-        { umsatz = l.umsatz, stufe = b.stufe, kontoMinus = minus, kostenUeber = Q.kostenUeber(akte) })
+        { umsatz = l.umsatz, stufe = b.stufe, kontoMinus = minus, kostenUeber = Q.kostenUeber(akte),
+            kostenLang = (b.kostenLang or 0) >= p.kostenLang })
     if not B.an("B6") then n, roh, deckelGrund = 50, 2, nil end        -- Einstufung abgeschaltet: jeder Hof gilt als "solide"
     b.deckelGrund = deckelGrund
+    -- unabhaengig davon, ob der Noten-Deckel gegriffen hat (sonst wuerde nur der bessere Hof bestraft)
+    b.schwach = B.an("B6") and (minus >= p.kontoSperre or Q.kostenUeber(akte)) or nil
     -- nach einem Abstieg wegen zu wenig Einnahmen erst wieder hoch, wenn sie auch wieder steigen
     if b.tal ~= nil then
         if wechsel then b.tal.umsatz = math.min(b.tal.umsatz, l.umsatz) end
@@ -619,8 +637,10 @@ function A.rechne(farmId, st, mgr, monat, wechsel)
     b.hkStatus = Q.hofkreditStatus(b.hkLuft, ue)
     -- DARLEHEN 1.2.0: ist der Gesamtschulden-Deckel voll, ist auch kein Spielraum da
     if Q.schuldenPlatz(l.umsatz, A.deckelStufe(b), l.schulden, p, B.gruender.boden(farmId, st, p), l.R) < p.hkMin then b.hkStatus = "zu" end
+    -- zweckfremdes Geld offen: auch kein neues Darlehen und kein Aufstocken
+    if (l.zweckfremd or 0) > 0 then b.hkLuft, b.hkStatus = 0, "zu" end
     b.zutrauen = A.zutrauen(farmId, st, mgr, b, l, p)
-    if wechsel and b.zutrauen ~= nil then
+    if wechsel and b.zutrauen ~= nil and b.zutrauen >= 0 then      -- ohne Preis (unter 0) gibt es keinen Brief
         local neu = b.zutrauen
         if b.zutrauenAlt == nil then
             b.zutrauenAlt = neu
@@ -789,13 +809,24 @@ function A.monat(farmId, st, mgr, monat, aktiv)
             st.gruend.aktiv = st.gruend.aktiv + 1
             pcall(B.gruender.erinnern, farmId, st)
         end
+        -- ein Jahr ohne jede Einnahme: die Alterspunkte wachsen nicht weiter
+        if b.alter > 12 and A.netto(b, A.reihe(st), monat - 12, monat - 1) <= 0 then b.ruht = (b.ruht or 0) + 1 end
+        -- Kosten ueber den Einnahmen: seit wann? (Die erste Feststellung deckt schon zwoelf Monate ab.)
+        if Q.kostenUeber(l) then
+            b.kostenLang = (b.kostenLang or 0) == 0 and 12 or math.min(999, b.kostenLang + 1)
+        else
+            b.kostenLang = 0
+        end
         local rueckstand = A.sperre(st)
         if (l.H > 0 or #(st.fz or {}) > 0) and not rueckstand then b.serie = b.serie + 1 end
         -- Eintraege: offen, solange der Verzug besteht; danach verblassen sie mit jedem aktiven Monat
         local bleibt = {}
         for _, e in ipairs(b.eintraege) do
             if e.t == nil then
-                if not rueckstand then
+                if e.art == "z" then
+                    -- Zweckbindung: verblasst erst, wenn das Geld verbaut oder zurueckgezahlt ist
+                    if (l.zweckfremd or 0) <= 0 then e.t = 0 end
+                elseif not rueckstand then
                     e.t = 0
                     -- schnell wieder ausgeglichen: die Kuendigung verblasst frueher
                     local p = A.p()

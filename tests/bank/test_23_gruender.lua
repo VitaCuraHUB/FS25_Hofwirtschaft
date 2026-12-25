@@ -143,7 +143,8 @@ for preis = 60000, 400000, 10000 do
     local x = frage(preis, 20, 48)
     if x.stumm then stumm = true end
 end
-T.ok(stumm, "Gegenprobe: ein alter Hof kann stumm abgelehnt werden")
+-- 1.2.0 Nachbesserung: auch ein alter Hof wird nicht mehr stumm abgelehnt (gegenBasis 100)
+T.ok(not stumm, "auch ein alter Hof bekommt das Gegenangebot genannt")
 
 -- ------------------------------------------------------------------ Ende: 12 aktive bzw. 24 Spielmonate
 setup()

@@ -127,7 +127,7 @@ T.eq(K.offen(st.kredite[offene()[1].id].bind), 0, "alles verbaut")
 conn.sent = {}
 T.ok(not aktion("fz_antrag", { xml = XML, anzahlung = 10, monate = 48 }), "danach keine 200.000er Maschine mehr auf Raten")
 local g1 = Bank.grund(conn)
-T.eq(g1, "hw_bankv_hk_g_schulden", "Grund: Schulden tragen nicht mehr")
+T.eq(g1, "hw_bank_bon_g_schulden", "Grund: Schulden tragen nicht mehr")
 T.eq(#(st.fz or {}), 0, "kein Vertrag")
 T.ok(not string.find(g_i18n:getText(g1, HW.modName), "Missing", 1, true), "Text vorhanden")
 -- ohne das Darlehen ginge dieselbe Maschine
@@ -244,7 +244,8 @@ vorher = loan.restAmount
 monate(2, 37500)
 T.ok(vorher - loan.restAmount < 10000, "nicht ein zweites Mal")
 
--- Konto reicht nicht: Eintrag in der Akte, der Rest bleibt Darlehen
+-- Konto reicht nicht: Eintrag in der Akte; 1.2.0 Nachbesserung: die Bank holt Monat fuer Monat weiter, der Eintrag
+-- bleibt offen, bis alles verbaut oder zurueck ist, und verblasst erst dann
 setup(37500, 3, 100000)
 T.ok(nimm(1, 200000, 10), "Darlehen")
 loan = offene()[1]; kr = st.kredite[loan.id]
@@ -253,16 +254,28 @@ f1.money = 20000
 monate(1, 0)
 T.ok(brief("hw_bankv_hk_bind_anders") ~= nil, "Brief: anders verwendet")
 local eintrag = st.bon.eintraege[1]
-T.ok(eintrag ~= nil and eintrag.art == "z" and eintrag.gewicht == 6 and eintrag.frist == 12, "Eintrag in der Akte")
-T.ok(loan.restAmount > 0 and f1.money >= -1, "Rest bleibt Darlehen, Konto nicht ins Minus gezogen: " .. f1.money)
+T.ok(eintrag ~= nil and eintrag.art == "z" and eintrag.gewicht == 15 and eintrag.frist == 12 and eintrag.t == nil, "offener Eintrag in der Akte")
+T.ok(loan.restAmount > 0 and f1.money >= 0, "Rest bleibt Darlehen, Konto nicht ins Minus gezogen: " .. f1.money)
 local akte = false
 B.akte.auffrischen(1)
 for _, key in ipairs(st.bon.saetze) do if key == "hw_bankv_akte_zweckbindung" then akte = true end end
 T.ok(akte, "Satz in der Akte: Geld anders verwendet")
-monate(3, 37500)
+for _ = 1, 15 do
+    f1.money = 0
+    Stub.nextMonth(1)
+end
 T.eq(#st.bon.eintraege, 1, "nur ein Eintrag je Darlehen")
-monate(12, 37500)
-T.eq(#st.bon.eintraege, 0, "verblasst nach 12 Monaten")
+T.ok(st.bon.eintraege[1].t == nil, "auch nach ueber einem Jahr nicht verblasst")
+T.ok(not kr.bind.ende and kr.bind.fremd, "die Bindung laeuft weiter")
+local offenVorher = K.offen(kr.bind)
+monate(1, 37500)
+T.ok(K.offen(kr.bind) < offenVorher, "was aufs Konto kommt, holt die Bank")
+monate(8, 37500)
+T.ok(loan.paidOff, "alles zurueck, das Darlehen ist getilgt")
+T.ok(brief("hw_bankv_hk_bind_erledigt") ~= nil, "Brief: erledigt")
+T.ok(not kr.bind.fremd, "nicht mehr offen")
+monate(13, 37500)
+T.eq(#st.bon.eintraege, 0, "verblasst 12 Monate nach dem Ausgleich")
 
 -- Verkauf im ersten Jahr zaehlt zurueck, danach nicht mehr
 setup(37500, 3, 100000)

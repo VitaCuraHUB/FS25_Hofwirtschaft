@@ -188,10 +188,11 @@ end
 -- ------------------------------------------------------------------ der wichtigste Punkt
 
 -- Was bringt den Hof jetzt am weitesten? Immer nur ein Punkt (Menue "Das bringt euch weiter" und Briefe).
--- rueckstand, konto, einnahmen, sinkt, kosten, finanzierung, festgeld, weiter
+-- rueckstand, zweck, konto, einnahmen, sinkt, kosten, finanzierung, festgeld, weiter
 function P.punkt(farmId, st)
     local b = st.bon or {}
     if B.akte.sperre(st) or B.verzug.rueckSumme(st) > 0 or B.verzug.stufe(st) > 0 then return "rueckstand" end
+    if B.hk ~= nil and B.hk.zweckfremd(farmId, st) > 0 then return "zweck" end
     local hat = {}
     for _, key in ipairs(b.saetze or {}) do hat[key] = true end
     if B.kontostand(farmId) < 0 or hat.hw_bank_akte_konto then return "konto" end

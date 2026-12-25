@@ -58,6 +58,7 @@ B.darlehen.neuerVertrag(st, 1, "Startpaket", 150000, 500, 1500, 120, 0, "", "")
 local mit = B.akte.lage(1, st, Bank.mgr(), HW.month())
 T.eq(mit.schulden - ohne.schulden, 150000, "Startpaket in den Gesamtschulden"); T.eq(mit.maschSchulden, ohne.maschSchulden, "aber keine Maschine")
 -- dauernd im Minus oder zu hohe Kosten: fuer die Deckel eine Stufe tiefer
-T.eq(B.akte.deckelStufe({ stufe = 3 }), 3, "ohne Anlass die Einstufung"); T.eq(B.akte.deckelStufe({ stufe = 3, deckelGrund = "konto" }), 2, "Konto dauernd im Minus")
-T.eq(B.akte.deckelStufe({ stufe = 2, deckelGrund = "kosten" }), 1, "Kosten zu hoch"); T.eq(B.akte.deckelStufe({ stufe = 1, deckelGrund = "konto" }), 1, "nie unter vorsichtig")
+-- 1.2.0 Nachbesserung: es zaehlt die Lage (b.schwach), nicht ob der Noten-Deckel gegriffen hat
+T.eq(B.akte.deckelStufe({ stufe = 3 }), 3, "ohne Anlass die Einstufung"); T.eq(B.akte.deckelStufe({ stufe = 3, schwach = true }), 2, "Minus oder Kosten")
+T.eq(B.akte.deckelStufe({ stufe = 2, schwach = true }), 1, "auch bei solide"); T.eq(B.akte.deckelStufe({ stufe = 1, schwach = true }), 1, "nie unter vorsichtig")
 T.eq(B.akte.deckelStufe({ stufe = 3, deckelGrund = "einnahmen" }), 3, "kleiner Umsatz: der Deckel haengt schon am Umsatz")

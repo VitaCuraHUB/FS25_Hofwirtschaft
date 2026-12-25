@@ -59,7 +59,7 @@
         <text name="hw_bankv_folge_hk_linie_zu" text="%s werden vom Konto abgebucht, dann schließt die Bank die Kreditlinie."/>
         <text name="hw_bankv_hk_text" text="Neue Kredite für den Hof nimmst du hier auf: Antrag stellen, Angebot ansehen, annehmen. Zusätzlich zurückzahlen kostet nichts. Aufnehmen kann nur der Hofleiter."/>
         <text name="hw_bankv_hk_neu" text="Neuer Hofkredit"/>
-        <text name="hw_bankv_hk_neu_text" text="Ein Hof hat nur ein Darlehen zur Zeit: für Bauen und Land oder für Betriebsmittel (Maschinen finanzierst du im Kauffenster). Für Bauen und Land bringst du einen Teil selbst mit und steckst das Geld in wenigen Monaten in Gebäude oder Land. Nach einem Jahr kannst du aufstocken: Das neue Darlehen löst das alte ab, aufs Konto kommt nur der Unterschied. Nichts wird gebucht, bevor du annimmst."/>
+        <text name="hw_bankv_hk_neu_text" text="Ein Hof hat nur ein Darlehen zur Zeit: für Bauen und Land oder für Betriebsmittel (Maschinen finanziert ihr im Kauffenster). Für Bauen und Land bringt ihr einen Teil selbst mit und steckt das Geld in wenigen Monaten in Gebäude oder Land. Nach einem Jahr könnt ihr aufstocken: Das neue Darlehen löst das alte ab, aufs Konto kommt nur der Unterschied. Nichts wird gebucht, bevor ihr annehmt."/>
         <text name="hw_bankv_hk_row_spielraum" text="Spielraum für einen Hofkredit"/>
         <text name="hw_bankv_hk_zu_grund" text="Einnahmen, Schulden und laufende Raten lassen gerade nichts Weiteres zu – es hilft, Schulden abzubauen oder höhere Erträge zu zeigen."/>
         <text name="hw_bankv_hk_btn_antrag" text="Hofkredit beantragen"/>
@@ -160,12 +160,17 @@
         <text name="hw_bankv_hk_bind_erinnerung_kurz" text="Darlehen: noch %s zu verbauen (%d Monate)"/>
         <text name="hw_bankv_hk_bind_zurueck" text="Sie haben das Darlehen nicht ganz verbaut. Wie besprochen haben wir %s ohne Gebühr als Sondertilgung vom Konto geholt."/>
         <text name="hw_bankv_hk_bind_zurueck_kurz" text="Darlehen: %s nicht verbaut, zurückgeholt"/>
-        <text name="hw_bankv_hk_bind_anders" text="%s aus Ihrem Darlehen sind nicht in Gebäude oder Land geflossen. Zurückholen konnten wir %s, die übrigen %s bleiben Darlehen. Das steht jetzt in Ihrer Akte."/>
+        <text name="hw_bankv_hk_bind_anders" text="%s aus Ihrem Darlehen sind nicht in Gebäude oder Land geflossen. Zurückholen konnten wir %s, noch offen sind %s. Den Rest holen wir Monat für Monat vom Konto. Bis dahin gibt es weder Maschinen auf Raten noch ein neues Darlehen. Es hilft: verbauen oder zurückzahlen. Das steht jetzt in Ihrer Akte."/>
         <text name="hw_bankv_hk_bind_anders_kurz" text="Darlehen anders verwendet: Eintrag in der Akte"/>
         <text name="hw_bankv_hk_g_viele" text="Ein Hof bekommt bei uns nur ein Darlehen zur Zeit. Es hilft: die alten Verträge erst zurückzahlen (eine Kreditlinie auch schließen)."/>
         <text name="hw_bankv_hk_g_frueh" text="Ihr Darlehen ist noch kein Jahr alt. Es hilft: bis dahin warten, dann können Sie aufstocken."/>
         <text name="hw_bankv_hk_g_aufstocken" text="Beim Aufstocken muss der neue Betrag deutlich über dem Rest Ihres Darlehens liegen. Es hilft: einen höheren Betrag wählen."/>
-        <text name="hw_bankv_hk_g_schulden" text="Mehr Schulden trägt Ihr Umsatz noch nicht. Es hilft: Schulden abbauen, mehr einnehmen oder Rücklagen als Festgeld bei uns anlegen."/>
+        <text name="hw_bankv_hk_g_schulden" text="Mehr Schulden trägt Ihr Umsatz noch nicht: zurzeit gehen noch etwa %s. Es hilft: Schulden abbauen, mehr einnehmen oder Rücklagen als Festgeld bei uns anlegen."/>
+        <text name="hw_bankv_hk_g_schulden_null" text="Mehr Schulden trägt Ihr Umsatz noch nicht: zurzeit geht nichts mehr dazu. Es hilft: Schulden abbauen, mehr einnehmen oder Rücklagen als Festgeld bei uns anlegen."/>
+        <text name="hw_bankv_hk_g_zweckfremd" text="Von Ihrem Bau-Darlehen sind noch %s nicht verbaut. Erst verbauen oder zurückzahlen."/>
+        <text name="hw_bankv_hk_bind_erledigt" text="Ihr Bau-Darlehen ist jetzt verbaut oder zurückgezahlt. Damit ist die Sache erledigt, der Eintrag in Ihrer Akte verblasst."/>
+        <text name="hw_bankv_hk_bind_erledigt_kurz" text="Bau-Darlehen erledigt"/>
+        <text name="hw_bankv_hk_row_zweckfremd" text="Erst verbauen oder zurückzahlen"/>
         <text name="hw_bankv_hk_g_umsatz" text="Ihr Hof nimmt für ein so großes Darlehen noch zu wenig ein. Es hilft: erst mehr verdienen oder einen kleineren Betrag wählen."/>
         <text name="hw_bankv_hk_g_vorsichtig" text="So viel geben wir Ihnen im Moment noch nicht. Es hilft: klein anfangen und einige Monate pünktlich zahlen."/>
         <text name="hw_bankv_hk_g_betrieb" text="Für Betriebsmittel ist das mehr, als Ihr Hof in kurzer Zeit wieder einnimmt. Es hilft: einen kleineren Betrag wählen."/>

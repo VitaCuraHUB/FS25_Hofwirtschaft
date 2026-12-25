@@ -183,11 +183,12 @@ do
     s, z = Q.noteSchritt(nil, 3, nil, 4, p); T.eq(s, 3, "erster Lauf: sofort")
     -- K2/K3/K6 Deckel nach oben
     local x, g = Q.noteRoh(90, 30, 1, p, { umsatz = 0 }); T.eq(x, 1, "ohne Einnahmen nie ueber vorsichtig"); T.eq(g, "einnahmen", "Grund")
-    T.eq(Q.noteRoh(90, 30, 1, p, { umsatz = 48000 }), 2, "ab 48.000 im Jahr solide")
-    T.eq(Q.noteRoh(90, 30, 1, p, { umsatz = 84000 }), 3, "ab 84.000 gut")
+    -- 1.2.0 Nachbesserung (Stufen verdienen): solide ab 60.000, gut ab 150.000
+    T.eq(Q.noteRoh(90, 30, 1, p, { umsatz = 60000 }), 2, "ab 60.000 im Jahr solide")
+    T.eq(Q.noteRoh(90, 30, 1, p, { umsatz = 150000 }), 3, "ab 150.000 gut")
     T.eq(Q.noteRoh(90, 30, 1, p, { umsatz = 400000 }), 4, "ab 400.000 im Jahr ausgezeichnet")
-    T.eq(Q.noteRoh(90, 30, 1, p, { umsatz = 76000, stufe = 3 }), 3, "wer gut ist, darf 10 % darunter")
-    T.eq(Q.noteRoh(90, 30, 1, p, { umsatz = 75000, stufe = 3 }), 2, "darunter nicht mehr")
+    T.eq(Q.noteRoh(90, 30, 1, p, { umsatz = 135000, stufe = 3 }), 3, "wer gut ist, darf 10 % darunter")
+    T.eq(Q.noteRoh(90, 30, 1, p, { umsatz = 134000, stufe = 3 }), 2, "darunter nicht mehr")
     T.eq(Q.noteRoh(90, 30, 1, p, { umsatz = 500000, kontoMinus = 6 }), 2, "oft im Minus: hoechstens solide")
     T.eq(Q.noteRoh(90, 30, 1, p, { umsatz = 500000, kostenUeber = true }), 2, "Kosten ueber den Einnahmen: hoechstens solide")
     T.eq(Q.tendenz(60, 57), "steigt", "Tendenz steigt"); T.eq(Q.tendenz(60, 63), "faellt", "Tendenz faellt")

@@ -34,7 +34,8 @@ Q.P = {
     -- Ertragskraft aus dem anerkannten Ueberschuss: ertragFach * log2(Ueberschuss / Sockel)
     ertragFach = 3.5, ertragMin = 4, ertragMax = 8,
     -- so viel Jahresumsatz braucht "solide", "gut", "ausgezeichnet"; wer die Stufe schon hat, darf minNachsicht Prozent darunter
-    minSolide = 48000, minGut = 84000, minTop = 400000, minNachsicht = 10,
+    minSolide = 60000, minGut = 150000, minTop = 400000, minNachsicht = 10,
+    kostenLang = 24,        -- so viele Monate Kosten ueber den Einnahmen: hoechstens "vorsichtig"
     kontoMinus = 1, kontoUeber = 1.5, kontoDispoVoll = 2, kontoMax = 18,
     kontoSperre = 6,        -- ab so vielen Minusmonaten (der letzten 12 aktiven) hoechstens "solide"
     -- laufende Kosten: erst ab so vielen bekannten Monaten; Quote nie unter kostenQuoteMin; Kosten ueber den Einnahmen
@@ -58,7 +59,8 @@ Q.P = {
     horizont = 24, sicherheitAnteil = 47, dispoBlanko = 25, festgeldBeleihung = 80,
     auslastung = { 0, 50, 60, 65, 70 },
     -- Hausbank
-    kulanzBasis = 0, kulanzMax = 8, gegenBasis = 70,
+    -- gibt es ein Gegenangebot, nennt die Bank es immer (gegenBasis 100): der Zufall wirkt nur noch bei der Kulanz
+    kulanzBasis = 0, kulanzMax = 8, gegenBasis = 100,
     -- Zutrauen: bis zu welchem Neugeraet (Euro, Preisniveau) die Bank zurzeit mitgeht; Brief je Sprosse hoechstens alle
     zutrauen = { 15000, 30000, 50000, 75000, 100000, 150000, 200000, 250000, 300000, 400000, 500000, 750000, 1000000 },
     sprosseAbstand = 6,
@@ -89,7 +91,7 @@ Q.P = {
     hkVorsichtigAb = 50000, -- "vorsichtig" bekommt ab diesem Betrag nichts (ausser dem Gruenderdarlehen)
     hkEigen = { 20, 20, 20, 20, 10 },               -- Bauen und Land: so viel Prozent selbst auf Konto oder Festgeld
     hkBauDeckung = 80,      -- mit Eigenanteil zaehlt das Gebaute/Gekaufte zu so viel Prozent als Sicherheit
-    hkBindMonate = 6, hkBindWarn = 4, hkBindToleranz = 10, hkBindVerkauf = 12, hkBindAbzug = 6, hkBindFrist = 12,
+    hkBindMonate = 6, hkBindWarn = 4, hkBindToleranz = 10, hkBindVerkauf = 12, hkBindAbzug = 15, hkBindFrist = 12,
     hkGebuehr = 0.5, hkGebuehrMin = 250, hkSonderGebuehr = 0,
     hkLand = 60, hkGebaeude = 50, hkMaschinen = 40,
     -- Gruenderjahr (BankGruender.lua). gruender = 1 gibt dort zusaetzlich mildere Werte fuer die Fahrzeugfinanzierung
@@ -247,12 +249,16 @@ function Q.schuldenPlatz(umsatz, stufe, schulden, p, boden, ruecklage)
 end
 
 -- Gruende mit eigenem Textschluessel (sonst "hw_bank_bon_g_" .. Grund)
-Q.GRUND_KEY = { schulden = "hw_bankv_hk_g_schulden" }
+Q.GRUND_KEY = { schulden = "hw_bank_bon_g_schulden", zweckfremd = "hw_bankv_hk_g_zweckfremd" }
+
+-- so viel geht noch, auf volle Tausend abgerundet (fuer den Ablehnungstext)
+local function tausender(x) return math.floor(math.max(0, x) / 1000) * 1000 end
 
 -- ------------------------------------------------------------------ Punkte und Note
 
 -- akte = {
 --   alter            aktive Monate als Kunde
+--   alterPunkte      davon die, die Punkte bringen (nil = alle): ein Hof ohne jede Einnahme waechst nicht weiter
 --   serie            aktive Monate in Folge, in denen alle Raten liefen
 --   beendet          Liste { betrag, raten } sauber beendeter eigener Finanzierungen
 --   gutschrift       Punkte aus der Uebernahme eines alten Stands (zaehlen in den Deckel der beendeten Vertraege)
@@ -297,7 +303,7 @@ function Q.punkte(akte, p)
     end
     f.beendet = math.min(p.tilgSummeMax, t)
     -- 5 Kundenalter
-    f.alter = math.min(p.alterMax, (akte.alter or 0) * p.alterPlus)
+    f.alter = math.min(p.alterMax, (akte.alterPunkte or akte.alter or 0) * p.alterPlus)
     -- 6 Entwicklung des Umsatzes: Verhaeltnis zum Vorjahr; ohne Vorjahr gilt eine feste Basis
     local umsatz = akte.umsatz or 0
     local alt = akte.umsatzAlt or 0
@@ -371,7 +377,7 @@ function Q.kostenUeber(akte)
 end
 
 -- Stufe 0..4 aus Punkten, Kundenalter und beendeten Finanzierungen (ohne Traegheit).
--- lage (optional) = { umsatz, stufe (bisher), kontoMinus (Monate), kostenUeber }: Deckel nach oben. Zweiter Wert:
+-- lage (optional) = { umsatz, stufe (bisher), kontoMinus (Monate), kostenUeber, kostenLang }: Deckel nach oben. Zweiter Wert:
 -- welcher Deckel greift ("einnahmen" | "konto" | "kosten") oder nil.
 function Q.noteRoh(n, alter, beendetZahl, p, lage)
     local stufe = 0
@@ -397,6 +403,7 @@ function Q.noteRoh(n, alter, beendetZahl, p, lage)
     end
     if (lage.kontoMinus or 0) >= p.kontoSperre then deckel(2, "konto") end
     if lage.kostenUeber then deckel(2, "kosten") end
+    if lage.kostenLang then deckel(1, "kosten") end
     return stufe, grund
 end
 
@@ -482,12 +489,14 @@ end
 --   maschinen        laufende Maschinenfinanzierungen und Restschuldplaene (ohne Startpaket und Strafen)
 --   schulden         alle Schulden des Hofs heute (nil = Gesamtschulden-Deckel nicht pruefen)
 --   maschSchulden    davon Maschinen auf Raten und Restschuldplaene;  deckelStufe = Stufe fuer die Deckel (nil = stufe)
+--   zweckfremd       nicht verbautes Bau-Darlehen nach Ablauf der Frist (Euro): solange keine neue Maschine
 --   z1, z2           feste Zufallszahlen [0, 1): Kulanz / Gegenangebot
 --   anzahlungen, laufzeiten   waehlbare Werte im Kauffenster (aufsteigend)
 -- }
 -- Liefert r = { art = "zusage" | "gegen" | "nein", pct, monate, anzahlung, betrag, zins, rate, gebuehr,
 --               ausweg (bool), kulanz (bool), gruende = { ... }, knapp (bool), A, grenze, stumm (bool) }
---   gruende: "sperre" | "min" | "max" | "eins" | "kritisch" | "ausweg" | "hof" | "raten" | "gross" | "einnahmen" | "schulden"
+--   gruende: "sperre" | "zweckfremd" | "min" | "max" | "eins" | "kritisch" | "ausweg" | "hof" | "raten" | "gross" |
+--            "einnahmen" | "schulden";  frei = so viel geht beim Grund "schulden" noch;  zweckfremd = offener Betrag
 --   stumm = es gaebe ein Gegenangebot, die Bank nennt es aber nicht
 function Q.pruefe(a, p)
     local stufe = a.stufe or 1
@@ -533,6 +542,7 @@ function Q.pruefe(a, p)
     end
 
     if a.sperre then return antwort("nein", v, { gruende = { "sperre" } }) end
+    if (a.zweckfremd or 0) > 0 then return antwort("nein", v, { gruende = { "zweckfremd" }, zweckfremd = a.zweckfremd }) end
     if v.betrag < p.fzMin then return antwort("nein", v, { gruende = { "min" } }) end
     if v.betrag > p.fzMax then return antwort("nein", v, { gruende = { "max" } }) end
     -- Fruehphase: solange die Einnahmen den Deckel nicht aufheben, laeuft nur EINE Maschine zur Zeit (auch beim
@@ -671,8 +681,11 @@ function Q.pruefe(a, p)
         end
         if not ersetzt and #gruende < 2 then gruende[#gruende + 1] = hinweis end
     end
+    -- "schulden": so viel passt noch unter die Deckel (in der Fruehphase auch unter den Sockel-Deckel)
+    local frei = platz
+    if frei ~= nil and deckelMax ~= nil then frei = math.min(frei, deckelMax - restBest + (a.R or 0)) end
     return antwort("nein", v, { gruende = gruende, knapp = stufe >= 1 and not v.deckel and not v.schulden and v.A <= grenze + p.knapp / 100,
-        stumm = stumm })
+        stumm = stumm, frei = frei ~= nil and tausender(frei) or nil })
 end
 
 -- ------------------------------------------------------------------ Hofkredit direkt bei unserer Bank
@@ -711,7 +724,8 @@ Q.HK_GRUND = { sperre = "hw_bank_bon_g_sperre", min = "hw_bank_bon_g_hk_min", ma
     raten = "hw_bank_bon_g_hk_raten", gross = "hw_bank_bon_g_hk_gross", sicherheit = "hw_bank_bon_g_sicherheit",
     einnahmen = "hw_bank_bon_g_einnahmen", umsatz = "hw_bankv_hk_g_umsatz",
     frueh = "hw_bankv_hk_g_frueh", aufstocken = "hw_bankv_hk_g_aufstocken", schulden = "hw_bankv_hk_g_schulden",
-    vorsichtig = "hw_bankv_hk_g_vorsichtig", betrieb = "hw_bankv_hk_g_betrieb", eigenanteil = "hw_bankv_hk_g_eigenanteil" }
+    vorsichtig = "hw_bankv_hk_g_vorsichtig", betrieb = "hw_bankv_hk_g_betrieb", eigenanteil = "hw_bankv_hk_g_eigenanteil",
+    zweckfremd = "hw_bankv_hk_g_zweckfremd" }
 
 -- a = {
 --   zweck (1..3), betrag, monate
@@ -727,12 +741,13 @@ Q.HK_GRUND = { sperre = "hw_bank_bon_g_sperre", min = "hw_bank_bon_g_hk_min", ma
 --   z1, z2           feste Zufallszahlen: Kulanz / Gegenangebot
 --   betraege, jahre  waehlbare Betraege und Laufzeiten in Jahren (aufsteigend)
 --   boden            Gruenderjahr: so viel geht auch ohne Einnahmen (nil = keiner)
+--   zweckfremd       nicht verbautes Bau-Darlehen nach Ablauf der Frist (Euro): solange nichts Neues, kein Aufstocken
 -- }
 -- Liefert r = { art = "zusage" | "gegen" | "nein", zweck, betrag, monate, zins, rate, gebuehr, gedeckt, uNeu,
 --               neu (Auszahlung), alt (abgeloeste Restschuld), eigen (noetiger Eigenanteil),
 --               A, grenze, kulanz, stumm, knapp, gruende, wahl = { die gewaehlte Kombination } }
 --   gruende: "sperre" | "min" | "max" | "viele" | "frueh" | "aufstocken" | "kritisch" | "hof" | "raten" | "gross" |
---            "sicherheit" | "einnahmen" | "umsatz" | "schulden" | "vorsichtig" | "betrieb" | "eigenanteil"
+--            "sicherheit" | "einnahmen" | "umsatz" | "schulden" | "vorsichtig" | "betrieb" | "eigenanteil" | "zweckfremd"
 --            (Text: Q.HK_GRUND)
 function Q.pruefeHof(a, p)
     local stufe = a.stufe or 1
@@ -801,6 +816,7 @@ function Q.pruefeHof(a, p)
     local function nein(grund) return antwort("nein", v, { gruende = { grund } }) end
 
     if a.sperre then return nein("sperre") end
+    if (a.zweckfremd or 0) > 0 then return antwort("nein", v, { gruende = { "zweckfremd" }, zweckfremd = a.zweckfremd }) end
     if betrag < p.hkMin then return nein("min") end
     if betrag > p.hkMax then return nein("max") end
     if (a.anzahl or 0) >= p.hkAnzahlMax then
@@ -879,7 +895,8 @@ function Q.pruefeHof(a, p)
     if v.fehlt then grund("eigenanteil") end
     if #gruende == 0 then grund(posten[1][1]) end
     local knapp = not v.deckel and not v.schulden and not v.klein and not v.vorsicht and not v.betrieb and v.A <= grenze + p.knapp / 100
-    return antwort("nein", v, { gruende = gruende, knapp = knapp, stumm = stumm })
+    return antwort("nein", v, { gruende = gruende, knapp = knapp, stumm = stumm,
+        frei = platz ~= nil and tausender(platz - alt) or nil })
 end
 
 -- ------------------------------------------------------------------ Hofkredit: Spielraum fuer die Anzeige
