@@ -126,7 +126,7 @@
         <text name="hw_pg_msg_kultur_des_jahres" text="Kultur des Jahres: %s. Mitmachen bei den Förderprogrammen, Leihmaschine wählen im Hofmanagement."/>
         <text name="hw_pg_msg_kultur_angenommen" text="Du nimmst an der Kultur des Jahres teil: %s. Gezählt wird im Dezember."/>
         <text name="hw_pg_msg_kultur_ohne_maschine" text="Für diese Kultur gibt es gerade keine Leihmaschine. Du nimmst ohne Maschine teil (volle Prämie je Hektar)."/>
-        <text name="hw_pg_msg_kultur_maschine" text="Deine Erntemaschine für die Kultur des Jahres ist da: %s."/>
+        <text name="hw_pg_msg_kultur_maschine" text="Deine Erntemaschine für die Kultur des Jahres steht am Shop: %s."/>
         <text name="hw_pg_msg_kultur_erfuellt" text="Kultur des Jahres %s: %s Hektar, Prämie %s"/>
         <text name="hw_pg_msg_kultur_verfehlt" text="Kultur des Jahres %s: nur %s Hektar, nötig sind %s. Keine Prämie, keine Strafe."/>
         <text name="hw_pg_msg_bluehstreifen_ok" text="Blühstreifen: %s Hektar anerkannt, Prämie %s"/>
@@ -147,7 +147,7 @@
         <text name="hw_pg_msg_p8_rueckzahlung_bank" text="%s ging vor Ende der Haltefrist an die Bank: %s Zuschuss anteilig zurückgezahlt (Haltefrist noch: %s)."/>
         <text name="hw_pg_menu_titel" text="Laufende Programme"/>
         <text name="hw_pg_menu_kultur" text="Kultur des Jahres"/>
-        <text name="hw_pg_menu_kultur_info" text="Mitmachen bei RedTape unter Förderprogramme. Die Leihmaschine wählst du im Hofmanagement."/>
+        <text name="hw_pg_menu_kultur_info" text="Mitmachen bei RedTape unter Förderprogramme. Die Leihmaschine wählst du im Hofmanagement, sie kommt zur Ernte an den Shop."/>
         <text name="hw_pg_menu_bis" text="noch %s"/>
         <text name="hw_pg_menu_p8_antrag_info" text="Zuschuss möglich: %s, Antrag noch %s möglich"/>
         <text name="hw_pg_menu_halt" text="Haltefrist Maschine"/>
@@ -190,7 +190,7 @@
         <text name="hw_pg_msg_kultur_des_jahres_kurz" text="Kultur des Jahres: %s. Jetzt mitmachen."/>
         <text name="hw_pg_msg_kultur_angenommen_kurz" text="Kultur des Jahres angenommen: %s."/>
         <text name="hw_pg_msg_kultur_ohne_maschine_kurz" text="Keine Leihmaschine für diese Kultur: volle Prämie."/>
-        <text name="hw_pg_msg_kultur_maschine_kurz" text="Deine Erntemaschine ist da: %s."/>
+        <text name="hw_pg_msg_kultur_maschine_kurz" text="Deine Erntemaschine steht am Shop: %s."/>
         <text name="hw_pg_msg_tierwohl_nichts_kurz" text="Tierwohl-Prämie: dieses Jahr kein Monat ohne Mangel."/>
         <text name="hw_pg_msg_bluehstreifen_nichts_kurz" text="Blühstreifen: dieses Jahr keine Prämie."/>
         <text name="hw_pg_msg_p8_moeglich_kurz" text="%s: Zuschuss %s möglich."/>
@@ -200,5 +200,23 @@
         <text name="hw_pg_msg_p8_bewilligt_kurz" text="Zuschuss für %s: %s."/>
         <text name="hw_pg_msg_p8_rueckzahlung_kurz" text="%s verkauft: %s Zuschuss zurückgezahlt."/>
         <text name="hw_pg_msg_p8_rueckzahlung_bank_kurz" text="%s an die Bank: %s Zuschuss zurückgezahlt."/>
+        <text name="hw_pg_angemeldet_maschine" text="Ihr habt euch angemeldet. %s steht am Shop."/>
+        <text name="hw_pg_angemeldet_ernte" text="Ihr habt euch angemeldet. Die Ernte läuft schon: Die Maschine kommt sofort an den Shop."/>
+        <text name="hw_pg_angemeldet_kommt" text="Ihr habt euch angemeldet. Die Maschine kommt im %s von selbst an den Shop."/>
+        <text name="hw_pg_angemeldet_spaet" text="Ihr habt euch angemeldet. Für dieses Jahr kommt keine Maschine mehr."/>
+        <text name="hw_pg_angemeldet_ohne" text="Ihr müsst nichts abholen. Baut %s auf mindestens %s Hektar an. Die Prämie kommt im Dezember."/>
+        <text name="hw_pg_angemeldet_bluehstreifen" text="Ihr müsst nichts abholen. Lasst ein ganzes Grasfeld von Mai bis August ungemäht. Das Geld kommt im September."/>
+        <text name="hw_pg_angemeldet_tierwohl" text="Ihr müsst nichts abholen. Es zählt jeden Monat, ob eure Tiere gut versorgt sind. Das Geld kommt im Dezember."/>
+        <text name="hw_pg_angemeldet_diesel" text="Ihr müsst nichts abholen. Tankt wie immer, das Amt zählt mit. Das Geld kommt im Dezember."/>
+        <text name="hw_pg_zeile_kultur_wann" text="Die Leihmaschine kommt im %s von selbst an den Shop. Läuft die Ernte schon, sofort."/>
+        <text name="hw_pg_plan_p3_wann" text="Die Leihmaschine kommt im %s von selbst an den Shop. Läuft die Ernte schon, sofort."/>
+        <text name="hw_pg_plan_p3_wann_allg" text="Die Leihmaschine kommt zur Ernte von selbst an den Shop. Läuft die Ernte schon, sofort."/>
+        <text name="hw_pg_menu_kultur_maschine" text="Leihmaschine"/>
+        <text name="hw_pg_menu_masch_da" text="steht am Shop"/>
+        <text name="hw_pg_menu_masch_kommt" text="kommt an den Shop: %s"/>
+        <text name="hw_pg_menu_masch_bald" text="kommt beim nächsten Monatswechsel an den Shop"/>
+        <text name="hw_pg_menu_masch_spaet" text="kommt dieses Jahr nicht mehr"/>
+        <text name="hw_pg_msg_kultur_kein_platz" text="Die Erntemaschine konnte nicht an den Shop gestellt werden. Macht dort Platz, beim nächsten Monatswechsel kommt sie."/>
+        <text name="hw_pg_msg_kultur_kein_platz_kurz" text="Erntemaschine nicht geliefert: Platz am Shop machen."/>
     </texts>
 </l10n>

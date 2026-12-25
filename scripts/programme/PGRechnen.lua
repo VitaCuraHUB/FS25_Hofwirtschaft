@@ -118,6 +118,13 @@ function PGR.komma(x)
     return (string.format("%.1f", tonumber(x) or 0):gsub("%.", ","))
 end
 
+-- Einstellung im Text: ganze Zahl ohne, sonst mit Komma
+function PGR.zahl(x)
+    x = tonumber(x) or 0
+    if x == floor(x) then return string.format("%d", x) end
+    return PGR.komma(x)
+end
+
 -- Stunden in der Berichtszeile: "1,3 / 4"
 function PGR.stundenText(ist, soll)
     return PGR.komma(ist) .. " / " .. string.format("%d", soll or 0)
@@ -175,11 +182,11 @@ function PGR.ziehung(pool, drawn, letzte, rnd, moeglich)
     return kultur, neuGezogen, neuerDurchgang
 end
 
--- Praemie: Wahl A ohne Maschine 1.000 EUR/ha (3 bis 30 ha); Wahl B mit Leih-Erntemaschine 60 %.
+-- Praemie: Wahl A ohne Maschine 1.000 EUR/ha (2,5 bis 30 ha); Wahl B mit Leih-Erntemaschine 60 %.
 -- flaeche in ha (Summe der Farmlands, auf denen die Kultur im Jahr stand). Unter minHa: keine Praemie.
 function PGR.p3Praemie(flaeche, mitMaschine, praemieHa, minHa, maxHa, maschinenProzent, index)
     flaeche = tonumber(flaeche) or 0
-    if flaeche + 1e-9 < (minHa or 3) then return 0, false end
+    if flaeche + 1e-9 < (minHa or 2.5) then return 0, false end
     local ha = min(flaeche, maxHa or 30)
     local satz = (praemieHa or 1000) * ((mitMaschine and (maschinenProzent or 60) or 100) / 100)
     return PGR.runden(ha * PGR.mal(satz, index)), true

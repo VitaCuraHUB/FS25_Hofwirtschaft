@@ -795,9 +795,9 @@ function PG.annehmenKultur(prog, scheme)
         else
             setzeFahrzeugProps(scheme, pfade)
             scheme:setProp("listenpreis", PGL.preis(e, kultur))
-            if PG.cfg("P3", "maschineBeiAnnahme") >= 1 then
-                scheme:spawnVehicles()
-                run.gestellt = true
+            -- laeuft die Ernte schon, steht die Maschine sofort da (nicht erst beim naechsten Monatswechsel)
+            if PG.cfg("P3", "maschineBeiAnnahme") >= 1 or PG.ernteLaeuft(kultur) then
+                PG.kulturStellen(scheme, run, "hinweis")
             end
         end
     end
@@ -806,30 +806,82 @@ function PG.annehmenKultur(prog, scheme)
     return true
 end
 
--- Monatsbeginn (Server): Maschinen der Kultur-Wahl B kommen im ersten Erntemonat (verpasst: beim naechsten Lauf)
-function PG.kulturMaschinenStellen()
+-- Zeit fuer die Leihmaschine: ab dem Erntemonat bis November
+function PG.ernteLaeuft(kultur)
+    local mj = HW.monthOfYear()
+    return mj >= PG.kulturInfo(kultur).ernte and mj < 12
+end
+
+-- Passt die Maschine an den Shop? Ohne Antwort von RedTape gilt ja (dann meldet es das Laden selbst)
+function PG.platzAmShop(scheme)
+    local ss = HW.access.env(HW.access.RT, "RTSchemeSystem")
+    if type(ss) ~= "table" or type(ss.isSpawnSpaceAvailable) ~= "function" then return true end
+    local ok, frei = pcall(function() return ss.isSpawnSpaceAvailable(scheme:getVehiclesToSpawn()) end)
+    return not ok or frei ~= false
+end
+
+-- Laden gescheitert (RedTape merkt sich das am Programm): aufraeumen, damit es spaeter noch einmal geht
+function PG.kulturAufraeumen(scheme, run)
+    if not scheme.failedToLoadVehicles then return false end
+    pcall(function() scheme:removeVehicles() end)
+    scheme.failedToLoadVehicles = false
+    scheme.spawnedVehicles = false
+    run.gestellt = false
+    run.platzMonat = HW.month()
+    HW.log("pg", "Kultur-Maschine nicht geladen, neuer Versuch spaeter: Hof " .. tostring(scheme.farmId))
+    return true
+end
+
+-- Die Maschine genau einmal stellen (Server)
+function PG.kulturStellen(scheme, run, stufe)
+    if run.gestellt then return false end
+    if scheme.pendingVehicleUniqueIds ~= nil or #(scheme.vehicles or {}) > 0 then
+        run.gestellt = true          -- steht schon da (Stand ohne Merker)
+        return false
+    end
+    local ok = PG.platzAmShop(scheme)
+    if ok then
+        run.gestellt = true
+        local geladen, fehler = pcall(function() scheme:spawnVehicles() end)
+        if not geladen then HW.log("pg", "Kultur-Maschine: " .. tostring(fehler)) end
+        ok = geladen and not scheme.failedToLoadVehicles
+        if not ok then
+            scheme.failedToLoadVehicles = true
+            PG.kulturAufraeumen(scheme, run)
+        end
+    end
+    if not ok then
+        if run.platzGemeldet ~= HW.month() then
+            run.platzGemeldet = HW.month()
+            PG.melde(scheme.farmId, "hinweis", "hw_pg_msg_kultur_kein_platz")
+        end
+        run.platzMonat = HW.month()
+        return false
+    end
+    PG.melde(scheme.farmId, stufe, "hw_pg_msg_kultur_maschine", scheme.props.titel or "")
+    HW.log("pg", "Kultur-Maschine gestellt: Hof " .. tostring(scheme.farmId))
+    return true
+end
+
+-- Monatsbeginn und jede Stunde (Server): Maschinen der Kultur-Wahl B kommen im ersten Erntemonat.
+-- stuendlich: nach einem Fehlversuch erst im naechsten Monat wieder (im November gibt es keinen mehr)
+function PG.kulturMaschinenStellen(stufe, stuendlich)
     for _, a in ipairs(PG.alleAktiven()) do
         local scheme, prog = a.scheme, a.prog
         if prog.art == "kultur" and scheme.props.mit == "1" then
             local run = PG.lauf(scheme, "kultur")
-            local info = PG.kulturInfo(scheme.props.fruitType)
-            local mj = HW.monthOfYear()
-            if not run.gestellt and mj >= info.ernte and mj < 12 then
-                scheme:spawnVehicles()
-                run.gestellt = true
-                PG.melde(scheme.farmId, "sammel", "hw_pg_msg_kultur_maschine", scheme.props.titel or "")
-                HW.log("pg", "Kultur-Maschine gestellt: Hof " .. tostring(scheme.farmId))
+            PG.kulturAufraeumen(scheme, run)
+            local warten = stuendlich and run.platzMonat == HW.month() and HW.monthOfYear() < 11
+            if not warten and PG.ernteLaeuft(scheme.props.fruitType) then
+                PG.kulturStellen(scheme, run, stufe or "sammel")
             end
         end
     end
 end
 
 function PG.evaluateKultur(prog, scheme)
-    if scheme.failedToLoadVehicles then
-        PG.abbruch(scheme, "hw_pg_msg_abbruch_laden", "sammel")
-        return {}
-    end
     local run = PG.lauf(scheme, "kultur")
+    PG.kulturAufraeumen(scheme, run)      -- kein Abbruch: die Teilnahme bleibt, die Maschine kommt spaeter
     local jetzt = HW.month()
     local ende = tonumber(scheme.props.endMonth) or (jetzt + 1)
     local farmId = scheme.farmId
@@ -838,7 +890,7 @@ function PG.evaluateKultur(prog, scheme)
     if HW.monthOfYear() == 12 and not run.ausgewertet then
         run.ausgewertet = true
         local flaeche = PGR.flaecheMitFrucht(PG.farmlands(farmId), kultur, jetzt - 11, jetzt)
-        local mit = run.mit == true
+        local mit = run.mit == true and run.gestellt == true      -- nie geliefert: volle Praemie
         local betrag, erfuellt = PGR.p3Praemie(flaeche, mit, PG.cfg("P3", "praemieHa"), PG.cfg("P3", "minHa"),
             PG.cfg("P3", "maxHa"), PG.cfg("P3", "mitMaschineProzent"), HW.index())
         run.erfuellt = erfuellt
@@ -853,7 +905,7 @@ function PG.evaluateKultur(prog, scheme)
         if erfuellt then
             PG.melde(farmId, "sammel", "hw_pg_msg_kultur_erfuellt", PG.kulturKey(kultur), PGR.komma(flaeche), { geld = gebucht })
         else
-            PG.melde(farmId, "sammel", "hw_pg_msg_kultur_verfehlt", PG.kulturKey(kultur), PGR.komma(flaeche), PG.cfg("P3", "minHa"))
+            PG.melde(farmId, "sammel", "hw_pg_msg_kultur_verfehlt", PG.kulturKey(kultur), PGR.komma(flaeche), PGR.zahl(PG.cfg("P3", "minHa")))
         end
     end
     if jetzt >= ende then

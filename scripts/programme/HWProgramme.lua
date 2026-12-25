@@ -58,18 +58,43 @@ function PG.menueKultur(farmId)
     if not HW.settings.isOn("P3") then return {} end
     local cur = PG.s.p3.jahr == HW.yearOf() and PG.s.p3.cur or nil
     if cur == nil then return { { "hw_pg_menu_kultur_noch" } } end
-    local stand = nil
+    local stand, maschine = nil, nil
     for _, a in ipairs(PG.aktive(farmId)) do
         if a.prog.art == "kultur" and a.scheme.props.fruitType == cur then
             stand = a.scheme.props.mit == "1" and "hw_pg_bericht_mit" or "hw_pg_bericht_ohne"
+            if a.scheme.props.mit == "1" then maschine = PG.maschineStand(a.scheme) end
         end
     end
     local offen = HW.monthOfYear() <= PG.kulturInfo(cur).saatEnde
-    return {
+    local rows = {
         { "hw_pg_bericht_kultur", PG.kulturKey(cur) },
         { "hw_pg_menu_teilnahme", stand or (offen and "hw_pg_menu_offen" or "hw_pg_menu_vorbei"), farbe = stand ~= nil and "gut" or nil },
-        { "hw_pg_menu_kultur_info" },
     }
+    if maschine ~= nil then rows[#rows + 1] = { "hw_pg_menu_kultur_maschine", maschine } end
+    rows[#rows + 1] = { "hw_pg_menu_kultur_info" }
+    return rows
+end
+
+-- Wo ist die Leihmaschine, wann kommt sie?
+function PG.maschineStand(scheme)
+    local run = PG.s.run[scheme.id]
+    if run ~= nil and run.gestellt then return "hw_pg_menu_masch_da" end
+    local kultur = scheme.props.fruitType
+    if PG.ernteLaeuft(kultur) then return "hw_pg_menu_masch_bald" end
+    local mj, ernte = HW.monthOfYear(), PG.kulturInfo(kultur).ernte
+    if mj >= ernte then return "hw_pg_menu_masch_spaet" end
+    return { key = "hw_pg_menu_masch_kommt", { monat = HW.month() + ernte - mj } }
+end
+
+-- Satz auf der Wahlseite im Hofmanagement (Server und Spieler-PC)
+function PG.planWann(farmId)
+    local cur = PG.s.p3.cur
+    if not HW.isServer() then
+        local c = PG.client ~= nil and (PG.client[farmId] or PG.client[0]) or nil
+        cur = c ~= nil and c.kultur or nil
+    end
+    if cur == nil or cur == "" then return "hw_pg_plan_p3_wann_allg" end
+    return { key = "hw_pg_plan_p3_wann", PG.ernteName(cur) }
 end
 
 -- je gekaufter Maschine ein eigener Eintrag mit Knopf "Zuschuss beantragen"
@@ -177,7 +202,9 @@ local function onRegister(ctx)
     HW.money.registerKind("pg_gebuehr", { stat = "vehicleRunningCost" })                         -- Leihgebuehr P2 (Betriebsausgabe)
     HW.plan.register("pg", { key = "p3_maschine", titel = "hw_pg_plan_p3", optionen = { "ohne", "mit" },
         optionTexte = { ohne = "hw_pg_bericht_ohne", mit = "hw_pg_bericht_mit" }, start = "ohne", vorgabe = "wie_vorjahr",
+        beschreibung = PG.planWann,
         folge = function() return { key = "hw_pg_plan_p3_folge", PG.cfg("P3", "mitMaschineProzent") } end })
+    PG.meldungHaken()
     local n = PG.registriereAlle()
     HW.log("pg", string.format("%d Programme registriert (%s)", n, HW.isServer() and "Server" or "Client"))
     if not PG.angemeldet then
@@ -235,7 +262,7 @@ local function onMonth(ctx, monat)
             end
         end
     end
-    if HW.settings.isOn("P3") then PG.kulturMaschinenStellen() end
+    if HW.settings.isOn("P3") then PG.kulturMaschinenStellen("sammel") end
     PG.p8Pflege(monat)
     PG.registriereAlle()        -- Angebotsfenster der Kultur des Jahres (bis Ende des Saatfensters) neu setzen
     HW.net.setState("pg", 0)
@@ -248,6 +275,8 @@ local function onHour(ctx)
         PG.fahrzeugeNachladen(a.scheme)
         if a.prog.art == "auflage" then PG.messeStunden(a.scheme, "test") end
     end
+    -- angenommen, aber noch nicht gestellt, und die Ernte laeuft (auch nach dem Laden)
+    if HW.settings.isOn("P3") then PG.kulturMaschinenStellen("hinweis", true) end
 end
 
 local function onSave(xmlFile, key)

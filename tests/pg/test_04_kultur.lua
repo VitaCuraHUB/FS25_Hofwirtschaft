@@ -115,15 +115,15 @@ Stub.nextMonth()
 T.eq(#Stub.pgAktive(1), 0, "im Januar ist das Programm zu")
 T.ok(string.find(table.concat(notices, ","), "sammel:hw_pg_msg_kultur_erfuellt", 1, true) ~= nil, "Meldung: erfuellt")
 
--- unter 3 Hektar: keine Praemie, keine Strafe
+-- unter 2,5 Hektar: keine Praemie, keine Strafe
 neu()
 bisMonatImJahr(1)
 PG.s.p3.cur, PG.s.p3.jahr = "BARLEY", HW.yearOf()
 sch = Stub.pgAnnehmen(Stub.pgAngebot(P3, 3), 1)
 start = HW.month()
-Stub.pgFlaechen(1, { { ha = 2.5, history = { [start + 5] = { name = "BARLEY" } } } })
+Stub.pgFlaechen(1, { { ha = 2.4, history = { [start + 5] = { name = "BARLEY" } } } })
 bisMonatImJahr(12)
-T.eq(farm1().money, 100000, "unter 3 ha: keine Praemie"); T.ok(string.find(table.concat(notices, ","), "hw_pg_msg_kultur_verfehlt", 1, true) ~= nil, "Meldung nennt die Mindestflaeche")
+T.eq(farm1().money, 100000, "unter 2,5 ha: keine Praemie"); T.ok(string.find(table.concat(notices, ","), "hw_pg_msg_kultur_verfehlt", 1, true) ~= nil, "Meldung nennt die Mindestflaeche")
 
 -- Jahresdeckel Praemien 60.000: der Rest wird gekuerzt
 neu()

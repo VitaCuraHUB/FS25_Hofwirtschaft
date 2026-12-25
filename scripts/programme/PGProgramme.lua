@@ -32,7 +32,7 @@ PG.P8 = { prog = "p8_zuschuss", baustein = "P8" }
 -- Einstellungen (Bauplan 3 Modul 2, Startwerte). {baustein, name, vorgabe, min, max}
 PG.EINSTELLUNGEN = {
     { "P2", "rabattErfuellt", 35, 0, 80 }, { "P2", "stundenJeMonat", 2, 1, 20 }, { "P2", "gebuehrProzent", 1, 0, 10 }, { "P2", "gebuehrMax", 5000, 0, 50000 },
-    { "P3", "praemieHa", 1000, 0, 10000 }, { "P3", "mitMaschineProzent", 60, 10, 100 }, { "P3", "minHa", 3, 0, 100 }, { "P3", "maxHa", 30, 1, 500 },
+    { "P3", "praemieHa", 1000, 0, 10000 }, { "P3", "mitMaschineProzent", 60, 10, 100 }, { "P3", "minHa", 2.5, 0, 100 }, { "P3", "maxHa", 30, 1, 500 },
     { "P3", "kaufProzent", 30, 0, 100 }, { "P3", "schenkungUnter", 50000, 0, 500000 }, { "P3", "maschineBeiAnnahme", 0, 0, 1 },
     { "P4", "praemieHa", 800, 0, 10000 }, { "P4", "maxHa", 5, 1, 100 },
     { "P8", "prozent", 20, 0, 100 }, { "P8", "max", 40000, 0, 500000 }, { "P8", "haltefrist", 24, 1, 120 }, { "P8", "antragMonate", 2, 1, 12 }, { "P8", "minPreis", 5000, 0, 500000 },
@@ -63,7 +63,7 @@ local function euro(baustein, name)
 end
 
 local function zahl(baustein, name)
-    return tostring(PG.cfg(baustein, name))
+    return PGR.zahl(PG.cfg(baustein, name))
 end
 
 -- Platzhalter fuer Auflage und Folge je Programmart
@@ -104,11 +104,76 @@ local function beschreibung(p, scheme)
         end
     elseif p.art == "kultur" then
         zusatz[#zusatz + 1] = txt("hw_pg_zeile_kultur", pr.titelKultur or "?")
-        if pr.maschine == "1" then zusatz[#zusatz + 1] = txt("hw_pg_zeile_kultur_maschine", pr.titel or "?") end
+        if pr.maschine == "1" then
+            zusatz[#zusatz + 1] = txt("hw_pg_zeile_kultur_maschine", pr.titel or "?")
+            if pr.mit ~= "0" then zusatz[#zusatz + 1] = txt("hw_pg_zeile_kultur_wann", PG.ernteName(pr.fruitType)) end
+        end
     end
     zusatz[#zusatz + 1] = mitWerten(key .. "_auflage", aw)
     zusatz[#zusatz + 1] = mitWerten(key .. "_folge", fw)
     return basis .. "\n" .. table.concat(zusatz, "\n")
+end
+
+-- Name des Monats, in dem die Leihmaschine der Frucht kommt
+function PG.ernteName(kultur)
+    local m = PG.kulturInfo(kultur).ernte
+    return HW.monthName(m) or tostring(m)
+end
+
+-- ------------------------------------------------------------------ Meldung nach der Anmeldung (Spieler-PC)
+-- RedTape zeigt nach jeder Anmeldung fest "Holen Sie alle Fahrzeuge im Shop ab". Bei unseren Programmen steht dort
+-- stattdessen, was wirklich passiert. Faellt ein Haken aus, bleibt RedTapes Meldung.
+
+local RT_MELDUNG = "rt_info_scheme_selected"
+local RT_OHNE_MASCHINE = { bluehstreifen = "hw_pg_angemeldet_bluehstreifen", tierwohl = "hw_pg_angemeldet_tierwohl",
+    diesel = "hw_pg_angemeldet_diesel" }
+
+function PG.anmeldeText(scheme, farmId)
+    local p = PG.progFuerIndex(scheme.schemeIndex)
+    if p == nil then return nil end
+    local pr = scheme.props
+    if p.art == "test" or p.art == "auflage" then
+        if pr.titel == nil then return nil end
+        return txt("hw_pg_angemeldet_maschine", pr.namen or pr.titel)
+    elseif p.art == "kultur" then
+        if pr.maschine ~= "1" or HW.plan.get(farmId, "p3_maschine") ~= "mit" then
+            return txt("hw_pg_angemeldet_ohne", pr.titelKultur or "?", zahl("P3", "minHa"))
+        end
+        if PG.cfg("P3", "maschineBeiAnnahme") >= 1 or PG.ernteLaeuft(pr.fruitType) then return txt("hw_pg_angemeldet_ernte") end
+        if HW.monthOfYear() < PG.kulturInfo(pr.fruitType).ernte then
+            return txt("hw_pg_angemeldet_kommt", PG.ernteName(pr.fruitType))
+        end
+        return txt("hw_pg_angemeldet_spaet")
+    end
+    if RT_OHNE_MASCHINE[p.art] == nil then return nil end
+    return txt(RT_OHNE_MASCHINE[p.art])
+end
+
+local function istRtMeldung(text)
+    for _, lies in ipairs({
+        function() return HW.access.env(HW.access.RT, "g_i18n"):getText(RT_MELDUNG) end,
+        function() return g_i18n:getText(RT_MELDUNG, HW.access.RT) end,
+    }) do
+        local ok, rt = pcall(lies)
+        if ok and text == rt then return true end
+    end
+    return false
+end
+
+function PG.meldungHaken()
+    local ev = HW.access.env(HW.access.RT, "RTSchemeSelectedEvent")
+    if type(ev) ~= "table" or type(ev.new) ~= "function" or type(InfoDialog) ~= "table" then return false end
+    HW.hooks.wrap(ev, "new", "pg", function(orig, scheme, farmId, ...)
+        PG.gewaehlt = nil
+        if scheme ~= nil and farmId == g_currentMission:getFarmId() then PG.gewaehlt = { scheme = scheme, farmId = farmId } end
+        return orig(scheme, farmId, ...)
+    end, { label = "RTSchemeSelectedEvent.new" })
+    return HW.hooks.wrap(InfoDialog, "show", "pg", function(orig, text, ...)
+        local w = PG.gewaehlt
+        PG.gewaehlt = nil
+        if w ~= nil and istRtMeldung(text) then text = PG.anmeldeText(w.scheme, w.farmId) or text end
+        return orig(text, ...)
+    end, { label = "InfoDialog.show" })
 end
 
 -- ------------------------------------------------------------------ RedTape-Eintrag bauen

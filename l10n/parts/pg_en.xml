@@ -126,7 +126,7 @@
         <text name="hw_pg_msg_kultur_des_jahres" text="Crop of the year: %s. Join under programmes, choose a loan machine in farm management."/>
         <text name="hw_pg_msg_kultur_angenommen" text="You take part in the crop of the year: %s. Counted in December."/>
         <text name="hw_pg_msg_kultur_ohne_maschine" text="There is no loan machine for this crop right now. You take part without a machine (full premium per hectare)."/>
-        <text name="hw_pg_msg_kultur_maschine" text="Your harvest machine for the crop of the year has arrived: %s."/>
+        <text name="hw_pg_msg_kultur_maschine" text="Your harvest machine for the crop of the year is waiting at the shop: %s."/>
         <text name="hw_pg_msg_kultur_erfuellt" text="Crop of the year %s: %s hectares, premium %s"/>
         <text name="hw_pg_msg_kultur_verfehlt" text="Crop of the year %s: only %s hectares, %s needed. No premium, no penalty."/>
         <text name="hw_pg_msg_bluehstreifen_ok" text="Flower strips: %s hectares recognised, premium %s"/>
@@ -147,7 +147,7 @@
         <text name="hw_pg_msg_p8_rueckzahlung_bank" text="%s went to the bank before the holding period ended: %s of the grant repaid pro rata (holding period left: %s)."/>
         <text name="hw_pg_menu_titel" text="Running programmes"/>
         <text name="hw_pg_menu_kultur" text="Crop of the year"/>
-        <text name="hw_pg_menu_kultur_info" text="Join in RedTape under funding programmes. Choose the loan machine in farm management."/>
+        <text name="hw_pg_menu_kultur_info" text="Join in RedTape under funding programmes. Choose the loan machine in farm management, it arrives at the shop at harvest."/>
         <text name="hw_pg_menu_bis" text="%s left"/>
         <text name="hw_pg_menu_p8_antrag_info" text="Grant possible: %s, apply within %s"/>
         <text name="hw_pg_menu_halt" text="Machine holding period"/>
@@ -190,7 +190,7 @@
         <text name="hw_pg_msg_kultur_des_jahres_kurz" text="Crop of the year: %s. Join now."/>
         <text name="hw_pg_msg_kultur_angenommen_kurz" text="Crop of the year accepted: %s."/>
         <text name="hw_pg_msg_kultur_ohne_maschine_kurz" text="No loan machine for this crop: full premium."/>
-        <text name="hw_pg_msg_kultur_maschine_kurz" text="Your harvester has arrived: %s."/>
+        <text name="hw_pg_msg_kultur_maschine_kurz" text="Your harvester is at the shop: %s."/>
         <text name="hw_pg_msg_tierwohl_nichts_kurz" text="Animal welfare: no month without shortage this year."/>
         <text name="hw_pg_msg_bluehstreifen_nichts_kurz" text="Flower strips: no premium this year."/>
         <text name="hw_pg_msg_p8_moeglich_kurz" text="%s: grant of %s possible."/>
@@ -200,5 +200,23 @@
         <text name="hw_pg_msg_p8_bewilligt_kurz" text="Grant for %s: %s."/>
         <text name="hw_pg_msg_p8_rueckzahlung_kurz" text="%s sold: %s of the grant repaid."/>
         <text name="hw_pg_msg_p8_rueckzahlung_bank_kurz" text="%s went to the bank: %s of the grant repaid."/>
+        <text name="hw_pg_angemeldet_maschine" text="You have signed up. %s is waiting at the shop."/>
+        <text name="hw_pg_angemeldet_ernte" text="You have signed up. The harvest is on: the machine arrives at the shop right away."/>
+        <text name="hw_pg_angemeldet_kommt" text="You have signed up. The machine arrives at the shop by itself in %s."/>
+        <text name="hw_pg_angemeldet_spaet" text="You have signed up. No machine will come this year."/>
+        <text name="hw_pg_angemeldet_ohne" text="Nothing to pick up. Grow %s on at least %s hectares. The premium comes in December."/>
+        <text name="hw_pg_angemeldet_bluehstreifen" text="Nothing to pick up. Leave a whole grass field uncut from May to August. The money comes in September."/>
+        <text name="hw_pg_angemeldet_tierwohl" text="Nothing to pick up. Every month it counts whether your animals are well looked after. The money comes in December."/>
+        <text name="hw_pg_angemeldet_diesel" text="Nothing to pick up. Refuel as usual, the office keeps count. The money comes in December."/>
+        <text name="hw_pg_zeile_kultur_wann" text="The loan machine arrives at the shop by itself in %s. If the harvest is on, right away."/>
+        <text name="hw_pg_plan_p3_wann" text="The loan machine arrives at the shop by itself in %s. If the harvest is on, right away."/>
+        <text name="hw_pg_plan_p3_wann_allg" text="The loan machine arrives at the shop by itself at harvest. If the harvest is on, right away."/>
+        <text name="hw_pg_menu_kultur_maschine" text="Loan machine"/>
+        <text name="hw_pg_menu_masch_da" text="waiting at the shop"/>
+        <text name="hw_pg_menu_masch_kommt" text="arrives at the shop: %s"/>
+        <text name="hw_pg_menu_masch_bald" text="arrives at the shop at the next month change"/>
+        <text name="hw_pg_menu_masch_spaet" text="will not come this year"/>
+        <text name="hw_pg_msg_kultur_kein_platz" text="The harvest machine could not be placed at the shop. Make room there, it arrives at the next month change."/>
+        <text name="hw_pg_msg_kultur_kein_platz_kurz" text="Harvester not delivered: make room at the shop."/>
     </texts>
 </l10n>

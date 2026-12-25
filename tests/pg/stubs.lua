@@ -48,6 +48,7 @@ function Stub.loadRT()
         g_currentMission.RedTape.SchemeSystem:endActiveScheme(self.id, self.farmId)
     end
     E.RTSchemeSelectedEvent = {}
+    function E.RTSchemeSelectedEvent.new(scheme, farmId) return { scheme = scheme, farmId = farmId } end
     function E.RTSchemeSelectedEvent.run(self, connection)
         Stub.pgAnnehmen(self.scheme, self.farmId)
     end
@@ -103,6 +104,19 @@ function Stub.loadRT()
         end
         self.spawnedVehicles = i > 1
     end
+    function E.RTScheme:removeVehicles()
+        for _, v in ipairs(self.vehicles) do v:delete() end
+        self.vehicles = {}
+    end
+    function E.RTScheme:getVehiclesToSpawn()
+        local out, i = {}, 1
+        while self.props["vehicleToSpawn" .. i] ~= nil do
+            out[#out + 1] = self.props["vehicleToSpawn" .. i]
+            i = i + 1
+        end
+        return out
+    end
+    function E.RTSchemeSystem.isSpawnSpaceAvailable(items) return not Stub.pg.keinPlatz end
     function E.RTScheme:endScheme()
         for _, v in ipairs(self.vehicles) do v:delete() end
         self.vehicles = {}

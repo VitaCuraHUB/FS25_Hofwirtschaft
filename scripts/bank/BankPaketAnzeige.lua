@@ -25,6 +25,24 @@ local function zielText(k, allein)
     return { key = "hw_bank_gr_s_" .. D.kritName(k), zahl(k, x) }
 end
 
+-- was bei Tieren und Staellen zaehlt (Werte aus den Daten); nil bei anderen Zielen
+function D.zaehlRegel(k)
+    if k.id == "staelle" then
+        if k.mindestpreis == nil then return nil end
+        return { text = "hw_bank_gr_z_stallpreis", w = { geld = k.mindestpreis } }
+    end
+    if k.id ~= "tiere" then return nil end
+    local teile, ziegen = {}, false
+    for _, art in ipairs(k.tier or {}) do
+        if k.alter ~= nil and k.alter[art] ~= nil then teile[#teile + 1] = { key = "hw_bank_gr_alter_" .. art, k.alter[art] } end
+        ziegen = ziegen or (art == "SHEEP" and k.ohne == "GOAT")
+    end
+    if #teile == 0 then return nil end
+    local w = { key = "hw_bank_gr_alter_" .. #teile, teile[1], teile[2] }
+    if ziegen then w = { key = "hw_bank_gr_ohne_ziegen", w } end
+    return { text = "hw_bank_gr_z_gezaehlt", w = w }
+end
+
 local function mitAllein(k)
     if k.allein == nil or k.allein == k.wert then return zielText(k) end
     if geldArt(k) then return { key = "hw_bank_gr_mit_allein", zielText(k), zahl(k, D.euro(k.allein)) } end
@@ -125,12 +143,14 @@ local function groesse(zeilen, def, sp)
         if v.id ~= "stichtag" then
             for _, k in ipairs(v.k) do
                 zeilen[#zeilen + 1] = { text = { key = "hw_bank_gr_z_pruefung", v.nach }, w = mitAllein(k) }
+                zeilen[#zeilen + 1] = D.zaehlRegel(k)
             end
         end
     end
     for _, k in ipairs(e.k) do
         local letztes = k.id == "einnahmen" and def.frist > 12
         zeilen[#zeilen + 1] = { text = letztes and "hw_bank_gr_z_pflicht_jahr" or "hw_bank_gr_z_pflicht", w = mitAllein(k) }
+        zeilen[#zeilen + 1] = D.zaehlRegel(k)
         -- eine Kuh bringt im Jahr gut 2.000 Milchgeld
         if k.id == "einnahmen" and k.quelle == "milch" then
             zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_kuehe", w = { key = "hw_bank_gr_kuehe", tostring(round(k.wert / 2000)) } }
@@ -140,6 +160,7 @@ local function groesse(zeilen, def, sp)
     local n = math.min(def.waehle or 0, #liste)
     for i, k in ipairs(liste) do      -- "Dazu 1 davon", darunter "oder" ... : eine Auswahl, keine Liste von Pflichten
         zeilen[#zeilen + 1] = { text = i == 1 and { key = "hw_bank_gr_z_waehlbar", n } or "hw_bank_gr_z_oder", w = zielText(k) }
+        zeilen[#zeilen + 1] = D.zaehlRegel(k)
     end
     zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_kosten", w = { key = "hw_bank_gr_kosten",
         { geld = B.finanz.zinsMonat(betrag, zins) }, def.pause, { geld = Q.rate(betrag, zins, def.laufzeit) } } }
@@ -265,6 +286,7 @@ local function etappeZeilen(zeilen, farmId, st, d, e)
         local text = "hw_bank_gr_k_" .. D.kritName(k)
         if e.s == "nachfrist" and k.rest ~= nil then text = { key = "hw_bank_gr_k_neu", "hw_bank_gr_k_" .. D.kritName(k) } end
         zeilen[#zeilen + 1] = { text = text, w = { key = "hw_bank_gr_von", zahl(k, ist), zahl(k, soll), D.wort(d, e, k, ist, soll) } }
+        zeilen[#zeilen + 1] = D.zaehlRegel(k)
         if k.id == "einnahmen" and e.s ~= "nachfrist" and d.aktiv < 12 then
             zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_bisher", w = { key = "hw_bank_gr_bisher", zahl(k, ist), d.aktiv } }
         end

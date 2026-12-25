@@ -439,7 +439,7 @@
         <text name="hw_bank_gr_k_hektarEigen" text="Eigenes Land (ha)"/>
         <text name="hw_bank_gr_s_hektarEigen" text="%s ha eigenes Land"/>
         <text name="hw_bank_gr_k_tiere_PIG_SHEEP" text="Schweine und Schafe"/>
-        <text name="hw_bank_gr_s_tiere_PIG_SHEEP" text="%s Schweine oder Schafe"/>
+        <text name="hw_bank_gr_s_tiere_PIG_SHEEP" text="%s Schweine und Schafe zusammen"/>
         <text name="hw_bank_gr_k_staelle_PIG_SHEEP_CHICKEN" text="Ställe (Schwein, Schaf, Huhn)"/>
         <text name="hw_bank_gr_s_staelle_PIG_SHEEP_CHICKEN" text="%s Stall"/>
         <text name="hw_bank_gr_k_einnahmen" text="Einnahmen (12 Monate)"/>
@@ -779,5 +779,13 @@
         <text name="hw_bank_post_ziel_frage" text="Für dieses Jahr schlagen wir Ihnen ein Ziel vor. Sie finden die Vorschläge unter „Jahresziel“. Die Teilnahme ist freiwillig."/>
         <text name="hw_bank_post_ziel_ja" text="Glückwunsch, Sie haben Ihr Jahresziel „%s“ erreicht. Bis %s schreiben wir Ihnen jeden Monat einen Teil der Zinsen auf Finanzierungen und Hofdarlehen gut."/>
         <text name="hw_bank_post_ziel_nein" text="Ihr Jahresziel „%s“ haben Sie diesmal nicht erreicht. Für Sie ändert sich nichts."/>
+        <text name="hw_bank_gr_z_gezaehlt" text="Gezählt werden"/>
+        <text name="hw_bank_gr_z_stallpreis" text="Ställe zählen ab"/>
+        <text name="hw_bank_gr_alter_PIG" text="Schweine ab %d"/>
+        <text name="hw_bank_gr_alter_SHEEP" text="Schafe ab %d"/>
+        <text name="hw_bank_gr_alter_COW" text="Kühe ab %d"/>
+        <text name="hw_bank_gr_alter_1" text="%s Monaten"/>
+        <text name="hw_bank_gr_alter_2" text="%s, %s Monaten"/>
+        <text name="hw_bank_gr_ohne_ziegen" text="%s; Ziegen nicht"/>
     </texts>
 </l10n>
