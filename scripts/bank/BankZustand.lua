@@ -230,7 +230,8 @@ function B.sicht(farmId)
         local st = B.hof(farmId)
         local b = st.bon or {}
         return { stufe = b.stufe or 1, sperre = B.akte.sperre(st), hkLuft = b.hkLuft or 0, festgeld = B.festgeldSumme(st),
-            fzRaten = B.finanz ~= nil and B.finanz.raten(farmId) or 0, fzRest = B.finanz ~= nil and B.finanz.restSumme(farmId) or 0 }
+            fzRaten = B.finanz ~= nil and B.finanz.raten(farmId) or 0, fzRest = B.finanz ~= nil and B.finanz.restSumme(farmId) or 0,
+            zutrauen = b.zutrauen }
     end
     return B.client[farmId]
 end
@@ -261,6 +262,7 @@ function B.encodeState(farmId)
     return HW.codec.encode({
         v = 3, stufe = b.stufe or 1, sperre = B.akte.sperre(st), hkLuft = b.hkLuft or 0, festgeld = B.festgeldSumme(st),
         fz = fz, fzRaten = raten, fzRest = restSumme, kauf = B.dispoKaufkraft(farmId), kz = kz,
+        zutrauen = b.zutrauen,      -- KERN 1.2.0: so weit geht die Bank bei einem Neugeraet mit (nil = keine Aussage)
     })
 end
 
@@ -276,6 +278,7 @@ function B.applyState(farmId, text)
         fz = type(data.fz) == "table" and data.fz or {},      -- uid -> { rest, name, oid }: fuer das Fenster vor dem Verkauf
         fzRaten = tonumber(data.fzRaten) or 0, fzRest = tonumber(data.fzRest) or 0,
         kauf = math.max(0, tonumber(data.kauf) or 0), kz = tonumber(data.kz) or 0,
+        zutrauen = tonumber(data.zutrauen),
     }
 end
 

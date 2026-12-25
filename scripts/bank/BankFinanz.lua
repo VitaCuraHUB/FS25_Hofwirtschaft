@@ -189,7 +189,7 @@ function F.entscheide(farmId, st, fzg, pct, monate)
         preis = fzg.preis, pct = pct, monate = monate, gebraucht = fzg.gebraucht, wertNeu = fzg.wert,
         stufe = b.stufe, n = b.n, sperre = B.akte.sperre(st), mahnStufe = st.mahn ~= nil and st.mahn.stufe or 0,
         auswegZahl = B.akte.auswegZahl(farmId, st), basisZins = B.basisZins(mgr) or 3.5,
-        H = l.H, vertraege = l.vertraege, R = l.R, dispo = l.dispo, umsatz = l.umsatz, q = l.q,
+        H = l.H, vertraege = l.vertraege, maschinen = l.maschinen, R = l.R, dispo = l.dispo, umsatz = l.umsatz, q = l.q,
         z1 = Q.zufall(b.saat, farmId, "", monat, "kulanz"), z2 = Q.zufall(b.saat, farmId, fzg.xml, monat, "gegen"),
         anzahlungen = F.ANZAHLUNGEN, laufzeiten = F.LAUFZEITEN,
     }, p)

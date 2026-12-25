@@ -27,24 +27,41 @@ Q.P = {
     tilgMinRaten = 12, tilgJe = 8000, tilgVoll = 24, tilgMax = 8, tilgSummeMax = 16,
     gefangenPlus = 6,
     alterPlus = 0.25, alterMax = 6,
-    umsatzBasis = 60000, umsatzMin = 72000, umsatzHub = 20, umsatzPlus = 6, umsatzMinus = 6,
-    kontoMinus = 0.5, kontoUeber = 1, kontoDispoVoll = 2, kontoMax = 8,
+    umsatzBasis = 60000, umsatzMin = 72000, umsatzHub = 20, umsatzPlus = 6, umsatzMinus = 20,
+    -- Entwicklung gegen die eigene Staerke: verglichen wird mit dem Vorjahr, mindestens mit hochAnteil Prozent des besten
+    -- geglaetteten Jahres der letzten drei Jahre; erst unter 90 % davon gibt es Abzug (umsatzAbHub je 100 %)
+    umsatzAbHub = 40, hochAnteil = 80,
+    -- Ertragskraft aus dem anerkannten Ueberschuss: ertragFach * log2(Ueberschuss / Sockel)
+    ertragFach = 3.5, ertragMin = 4, ertragMax = 8,
+    -- so viel Jahresumsatz braucht "solide", "gut", "ausgezeichnet"; wer die Stufe schon hat, darf minNachsicht Prozent darunter
+    minSolide = 48000, minGut = 84000, minTop = 400000, minNachsicht = 10,
+    kontoMinus = 1, kontoUeber = 1.5, kontoDispoVoll = 2, kontoMax = 18,
+    kontoSperre = 6,        -- ab so vielen Minusmonaten (der letzten 12 aktiven) hoechstens "solide"
+    -- laufende Kosten: erst ab so vielen bekannten Monaten; Quote nie unter kostenQuoteMin; Kosten ueber den Einnahmen
+    kostenAbMonaten = 6, kostenQuoteMin = 25, kostenAbBasis = 4, kostenAbFach = 8, kostenAbMax = 8,
+    -- Tempo: aufwaerts nach hochMonate Monatswechseln, abwaerts aus wirtschaftlichen Gruenden erst nach runterMonate und
+    -- dann eine Stufe, die naechste fruehestens runterAbstand Monate spaeter
+    hochMonate = 2, runterMonate = 3, runterAbstand = 6, vorwarnAbstand = 6,
+    talErholung = 120,      -- nach einem Abstieg wegen zu wenig Einnahmen: aufwaerts erst, wenn sie auf so viel Prozent des Tiefs sind
     vertragMinus = 2, vertragMax = 8,
     ruecklageTeiler = 3, ruecklageBasis = 2000, ruecklageMax = 5,
     hkSchritt = 5, hkVerlaufMax = 5,        -- Punkte, nicht mit hkMax (Kreditbetrag in Euro) verwechseln
     abschlussAmt = 2, abschlussKanzlei = 3, gewinnPlus = 3, gewinnMinus = 3, steuerOffen = 2,
     stetig9 = 2, stetig6 = 1,
-    gespraech = 2, gespraechFrist = 12,
+    gespraech = 2, gespraechFrist = 12, gespraechOhneRueck = 50,     -- frueh reden (ohne Rueckstand) kostet halb so viel
     abzug = 4, abzugFrist = 12,
-    gewichtKuendigung = 45, fristKuendigung = 36,
+    gewichtKuendigung = 45, fristKuendigung = 36, fristKuendigungKurz = 24, kurzMonate = 3,
     gewichtRueckgabe = 10, fristRueckgabe = 12,
     -- Ueberschuss und Auslastung
     kostenQuote = 50, quoteMin = 45, quoteMax = 70,
-    sockel = 4000, sockelKreditMax = 30000, deckelSteigung = 14,
+    sockel = 4000, sockelKreditMax = 30000, deckelSteigung = 6,
     horizont = 24, sicherheitAnteil = 47, dispoBlanko = 25, festgeldBeleihung = 80,
     auslastung = { 0, 50, 60, 65, 70 },
     -- Hausbank
     kulanzBasis = 0, kulanzMax = 8, gegenBasis = 70,
+    -- Zutrauen: bis zu welchem Neugeraet (Euro, Preisniveau) die Bank zurzeit mitgeht; Brief je Sprosse hoechstens alle
+    zutrauen = { 15000, 30000, 50000, 75000, 100000, 150000, 200000, 250000, 300000, 400000, 500000, 750000, 1000000 },
+    sprosseAbstand = 6,
     -- Vertrag
     anzMin = { 50, 30, 20, 10, 0 },
     laufzeit = { 36, 48, 60, 72, 84 },
@@ -135,9 +152,17 @@ function Q.einnahmeMonate(einnahmen, monat)
     return n
 end
 
--- Gewinnquote: ohne Abschluss die feste Kostenquote, mit Abschluss die echte, begrenzt
-function Q.gewinnquote(gewinn, umsatzAbschluss, p)
-    if type(gewinn) ~= "number" or type(umsatzAbschluss) ~= "number" or umsatzAbschluss <= 0 then return p.kostenQuote / 100 end
+-- Gewinnquote: ohne Abschluss die feste Kostenquote, mit Abschluss die echte, begrenzt. Ohne Abschluss, aber mit
+-- bekannten laufenden Kosten (kostenJahr, Jahresumsatz) sieht die Bank das Konto: 1 - Kosten/Umsatz, nie ueber die
+-- feste Quote und nie unter kostenQuoteMin. Der Steuerberater (Abschluss) kann die Quote bis quoteMax heben.
+function Q.gewinnquote(gewinn, umsatzAbschluss, p, kostenJahr, umsatz)
+    if type(gewinn) ~= "number" or type(umsatzAbschluss) ~= "number" or umsatzAbschluss <= 0 then
+        local fest = p.kostenQuote / 100
+        if type(kostenJahr) == "number" and type(umsatz) == "number" and umsatz > 0 then
+            return clamp(1 - kostenJahr / umsatz, math.min(fest, p.kostenQuoteMin / 100), fest)
+        end
+        return fest
+    end
     return clamp(gewinn / umsatzAbschluss, p.quoteMin / 100, p.quoteMax / 100)
 end
 
@@ -160,7 +185,7 @@ function Q.bestand(vertraege, p)
     for _, v in ipairs(vertraege or {}) do
         u = u + math.max(0, (v.rest or 0) - Q.sicherheit(v.wert, p))
         f = f + (v.rate or 0)
-        rest = rest + (v.rest or 0)
+        if not v.paket then rest = rest + (v.rest or 0) end      -- Startpaket: nur die Rate zaehlt, nicht im Deckel
     end
     return u, f, rest
 end
@@ -196,7 +221,11 @@ end
 --   beendet          Liste { betrag, raten } sauber beendeter eigener Finanzierungen
 --   gutschrift       Punkte aus der Uebernahme eines alten Stands (zaehlen in den Deckel der beendeten Vertraege)
 --   eintraege        Liste { gewicht, frist, t (aktive Monate seit erledigt, nil = offen), gefangen (bool) }
---   umsatz, umsatzAlt   letzte 12 Monate / die 12 davor
+--   umsatz, umsatzAlt   letzte 12 Monate / die 12 davor (auf ein volles Jahr gerechnet)
+--   vorjahrOffen     die Bank kennt noch kein Vorjahr: Zuwachs hoechstens wie "gleichbleibend"
+--   hoch             bestes geglaettetes Jahr der letzten drei Jahre
+--   q                Gewinnquote (ohne: kein Ertrags-Faktor)
+--   kosten, kostenEin, kostenMonate   laufende Kosten und Einnahmen der bekannten Monate (hoechstens 12)
 --   kontoMinus, kontoUeber   Monate (der letzten 12 aktiven) mit Kontotief unter 0 / unter dem Rahmen
 --   dispoVoll        Dispo an 3 Monatswechseln in Folge fast ausgeschoepft
 --   neueVertraege    neue Vertraege in den letzten 12 Spielmonaten
@@ -235,11 +264,31 @@ function Q.punkte(akte, p)
     f.alter = math.min(p.alterMax, (akte.alter or 0) * p.alterPlus)
     -- 6 Entwicklung des Umsatzes: Verhaeltnis zum Vorjahr; ohne Vorjahr gilt eine feste Basis
     local umsatz = akte.umsatz or 0
-    local rel = umsatz / math.max(akte.umsatzAlt or 0, p.umsatzBasis)
-    local e = clamp((rel - 0.9) * p.umsatzHub, -p.umsatzMinus, p.umsatzPlus)
-    if umsatz < p.umsatzMin and e > 0 then e = 0 end
-    if (akte.alter or 0) < 6 and e < 0 then e = 0 end       -- das erste halbe Jahr: noch kein Urteil (erste Ernte)
+    local alt = akte.umsatzAlt or 0
+    local rel = umsatz / math.max(alt, p.umsatzBasis)
+    local e = clamp((rel - 0.9) * p.umsatzHub, 0, p.umsatzPlus)
+    if umsatz < p.umsatzMin then e = 0 end
+    if akte.vorjahrOffen then e = math.min(e, 2) end
+    -- Abzug nur gegen die eigene Staerke (Vorjahr und bestes Jahr), nie gegen die feste Basis - und erst nach einem Jahr
+    local ref = math.max(alt, (akte.hoch or 0) * p.hochAnteil / 100)
+    if ref > 0 and (akte.alter or 0) >= 12 and umsatz < 0.9 * ref then
+        e = -math.min(p.umsatzMinus, (0.9 - umsatz / ref) * p.umsatzAbHub)
+    end
     f.umsatz = e
+    -- 6b Ertragskraft: was vom Umsatz uebrig bleiben kann
+    f.ertrag = 0
+    if type(akte.q) == "number" then
+        local x = math.max(1, umsatz / 12 * akte.q)
+        f.ertrag = clamp(p.ertragFach * math.log(x / p.sockel) / math.log(2), -p.ertragMin, p.ertragMax)
+        -- ein junger Hof bekommt dafuer keinen Abzug; im zweiten Jahr waechst er langsam hinein (kein Sprung im Monat 12)
+        if f.ertrag < 0 then f.ertrag = f.ertrag * clamp(((akte.alter or 0) - 12) / 12, 0, 1) end
+    end
+    -- 6c laufende Kosten ueber den Einnahmen (nur mit einem vollen Jahr bekannter Kosten)
+    f.kosten = 0
+    if Q.kostenUeber(akte) then
+        local r = (akte.kosten or 0) / math.max(1, akte.kostenEin or 0)
+        f.kosten = -math.min(p.kostenAbMax, p.kostenAbBasis + (r - 1) * p.kostenAbFach)
+    end
     -- 7 Kontofuehrung
     local konto = (akte.kontoMinus or 0) * p.kontoMinus + (akte.kontoUeber or 0) * (p.kontoUeber - p.kontoMinus)
     if akte.dispoVoll then konto = konto + p.kontoDispoVoll end
@@ -270,7 +319,7 @@ function Q.punkte(akte, p)
     -- 13 Bankgespraech, 14 Ruecklage abgezogen
     local g = 0
     for _, x in ipairs(akte.gespraech or {}) do
-        g = g + p.gespraech * math.max(0, 1 - (x.t or 0) / p.gespraechFrist)
+        g = g + p.gespraech * (x.frueh and p.gespraechOhneRueck / 100 or 1) * math.max(0, 1 - (x.t or 0) / p.gespraechFrist)
     end
     f.gespraech = -g
     f.abzug = akte.abzug ~= nil and -p.abzug * math.max(0, 1 - akte.abzug / p.abzugFrist) or 0
@@ -280,25 +329,62 @@ function Q.punkte(akte, p)
     return clamp(n, 0, 100), f
 end
 
--- Stufe 0..4 aus Punkten, Kundenalter und beendeten Finanzierungen (ohne Traegheit)
-function Q.noteRoh(n, alter, beendetZahl, p)
+-- Kosten ueber den Einnahmen? Erst mit zwoelf bekannten Monaten: eine einzelne Ernte im Jahr zaehlt voll mit
+function Q.kostenUeber(akte)
+    return (akte.kostenMonate or 0) >= 12 and (akte.kosten or 0) > (akte.kostenEin or 0)
+end
+
+-- Stufe 0..4 aus Punkten, Kundenalter und beendeten Finanzierungen (ohne Traegheit).
+-- lage (optional) = { umsatz, stufe (bisher), kontoMinus (Monate), kostenUeber }: Deckel nach oben. Zweiter Wert:
+-- welcher Deckel greift ("einnahmen" | "konto" | "kosten") oder nil.
+function Q.noteRoh(n, alter, beendetZahl, p, lage)
     local stufe = 0
     for s = 1, 4 do
         if n >= p.schwellen[s + 1] and (alter or 0) >= p.alter[s + 1] then stufe = s else break end
     end
     if stufe == 4 and (beendetZahl or 0) < p.topBraucht then stufe = 3 end
-    return stufe
+    if lage == nil then return stufe end
+    local grund = nil
+    local function deckel(x, g)
+        if stufe > x then stufe, grund = x, g end
+    end
+    if type(lage.umsatz) == "number" then
+        local min = { [2] = p.minSolide, [3] = p.minGut, [4] = p.minTop }
+        for s = 2, 4 do
+            local braucht = min[s]
+            if (lage.stufe or 0) >= s then braucht = braucht * (1 - p.minNachsicht / 100) end
+            if lage.umsatz < braucht then
+                deckel(s - 1, "einnahmen")
+                break
+            end
+        end
+    end
+    if (lage.kontoMinus or 0) >= p.kontoSperre then deckel(2, "konto") end
+    if lage.kostenUeber then deckel(2, "kosten") end
+    return stufe, grund
 end
 
--- Traegheit: abwaerts sofort, aufwaerts erst, wenn die bessere Note an zwei Monatswechseln in Folge erreicht ist.
--- zaehler = Monatswechsel in Folge mit roh > alt. Liefert stufe, zaehler.
-function Q.noteSchritt(alt, roh, zaehler)
-    if alt == nil then return roh, 0 end
-    if roh < alt then return roh, 0 end
-    if roh == alt then return alt, 0 end
-    zaehler = (zaehler or 0) + 1
-    if zaehler >= 2 then return alt + 1, 0 end
-    return alt, zaehler
+-- Traegheit. z = { auf, ab, abMonat }: Monatswechsel in Folge mit besserer bzw. schlechterer Note in Aussicht und
+-- Monat des letzten wirtschaftlichen Abstiegs. Aufwaerts eine Stufe nach p.hochMonate; abwaerts aus wirtschaftlichen
+-- Gruenden erst nach p.runterMonate, dann EINE Stufe und die naechste fruehestens p.runterAbstand Monate spaeter.
+-- sofort = Vorfall (Kuendigung, Rueckgabe, Startpaket-Strafe, Insolvenz, Mahnstufe ab 4). Liefert stufe, z.
+function Q.noteSchritt(alt, roh, z, monat, p, sofort)
+    z = z or {}
+    local auf, ab, abMonat = z.auf or 0, z.ab or 0, z.abMonat
+    local function stand(a, b, m) return { auf = a, ab = b, abMonat = m } end
+    if alt == nil then return roh, stand(0, 0, abMonat) end
+    if roh == alt then return alt, stand(0, 0, abMonat) end
+    if roh < alt then
+        if sofort then return roh, stand(0, 0, abMonat) end
+        ab = ab + 1
+        if ab >= p.runterMonate and (abMonat == nil or (monat or 0) - abMonat >= p.runterAbstand) then
+            return alt - 1, stand(0, 0, monat or 0)
+        end
+        return alt, stand(0, ab, abMonat)
+    end
+    auf = auf + 1
+    if auf >= p.hochMonate then return alt + 1, stand(0, 0, abMonat) end
+    return alt, stand(auf, 0, abMonat)
 end
 
 -- Tendenz aus den Punkten heute und vor drei Monatswechseln
@@ -357,12 +443,13 @@ end
 --   vertraege        laufende Finanzierungen und Restschuldplaene { rest, wert, rate }
 --   R                Ruecklage (Q.ruecklage), dispo (Rahmen)
 --   umsatz, q        Jahresumsatz und Gewinnquote
+--   maschinen        laufende Maschinenfinanzierungen und Restschuldplaene (ohne Startpaket und Strafen)
 --   z1, z2           feste Zufallszahlen [0, 1): Kulanz / Gegenangebot
 --   anzahlungen, laufzeiten   waehlbare Werte im Kauffenster (aufsteigend)
 -- }
 -- Liefert r = { art = "zusage" | "gegen" | "nein", pct, monate, anzahlung, betrag, zins, rate, gebuehr,
 --               ausweg (bool), kulanz (bool), gruende = { ... }, knapp (bool), A, grenze, stumm (bool) }
---   gruende: "sperre" | "min" | "max" | "kritisch" | "ausweg" | "hof" | "raten" | "gross" | "einnahmen"
+--   gruende: "sperre" | "min" | "max" | "eins" | "kritisch" | "ausweg" | "hof" | "raten" | "gross" | "einnahmen"
 --   stumm = es gaebe ein Gegenangebot, die Bank nennt es aber nicht
 function Q.pruefe(a, p)
     local stufe = a.stufe or 1
@@ -403,6 +490,11 @@ function Q.pruefe(a, p)
     if a.sperre then return antwort("nein", v, { gruende = { "sperre" } }) end
     if v.betrag < p.fzMin then return antwort("nein", v, { gruende = { "min" } }) end
     if v.betrag > p.fzMax then return antwort("nein", v, { gruende = { "max" } }) end
+    -- Fruehphase: solange die Einnahmen den Deckel nicht aufheben, laeuft nur EINE Maschine zur Zeit (auch beim
+    -- kleinen Geschaeft)
+    if stufe >= 1 and deckelMax ~= nil and (a.maschinen or 0) >= 1 and not p.mehrereMaschinen then
+        return antwort("nein", v, { gruende = { "eins" } })
+    end
 
     -- normale Pruefung
     if stufe >= 1 and a.pct >= anzMin and a.monate <= lzMax and not v.deckel then

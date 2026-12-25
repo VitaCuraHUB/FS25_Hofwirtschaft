@@ -21,11 +21,31 @@ local row = A.row
 -- Jahreszahl wie RedTape sie anzeigt (getActualYear)
 function P.label(jahr) return jahr + 1 end
 
--- Zahlen aus RT-Steuerposten fuer ein Kalenderjahr (jahr = HW.yearOf)
-function P.zahlen(farmId, jahr)
+-- Anschaffungen und Verkaeufe von Anlagen (Fahrzeuge, Geraete, Gebaeude, Land): fuer die BANK weder Umsatz noch
+-- laufende Kosten (ein Maschinenkauf ist kein schlechtes Jahr, ein Landverkauf kein gutes)
+P.ANLAGEN = { newVehiclesCost = true, soldVehicles = true, newHandtoolsCost = true, soldHandtools = true,
+    constructionCost = true, soldBuildings = true, fieldPurchase = true, fieldSelling = true }
+
+local function ohneAnlagen(items)
+    local out = {}
+    for month, liste in pairs(items) do
+        if type(liste) == "table" then
+            local neu = {}
+            for i, item in ipairs(liste) do
+                neu[i] = P.ANLAGEN[item.statistic] and { statistic = "anlage", amount = 0 } or item
+            end
+            out[month] = neu
+        end
+    end
+    return out
+end
+
+-- Zahlen aus RT-Steuerposten fuer ein Kalenderjahr (jahr = HW.yearOf); fuerBank = ohne Anlagen
+function P.zahlen(farmId, jahr, fuerBank)
     local rt = HW.access.rt()
     if rt == nil or rt.TaxSystem == nil then return nil end
     local items = (rt.TaxSystem.lineItems or {})[farmId] or {}
+    if fuerBank then items = ohneAnlagen(items) end
     local eigene = {}
     for stat, def in pairs((HW.money ~= nil and HW.money.ownStats) or {}) do eigene[stat] = def.tax end
     return R.abschluss(items, jahr * 12 + 1, jahr * 12 + 12, eigene)
@@ -203,7 +223,7 @@ end
 if HW.facts ~= nil then
     HW.facts.register("amt", "abschluss", function(farmId)
         if not A.beraterAktiv(farmId) then return nil end
-        local z = P.zahlen(farmId, HW.yearOf(HW.month()) - 1)
+        local z = P.zahlen(farmId, HW.yearOf(HW.month()) - 1, true)
         if type(z) ~= "table" or (z.monate or 0) <= 0 then return nil end
         local stufe = A.beraterStufe(farmId) or "ja"
         return { art = stufe == "kanzlei" and "kanzlei" or "amt", gewinn = z.ergebnis or 0, umsatz = z.umsatz or 0 }

@@ -664,5 +664,9 @@
         <text name="hw_bank_bon_mehr" text="%s %s"/>
         <text name="hw_bank_bon_stumm" text="With a bigger down payment or another term it might look different. Trying costs nothing."/>
         <text name="hw_bank_hk_stumm" text="With a smaller amount or a longer term it might look different. Trying costs nothing."/>
+        <!-- KERN 1.2.0 -->
+        <text name="hw_bank_bon_g_eins" text="As long as we see only little regular income, we finance one machine at a time. What helps: pay off the current machine first or show higher income."/>
+        <text name="hw_bank_akte_kosten" text="Running costs are eating up the income"/>
+        <text name="hw_bank_akte_lohnarbeit" text="Earns reliably with contract work"/>
     </texts>
 </l10n>

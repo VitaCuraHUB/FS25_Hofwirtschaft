@@ -84,10 +84,11 @@ st.bon.stufe = 0
 T.ok(not aktion(1, "fz_antrag", { xml = XML, anzahlung = 0, monate = 24 }), "Einstufung kritisch: nichts Groesseres")
 T.eq(Bank.grund(conn), "hw_bank_bon_g_kritisch", "Grund: Vorfaelle")
 -- verdeckte Haushaltspruefung: Raten gegen Einnahmen
-Bank.kunde(1, 5000, 4)
+-- KERN 1.2.0 (K7): mit 17.000 im Monat statt 5.000 - darunter laeuft ohnehin nur eine Maschine zur Zeit ("eins")
+Bank.kunde(1, 17000, 4)
 T.ok(not aktion(1, "fz_antrag", { xml = XML, anzahlung = 0, monate = 12 }), "Haushaltspruefung: Raten zu hoch")
 local key, key2 = Bank.grund(conn)
-T.ok(key == "hw_bank_bon_g_gross" and key2 == "hw_bank_bon_g_ausweg_gross", "Ablehnung nennt nur, was man tun kann: " .. tostring(key))
+T.ok(key == "hw_bank_bon_g_gross" and (key2 == "hw_bank_bon_g_ausweg_gross" or key2 == "hw_bank_bon_g_raten"), "Ablehnung nennt nur, was man tun kann: " .. tostring(key) .. ", " .. tostring(key2))
 local text = g_i18n:getText(key, "FS25_Hofwirtschaft")
 T.ok(string.find(text, "%d") == nil, "der Text verraet keine Zahl der Regel")
 Bank.kunde(1, 1000000, 4)
