@@ -132,6 +132,7 @@ T.eq(letzterBrief().text.key, "hw_bank_post_monat_geplatzt", "ohne Mahnung bleib
 -- ------------------------------------------------------------------ T3 Jahresgespraech
 
 setup()
+local herkunftEcht = nil
 local function jahr(vorjahr, dies, herkunft)
     Bank.kunde(1, 0, 2, 24)
     st.einnahmen = {}
@@ -141,7 +142,13 @@ local function jahr(vorjahr, dies, herkunft)
     end
     for m = monat - 12, monat - 1 do st.einnahmen[m] = dies end
     st.post, st.bon.jahr = {}, nil
-    B.akte.herkunft = herkunft
+    -- seit dem Zusammenfuehren liefert der Kern die Herkunft immer: nil im Test heisst "nichts bekannt"
+    herkunftEcht = herkunftEcht or B.akte.herkunft
+    B.akte.herkunft = function(...)
+        local t = herkunft ~= nil and herkunft(...) or {}
+        t.auftrag, t.auftragMonate = t.auftrag, t.auftragMonate or 0
+        return t
+    end
     P.jahr(1, st, Bank.mgr(), monat)
     local erster = st.post[1].text
     return erster.key, zelleText(erster)
@@ -166,7 +173,7 @@ for _, a in ipairs({ { 0, "kaum" }, { 0.25, "ein Viertel" }, { 0.9, "Den gr" } }
     local _, t = jahr(10000, 10000, function() return { auftrag = a[1] } end)
     T.ok(string.find(t, a[2], 1, true) ~= nil, "Anteil " .. a[1] .. ": " .. t)
 end
-B.akte.herkunft = nil
+B.akte.herkunft = herkunftEcht
 
 -- ------------------------------------------------------------------ T4 stumme Ablehnung
 

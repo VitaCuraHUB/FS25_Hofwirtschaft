@@ -456,7 +456,7 @@ function A.saetze(f, b, n, herkunft)
     if Q.vertrauen(n) >= 0.5 then satz("kennen") end
     if f.umsatz >= 4 then satz("waechst") elseif f.umsatz <= -3 then satz("sinkt") end
     if (f.kosten or 0) < 0 then satz("kosten") end
-    if herkunft ~= nil and herkunft.auftrag >= 0.25 and herkunft.auftragMonate >= 6 then satz("lohnarbeit") end
+    if herkunft ~= nil and (herkunft.auftrag or 0) >= 0.25 and (herkunft.auftragMonate or 0) >= 6 then satz("lohnarbeit") end
     if f.stetig >= 1 then satz("stetig") end
     if f.konto <= -3 then satz("konto") end
     if f.vertraege <= -4 then satz("viele") end
