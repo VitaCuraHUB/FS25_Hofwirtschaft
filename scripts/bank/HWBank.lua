@@ -51,6 +51,7 @@ HW.include("bank", "BankFolgen.lua")       -- Startpakete: Folgen, Ausstieg, Ueb
 HW.include("bank", "BankPfand.lua")        -- Startpakete: Pfand und Insolvenzverfahren
 HW.include("bank", "BankMutkarten.lua")    -- Startpakete: freiwillige Mutkarte
 HW.include("bank", "BankPaketAnzeige.lua") -- Startpakete: Abschnitt im Menue
+HW.include("bank", "BankWunsch.lua")       -- die Wunschmaschine (ab 1.2.0)
 
 -- ------------------------------------------------------------------ Geld-Arten (Skript-Ladezeit)
 
@@ -197,6 +198,7 @@ function B.onRegister(ctx)
     HW.dispo.setProvider(B.ID, function(farmId) return B.dispoKaufkraft(farmId) end)
     -- Tatsachen fuer andere Module (Kern-Dienst HW.facts / HW.dunning): Amt (A3-Nachweis), Betrieb (V1-Takt)
     B.finanz.register()
+    B.wunsch.register()     -- nach B.finanz.register: haengt seinen Knopf an den Anbieter des Ladens
     HW.facts.register(B.ID, "mahnstufe", function(farmId) return math.min(3, B.hof(farmId).mahn.stufe or 0) end)
     HW.facts.register(B.ID, "kreditsperre", function(farmId) return B.akte.sperre(B.hof(farmId)) end)
     -- Kreditrahmen fuer den Eigenanteil der Bau-Zuschuesse (Amt): was der Hof bei unserer Bank noch als Hofkredit

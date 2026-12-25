@@ -140,7 +140,7 @@ end
 
 -- Betreff eines Briefs aus seinem Textschluessel
 local BETREFF = {
-    { "hw_bank_vz_", "mahnung" }, { "hw_bank_fin_", "finanzierung" }, { "hw_bank_post_zusage", "finanzierung" },
+    { "hw_bank_post_wunsch_", "finanzierung" }, { "hw_bank_vz_", "mahnung" }, { "hw_bank_fin_", "finanzierung" }, { "hw_bank_post_zusage", "finanzierung" },
     { "hw_bank_post_ende", "finanzierung" }, { "hw_bank_post_jahr_", "jahr" }, { "hw_bank_post_note_", "einstufung" },
     { "hw_bank_post_akte", "einstufung" }, { "hw_bank_post_gefangen", "einstufung" }, { "hw_bank_post_dispo", "dispo" },
     { "hw_bank_post_vorwarnung", "einstufung" }, { "hw_bank_post_sprosse_", "einstufung" },
