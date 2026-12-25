@@ -369,7 +369,7 @@
         <text name="hw_bank_gr_worum" text="What is it about?"/>
         <text name="hw_bank_gr_euer" text="Your promise"/>
         <text name="hw_bank_gr_z_oder" text="or"/>
-        <text name="hw_bank_gr_letztes_jahr" text="%s in the last year"/>
+        <text name="hw_bank_gr_z_pflicht_jahr" text="You have to manage in the last year"/>
         <text name="hw_bank_gr_kurz_lohn" text="contracts"/>
         <text name="hw_bank_gr_kurz_acker" text="all farm income"/>
         <text name="hw_bank_gr_kurz_milch" text="milk"/>

@@ -27,6 +27,7 @@ end
 
 local function mitAllein(k)
     if k.allein == nil or k.allein == k.wert then return zielText(k) end
+    if geldArt(k) then return { key = "hw_bank_gr_mit_allein", zielText(k), zahl(k, D.euro(k.allein)) } end
     return { key = "hw_bank_gr_mit_allein", zielText(k), zielText(k, true) }
 end
 
@@ -128,9 +129,8 @@ local function groesse(zeilen, def, sp)
         end
     end
     for _, k in ipairs(e.k) do
-        local ziel = mitAllein(k)
-        if k.id == "einnahmen" and def.frist > 12 then ziel = { key = "hw_bank_gr_letztes_jahr", ziel } end
-        zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_pflicht", w = ziel }
+        local letztes = k.id == "einnahmen" and def.frist > 12
+        zeilen[#zeilen + 1] = { text = letztes and "hw_bank_gr_z_pflicht_jahr" or "hw_bank_gr_z_pflicht", w = mitAllein(k) }
         -- eine Kuh bringt im Jahr gut 2.000 Milchgeld
         if k.id == "einnahmen" and k.quelle == "milch" then
             zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_kuehe", w = { key = "hw_bank_gr_kuehe", tostring(round(k.wert / 2000)) } }
