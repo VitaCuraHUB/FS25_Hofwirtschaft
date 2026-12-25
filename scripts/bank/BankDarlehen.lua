@@ -279,7 +279,8 @@ local function erfuellt(farmId, st, d, e)
     local nachfrist = e.s == "nachfrist"
     e.s = "ok"
     if e.id ~= "stichtag" then return end
-    folgen(farmId, st, d, nachfrist and e.geschafftNachFrist or e.geschafft)
+    -- erst in der Nachfrist geschafft: keine Strafe, aber auch kein Geschenk (ausser das Paket nennt eigene Folgen)
+    folgen(farmId, st, d, nachfrist and (e.geschafftNachFrist or {}) or e.geschafft)
     B.post.brief(farmId, st, { key = "hw_bank_gr_post_erfuellt" })
     HW.notify(farmId, "fenster", "hw_bank_gr_erfuellt")
     D.meldeAlle(farmId, true)

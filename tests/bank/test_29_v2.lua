@@ -47,8 +47,10 @@ T.eq(darl().et[1].k[1].rest, 200, "100 fehlen, doppelt neu verdienen")
 T.ok(Gr.alleTexte() and table.concat(Gr.alleTexte and { Gr.alleTexte() }, ""):find("200", 1, true) ~= nil, "Anzeige nennt es")
 monate(2); buche(150, "harvestIncome"); monate(1)
 T.eq(darl().et[1].s, "nachfrist", "150 reichen nicht")
+local vorher = vertrag().rest
 buche(50, "harvestIncome"); monate(1)
 T.eq(darl().et[1].s, "ok", "200 neu verdient und Maschinen 3 Monate da")
+T.ok(vorher - vertrag().rest < 5000, "in der Nachfrist geschafft: kein Geschenk, nur die Tilgung")
 
 -- ------------------------------------------------------------------ Zwischenziel (Molkerei) mit fester Strafe
 setup()
