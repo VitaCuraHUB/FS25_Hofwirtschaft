@@ -414,8 +414,8 @@
         <text name="hw_bank_gr_nur_eins_hk" text="In the first year you get only one: machine finance or farm loan. You already have machine finance."/>
         <text name="hw_bank_gr_nur_eins_fz" text="In the first year you get only one: machine finance or farm loan. You already have a farm loan."/>
         <text name="hw_bank_gr_sp_fabrik" text="Miller"/>
-        <text name="hw_bank_gr_k_maschinenNetto" text="Own machines (value)"/>
-        <text name="hw_bank_gr_s_maschinenNetto" text="machines worth %s"/>
+        <text name="hw_bank_gr_k_maschinenNetto" text="Machine value (price paid minus 15 percent)"/>
+        <text name="hw_bank_gr_s_maschinenNetto" text="machines worth %s (buy for about %s)"/>
         <text name="hw_bank_gr_k_hektarEigen" text="Own land (ha)"/>
         <text name="hw_bank_gr_s_hektarEigen" text="%s ha own land"/>
         <text name="hw_bank_gr_k_tiere_PIG_SHEEP" text="Pigs and sheep"/>

@@ -21,6 +21,7 @@ end
 local function zielText(k, allein)
     local x = allein and k.allein or k.wert
     if geldArt(k) then x = D.euro(x) end
+    if k.id == "maschinenNetto" then return { key = "hw_bank_gr_s_maschinenNetto", zahl(k, x), { geld = D.einkauf(x) } } end
     return { key = "hw_bank_gr_s_" .. D.kritName(k), zahl(k, x) }
 end
 

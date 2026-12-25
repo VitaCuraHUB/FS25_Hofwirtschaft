@@ -42,6 +42,13 @@ local function eigen(farmId, v)
         and (VehiclePropertyState == nil or v.propertyState == nil or v.propertyState == VehiclePropertyState.OWNED)
 end
 
+-- so viel Prozent vom bezahlten Preis zaehlt eine selbst gekaufte Maschine mindestens, egal wie alt sie wird: sonst stuende
+-- das Ziel am ersten Tag auf "geschafft" und waere nach einem Jahr nur durch das Altern verfehlt
+local MINDESTENS = 85
+
+-- fuer wie viel man einkaufen muss, damit das Ziel sicher bleibt
+function D.einkauf(ziel) return math.ceil((tonumber(ziel) or 0) * 100 / MINDESTENS / 1000) * 1000 end
+
 -- Verkaufswert der eigenen Maschinen, je hoechstens der bezahlte Preis, finanzierte nur abzueglich Restschuld.
 -- Liefert die Summe und die davon abgezogene Restschuld.
 function D.maschinen(farmId, st)
@@ -55,8 +62,10 @@ function D.maschinen(farmId, st)
         if eigen(farmId, v) then
             local wert = HW.vehicles.valueOf(v)
             local uid = HW.vehicles.identify(v)
-            local bezahlt = uid ~= nil and kauf[tostring(uid)] or tonumber(v.price)
+            local gekauft = uid ~= nil and kauf[tostring(uid)] or nil
+            local bezahlt = gekauft or tonumber(v.price)
             if bezahlt ~= nil and bezahlt > 0 then wert = math.min(wert, bezahlt) end
+            if gekauft ~= nil then wert = math.max(wert, gekauft * MINDESTENS / 100) end
             local weg = math.min(wert, uid ~= nil and schuld[uid] or 0)
             summe, abzug = summe + wert - weg, abzug + weg
         end

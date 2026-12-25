@@ -414,8 +414,8 @@
         <text name="hw_bank_gr_nur_eins_hk" text="Im ersten Jahr geht nur eins: Maschinenfinanzierung oder Hofdarlehen. Du hast schon eine Finanzierung."/>
         <text name="hw_bank_gr_nur_eins_fz" text="Im ersten Jahr geht nur eins: Maschinenfinanzierung oder Hofdarlehen. Du hast schon ein Darlehen."/>
         <text name="hw_bank_gr_sp_fabrik" text="Müllerin"/>
-        <text name="hw_bank_gr_k_maschinenNetto" text="Eigene Maschinen (Wert)"/>
-        <text name="hw_bank_gr_s_maschinenNetto" text="Maschinen für %s"/>
+        <text name="hw_bank_gr_k_maschinenNetto" text="Maschinenwert (Kaufpreis minus 15 Prozent)"/>
+        <text name="hw_bank_gr_s_maschinenNetto" text="Maschinenwert %s (Einkauf etwa %s)"/>
         <text name="hw_bank_gr_k_hektarEigen" text="Eigenes Land (ha)"/>
         <text name="hw_bank_gr_s_hektarEigen" text="%s ha eigenes Land"/>
         <text name="hw_bank_gr_k_tiere_PIG_SHEEP" text="Schweine und Schafe"/>
