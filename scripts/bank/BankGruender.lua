@@ -49,9 +49,10 @@ function G.geloescht(farmId)
     if B.altHoefe ~= nil then B.altHoefe[farmId] = nil end      -- dieselbe Nummer wird neu vergeben
 end
 
--- Kennungen der Mitglieder eines Hofs, sortiert (das Spiel fuehrt sie je Hof, auch von abwesenden)
+-- Kennungen der Mitglieder eines Hofs, sortiert (das Spiel fuehrt sie je Hof, auch von abwesenden). Zweiter Wert:
+-- welche davon gerade als Admin angemeldet sind
 local function kennungen(farmId)
-    local ids, schon = {}, {}
+    local ids, schon, admin = {}, {}, {}
     pcall(function()
         for _, player in pairs(g_farmManager:getFarmById(farmId).players) do
             local id = tostring(player.uniqueUserId or "")
@@ -65,6 +66,8 @@ local function kennungen(farmId)
         for conn, player in pairs(g_currentMission.connectionsToPlayer or {}) do
             if player.farmId == farmId then
                 local _, id = HW.net.userOf(conn)
+                local user = g_currentMission.userManager:getUserByConnection(conn)
+                if id ~= "" and user ~= nil and user:getIsMasterUser() == true then admin[id] = true end
                 if id ~= "" and not schon[id] then
                     schon[id] = true
                     ids[#ids + 1] = id
@@ -72,19 +75,42 @@ local function kennungen(farmId)
             end
         end
     end)
+    pcall(function()
+        for _, user in pairs(g_currentMission.userManager:getUsers()) do
+            if user:getIsMasterUser() == true then admin[tostring(user:getUniqueUserId() or "")] = true end
+        end
+    end)
     table.sort(ids)
-    return ids
+    return ids, admin
 end
 
--- S: die Gruender einmal festhalten, sobald sie bekannt sind. Hat einer schon einmal gegruendet, gibt es nichts.
+-- hat der Hof schon ein Geschaeft gemacht (Startpaket, Maschine, Kredit, Dispo, Festgeld)?
+local function geschaeft(farmId, st)
+    local g = st.gruend
+    return g.hilfe ~= nil or g.d ~= nil or #(st.fz or {}) > 0 or next(st.kredite or {}) ~= nil or #(st.festgeld or {}) > 0
+        or (st.dispo ~= nil and st.dispo.bewilligt == true) or HW.vehicles.vorschussOffen(farmId) == true
+end
+
+-- S: die Gruender einmal festhalten, sobald sie bekannt sind. Das Gruenderrecht gilt je Person: Gruender sind die
+-- Mitglieder, die es noch nicht verbraucht haben; nur wenn alle es schon hatten, gibt es nichts. Admins zaehlen
+-- nicht, solange der Hof noch kein Geschaeft gemacht hat (wer nur beim Einrichten hilft, verbraucht nichts).
 function G.kennen(farmId, st)
     local g = st ~= nil and st.gruend or nil
     if g == nil or g.wer ~= "" or not HW.vehicles.isRealFarm(farmId) then return end
-    local ids = kennungen(farmId)
-    if #ids == 0 then return end
-    for _, id in ipairs(ids) do
-        if B.gruenderKonten[id] then g.nein = true end
+    local ids, admin = kennungen(farmId)
+    if not geschaeft(farmId, st) then
+        local ohne = {}
+        for _, id in ipairs(ids) do
+            if not admin[id] then ohne[#ohne + 1] = id end
+        end
+        ids = ohne
     end
+    if #ids == 0 then return end
+    local frei = {}
+    for _, id in ipairs(ids) do
+        if not B.gruenderKonten[id] then frei[#frei + 1] = id end
+    end
+    if #frei == 0 then g.nein = true else ids = frei end
     for _, id in ipairs(ids) do B.gruenderKonten[id] = true end
     g.wer = table.concat(ids, ",")
     B.darlehen.schuldUebernehmen(farmId, st, ids)
@@ -169,6 +195,8 @@ function G.fuerMaschinen(farmId, st, p)
     local q, pause = G.werte(p)
     if (p.gruender or 0) < 1 then
         q.sockelKreditMax = math.max(p.sockelKreditMax, B.darlehen.euro(B.GRUENDER_REGELN.standardMaschinen))
+    else
+        q.mehrereMaschinen = true       -- ausdruecklich milde Gruenderwerte (Schalter bon_gruender): mehrere zugleich
     end
     return q, pause
 end

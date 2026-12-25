@@ -27,7 +27,7 @@ function V.onBought(fn)
     return true
 end
 
--- S: fn(farmId, preis) - im Laden gekaufte Paletten und BigBags (keine Fahrzeuge, sie melden onBought nicht)
+-- S: fn(farmId, preis, liste) - im Laden gekaufte Paletten und BigBags (keine Fahrzeuge, sie melden onBought nicht)
 function V.onZukauf(fn)
     if type(fn) ~= "function" then return false end
     V.zukauf[#V.zukauf + 1] = fn
@@ -134,7 +134,7 @@ local function onBoughtHook(orig, data, vehicles, state, ...)
         end
         if paletten == #list then
             for i, fn in ipairs(V.zukauf) do
-                local ok, err = pcall(fn, data.ownerFarmId, tonumber(data.price) or 0)
+                local ok, err = pcall(fn, data.ownerFarmId, tonumber(data.price) or 0, list)
                 if not ok then HW.warnOnce("veh:zukauf:" .. i, "Zuhoerer fuer Zukauf wirft: " .. tostring(err)) end
             end
         end

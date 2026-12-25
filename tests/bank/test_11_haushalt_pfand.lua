@@ -28,31 +28,15 @@ local function hat(conn, key)
 end
 
 -- ------------------------------------------------------------------ W1: endlos Kleingeraete geht nicht (ab 0.3.99: neue Pruefung)
+-- KERN 1.2.0 (K7, gewollt geaendert): solange die Einnahmen den Deckel nicht aufheben, laeuft nur EINE Maschine zur
+-- Zeit - auch beim kleinen Geschaeft. Frueher waren es vier bis acht Geraete.
 setup()
 local c = Stub.newConnection(1, false)
-local n = 0
-for i = 1, 30 do
-    if aktion(1, "fz_antrag", { xml = KLEIN, anzahlung = 50, monate = 12 }, c) then n = n + 1 else break end
-end
-T.ok(n >= 2 and n < 8, "W1: neuer Hof, Kleingeraete mit 50 % Anzahlung: nach einigen ist Schluss (" .. n .. ")")
-T.eq(Bank.grund(c), "hw_bank_bon_g_ausweg", "W1: am Ende sagt die Bank, dass sie schon mehrfach entgegengekommen ist")
--- wer immer das Gegenangebot nimmt, stoesst an die Grenze fuer Hoefe ohne Einnahmen; dann bleibt zweimal das kleine Geschaeft
-setup()
-c = Stub.newConnection(1, false)
-local zugesagt, kleines = 0, 0
-for i = 1, 30 do
-    local ok = aktion(1, "fz_antrag", { xml = KLEIN, anzahlung = 50, monate = 12 }, c)
-    if not ok then
-        local _, a = Bank.letzte(c)
-        if type(a[1]) == "table" and a[1].key == "hw_bank_bon_a_lz" then ok = aktion(1, "fz_antrag", { xml = KLEIN, anzahlung = 50, monate = a[1][1] }, c) end
-    end
-    if not ok then break end
-    zugesagt = zugesagt + 1
-    if st.fz[#st.fz].ausweg == 1 then kleines = kleines + 1 end
-end
-T.ok(zugesagt >= 4 and zugesagt <= 8, "W1: auch mit jedem Gegenangebot ist bald Schluss (" .. zugesagt .. ")")
-T.eq(kleines, 2, "W1: am Ende gehen noch genau zwei kleine Geschaefte im Jahr")
-T.eq(Bank.grund(c), "hw_bank_bon_g_ausweg", "W1: Grund: die Bank ist schon mehrfach entgegengekommen")
+T.ok(aktion(1, "fz_antrag", { xml = KLEIN, anzahlung = 50, monate = 12 }, c), "W1: neuer Hof, ein Kleingeraet mit 50 % Anzahlung geht")
+T.ok(not aktion(1, "fz_antrag", { xml = KLEIN, anzahlung = 50, monate = 12 }, c), "W1: das zweite nicht")
+T.eq(Bank.grund(c), "hw_bank_bon_g_eins", "W1: die Bank sagt: erst das laufende abbezahlen")
+st.fz = {}
+T.ok(aktion(1, "fz_antrag", { xml = KLEIN, anzahlung = 50, monate = 12 }, c), "W1: nach dem Abbezahlen wieder eines")
 -- der Hof zeigt ordentlich Umsatz: dieselbe Finanzierung geht
 setup()
 c = Stub.newConnection(1, false)
@@ -72,9 +56,12 @@ T.ok(key2 == "hw_bank_bon_eins" and args2[1].key == "hw_bank_bon_a_ausweg" and a
 T.ok(aktion(1, "fz_antrag", { xml = KLEIN, anzahlung = 50, monate = 48 }, c), "mit 50 % Anzahlung geht es")
 T.eq(st.fz[1].ausweg, 1, "als kleines Geschaeft vermerkt")
 T.ok(not aktion(1, "fz_antrag", { xml = TRECKER, anzahlung = 50, monate = 48 }, c), "ein Trecker fuer 100.000 nicht, auch nicht mit 50 %")
+T.eq(Bank.grund(c), "hw_bank_bon_g_eins", "solange das Kleingeraet laeuft: nur eines zur Zeit (K7)")
+st.fz = {}          -- das Kleingeraet ist bezahlt
+T.ok(not aktion(1, "fz_antrag", { xml = TRECKER, anzahlung = 50, monate = 48 }, c), "der Trecker auch dann nicht")
 local h1, h2 = Bank.grund(c)
 T.ok(h1 == "hw_bank_bon_g_hof" and h2 == "hw_bank_bon_g_ausweg_gross", "Gruende: Hofkredit und kleines Geschaeft zu teuer: " .. tostring(h1) .. ", " .. tostring(h2))
 -- der Hof zeigt ordentlich Umsatz: die Tuer geht auf
 Bank.kunde(1, 30000, 2)
 T.ok(aktion(1, "fz_antrag", { xml = KLEIN, anzahlung = 30, monate = 48 }, c), "mit 30.000 Umsatz im Monat geht das Kleingeraet mit 30 %")
-T.eq(st.fz[2].ausweg, 0, "als normales Geschaeft")
+T.eq(st.fz[#st.fz].ausweg, 0, "als normales Geschaeft")

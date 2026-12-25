@@ -124,6 +124,72 @@ local function sicherheiten(farmId, wert)
     return math.max(0, wert)
 end
 
+-- ------------------------------------------------------------------ Umsatz und laufende Kosten (nur beobachten, nur Server)
+
+-- laufende Betriebsausgaben (Statistik der Buchung). NICHT dabei: Kauf von Fahrzeugen, Gebaeuden, Land und Tieren,
+-- Kredite, Zinsen, Steuern, Ueberweisungen. Zugekaufte Ballen und Paletten sind Handelsware (eigene Reihe).
+B.KOSTEN = { wagePayment = true, purchaseFuel = true, vehicleRunningCost = true, vehicleLeasingCost = true,
+    purchaseSeeds = true, purchaseFertilizer = true, purchaseSaplings = true, purchaseWater = true,
+    purchaseConsumable = true, animalUpkeep = true, propertyMaintenance = true, productionCosts = true }
+local WARE = { purchasePallets = true, purchaseBales = true }
+
+-- Fuellungen, die ein Hof selbst verbraucht: ihr Kauf ist kein Handel
+local BETRIEBSMITTEL = { SEEDS = true, FERTILIZER = true, LIQUIDFERTILIZER = true, LIME = true, HERBICIDE = true,
+    SILAGE_ADDITIVE = true, WATER = true, DIESEL = true, DEF = true, MINERAL_FEED = true, PIGFOOD = true, ROADSALT = true,
+    POPLAR = true, TREESAPLINGS = true }
+
+-- Handelsware = die Palette ist mit etwas gefuellt, das man verkaufen kann
+function B.istHandelsware(vehicle)
+    local ware = false
+    pcall(function()
+        for _, unit in pairs(vehicle.spec_fillUnit.fillUnits) do
+            local name = g_fillTypeManager:getFillTypeNameByIndex(unit.fillType)
+            if type(name) == "string" and name ~= "UNKNOWN" and (unit.fillLevel or 0) > 0 and not BETRIEBSMITTEL[name] then ware = true end
+        end
+    end)
+    return ware
+end
+
+-- S: im Laden gekaufte Paletten und BigBags: der Anteil der Handelsware wird vom Umsatz abgezogen, der Rest (Saatgut,
+-- Duenger, Futter) zaehlt als laufende Kosten. Gebucht sind sie als Fahrzeugkauf, deshalb zaehlt sie hakenKonto nicht.
+local function zukauf(farmId, preis, liste)
+    if type(liste) ~= "table" or #liste == 0 or (tonumber(preis) or 0) <= 0 then return end
+    local n = 0
+    for _, v in ipairs(liste) do
+        if B.istHandelsware(v) then n = n + 1 end
+    end
+    local ware = math.floor(preis * n / #liste + 0.5)
+    if ware > 0 then B.akte.ware(farmId, ware) end
+    if preis - ware >= 1 then B.akte.kosten(farmId, math.floor(preis - ware + 0.5)) end
+end
+
+-- S: jede Kontobewegung eines Hofs (Farm.changeBalance laeuft nur auf dem Server)
+local function hakenKonto(orig, farm, amount, moneyType, ...)
+    if HW.isServer() and type(amount) == "number" and amount < 0 and type(moneyType) == "table" and type(farm) == "table" then
+        local stat = moneyType.statistic
+        if B.KOSTEN[stat] then
+            pcall(B.akte.kosten, farm.farmId, -amount)
+        elseif WARE[stat] then
+            pcall(B.akte.ware, farm.farmId, -amount)
+        end
+    end
+    return orig(farm, amount, moneyType, ...)
+end
+
+-- S: Lohn, der als Fahrzeug geliefert wurde (Aufruf aus dem Auftragsbuch, ohne Geldbuchung): zaehlt fuer die Bank und
+-- fuer das Startpaket-Ziel wie Geld aus Auftraegen. Liefert true, wenn er vermerkt ist.
+function B.sachEinnahme(farmId, betrag)
+    betrag = math.floor((tonumber(betrag) or 0) + 0.5)
+    if not HW.isServer() or type(farmId) ~= "number" or betrag <= 0 or B.farms[farmId] == nil then return false end
+    if HW.modules[B.ID] ~= nil and not HW.isModuleOn(B.ID) then return false end
+    if not B.akte.sachEinnahme(farmId, betrag) then return false end
+    if B.darlehen ~= nil and not B.darlehen.insolvent(B.farms[farmId]) then
+        pcall(B.darlehen.einnahme, farmId, betrag, "missionIncome")
+    end
+    HW.log(B.ID, string.format("Hof %d: Lohn als Fahrzeug im Wert von %d fuer die Bank vermerkt", farmId, betrag))
+    return true
+end
+
 -- ------------------------------------------------------------------ Einbau
 
 local HAKEN_FN = {
@@ -158,6 +224,13 @@ function B.installHooks()
         end, { label = "BankFrame.onClickNewLoan" })
     end
     HW.collateral.addAdjuster(B.ID, sicherheiten)
+    -- laufende Kosten und zugekaufte Ware mitschreiben. UNGETESTET im Spiel.
+    if HW.isServer() then
+        if type(Farm) == "table" and type(Farm.changeBalance) == "function" then
+            HW.hooks.wrap(Farm, "changeBalance", B.ID, hakenKonto, { label = "Farm.changeBalance" })
+        end
+        if not B.zukaufGemeldet and HW.vehicles ~= nil then B.zukaufGemeldet = HW.vehicles.onZukauf(zukauf) end
+    end
     -- Ueberweisungen an andere Hoefe, solange ein Gruenderziel laeuft. UNGETESTET im Spiel.
     if type(TransferMoneyEvent) == "table" and type(TransferMoneyEvent.run) == "function" then
         HW.hooks.wrap(TransferMoneyEvent, "run", B.ID, function(orig, self, connection, ...)
@@ -192,11 +265,18 @@ function B.installHooks()
             if HW.isServer() and type(moneyType) == "table" and B.darlehen ~= nil then
                 pcall(B.darlehen.einnahme, farmId, amount, moneyType.statistic)      -- Gruenderziel: Auftraege und Produkte
             end
-            if HW.isServer() and type(moneyType) == "table" and moneyType.statistic == "soldAnimals" then
-                pcall(B.akte.tierverkauf, farmId, amount)
+            if HW.isServer() and type(moneyType) == "table" then
+                if moneyType.statistic == "soldAnimals" then
+                    pcall(B.akte.tierverkauf, farmId, amount)
+                elseif moneyType.statistic == "grantReceived" then
+                    pcall(B.akte.zuschuss, farmId, amount)
+                elseif moneyType.statistic == "missionIncome" then
+                    pcall(B.akte.auftrag, farmId, amount)
+                end
             end
             return orig(self, amount, farmId, moneyType, ...)
         end, { label = "IncomeTracker.onMoneyChange" })
+        B.tierHaken = true      -- Tierverkaeufe werden gezaehlt: kein Abzug der Kaeufe im Kaufmonat noetig
     end
     return gesetzt
 end

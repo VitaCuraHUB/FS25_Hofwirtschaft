@@ -135,3 +135,14 @@ beim Leihmaschinen-Kauf (pg). Alle stehen in `ENTSCHEIDUNGEN-OFFEN.md` oder in d
 | viele Einblendungen | je Monatswechsel eine Sammelmeldung je Hof; Fenster nur für Antworten und die letzte Warnung |
 | Testhilfen und Probe-Modul immer vorhanden | nur in Testversionen (0.x.9y) |
 
+## I. 1.2.0: Die Bank sieht, wie ihr wirtschaftet (Kern)
+
+- **Gewinnquote:** Ohne Jahresabschluss rechnet die Bank mit höchstens 50 % Überschuss vom Umsatz; sind die laufenden
+  Kosten von mindestens sechs Monaten bekannt, mit dem, was davon wirklich übrig bleibt (nie unter 25 %). Mit
+  Steuerberater oder Kanzlei (Jahresabschluss) kann die Quote darüber hinaus bis **70 %** steigen.
+- **Stufen brauchen Umsatz** (Preisniveau, Jahresumsatz): solide 48.000, gut 84.000, ausgezeichnet 400.000 (Auftrag:
+  180.000 als Startwert - damit war ein wachsender Hof schon in Monat 27 „ausgezeichnet").
+- **Ertragskraft:** 3,5 Punkte je Verdoppelung des Überschusses, höchstens 8 (Auftrag: 2,5 und 6 - damit stand ein
+  Hof mit 30.000 bis 40.000 im Monat ohne Kredit nur knapp an der Schwelle zu „gut"). Der Abzug für schwache
+  Ertragskraft setzt nicht schlagartig ein, sondern wächst über das zweite Jahr hinein.
+- **Lohn als Fahrzeug:** Das Auftragsbuch meldet den Geldwert über `HWBank.sachEinnahme` (ohne Buchung).

@@ -8,6 +8,15 @@
 --   alter, aktiv       Kundenalter in aktiven Monaten; Merker "in diesem Monat war jemand vom Hof verbunden"
 --   serie              aktive Monate in Folge, in denen alle Raten liefen
 --   n, stufe, zaehler  Punkte, Note 0..4, Monatswechsel in Folge mit besserer Note in Aussicht
+--   abZaehler, abMonat Monatswechsel in Folge mit schlechterer Note in Aussicht; Monat des letzten Abstiegs
+--   warnung, warnMonat Grund der laufenden Vorwarnung; Monat des letzten Vorwarnbriefs
+--   vorfall            Kuendigung/Rueckgabe/Startpaket: die Note faellt sofort
+--   tal                { stufe, umsatz } nach einem Abstieg wegen zu wenig Einnahmen: erst wieder hoch, wenn sie steigen
+--   glatt              monat -> geglaetteter Jahresumsatz (36 Monate, fuer das beste Jahr)
+--   kosten, kostenSeit monat -> laufende Betriebskosten; erster Monat, ab dem sie bekannt sind (0 = noch nicht)
+--   ware, zuschuss     monat -> zugekaufte Handelsware / Bau-Zuschuesse (zaehlen nicht zum Umsatz)
+--   sach, auftrag      monat -> Lohn als Fahrzeug (ohne Buchung) / Einnahmen aus Auftraegen
+--   zutrauen, zutrauenAlt, sprossen   so weit geht die Bank bei einem Neugeraet mit; zuletzt gemeldet; monat je Sprosse
 --   nReihe             monat -> Punkte (fuer die Tendenz)
 --   tendenz            "steigt" | "haelt" | "faellt"
 --   beendet            Liste { betrag, raten, monat } sauber beendeter Finanzierungen
@@ -33,7 +42,7 @@ B.akte = A
 -- Euro-Werte wachsen mit dem Preisniveau
 local EURO = { tilgJe = true, umsatzBasis = true, umsatzMin = true, ruecklageBasis = true, sockel = true, sockelKreditMax = true,
     fzMin = true, fzMax = true, gebuehrMin = true, auswegKreditMax = true, hkMin = true, hkMax = true, hkGebuehrMin = true,
-    gruenderKreditMax = true, grHofBoden = true }
+    gruenderKreditMax = true, grHofBoden = true, minSolide = true, minGut = true, minTop = true }
 
 local function round(x) return math.floor((tonumber(x) or 0) + 0.5) end
 
@@ -82,9 +91,10 @@ end
 -- ------------------------------------------------------------------ Zustand
 
 function A.neu()
-    return { v = 1, saat = 0, alter = 0, aktiv = false, serie = 0, n = 50, zaehler = 0, nReihe = {}, tendenz = "haelt",
+    return { v = 1, saat = 0, alter = 0, aktiv = false, serie = 0, n = 50, zaehler = 0, abZaehler = 0, nReihe = {}, tendenz = "haelt",
         beendet = {}, gutschrift = 0, eintraege = {}, vertraege = {}, ausweg = {}, tier = {}, konto = {}, fg = {}, hk = {},
-        saetze = {}, hkLuft = 0, hkStatus = "zu" }
+        saetze = {}, hkLuft = 0, hkStatus = "zu", glatt = {}, kosten = {}, kostenSeit = 0, ware = {}, zuschuss = {},
+        sach = {}, auftrag = {}, sprossen = {} }
 end
 
 -- Kennung fuer den festen Zufall eines Hofs: aus der Laufzeit des Spiels und der Tageszeit im Spiel (einmal, beim
@@ -187,19 +197,60 @@ function A.von(farmId, st)
     return b
 end
 
--- Betriebseinnahmen je Monat: BankCredits Zaehlung minus Tierkaeufe desselben Monats (sonst liesse sich Umsatz durch
--- Kaufen und sofortiges Verkaufen von Tieren herstellen)
+-- Betriebseinnahmen je Monat: BankCredits Zaehlung ohne Bau-Zuschuesse und ohne Tierverkaeufe (die zaehlen netto
+-- ueber das Jahr, A.lage). Sitzt der Haken auf BankCredits Zaehlung nicht (B.tierHaken), bleibt als Rueckfall der
+-- Abzug der Tierkaeufe im Kaufmonat.
 function A.einnahmen(st)
     local b = st.bon or {}
     local reihe = {}
+    local netto = B.tierHaken or b.tierZaehlt
     for m, v in pairs(st.einnahmen or {}) do
-        if b.tierZaehlt then
-            reihe[m] = math.max(0, v - ((b.tierVk or {})[m] or 0))       -- Tierverkaeufe heraus: sie zaehlen netto ueber das Jahr (A.lage)
-        else
-            reihe[m] = math.max(0, v - ((b.tier or {})[m] or 0))         -- Rueckfall ohne Zaehlung der Tierverkaeufe: Abzug im Monat
-        end
+        local ab = netto and ((b.tierVk or {})[m] or 0) or ((b.tier or {})[m] or 0)
+        reihe[m] = math.max(0, v - ab - ((b.zuschuss or {})[m] or 0))
     end
     return reihe
+end
+
+local function summeVon(t, von, bis)
+    local s = 0
+    for m = von, bis do s = s + ((t or {})[m] or 0) end
+    return s
+end
+
+-- Reihe fuer die Einstufung: Geld vom Hof plus Lohn als Fahrzeug
+function A.reihe(st)
+    local reihe = A.einnahmen(st)
+    for m, v in pairs((st.bon or {}).sach or {}) do reihe[m] = (reihe[m] or 0) + v end
+    return reihe
+end
+
+-- Umsatz der Monate von..bis: Reihe plus Tierhandel netto (Verkaeufe minus Kaeufe, mindestens 0) minus zugekaufte
+-- Handelsware, nie unter 0
+function A.netto(b, reihe, von, bis)
+    local tier = math.max(0, summeVon(b.tierVk, von, bis) - summeVon(b.tier, von, bis))
+    return math.max(0, summeVon(reihe, von, bis) + tier - summeVon(b.ware, von, bis))
+end
+
+-- erster Monat, zu dem es eine Zeile gibt (auch ohne Einnahmen)
+local function ersterMonat(st)
+    local erste = nil
+    for _, t in ipairs({ st.einnahmen or {}, (st.bon or {}).sach or {} }) do
+        for m in pairs(t) do
+            if erste == nil or m < erste then erste = m end
+        end
+    end
+    return erste
+end
+
+-- geglaetteter Jahresumsatz am Monatswechsel: Mittel der letzten zwei Jahre; im zweiten Jahr das kleinere aus den
+-- letzten zwoelf Monaten und dem Jahresmittel. nil, solange kein volles Jahr bekannt ist.
+function A.glatt(st, reihe, monat)
+    local b, erste = st.bon, ersterMonat(st)
+    if erste == nil then return nil end
+    local n = math.min(24, monat - erste)
+    if n >= 24 then return A.netto(b, reihe, monat - 24, monat - 1) / 2 end
+    if n >= 12 then return math.min(A.netto(b, reihe, monat - 12, monat - 1), A.netto(b, reihe, monat - n, monat - 1) * 12 / n) end
+    return nil
 end
 
 -- kalkulatorische Monatsrate eines Hofkredits: Annuitaet ueber die Norm-Laufzeit (auf Server und Spieler-PC gleich)
@@ -217,6 +268,62 @@ function A.tierverkauf(farmId, betrag)
     b.tierVk = b.tierVk or {}
     b.tierVk[monat] = (b.tierVk[monat] or 0) + betrag
     b.tierZaehlt = true
+end
+
+local function merke(farmId, feld, betrag)
+    local st = B.farms[farmId]
+    if st == nil or type(betrag) ~= "number" or betrag <= 0 then return false end
+    local b = A.von(farmId, st)
+    local monat = HW.month()
+    b[feld] = b[feld] or {}
+    b[feld][monat] = (b[feld][monat] or 0) + betrag
+    return true
+end
+
+-- S: Bau-Zuschuss (steht in BankCredits Zaehlung, ist aber kein Umsatz)
+function A.zuschuss(farmId, betrag) return merke(farmId, "zuschuss", betrag) end
+-- S: Einnahme aus einem Auftrag
+function A.auftrag(farmId, betrag) return merke(farmId, "auftrag", betrag) end
+-- S: Lohn als Fahrzeug: zaehlt wie eine Auftragseinnahme, ohne Buchung
+function A.sachEinnahme(farmId, betrag)
+    if not merke(farmId, "sach", betrag) then return false end
+    return A.auftrag(farmId, betrag)
+end
+-- S: zugekaufte Handelsware
+function A.ware(farmId, betrag) return merke(farmId, "ware", betrag) end
+-- S: laufende Betriebskosten
+function A.kosten(farmId, betrag)
+    if not merke(farmId, "kosten", betrag) then return false end
+    local b = B.farms[farmId].bon
+    if (b.kostenSeit or 0) <= 0 then b.kostenSeit = HW.month() end
+    return true
+end
+
+-- Woher das Geld kommt: { auftrag = Anteil 0..1, auftragMonate = Monate mit Auftraegen (der letzten 12),
+-- entwicklung = "mehr" | "gleich" | "weniger" | nil (noch kein Vorjahr) }
+function A.herkunft(farmId, st)
+    local b = A.von(farmId, st)
+    local monat = HW.month()
+    local reihe = A.reihe(st)
+    local jetzt = A.netto(b, reihe, monat - 12, monat - 1)
+    local auftrag, monate = 0, 0
+    for m = monat - 12, monat - 1 do
+        local v = (b.auftrag or {})[m] or 0
+        auftrag = auftrag + v
+        if v > 0 then monate = monate + 1 end
+    end
+    local entwicklung = nil
+    local erste = ersterMonat(st)
+    local n = erste ~= nil and math.min(12, monat - 12 - erste) or 0
+    if n >= 6 then
+        local alt = A.netto(b, reihe, monat - 24, monat - 13) * 12 / n
+        if alt > 0 then
+            local r = jetzt / alt
+            entwicklung = r > 1.1 and "mehr" or (r < 0.9 and "weniger" or "gleich")
+        end
+    end
+    local anteil = jetzt > 0 and math.min(1, auftrag / jetzt) or 0
+    return { auftrag = anteil, auftragMonate = monate, entwicklung = entwicklung }
 end
 
 local function kuerzen(reihe, ab)
@@ -267,26 +374,53 @@ function A.lage(farmId, st, mgr, monat)
     end
     for _, f in ipairs(st.fz or {}) do
         local vehicle = (f.uid ~= nil and f.uid ~= "") and HW.vehicles.find(farmId, f.uid) or nil
-        vertraege[#vertraege + 1] = { rest = f.rest or 0, wert = HW.vehicles.valueOf(vehicle), rate = f.rate or 0 }
+        if f.gr == 1 then
+            -- Startpaket: die Bank hat es selbst geschnuert - es zaehlt nur mit seiner (vollen) Rate, nicht als
+            -- ungedeckte Schuld und nicht im Deckel
+            vertraege[#vertraege + 1] = { rest = f.rest or 0, wert = (f.rest or 0) * 100 / p.sicherheitAnteil, rate = f.rate or 0, paket = true }
+        else
+            vertraege[#vertraege + 1] = { rest = f.rest or 0, wert = HW.vehicles.valueOf(vehicle), rate = f.rate or 0 }
+        end
+    end
+    local maschinen = 0
+    for _, f in ipairs(st.fz or {}) do
+        if f.gr ~= 1 and f.gr ~= 2 and (f.rest or 0) > 0 then maschinen = maschinen + 1 end
     end
     local heute, summe = B.festgeldSumme(st), 0
     for m = monat - 5, monat do summe = summe + (b.fg[m] or 0) end
     -- Einnahmen ohne Tierverkaeufe; Tierhandel zaehlt nur netto ueber das Jahr (Verkaeufe minus Kaeufe, mindestens 0):
     -- Kaufen und gleich wieder verkaufen bringt so keinen Umsatz, auch nicht ueber die Monatsgrenze (Durchsicht S2).
-    local reihe = A.einnahmen(st)
-    local function tierNetto(von, bis)
-        local vk, kauf = 0, 0
-        for m = von, bis do vk, kauf = vk + ((b.tierVk or {})[m] or 0), kauf + (b.tier[m] or 0) end
-        return math.max(0, vk - kauf)
+    local reihe = A.reihe(st)
+    local jahr1 = A.netto(b, reihe, monat - 12, monat - 1)
+    local umsatz = math.max(jahr1, 0.5 * A.netto(b, reihe, monat - 24, monat - 1))
+    local umsatzAlt = A.netto(b, reihe, monat - 24, monat - 13)
+    -- Vorjahr auf ein volles Jahr gerechnet; unter sechs bekannten Monaten noch keines
+    local erste, vorjahr = ersterMonat(st), nil
+    local nAlt = erste ~= nil and math.min(12, monat - 12 - erste) or 0
+    if nAlt >= 6 then vorjahr = umsatzAlt * 12 / nAlt end
+    local hoch = A.glatt(st, reihe, monat) or 0
+    for m, v in pairs(b.glatt or {}) do
+        if m >= monat - 35 and m <= monat and v > hoch then hoch = v end
     end
-    local tierNeu, tierAlt = tierNetto(monat - 12, monat - 1), tierNetto(monat - 24, monat - 13)
+    -- laufende Kosten der bekannten Monate
+    local kostenMonate = 0
+    if (b.kostenSeit or 0) > 0 then kostenMonate = math.max(0, math.min(12, monat - b.kostenSeit)) end
+    local kosten, kostenEin = 0, 0
+    if kostenMonate > 0 then
+        kosten = summeVon(b.kosten, monat - kostenMonate, monat - 1)
+        kostenEin = A.netto(b, reihe, monat - kostenMonate, monat - 1)
+    end
+    -- Quote aus den Kosten: Kosten gegen die Einnahmen DERSELBEN Monate, erst ab kostenAbMonaten bekannten Monaten
+    local kqKosten, kqEin = nil, nil
+    if kostenMonate >= p.kostenAbMonaten then kqKosten, kqEin = kosten, math.max(1, kostenEin) end
     return {
-        H = H, hkRest = hkRest, hkNeuRest = hkNeuRest, hkAnzahl = hkAnzahl, vertraege = vertraege,
+        H = H, hkRest = hkRest, hkNeuRest = hkNeuRest, hkAnzahl = hkAnzahl, vertraege = vertraege, maschinen = maschinen,
         R = Q.ruecklage(heute, summe / 6, p), fgRoh = math.min(heute, summe / 6),
         dispo = (B.an("B3") and st.dispo.bewilligt) and (st.dispo.rahmen or 0) or 0,
-        umsatz = math.max(Q.umsatz(reihe, monat) + tierNeu, 0), umsatzAlt = Q.umsatzAlt(reihe, monat) + tierAlt,
+        umsatz = umsatz, umsatzAlt = umsatzAlt, vorjahr = vorjahr, hoch = hoch,
+        kosten = kosten, kostenEin = kostenEin, kostenMonate = kostenMonate,
         einnahmeMonate = Q.einnahmeMonate(st.einnahmen or {}, monat),
-        q = Q.gewinnquote(b.gewinn, b.abUmsatz, p),
+        q = Q.gewinnquote(b.gewinn, b.abUmsatz, p, kqKosten, kqEin),
     }, p
 end
 
@@ -301,7 +435,7 @@ local function beendetZahl(b, p)
 end
 
 -- Saetze der Akte (Textschluessel), ohne Gewicht und Datum
-function A.saetze(f, b, n)
+function A.saetze(f, b, n, herkunft)
     local s = {}
     local function satz(key) s[#s + 1] = "hw_bank_akte_" .. key end
     for _, e in ipairs(b.eintraege) do
@@ -321,6 +455,8 @@ function A.saetze(f, b, n)
     if f.alter >= 4.5 then satz("alter") end
     if Q.vertrauen(n) >= 0.5 then satz("kennen") end
     if f.umsatz >= 4 then satz("waechst") elseif f.umsatz <= -3 then satz("sinkt") end
+    if (f.kosten or 0) < 0 then satz("kosten") end
+    if herkunft ~= nil and herkunft.auftrag >= 0.25 and herkunft.auftragMonate >= 6 then satz("lohnarbeit") end
     if f.stetig >= 1 then satz("stetig") end
     if f.konto <= -3 then satz("konto") end
     if f.vertraege <= -4 then satz("viele") end
@@ -330,7 +466,53 @@ function A.saetze(f, b, n)
     return s
 end
 
--- Punkte, Note, Tendenz, Akte und Hofkredit-Luft neu rechnen. wechsel = am Monatswechsel (nur dann steigt die Note).
+-- die schwaechste Stelle (Schluessel fuer die Vorwarnung): ein greifender Deckel zuerst, sonst der groesste Abzug
+function A.schwachstelle(f, deckelGrund, b)
+    if deckelGrund ~= nil then return deckelGrund end
+    local grund, tief = "sonst", 0
+    for _, k in ipairs({ "umsatz", "kosten", "konto", "ertrag", "vertraege", "hofkredit", "unterlagen", "gespraech", "abzug" }) do
+        if (f[k] or 0) < tief then grund, tief = k, f[k] end
+    end
+    if grund == "sonst" and #(b.eintraege or {}) > 0 then grund = "eintraege" end
+    return grund
+end
+
+local function ruf(name, ...)
+    if B.post == nil or type(B.post[name]) ~= "function" then return end
+    local ok, err = pcall(B.post[name], ...)
+    if not ok then HW.warnOnce("post:" .. name, "Bank: Brief '" .. name .. "' nicht geschrieben: " .. tostring(err)) end
+end
+
+-- Zutrauen: hoechste Sprosse der Leiter, fuer die die Bank eine normale Zusage gaebe (Neugeraet, Wert 85 %, Anzahlung
+-- 30 % oder die Mindestanzahlung der Stufe, laengste Laufzeit, ohne Kulanz). 0 = nur ein kleines Geraet; nil = keine
+-- Aussage (neues Geschaeft abgeschaltet, oder es laeuft schon die eine Maschine der Fruehphase).
+function A.zutrauen(farmId, st, mgr, b, l, p)
+    if not B.an("B9") or B.finanz == nil then return nil end
+    if A.sperre(st) then return 0 end
+    if B.gruender ~= nil then p = B.gruender.fuerMaschinen(farmId, st, p) end
+    local q = l.q
+    if (l.maschinen or 0) >= 1 and Q.deckelMax(l.umsatz, q, p) ~= nil and not p.mehrereMaschinen then return nil end
+    local stufe = b.stufe or 1
+    local pct = math.max(30, p.anzMin[stufe + 1])
+    local monate = Q.laufzeitMax(stufe, false, p)
+    local wertAnteil = B.cfg("B6", "bon_wertAnnahme") or 85
+    local index = HW.index()
+    for i = #p.zutrauen, 1, -1 do
+        local preis = HW.preis(p.zutrauen[i], index)
+        local r = Q.pruefe({
+            preis = preis, pct = pct, monate = monate, gebraucht = false, wertNeu = preis * wertAnteil / 100,
+            stufe = stufe, n = b.n, sperre = false, mahnStufe = st.mahn ~= nil and st.mahn.stufe or 0,
+            auswegZahl = p.auswegJahr, basisZins = B.basisZins(mgr) or 3.5,
+            H = l.H, vertraege = l.vertraege, maschinen = l.maschinen, R = l.R, dispo = l.dispo, umsatz = l.umsatz, q = q,
+            z1 = 0, z2 = 1, anzahlungen = {}, laufzeiten = {},
+        }, p)
+        if r.art == "zusage" and not r.ausweg and not r.kulanz then return preis end
+    end
+    return 0
+end
+
+-- Punkte, Note, Tendenz, Akte und Hofkredit-Luft neu rechnen. wechsel = am Monatswechsel (nur dann steigt die Note,
+-- und nur dann faellt sie aus wirtschaftlichen Gruenden).
 function A.rechne(farmId, st, mgr, monat, wechsel)
     local b = A.von(farmId, st)
     local l, p = A.lage(farmId, st, mgr, monat)
@@ -344,34 +526,69 @@ function A.rechne(farmId, st, mgr, monat, wechsel)
     for m = monat - 12, monat - 3 do
         if hkAlt == nil and b.hk[m] ~= nil then hkAlt = b.hk[m] end
     end
-    local n, f = Q.punkte({
+    local akte = {
         alter = b.alter, serie = b.serie, beendet = b.beendet, gutschrift = b.gutschrift, eintraege = b.eintraege,
-        umsatz = l.umsatz, umsatzAlt = l.umsatzAlt, kontoMinus = minus, kontoUeber = ueber,
+        umsatz = l.umsatz, umsatzAlt = l.vorjahr, vorjahrOffen = l.vorjahr == nil, hoch = l.hoch, q = l.q,
+        kosten = l.kosten, kostenEin = l.kostenEin, kostenMonate = l.kostenMonate, kontoMinus = minus, kontoUeber = ueber,
         neueVertraege = #liste(b.vertraege, monat - 11), ruecklageRoh = l.fgRoh, raten = l.H + raten,
         hkRest = l.hkRest, hkRestAlt = hkAlt, einnahmeMonate = l.einnahmeMonate,
         abschluss = b.abschluss, gewinn = b.gewinn, gespraech = b.gespraech, abzug = b.abzug,
         dispoVoll = (b.dv or 0) >= 3, steuerOffen = b.steuerAlt == true,
-    }, p)
+    }
+    local n, f = Q.punkte(akte, p)
     if n ~= n then
         HW.warnOnce("bonnan:" .. tostring(farmId), string.format("Bank: Punkte fuer Hof %d nicht berechenbar - es gilt 50", farmId))
         n = 50
     end
-    local roh = Q.noteRoh(n, b.alter, beendetZahl(b, p), p)
-    if not B.an("B6") then n, roh = 50, 2 end        -- Einstufung abgeschaltet: jeder Hof gilt als "solide"
-    if b.stufe == nil then
-        b.stufe, b.zaehler = roh, 0
-    elseif wechsel then
-        b.stufe, b.zaehler = Q.noteSchritt(b.stufe, roh, b.zaehler)
-    elseif roh < b.stufe then
-        b.stufe, b.zaehler = roh, 0
+    local roh, deckelGrund = Q.noteRoh(n, b.alter, beendetZahl(b, p), p,
+        { umsatz = l.umsatz, stufe = b.stufe, kontoMinus = minus, kostenUeber = Q.kostenUeber(akte) })
+    if not B.an("B6") then n, roh, deckelGrund = 50, 2, nil end        -- Einstufung abgeschaltet: jeder Hof gilt als "solide"
+    b.deckelGrund = deckelGrund
+    -- nach einem Abstieg wegen zu wenig Einnahmen erst wieder hoch, wenn sie auch wieder steigen
+    if b.tal ~= nil then
+        if wechsel then b.tal.umsatz = math.min(b.tal.umsatz, l.umsatz) end
+        if l.umsatz >= math.max(b.tal.umsatz, 12000) * p.talErholung / 100 or (b.stufe or 0) >= b.tal.stufe then
+            b.tal = nil
+        elseif b.stufe ~= nil then
+            roh = math.min(roh, b.stufe)
+        end
     end
+    local sofort = b.vorfall == true or (st.mahn ~= nil and (st.mahn.stufe or 0) >= 4)
+        or (B.darlehen ~= nil and B.darlehen.insolvent(st) == true)
+    local alt = b.stufe
+    if alt == nil then
+        b.stufe, b.zaehler, b.abZaehler = roh, 0, 0
+    elseif wechsel or (sofort and roh < alt) then
+        local z
+        b.stufe, z = Q.noteSchritt(alt, roh, { auf = b.zaehler, ab = b.abZaehler, abMonat = b.abMonat }, monat, p, sofort)
+        b.zaehler, b.abZaehler, b.abMonat = z.auf, z.ab, z.abMonat
+        if roh >= alt then
+            b.warnung = nil
+        elseif not sofort then
+            local grund = A.schwachstelle(f, deckelGrund, b)
+            if z.ab == 1 then
+                -- erster von drei Monaten: die Bank warnt (hoechstens ein Brief je sechs Monate)
+                b.warnung = grund
+                if b.warnMonat == nil or monat - b.warnMonat >= p.vorwarnAbstand then
+                    b.warnMonat = monat
+                    ruf("vorwarnung", farmId, st, grund)
+                end
+            elseif b.stufe < alt then
+                if b.tal == nil and (grund == "umsatz" or grund == "einnahmen" or grund == "ertrag")
+                    and (l.hoch or 0) > 0 and l.umsatz < 0.85 * l.hoch then
+                    b.tal = { stufe = alt, umsatz = l.umsatz }
+                end
+            end
+        end
+    end
+    if wechsel or (sofort and alt ~= nil and roh < alt) then b.vorfall = nil end
     b.n = n
     if wechsel then
         b.nReihe[monat] = n
         kuerzen(b.nReihe, monat - 6)
         b.tendenz = Q.tendenz(n, b.nReihe[monat - 3])
     end
-    b.saetze = A.saetze(f, b, n)
+    b.saetze = A.saetze(f, b, n, A.herkunft(farmId, st))
     local ue, sockel = Q.ueberschuss(l.umsatz, l.q, p)
     local lage = { H = l.H, F = raten, U = ungedeckt, R = l.R, ue = ue, dispo = l.dispo }
     b.hkLuft = A.sperre(st) and 0 or Q.hofkreditLuft(lage, b.stufe, p)
@@ -381,11 +598,26 @@ function A.rechne(farmId, st, mgr, monat, wechsel)
         deckel = math.max(deckel, B.gruender.boden(farmId, st, p) or 0)
         local restFz = 0
         for _, v in ipairs(l.vertraege) do
-            if not v.hk then restFz = restFz + (v.rest or 0) end
+            if not v.hk and not v.paket then restFz = restFz + (v.rest or 0) end
         end
         b.hkLuft = math.min(b.hkLuft, math.floor(A.hkRate(math.max(0, deckel - restFz - l.hkRest + l.R), B.basisZins(mgr))))
     end
     b.hkStatus = Q.hofkreditStatus(b.hkLuft, ue)
+    b.zutrauen = A.zutrauen(farmId, st, mgr, b, l, p)
+    if wechsel and b.zutrauen ~= nil then
+        local neu = b.zutrauen
+        if b.zutrauenAlt == nil then
+            b.zutrauenAlt = neu
+        elseif neu ~= b.zutrauenAlt then
+            local zuletzt = (b.sprossen or {})[neu]
+            if zuletzt == nil or monat - zuletzt >= p.sprosseAbstand then
+                b.sprossen = b.sprossen or {}
+                b.sprossen[neu] = monat
+                ruf("sprosse", farmId, st, b.zutrauenAlt, neu)
+                b.zutrauenAlt = neu
+            end
+        end
+    end
     return b, l, p, { A = Q.auslastung(lage, p), ue = ue, sockel = sockel, faktoren = f }
 end
 
@@ -432,19 +664,20 @@ end
 -- die Bank hat gekuendigt (ein Fahrzeug geholt): EIN Eintrag je Kette, die Serie beginnt neu
 function A.kuendigung(farmId, st)
     local b = A.von(farmId, st)
-    b.serie = 0
+    b.serie, b.vorfall = 0, true
     for _, e in ipairs(b.eintraege) do
         if e.art == "k" and e.t == nil then return end
     end
     local p = A.p()
-    b.eintraege[#b.eintraege + 1] = { art = "k", gewicht = p.gewichtKuendigung, frist = p.fristKuendigung, gefangen = false }
+    b.eintraege[#b.eintraege + 1] = { art = "k", gewicht = p.gewichtKuendigung, frist = p.fristKuendigung, gefangen = false,
+        seit = HW.month() }
     HW.log(B.ID, string.format("Hof %d: Eintrag in der Akte: Kuendigung", farmId))
 end
 
 -- Startpaket verfehlt (oder Insolvenz): Eintrag, der ueber "monate" aktive Monate verblasst
 function A.paketEintrag(farmId, st, monate)
     local b = A.von(farmId, st)
-    b.serie = 0
+    b.serie, b.vorfall = 0, true
     b.eintraege[#b.eintraege + 1] = { art = "p", gewicht = A.p().gewichtKuendigung, frist = monate, t = 0, gefangen = false }
     HW.log(B.ID, string.format("Hof %d: Eintrag in der Akte: Startpaket", farmId))
 end
@@ -454,13 +687,16 @@ function A.rueckgabe(farmId, st)
     local b = A.von(farmId, st)
     local p = A.p()
     b.eintraege[#b.eintraege + 1] = { art = "r", gewicht = p.gewichtRueckgabe, frist = p.fristRueckgabe, t = 0, gefangen = false }
+    b.vorfall = true
 end
 
--- Bankgespraech (Tilgungspause oder Streckung): kostet wenig Ansehen, verblasst
+-- Bankgespraech (Tilgungspause oder Streckung): kostet wenig Ansehen, verblasst. Wer frueh redet (noch nichts offen,
+-- keine Mahnung), zahlt nur die Haelfte.
 function A.gespraech(farmId, st)
     local b = A.von(farmId, st)
+    local offen = B.verzug.rueckSumme(st) > 0 or B.verzug.stufe(st) > 0
     b.gespraech = b.gespraech or {}
-    b.gespraech[#b.gespraech + 1] = { t = 0 }
+    b.gespraech[#b.gespraech + 1] = { t = 0, frueh = not offen or nil }
 end
 
 -- Stuetzt sich ein laufender Vertrag auf das Festgeld (ohne die Ruecklage haette die Bank abgelehnt)? Dann bleibt es
@@ -543,7 +779,14 @@ function A.monat(farmId, st, mgr, monat, aktiv)
         local bleibt = {}
         for _, e in ipairs(b.eintraege) do
             if e.t == nil then
-                if not rueckstand then e.t = 0 end
+                if not rueckstand then
+                    e.t = 0
+                    -- schnell wieder ausgeglichen: die Kuendigung verblasst frueher
+                    local p = A.p()
+                    if e.art == "k" and e.seit ~= nil and monat - e.seit <= p.kurzMonate then
+                        e.frist = math.min(e.frist, p.fristKuendigungKurz)
+                    end
+                end
             else
                 e.t = e.t + 1
             end
@@ -589,6 +832,12 @@ function A.monat(farmId, st, mgr, monat, aktiv)
     kuerzen(b.hk, monat - 13)
     kuerzen(b.tier, monat - 25)
     if b.tierVk ~= nil then kuerzen(b.tierVk, monat - 25) end
+    -- ab jetzt sind die laufenden Kosten jedes Monats bekannt (auch wenn es keine gab)
+    if (b.kostenSeit or 0) <= 0 then b.kostenSeit = monat end
+    for _, feld in ipairs({ "kosten", "ware", "zuschuss", "sach", "auftrag" }) do kuerzen(b[feld] or {}, monat - 25) end
+    local glatt = A.glatt(st, A.reihe(st), monat)
+    b.glatt[monat] = glatt ~= nil and round(glatt) or nil
+    kuerzen(b.glatt, monat - 35)
     b.vertraege = liste(b.vertraege, monat - 12)
     b.ausweg = liste(b.ausweg, monat - 12)
     local _, _, p, x = A.rechne(farmId, st, mgr, monat, true)
@@ -721,6 +970,9 @@ function A.warumNicht(b, p)
         end
         if pot >= 4 and #b.beendet == 0 then
             return " Fuer die beste Einstufung fehlt noch ein sauber beendeter Kredit: 'Ein Jahr laenger Kunde sein' traegt einen ein."
+        end
+        if b.deckelGrund ~= nil then
+            return " Die Punkte reichen, aber Jahresumsatz, Konto oder laufende Kosten lassen die bessere Einstufung noch nicht zu."
         end
         return " Die bessere Einstufung kommt, sobald sie zwei Monatswechsel in Folge erreicht ist."
     end

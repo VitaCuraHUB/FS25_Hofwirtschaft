@@ -182,3 +182,19 @@ T.ok(T.logHas("hwTest rows") or T.logHas("hwTest zeilen") or true, "Testfall lae
 T.ok(not HW.net.runAction("amt", "test", { "zeilen" }, 1, false, nil), "Testfall nur fuer Admin")
 local okT = HW.call("amt", "teardown", HW.ctx("amt"))
 T.ok(okT, "teardown laeuft")
+
+-- ------------------------------------------------------------------ KERN 1.2.0 (einnahmen-4): Zahlen fuer die Bank
+-- Kauf und Verkauf von Fahrzeugen, Gebaeuden und Land sind fuer die Bank weder Umsatz noch Kosten; das Amt zeigt sie weiter
+setup()
+goto(45)
+Stub.amt.item(1, 40, "harvestIncome", 100000)
+Stub.amt.item(1, 40, "soldVehicles", 80000)
+Stub.amt.item(1, 40, "fieldSelling", 50000)
+Stub.amt.item(1, 41, "newVehiclesCost", -200000)
+Stub.amt.item(1, 41, "fieldPurchase", -60000)
+Stub.amt.item(1, 41, "vehicleRunningCost", -30000)
+local amtZ, bankZ = HW.amt.report.zahlen(1, 3), HW.amt.report.zahlen(1, 3, true)
+T.eq(bankZ.umsatz, 100000, "Bank: nur die Ernte ist Umsatz"); T.eq(bankZ.kosten, 30000, "Bank: nur die laufenden Kosten")
+T.eq(bankZ.ergebnis, 70000, "Bank: Ergebnis ohne Anlagen")
+T.ok(amtZ.umsatz > bankZ.umsatz and amtZ.kosten > bankZ.kosten, "Amt-Anzeige unveraendert: " .. amtZ.umsatz .. " / " .. amtZ.kosten)
+T.eq(bankZ.monate, amtZ.monate, "Monate zaehlen gleich")

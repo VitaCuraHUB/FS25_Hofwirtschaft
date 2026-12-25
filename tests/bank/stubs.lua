@@ -428,6 +428,8 @@ function Bank.kunde(farmId, umsatzMonat, stufe, alter)
         b.beendet = { { betrag = 64000, raten = 24, monat = monat - 2 }, { betrag = 64000, raten = 24, monat = monat - 1 } }
     end
     HWBank.akte.rechne(farmId, st, Bank.mgr(), monat, false)
+    -- KERN 1.2.0: Mindest-Umsaetze je Stufe deckeln; der Helfer SETZT die Stufe (Tests anderer Regeln)
+    if b.stufe ~= stufe and (b.deckelGrund ~= nil or b.stufe > stufe) then b.stufe = stufe end
     if b.stufe ~= stufe then error("Bank.kunde: Einstufung " .. tostring(b.stufe) .. " statt " .. stufe .. " (Punkte " .. tostring(b.n) .. ")") end
     return b
 end

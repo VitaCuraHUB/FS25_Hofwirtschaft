@@ -82,7 +82,7 @@ Bank.setzeKonto(1, 500000)
 Stub.nextMonth(1)
 T.eq(b.konto[HW.month() - 1], 2, "Konto war im Monat im Minus (ohne Dispo): vermerkt, auch wenn es am Monatswechsel wieder im Plus ist")
 local _, _, _, x = A.rechne(1, st, mgr, HW.month(), false)
-T.eq(x.faktoren.konto, -1, "ein Monat im Minus ohne Dispo kostet einen Punkt")
+T.eq(x.faktoren.konto, -1.5, "ein Monat im Minus ohne Dispo kostet hoechstens anderthalb Punkte")   -- K6
 -- ein neuer Hofkredit zaehlt als neuer Vertrag
 local vorher = #b.vertraege
 Bank.kredit(1, 20000, 60)
@@ -104,7 +104,17 @@ T.eq(b.stufe, 2, "B6 aus: jeder Hof gilt als solide")
 HW.settings.setOn("B6", true)
 
 -- ------------------------------------------------------------------ Tierkaeufe werden von den Einnahmen abgezogen
+-- KERN 1.2.0 (einnahmen-1, gewollt geaendert): der Abzug im Kaufmonat gilt nur noch als Rueckfall, wenn der Haken auf
+-- BankCredits Einkommenszaehlung nicht sitzt
 setup()
+T.ok(B.tierHaken, "der Haken auf die Einkommenszaehlung sitzt")
+Bank.kunde(1, 30000, 2)
+local m0 = HW.month() - 1
+local ohne = A.lage(1, st, mgr, HW.month()).umsatz
+st.einnahmen[m0] = st.einnahmen[m0] + 60000      -- Auftraege und Milch
+st.bon.tier[m0] = 80000                          -- im selben Monat Kuehe gekauft
+T.eq(A.lage(1, st, mgr, HW.month()).umsatz, ohne + 60000, "Tierkauf loescht keine anderen Einnahmen")
+B.tierHaken = false
 Bank.kunde(1, 30000, 2)
 local monat = HW.month()
 local umsatzVor = A.lage(1, st, mgr, monat).umsatz
@@ -229,6 +239,7 @@ local gebuehr = 0
 for _, bk in ipairs(f1.booked) do if bk.stat == "bankLoanInterest" and bk.amount == -500 then gebuehr = gebuehr + 1 end end
 T.eq(gebuehr, 1, "Gebuehr als Kreditkosten gebucht")
 -- zu wenig Geld fuer Anzahlung UND Gebuehr
+st.fz = {}       -- KERN 1.2.0 (K7): das erste Geraet ist bezahlt - in der Fruehphase laeuft nur eines zur Zeit
 f1.money = 8099
 T.ok(not aktion(1, "fz_antrag", { xml = KLEIN, anzahlung = 50, monate = 24, cfg = {} }, conn), "Anzahlung 8.000 plus Gebuehr 100 nicht gedeckt: abgelehnt")
 T.eq(Bank.letzte(conn), "hw_bank_fin_anzahlung", "mit Grund")

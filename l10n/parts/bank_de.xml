@@ -585,5 +585,9 @@
         <text name="hw_bank_gr_erkl_alle" text="Für jeden Hof."/>
         <text name="hw_bank_gr_z_kuehe" text="Dafür braucht ihr"/>
         <text name="hw_bank_gr_kuehe" text="etwa %s Kühe"/>
+        <!-- KERN 1.2.0 -->
+        <text name="hw_bank_bon_g_eins" text="Solange wir erst wenig regelmäßige Einnahmen sehen, finanzieren wir nur ein Gerät zur Zeit. Es hilft: erst das laufende Gerät abbezahlen oder höhere Einnahmen zeigen."/>
+        <text name="hw_bank_akte_kosten" text="Die laufenden Kosten fressen die Einnahmen auf"/>
+        <text name="hw_bank_akte_lohnarbeit" text="Verdient verlässlich mit Lohnarbeit"/>
     </texts>
 </l10n>
