@@ -67,7 +67,8 @@ local ART = { hw_bankv_vz_4 = "kuendigung", hw_bankv_vz_still = "mahnung", hw_ba
     hw_bank_gr_post_insolvenz = "mahnung", hw_bank_post_vorwarnung = "warnung", hw_bankv_hk_ausgezahlt = "vertrag",
     hw_bank_gr_post_start = "startpaket",
     hw_bankv_vz_4_plan = "kuendigung", hw_bankv_vz_4_konto = "kuendigung", hw_bankv_vz_verwertung_plan = "mahnung",
-    hw_bankv_vz_luecke = "vertrag", hw_bankv_vz_teil = "mahnung" }
+    hw_bankv_vz_luecke = "vertrag", hw_bankv_vz_teil = "mahnung",
+    hw_bankv_hk_bind_erinnerung = "warnung", hw_bankv_hk_bind_anders = "mahnung", hw_bankv_hk_bind_zurueck = "mahnung" }
 local ART_ANFANG = { { "hw_bank_fin_pfand", "mahnung" }, { "hw_bank_post_note_", "stufe" }, { "hw_bank_post_sprosse_", "stufe" },
     { "hw_bankv_post_zusage", "vertrag" } }
 

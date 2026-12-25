@@ -32,10 +32,10 @@
         <text name="hw_bank_row_festgeld" text="Festgeld"/>
         <text name="hw_bank_row_festgeld_verlaengern" text="Festgeld verlängert sich am Ende von selbst, die Zinsen kommen aufs Konto. Ändern im Hofmanagement."/>
         <text name="hw_bank_row_festgeld_auslaufen" text="Festgeld wird am Ende ausgezahlt. Ändern im Hofmanagement."/>
-        <text name="hw_bank_row_hofkredite" text="Hofkredite"/>
+        <text name="hw_bank_row_hofkredite" text="Hofdarlehen"/>
 
 
-        <text name="hw_bank_due_raten" text="Raten für %s Hofkredite"/>
+        <text name="hw_bank_due_raten" text="Raten für %s Hofdarlehen"/>
         <text name="hw_bank_due_fzraten" text="Raten für %s finanzierte Fahrzeuge"/>
         <text name="hw_bank_due_sollzins" text="Zins fürs Minus auf dem Konto"/>
         <text name="hw_bank_due_festgeld_zins" text="Festgeld-Zinsen (Festgeld verlängert sich)"/>
@@ -117,13 +117,13 @@
         <text name="hw_bank_fin_vf_konto" text="Euer Kontostand: %s"/>
         <text name="hw_bank_fin_vf_frage" text="Jetzt verkaufen und die Finanzierung ablösen?"/>
         <text name="hw_bank_fin_vf_fehlt" text="Dafür fehlen euch %s. Der Verkauf ist jetzt nicht möglich – erst Geld beschaffen oder die Finanzierung weiter abzahlen."/>
-        <text name="hw_bank_due_rate_1" text="Rate für euren Hofkredit"/>
+        <text name="hw_bank_due_rate_1" text="Rate für euer Hofdarlehen"/>
         <text name="hw_bank_titel_historie" text="Einstufung der Bank"/>
         <text name="hw_bank_text_historie" text="Die Bank führt über euren Hof eine Akte. Daraus und aus euren Zahlen ergibt sich, was sie euch zutraut. Sie rechnet mit den letzten zwölf Monaten; Schlechtes verblasst mit der Zeit."/>
         <text name="hw_bank_titel_festgeld" text="Festgeld"/>
         <text name="hw_bank_text_festgeld" text="Geld fest anlegen und Zinsen bekommen. Ihr wählt erst den Betrag, dann die Laufzeit (3, 6 oder 12 Monate). Wer vorzeitig auflöst, verliert die Zinsen. Für die Bank zählt nur Festgeld als Rücklage, nicht das Geld auf dem Konto."/>
-        <text name="hw_bank_titel_hofkredite" text="Hofkredite"/>
-        <text name="hw_bank_row_hofkredite_keine" text="Ihr habt keinen Hofkredit."/>
+        <text name="hw_bank_titel_hofkredite" text="Hofdarlehen"/>
+        <text name="hw_bank_row_hofkredite_keine" text="Ihr habt kein Hofdarlehen."/>
         <text name="hw_bank_fin_z_verkauf" text="Verkaufserlös heute etwa"/>
         <text name="hw_bank_fin_keine" text="Ihr habt kein finanziertes Fahrzeug. Finanzieren könnt ihr im Laden: Fahrzeug auswählen und im Kauffenster auf Finanzieren klicken."/>
         <text name="hw_bank_fin_recht" text="In diesem Hof fehlt das Recht, Fahrzeuge zu kaufen. Der Hofleiter kann es vergeben."/>
@@ -154,7 +154,7 @@
         <text name="hw_bank_bon_g_sperre_kurz" text="Die Bank: Erst den Rückstand ausgleichen, dann gibt es wieder neues Geschäft."/>
         <text name="hw_bank_bon_g_min" text="Für so kleine Beträge lohnt kein Kreditvertrag. Zahlen Sie das Gerät bar."/>
         <text name="hw_bank_bon_g_max" text="So große Beträge finanzieren wir nicht in einem Vertrag. Es hilft: mehr anzahlen."/>
-        <text name="hw_bank_bon_g_hof" text="Ihr Hofkredit lastet den Betrieb %s zu stark aus. Es hilft: den Hofkredit abbauen oder einige Monate höhere Erträge zeigen."/>
+        <text name="hw_bank_bon_g_hof" text="Ihr Hofdarlehen lastet den Betrieb %s zu stark aus. Es hilft: das Hofdarlehen abbauen oder einige Monate höhere Erträge zeigen."/>
         <text name="hw_bank_bon_g_raten" text="Ihre laufenden Finanzierungen füllen den Spielraum Ihres Betriebs bereits. Es hilft: eine davon zuerst abzahlen oder ein kleineres Gerät wählen."/>
         <text name="hw_bank_bon_g_gross" text="Dieses Gerät ist für Ihren Betrieb derzeit %s zu groß. Es hilft: mehr anzahlen oder kleiner kaufen."/>
         <text name="hw_bank_bon_g_einnahmen" text="Wir sehen bei Ihnen noch zu wenig regelmäßige Einnahmen. Es hilft: Erträge über unser Konto zeigen oder Rücklagen als Festgeld bei uns anlegen. Geld auf dem Konto allein zählt nicht als Rücklage."/>
@@ -185,8 +185,8 @@
         <text name="hw_bank_akte_konto" text="Konto oft im Minus"/>
         <text name="hw_bank_akte_viele" text="Viele neue Verträge in kurzer Zeit"/>
         <text name="hw_bank_akte_ruecklage" text="Hat Rücklagen bei uns"/>
-        <text name="hw_bank_akte_hk_ab" text="Baut den Hofkredit ab"/>
-        <text name="hw_bank_akte_hk_auf" text="Hat den Hofkredit aufgestockt"/>
+        <text name="hw_bank_akte_hk_ab" text="Baut das Hofdarlehen ab"/>
+        <text name="hw_bank_akte_hk_auf" text="Hat das Hofdarlehen aufgestockt"/>
         <text name="hw_bank_akte_kuendigung_offen" text="Vertrag gekündigt, Zahlungen noch offen"/>
         <text name="hw_bank_akte_kuendigung" text="Vertrag gekündigt, inzwischen erledigt (verliert mit der Zeit an Gewicht)"/>
         <text name="hw_bank_akte_startpaket" text="Startpaket nicht gehalten oder Insolvenz"/>
@@ -248,8 +248,8 @@
         <text name="hw_bank_post_akte" text="Neu in Ihrer Akte: %s."/>
         <text name="hw_bank_post_ende" text="Letzte Rate bezahlt – %s gehört jetzt Ihnen. So etwas merken wir uns."/>
         <text name="hw_bank_post_gefangen" text="Die Bank: Nach der schwierigen Zeit haben Sie wieder einen Kredit sauber zurückgezahlt. Das zählt."/>
-        <text name="hw_bank_post_hk" text="Die Bank: Ihr Hofkredit ist spürbar kleiner geworden. Das gibt Ihnen wieder mehr Luft."/>
-        <text name="hw_bank_post_hk_fertig" text="Die Bank: Ihr Hofkredit ist abbezahlt. Glückwunsch."/>
+        <text name="hw_bank_post_hk" text="Die Bank: Ihr Hofdarlehen ist spürbar kleiner geworden. Das gibt Ihnen wieder mehr Luft."/>
+        <text name="hw_bank_post_hk_fertig" text="Die Bank: Ihr Hofdarlehen ist abbezahlt. Glückwunsch."/>
         <text name="hw_bank_post_dispo" text="Ihr Dispo ist eingerichtet: %s, Zins %s im Jahr. Er wächst mit Ihrem Betrieb – oder schrumpft."/>
         <text name="hw_bank_post_dispo_mehr" text="Jahresgespräch: Ihr Dispo steigt auf %s."/>
         <text name="hw_bank_post_dispo_weniger" text="Jahresgespräch: Ihr Dispo sinkt auf %s, wirksam ab %s."/>
@@ -276,7 +276,7 @@
         <text name="hw_bank_sb_p_konto" text="Kontoführung"/>
         <text name="hw_bank_sb_p_vertraege" text="zu viele neue Verträge"/>
         <text name="hw_bank_sb_p_ruecklage" text="Rücklagen als Festgeld"/>
-        <text name="hw_bank_sb_p_hofkredit" text="Abbau des Hofkredits"/>
+        <text name="hw_bank_sb_p_hofkredit" text="Abbau des Hofdarlehens"/>
         <text name="hw_bank_sb_p_unterlagen" text="Abschluss und Gewinn"/>
         <text name="hw_bank_sb_p_stetig" text="regelmäßige Einnahmen"/>
         <text name="hw_bank_sb_luft_reichlich" text="Für neue Raten ist reichlich Luft."/>
@@ -299,7 +299,7 @@
         <text name="hw_bank_w_festgeld" text="%s, Zins %s"/>
         <text name="hw_bank_w_hofkredite" text="%s Stück, noch offen %s"/>
         <text name="hw_bank_row_tendenz" text="Tendenz"/>
-        <text name="hw_bank_row_hk" text="Hofkredit-Spielraum"/>
+        <text name="hw_bank_row_hk" text="Spielraum Hofdarlehen"/>
         <text name="hw_bank_w_hk_frei" text="frei"/>
         <text name="hw_bank_w_hk_eng" text="eng"/>
         <text name="hw_bank_w_hk_zu" text="ausgeschöpft"/>
@@ -346,18 +346,18 @@
         <text name="hw_bank_post_k_jahr" text="Jahresgespräch, %s"/>
         <text name="hw_bank_post_k_einstufung" text="Einstufung, %s"/>
         <text name="hw_bank_post_k_dispo" text="Dispo, %s"/>
-        <text name="hw_bank_post_k_kredit" text="Hofkredit, %s"/>
+        <text name="hw_bank_post_k_kredit" text="Hofdarlehen, %s"/>
         <text name="hw_bank_msg_jahr" text="Das Jahresgespräch mit der Bank liegt in der Bankpost."/>
         <text name="hw_bank_msg_jahr_kurz" text="Jahresgespräch: siehe Bankpost"/>
         <text name="hw_bank_bon_g_wert" text="Für ein kleines, gut abgesichertes Geschäft ist der Wiederverkaufswert dieses Geräts zu gering. Es hilft: mehr anzahlen oder ein wertbeständigeres Gerät wählen."/>
         <text name="hw_bank_bon_g_sicherheit" text="Für diesen Betrag haben Sie uns zu wenig Sicherheiten: Land, Gebäude und Maschinen, die Ihnen gehören und nicht finanziert sind. Es hilft: ein kleinerer Betrag oder erst Schulden abbauen."/>
         <text name="hw_bank_bon_g_hk_raten" text="Ihre laufenden Verträge lassen dafür keinen Platz. Es hilft: einen davon zuerst abzahlen oder einen kleineren Betrag wählen."/>
         <text name="hw_bank_bon_g_hk_gross" text="Dieser Kredit ist für Ihren Betrieb derzeit zu groß. Es hilft: einen kleineren Betrag wählen."/>
-        <text name="hw_bank_bon_g_hk_umsatz" text="Gemessen an dem, was Ihr Hof im Jahr einnimmt, ist das zusammen mit Ihren Hofkrediten zu viel. Es hilft: ein kleinerer Betrag oder erst einen Kredit ablösen."/>
+        <text name="hw_bank_bon_g_hk_umsatz" text="Gemessen an dem, was Ihr Hof im Jahr einnimmt, ist das zusammen mit Ihrem Hofdarlehen zu viel. Es hilft: ein kleinerer Betrag oder erst einen Kredit ablösen."/>
         <text name="hw_bank_bon_g_hk_min" text="Für so einen kleinen Betrag lohnt kein Kreditvertrag. Es hilft: ein größerer Betrag oder das Konto nutzen."/>
         <text name="hw_bank_bon_g_hk_max" text="So große Beträge geben wir nicht in einem Vertrag. Es hilft: einen kleineren Betrag wählen."/>
-        <text name="hw_bank_bon_g_hk_viele" text="Sie haben schon mehrere Hofkredite bei uns. Es hilft: einen davon zuerst ablösen."/>
-        <text name="hw_bank_bon_g_hk_kritisch" text="Nach dem, was vorgefallen ist, geben wir Ihnen im Moment keinen neuen Hofkredit. Es hilft: Zeit und pünktliche Raten."/>
+        <text name="hw_bank_bon_g_hk_viele" text="Sie haben schon mehrere Hofdarlehen bei uns. Es hilft: eines davon zuerst ablösen."/>
+        <text name="hw_bank_bon_g_hk_kritisch" text="Nach dem, was vorgefallen ist, geben wir Ihnen im Moment kein neues Hofdarlehen. Es hilft: Zeit und pünktliche Raten."/>
         <text name="hw_bank_fin_auszahlung" text="Fahrzeugkredit der Bank"/>
         <text name="hw_bank_row_hofraten" text="Raten im Monat"/>
         <text name="hw_bank_antwort_stand" text="Der Stand hat sich inzwischen geändert. Bitte seht euch die Seite neu an; es wurde nichts ausgeführt."/>
@@ -647,9 +647,9 @@
         <text name="hw_bank_msg_vertrag_kurz" text="%s hat unterschrieben: %s."/>
         <text name="hw_bank_msg_vertrag_ohne" text="Neue Finanzierung: %s, %s im Monat."/>
         <text name="hw_bank_msg_vertrag_ohne_kurz" text="Neue Finanzierung: %s."/>
-        <text name="hw_bank_msg_hk_neu" text="%s hat einen Hofkredit über %s unterschrieben."/>
-        <text name="hw_bank_msg_hk_neu_ohne" text="Neuer Hofkredit über %s."/>
-        <text name="hw_bank_msg_hk_fertig" text="Der Hofkredit ist ganz bezahlt."/>
+        <text name="hw_bank_msg_hk_neu" text="%s hat ein Hofdarlehen über %s unterschrieben."/>
+        <text name="hw_bank_msg_hk_neu_ohne" text="Neues Hofdarlehen über %s."/>
+        <text name="hw_bank_msg_hk_fertig" text="Das Hofdarlehen ist ganz bezahlt."/>
         <text name="hw_bank_msg_abgeloest" text="%s hat %s ganz bezahlt – gehört jetzt euch."/>
         <text name="hw_bank_msg_abgeloest_kurz" text="%s hat %s ganz bezahlt."/>
         <text name="hw_bank_msg_gehoert" text="Geschafft: %s gehört jetzt euch."/>

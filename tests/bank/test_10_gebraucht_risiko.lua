@@ -155,7 +155,7 @@ _G.FS25_ServerRules = nil
 setup({ server = false, dedicated = false })
 Stub.info, Stub.infos = nil, 0
 HW.net.receiveNotice(1, "fenster", "hw_bank_bon_eins", HW.codec.encode({ { key = "hw_bank_bon_zwei", { key = "hw_bank_bon_g_raten", "hw_bank_bon_knapp" }, { key = "hw_bank_bon_g_hof", "hw_bank_bon_knapp" } } }))
-T.ok(Stub.info ~= nil and string.find(Stub.info, "laufenden Finanzierungen füllen den Spielraum", 1, true) ~= nil and string.find(Stub.info, "Hofkredit lastet", 1, true) ~= nil, "F2: die Antwort der Bank kommt als Fenster mit OK")
+T.ok(Stub.info ~= nil and string.find(Stub.info, "laufenden Finanzierungen füllen den Spielraum", 1, true) ~= nil and string.find(Stub.info, "Hofdarlehen lastet", 1, true) ~= nil, "F2: die Antwort der Bank kommt als Fenster mit OK")
 local zeile = HW.net.receiveNotice(1, "hinweis", "hw_bankv_fz_vertrag", HW.codec.encode({ "Trecker", { geld = 1211 }, 48 }))
 T.ok(string.find(zeile, "Trecker", 1, true) ~= nil and string.find(zeile, "1211", 1, true) ~= nil and string.find(zeile, "48 Monate", 1, true) ~= nil,
     "Vertrag: Fahrzeug, Rate und Laufzeit: " .. tostring(zeile))

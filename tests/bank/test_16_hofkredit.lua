@@ -265,9 +265,9 @@ for _, e in ipairs(HW.menu.entries(1, "bank", false)) do
     texte[#texte + 1] = tostring(e.titel) .. "|" .. tostring(e.status) .. "|" .. tostring(e.desc)
 end
 local alle = table.concat(texte, "\n")
-T.ok(string.find(table.concat(titel, "|"), "Neuer Hofkredit", 1, true) ~= nil, "Eintrag Neuer Hofkredit")
+T.ok(string.find(table.concat(titel, "|"), "Neues Hofdarlehen", 1, true) ~= nil, "Eintrag Neues Hofdarlehen")
 T.ok(string.find(table.concat(titel, "|"), "Angebot der Bank", 1, true) ~= nil, "Eintrag Angebot")
-T.ok(string.find(table.concat(titel, "|"), "Hofkredit Nr. 1", 1, true) ~= nil, "je Kredit ein Eintrag: " .. table.concat(titel, "|"))
+T.ok(string.find(table.concat(titel, "|"), "Hofdarlehen Nr. 1", 1, true) ~= nil, "je Kredit ein Eintrag: " .. table.concat(titel, "|"))
 T.ok(string.find(table.concat(titel, "|"), "Kreditlinie Nr. 2", 1, true) ~= nil, "die Linie als solche benannt")
 T.ok(string.find(alle, "Missing", 1, true) == nil, "kein fehlender Text")
 T.ok(string.find(alle, "hw_", 1, true) == nil, "kein roher Schluessel: " .. (string.match(alle, "[^\n]*hw_[^\n]*") or ""))
