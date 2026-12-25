@@ -33,7 +33,7 @@ B.akte = A
 -- Euro-Werte wachsen mit dem Preisniveau
 local EURO = { tilgJe = true, umsatzBasis = true, umsatzMin = true, ruecklageBasis = true, sockel = true, sockelKreditMax = true,
     fzMin = true, fzMax = true, gebuehrMin = true, auswegKreditMax = true, hkMin = true, hkMax = true, hkGebuehrMin = true,
-    gruenderKreditMax = true, grHofBoden = true }
+    gruenderKreditMax = true, grHofBoden = true, hkVorsichtigAb = true }
 
 local function round(x) return math.floor((tonumber(x) or 0) + 0.5) end
 
@@ -280,8 +280,11 @@ function A.lage(farmId, st, mgr, monat)
         return math.max(0, vk - kauf)
     end
     local tierNeu, tierAlt = tierNetto(monat - 12, monat - 1), tierNetto(monat - 24, monat - 13)
+    -- DARLEHEN 1.2.0: alle Schulden des Hofs (Hofkredite, Finanzierungen, Startpaket, Restschuldplaene)
+    local schulden = hkRest
+    for _, f in ipairs(st.fz or {}) do schulden = schulden + (f.rest or 0) end
     return {
-        H = H, hkRest = hkRest, hkNeuRest = hkNeuRest, hkAnzahl = hkAnzahl, vertraege = vertraege,
+        H = H, hkRest = hkRest, hkNeuRest = hkNeuRest, hkAnzahl = hkAnzahl, vertraege = vertraege, schulden = schulden,
         R = Q.ruecklage(heute, summe / 6, p), fgRoh = math.min(heute, summe / 6),
         dispo = (B.an("B3") and st.dispo.bewilligt) and (st.dispo.rahmen or 0) or 0,
         umsatz = math.max(Q.umsatz(reihe, monat) + tierNeu, 0), umsatzAlt = Q.umsatzAlt(reihe, monat) + tierAlt,
@@ -307,6 +310,7 @@ function A.saetze(f, b, n)
     for _, e in ipairs(b.eintraege) do
         if e.art == "k" then satz(e.t == nil and "kuendigung_offen" or "kuendigung")
         elseif e.art == "p" then satz("startpaket")
+        elseif e.art == "z" then s[#s + 1] = "hw_bankv_akte_zweckbindung"
         else satz("rueckgabe") end
     end
     if b.abschluss ~= nil then
@@ -386,6 +390,8 @@ function A.rechne(farmId, st, mgr, monat, wechsel)
         b.hkLuft = math.min(b.hkLuft, math.floor(A.hkRate(math.max(0, deckel - restFz - l.hkRest + l.R), B.basisZins(mgr))))
     end
     b.hkStatus = Q.hofkreditStatus(b.hkLuft, ue)
+    -- DARLEHEN 1.2.0: ist der Gesamtschulden-Deckel voll, ist auch kein Spielraum da
+    if Q.schuldenPlatz(l.umsatz, b.stufe, l.schulden, p, B.gruender.boden(farmId, st, p), l.R) < p.hkMin then b.hkStatus = "zu" end
     return b, l, p, { A = Q.auslastung(lage, p), ue = ue, sockel = sockel, faktoren = f }
 end
 

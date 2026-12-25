@@ -322,7 +322,7 @@
         <text name="hw_bank_row_einkaufen" text="Zum Einkaufen verfügbar"/>
         <text name="hw_bank_row_einzug" text="Zuletzt eingezogene Raten"/>
         <text name="hw_bank_w_einzug" text="%s Raten, zusammen %s"/>
-        <text name="hw_bank_text_dispo" text="Mit Dispo kannst du auch einkaufen, wenn das Konto leer ist. Die Raten der nächsten Buchung und eine kleine Reserve bleiben dabei frei. Land, Tiere und Überweisungen gehen nicht auf Dispo. Zinsen zahlst du nur auf das Minus."/>
+        <text name="hw_bank_text_dispo" text="Mit Dispo kannst du auch einkaufen, wenn das Konto leer ist. Die Raten der nächsten Buchung und eine kleine Reserve bleiben dabei frei. Gebäude, Land, Tiere und Überweisungen gehen nicht auf Dispo. Zinsen zahlst du nur auf das Minus."/>
         <text name="hw_bank_k_festgeld" text="Dein Festgeld"/>
         <text name="hw_bank_row_festgeld_keins" text="Du hast kein Festgeld."/>
         <text name="hw_bank_aus_dispo_bis" text="Nächster Antrag möglich ab %s."/>

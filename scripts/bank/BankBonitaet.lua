@@ -63,7 +63,15 @@ Q.P = {
     hkAufschlag = { 3.0, 2.5, 1.75, 1.0, 0.5 }, hkDeckungMax = 1.5, hkZinsMin = 0.5,
     hkZweckZins = { 0, 0.5, 1.5 }, hkZweckLaufzeit = { 240, 120, 36 },
     hkLaufzeit = { 0, 120, 180, 240, 240 }, hkLangAb = 120, hkLangAufschlag = 0.25, hkNorm = 120,
-    hkMin = 10000, hkMax = 1500000, hkUmsatzFach = 2.0, hkAnzahlMax = 5,
+    hkMin = 10000, hkMax = 1500000, hkAnzahlMax = 1,
+    -- DARLEHEN 1.2.0: ein Darlehen zur Zeit, Aufstocken, Eigenanteil, Zweckbindung, Gesamtschulden-Deckel
+    schuldenFaktor = { 0, 0.3, 0.7, 1.4, 2.0 },     -- alle Schulden zusammen hoechstens Faktor * Jahresumsatz
+    hkStockNach = 12,       -- Aufstocken fruehestens so viele Monate nach der letzten Auszahlung
+    hkBetriebTeil = 25,     -- Betriebsmittel: hoechstens so viel Prozent des Jahresumsatzes
+    hkVorsichtigAb = 50000, -- "vorsichtig" bekommt ab diesem Betrag nichts (ausser dem Gruenderdarlehen)
+    hkEigen = { 20, 20, 20, 20, 10 },               -- Bauen und Land: so viel Prozent selbst auf Konto oder Festgeld
+    hkBauDeckung = 80,      -- mit Eigenanteil zaehlt das Gebaute/Gekaufte zu so viel Prozent als Sicherheit
+    hkBindMonate = 6, hkBindWarn = 4, hkBindToleranz = 10, hkBindVerkauf = 12, hkBindAbzug = 6, hkBindFrist = 12,
     hkGebuehr = 0.5, hkGebuehrMin = 250, hkSonderGebuehr = 0,
     hkLand = 60, hkGebaeude = 50, hkMaschinen = 40,
     -- Gruenderjahr (BankGruender.lua). gruender = 1 gibt dort zusaetzlich mildere Werte fuer die Fahrzeugfinanzierung
@@ -187,6 +195,25 @@ function Q.deckelMax(umsatz, q, p)
     if echt >= 2 * p.sockel then return nil end
     return p.sockelKreditMax * (1 + p.deckelSteigung * math.max(0, echt / p.sockel - 1))
 end
+
+-- ------------------------------------------------------------------ Gesamtschulden-Deckel (DARLEHEN 1.2.0)
+
+-- So viele Schulden traegt der Hof insgesamt (Finanzierungen, Hofdarlehen, Startpaket, Restschuldplaene zusammen):
+-- Faktor der Einstufung mal Jahresumsatz. Untergrenzen: der Sockel (ab "vorsichtig") und boden (Gruenderjahr).
+function Q.schuldenDeckel(umsatz, stufe, p, boden)
+    stufe = stufe or 1
+    local d = (p.schuldenFaktor[stufe + 1] or 0) * math.max(0, umsatz or 0)
+    if stufe >= 1 then d = math.max(d, p.sockelKreditMax) end
+    return math.floor(math.max(d, boden or 0) + 0.5)
+end
+
+-- So viel neue Schuld passt noch darunter. ruecklage (beliehenes Festgeld) liegt bei der Bank und zaehlt dagegen.
+function Q.schuldenPlatz(umsatz, stufe, schulden, p, boden, ruecklage)
+    return math.max(0, Q.schuldenDeckel(umsatz, stufe, p, boden) - (schulden or 0) + (ruecklage or 0))
+end
+
+-- Gruende mit eigenem Textschluessel (sonst "hw_bank_bon_g_" .. Grund)
+Q.GRUND_KEY = { schulden = "hw_bankv_hk_g_schulden" }
 
 -- ------------------------------------------------------------------ Punkte und Note
 
@@ -357,12 +384,13 @@ end
 --   vertraege        laufende Finanzierungen und Restschuldplaene { rest, wert, rate }
 --   R                Ruecklage (Q.ruecklage), dispo (Rahmen)
 --   umsatz, q        Jahresumsatz und Gewinnquote
+--   schulden         alle Schulden des Hofs heute (nil = Gesamtschulden-Deckel nicht pruefen)
 --   z1, z2           feste Zufallszahlen [0, 1): Kulanz / Gegenangebot
 --   anzahlungen, laufzeiten   waehlbare Werte im Kauffenster (aufsteigend)
 -- }
 -- Liefert r = { art = "zusage" | "gegen" | "nein", pct, monate, anzahlung, betrag, zins, rate, gebuehr,
 --               ausweg (bool), kulanz (bool), gruende = { ... }, knapp (bool), A, grenze, stumm (bool) }
---   gruende: "sperre" | "min" | "max" | "kritisch" | "ausweg" | "hof" | "raten" | "gross" | "einnahmen"
+--   gruende: "sperre" | "min" | "max" | "kritisch" | "ausweg" | "hof" | "raten" | "gross" | "einnahmen" | "schulden"
 --   stumm = es gaebe ein Gegenangebot, die Bank nennt es aber nicht
 function Q.pruefe(a, p)
     local stufe = a.stufe or 1
@@ -374,6 +402,7 @@ function Q.pruefe(a, p)
     if stufe >= 1 then zuschlag = (a.z1 or 0) * (p.kulanzBasis + p.kulanzMax * Q.vertrauen(a.n)) / 100 end
     local lzMax = Q.laufzeitMax(stufe, a.gebraucht, p)
     local anzMin = p.anzMin[stufe + 1]
+    local platz = a.schulden ~= nil and Q.schuldenPlatz(a.umsatz, stufe, a.schulden, p, nil, a.R) or nil     -- DARLEHEN 1.2.0
 
     local function vertrag(pct, monate)
         local anzahlung = round(a.preis * pct / 100)
@@ -386,7 +415,8 @@ function Q.pruefe(a, p)
         -- solange die Einnahmen den Sockel nicht tragen, stuetzt er nur wenig Kredit
         local deckel = deckelMax ~= nil and (restBest + betrag - (a.R or 0)) > deckelMax
         return { pct = pct, monate = monate, anzahlung = anzahlung, betrag = betrag, zins = zins, rate = rate,
-            gebuehr = Q.gebuehr(betrag, p), A = A, grenze = grenze, uNeu = uNeu, deckel = deckel }
+            gebuehr = Q.gebuehr(betrag, p), A = A, grenze = grenze, uNeu = uNeu, deckel = deckel,
+            schulden = platz ~= nil and betrag > platz }
     end
 
     local v = vertrag(a.pct, a.monate)
@@ -405,7 +435,7 @@ function Q.pruefe(a, p)
     if v.betrag > p.fzMax then return antwort("nein", v, { gruende = { "max" } }) end
 
     -- normale Pruefung
-    if stufe >= 1 and a.pct >= anzMin and a.monate <= lzMax and not v.deckel then
+    if stufe >= 1 and a.pct >= anzMin and a.monate <= lzMax and not v.deckel and not v.schulden then
         if v.A <= grenze then return antwort("zusage", v) end
         if v.A <= grenze + zuschlag then return antwort("zusage", v, { kulanz = true }) end
     end
@@ -429,7 +459,7 @@ function Q.pruefe(a, p)
             for _, pct in ipairs(a.anzahlungen or {}) do
                 if treffer == nil and pct >= abPct and not (pct == a.pct and monate == a.monate) then
                     local w = vertrag(pct, monate)
-                    if w.betrag >= p.fzMin and not w.deckel and w.A <= grenze + zuschlag then treffer = w end
+                    if w.betrag >= p.fzMin and not w.deckel and not w.schulden and w.A <= grenze + zuschlag then treffer = w end
                 end
             end
         end
@@ -504,7 +534,12 @@ function Q.pruefe(a, p)
         }
         table.sort(posten, function(x, y) return x[2] > y[2] end)
         local nurDeckel = v.deckel and v.A <= grenze + zuschlag
-        if nurDeckel then
+        if v.schulden and not v.deckel then
+            -- Gesamtschulden-Deckel: ein klarer Grund; die Rate nur, wenn auch sie nicht passt
+            gruende[#gruende + 1] = "schulden"
+            if v.A > grenze + zuschlag and #gruende < 2 then gruende[#gruende + 1] = posten[1][1] end
+            nurDeckel = true        -- kein weiterer Grund darunter
+        elseif nurDeckel then
             -- der Hof zeigt noch zu wenig Einnahmen: der Sockel traegt nur wenig Kredit. Kein zweiter Grund -
             -- "das Geraet ist zu gross" waere hier falsch, die Rate passte.
             gruende[#gruende + 1] = "einnahmen"
@@ -529,7 +564,8 @@ function Q.pruefe(a, p)
         end
         if not ersetzt and #gruende < 2 then gruende[#gruende + 1] = hinweis end
     end
-    return antwort("nein", v, { gruende = gruende, knapp = stufe >= 1 and not v.deckel and v.A <= grenze + p.knapp / 100, stumm = stumm })
+    return antwort("nein", v, { gruende = gruende, knapp = stufe >= 1 and not v.deckel and not v.schulden and v.A <= grenze + p.knapp / 100,
+        stumm = stumm })
 end
 
 -- ------------------------------------------------------------------ Hofkredit direkt bei unserer Bank
@@ -564,15 +600,20 @@ end
 
 -- Textschluessel eines Ablehnungsgrundes von Q.pruefeHof
 Q.HK_GRUND = { sperre = "hw_bank_bon_g_sperre", min = "hw_bank_bon_g_hk_min", max = "hw_bank_bon_g_hk_max",
-    viele = "hw_bank_bon_g_hk_viele", kritisch = "hw_bank_bon_g_hk_kritisch", hof = "hw_bank_bon_g_hof",
+    viele = "hw_bankv_hk_g_viele", kritisch = "hw_bank_bon_g_hk_kritisch", hof = "hw_bank_bon_g_hof",
     raten = "hw_bank_bon_g_hk_raten", gross = "hw_bank_bon_g_hk_gross", sicherheit = "hw_bank_bon_g_sicherheit",
-    einnahmen = "hw_bank_bon_g_einnahmen", umsatz = "hw_bank_bon_g_hk_umsatz" }
+    einnahmen = "hw_bank_bon_g_einnahmen", umsatz = "hw_bankv_hk_g_umsatz",
+    frueh = "hw_bankv_hk_g_frueh", aufstocken = "hw_bankv_hk_g_aufstocken", schulden = "hw_bankv_hk_g_schulden",
+    vorsichtig = "hw_bankv_hk_g_vorsichtig", betrieb = "hw_bankv_hk_g_betrieb", eigenanteil = "hw_bankv_hk_g_eigenanteil" }
 
 -- a = {
 --   zweck (1..3), betrag, monate
 --   stufe, n, sperre, mahnStufe, basisZins
---   anzahl           laufende Hofkredite
---   hkRest           Restschuld der bei uns aufgenommenen Hofkredite (fuer die Grenze nach Jahresumsatz)
+--   anzahl           laufende Hofkredite (auch alte von BankCredit)
+--   stock            nil oder { rest, monate }: das EINE laufende Darlehen, das ein neues abloesen kann
+--                    (rest = Restschuld, monate = seit der Auszahlung). betrag ist dann die neue Gesamtsumme.
+--   schulden         alle Schulden des Hofs heute (nil = Gesamtschulden-Deckel nicht pruefen)
+--   eigen            Konto plus Festgeld (nil = Eigenanteil nicht pruefen)
 --   H                Norm-Raten aller bisherigen Hofkredite (BankAkte.lage)
 --   vertraege, R, dispo, umsatz, q    wie bei Q.pruefe
 --   sicherFrei       freie Sicherheiten (Land, Gebaeude, Maschinen; Wert nach Abschlag)
@@ -581,14 +622,26 @@ Q.HK_GRUND = { sperre = "hw_bank_bon_g_sperre", min = "hw_bank_bon_g_hk_min", ma
 --   boden            Gruenderjahr: so viel geht auch ohne Einnahmen (nil = keiner)
 -- }
 -- Liefert r = { art = "zusage" | "gegen" | "nein", zweck, betrag, monate, zins, rate, gebuehr, gedeckt, uNeu,
+--               neu (Auszahlung), alt (abgeloeste Restschuld), eigen (noetiger Eigenanteil),
 --               A, grenze, kulanz, stumm, knapp, gruende, wahl = { die gewaehlte Kombination } }
---   gruende: "sperre" | "min" | "max" | "viele" | "kritisch" | "hof" | "raten" | "gross" | "sicherheit" |
---            "einnahmen" | "umsatz"   (Text: Q.HK_GRUND)
+--   gruende: "sperre" | "min" | "max" | "viele" | "frueh" | "aufstocken" | "kritisch" | "hof" | "raten" | "gross" |
+--            "sicherheit" | "einnahmen" | "umsatz" | "schulden" | "vorsichtig" | "betrieb" | "eigenanteil"
+--            (Text: Q.HK_GRUND)
 function Q.pruefeHof(a, p)
     local stufe = a.stufe or 1
     local zweck = a.zweck or 1
     local betrag, monate = a.betrag or 0, a.monate or 0
-    local uBest, fBest, restBest = Q.bestand(a.vertraege, p)
+    local stock = a.stock
+    local alt = stock ~= nil and math.max(0, stock.rest or 0) or 0
+    -- beim Aufstocken faellt das alte Darlehen weg: seine Rate und sein ungedeckter Teil zaehlen nicht doppelt
+    local H, vertraege = a.H or 0, a.vertraege
+    if stock ~= nil then
+        H, vertraege = 0, {}
+        for _, v in ipairs(a.vertraege or {}) do
+            if not v.hk then vertraege[#vertraege + 1] = v end
+        end
+    end
+    local uBest, fBest, restBest = Q.bestand(vertraege, p)
     local q = a.q or p.kostenQuote / 100
     local ue, sockelModus = Q.ueberschuss(a.umsatz, q, p)
     local deckelMax = Q.deckelMax(a.umsatz, q, p)
@@ -597,21 +650,32 @@ function Q.pruefeHof(a, p)
     if stufe >= 1 then zuschlag = (a.z1 or 0) * (p.kulanzBasis + p.kulanzMax * Q.vertrauen(a.n)) / 100 end
     local lzMax = Q.hkLaufzeitMax(stufe, zweck, p)
     local frei = math.max(0, a.sicherFrei or 0)
-    local umsatzMax = math.max(p.sockelKreditMax, p.hkUmsatzFach * (a.umsatz or 0), a.boden or 0)
-    if deckelMax ~= nil then deckelMax = math.max(deckelMax, a.boden or 0) end
+    local boden = a.boden or 0
+    if deckelMax ~= nil then deckelMax = math.max(deckelMax, boden) end
+    local platz = a.schulden ~= nil and Q.schuldenPlatz(a.umsatz, stufe, math.max(0, a.schulden - alt), p, a.boden, a.R) or nil
 
     local function vertrag(b, m)
         local gedeckt = math.min(b, frei)
-        local uNeu = b - gedeckt
+        -- Bauen und Land mit Eigenanteil: das Gebaute traegt selbst (verliert nicht wie Maschinen an Wert, und die
+        -- Zweckbindung sorgt dafuer, dass es entsteht). Der Zins richtet sich weiter nach den vorhandenen Sicherheiten.
+        local bau = (zweck == 1 and a.eigen ~= nil) and math.max(0, b - alt) * p.hkBauDeckung / 100 or 0
+        local uNeu = math.max(0, b - gedeckt - bau)
         local zins = Q.hkZins(a.basisZins, stufe, b > 0 and gedeckt / b or 1, zweck, m, p)
         local echt = Q.annuitaet(b, zins, m)
         -- kurze Laufzeit zaehlt mit der echten Rate, lange mit der Norm-Rate: niemand rechnet sich "klein"
         local hRate = math.max(echt, Q.annuitaet(b, zins, p.hkNorm))
-        local A = Q.auslastung({ H = (a.H or 0) + hRate, F = fBest, U = uBest + uNeu, R = a.R, ue = ue, dispo = a.dispo }, p)
+        local A = Q.auslastung({ H = H + hRate, F = fBest, U = uBest + uNeu, R = a.R, ue = ue, dispo = a.dispo }, p)
+        local neu = b - alt
+        local eigen = zweck == 1 and round(math.max(0, neu) * p.hkEigen[stufe + 1] / 100) or 0
         return { zweck = zweck, betrag = b, monate = m, zins = zins, rate = round(echt), gebuehr = Q.hkGebuehr(b, p),
-            gedeckt = gedeckt, uNeu = uNeu, A = A, hRate = hRate,
+            gedeckt = gedeckt, uNeu = uNeu, A = A, hRate = hRate, neu = neu, alt = alt, eigen = eigen,
             deckel = deckelMax ~= nil and uNeu > 0 and (restBest + uNeu - (a.R or 0)) > deckelMax,
-            zuviel = (a.hkRest or 0) + b > umsatzMax }
+            -- Gesamtschulden-Deckel; kleine Hoefe bekommen hoechstens so viel wie das Gruenderdarlehen
+            schulden = platz ~= nil and b > platz,
+            klein = (a.umsatz or 0) < p.umsatzMin and b > p.grHofBoden,
+            vorsicht = stufe == 1 and b >= p.hkVorsichtigAb and b > boden,
+            betrieb = zweck == 3 and b > math.max((a.umsatz or 0) * p.hkBetriebTeil / 100, boden),
+            fehlt = a.eigen ~= nil and a.eigen + 0.5 < eigen }
     end
 
     -- Gruenderjahr: bis zum Boden gilt die hoehere Grenze
@@ -620,21 +684,29 @@ function Q.pruefeHof(a, p)
     local v = vertrag(betrag, monate)
     local function antwort(art, w, extra)
         local r = { art = art, zweck = zweck, betrag = w.betrag, monate = w.monate, zins = w.zins, rate = w.rate,
-            gebuehr = w.gebuehr, gedeckt = w.gedeckt, uNeu = w.uNeu, A = v.A, grenze = grenze, gruende = {},
-            kulanz = false, stumm = false, knapp = false,
-            wahl = { betrag = v.betrag, monate = v.monate, zins = v.zins, rate = v.rate, gebuehr = v.gebuehr } }
+            gebuehr = w.gebuehr, gedeckt = w.gedeckt, uNeu = w.uNeu, neu = w.neu, alt = w.alt, eigen = w.eigen,
+            A = v.A, grenze = grenze, gruende = {}, kulanz = false, stumm = false, knapp = false,
+            wahl = { betrag = v.betrag, monate = v.monate, zins = v.zins, rate = v.rate, gebuehr = v.gebuehr,
+                neu = v.neu, alt = v.alt, eigen = v.eigen } }
         for k, x in pairs(extra or {}) do r[k] = x end
         return r
     end
+    local function nein(grund) return antwort("nein", v, { gruende = { grund } }) end
 
-    if a.sperre then return antwort("nein", v, { gruende = { "sperre" } }) end
-    if betrag < p.hkMin then return antwort("nein", v, { gruende = { "min" } }) end
-    if betrag > p.hkMax then return antwort("nein", v, { gruende = { "max" } }) end
-    if (a.anzahl or 0) >= p.hkAnzahlMax then return antwort("nein", v, { gruende = { "viele" } }) end
-    if stufe <= 0 then return antwort("nein", v, { gruende = { "kritisch" } }) end
+    if a.sperre then return nein("sperre") end
+    if betrag < p.hkMin then return nein("min") end
+    if betrag > p.hkMax then return nein("max") end
+    if (a.anzahl or 0) >= p.hkAnzahlMax then
+        -- nur ein Darlehen zur Zeit: ein neues geht hoechstens als Aufstockung des einen laufenden
+        if stock == nil then return nein("viele") end
+        if (stock.monate or 0) < p.hkStockNach then return nein("frueh") end
+        if betrag - alt < p.hkMin then return nein("aufstocken") end
+    end
+    if stufe <= 0 then return nein("kritisch") end
 
     local function passt(w, extra)
-        return w.betrag >= p.hkMin and not w.deckel and not w.zuviel and w.A <= grenze + extra
+        return w.betrag >= p.hkMin and w.neu >= p.hkMin and not w.deckel and not w.schulden and not w.klein
+            and not w.vorsicht and not w.betrieb and not w.fehlt and w.A <= grenze + extra
     end
     if monate <= lzMax then
         if passt(v, 0) then return antwort("zusage", v) end
@@ -668,26 +740,38 @@ function Q.pruefeHof(a, p)
         stumm = true
     end
 
+    -- hoechstens zwei Gruende, die wichtigsten zuerst
     local gruende = {}
-    if v.deckel and v.A <= grenze + zuschlag then
-        gruende[1] = "einnahmen"
-    elseif v.zuviel and v.A <= grenze + zuschlag then
-        gruende[1] = "umsatz"
-    else
-        local posten = {
-            { "hof", a.H or 0 },
-            { "raten", fBest + math.max(0, uBest - (a.R or 0)) / p.horizont },
-            { v.uNeu / p.horizont >= v.hRate and "sicherheit" or "gross", v.hRate + v.uNeu / p.horizont },
-        }
-        table.sort(posten, function(x, y) return x[2] > y[2] end)
-        gruende[1] = posten[1][1]
-        if sockelModus then
-            gruende[2] = "einnahmen"
-        elseif posten[2][2] >= posten[1][2] / 3 then
-            gruende[2] = posten[2][1]
+    local function grund(g)
+        if #gruende >= 2 then return end
+        for _, x in ipairs(gruende) do
+            if x == g then return end
         end
+        gruende[#gruende + 1] = g
     end
-    local knapp = not v.deckel and not v.zuviel and v.A <= grenze + p.knapp / 100
+    local posten = {
+        { "hof", H },
+        { "raten", fBest + math.max(0, uBest - (a.R or 0)) / p.horizont },
+        { v.uNeu / p.horizont >= v.hRate and "sicherheit" or "gross", v.hRate + v.uNeu / p.horizont },
+    }
+    table.sort(posten, function(x, y) return x[2] > y[2] end)
+    local tragbar = v.A <= grenze + zuschlag
+    if v.vorsicht then grund("vorsichtig") end
+    if v.betrieb then grund("betrieb") end
+    if v.klein then grund("umsatz") elseif v.schulden then grund("schulden") end
+    if not tragbar then
+        grund(posten[1][1])
+        if sockelModus then
+            grund("einnahmen")
+        elseif posten[2][2] >= posten[1][2] / 3 then
+            grund(posten[2][1])
+        end
+    elseif v.deckel then
+        grund("einnahmen")
+    end
+    if v.fehlt then grund("eigenanteil") end
+    if #gruende == 0 then grund(posten[1][1]) end
+    local knapp = not v.deckel and not v.schulden and not v.klein and not v.vorsicht and not v.betrieb and v.A <= grenze + p.knapp / 100
     return antwort("nein", v, { gruende = gruende, knapp = knapp, stumm = stumm })
 end
 

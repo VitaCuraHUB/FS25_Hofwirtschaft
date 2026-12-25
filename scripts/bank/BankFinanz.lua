@@ -189,7 +189,7 @@ function F.entscheide(farmId, st, fzg, pct, monate)
         preis = fzg.preis, pct = pct, monate = monate, gebraucht = fzg.gebraucht, wertNeu = fzg.wert,
         stufe = b.stufe, n = b.n, sperre = B.akte.sperre(st), mahnStufe = st.mahn ~= nil and st.mahn.stufe or 0,
         auswegZahl = B.akte.auswegZahl(farmId, st), basisZins = B.basisZins(mgr) or 3.5,
-        H = l.H, vertraege = l.vertraege, R = l.R, dispo = l.dispo, umsatz = l.umsatz, q = l.q,
+        H = l.H, vertraege = l.vertraege, R = l.R, dispo = l.dispo, umsatz = l.umsatz, q = l.q, schulden = l.schulden,
         z1 = Q.zufall(b.saat, farmId, "", monat, "kulanz"), z2 = Q.zufall(b.saat, farmId, fzg.xml, monat, "gegen"),
         anzahlungen = F.ANZAHLUNGEN, laufzeiten = F.LAUFZEITEN,
     }, p)
@@ -220,7 +220,7 @@ function F.antwortText(r)
     end
     local knapp = r.knapp and "hw_bank_bon_knapp" or "hw_bank_bon_deutlich"
     local zellen = {}
-    for i, g in ipairs(r.gruende) do zellen[i] = { key = "hw_bank_bon_g_" .. g, knapp } end
+    for i, g in ipairs(r.gruende) do zellen[i] = { key = Q.GRUND_KEY[g] or ("hw_bank_bon_g_" .. g), knapp } end
     if #zellen >= 2 then return { key = "hw_bank_bon_zwei", zellen[1], zellen[2] } end
     return zellen[1] or { key = "hw_bank_fin_nein" }
 end
