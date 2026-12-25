@@ -167,14 +167,17 @@ function B.installHooks()
     end
     -- Startpakete: Vertraege und Lohnfabrik-Geld des Auftragsbuchs (nur beobachten). UNGETESTET im Spiel.
     if B.darlehen ~= nil and B.darlehen.hakenAuftragsbuch ~= nil then B.darlehen.hakenAuftragsbuch() end
-    -- Wolle laeuft im Spiel unter "Produkte": je Verkauf mitschreiben, damit sie beim Fabrikziel nicht zaehlt
+    -- Wolle und Gemuese aus Gewaechshaeusern laufen im Spiel unter "Produkte": je Verkauf mitschreiben, damit sie beim
+    -- Fabrikziel nicht zaehlen (sonst waere die Muellerin mit drei Folienhaeusern fertig, ohne je eine Fabrik zu betreiben)
+    local KEINE_FABRIKWARE = { WOOL = true, TOMATO = true, LETTUCE = true, STRAWBERRY = true, SPRING_ONION = true, NAPACABBAGE = true,
+        CHILLI = true, GARLIC = true, ENOKI = true, OYSTER = true }
     if type(SellingStation) == "table" and type(SellingStation.sellFillType) == "function" then
         HW.hooks.wrap(SellingStation, "sellFillType", B.ID, function(orig, self, farmId, fillDelta, fillType, ...)
             local erloes = orig(self, farmId, fillDelta, fillType, ...)
             if HW.isServer() and B.darlehen ~= nil then
                 pcall(B.darlehen.mutErnte, farmId, fillDelta, fillType)
                 pcall(function()
-                    if g_fillTypeManager:getFillTypeNameByIndex(fillType) ~= "WOOL" then return end
+                    if not KEINE_FABRIKWARE[g_fillTypeManager:getFillTypeNameByIndex(fillType) or ""] then return end
                     local geld = tonumber(erloes) or fillDelta * self:getEffectiveFillTypePrice(fillType)
                     B.darlehen.wolle(farmId, math.floor(geld + 0.5))
                 end)

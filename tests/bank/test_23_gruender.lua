@@ -107,7 +107,21 @@ local heute = reihe()
 T.ok(string.find(heute, "^gegen 40 27000") ~= nil, "heute: Trecker nur mit 40 %: " .. heute)
 setup({ aus = true })
 T.ok(st.gruend ~= nil, "Vorgabe: die Gruendung wird gemerkt"); T.eq(rest(), 12, "das Gruenderjahr laeuft")
-T.eq(reihe(), heute, "Vorgabe: Fahrzeuge genau wie bisher")
+-- "Normal starten" verspricht Maschinen auf Raten bis 52.000, auch ohne den Schalter bon_gruender
+do
+    local x, _, pause = F.entscheide(1, st, fzg(65000), 20, 48)
+    T.eq(x.art, "zusage", "neuer Hof: 65.000 mit 20 %% Anzahlung und 52.000 Kredit wird zugesagt")
+    T.eq(x.betrag, 52000, "Kredit 52.000"); T.eq(pause, 12, "12 Monate nur Zinsen")
+    x = F.entscheide(1, st, fzg(100000), 20, 48)
+    T.ok(x.art ~= "zusage" and (x.art ~= "gegen" or x.betrag <= 52000), "darueber nicht: " .. x.art .. " " .. tostring(x.betrag))
+    local text = B.gruender.mitWarnung(1, st, { key = "hw_bank_fin_aus" })
+    T.eq(text.key, "hw_bank_gr_dannkein", "Zusage warnt: danach kein Startpaket")
+    st.gruend.hilfe = "hk"
+    x, _, pause = F.entscheide(1, st, fzg(65000), 20, 48)
+    T.ok(x.art ~= "zusage" and pause == 0, "nach dem Hofdarlehen gilt das nicht mehr")
+    T.eq(B.gruender.mitWarnung(1, st, "x"), "x", "ohne offene Wahl keine Warnung")
+    st.gruend.hilfe = nil
+end
 
 -- ------------------------------------------------------------------ nie eine stumme Ablehnung
 setup()

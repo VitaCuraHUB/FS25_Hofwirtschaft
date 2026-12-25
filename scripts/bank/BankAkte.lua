@@ -533,7 +533,10 @@ function A.monat(farmId, st, mgr, monat, aktiv)
     local l = A.lage(farmId, st, mgr, monat)
     if aktiv then
         b.alter = b.alter + 1
-        if st.gruend ~= nil then st.gruend.aktiv = st.gruend.aktiv + 1 end
+        if st.gruend ~= nil then
+            st.gruend.aktiv = st.gruend.aktiv + 1
+            pcall(B.gruender.erinnern, farmId, st)
+        end
         local rueckstand = A.sperre(st)
         if (l.H > 0 or #(st.fz or {}) > 0) and not rueckstand then b.serie = b.serie + 1 end
         -- Eintraege: offen, solange der Verzug besteht; danach verblassen sie mit jedem aktiven Monat

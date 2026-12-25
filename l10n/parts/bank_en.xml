@@ -392,11 +392,15 @@
         <text name="hw_bank_gr_post_erfuellt" text="Congratulations! You kept your promise."/>
         <text name="hw_bank_gr_post_nachfrist" text="Almost! You have %d more months."/>
         <text name="hw_bank_gr_post_verfehlt" text="Promise missed. See the Bank tab for what is now due."/>
-        <text name="hw_bank_gr_post_erinnerung" text="Halftime for your promise: %d active months left. You are at %d %%."/>
+        <text name="hw_bank_gr_post_erinnerung" text="Halftime for your promise: %d played months left. You are at %d %%."/>
         <text name="hw_bank_gr_erfuellt" text="Promise kept, congratulations!"/>
         <text name="hw_bank_gr_nachfrist" text="Almost there: %d more months."/>
         <text name="hw_bank_gr_verfehlt" text="Promise missed. See the bank mail for what follows."/>
         <text name="hw_bank_gr_s_erinnerung" text="Start package: %d months left. See the Bank tab."/>
+        <text name="hw_bank_gr_dannkein" text="%s Careful: after this your farm can no longer choose a start package."/>
+        <text name="hw_bank_gr_s_willkommen" text="New farm: the bank offers you a start package. You find it under Farm economy, Bank and contracts."/>
+        <text name="hw_bank_gr_s_wahl" text="Start package: %d months left to choose (Farm economy, Bank and contracts)."/>
+        <text name="hw_bank_gr_s_wahl_1" text="Start package: only %d month left to choose (Farm economy, Bank and contracts)."/>
         <text name="hw_bank_gr_hinweis" text="New farm: you can pick a start package for %s more months. It is at the bottom of this page."/>
         <text name="hw_bank_gr_hinweis_1" text="New farm: you can pick a start package for %s more month. It is at the bottom of this page."/>
         <text name="hw_bank_gr_k_tiere_COW" text="Cows"/>
@@ -445,7 +449,7 @@
         <text name="hw_bank_gr_post_pfand" text="The bank has taken %s and credited %s."/>
         <text name="hw_bank_gr_s_pfand" text="The bank has taken security."/>
         <text name="hw_bank_gr_post_pleite_bald" text="There is nothing left to take. If you do not pay, insolvency starts next month: everything but the farmyard is sold."/>
-        <text name="hw_bank_gr_post_insolvenz" text="Insolvency: %s of debt. You start again with %s. For %d active months part of your income goes to the bank."/>
+        <text name="hw_bank_gr_post_insolvenz" text="Insolvency: %s of debt. You start again with %s. For %d played months part of your income goes to the bank."/>
         <text name="hw_bank_gr_insolvent" text="Insolvency has started. See the bank mail."/>
         <text name="hw_bank_gr_post_befreit" text="You are free. Paid: %s, written off: %s."/>
         <text name="hw_bank_gr_befreit" text="Insolvency is over. You are free of debt."/>
@@ -454,7 +458,7 @@
         <text name="hw_bank_gr_du_hast" text="You have %s. The bank lends more, but wants results."/>
         <text name="hw_bank_gr_standard" text="%s loan or machines on instalments up to %s."/>
         <text name="hw_bank_gr_z_jahr" text="One year"/>
-        <text name="hw_bank_gr_jahr" text="About 5 hours of actual play."/>
+        <text name="hw_bank_gr_jahr" text="About 5 hours if you sleep every night."/>
         <text name="hw_bank_gr_erkl_acker" text="&quot;Six binders full of plans, now all that is missing is land.&quot;"/>
         <text name="hw_bank_gr_erkl_milch" text="&quot;Every cow has a name.&quot;"/>
         <text name="hw_bank_gr_erkl_fabrik" text="&quot;Anyone can sell wheat.&quot;"/>
@@ -481,7 +485,7 @@
         <text name="hw_bank_gr_z_heute" text="If today were the deadline"/>
         <text name="hw_bank_gr_strafe_heute" text="%s penalty (at least %s)"/>
         <text name="hw_bank_gr_ende_befreit" text="Insolvency finished, free of debt."/>
-        <text name="hw_bank_gr_z_insolvenz" text="Insolvency: %d active months left"/>
+        <text name="hw_bank_gr_z_insolvenz" text="Insolvency: %d played months left"/>
         <text name="hw_bank_gr_z_gezahlt" text="Paid so far"/>
         <text name="hw_bank_gr_gezahlt_von" text="%s of %s"/>
         <text name="hw_bank_gr_z_pfaendung" text="Seized"/>
@@ -501,7 +505,7 @@
         <text name="hw_bank_gr_zaehlt_lohn" text="Only contract money counts, not your own harvest."/>
         <text name="hw_bank_gr_erkl_lohn" text="&quot;No big farm, but a licence for anything on wheels.&quot;"/>
         <text name="hw_bank_gr_zaehlt_milch" text="Only milk money counts."/>
-        <text name="hw_bank_gr_zaehlt_fabrik" text="Only goods from your own factories count, not contract mills or wool."/>
+        <text name="hw_bank_gr_zaehlt_fabrik" text="Only goods from your own factories count, not vegetables, wool or contract mills."/>
         <text name="hw_bank_gr_sp_vieh" text="Stock Farmer"/>
         <text name="hw_bank_gr_zaehlt_vieh" text="All money the farm earns counts."/>
         <text name="hw_bank_gr_erkl_vieh" text="&quot;Pigs make mess, work and money, in that order.&quot;"/>

@@ -392,11 +392,15 @@
         <text name="hw_bank_gr_post_erfuellt" text="Glückwunsch! Ihr habt euer Versprechen gehalten."/>
         <text name="hw_bank_gr_post_nachfrist" text="Fast! Ihr habt noch %d Monate."/>
         <text name="hw_bank_gr_post_verfehlt" text="Versprechen verfehlt. Was jetzt fällig wird, steht im Reiter Bank."/>
-        <text name="hw_bank_gr_post_erinnerung" text="Halbzeit beim Versprechen: noch %d aktive Monate. Stand: %d %%."/>
+        <text name="hw_bank_gr_post_erinnerung" text="Halbzeit beim Versprechen: noch %d gespielte Monate. Stand: %d %%."/>
         <text name="hw_bank_gr_erfuellt" text="Versprechen gehalten, Glückwunsch!"/>
         <text name="hw_bank_gr_nachfrist" text="Fast geschafft: %d Monate mehr Zeit."/>
         <text name="hw_bank_gr_verfehlt" text="Versprechen verfehlt. Die Folgen stehen in der Bankpost."/>
         <text name="hw_bank_gr_s_erinnerung" text="Startpaket: noch %d Monate. Stand im Reiter Bank."/>
+        <text name="hw_bank_gr_dannkein" text="%s Achtung: Danach gibt es für euren Hof kein Startpaket mehr."/>
+        <text name="hw_bank_gr_s_willkommen" text="Neuer Hof: Die Bank bietet euch ein Startpaket an. Ihr findet es unter Hofwirtschaft, Bank und Verträge."/>
+        <text name="hw_bank_gr_s_wahl" text="Startpaket: noch %d Monate wählbar (Hofwirtschaft, Bank und Verträge)."/>
+        <text name="hw_bank_gr_s_wahl_1" text="Startpaket: nur noch %d Monat wählbar (Hofwirtschaft, Bank und Verträge)."/>
         <text name="hw_bank_gr_hinweis" text="Neuer Hof: noch %s Monate kannst du ein Startpaket wählen. Es steht unten auf dieser Seite."/>
         <text name="hw_bank_gr_hinweis_1" text="Neuer Hof: noch %s Monat kannst du ein Startpaket wählen. Es steht unten auf dieser Seite."/>
         <text name="hw_bank_gr_k_tiere_COW" text="Kühe"/>
@@ -445,7 +449,7 @@
         <text name="hw_bank_gr_post_pfand" text="Die Bank hat %s geholt und %s angerechnet."/>
         <text name="hw_bank_gr_s_pfand" text="Die Bank hat Pfand geholt."/>
         <text name="hw_bank_gr_post_pleite_bald" text="Bei euch ist nichts mehr zu holen. Zahlt ihr den Rückstand nicht, beginnt nächsten Monat das Insolvenzverfahren: alles außer dem Hofplatz wird verwertet."/>
-        <text name="hw_bank_gr_post_insolvenz" text="Insolvenzverfahren: %s Schulden. Ihr fangt mit %s neu an. %d aktive Monate lang geht ein Teil eurer Einnahmen an die Bank."/>
+        <text name="hw_bank_gr_post_insolvenz" text="Insolvenzverfahren: %s Schulden. Ihr fangt mit %s neu an. %d gespielte Monate lang geht ein Teil eurer Einnahmen an die Bank."/>
         <text name="hw_bank_gr_insolvent" text="Das Insolvenzverfahren hat begonnen. Näheres steht in der Bankpost."/>
         <text name="hw_bank_gr_post_befreit" text="Ihr seid frei. Gezahlt: %s, erlassen: %s."/>
         <text name="hw_bank_gr_befreit" text="Das Insolvenzverfahren ist zu Ende. Ihr seid schuldenfrei."/>
@@ -454,7 +458,7 @@
         <text name="hw_bank_gr_du_hast" text="Du hast %s. Die Bank gibt mehr, will dafür Ergebnisse sehen."/>
         <text name="hw_bank_gr_standard" text="%s Kredit oder Maschinen auf Raten bis %s."/>
         <text name="hw_bank_gr_z_jahr" text="Ein Jahr"/>
-        <text name="hw_bank_gr_jahr" text="Etwa 5 Stunden, in denen ihr wirklich spielt."/>
+        <text name="hw_bank_gr_jahr" text="Etwa 5 Stunden, wenn ihr jede Nacht schlaft."/>
         <text name="hw_bank_gr_erkl_acker" text="&quot;Sechs Ordner Pläne, jetzt fehlt nur noch Land.&quot;"/>
         <text name="hw_bank_gr_erkl_milch" text="&quot;Jede Kuh hat einen Namen.&quot;"/>
         <text name="hw_bank_gr_erkl_fabrik" text="&quot;Weizen verkaufen kann jeder.&quot;"/>
@@ -481,7 +485,7 @@
         <text name="hw_bank_gr_z_heute" text="Wäre heute Stichtag"/>
         <text name="hw_bank_gr_strafe_heute" text="%s Strafe (mindestens %s)"/>
         <text name="hw_bank_gr_ende_befreit" text="Insolvenz abgeschlossen, schuldenfrei."/>
-        <text name="hw_bank_gr_z_insolvenz" text="Insolvenzverfahren: noch %d aktive Monate"/>
+        <text name="hw_bank_gr_z_insolvenz" text="Insolvenzverfahren: noch %d gespielte Monate"/>
         <text name="hw_bank_gr_z_gezahlt" text="Bisher gezahlt"/>
         <text name="hw_bank_gr_gezahlt_von" text="%s von %s"/>
         <text name="hw_bank_gr_z_pfaendung" text="Gepfändet wird"/>
@@ -501,7 +505,7 @@
         <text name="hw_bank_gr_zaehlt_lohn" text="Nur Geld aus Aufträgen zählt, eigene Ernte nicht."/>
         <text name="hw_bank_gr_erkl_lohn" text="&quot;Kein großer Hof, aber der Führerschein für alles mit Rädern.&quot;"/>
         <text name="hw_bank_gr_zaehlt_milch" text="Nur Milchgeld zählt."/>
-        <text name="hw_bank_gr_zaehlt_fabrik" text="Nur Waren aus eigenen Fabriken zählen, Lohnmühlen und Wolle nicht."/>
+        <text name="hw_bank_gr_zaehlt_fabrik" text="Nur Waren aus eigenen Fabriken zählen. Gemüse, Wolle und Lohnmühlen nicht."/>
         <text name="hw_bank_gr_sp_vieh" text="Viehhalter"/>
         <text name="hw_bank_gr_zaehlt_vieh" text="Alles Geld vom Hof zählt."/>
         <text name="hw_bank_gr_erkl_vieh" text="&quot;Schweine machen Dreck, Arbeit und Geld, in dieser Reihenfolge.&quot;"/>

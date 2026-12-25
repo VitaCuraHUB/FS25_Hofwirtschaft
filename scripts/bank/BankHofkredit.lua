@@ -416,7 +416,7 @@ local function neuEintrag(st)
             } } } }
 end
 
-local function angebotEintrag(a)
+local function angebotEintrag(a, farmId, st)
     local gezeigt = { zweck = a.zweck, betrag = a.betrag, monate = a.monate, zins100 = a.zins100, rate = a.rate }
     return { "hw_bankv_hk_angebot", { geld = a.betrag }, "hw_bankv_hk_angebot_text", eintrag = true,
         zeilen = {
@@ -429,7 +429,8 @@ local function angebotEintrag(a)
         },
         aktionen = {
             { name = "hk_annehmen", titel = "hw_bankv_hk_btn_annehmen", recht = "TRANSFER_MONEY", confirm = true, args = gezeigt,
-                folge = { key = "hw_bankv_folge_hk_annehmen", { geld = a.betrag }, { geld = a.rate }, { geld = a.gebuehr } } },
+                folge = B.gruender.mitWarnung(farmId, st,
+                    { key = "hw_bankv_folge_hk_annehmen", { geld = a.betrag }, { geld = a.rate }, { geld = a.gebuehr } }) },
             { name = "hk_verwerfen", titel = "hw_bankv_hk_btn_verwerfen", args = gezeigt },
         } }
 end
@@ -509,7 +510,7 @@ function K.zeilen(farmId)
     if st == nil or mgr == nil then return rows end
     rows[#rows + 1] = neuEintrag(st)
     local a = K.angebot(st)
-    if a ~= nil then rows[#rows + 1] = angebotEintrag(a) end
+    if a ~= nil then rows[#rows + 1] = angebotEintrag(a, farmId, st) end
     local loans = {}
     for _, loan in pairs(B.kredite(farmId, mgr.repository)) do
         if not loan.paidOff then loans[#loans + 1] = loan end

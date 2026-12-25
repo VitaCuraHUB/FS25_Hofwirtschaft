@@ -88,7 +88,11 @@ function G.kennen(farmId, st)
     for _, id in ipairs(ids) do B.gruenderKonten[id] = true end
     g.wer = table.concat(ids, ",")
     B.darlehen.schuldUebernehmen(farmId, st, ids)
-    if g.nein then HW.log(B.ID, string.format("Hof %d: kein Gruenderrecht - ein Gruender hatte es schon einmal", farmId)) end
+    if g.nein then
+        HW.log(B.ID, string.format("Hof %d: kein Gruenderrecht - ein Gruender hatte es schon einmal", farmId))
+    elseif G.paketOffen(farmId, st) then
+        HW.notify(farmId, "hinweis", "hw_bank_gr_s_willkommen")
+    end
 end
 
 -- S: so viele Monate laeuft das Gruenderjahr noch (0 = gar nicht). p = Zahlen der Bank (B.akte.p()), sonst neu geholt
@@ -99,6 +103,24 @@ function G.rest(farmId, st, p)
     p = p or B.akte.p()
     if g.nein or not B.an("B9") then return 0 end
     return math.max(0, math.min(p.gruenderMonate - g.aktiv, p.gruenderSpaetestens - (HW.month() - g.ab)))
+end
+
+-- S: kann dieser Hof gerade noch ein Startpaket waehlen? Finanzierung oder Hofdarlehen beenden das fuer immer
+function G.paketOffen(farmId, st)
+    return B.darlehen ~= nil and st ~= nil and st.gruend ~= nil and B.darlehen.hindernis(farmId, st, B.akte.p()) == nil
+end
+
+-- S: Text einer Zusage, ergaenzt um den Hinweis, dass es danach kein Startpaket mehr gibt
+function G.mitWarnung(farmId, st, text)
+    if not G.paketOffen(farmId, st) then return text end
+    return { key = "hw_bank_gr_dannkein", text }
+end
+
+-- S: jeden Monat erinnern, solange die Wahl offen ist: sonst laeuft sie still ab
+function G.erinnern(farmId, st)
+    if not G.paketOffen(farmId, st) then return end
+    local rest = G.wahlRest(farmId, st)
+    HW.sammel(farmId, rest == 1 and "hw_bank_gr_s_wahl_1" or "hw_bank_gr_s_wahl", rest)
 end
 
 -- S: so viele aktive Monate laeuft noch das Fenster fuer die Wahl eines Startpakets
@@ -138,6 +160,17 @@ end
 function G.boden(farmId, st, p)
     if not starthilfe(farmId, st, p) or G.hilfe(farmId, st) == "fz" then return nil end
     return p.grHofBoden
+end
+
+-- S: Zahlen fuer eine Maschinenfinanzierung. "Normal starten" verspricht Maschinen auf Raten bis standardMaschinen (52.000): das gilt fuer
+-- jeden neuen Hof ohne Paket und ohne Hofdarlehen. Der Schalter bon_gruender hebt die Grenze weiter an (gruenderKreditMax).
+function G.fuerMaschinen(farmId, st, p)
+    if not starthilfe(farmId, st, p) or G.hilfe(farmId, st) == "hk" then return p, 0 end
+    local q, pause = G.werte(p)
+    if (p.gruender or 0) < 1 then
+        q.sockelKreditMax = math.max(p.sockelKreditMax, B.darlehen.euro(B.GRUENDER_REGELN.standardMaschinen))
+    end
+    return q, pause
 end
 
 -- Kopie der Zahlen mit den milderen Werten (nur milder, nie strenger), dazu die tilgungsfreien Monate

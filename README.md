@@ -18,6 +18,12 @@ Bild) und auf dem Dedicated Server getestet; noch nicht mit zwei Spielern zuglei
 - **Menü:** eine Seite „Hofwirtschaft" im Spielmenü. Wenige Meldungen: je Monat eine Sammelmeldung, Fenster nur
   für Antworten auf eigene Anfragen und die letzte Warnung der Bank.
 
+## Neu in 1.1.2
+
+- Neue Höfe bekommen Maschinen auf Raten bis 52.000 € (20 % Anzahlung, zwölf Monate nur Zinsen), wie es „Normal starten“ verspricht.
+- Vor Finanzierung und Hofdarlehen steht, dass es danach kein Startpaket mehr gibt. Die Bank erinnert beim Gründen und jeden Monat an die offene Wahl.
+- Startpaket „Müllerin“: Gemüse aus Gewächshäusern zählt nicht als Fabrikware.
+
 ## Neu in 1.1.1
 
 - Auf der Seite der Startpakete fehlten die Überschriften („Klein: +150.000 €, 12 Monate“), die wählbaren Versprechen und die Restlaufzeit.

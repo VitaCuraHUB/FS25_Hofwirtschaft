@@ -184,7 +184,7 @@ function F.entscheide(farmId, st, fzg, pct, monate)
     local monat = HW.month()
     local b, l, p = B.akte.rechne(farmId, st, mgr, monat, false)
     local pause = 0
-    if (p.gruender or 0) >= 1 and B.gruender.rest(farmId, st, p) > 0 and st.gruend.d == nil then p, pause = B.gruender.werte(p) end
+    p, pause = B.gruender.fuerMaschinen(farmId, st, p)
     local r = Q.pruefe({
         preis = fzg.preis, pct = pct, monate = monate, gebraucht = fzg.gebraucht, wertNeu = fzg.wert,
         stufe = b.stufe, n = b.n, sperre = B.akte.sperre(st), mahnStufe = st.mahn ~= nil and st.mahn.stufe or 0,
@@ -266,6 +266,7 @@ function F.auskunft(farmId, args, connection)
         end
         antwort.ampel = AMPEL[r.art] or "rot"
         antwort.text = F.antwortText(r)
+        if r.art == "zusage" then antwort.text = B.gruender.mitWarnung(farmId, st, antwort.text) end
         if r.art == "gegen" then antwort.gegenPct, antwort.gegenMonate = r.pct, r.monate end
         antwort.anzahlung, antwort.betrag, antwort.zins, antwort.rate, antwort.gebuehr = w.anzahlung, w.betrag, w.zins, w.rate, w.gebuehr
         antwort.gesamt = w.anzahlung + summe + w.gebuehr
