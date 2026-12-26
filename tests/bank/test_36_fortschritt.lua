@@ -148,7 +148,9 @@ T.eq(pruefe({ zweites = true, maschinen = 2 }).gruende[1], "eins", "kein drittes
 r = pruefe({ zweites = true, pct = 20 })
 T.ok(r.art == "gegen" and r.ausweg and r.pct == 50, "weniger angezahlt: Gegenangebot mit der Haelfte")
 T.ok(pruefe({ zweites = true, preis = 90000, wertNeu = 76500 }).art == "nein", "zu teuer fuer das kleine Geschaeft")
-T.ok(pruefe({ zweites = true, auswegZahl = p.auswegJahr }).art == "nein", "der Deckel je Jahr gilt weiter")
+r = pruefe({ zweites = true, auswegZahl = p.auswegJahr })
+T.ok(r.art == "zusage" and r.zweites, "der Brief gilt, auch wenn die Zahl im Jahr erreicht ist")
+T.ok(pruefe({ zweites = true, maschinen = 0, auswegZahl = p.auswegJahr, preis = 30000 }).ausweg ~= true, "ohne laufende Maschine: Zahl im Jahr gilt")
 T.ok(pruefe({ zweites = true, sperre = true }).art == "nein", "Rueckstand sperrt weiter")
 
 -- ------------------------------------------------------------------ 2 Weg zur naechsten Stufe
