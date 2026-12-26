@@ -57,6 +57,12 @@ T.eq(geld(rows, "hw_amt_r_ab_steuern"), -4000, "Steuern")
 T.eq(geld(rows, "hw_amt_r_ab_gewinn"), 66800, "Gewinn nach Steuern")
 T.eq(geld(rows, "hw_amt_r_ab_zinsen"), -2000, "Zinsen")
 T.eq(geld(rows, "hw_amt_r_ab_schulden"), -250000, "Schulden laut BankCredit")
+do      -- Hofdarlehen, Startpaket-Darlehen und finanzierte Maschinen fuehrt unsere Bank (Fund Neulings-Test 26.12.)
+    local alt = HWBank
+    HWBank = { finanz = { restSumme = function(id) return id == 1 and 308600 or 0 end } }
+    T.eq(HW.amt.report.bank(1).schulden, 558600, "Schulden: BankCredit plus eigene Vertraege")
+    HWBank = alt
+end
 T.ok(find(rows, "hw_amt_r_ab_rahmen") == nil, "keine Zahl der Bank (Kreditrahmen) im Menue (A9)")
 T.eq(find(rows, "hw_amt_r_ab_quote")[1][1], "250", "Schulden zum Umsatz in Prozent")
 T.eq(geld(rows, "hw_amt_r_ab_konto"), farmMoney(), "Kontostand")

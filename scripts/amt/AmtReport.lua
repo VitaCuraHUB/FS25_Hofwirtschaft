@@ -99,6 +99,8 @@ function P.bank(farmId)
             info.schulden = bc.creditService:getCurrentOutstanding(farmId, bc.repository)
         end
     end)
+    -- BankCredit kennt nur seine eigenen Kredite: Hofdarlehen, Startpaket-Darlehen und finanzierte Maschinen fuehrt unsere Bank
+    pcall(function() info.schulden = (info.schulden or 0) + HWBank.finanz.restSumme(farmId) end)
     return info
 end
 

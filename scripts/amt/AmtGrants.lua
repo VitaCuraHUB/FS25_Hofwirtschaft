@@ -594,6 +594,18 @@ function G.rows(farmId)
     local mindest = G.mindestPreis()
     if mindest ~= nil then rows[#rows + 1] = row("hw_amt_r_mindest", {}, { geld = mindest }) end
     rows[#rows + 1] = row("hw_amt_r_wo")
+    -- RedTape sperrt den Knopf im Baumenue, solange ein Antrag dieses Hofs offen ist
+    pcall(function()
+        local offen = G.statusIds().PENDING
+        for _, grant in pairs(G.system().grants) do
+            if grant.farmId == farmId and grant.status == offen then
+                local r = row("hw_amt_r_belegt")
+                r.farbe = "warnung"
+                rows[#rows + 1] = r
+                break
+            end
+        end
+    end)
 
     -- So entscheidet das Amt: Pflicht, sichere Zusage, Aussicht je Thema (Stand heute), Foerderhoehe
     local inp = G.gather(farmId, 0)

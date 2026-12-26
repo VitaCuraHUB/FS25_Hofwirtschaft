@@ -70,6 +70,7 @@
         <text name="hw_amt_r_nw_verwarnung_offen" text="No open warnings (you have %s)"/>
         <text name="hw_amt_r_nw_eigenanteil" text="Own share: %s %% of the construction cost from account and credit"/>
         <text name="hw_amt_r_laufend" text="Current applications"/>
+        <text name="hw_amt_r_belegt" text="Your application is running (see below). A new one is possible once the office has decided on it."/>
         <text name="hw_amt_r_zusage" text="%s: approved for %s, valid until the end of %s - build by then"/>
         <text name="hw_amt_r_nachfrist" text="%s: grace period until the end of %s - missing"/>
         <text name="hw_amt_r_pruefung" text="%s: will be assessed in %s"/>
@@ -98,7 +99,7 @@
         <text name="hw_amt_r_prognose_info" text="Rough estimate: the harvest is not spread evenly over the year."/>
         <text name="hw_amt_r_prognose_gewinn_alt" text="Average monthly profit, year %s (from the annual statement)"/>
         <text name="hw_amt_r_prognose_gewinn" text="Average monthly profit this year (%s)"/>
-        <text name="hw_amt_r_prognose_gewinn_info" text="Guideline from your tax adviser: for instalments and other fixed costs plan clearly less per month than your farm earns on average."/>
+        <text name="hw_amt_r_prognose_gewinn_info" text="Machines, buildings and land you bought count as costs here. That is why there can be a big minus at the start, which is normal. For instalments and other fixed costs plan clearly less per month than your farm earns on average."/>
         <text name="hw_amt_r_prognose_gewinn_keine" text="Monthly profit: no figures yet. The first estimate appears here after the next month change, once your farm has had income or expenses."/>
         <text name="hw_amt_r_ab_kopf" text="Annual statement %s"/>
         <text name="hw_amt_r_ab_kopf_laufend" text="Annual statement %s (so far)"/>

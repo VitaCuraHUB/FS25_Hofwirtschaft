@@ -70,6 +70,7 @@
         <text name="hw_amt_r_nw_verwarnung_offen" text="Keine offenen Verwarnungen (du hast %s)"/>
         <text name="hw_amt_r_nw_eigenanteil" text="Eigenanteil: %s %% der Bausumme aus Konto und Kredit"/>
         <text name="hw_amt_r_laufend" text="Laufende Anträge"/>
+        <text name="hw_amt_r_belegt" text="Zurzeit läuft euer Antrag (siehe unten). Ein neuer geht erst, wenn das Amt darüber entschieden hat."/>
         <text name="hw_amt_r_zusage" text="%s: Zusage über %s, gültig bis Ende %s - bis dahin bauen"/>
         <text name="hw_amt_r_nachfrist" text="%s: Nachfrist bis Ende %s - es fehlt"/>
         <text name="hw_amt_r_pruefung" text="%s: wird im %s geprüft"/>
@@ -98,7 +99,7 @@
         <text name="hw_amt_r_prognose_info" text="Grobe Schätzung: Die Ernte verteilt sich nicht gleichmäßig über das Jahr."/>
         <text name="hw_amt_r_prognose_gewinn_alt" text="Monatsgewinn im Schnitt, Jahr %s (laut Jahresabschluss)"/>
         <text name="hw_amt_r_prognose_gewinn" text="Monatsgewinn im Schnitt im laufenden Jahr (%s)"/>
-        <text name="hw_amt_r_prognose_gewinn_info" text="Richtwert vom Steuerberater: Für Raten und andere feste Kosten solltest du im Monat deutlich weniger einplanen, als dein Hof im Schnitt verdient."/>
+        <text name="hw_amt_r_prognose_gewinn_info" text="Gekaufte Maschinen, Gebäude und Land zählen hier als Kosten mit. Darum kann am Anfang ein großes Minus stehen, das ist normal. Für Raten und andere feste Kosten solltest du im Monat deutlich weniger einplanen, als dein Hof im Schnitt verdient."/>
         <text name="hw_amt_r_prognose_gewinn_keine" text="Monatsgewinn: Noch keine Zahlen. Die erste Einschätzung steht hier nach dem nächsten Monatswechsel, sobald dein Hof Einnahmen oder Ausgaben hatte."/>
         <text name="hw_amt_r_ab_kopf" text="Jahresabschluss %s"/>
         <text name="hw_amt_r_ab_kopf_laufend" text="Jahresabschluss %s (bisher)"/>
