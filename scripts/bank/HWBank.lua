@@ -229,6 +229,8 @@ function B.onStart(ctx)
         for _, farmId in ipairs(B.hofIds()) do
             local st = B.hof(farmId)
             B.altkredite(farmId)            -- Kredite aus der Zeit davor sind keine neuen Vertraege (E1)
+            local heil, warum = pcall(B.darlehen.zukaufReparatur, farmId, st)
+            if not heil then HW.log(B.ID, "Ballen-Korrektur fehlgeschlagen: " .. tostring(warum)) end
             local ok, err = pcall(B.akte.alterNachholen, farmId, st)
             if not ok then HW.warnOnce("alter:" .. tostring(farmId), "Bank: Kundenalter nicht nachtragbar: " .. tostring(err)) end
             B.sende(farmId)

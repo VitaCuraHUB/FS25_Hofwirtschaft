@@ -204,6 +204,7 @@ function B.neuerHof()
         warn = false,           -- Minus nahe an der Grenze beim letzten Monatswechsel
         steuerGewarnt = 0,
         minusGesehen = false,   -- G10: das Konto war wirklich einmal negativ
+        zukaufRein = true,      -- Ballen einfach gezaehlt; nur aeltere Staende ohne Merker werden einmal berichtigt
     }
 end
 
@@ -364,6 +365,7 @@ function B.onSave(xml, key)
         setXMLInt(xml, k .. "#monate", st.monate)
         setXMLBool(xml, k .. "#sperre", st.sperre)
         setXMLBool(xml, k .. "#minusGesehen", st.minusGesehen)
+        setXMLBool(xml, k .. "#zukaufRein", st.zukaufRein == true)
         setXMLInt(xml, k .. "#steuerGewarnt", st.steuerGewarnt)
         setXMLString(xml, k .. "#antwort", st.antwort)
         setXMLInt(xml, k .. "#antwortMonat", st.antwortMonat)
@@ -463,6 +465,7 @@ function B.onLoad(xml, key, version)
             st.monate = getXMLInt(xml, k .. "#monate") or 0
             st.sperre = getXMLBool(xml, k .. "#sperre") == true
             st.minusGesehen = getXMLBool(xml, k .. "#minusGesehen") == true
+            st.zukaufRein = getXMLBool(xml, k .. "#zukaufRein") == true
             st.steuerGewarnt = getXMLInt(xml, k .. "#steuerGewarnt") or 0
             st.antwort = getXMLString(xml, k .. "#antwort") or ""
             st.antwortMonat = getXMLInt(xml, k .. "#antwortMonat") or 0

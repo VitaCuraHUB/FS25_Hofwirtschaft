@@ -42,6 +42,20 @@ do
     T.eq(#bought, n, "Sammelartikel ist kein Fahrzeugkauf")
     T.ok(#zu == 1 and zu[1][1] == 2 and zu[1][2] == 2160, "Sammelartikel zaehlt als Zukauf")
 end
+-- die Finanzart des Ladens kommt bei den Zuhoerern an (ohne Ladeneintrag: nil)
+do
+    local art = {}
+    HW.vehicles.onZukauf(function(_, _, _, finanzart) art[#art + 1] = tostring(finanzart) end)
+    local data = BuyVehicleData.new()
+    data.price, data.ownerFarmId = 1536, 2
+    local ballen = { { configFileName = "x.xml", typeName = "multipleItemPurchase" } }
+    data.storeItem = { financeCategory = "PURCHASE_BALES" }
+    data:onBought(ballen, VehicleLoadingState.OK, {})
+    data.storeItem = nil
+    data:onBought(ballen, VehicleLoadingState.OK, {})
+    T.eq(table.concat(art, ","), "PURCHASE_BALES,nil", "Finanzart weitergereicht")
+    T.eq(HW.vehicles.finanzStatistik("PURCHASE_BALES"), "purchaseBales", "Statistik dazu")
+end
 -- Maschinen, die nur "Pallet" im Typ- oder Mod-Namen haben, sind keine Paletten
 for typ, soll in pairs({ pallet = true, bigBag = true, treeSaplingPallet = true, multipleItemPurchase = true, attachableCombinePalletFiller = false,
     ["FS25_TelehandlerPalletFork.dynamicMountAttacherForks"] = false, ["FS25_X.pallet"] = true, tractor = false }) do

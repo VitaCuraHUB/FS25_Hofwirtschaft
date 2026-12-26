@@ -27,7 +27,9 @@ function V.onBought(fn)
     return true
 end
 
--- S: fn(farmId, preis, liste) - im Laden gekaufte Paletten und BigBags (keine Fahrzeuge, sie melden onBought nicht)
+-- S: fn(farmId, preis, liste, finanzart) - im Laden gekaufte Ballen, Paletten und BigBags (keine Fahrzeuge, sie melden
+-- onBought nicht). finanzart = storeItem.financeCategory (z. B. "PURCHASE_BALES", "OTHER" oder nil). Das Spiel bucht den
+-- Kauf schon selbst unter dieser Art am Konto; wer die Buchung dort sieht, darf ihn hier nicht noch einmal zaehlen.
 function V.onZukauf(fn)
     if type(fn) ~= "function" then return false end
     V.zukauf[#V.zukauf + 1] = fn
@@ -39,6 +41,12 @@ function V.onSold(fn)
     if type(fn) ~= "function" then return false end
     V.sold[#V.sold + 1] = fn
     return true
+end
+
+-- Finanzart des Ladens -> Name der Statistik, wie er an der Buchung steht: "PURCHASE_BALES" -> "purchaseBales".
+function V.finanzStatistik(finanzart)
+    if type(finanzart) ~= "string" or finanzart == "" then return nil end
+    return (string.gsub(string.lower(finanzart), "_(%a)", string.upper))
 end
 
 local function fire(list, what, farmId, vehicle, betrag)
@@ -134,7 +142,8 @@ local function onBoughtHook(orig, data, vehicles, state, ...)
         end
         if paletten == #list then
             for i, fn in ipairs(V.zukauf) do
-                local ok, err = pcall(fn, data.ownerFarmId, tonumber(data.price) or 0, list)
+                local ok, err = pcall(fn, data.ownerFarmId, tonumber(data.price) or 0, list,
+                    type(data.storeItem) == "table" and data.storeItem.financeCategory or nil)
                 if not ok then HW.warnOnce("veh:zukauf:" .. i, "Zuhoerer fuer Zukauf wirft: " .. tostring(err)) end
             end
         end

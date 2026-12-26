@@ -235,15 +235,101 @@ function D.ausgabe(farmId, betrag, statistik)
     return nil
 end
 
--- S: im Laden gekaufte Paletten und BigBags (laufen nicht ueber addMoney)
-function D.zukauf(farmId, preis)
+-- S: im Laden gekaufte Ballen, Paletten und BigBags. Jeder Kauf zaehlt genau einmal: Ballen (und alles, was das Spiel
+-- als Paletten-Kauf bucht) kommen schon ueber D.ausgabe an; Duenger, Saatgut und Setzlinge sind Betriebsmittel und kein
+-- Handel. Hier bleibt nur der Kauf ohne eigene Finanzart, und davon nur der Anteil Handelsware.
+function D.zukauf(farmId, preis, liste, finanzart)
+    if type(preis) ~= "number" or preis <= 0 then return end
+    local stat = HW.vehicles.finanzStatistik(finanzart)
     local x = darlehenVon(B.farms[farmId])
-    if x ~= nil and x.stand == "insolvent" and type(preis) == "number" and preis > 0 then
-        x.ins.aus = x.ins.aus + round(preis)
+    if x ~= nil and x.stand == "insolvent" then
+        -- im Verfahren zaehlt jede Ausgabe, auch Betriebsmittel
+        if D.ABZUEGE[stat] == nil then x.ins.aus = x.ins.aus + round(preis) end
         return
     end
     local d = laufend(farmId)
-    if d ~= nil and type(preis) == "number" and preis > 0 then plus(d, "zukauf", preis) end
+    if d == nil or B.kaufSchonGebucht(finanzart) then return end
+    if type(liste) == "table" and #liste > 0 then
+        local n = 0
+        for _, v in ipairs(liste) do
+            if B.istHandelsware(v) then n = n + 1 end
+        end
+        preis = round(preis * n / #liste)
+    end
+    if preis > 0 then plus(d, "zukauf", preis) end
+end
+
+-- ------------------------------------------------------------------ Reparatur: Ballen wurden doppelt gezaehlt
+
+-- Ballenkaeufe je Spielmonat aus der Finanzuebersicht des Hofs (heute und die aufgehobenen Tage davor, das Spiel
+-- speichert vier). Liefert monat -> Betrag (positiv), oder nil, wenn die Uebersicht nicht lesbar ist.
+local function ballenJeMonat(farmId)
+    local farm = g_farmManager ~= nil and g_farmManager:getFarmById(farmId) or nil
+    local stats = type(farm) == "table" and farm.stats or nil
+    if type(stats) ~= "table" or type(stats.finances) ~= "table" then return nil end
+    local env = g_currentMission ~= nil and g_currentMission.environment or {}
+    local proMonat = math.max(1, tonumber(env.daysPerPeriod) or 1)
+    local tag = math.max(1, tonumber(env.currentDayInPeriod) or 1)
+    local out, jetzt = {}, HW.month()
+    local verlauf = type(stats.financesHistory) == "table" and stats.financesHistory or {}
+    for k = 0, #verlauf do
+        local f = k == 0 and stats.finances or verlauf[#verlauf - k + 1]
+        local betrag = -(type(f) == "table" and tonumber(f.purchaseBales) or 0)
+        if betrag > 0 then
+            local monat = k < tag and jetzt or jetzt - math.floor((k - tag) / proMonat) - 1
+            out[monat] = (out[monat] or 0) + betrag
+        end
+    end
+    return out
+end
+
+-- zieht den Betrag einmal ab, aber nur, wenn mindestens das Doppelte dasteht
+local function einmalAb(tafel, i, betrag)
+    local v = tafel ~= nil and i ~= nil and tonumber(tafel[i]) or nil
+    if v == nil or v < 2 * round(betrag) - 1 then return false end
+    tafel[i] = math.max(0, v - round(betrag))
+    return true
+end
+
+-- S, einmal je Hof beim Laden: alte Staende haben Ballenkaeufe beim Startpaket doppelt als Zukauf und in der Bankakte
+-- zusaetzlich als laufende Kosten. Der Merker st.zukaufRein wird mit dem Hof gespeichert.
+function D.zukaufReparatur(farmId, st)
+    if st.zukaufRein then return end
+    st.zukaufRein = true
+    local ballen = ballenJeMonat(farmId)
+    if ballen == nil then
+        HW.log(B.ID, string.format("Hof %d: Ballen-Korrektur nicht moeglich, die Finanzuebersicht ist nicht lesbar", farmId))
+        return
+    end
+    local jetzt, d, b = HW.month(), darlehenVon(st), st.bon
+    for monat, betrag in pairs(ballen) do
+        if type(b) == "table" and type(b.kosten) == "table" and type(b.ware) == "table"
+            and (b.ware[monat] or 0) >= betrag - 1 and (b.kosten[monat] or 0) >= betrag - 1 then
+            b.kosten[monat] = math.max(0, b.kosten[monat] - betrag)
+            HW.log(B.ID, string.format("Hof %d: Ballen-Korrektur Monat %d: %d laufende Kosten weniger", farmId, monat, round(betrag)))
+        end
+        if d ~= nil and d.stand ~= "insolvent" and monat >= (d.start or jetzt) then
+            local ok = false
+            if monat == jetzt then
+                ok = einmalAb(d.pm, "zukauf", betrag)
+            elseif d.aktiv == jetzt - d.start then
+                -- jeder Monat seit der Unterschrift war gezaehlt: die Reihen lassen sich Monaten zuordnen
+                local vorher = jetzt - 1 - monat
+                local q = d.q.zukauf
+                ok = einmalAb(q, q ~= nil and #q - vorher or nil, betrag)
+                for _, e in ipairs(d.et or {}) do
+                    local eq = e.q ~= nil and e.q.zukauf or nil
+                    einmalAb(eq, eq ~= nil and #eq - vorher or nil, betrag)
+                end
+            else
+                HW.log(B.ID, string.format("Hof %d: Ballen-Korrektur Monat %d nicht zuzuordnen, Startpaket bleibt", farmId, monat))
+            end
+            if ok then
+                d.beste = math.max(d.beste or 0, D.einnahmen(d))
+                HW.log(B.ID, string.format("Hof %d: Ballen-Korrektur Monat %d: %d Zukauf weniger beim Startpaket", farmId, monat, round(betrag)))
+            end
+        end
+    end
 end
 
 local function reihe(d, quelle)

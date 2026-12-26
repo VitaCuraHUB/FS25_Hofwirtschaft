@@ -152,9 +152,17 @@ function B.istHandelsware(vehicle)
     return ware
 end
 
--- S: im Laden gekaufte Paletten und BigBags: der Anteil der Handelsware wird vom Umsatz abgezogen, der Rest (Saatgut,
--- Duenger, Futter) zaehlt als laufende Kosten. Gebucht sind sie als Fahrzeugkauf, deshalb zaehlt sie hakenKonto nicht.
-local function zukauf(farmId, preis, liste)
+-- Bucht das Spiel diesen Kauf unter einer Art, die hakenKonto schon mitschreibt (Ballen, Duenger, Saatgut, Setzlinge)?
+function B.kaufSchonGebucht(finanzart)
+    local stat = HW.vehicles.finanzStatistik(finanzart)
+    return stat ~= nil and (B.KOSTEN[stat] == true or WARE[stat] == true)
+end
+
+-- S: im Laden gekaufte Paletten und BigBags ohne eigene Finanzart: der Anteil der Handelsware wird vom Umsatz abgezogen,
+-- der Rest (Futter, leere Paletten) zaehlt als laufende Kosten. Gebucht sind sie als sonstiger Kauf oder Fahrzeugkauf,
+-- deshalb zaehlt sie hakenKonto nicht.
+local function zukauf(farmId, preis, liste, finanzart)
+    if B.kaufSchonGebucht(finanzart) then return end
     if type(liste) ~= "table" or #liste == 0 or (tonumber(preis) or 0) <= 0 then return end
     local n = 0
     for _, v in ipairs(liste) do
