@@ -4,7 +4,7 @@
 -- als Gewinn, Zukauf von Paletten und Ballen wird abgezogen.
 --   d.q[quelle] = Werte je aktivem Monat (hoechstens 12), d.pm[quelle] = laufender Monat,
 --   d.m[ziel] = Monatsendwerte des Besitzes, d.leute = je aktivem Monat die Kennungen der Spieler ("a,b"),
---   st.gruend.kauf[fahrzeug] = bezahlter Preis
+--   st.gruend.kauf[fahrzeug] = bezahlter Preis, st.gruend.geschenk[fahrzeug] = geschenkt (zaehlt nicht)
 -- Spieltests: Pruefbefehle 137 bis 175, 495 bis 622, 649 bis 659 und 701 bis 710 (Dedicated Server und Bild); mit echtem zweiten PC noch offen.
 
 local B = HWBank
@@ -57,9 +57,10 @@ function D.maschinen(farmId, st)
         if (f.uid or "") ~= "" then schuld[f.uid] = (schuld[f.uid] or 0) + (f.rest or 0) end
     end
     local kauf = st.gruend ~= nil and st.gruend.kauf or {}
+    local geschenk = st.gruend ~= nil and st.gruend.geschenk or {}
     local summe, abzug = 0, 0
     for _, v in pairs(g_currentMission.vehicleSystem.vehicles) do
-        if eigen(farmId, v) then
+        if eigen(farmId, v) and geschenk[tostring(HW.vehicles.identify(v))] ~= true then
             local wert = HW.vehicles.valueOf(v)
             local uid = HW.vehicles.identify(v)
             local gekauft = uid ~= nil and kauf[tostring(uid)] or nil

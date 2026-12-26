@@ -9,6 +9,7 @@
 --   BankAktionen.lua  Aktionen vom Client (Dispo-Antrag, Festgeld, Fahrzeugkredit, Tests), Kauf/Verkauf
 --   BankAnzeige.lua   Menue-Zeilen, Faelligkeiten (B12), Jahreszeilen (S10)
 --   BankFinanz.lua    Fahrzeugfinanzierung,  BankHofkredit.lua  Hofkredit
+--   Fuer andere Mods (nur Server): HWBank.sachEinnahme (Lohn als Fahrzeug), HWBank.geschenk (Maschine als Geschenk)
 --
 -- UNGETESTET im Spiel: alles. Offline getestet gegen Attrappen: tests/bank/.
 -- Nur ASCII, gueltig fuer Luau und Lua 5.1.

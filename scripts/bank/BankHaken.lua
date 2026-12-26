@@ -209,6 +209,16 @@ function B.sachEinnahme(farmId, betrag)
     return true
 end
 
+--- S: Maschine als Geschenk (Fund aus dem Auftragsbuch): sie zaehlt nicht als Maschine eines Startpaket-Ziels.
+--- Liefert true, wenn sie vermerkt ist (nur bei Hoefen mit Startpaket-Zeit noetig).
+function B.geschenk(farmId, uniqueId)
+    local st = HW.isServer() and type(farmId) == "number" and B.farms[farmId] or nil
+    if st == nil or st.gruend == nil or uniqueId == nil then return false end
+    st.gruend.geschenk = st.gruend.geschenk or {}
+    st.gruend.geschenk[tostring(uniqueId)] = true
+    return true
+end
+
 -- ------------------------------------------------------------------ Einbau
 
 local HAKEN_FN = {

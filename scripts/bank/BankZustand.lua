@@ -355,6 +355,7 @@ function B.onSave(xml, key)
             if st.gruend.normal then setXMLBool(xml, k .. ".gruender#normal", true) end
             if st.gruend.hilfe ~= nil then setXMLString(xml, k .. ".gruender#hilfe", st.gruend.hilfe) end
             if st.gruend.kauf ~= nil then setXMLString(xml, k .. ".gruender#kauf", HW.codec.encode(st.gruend.kauf)) end
+            if st.gruend.geschenk ~= nil then setXMLString(xml, k .. ".gruender#geschenk", HW.codec.encode(st.gruend.geschenk)) end
             if st.gruend.d ~= nil then setXMLString(xml, k .. ".gruender#darlehen", HW.codec.encode(st.gruend.d)) end
         end
         setXMLInt(xml, k .. "#spielMin", st.spielMin or 0)
@@ -455,6 +456,11 @@ function B.onLoad(xml, key, version)
                 if kauf ~= nil then
                     local ok, t = pcall(HW.codec.decode, kauf)
                     if ok and type(t) == "table" then st.gruend.kauf = t end
+                end
+                local geschenk = getXMLString(xml, k .. ".gruender#geschenk")
+                if geschenk ~= nil then
+                    local ok, t = pcall(HW.codec.decode, geschenk)
+                    if ok and type(t) == "table" then st.gruend.geschenk = t end
                 end
                 local d = getXMLString(xml, k .. ".gruender#darlehen")
                 if d ~= nil then st.gruend.d = B.darlehen.lesen(d) end
