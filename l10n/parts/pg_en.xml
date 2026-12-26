@@ -68,6 +68,7 @@
         <text name="hw_pg_p4_bluehstreifen_bericht" text="Flower strip premium"/>
         <text name="hw_pg_p8_zuschuss_name" text="Machinery grant"/>
         <text name="hw_pg_p8_zuschuss_beschr" text="Bought a machine? The office shares the cost: %s percent of the price, at most %s per grant, once a year. Apply here while the deadline is running."/>
+        <text name="hw_pg_p8_zuschuss_spanne" text="Bought a machine? The office contributes %s to %s percent of the price, depending on farm and machine, at most %s, once a year. Apply here while the deadline runs."/>
         <text name="hw_pg_p9_tierwohl_name" text="Animal welfare premium"/>
         <text name="hw_pg_p9_tierwohl_beschr" text="Whoever keeps animals well is rewarded: enough straw, full troughs, enough space and good performance. Accept once; afterwards the office pays automatically every December."/>
         <text name="hw_pg_p9_tierwohl_auflage" text="Condition: a month counts when animals were there and straw, feed, space or performance were lacking for at most %s hours."/>

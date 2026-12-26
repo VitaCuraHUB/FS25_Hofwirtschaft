@@ -98,6 +98,96 @@ function R.entscheide(st, grant, checks, monat, cfg)
     return { typ = "ablehnung", offen = offen }
 end
 
+-- ------------------------------------------------------------------ A3: Aussicht (Bau-Zuschuss)
+
+R.AUSSICHT = { anteilProzent = 25, grund = 30, min = 10, max = 90, bestandAb = 50, frueherMonate = 24 }
+R.PCT_MIN, R.PCT_MAX = 0.25, 0.45
+R.THEMEN = { "tier", "acker", "verarbeitung", "sonst" }
+
+-- storeItem.categoryName (klein geschrieben)
+local KATEGORIE = {
+    animalpens = "tier", beehives = "tier",
+    silos = "acker", siloextensions = "acker", sheds = "acker", storages = "acker", bunkersilos = "acker",
+    productionpoints = "verarbeitung", greenhouses = "verarbeitung",
+    farmhouses = "sonst", gardensheds = "sonst", placeablemisc = "sonst", misc = "sonst", decoration = "sonst",
+    sellingpoints = "sonst", generators = "sonst", fences = "sonst",
+}
+
+local function clamp(v, a, b) return math.max(a, math.min(b, v)) end
+
+-- Thema eines Gebaeudes; 2. Rueckgabe: false, wenn die Kategorie unbekannt ist
+function R.thema(kategorie, hatTiere, hatFabrik)
+    if hatTiere then return "tier", true end
+    if hatFabrik then return "verarbeitung", true end
+    local t = KATEGORIE[string.lower(tostring(kategorie or ""))]
+    return t or "sonst", t ~= nil
+end
+
+function R.wort(prozent)
+    if prozent >= 75 then return "sehrgut" elseif prozent >= 55 then return "gut" elseif prozent >= 35 then return "offen" end
+    return "gering"
+end
+
+function R.rund5(v) return floor((v or 0) / 5 + 0.5) * 5 end
+
+-- inp: { thema, tiere (Huehner schon als Fuenftel), ha, fabriken, alter (aktive Monate), konto, rahmen, bausumme,
+--        bankStufe (0..4), fruehere (Zusagen der letzten 24 Monate), verwarnungen, mahnstufe }
+function R.aussicht(inp)
+    local A = R.AUSSICHT
+    local bausumme = inp.bausumme or 0
+    local geld = math.max(0, floor(inp.konto or 0)) + math.max(0, floor(inp.rahmen or 0))
+    local t = {}
+    if inp.thema == "tier" then
+        t.thema = 30 * clamp((inp.tiere or 0) / 30, 0, 1)
+    elseif inp.thema == "acker" then
+        t.thema = 30 * clamp(((inp.ha or 0) - 1) / 9, 0, 1)
+    elseif inp.thema == "verarbeitung" then
+        local ha = inp.ha or 0
+        t.thema = ((inp.fabriken or 0) >= 1 or ha >= 10) and 30 or (ha >= 3 and 15 or 5)
+    else
+        t.thema = 10
+    end
+    t.alter = clamp(floor(inp.alter or 0), 0, 10)
+    t.eigen = bausumme > 0 and 20 * clamp(geld / bausumme, 0, 1) or 20
+    local stufe = inp.bankStufe or 0
+    t.bank = stufe >= 3 and 10 or (stufe == 2 and 5 or 0)
+    t.frueher = -math.min(20, 10 * (inp.fruehere or 0))
+    local p = clamp(A.grund + t.thema + t.alter + t.eigen + t.bank + t.frueher, A.min, A.max)
+
+    local verw, mahn = inp.verwarnungen or 0, inp.mahnstufe or 0
+    local soll = math.ceil(bausumme * A.anteilProzent / 100)
+    local checks = {
+        { id = "verwarnung", ok = (verw == 0 and mahn == 0), verwarnungen = verw, mahnstufe = mahn },
+        { id = "eigenanteil", ok = geld >= soll, ist = geld, soll = soll },
+    }
+    return { prozent = p, wort = R.wort(p), teile = t, checks = checks, sperre = R.offene(checks), thema = inp.thema }
+end
+
+-- die zwei Teile, denen am meisten fehlt
+function R.schwaechste(teile)
+    local fehlt = {
+        { id = "thema", v = 30 - teile.thema, n = 1 }, { id = "eigen", v = 20 - teile.eigen, n = 2 },
+        { id = "alter", v = 10 - teile.alter, n = 3 }, { id = "bank", v = 10 - teile.bank, n = 4 },
+        { id = "frueher", v = -teile.frueher, n = 5 },
+    }
+    table.sort(fehlt, function(a, b)
+        if a.v ~= b.v then return a.v > b.v end
+        return a.n < b.n
+    end)
+    local out = {}
+    for i = 1, 2 do
+        if fehlt[i].v > 0 then out[#out + 1] = fehlt[i].id end
+    end
+    return out
+end
+
+-- Foerderhoehe: RedTapes Satz +/- 5 Punkte, 25 bis 45 %. Bestandsantraege bekommen nie weniger als RedTapes Satz.
+function R.foerderProzent(rtProzent, z, bestand)
+    local pct = clamp((rtProzent or 0.33) + ((z or 0.5) - 0.5) * 0.10, R.PCT_MIN, R.PCT_MAX)
+    if bestand then pct = math.max(rtProzent or 0, pct) end
+    return pct
+end
+
 -- Prozentsatz der Zusage (RedTape: 30 bis 40 Prozent je Stufe). Rueckfall, falls RT keinen Wert liefert.
 R.ZUSAGE_PROZENT = { [1] = 0.375, [2] = 0.355, [3] = 0.335, [4] = 0.325 }
 function R.zusageBetrag(preis, prozent)

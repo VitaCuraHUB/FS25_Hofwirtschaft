@@ -46,7 +46,7 @@ T.ok(not antrag(), "kein Zuschuss mehr"); T.eq(farm1().money, 100000, "nichts ge
 v = kauf()
 T.ok(antrag(), "Zuschuss bewilligt")
 local nachZuschuss = farm1().money
-T.eq(nachZuschuss, 120000, "20 Prozent")
+T.eq(nachZuschuss, 118000, "18 Prozent (15 + 3, Geraet passt nicht)")
 HW.vehicles.remove(v)
 T.eq(farm1().money, 100000, "sofort an die Bank: Zuschuss zurueck wie beim Verkauf")
 T.eq(#PG.hof(1).p8.halt, 0, "Haltefrist weg"); T.ok(hat("hw_pg_msg_p8_rueckzahlung_bank"), "Meldung nennt die Bank")

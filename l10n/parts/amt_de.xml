@@ -36,7 +36,7 @@
         <text name="hw_amt_antrag_zu" text="Antrag nicht angenommen: Zuschüsse gibt es nur in den Antragsfenstern (Februar bis März und August bis September). Das nächste Fenster öffnet im %s. Es wurde nichts abgebucht."/>
         <text name="hw_amt_fenster_offen" text="Das Antragsfenster für Bau-Zuschüsse ist offen, bis Ende %s."/>
         <text name="hw_amt_fenster_zu" text="Das Antragsfenster für Bau-Zuschüsse schließt Ende %s. Wer jetzt noch beantragen will: jetzt tun."/>
-        <text name="hw_amt_intro_a1" text="Bau-Zuschüsse gibt es nur noch in den Antragsfenstern (Februar bis März, August bis September). Zusagen verfallen nach %s, und das Amt prüft drei Nachweise."/>
+        <text name="hw_amt_intro_a1" text="Bau-Zuschüsse gibt es nur noch in den Antragsfenstern (Februar bis März, August bis September). Zusagen verfallen nach %s, und das Amt prüft jeden Antrag."/>
         <text name="hw_amt_zusage" text="Zuschuss für %s zugesagt: %s. Gültig bis Ende %s - bis dahin bauen, sonst verfällt die Zusage."/>
         <text name="hw_amt_zusage_warnung" text="Deine Zuschuss-Zusage für %s verfällt, wenn du nicht bis Ende %s baust."/>
         <text name="hw_amt_zusage_verfallen" text="Die Zuschuss-Zusage für %s ist verfallen, weil nicht rechtzeitig gebaut wurde. Du kannst im nächsten Antragsfenster neu beantragen."/>
@@ -175,5 +175,48 @@
         <text name="hw_amt_offen_verfall_folge" text="sonst verfällt die Zusage"/>
         <text name="hw_amt_offen_nachfrist" text="Zuschuss für %s: Nachweise nachreichen"/>
         <text name="hw_amt_offen_nachfrist_folge" text="sonst wird der Antrag abgelehnt"/>
+        <text name="hw_amt_abgelehnt_aussicht" text="Zuschuss für %s abgelehnt. Die Aussicht lag bei etwa %s %%. %s Die Antragsgebühr wird nicht erstattet."/>
+        <text name="hw_amt_abgelehnt_aussicht_kurz" text="Zuschuss für %s abgelehnt. Grund im Menü."/>
+        <text name="hw_amt_antrag_aussicht" text="Antrag gestellt. Aussicht heute: %s, etwa %s %%. Pflicht: keine Verwarnungen oder Mahnungen und %s aus Konto und Kredit. Bei der Prüfung zählt der Stand von dann."/>
+        <text name="hw_amt_antrag_aussicht_kurz" text="Antrag gestellt. Aussicht heute: %s, etwa %s %%."/>
+        <text name="hw_amt_antrag_sicher" text="Antrag gestellt. Stand heute ist die Zusage sicher, solange %s aus Konto und Kredit da sind und nichts gemahnt wird."/>
+        <text name="hw_amt_antrag_sicher_kurz" text="Antrag gestellt. Stand heute: Zusage sicher."/>
+        <text name="hw_amt_wort_sehrgut" text="sehr gut"/>
+        <text name="hw_amt_wort_gut" text="gut"/>
+        <text name="hw_amt_wort_offen" text="offen"/>
+        <text name="hw_amt_wort_gering" text="gering"/>
+        <text name="hw_amt_tipp_thema_tier" text="Mehr Tiere auf dem Hof machen einen Stall-Antrag stärker."/>
+        <text name="hw_amt_tipp_thema_acker" text="Mehr eigene Felder machen einen Antrag für Silo oder Halle stärker."/>
+        <text name="hw_amt_tipp_thema_verarbeitung" text="Eine eigene Fabrik oder mehr Felder machen so einen Antrag stärker."/>
+        <text name="hw_amt_tipp_thema_sonst" text="Gebäude ohne klaren Bezug zum Hof fördert das Amt zurückhaltender."/>
+        <text name="hw_amt_tipp_eigen" text="Mehr eigenes Geld auf dem Konto hilft."/>
+        <text name="hw_amt_tipp_alter" text="Ein Betrieb, der schon länger läuft, hat es leichter."/>
+        <text name="hw_amt_tipp_bank" text="Ein besseres Ansehen bei der Bank hilft."/>
+        <text name="hw_amt_tipp_frueher" text="Ihr habt vor Kurzem schon eine Zusage bekommen, das zieht etwas ab."/>
+        <text name="hw_amt_r_amt_kopf" text="So entscheidet das Amt"/>
+        <text name="hw_amt_r_pflicht_eigen" text="Pflicht: %s %% der Bausumme aus Konto und Kredit"/>
+        <text name="hw_amt_r_sicher" text="Sicher: Pflicht, dazu %s %% aus Konto und Kredit und %s ha eigene Feldfläche (du hast %s ha)"/>
+        <text name="hw_amt_r_sonst" text="Sonst zählt die Aussicht: Thema, Zeit dabei, Geld, Bank, frühere Zusagen"/>
+        <text name="hw_amt_r_thema_tier" text="Ställe"/>
+        <text name="hw_amt_r_thema_acker" text="Silos und Hallen"/>
+        <text name="hw_amt_r_thema_verarbeitung" text="Fabriken und Gewächshäuser"/>
+        <text name="hw_amt_r_thema_sonst" text="Andere Gebäude"/>
+        <text name="hw_amt_r_etwa" text="%s, etwa %s %%"/>
+        <text name="hw_amt_r_wert_sicher" text="sicher"/>
+        <text name="hw_amt_r_heute" text="Aussichten von heute, mit vollem eigenem Geld. Es entscheidet der Prüfmonat."/>
+        <text name="hw_amt_r_hoehe" text="Förderhöhe: %s bis %s %% der Bausumme"/>
+        <text name="hw_amt_r_aussicht" text="Aussicht heute (es entscheidet der Prüfmonat)"/>
+        <text name="hw_amt_r_bestand" text="Antrag von vor der neuen Regel: zugesagt, sobald die Pflicht erfüllt ist"/>
+        <text name="hw_amt_r_stand_sicherha" text="Für die sichere Zusage: eigene Feldfläche %s von %s ha"/>
+        <text name="hw_amt_r_teil_thema" text="Passt zum Betrieb"/>
+        <text name="hw_amt_r_teil_alter" text="Zeit dabei"/>
+        <text name="hw_amt_r_teil_eigen" text="Eigenes Geld"/>
+        <text name="hw_amt_r_teil_bank" text="Ansehen bei der Bank"/>
+        <text name="hw_amt_r_teil_frueher" text="Frühere Zusagen"/>
+        <text name="hw_amt_teil_stark" text="stark"/>
+        <text name="hw_amt_teil_mittel" text="teilweise"/>
+        <text name="hw_amt_teil_schwach" text="noch wenig"/>
+        <text name="hw_amt_teil_abzug" text="ziehen etwas ab"/>
+        <text name="hw_amt_teil_keine" text="keine"/>
     </texts>
 </l10n>

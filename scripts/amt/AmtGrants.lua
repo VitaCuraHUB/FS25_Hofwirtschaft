@@ -127,6 +127,103 @@ function G.gather(farmId, bausumme)
     }
 end
 
+-- ------------------------------------------------------------------ Aussicht: Werte aus dem Spielstand
+
+-- Tiere des Hofs (Huehner zaehlen ein Fuenftel); Zaehlweise wie in richtlinien/RLDaten.lua
+function G.tiere(farmId)
+    local n = 0
+    pcall(function()
+        for _, h in pairs(g_currentMission.husbandrySystem.placeables or {}) do
+            if not h.isDeleted and h:getOwnerFarmId() == farmId then
+                local k = tonumber(h:getNumOfAnimals()) or 0
+                local art = nil
+                pcall(function() art = g_currentMission.animalSystem:getTypeByIndex(h:getAnimalTypeIndex()).name end)
+                if art == "CHICKEN" then k = k / 5 end
+                n = n + k
+            end
+        end
+    end)
+    return n
+end
+
+function G.fabriken(farmId)
+    local n = 0
+    pcall(function()
+        for _, o in pairs(g_currentMission.placeableSystem.placeables or {}) do
+            local besitzer = o.ownerFarmId
+            if type(o.getOwnerFarmId) == "function" then besitzer = o:getOwnerFarmId() end
+            if besitzer == farmId and o.spec_productionPoint ~= nil and o.spec_productionPoint.productionPoint ~= nil then n = n + 1 end
+        end
+    end)
+    return n
+end
+
+-- Bank: zuerst die Tatsache des Kerns, sonst nur lesend aus der Akte (legt nichts an). Fehlt beides: 0.
+local function bankWert(farmId, tatsache, feld)
+    local v = nil
+    pcall(function() v = tonumber(HW.facts.get(tatsache, farmId)) end)
+    if v == nil then
+        pcall(function() v = tonumber(HWBank.farms[farmId].bon[feld]) end)
+    end
+    return v or 0
+end
+
+function G.fruehere(farmId, monat)
+    local n = 0
+    for _, m in ipairs(S.bauHist[farmId] or {}) do
+        if monat - m < R.AUSSICHT.frueherMonate then n = n + 1 end
+    end
+    return n
+end
+
+function G.thema(xmlFile)
+    local kat = nil
+    pcall(function()
+        local item = g_storeManager:getItemByXMLFilename(xmlFile)
+        kat = item.categoryName or (item.categoryNames or {})[1]
+    end)
+    local thema, bekannt = R.thema(kat)
+    if not bekannt then
+        HW.warnOnce("amt:kategorie:" .. tostring(kat), "Zuschuss: unbekannte Gebaeude-Kategorie " .. tostring(kat) .. " - zaehlt als sonst")
+    end
+    return thema, kat
+end
+
+-- alles, was die Aussicht braucht; inp = G.gather(farmId, bausumme)
+function G.aussichtInp(farmId, inp, thema, monat)
+    return { thema = thema, tiere = G.tiere(farmId), ha = inp.flaecheHa, fabriken = G.fabriken(farmId),
+        alter = bankWert(farmId, "betriebsAlter", "alter"), bankStufe = bankWert(farmId, "bankStufe", "stufe"),
+        konto = inp.konto, rahmen = inp.rahmen, bausumme = inp.bausumme, fruehere = G.fruehere(farmId, monat),
+        verwarnungen = inp.verwarnungen, mahnstufe = inp.mahnstufe }
+end
+
+-- fester Zufall je Spielstand, Hof, Antrag und Pruefmonat: Neuladen wuerfelt nicht neu
+function G.zufall(grant, salz)
+    local saat = ""
+    pcall(function()
+        local mi = g_currentMission.missionInfo
+        saat = tostring(mi.creationDate) .. "|" .. tostring(mi.mapId)
+    end)
+    local Q = HWBankBonitaet
+    if Q == nil then return 0.5 end      -- ohne Bank-Modul-Dateien (nur in Tests): Mitte
+    return Q.zufall(saat, grant.farmId, grant.id, grant.assessmentMonth, salz)
+end
+
+-- Stand eines offenen Antrags heute (fuer Entscheidung, Meldung und Seite)
+function G.lage(grant, monat)
+    local inp = G.gather(grant.farmId, grant.price)
+    local alt = R.nachweise(inp, G.cfgNachweise())
+    local thema, kat = G.thema(grant.xmlFile)
+    local a = R.aussicht(G.aussichtInp(grant.farmId, inp, thema, monat))
+    local s = S.grants[grant.id]
+    local bestand = s == nil or not s.neu
+    local frei = #a.sperre == 0
+    local sicher = #R.offene(alt) == 0 or (bestand and frei and a.prozent >= R.AUSSICHT.bestandAb)
+    return { inp = inp, alt = alt, a = a, bestand = bestand, frei = frei, sicher = sicher, kategorie = kat }
+end
+
+local function wortCell(wort) return { key = "hw_amt_wort_" .. wort } end
+
 -- ------------------------------------------------------------------ Texte zu den Nachweisen
 -- Der Server schickt nur Schluessel und Zahlen; den Satz bildet der Spieler-PC in seiner Sprache.
 
@@ -206,21 +303,51 @@ function G.verfallFuer(monat)
     return v
 end
 
+local function tippe(a)
+    local texts = {}
+    for _, id in ipairs(R.schwaechste(a.teile)) do
+        texts[#texts + 1] = { key = id == "thema" and ("hw_amt_tipp_thema_" .. a.thema) or ("hw_amt_tipp_" .. id) }
+    end
+    if #texts < 2 then return texts[1] or "" end
+    return { key = "hw_amt_saetze_2", texts[1], texts[2] }
+end
+
 -- ein Antrag: gibt die Entscheidung zurueck (fuer Tests)
+-- Zusage, wenn die bisherige Regel (drei Nachweise) ODER die Aussicht sie gibt. Antraege von vor dieser Fassung
+-- (ohne Merker s.neu) sind nie schlechter gestellt: ab 50 % ohne Zufall, sonst zusaetzlich nach alter Regel.
 function G.processOne(gs, grant, monat)
     local st = G.statusIds()
     local s = S.grants[grant.id] or G.neuerZustand(grant)
-    local checks = R.nachweise(G.gather(grant.farmId, grant.price), G.cfgNachweise())
-    local d = R.entscheide({ nachfristBis = (s.nachfristBis or 0) > 0 and s.nachfristBis or nil }, grant, checks, monat,
-        { nachfristMonate = A.cfg("A3", "nachfristMonate", 1) })
+    if monat < ((s.nachfristBis or 0) > 0 and s.nachfristBis or grant.assessmentMonth or 0) then
+        return { typ = "warten", offen = {} }
+    end
+    local l = G.lage(grant, monat)
     local name = A.storeName(grant.xmlFile)
-    if d.typ == "warten" then return d end
+    local z = G.zufall(grant, "bau")
+    local checks, d = l.alt, nil
+    if l.sicher or (l.frei and z < l.a.prozent / 100) then
+        d = { typ = "zusage", offen = {} }
+    elseif not l.bestand and l.frei then
+        d = { typ = "ablehnung", offen = {}, aussicht = true }
+    else
+        if not l.bestand then checks = l.a.checks end
+        d = R.entscheide({ nachfristBis = (s.nachfristBis or 0) > 0 and s.nachfristBis or nil }, grant, checks, monat,
+            { nachfristMonate = A.cfg("A3", "nachfristMonate", 1) })
+    end
+    HW.log("amt", string.format("Zuschuss %s Hof %s: Kategorie %s, Thema %s, Aussicht %d, Wurf %d, %s: %s", tostring(grant.id),
+        tostring(grant.farmId), tostring(l.kategorie), tostring(l.a.thema), math.floor(l.a.prozent), math.floor(z * 100),
+        l.bestand and "Bestand" or "neu", d.typ))
 
     if d.typ == "zusage" then
-        local betrag = R.zusageBetrag(grant.price, G.prozent(gs, grant.farmId))
+        local pct = R.foerderProzent(G.prozent(gs, grant.farmId), G.zufall(grant, "hoehe"), l.bestand)
+        local betrag = R.zusageBetrag(grant.price, pct)
         if G.sendStatus(grant, st.APPROVED, betrag) then
             s.zusage, s.verfall = monat, G.verfallFuer(monat)
             s.nachfristBis, s.offen, s.warnt = 0, {}, false
+            local hist = S.bauHist[grant.farmId] or {}
+            S.bauHist[grant.farmId] = hist
+            table.insert(hist, monat)
+            while #hist > 6 do table.remove(hist, 1) end
             HW.sammel(grant.farmId, "hw_amt_zusage", name, { geld = betrag }, "hw_amt_monat_" .. R.moyOf(s.verfall - 1))
             HW.log("amt", string.format("Zuschuss %s Hof %s: Zusage %d, gueltig bis Monat %d", tostring(grant.id), tostring(grant.farmId), betrag, s.verfall - 1))
         end
@@ -231,8 +358,13 @@ function G.processOne(gs, grant, monat)
         HW.log("amt", string.format("Zuschuss %s Hof %s: Nachfrist bis Monat %d (offen: %s)", tostring(grant.id), tostring(grant.farmId), d.bis, table.concat(d.offen, ",")))
     else
         if G.sendStatus(grant, st.REJECTED, 0) then
-            HW.sammel(grant.farmId, "hw_amt_abgelehnt", name, G.offeneGruende(checks, d.offen))
-            HW.log("amt", string.format("Zuschuss %s Hof %s: abgelehnt (%s)", tostring(grant.id), tostring(grant.farmId), table.concat(d.offen, ",")))
+            if d.aussicht then
+                HW.sammel(grant.farmId, "hw_amt_abgelehnt_aussicht", name, R.rund5(l.a.prozent), tippe(l.a))
+            else
+                HW.sammel(grant.farmId, "hw_amt_abgelehnt", name, G.offeneGruende(checks, d.offen))
+            end
+            HW.log("amt", string.format("Zuschuss %s Hof %s: abgelehnt (%s)", tostring(grant.id), tostring(grant.farmId),
+                d.aussicht and "Aussicht" or table.concat(d.offen, ",")))
             S.grants[grant.id] = nil
         end
     end
@@ -271,11 +403,29 @@ function G.stand(farmId, bausumme)
 end
 
 -- persoenliche Antwort beim Beantragen (wird nicht gespeichert)
-function G.meldeStand(connection, farmId, bausumme)
-    local s = G.stand(farmId, bausumme)
-    HW.notifyTo(connection, farmId, "hinweis", "hw_amt_antrag_stand",      -- ruhige Zeile: das Amt macht keine Fenster
-        { geld = s.konto }, { geld = s.eigenanteil.soll }, zehntel(s.flaeche.ist), zehntel(s.flaeche.soll),
-        s.verwarnung.verwarnungen, s.verwarnung.mahnstufe)
+function G.meldeStand(connection, farmId, grant)
+    local l = G.lage(grant, HW.month())
+    local soll = { geld = l.a.checks[2].soll }
+    if l.sicher then
+        HW.notifyTo(connection, farmId, "hinweis", "hw_amt_antrag_sicher", soll)
+    else
+        HW.notifyTo(connection, farmId, "hinweis", "hw_amt_antrag_aussicht",      -- ruhige Zeile: das Amt macht keine Fenster
+            wortCell(l.a.wort), R.rund5(l.a.prozent), soll)
+    end
+end
+
+-- Merker "mit dieser Fassung gestellt" an den eben angelegten Antraegen (wird mitgespeichert)
+function G.merkeNeue(vorher)
+    local gs = G.system()
+    local neue = {}
+    for id, grant in pairs((gs and gs.grants) or {}) do
+        if not vorher[id] then
+            local s = S.grants[id] or G.neuerZustand(grant)
+            s.neu = true
+            neue[#neue + 1] = grant
+        end
+    end
+    return neue
 end
 
 -- Antrag eines Clients am Server: Fenster pruefen, bevor RT den Antrag an alle Clients weitergibt
@@ -296,9 +446,18 @@ function G.hookApplication(orig, self, connection, ...)
         end
     end
     local antrag = HW.isServer() and connection ~= nil and not connection:getIsServer() and A.scharf("A3")
+    local vorher = {}
+    if HW.isServer() then
+        local gs = G.system()
+        for id in pairs((gs and gs.grants) or {}) do vorher[id] = true end
+    end
     local res = { orig(self, connection, ...) }
-    if antrag then
-        local ok, err = pcall(G.meldeStand, connection, self.farmId, self.price)
+    if HW.isServer() then
+        local ok, err = pcall(function()
+            for _, grant in ipairs(G.merkeNeue(vorher)) do
+                if antrag then G.meldeStand(connection, self.farmId, grant) end
+            end
+        end)
         if not ok then HW.warnOnce("amt:stand", "Zuschuss: Stand beim Antrag: " .. tostring(err)) end
     end
     return unpackFn(res)
@@ -414,13 +573,13 @@ function G.rows(farmId)
     end
     rows[#rows + 1] = row("hw_amt_r_fenster_info", { HW.anzahl(A.cfg("A1", "zusageMonate", 6), "hw_amt_n_monat_1", "hw_amt_n_monate") })
 
-    -- Nachweise vorab (ohne Bausumme): was das Amt vor einer Zusage prueft; rechts erfuellt / nicht erfuellt
+    -- So entscheidet das Amt: Pflicht, sichere Zusage, Aussicht je Thema (Stand heute), Foerderhoehe
     local inp = G.gather(farmId, 0)
     local cfg = G.cfgNachweise()
     local checks = R.nachweise(inp, cfg)
-    rows[#rows + 1] = row("hw_amt_r_nachweise")
+    rows[#rows + 1] = row("hw_amt_r_amt_kopf")
     rows[#rows].kopf = true
-    local c1, c2, c3 = checks[1], checks[2], checks[3]
+    local c1, c3 = checks[1], checks[3]
     local function pruefzeile(ok, key, args)
         local r = row(key, args, ok and "hw_amt_erfuellt" or "hw_amt_nicht_erfuellt")
         r.farbe = ok and "gut" or "schlecht"
@@ -434,10 +593,23 @@ function G.rows(farmId)
         else nwKey, nwArgs = "hw_amt_r_nw_beides_offen", { w, m } end
     end
     rows[#rows + 1] = pruefzeile(c1.ok, nwKey, nwArgs)
-    local anteil = row("hw_amt_r_nw_eigenanteil", { cfg.anteilProzent }, "hw_amt_beim_antrag")
+    local anteil = row("hw_amt_r_pflicht_eigen", { R.AUSSICHT.anteilProzent }, "hw_amt_beim_antrag")
     anteil.farbe = "grau"
     rows[#rows + 1] = anteil
-    rows[#rows + 1] = pruefzeile(c3.ok, "hw_amt_r_nw_flaeche", { zehntel(c3.soll), zehntel(c3.ist) })
+    local sicher = row("hw_amt_r_sicher", { cfg.anteilProzent, zehntel(c3.soll), zehntel(c3.ist) })
+    sicher.farbe = c3.ok and "gut" or "grau"
+    rows[#rows + 1] = sicher
+    rows[#rows + 1] = row("hw_amt_r_sonst")
+    for _, thema in ipairs(R.THEMEN) do
+        local ai = G.aussichtInp(farmId, inp, thema, HW.month())
+        ai.konto, ai.rahmen, ai.bausumme = 1, 0, 1      -- gerechnet mit vollem eigenem Geld
+        local a = R.aussicht(ai)
+        local wert = { key = "hw_amt_r_etwa", wortCell(a.wort), R.rund5(a.prozent) }
+        if c1.ok and c3.ok then wert = "hw_amt_r_wert_sicher" end
+        rows[#rows + 1] = row("hw_amt_r_thema_" .. thema, {}, wert)
+    end
+    rows[#rows + 1] = row("hw_amt_r_heute")
+    rows[#rows + 1] = row("hw_amt_r_hoehe", { R.rund5(R.PCT_MIN * 100), R.rund5(R.PCT_MAX * 100) })
 
     -- laufende Antraege des Hofs
     local gs = G.system()
@@ -467,13 +639,30 @@ function G.rows(farmId)
                 rows[#rows + 1] = row("hw_amt_r_pruefung", { name, A.monthCell(R.moyOf(grant.assessmentMonth or HW.month())) })
             end
             if grant.status == st.PENDING then
-                local n = G.stand(farmId, grant.price)
-                rows[#rows + 1] = pruefzeile(n.verwarnung.ok, "hw_amt_r_stand_verwarnung",
-                    { n.verwarnung.verwarnungen, n.verwarnung.mahnstufe })
-                rows[#rows + 1] = pruefzeile(n.eigenanteil.ok, "hw_amt_r_stand_eigenanteil",
-                    { { geld = n.konto }, { geld = n.eigenanteil.soll } })
-                rows[#rows + 1] = pruefzeile(n.flaeche.ok, "hw_amt_r_stand_flaeche",
-                    { zehntel(n.flaeche.ist), zehntel(n.flaeche.soll) })
+                local l = G.lage(grant, HW.month())
+                local wert = { key = "hw_amt_r_etwa", wortCell(l.a.wort), R.rund5(l.a.prozent) }
+                if l.sicher then wert = "hw_amt_r_wert_sicher" end
+                local r = row("hw_amt_r_aussicht", {}, wert)
+                r.farbe = (l.sicher or l.a.prozent >= 55) and "gut" or "grau"
+                rows[#rows + 1] = r
+                if l.bestand and l.sicher and #R.offene(l.alt) > 0 then rows[#rows + 1] = row("hw_amt_r_bestand") end
+                local v, e = l.a.checks[1], l.a.checks[2]
+                rows[#rows + 1] = pruefzeile(v.ok, "hw_amt_r_stand_verwarnung", { v.verwarnungen, v.mahnstufe })
+                rows[#rows + 1] = pruefzeile(e.ok, "hw_amt_r_stand_eigenanteil",
+                    { { geld = math.max(0, math.floor(l.inp.konto or 0)) }, { geld = e.soll } })
+                local f = row("hw_amt_r_stand_sicherha", { zehntel(l.alt[3].ist), zehntel(l.alt[3].soll) })
+                f.farbe = l.alt[3].ok and "gut" or "grau"
+                rows[#rows + 1] = f
+                local t = l.a.teile
+                local function teil(key, wertTeil, max)
+                    local q = wertTeil / max
+                    rows[#rows + 1] = row(key, {}, q >= 0.75 and "hw_amt_teil_stark" or (q >= 0.35 and "hw_amt_teil_mittel" or "hw_amt_teil_schwach"))
+                end
+                teil("hw_amt_r_teil_thema", t.thema, 30)
+                teil("hw_amt_r_teil_alter", t.alter, 10)
+                teil("hw_amt_r_teil_eigen", t.eigen, 20)
+                teil("hw_amt_r_teil_bank", t.bank, 10)
+                rows[#rows + 1] = row("hw_amt_r_teil_frueher", {}, t.frueher < 0 and "hw_amt_teil_abzug" or "hw_amt_teil_keine")
             end
         end
     end

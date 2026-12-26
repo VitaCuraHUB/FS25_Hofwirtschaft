@@ -99,6 +99,9 @@ T.eq(farm1().money, 1000000 - 8000 + 300, "P11: gezaehlt wird ab dem Monat der A
 
 -- ------------------------------------------------------------------ P8 Maschinen-Zuschuss
 neu()
+PG.hof(1).p8.kaeufe[1] = { uid = "alt", name = "Altkauf", preis = 100000, monat = HW.month() }
+T.eq(PG.p8Betrag(PG.hof(1).p8.kaeufe[1]), 20000, "Kauf von vor der neuen Regel (ohne prozent) behaelt 20 %")
+neu()
 HW.vehicles.fireBought(1, fahrzeug("klein"), 3000)
 T.eq(#PG.hof(1).p8.kaeufe, 0, "unter 5.000 kein Anspruch")
 HW.vehicles.fireBought(1, fahrzeug("vx", "Traktor X"), 100000)
@@ -112,7 +115,7 @@ T.eq(#HW.due.collect(1), 1, "B12: Antragsfrist steht in den Faelligkeiten")
 local ok = HW.modules.pg.onAction(1, "p8_beantragen", { uid = "unbekannt" }, false)
 T.ok(not ok, "unbekannte Maschine: kein Zuschuss")
 ok = HW.modules.pg.onAction(1, "p8_beantragen", { uid = "vx" }, false)
-T.ok(ok, "Antrag bewilligt"); T.eq(farm1().money, 100000 + 20000, "20 Prozent von 100.000")
+T.ok(ok, "Antrag bewilligt"); T.eq(farm1().money, 100000 + 18000, "18 Prozent von 100.000 (15 + 3, Geraet passt nicht)")
 T.eq(#PG.hof(1).p8.halt, 1, "Haltefrist laeuft"); T.ok(hat("hinweis:hw_pg_msg_p8_bewilligt"), "Meldung nennt Haltefrist")
 HW.vehicles.fireBought(1, fahrzeug("vy"), 100000)
 ok = HW.modules.pg.onAction(1, "p8_beantragen", { uid = "vy" }, false)
@@ -125,10 +128,10 @@ T.ok(halt, "Haltefrist steht dauerhaft in den Faelligkeiten")
 for _ = 1, 12 do Stub.nextMonth() end
 local geld0 = farm1().money
 HW.vehicles.fireSold(1, fahrzeug("vx", "Traktor X"), 50000)
-T.eq(farm1().money, geld0 - 10000, "Verkauf nach 12 von 24 Monaten: 10.000 zurueck")
+T.eq(farm1().money, geld0 - 9000, "Verkauf nach 12 von 24 Monaten: die Haelfte zurueck")
 T.ok(hat("hinweis:hw_pg_msg_p8_rueckzahlung"), "Rueckzahlung wird im Verkaufsmoment eingeblendet")
 T.eq(#PG.hof(1).p8.halt, 0, "Haltefrist erledigt")
-T.eq(PG.hof(1).jahr[HW.yearOf()].rueck, -10000, "Jahreszeile Rueckzahlung negativ")
+T.eq(PG.hof(1).jahr[HW.yearOf()].rueck, -9000, "Jahreszeile Rueckzahlung negativ")
 -- im neuen Jahr wieder moeglich; Frist: Antrag nach Ablauf zu
 neu()
 HW.vehicles.fireBought(1, fahrzeug("vz"), 100000)

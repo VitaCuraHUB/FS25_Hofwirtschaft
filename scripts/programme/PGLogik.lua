@@ -1131,6 +1131,40 @@ end
 
 -- ------------------------------------------------------------------ P8 Maschinen-Investitionszuschuss
 
+-- passt das Geraet zum Betrieb? Forsttechnik immer, Tiertechnik mit Tieren, sonst (Ackertechnik) ab 5 ha
+function PG.p8Passt(farmId, vehicle)
+    local kat, tiere, ha = "", 0, 0
+    pcall(function() kat = string.lower(tostring(g_storeManager:getItemByXMLFilename(vehicle.configFileName).categoryName or "")) end)
+    if string.find(kat, "forest", 1, true) or string.find(kat, "wood", 1, true) then return true end
+    if string.find(kat, "animal", 1, true) or string.find(kat, "foragemixer", 1, true)
+        or string.find(kat, "slurry", 1, true) or string.find(kat, "manure", 1, true) then
+        pcall(function() tiere = HW.rl.daten.tiere(farmId) end)
+        return (tonumber(tiere) or 0) > 0
+    end
+    pcall(function()
+        for _, l in pairs(g_farmlandManager.farmlands) do
+            if l.farmId == farmId and l.field ~= nil then ha = ha + (l.field:getAreaHa() or 0) end
+        end
+    end)
+    return ha >= 5
+end
+
+-- fest je Fahrzeug: Neuladen wuerfelt nicht neu
+function PG.p8Zufall(farmId, uid)
+    if HWBankBonitaet == nil then return 0.5 end
+    local saat = ""
+    pcall(function()
+        local mi = g_currentMission.missionInfo
+        saat = tostring(mi.creationDate) .. "|" .. tostring(mi.mapId)
+    end)
+    return HWBankBonitaet.zufall(saat, farmId, uid, 0, "p8")
+end
+
+-- Zuschuss zu einem vorgemerkten Kauf. Eintraege ohne prozent (alte Fassung) behalten die 20 % der Einstellung.
+function PG.p8Betrag(kauf)
+    return PGR.p8Zuschuss(kauf.preis, kauf.prozent or PG.cfg("P8", "prozent"), PG.cfg("P8", "max"), HW.index())
+end
+
 function PG.p8Gekauft(farmId, vehicle, preis)
     if not HW.settings.isOn("P8") or farmId == nil or not HW.vehicles.isRealFarm(farmId) then return false end
     local uid = vehicle ~= nil and vehicle.uniqueId or nil
@@ -1139,9 +1173,11 @@ function PG.p8Gekauft(farmId, vehicle, preis)
     local name = "?"
     pcall(function() name = vehicle:getFullName() end)
     local liste = PG.hof(farmId).p8.kaeufe
-    liste[#liste + 1] = { uid = uid, name = name, preis = preis, monat = HW.month() }
+    local kauf = { uid = uid, name = name, preis = preis, monat = HW.month(),
+        prozent = PGR.p8Prozent(PG.p8Passt(farmId, vehicle), PG.p8Zufall(farmId, uid)) }
+    liste[#liste + 1] = kauf
     while #liste > 6 do table.remove(liste, 1) end
-    PG.melde(farmId, "hinweis", "hw_pg_msg_p8_moeglich_bis", name, { geld = PGR.p8Zuschuss(preis, PG.cfg("P8", "prozent"), PG.cfg("P8", "max"), HW.index()) },
+    PG.melde(farmId, "hinweis", "hw_pg_msg_p8_moeglich_bis", name, { geld = PG.p8Betrag(kauf) },
         { monat = HW.month() + PG.cfg("P8", "antragMonate") - 1 })
     return true
 end
@@ -1169,7 +1205,7 @@ function PG.p8Antrag(farmId, uid, connection)
     if kauf == nil then return false, "hw_pg_msg_p8_unbekannt" end
     if PG.p8Weg(farmId, uid) then return false, "hw_pg_msg_p8_weg" end
     if not PGR.p8AntragOffen(kauf.monat, HW.month(), PG.cfg("P8", "antragMonate")) then return false, "hw_pg_msg_p8_frist" end
-    local betrag = PGR.p8Zuschuss(kauf.preis, PG.cfg("P8", "prozent"), PG.cfg("P8", "max"), HW.index())
+    local betrag = PG.p8Betrag(kauf)
     local gebucht = HW.money.book(farmId, betrag, "pg_praemie")
     if gebucht <= 0 then return false, "hw_pg_msg_p8_deckel" end
     p8.jahr = jahr

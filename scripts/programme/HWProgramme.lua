@@ -106,7 +106,7 @@ function PG.menueZuschuss(farmId)
     local rows = {}
     for _, k in ipairs(PG.hof(farmId).p8.kaeufe) do
       if not PG.p8Weg(farmId, k.uid) then
-        local z = PGR.p8Zuschuss(k.preis, PG.cfg("P8", "prozent"), PG.cfg("P8", "max"), HW.index())
+        local z = PG.p8Betrag(k)
         local ende = k.monat + PG.cfg("P8", "antragMonate") - 1
         local info = { key = "hw_pg_menu_p8_antrag_info", { geld = z }, { monat = ende } }
         if ende <= HW.month() then info = { key = "hw_pg_menu_p8_antrag_letzter", { geld = z } } end
@@ -120,7 +120,7 @@ function PG.menueZuschuss(farmId)
 end
 
 local function zuschussText()
-    return { key = "hw_pg_p8_zuschuss_beschr", PG.cfg("P8", "prozent"), { geld = PGR.mal(PG.cfg("P8", "max"), HW.index()) } }
+    return { key = "hw_pg_p8_zuschuss_spanne", PGR.p8Prozent(false, 0), PGR.p8Prozent(true, 0.999), { geld = PGR.mal(PG.cfg("P8", "max"), HW.index()) } }
 end
 
 -- Dauertest mit Auflage, die mit diesem Monat endet und noch nicht erfuellt ist (in der Einfuehrung kostet es nichts)
@@ -157,7 +157,7 @@ function PG.faelligkeiten(farmId)
         local bis = k.monat + PG.cfg("P8", "antragMonate") - 1
         local offen = nil
         if frei and PGR.p8AntragOffen(k.monat, HW.month(), PG.cfg("P8", "antragMonate")) and not PG.p8Weg(farmId, k.uid) then
-            local z = PGR.p8Zuschuss(k.preis, PG.cfg("P8", "prozent"), PG.cfg("P8", "max"), HW.index())
+            local z = PG.p8Betrag(k)
             offen = { bis = bis, art = "zuschuss", betrag = z, text = { key = "hw_pg_offen_zuschuss", k.name, { geld = z } },
                 folge = "hw_pg_offen_zuschuss_folge", ort = "hw_core_offen_ort_hof" }
         end

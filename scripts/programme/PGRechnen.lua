@@ -305,7 +305,12 @@ end
 
 -- ------------------------------------------------------------------ P8 Maschinen-Investitionszuschuss
 
--- 20 %, hoechstens 40.000 je Zuschuss (Deckel mit Preisniveau)
+-- 15 bis 25 %: Grund 15, 5 wenn das Geraet zum Betrieb passt, 0 bis 5 aus der festen Zufallszahl z in [0,1)
+function PGR.p8Prozent(passt, z)
+    return min(25, 15 + (passt and 5 or 0) + math.floor((z or 0) * 6))
+end
+
+-- prozent je Kauf (ohne Angabe 20 %), hoechstens 40.000 je Zuschuss (Deckel mit Preisniveau)
 function PGR.p8Zuschuss(preis, prozent, maxBetrag, index)
     return min(PGR.runden((preis or 0) * (prozent or 20) / 100), PGR.mal(maxBetrag or 40000, index))
 end
