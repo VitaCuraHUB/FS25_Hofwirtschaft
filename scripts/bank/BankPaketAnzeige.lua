@@ -159,7 +159,6 @@ local function groesse(zeilen, def, sp)
         local letztes = k.id == "einnahmen" and def.frist > 12
         zeilen[#zeilen + 1] = { text = letztes and "hw_bank_gr_z_pflicht_jahr" or "hw_bank_gr_z_pflicht", w = mitAllein(k) }
         zeilen[#zeilen + 1] = D.zaehlRegel(k)
-        zeilen[#zeilen + 1] = D.fensterZeile(k, e.nach)
         -- eine Kuh bringt im Jahr gut 2.000 Milchgeld
         if k.id == "einnahmen" and k.quelle == "milch" then
             zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_kuehe", w = { key = "hw_bank_gr_kuehe", tostring(round(k.wert / 2000)) } }
