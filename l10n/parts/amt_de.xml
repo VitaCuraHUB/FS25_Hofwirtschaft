@@ -219,5 +219,13 @@
         <text name="hw_amt_teil_schwach" text="noch wenig"/>
         <text name="hw_amt_teil_abzug" text="ziehen etwas ab"/>
         <text name="hw_amt_teil_keine" text="keine"/>
+        <text name="hw_amt_dlg_frage" text="Zuschuss für %s beantragen? Der Antrag kostet %s."/>
+        <text name="hw_amt_dlg_aussicht" text="Eure Aussicht heute: %s."/>
+        <text name="hw_amt_dlg_aussicht_voll" text="Eure Aussicht heute, wenn ihr die Bausumme selbst habt: %s."/>
+        <text name="hw_amt_dlg_keinstand" text="Eure Aussicht seht ihr unter Hofwirtschaft, Mein Hof, Bau-Zuschüsse."/>
+        <text name="hw_amt_dlg_pflicht" text="Achtung: Euer Konto reicht heute nicht für die Pflicht. %s müssen aus Konto und Kredit kommen."/>
+        <text name="hw_amt_dlg_monat" text="Wann das Amt prüft, steht danach auf der Seite."/>
+        <text name="hw_amt_dlg_gestellt" text="Antrag gestellt. Den Stand seht ihr unter Hofwirtschaft, Mein Hof, Bau-Zuschüsse."/>
+        <text name="hw_amt_dlg_laeuft" text="Es läuft schon ein Antrag (%s). Ein neuer geht erst, wenn das Amt darüber entschieden hat."/>
     </texts>
 </l10n>

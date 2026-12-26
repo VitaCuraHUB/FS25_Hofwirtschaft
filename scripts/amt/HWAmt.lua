@@ -3,6 +3,7 @@
 --   AmtRules.lua   reine Rechenlogik (offline testbar)
 --   AmtState.lua   Zustand, Speichern/Laden, Hilfen
 --   AmtGrants.lua  A1 Zuschuss-Verfahren, A3-light Nachweise mit Nachfrist
+--   AmtBaumenue.lua  Rueckfrage im Baumenue (Spieler-PC)
 --   AmtTax.lua     S7 Vorauszahlungen, S9 Steuerberater
 --   AmtReport.lua  S10 Jahresabschluss, Steuerprognose
 -- Regeln: MODULE-ANLEITUNG.md. Offline getestet, im Spiel noch nicht geprueft.
@@ -13,6 +14,7 @@ HW.include("btr", "HWPreis.lua")
 HW.include("amt", "AmtRules.lua")
 HW.include("amt", "AmtState.lua")
 HW.include("amt", "AmtGrants.lua")
+HW.include("amt", "AmtBaumenue.lua")
 HW.include("amt", "AmtTax.lua")
 HW.include("amt", "AmtReport.lua")
 
@@ -24,6 +26,7 @@ A.tax.registerKinds()
 
 local function onRegister(ctx)
     A.grants.install()
+    A.grants.installBaumenue()
     A.tax.install()
 
     HW.plan.register("amt", { key = "steuerberater", titel = "hw_amt_plan_steuerberater", optionen = { "nein", "ja", "kanzlei" },

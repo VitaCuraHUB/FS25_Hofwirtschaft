@@ -219,5 +219,13 @@
         <text name="hw_amt_teil_schwach" text="little so far"/>
         <text name="hw_amt_teil_abzug" text="count against you"/>
         <text name="hw_amt_teil_keine" text="none"/>
+        <text name="hw_amt_dlg_frage" text="Apply for a grant for %s? The application costs %s."/>
+        <text name="hw_amt_dlg_aussicht" text="Your chance today: %s."/>
+        <text name="hw_amt_dlg_aussicht_voll" text="Your chance today, if you have the full building cost yourselves: %s."/>
+        <text name="hw_amt_dlg_keinstand" text="You can see your chance under Hofwirtschaft, My farm, Building grants."/>
+        <text name="hw_amt_dlg_pflicht" text="Note: your account does not meet the requirement today. %s must come from account and credit."/>
+        <text name="hw_amt_dlg_monat" text="When the office assesses it is shown on the page afterwards."/>
+        <text name="hw_amt_dlg_gestellt" text="Application sent. You can follow it under Hofwirtschaft, My farm, Building grants."/>
+        <text name="hw_amt_dlg_laeuft" text="An application is already running (%s). A new one is possible once the office has decided."/>
     </texts>
 </l10n>
