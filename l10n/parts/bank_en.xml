@@ -806,5 +806,8 @@
         <text name="hw_bank_gr_alter_1" text="%s months"/>
         <text name="hw_bank_gr_alter_2" text="%s, %s months"/>
         <text name="hw_bank_gr_ohne_ziegen" text="%s; no goats"/>
+        <text name="hw_bank_gr_jahr2" text="A year is twelve game months. How many evenings that takes is up to you."/>
+        <text name="hw_bank_gr_z_gerechnet" text="Pace"/>
+        <text name="hw_bank_gr_gerechnet" text="Designed for about two game months per evening."/>
     </texts>
 </l10n>

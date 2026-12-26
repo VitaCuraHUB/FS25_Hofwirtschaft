@@ -806,5 +806,8 @@
         <text name="hw_bank_gr_alter_1" text="%s Monaten"/>
         <text name="hw_bank_gr_alter_2" text="%s, %s Monaten"/>
         <text name="hw_bank_gr_ohne_ziegen" text="%s; Ziegen nicht"/>
+        <text name="hw_bank_gr_jahr2" text="Ein Jahr sind zwölf Spielmonate. Wie viele Abende das sind, bestimmt ihr selbst."/>
+        <text name="hw_bank_gr_z_gerechnet" text="Tempo"/>
+        <text name="hw_bank_gr_gerechnet" text="Gerechnet für etwa zwei Spielmonate je Abend."/>
     </texts>
 </l10n>

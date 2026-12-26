@@ -323,7 +323,7 @@ function PGR.p8Rueckzahlung(zuschuss, haltefristMonate, gehalteneMonate)
     return PGR.runden(zuschuss * rest / haltefristMonate)
 end
 
--- Antragsfrist: bis zum Ende des Monats, der nach dem Kauf folgt (antragMonate = 2 -> Kaufmonat und Folgemonat)
+-- Antragsfrist: bis zum Ende des Monats, der nach dem Kauf folgt (antragMonate = 3 -> Kaufmonat und zwei Folgemonate)
 function PGR.p8AntragOffen(kaufMonat, jetztMonat, antragMonate)
     return jetztMonat >= kaufMonat and jetztMonat < kaufMonat + (antragMonate or 2)
 end

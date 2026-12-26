@@ -235,5 +235,13 @@
         <text name="hw_pg_offen_zuschuss_folge" text="otherwise it lapses; only one grant a year"/>
         <text name="hw_pg_offen_auflage" text="Test machine %s: %s operating hours still to do"/>
         <text name="hw_pg_offen_auflage_folge" text="otherwise there is a rental fee"/>
+        <text name="hw_pg_passt_ja" text="Fits your farm: yes"/>
+        <text name="hw_pg_passt_nein" text="Fits your farm: not yet: %s"/>
+        <text name="hw_pg_passt_test" text="an equipment test is already running"/>
+        <text name="hw_pg_passt_kultur" text="you already take part in the crop of the year"/>
+        <text name="hw_pg_passt_rolle" text="your farm role may not use this machine"/>
+        <text name="hw_pg_passt_flaeche" text="less than %s ha of own fields"/>
+        <text name="hw_pg_passt_feld" text="no own field up to %s ha"/>
+        <text name="hw_pg_passt_tiere" text="no animals"/>
     </texts>
 </l10n>

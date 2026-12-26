@@ -230,7 +230,8 @@ local function regelZeilen(zeilen)
 end
 
 local function gesicht(sp, p)
-    local zeilen, aktionen = {}, {}
+    -- nur auf der Auswahlseite: neue Pakete sagen, fuer welches Spieltempo sie gerechnet sind (ohne Betraege)
+    local zeilen, aktionen = { { text = "hw_bank_gr_z_gerechnet", w = "hw_bank_gr_gerechnet" } }, {}
     for _, def in ipairs(B.PAKETE) do
         if hatGesicht(def, sp) then
             groesse(zeilen, def, sp)
@@ -245,7 +246,7 @@ end
 
 -- Regeln, Folgen je Groesse und Mutkarten: ein Eintrag fuer alle Gesichter, am Ende der Liste
 local function kleingedrucktes()
-    local zeilen = { { text = "hw_bank_gr_z_jahr", w = "hw_bank_gr_jahr" } }
+    local zeilen = { { text = "hw_bank_gr_z_jahr", w = "hw_bank_gr_jahr2" } }
     regelZeilen(zeilen)
     for _, def in ipairs(B.PAKETE) do
         for _, sp in ipairs(B.GESICHTER) do

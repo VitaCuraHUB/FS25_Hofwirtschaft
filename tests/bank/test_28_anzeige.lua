@@ -39,7 +39,7 @@ T.eq(D.wortSeite({ aktiv = 3 }, { id = "stichtag", s = "offen", nach = 12 }, u, 
 -- ------------------------------------------------------------------ Angebot: alle Teile des Vertrags
 setup()
 local da = schluessel(D.zeilen(1), {})
-for _, art in ipairs({ "frage", "du_hast", "jahr", "ruhig", "normal", "standard", "kopf_klein", "kopf_mittel", "kopf_gross",
+for _, art in ipairs({ "frage", "du_hast", "jahr2", "z_gerechnet", "gerechnet", "ruhig", "normal", "standard", "kopf_klein", "kopf_mittel", "kopf_gross",
     "z_pflicht", "z_waehlbar", "erlass", "z_sonst", "ausstieg", "z_pruefung", "kopf_regeln", "rt_pfand", "rt_insolvenz",
     "rt_besitz", "kopf_mut", "mut_bonus", "mut_strafe", "vertrag" }) do
     T.ok(da["hw_bank_gr_" .. art], "Angebot: " .. art)

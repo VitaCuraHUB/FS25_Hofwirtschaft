@@ -269,6 +269,57 @@ local function setzeFahrzeugProps(scheme, pfade)
     for i, pfad in ipairs(pfade) do scheme:setProp("vehicleToSpawn" .. i, pfad) end
 end
 
+-- ------------------------------------------------------------------ Bedingungen (Anmeldung und Anzeige)
+
+-- hoechstens 1 Test (P1/P2) und 1 Kulturpraemie je Hof. Liefert das Programm, das im Weg ist, oder nil.
+function PG.belegtDurch(farmId, prog, scheme)
+    local test = prog.art == "test" or prog.art == "auflage"
+    if not test and prog.art ~= "kultur" then return nil end
+    for _, a in ipairs(PG.aktive(farmId)) do
+        local gleich = a.prog.art == prog.art or (test and (a.prog.art == "test" or a.prog.art == "auflage"))
+        if a.scheme ~= scheme and gleich then return a end
+    end
+    return nil
+end
+
+-- Flaechen der eigenen Felder in Hektar (auch auf dem Spieler-PC lesbar)
+function PG.eigeneFelder(farmId)
+    local liste = {}
+    pcall(function()
+        for _, l in pairs(g_farmlandManager.farmlands) do
+            if l.farmId == farmId and l.field ~= nil then liste[#liste + 1] = l.field:getAreaHa() or 0 end
+        end
+    end)
+    return liste
+end
+
+function PG.eigeneHa(farmId)
+    local ha = 0
+    for _, a in ipairs(PG.eigeneFelder(farmId)) do ha = ha + a end
+    return ha
+end
+
+-- Was fehlt dem Hof noch fuer dieses Programm? Liefert textSchluessel, wert - oder nil (passt).
+function PG.passtNicht(farmId, prog, scheme)
+    if PG.belegtDurch(farmId, prog, scheme) ~= nil then
+        return prog.art == "kultur" and "hw_pg_passt_kultur" or "hw_pg_passt_test"
+    end
+    if prog.art == "test" or prog.art == "auflage" then
+        local pfad = scheme.props.leihPfad
+        if pfad ~= nil and not PG.rolleErlaubt(farmId, { pfad = pfad }) then return "hw_pg_passt_rolle" end
+    elseif prog.art == "kultur" then
+        local min = PG.cfg("P3", "minHa")
+        if PG.eigeneHa(farmId) + 1e-9 < min then return "hw_pg_passt_flaeche", PGR.zahl(min) end
+    elseif prog.art == "bluehstreifen" then
+        local max = PG.cfg("P4", "maxHa")
+        local _, ha = PGR.p4Praemie(PG.eigeneFelder(farmId), PG.cfg("P4", "praemieHa"), max, HW.index())
+        if ha <= 0 then return "hw_pg_passt_feld", PGR.zahl(max) end
+    elseif prog.art == "tierwohl" then
+        if (tonumber((HW.rl.daten.tiere(farmId))) or 0) <= 0 then return "hw_pg_passt_tiere" end
+    end
+    return nil
+end
+
 -- initialise (Server): ein Eintrag aus der Leihliste, Dauer und Rabatt nach Stufe
 function PG.angebotTest(prog, scheme)
     PGL.sicher()
@@ -286,6 +337,7 @@ function PG.angebotTest(prog, scheme)
     while #zl > 4 do table.remove(zl, 1) end
     local monate = PGR.dauer(stufe, prog.minMonate, PG.rnd)
     scheme:setProp("leihId", e.id)
+    scheme:setProp("leihPfad", e.pfad)      -- der Spieler-PC prueft damit die Hofrolle
     local titel = namen[1] or e.name
     scheme:setProp("titel", titel)
     scheme:setProp("namen", table.concat(namen, " + "))
@@ -310,11 +362,8 @@ function PG.annehmenTest(prog, scheme)
         return PG.abbruch(scheme, "hw_pg_msg_abbruch_liste")
     end
     -- hoechstens 1 Test (P1/P2) je Hof
-    for _, a in ipairs(PG.aktive(farmId)) do
-        if a.scheme ~= scheme and (a.prog.art == "test" or a.prog.art == "auflage") then
-            return PG.abbruch(scheme, "hw_pg_msg_abbruch_limit_test", nil, a.scheme.props.titel or "")
-        end
-    end
+    local belegt = PG.belegtDurch(farmId, prog, scheme)
+    if belegt ~= nil then return PG.abbruch(scheme, "hw_pg_msg_abbruch_limit_test", nil, belegt.scheme.props.titel or "") end
     -- die Props kamen vom Client: Kategorie, Stufe, Dauer, Rabatt und Stunden werden hier vom Server neu bestimmt
     local stufe = PG.stufe(scheme.tier)
     local kategorieOk = false
@@ -788,11 +837,7 @@ function PG.annehmenKultur(prog, scheme)
     if kultur == nil or scheme.props.fruitType ~= kultur then
         return PG.abbruch(scheme, "hw_pg_msg_abbruch_kultur")
     end
-    for _, a in ipairs(PG.aktive(farmId)) do
-        if a.scheme ~= scheme and a.prog.art == "kultur" then
-            return PG.abbruch(scheme, "hw_pg_msg_abbruch_limit_kultur")
-        end
-    end
+    if PG.belegtDurch(farmId, prog, scheme) ~= nil then return PG.abbruch(scheme, "hw_pg_msg_abbruch_limit_kultur") end
     PGL.sicher()
     local wahl = HW.plan.get(farmId, "p3_maschine")
     local mit = (wahl == "mit") and scheme.props.maschine == "1"
@@ -1133,7 +1178,7 @@ end
 
 -- passt das Geraet zum Betrieb? Forsttechnik immer, Tiertechnik mit Tieren, sonst (Ackertechnik) ab 5 ha
 function PG.p8Passt(farmId, vehicle)
-    local kat, tiere, ha = "", 0, 0
+    local kat, tiere = "", 0
     pcall(function() kat = string.lower(tostring(g_storeManager:getItemByXMLFilename(vehicle.configFileName).categoryName or "")) end)
     if string.find(kat, "forest", 1, true) or string.find(kat, "wood", 1, true) then return true end
     if string.find(kat, "animal", 1, true) or string.find(kat, "foragemixer", 1, true)
@@ -1141,12 +1186,7 @@ function PG.p8Passt(farmId, vehicle)
         pcall(function() tiere = HW.rl.daten.tiere(farmId) end)
         return (tonumber(tiere) or 0) > 0
     end
-    pcall(function()
-        for _, l in pairs(g_farmlandManager.farmlands) do
-            if l.farmId == farmId and l.field ~= nil then ha = ha + (l.field:getAreaHa() or 0) end
-        end
-    end)
-    return ha >= 5
+    return PG.eigeneHa(farmId) >= 5
 end
 
 -- fest je Fahrzeug: Neuladen wuerfelt nicht neu
@@ -1297,7 +1337,7 @@ function PG.angeboteAuffrischen()
             if prog ~= nil and (prog.art == "test" or prog.art == "auflage" or prog.art == "kultur")
                 and (props.leer == "1" or (props.leihId ~= nil and PGL.byId[props.leihId] == nil)) then
                 local ablauf = props.expiryMonth
-                props.leer, props.leihId, props.titel, props.namen = nil, nil, nil, nil
+                props.leer, props.leihId, props.leihPfad, props.titel, props.namen = nil, nil, nil, nil, nil
                 if prog.art == "kultur" then PG.angebotKultur(prog, scheme) else PG.angebotTest(prog, scheme) end
                 if ablauf ~= nil then props.expiryMonth = ablauf end
                 n = n + 1

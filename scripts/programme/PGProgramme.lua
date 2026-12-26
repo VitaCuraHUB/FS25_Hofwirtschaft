@@ -35,7 +35,7 @@ PG.EINSTELLUNGEN = {
     { "P3", "praemieHa", 1000, 0, 10000 }, { "P3", "mitMaschineProzent", 60, 10, 100 }, { "P3", "minHa", 2.5, 0, 100 }, { "P3", "maxHa", 30, 1, 500 },
     { "P3", "kaufProzent", 30, 0, 100 }, { "P3", "schenkungUnter", 50000, 0, 500000 }, { "P3", "maschineBeiAnnahme", 0, 0, 1 },
     { "P4", "praemieHa", 800, 0, 10000 }, { "P4", "maxHa", 5, 1, 100 },
-    { "P8", "prozent", 20, 0, 100 }, { "P8", "max", 40000, 0, 500000 }, { "P8", "haltefrist", 24, 1, 120 }, { "P8", "antragMonate", 2, 1, 12 }, { "P8", "minPreis", 5000, 0, 500000 },
+    { "P8", "prozent", 20, 0, 100 }, { "P8", "max", 40000, 0, 500000 }, { "P8", "haltefrist", 24, 1, 120 }, { "P8", "antragMonate", 3, 1, 12 }, { "P8", "minPreis", 5000, 0, 500000 },
     { "P9", "proTierMonat", 6, 0, 500 }, { "P9", "max", 6000, 0, 100000 }, { "P9", "mangelStunden", 2, 0, 100 },
     { "P11", "prozent", 15, 0, 100 }, { "P11", "max", 5000, 0, 100000 },
 }
@@ -89,6 +89,17 @@ local function mitWerten(key, w)
     return txt(key, unpack(w))
 end
 
+-- "Passt zu eurem Hof" nur bei offenen Angeboten und nur, wo der Hof eine Bedingung erfuellen muss
+function PG.passtZeile(p, scheme, farmId)
+    if p.art == "diesel" or scheme == nil or (tonumber(scheme.farmId) or 0) > 0 then return nil end
+    if farmId == nil then pcall(function() farmId = g_currentMission:getFarmId() end) end
+    if farmId == nil or farmId <= 0 then return nil end
+    local ok, key, wert = pcall(PG.passtNicht, farmId, p, scheme)
+    if not ok then return nil end
+    if key == nil then return txt("hw_pg_passt_ja") end
+    return txt("hw_pg_passt_nein", wert ~= nil and txt(key, wert) or txt(key))
+end
+
 -- Beschreibung mit den Werten dieses Angebots (Props, auf Server und Client gleich)
 local function beschreibung(p, scheme)
     local pr = scheme ~= nil and scheme.props or {}
@@ -111,6 +122,7 @@ local function beschreibung(p, scheme)
     end
     zusatz[#zusatz + 1] = mitWerten(key .. "_auflage", aw)
     zusatz[#zusatz + 1] = mitWerten(key .. "_folge", fw)
+    zusatz[#zusatz + 1] = PG.passtZeile(p, scheme)
     return basis .. "\n" .. table.concat(zusatz, "\n")
 end
 

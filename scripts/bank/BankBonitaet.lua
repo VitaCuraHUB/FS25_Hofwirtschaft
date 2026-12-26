@@ -21,7 +21,7 @@ Q.NOTEN = { "kritisch", "vorsichtig", "solide", "gut", "ausgezeichnet" }     -- 
 Q.P = {
     -- Note
     schwellen = { 0, 25, 45, 65, 77 },      -- ab so vielen Punkten
-    alter = { 0, 0, 6, 12, 24 },            -- fruehestens ab so vielen aktiven Monaten
+    alter = { 0, 0, 4, 8, 16 },             -- fruehestens ab so vielen aktiven Monaten (gerechnet fuer 2 Monate je Abend)
     topBraucht = 1,                         -- "ausgezeichnet" braucht so viele sauber beendete Finanzierungen
     seriePlus = 0.5, serieMax = 10,
     tilgMinRaten = 12, tilgJe = 8000, tilgVoll = 24, tilgMax = 8, tilgSummeMax = 16,

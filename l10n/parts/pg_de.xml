@@ -235,5 +235,13 @@
         <text name="hw_pg_offen_zuschuss_folge" text="sonst verfällt er; nur ein Zuschuss im Jahr"/>
         <text name="hw_pg_offen_auflage" text="Testmaschine %s: noch %s Betriebsstunden fahren"/>
         <text name="hw_pg_offen_auflage_folge" text="sonst kostet sie Leihgebühr"/>
+        <text name="hw_pg_passt_ja" text="Passt zu eurem Hof: ja"/>
+        <text name="hw_pg_passt_nein" text="Passt zu eurem Hof: noch nicht: %s"/>
+        <text name="hw_pg_passt_test" text="es läuft schon ein Gerätetest"/>
+        <text name="hw_pg_passt_kultur" text="ihr macht schon bei der Kultur des Jahres mit"/>
+        <text name="hw_pg_passt_rolle" text="eure Hofrolle darf dieses Gerät nicht nutzen"/>
+        <text name="hw_pg_passt_flaeche" text="weniger als %s ha eigene Felder"/>
+        <text name="hw_pg_passt_feld" text="kein eigenes Feld bis %s ha"/>
+        <text name="hw_pg_passt_tiere" text="keine Tiere"/>
     </texts>
 </l10n>
