@@ -79,7 +79,8 @@ local server = HW.isServer
 HW.isServer = function() return false end
 PG.client = { [1] = { masch = 0 } }
 t = kultur.action.description(kultur, sch)
-T.ok(string.find(t, "noch nicht geliefert", 1, true) ~= nil, "nicht geliefert: " .. t)
+T.ok(string.find(t, "noch nicht geliefert", 1, true) == nil and string.find(t, "Wartet bis Dezember", 1, true) ~= nil,
+    "Spieler-PC behauptet nicht, es werde nichts gebucht (sein Stand kann alt sein): " .. t)
 PG.client = { [1] = { masch = 1, erf = 0 } }
 t = kultur.action.description(kultur, sch)
 T.ok(string.find(t, "nicht erfüllt", 1, true) ~= nil, "verfehlt: " .. t)
