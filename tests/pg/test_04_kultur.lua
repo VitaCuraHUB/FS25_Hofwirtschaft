@@ -157,7 +157,7 @@ T.eq(#Stub.pgAktive(1), 1, "bis Januar bleibt die Maschine zum Kauf da")
 -- Kaufoption nennt beide Preise
 local info = FS25_RedTape.RTSchemes[P3]
 local text = info.action.description(info, sch)
-T.ok(string.find(text, "0", 1, true) ~= nil and text ~= nil, "Kaufoption hat einen Text: " .. tostring(text))
+T.ok(text ~= nil and string.find(text, "kostet nichts", 1, true) ~= nil, "Auflage erfuellt, kleine Maschine: geschenkt: " .. tostring(text))
 -- Januar: unter 50.000 Listenpreis -> geschenkt
 local geld = farm1().money
 Stub.nextMonth()

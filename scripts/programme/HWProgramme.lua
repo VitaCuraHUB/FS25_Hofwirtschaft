@@ -70,6 +70,9 @@ function PG.menueKultur(farmId)
         { "hw_pg_bericht_kultur", PG.kulturKey(cur) },
         { "hw_pg_menu_teilnahme", stand or (offen and "hw_pg_menu_offen" or "hw_pg_menu_vorbei"), farbe = stand ~= nil and "gut" or nil },
     }
+    local ha, soll = PG.kulturFlaeche(farmId, cur), PG.cfg("P3", "minHa")
+    rows[#rows + 1] = { "hw_pg_menu_kultur_flaeche", { key = "hw_pg_menu_kultur_flaeche_wert", PGR.komma(ha), PGR.zahl(soll) },
+        farbe = ha + 1e-9 >= soll and "gut" or "warnung" }
     if maschine ~= nil then rows[#rows + 1] = { "hw_pg_menu_kultur_maschine", maschine } end
     rows[#rows + 1] = { "hw_pg_menu_kultur_info" }
     return rows
@@ -104,8 +107,10 @@ function PG.menueZuschuss(farmId)
     for _, k in ipairs(PG.hof(farmId).p8.kaeufe) do
       if not PG.p8Weg(farmId, k.uid) then
         local z = PGR.p8Zuschuss(k.preis, PG.cfg("P8", "prozent"), PG.cfg("P8", "max"), HW.index())
-        local rest = math.max(0, k.monat + PG.cfg("P8", "antragMonate") - 1 - HW.month())
-        rows[#rows + 1] = { k.name, { geld = z }, { key = "hw_pg_menu_p8_antrag_info", { geld = z }, PG.monate(rest) }, eintrag = true,
+        local ende = k.monat + PG.cfg("P8", "antragMonate") - 1
+        local info = { key = "hw_pg_menu_p8_antrag_info", { geld = z }, { monat = ende } }
+        if ende <= HW.month() then info = { key = "hw_pg_menu_p8_antrag_letzter", { geld = z } } end
+        rows[#rows + 1] = { k.name, { geld = z }, info, eintrag = true,
             aktion = "p8_beantragen", aktionTitel = "hw_pg_btn_zuschuss", args = { k.uid }, confirm = true,
             folge = { key = "hw_pg_p8_folge_kurz", PG.monate(PG.cfg("P8", "haltefrist")) } }
       end
@@ -266,7 +271,10 @@ local function onMonth(ctx, monat)
     PG.p8Pflege(monat)
     PG.registriereAlle()        -- Angebotsfenster der Kultur des Jahres (bis Ende des Saatfensters) neu setzen
     HW.net.setState("pg", 0)
-    for _, farmId in ipairs(hofIds()) do HW.menu.push(farmId) end
+    for _, farmId in ipairs(hofIds()) do
+        HW.net.setState("pg", farmId)
+        HW.menu.push(farmId)
+    end
 end
 
 local function onHour(ctx)
@@ -277,6 +285,7 @@ local function onHour(ctx)
     end
     -- angenommen, aber noch nicht gestellt, und die Ernte laeuft (auch nach dem Laden)
     if HW.settings.isOn("P3") then PG.kulturMaschinenStellen("hinweis", true) end
+    for _, farmId in ipairs(hofIds()) do HW.net.setState("pg", farmId) end     -- nur bei Aenderung wird gesendet
 end
 
 local function onSave(xmlFile, key)
@@ -336,6 +345,13 @@ local function encodeState(farmId)
         local p8 = PG.hof(farmId).p8
         t.halt = #p8.halt
         t.offen = #p8.kaeufe
+        for _, a in ipairs(PG.aktive(farmId)) do
+            if a.prog.art == "kultur" and a.scheme.props.mit == "1" then
+                local geliefert, erfuellt = PG.kulturStandKauf(a.scheme)
+                t.masch = geliefert and 1 or 0
+                if erfuellt ~= nil then t.erf = erfuellt and 1 or 0 end
+            end
+        end
     end
     return HW.codec.encode(t)
 end

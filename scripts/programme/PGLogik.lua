@@ -560,6 +560,24 @@ function PG.klickHaken()
     end)
 end
 
+-- Stand der Leihmaschine der Kultur fuer die Rueckfrage: geliefert (true/false) und Auflage erfuellt (true/false,
+-- nil = noch nicht gezaehlt). Der Spieler-PC kennt beides nur aus dem mitgeschickten Zustand; nil = unbekannt.
+function PG.kulturStandKauf(scheme)
+    if HW.isServer() then
+        PG.fahrzeugeNachladen(scheme)
+        local run = PG.s.run[scheme.id]
+        local erfuellt = nil
+        if run ~= nil and run.ausgewertet then erfuellt = run.erfuellt == true end
+        return #(scheme.vehicles or {}) > 0, erfuellt
+    end
+    local c = PG.client ~= nil and PG.client[scheme.farmId] or nil
+    if c == nil then return nil, nil end
+    local geliefert, erfuellt = nil, nil
+    if c.masch ~= nil then geliefert = c.masch == 1 end
+    if c.erf ~= nil then erfuellt = c.erf == 1 end
+    return geliefert, erfuellt
+end
+
 -- Kaufoption (RedTape-Knopf "Aktion"): Text und Preis aus den Props, der Server entscheidet beim Bestaetigen
 function PG.kaufText(prog, scheme)
     local lp = tonumber(scheme.props.listenpreis)
@@ -574,7 +592,15 @@ function PG.kaufText(prog, scheme)
     elseif prog.art == "kultur" then
         local preis, geschenkt = PGR.p3Kaufpreis(lp, PG.cfg("P3", "kaufProzent"), PG.cfg("P3", "schenkungUnter"), HW.index())
         scheme:setProp("buyPrice", math.max(preis, basis))
-        return PG.T("hw_pg_kauf_frage_kultur", titel, PG.geld(preis), PG.geld(basis))
+        local geliefert, erfuellt = PG.kulturStandKauf(scheme)
+        if geliefert == false then return PG.T("hw_pg_kauf_frage_kultur_keine", titel) end
+        if erfuellt == true then
+            if geschenkt then return PG.T("hw_pg_kauf_frage_kultur_geschenk", titel) end
+            return PG.T("hw_pg_kauf_frage_kultur", titel, PG.geld(preis))
+        end
+        if erfuellt == false then return PG.T("hw_pg_kauf_frage_kultur_verfehlt", titel, PG.geld(basis)) end
+        if geschenkt then return PG.T("hw_pg_kauf_frage_kultur_warte_geschenk", titel, PG.geld(basis)) end
+        return PG.T("hw_pg_kauf_frage_kultur_warte", titel, PG.geld(basis), PG.geld(preis))
     end
     return PG.T("hw_pg_kauf_frage_test", titel, PG.geld(basis), rabatt)
 end
@@ -603,6 +629,14 @@ function PG.farmlands(farmId)
         end
     end
     return liste
+end
+
+-- Flaeche mit der Kultur, gemessen wie in der Dezember-Pruefung: die zwoelf Monate bis zum naechsten Dezember, soweit
+-- sie schon vorbei sind. RedTape schreibt die Frucht nur zum Monatswechsel fest.
+function PG.kulturFlaeche(farmId, kultur)
+    local jetzt = HW.month()
+    local dezember = jetzt + (12 - HW.monthOfYear()) % 12
+    return (PGR.flaecheMitFrucht(PG.farmlands(farmId), kultur, dezember - 11, jetzt))
 end
 
 function PG.grasNamen()
@@ -802,7 +836,8 @@ function PG.annehmenKultur(prog, scheme)
         end
     end
     HW.log("pg", string.format("Kulturpraemie angenommen: Hof %s, %s, %s", tostring(farmId), kultur, mit and "mit Maschine" or "ohne Maschine"))
-    PG.melde(farmId, "hinweis", "hw_pg_msg_kultur_angenommen", PG.kulturKey(kultur))
+    PG.melde(farmId, "hinweis", "hw_pg_msg_kultur_angenommen", PG.kulturKey(kultur), PGR.zahl(PG.cfg("P3", "minHa")),
+        PGR.komma(PG.kulturFlaeche(farmId, kultur)))
     return true
 end
 
@@ -828,8 +863,22 @@ function PG.kulturAufraeumen(scheme, run)
     scheme.spawnedVehicles = false
     run.gestellt = false
     run.platzMonat = HW.month()
+    run.platzTag = PG.spieltag()
     HW.log("pg", "Kultur-Maschine nicht geladen, neuer Versuch spaeter: Hof " .. tostring(scheme.farmId))
+    PG.meldeNichtGeliefert(scheme, run)
     return true
+end
+
+function PG.spieltag()
+    local env = g_currentMission ~= nil and g_currentMission.environment or {}
+    return env.currentMonotonicDay or env.currentDay or HW.month()
+end
+
+-- dieselbe Meldung bei vollem Shop und gescheitertem Laden, einmal im Monat
+function PG.meldeNichtGeliefert(scheme, run)
+    if run.platzGemeldet == HW.month() or not PG.ernteLaeuft(scheme.props.fruitType) then return end
+    run.platzGemeldet = HW.month()
+    PG.melde(scheme.farmId, "hinweis", "hw_pg_msg_kultur_kein_platz")
 end
 
 -- Die Maschine genau einmal stellen (Server)
@@ -851,11 +900,9 @@ function PG.kulturStellen(scheme, run, stufe)
         end
     end
     if not ok then
-        if run.platzGemeldet ~= HW.month() then
-            run.platzGemeldet = HW.month()
-            PG.melde(scheme.farmId, "hinweis", "hw_pg_msg_kultur_kein_platz")
-        end
+        PG.meldeNichtGeliefert(scheme, run)
         run.platzMonat = HW.month()
+        run.platzTag = PG.spieltag()
         return false
     end
     PG.melde(scheme.farmId, stufe, "hw_pg_msg_kultur_maschine", scheme.props.titel or "")
@@ -864,14 +911,15 @@ function PG.kulturStellen(scheme, run, stufe)
 end
 
 -- Monatsbeginn und jede Stunde (Server): Maschinen der Kultur-Wahl B kommen im ersten Erntemonat.
--- stuendlich: nach einem Fehlversuch erst im naechsten Monat wieder (im November gibt es keinen mehr)
+-- stuendlich: nach einem Fehlversuch erst im naechsten Monat wieder, im November (es gibt keinen mehr) am naechsten Tag
 function PG.kulturMaschinenStellen(stufe, stuendlich)
     for _, a in ipairs(PG.alleAktiven()) do
         local scheme, prog = a.scheme, a.prog
         if prog.art == "kultur" and scheme.props.mit == "1" then
             local run = PG.lauf(scheme, "kultur")
             PG.kulturAufraeumen(scheme, run)
-            local warten = stuendlich and run.platzMonat == HW.month() and HW.monthOfYear() < 11
+            local warten = stuendlich and run.platzMonat == HW.month()
+                and (HW.monthOfYear() < 11 or run.platzTag == PG.spieltag())
             if not warten and PG.ernteLaeuft(scheme.props.fruitType) then
                 PG.kulturStellen(scheme, run, stufe or "sammel")
             end
@@ -1091,7 +1139,8 @@ function PG.p8Gekauft(farmId, vehicle, preis)
     local liste = PG.hof(farmId).p8.kaeufe
     liste[#liste + 1] = { uid = uid, name = name, preis = preis, monat = HW.month() }
     while #liste > 6 do table.remove(liste, 1) end
-    PG.melde(farmId, "hinweis", "hw_pg_msg_p8_moeglich", name, { geld = PGR.p8Zuschuss(preis, PG.cfg("P8", "prozent"), PG.cfg("P8", "max"), HW.index()) })
+    PG.melde(farmId, "hinweis", "hw_pg_msg_p8_moeglich", name, { geld = PGR.p8Zuschuss(preis, PG.cfg("P8", "prozent"), PG.cfg("P8", "max"), HW.index()) },
+        { monat = HW.month() + PG.cfg("P8", "antragMonate") - 1 })
     return true
 end
 
