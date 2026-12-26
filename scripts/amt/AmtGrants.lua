@@ -650,7 +650,7 @@ function G.rows(farmId)
                 rows[#rows + 1] = pruefzeile(v.ok, "hw_amt_r_stand_verwarnung", { v.verwarnungen, v.mahnstufe })
                 rows[#rows + 1] = pruefzeile(e.ok, "hw_amt_r_stand_eigenanteil",
                     { { geld = math.max(0, math.floor(l.inp.konto or 0)) }, { geld = e.soll } })
-                if l.bestand then      -- nur fuer Antraege von vor der neuen Regel zaehlt noch die Feldflaeche
+                if l.bestand and not l.sicher then      -- nur fuer Antraege von vor der neuen Regel zaehlt noch die Feldflaeche
                     local f = row("hw_amt_r_stand_sicherha", { zehntel(l.alt[3].ist), zehntel(l.alt[3].soll) })
                     f.farbe = l.alt[3].ok and "gut" or "grau"
                     rows[#rows + 1] = f

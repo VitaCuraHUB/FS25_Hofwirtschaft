@@ -19,6 +19,14 @@ Bild) und auf dem Dedicated Server getestet; noch nicht mit zwei Spielern zuglei
 - **Menü:** eine Seite „Hofwirtschaft" im Spielmenü. Wenige Meldungen: je Monat eine Sammelmeldung, Fenster nur
   für Antworten auf eigene Anfragen und die letzte Warnung der Bank.
 
+## Neu in 1.4.0
+
+- **Bau-Zuschuss mit Aussicht:** Die Seite zeigt, wie gut die Chancen für Ställe, Silos und Hallen, Fabriken und andere Gebäude stehen. Es zählt, ob der Bau zum Betrieb passt (Tiere, eigene Felder, eigene Fabriken), wie lange der Hof dabei ist, wie viel eigenes Geld da ist und was die Bank von ihm hält. Pflicht sind nur noch keine offene Verwarnung oder Mahnung und ein Viertel eigenes Geld. Sagt das Amt nein, nennt es die Gründe und was hilft.
+- **Förderhöhe:** 25 bis 45 % der Bausumme. Anträge, die schon laufen, werden nie schlechter behandelt als vorher.
+- **Maschinen-Zuschuss:** 15 bis 25 %, mehr bei Maschinen, die zum Betrieb passen. Schon vorgemerkte Käufe behalten 20 %.
+- **Bank:** Höher stuft sie nur ein, wenn in den letzten gespielten Monaten Geld aus dem Betrieb kam. Winter und Monate ohne euch zählen nie dagegen, heruntergestuft wird dadurch niemand.
+- **Erinnerungen** nennen den Eurobetrag, um den es geht.
+
 ## Neu in 1.3.2
 
 - **Vor dem Schlafen:** Steht in diesem Monat noch etwas offen, fragt das Spiel vor dem Schlafen nach und nennt es. Dieselbe Liste steht oben in „Was steht an?“, auch mit den Fristen aus Auftragsketten und den Ställen aus ServerRules, wenn diese Mods dabei sind.
