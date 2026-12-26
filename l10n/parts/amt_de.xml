@@ -70,7 +70,9 @@
         <text name="hw_amt_r_nw_verwarnung_offen" text="Keine offenen Verwarnungen (du hast %s)"/>
         <text name="hw_amt_r_nw_eigenanteil" text="Eigenanteil: %s %% der Bausumme aus Konto und Kredit"/>
         <text name="hw_amt_r_laufend" text="Laufende Anträge"/>
-        <text name="hw_amt_r_belegt" text="Zurzeit läuft euer Antrag (siehe unten). Ein neuer geht erst, wenn das Amt darüber entschieden hat."/>
+        <text name="hw_amt_r_belegt_antrag" text="Zurzeit läuft euer Antrag (siehe unten). Ein neuer geht erst, wenn dieser abgelehnt, verfallen oder gebaut ist."/>
+        <text name="hw_amt_r_belegt_zusage" text="Euch ist ein Zuschuss zugesagt (siehe unten). Ein neuer Antrag geht erst nach dem Bau und einer Pause von 6 Monaten, oder wenn die Zusage verfällt."/>
+        <text name="hw_amt_r_belegt_pause" text="Nach einem geförderten Bau ist 6 Monate Pause. Danach geht wieder ein neuer Antrag."/>
         <text name="hw_amt_r_zusage" text="%s: Zusage über %s, gültig bis Ende %s - bis dahin bauen"/>
         <text name="hw_amt_r_nachfrist" text="%s: Nachfrist bis Ende %s - es fehlt"/>
         <text name="hw_amt_r_pruefung" text="%s: wird im %s geprüft"/>
@@ -200,7 +202,7 @@
         <text name="hw_amt_r_senkt" text="Sie senkt: frühere Zusagen"/>
         <text name="hw_amt_r_thema_tier" text="Ställe"/>
         <text name="hw_amt_r_thema_acker" text="Silos und Hallen"/>
-        <text name="hw_amt_r_thema_verarbeitung" text="Fabriken und Gewächshäuser"/>
+        <text name="hw_amt_r_thema_verarbeitung" text="Fabriken"/>
         <text name="hw_amt_r_thema_sonst" text="Andere Gebäude"/>
         <text name="hw_amt_r_etwa" text="%s, etwa %s %%"/>
         <text name="hw_amt_wort_sicher" text="sicher"/>
@@ -227,8 +229,8 @@
         <text name="hw_amt_dlg_pflicht" text="Achtung: Euer Konto reicht heute nicht für die Pflicht. %s müssen aus Konto und Kredit kommen."/>
         <text name="hw_amt_dlg_monat" text="Wann das Amt prüft, steht danach auf der Seite."/>
         <text name="hw_amt_dlg_gestellt" text="Antrag gestellt. Den Stand seht ihr unter Hofwirtschaft, Mein Hof, Bau-Zuschüsse."/>
-        <text name="hw_amt_dlg_laeuft" text="Es läuft schon ein Antrag (%s). Ein neuer geht erst, wenn das Amt darüber entschieden hat."/>
-        <text name="hw_amt_r_mindest" text="Zuschüsse gibt es ab einer Bausumme von"/>
-        <text name="hw_amt_r_wo" text="Beantragen: im Baumenü beim Gebäude auf „Zuschuss beantragen“. Es läuft immer nur ein Antrag."/>
+        <text name="hw_amt_dlg_laeuft" text="Es läuft schon ein Antrag (%s). Ein neuer geht erst, wenn dieser abgelehnt, verfallen oder gebaut ist."/>
+        <text name="hw_amt_r_mindest" text="Gefördert werden Hallen, Silos, Ställe, Fabriken, Wohnhäuser und Verkaufsstellen ab"/>
+        <text name="hw_amt_r_wo" text="Beantragen: im Baumenü beim Gebäude auf „Zuschuss beantragen“. Es geht immer nur ein Zuschuss nach dem anderen."/>
     </texts>
 </l10n>

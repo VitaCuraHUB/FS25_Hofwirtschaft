@@ -78,10 +78,30 @@ setup()
 RTG.grants.X = { id = "X", farmId = 1, status = 1, xmlFile = "stall.xml" }
 klick()
 T.eq(FRAGE, nil, "keine Rueckfrage")
-T.eq(INFO[1], "Es läuft schon ein Antrag (Grosser Schafstall). Ein neuer geht erst, wenn das Amt darüber entschieden hat.", "Hinweis")
+T.eq(INFO[1], "Es läuft schon ein Antrag (Grosser Schafstall). Ein neuer geht erst, wenn dieser abgelehnt, verfallen oder gebaut ist.", "Hinweis")
 
 -- A3 aus: RedTapes Klick bleibt
 setup()
 HW.settings.on["A3"] = false
 klick()
 T.eq(RTKLICK, 1, "A3 aus: RedTape wie vorher")
+
+-- Warum ist der Knopf gesperrt? Antrag, Zusage, Pause nach dem Bau (Pruefer-Fund 26.12.)
+do
+    local G = HW.amt.grants
+    local gs = G.system()
+    local st = G.statusIds()
+    local alt = gs.grants
+    local function grund(status, fertig)
+        gs.grants = { x = { id = "x", farmId = 1, status = status, completionMonth = fertig, price = 90000, xmlFile = "x.xml", assessmentMonth = 99 } }
+        return G.sperrGrund(1)
+    end
+    T.eq(grund(st.PENDING), "antrag", "offener Antrag sperrt")
+    T.eq(grund(st.APPROVED), "zusage", "Zusage sperrt")
+    T.eq(grund(st.COMPLETE, HW.month() - 2), "pause", "Pause nach dem Bau")
+    T.eq(grund(st.COMPLETE, HW.month() - 6), nil, "nach sechs Monaten frei")
+    T.eq(grund(st.REJECTED), nil, "abgelehnt: frei")
+    gs.grants = { x = { id = "x", farmId = 2, status = st.PENDING, price = 90000, xmlFile = "x.xml" } }
+    T.eq(G.sperrGrund(1), nil, "Antrag eines anderen Hofs sperrt nicht")
+    gs.grants = alt
+end

@@ -577,6 +577,30 @@ end
 
 local row = A.row
 
+-- Warum ist der Knopf im Baumenue gerade gesperrt? Wie RTGrantSystem:canFarmApplyForGrant (GrantSystem.lua:360-385):
+-- "antrag" (offen), "zusage" (zugesagt, noch nicht gebaut), "pause" (6 Monate nach dem gefoerderten Bau) oder nil
+function G.sperrGrund(farmId)
+    local grund = nil
+    pcall(function()
+        local st, monat = G.statusIds(), nil
+        pcall(function() monat = HW.access.env(HW.access.RT, "RedTape").getCumulativeMonth() end)
+        local pause = 6
+        pcall(function() pause = HW.access.env(HW.access.RT, "RTGrantSystem").COOLDOWN_PERIOD_MONTHS or 6 end)
+        for _, grant in pairs(G.system().grants) do
+            if grant.farmId == farmId then
+                if grant.status == st.PENDING then
+                    grund = "antrag"
+                elseif grant.status == st.APPROVED then
+                    grund = grund or "zusage"
+                elseif grant.status == st.COMPLETE and grant.completionMonth ~= nil and (monat or HW.month()) - grant.completionMonth < pause then
+                    grund = grund or "pause"
+                end
+            end
+        end
+    end)
+    return grund
+end
+
 function G.rows(farmId)
     local rows = {}
     if not HW.settings.isOn("A1") then
@@ -594,18 +618,12 @@ function G.rows(farmId)
     local mindest = G.mindestPreis()
     if mindest ~= nil then rows[#rows + 1] = row("hw_amt_r_mindest", {}, { geld = mindest }) end
     rows[#rows + 1] = row("hw_amt_r_wo")
-    -- RedTape sperrt den Knopf im Baumenue, solange ein Antrag dieses Hofs offen ist
-    pcall(function()
-        local offen = G.statusIds().PENDING
-        for _, grant in pairs(G.system().grants) do
-            if grant.farmId == farmId and grant.status == offen then
-                local r = row("hw_amt_r_belegt")
-                r.farbe = "warnung"
-                rows[#rows + 1] = r
-                break
-            end
-        end
-    end)
+    local grund = G.sperrGrund(farmId)
+    if grund ~= nil then
+        local r = row("hw_amt_r_belegt_" .. grund)
+        r.farbe = "warnung"
+        rows[#rows + 1] = r
+    end
 
     -- So entscheidet das Amt: Pflicht, sichere Zusage, Aussicht je Thema (Stand heute), Foerderhoehe
     local inp = G.gather(farmId, 0)

@@ -70,7 +70,9 @@
         <text name="hw_amt_r_nw_verwarnung_offen" text="No open warnings (you have %s)"/>
         <text name="hw_amt_r_nw_eigenanteil" text="Own share: %s %% of the construction cost from account and credit"/>
         <text name="hw_amt_r_laufend" text="Current applications"/>
-        <text name="hw_amt_r_belegt" text="Your application is running (see below). A new one is possible once the office has decided on it."/>
+        <text name="hw_amt_r_belegt_antrag" text="Your application is running (see below). A new one is possible once it has been rejected, has expired or has been built."/>
+        <text name="hw_amt_r_belegt_zusage" text="A grant has been approved for you (see below). A new application is possible after building and a break of 6 months, or when the approval expires."/>
+        <text name="hw_amt_r_belegt_pause" text="After a funded building there is a break of 6 months. Then you can apply again."/>
         <text name="hw_amt_r_zusage" text="%s: approved for %s, valid until the end of %s - build by then"/>
         <text name="hw_amt_r_nachfrist" text="%s: grace period until the end of %s - missing"/>
         <text name="hw_amt_r_pruefung" text="%s: will be assessed in %s"/>
@@ -200,7 +202,7 @@
         <text name="hw_amt_r_senkt" text="Lowers it: earlier grants"/>
         <text name="hw_amt_r_thema_tier" text="Stables"/>
         <text name="hw_amt_r_thema_acker" text="Silos and sheds"/>
-        <text name="hw_amt_r_thema_verarbeitung" text="Factories and greenhouses"/>
+        <text name="hw_amt_r_thema_verarbeitung" text="Factories"/>
         <text name="hw_amt_r_thema_sonst" text="Other buildings"/>
         <text name="hw_amt_r_etwa" text="%s, about %s %%"/>
         <text name="hw_amt_wort_sicher" text="certain"/>
@@ -227,8 +229,8 @@
         <text name="hw_amt_dlg_pflicht" text="Note: your account does not meet the requirement today. %s must come from account and credit."/>
         <text name="hw_amt_dlg_monat" text="When the office assesses it is shown on the page afterwards."/>
         <text name="hw_amt_dlg_gestellt" text="Application sent. You can follow it under Hofwirtschaft, My farm, Building grants."/>
-        <text name="hw_amt_dlg_laeuft" text="An application is already running (%s). A new one is possible once the office has decided."/>
-        <text name="hw_amt_r_mindest" text="Grants start at a building cost of"/>
-        <text name="hw_amt_r_wo" text="Apply: in the construction menu, choose the building and press the grant button. Only one application runs at a time."/>
+        <text name="hw_amt_dlg_laeuft" text="An application is already running (%s). A new one is possible once it has been rejected, has expired or has been built."/>
+        <text name="hw_amt_r_mindest" text="Halls, silos, stables, factories, houses and selling points are funded from"/>
+        <text name="hw_amt_r_wo" text="Apply: in the construction menu, choose the building and press the grant button. Only one grant after another."/>
     </texts>
 </l10n>
