@@ -71,7 +71,7 @@ local function reconcile(ctx)
     end
     -- Staende von Hoefen, die es nicht gibt (geloescht, Rundgang-Hof aus 0.4.x, ab-01)
     local fremd = {}
-    for _, map in ipairs({ S.vz, S.berater, S.hinweis }) do
+    for _, map in ipairs({ S.vz, S.berater, S.hinweis, S.bauHist }) do
         for farmId in pairs(map) do
             if not A.hofExistiert(farmId) then fremd[farmId] = true end
         end

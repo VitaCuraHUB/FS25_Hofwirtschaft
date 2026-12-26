@@ -68,6 +68,7 @@
         <text name="hw_pg_p4_bluehstreifen_bericht" text="Blühstreifen-Prämie"/>
         <text name="hw_pg_p8_zuschuss_name" text="Maschinen-Zuschuss"/>
         <text name="hw_pg_p8_zuschuss_beschr" text="Du hast eine Maschine gekauft? Das Amt beteiligt sich: %s Prozent des Kaufpreises, höchstens %s je Zuschuss, einmal im Jahr. Den Antrag stellst du hier, solange die Frist läuft."/>
+        <text name="hw_pg_p8_zuschuss_spanne" text="Du hast eine Maschine gekauft? Das Amt beteiligt sich: %s bis %s Prozent des Kaufpreises, je nach Betrieb und Gerät, höchstens %s, einmal im Jahr. Den Antrag stellst du hier, solange die Frist läuft."/>
         <text name="hw_pg_p9_tierwohl_name" text="Tierwohl-Prämie"/>
         <text name="hw_pg_p9_tierwohl_beschr" text="Wer seine Tiere gut hält, wird belohnt: Genug Stroh, volle Futtertröge, genug Platz und gute Leistung. Einmal annehmen, danach zahlt das Amt jedes Jahr im Dezember automatisch."/>
         <text name="hw_pg_p9_tierwohl_auflage" text="Auflage: Ein Monat zählt, wenn Tiere da waren und höchstens %s Stunden lang Stroh, Futter, Platz oder Leistung gefehlt haben."/>

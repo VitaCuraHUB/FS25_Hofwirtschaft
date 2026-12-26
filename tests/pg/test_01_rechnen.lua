@@ -117,6 +117,7 @@ b = R.p4Praemie({ 5 }, 800, 5, 1.1); T.eq(b, 4400, "P4: genau 5 ha mit Preisnive
 -- ------------------------------------------------------------------ P8
 T.eq(R.p8Zuschuss(100000, 20, 40000, 1), 20000, "P8 20 Prozent"); T.eq(R.p8Zuschuss(500000, 20, 40000, 1), 40000, "P8 hoechstens 40.000")
 T.eq(R.p8Zuschuss(500000, 20, 40000, 1.1), 44000, "P8-Deckel mit Preisniveau")
+T.eq(R.p8Prozent(false, 0), 15, "P8 mindestens 15 %"); T.eq(R.p8Prozent(true, 0.999), 25, "P8 hoechstens 25 %")
 T.eq(R.p8Rueckzahlung(20000, 24, 0), 20000, "Verkauf am ersten Tag: alles zurueck")
 T.eq(R.p8Rueckzahlung(20000, 24, 12), 10000, "nach 12 Monaten: die Haelfte")
 T.eq(R.p8Rueckzahlung(20000, 24, 24), 0, "nach 24 Monaten: nichts"); T.eq(R.p8Rueckzahlung(20000, 24, 30), 0, "danach nichts")

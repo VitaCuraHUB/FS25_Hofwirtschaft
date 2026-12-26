@@ -54,7 +54,7 @@ T.ok(find(rows, "hw_amt_r_ab_hw").kopf, "'Durch Hofwirtschaft' ist Ueberschrift"
 
 -- C6: Nachweise als Ueberschrift, Antragsfenster als Tabellenzeile; B8
 local g = HW.amt.grants.rows(1)
-T.ok(find(g, "hw_amt_r_nachweise").kopf, "Nachweise sind Ueberschrift")
+T.ok(find(g, "hw_amt_r_amt_kopf").kopf, "Nachweise sind Ueberschrift")
 local fenster = find(g, "hw_amt_r_fenster")
 T.ok(fenster ~= nil and type(fenster[2]) == "table", "Antragsfenster als Tabellenzeile")
 Stub.amt.mahn[1] = 0

@@ -36,7 +36,7 @@
         <text name="hw_amt_antrag_zu" text="Application not accepted: grants are only available in the application windows (February to March and August to September). The next window opens in %s. Nothing was charged."/>
         <text name="hw_amt_fenster_offen" text="The application window for building grants is open until the end of %s."/>
         <text name="hw_amt_fenster_zu" text="The application window for building grants closes at the end of %s. If you want to apply, do it now."/>
-        <text name="hw_amt_intro_a1" text="Building grants are only available in the application windows (February to March, August to September). Approvals expire after %s, and the office checks three proofs."/>
+        <text name="hw_amt_intro_a1" text="Building grants are only available in the application windows (February to March, August to September). Approvals expire after %s, and the office assesses every application."/>
         <text name="hw_amt_zusage" text="Grant for %s approved: %s. Valid until the end of %s - build by then or the approval expires."/>
         <text name="hw_amt_zusage_warnung" text="Your grant approval for %s expires unless you build by the end of %s."/>
         <text name="hw_amt_zusage_verfallen" text="The grant approval for %s has expired because it was not built in time. You can apply again in the next application window."/>
@@ -175,5 +175,48 @@
         <text name="hw_amt_offen_verfall_folge" text="otherwise the approval lapses"/>
         <text name="hw_amt_offen_nachfrist" text="Grant for %s: hand in the missing proof"/>
         <text name="hw_amt_offen_nachfrist_folge" text="otherwise the application is rejected"/>
+        <text name="hw_amt_abgelehnt_aussicht" text="Grant for %s rejected. The chance was about %s %%. %s The application fee is not refunded."/>
+        <text name="hw_amt_abgelehnt_aussicht_kurz" text="Grant for %s rejected. Reason in the menu."/>
+        <text name="hw_amt_antrag_aussicht" text="Application sent. Chance today: %s, about %s %%. Required: no warnings or reminders and %s from account and credit. The assessment uses the figures of that time."/>
+        <text name="hw_amt_antrag_aussicht_kurz" text="Application sent. Chance today: %s, about %s %%."/>
+        <text name="hw_amt_antrag_sicher" text="Application sent. As of today the grant is certain, as long as %s from account and credit are there and nothing is overdue."/>
+        <text name="hw_amt_antrag_sicher_kurz" text="Application sent. As of today: certain."/>
+        <text name="hw_amt_wort_sehrgut" text="very good"/>
+        <text name="hw_amt_wort_gut" text="good"/>
+        <text name="hw_amt_wort_offen" text="open"/>
+        <text name="hw_amt_wort_gering" text="low"/>
+        <text name="hw_amt_tipp_thema_tier" text="More animals on the farm make a stable application stronger."/>
+        <text name="hw_amt_tipp_thema_acker" text="More fields of your own make a silo or shed application stronger."/>
+        <text name="hw_amt_tipp_thema_verarbeitung" text="A factory of your own or more fields make such an application stronger."/>
+        <text name="hw_amt_tipp_thema_sonst" text="The office is more reluctant with buildings that have no clear link to the farm."/>
+        <text name="hw_amt_tipp_eigen" text="More money of your own in the account helps."/>
+        <text name="hw_amt_tipp_alter" text="A farm that has been running longer has it easier."/>
+        <text name="hw_amt_tipp_bank" text="A better standing with the bank helps."/>
+        <text name="hw_amt_tipp_frueher" text="You received a grant approval recently, which counts against you a little."/>
+        <text name="hw_amt_r_amt_kopf" text="How the office decides"/>
+        <text name="hw_amt_r_pflicht_eigen" text="Required: %s %% of the building cost from account and credit"/>
+        <text name="hw_amt_r_sicher" text="Certain: the requirement, plus %s %% from account and credit and %s ha of your own field area (you have %s ha)"/>
+        <text name="hw_amt_r_sonst" text="Otherwise the chance counts: topic, time in business, money, bank, earlier grants"/>
+        <text name="hw_amt_r_thema_tier" text="Stables"/>
+        <text name="hw_amt_r_thema_acker" text="Silos and sheds"/>
+        <text name="hw_amt_r_thema_verarbeitung" text="Factories and greenhouses"/>
+        <text name="hw_amt_r_thema_sonst" text="Other buildings"/>
+        <text name="hw_amt_r_etwa" text="%s, about %s %%"/>
+        <text name="hw_amt_r_wert_sicher" text="certain"/>
+        <text name="hw_amt_r_heute" text="Chances as of today, with full money of your own. The assessment month decides."/>
+        <text name="hw_amt_r_hoehe" text="Grant rate: %s to %s %% of the building cost"/>
+        <text name="hw_amt_r_aussicht" text="Chance today (the assessment month decides)"/>
+        <text name="hw_amt_r_bestand" text="Filed before the new rule: approved as soon as the requirements are met"/>
+        <text name="hw_amt_r_stand_sicherha" text="For a certain approval: own field area %s of %s ha"/>
+        <text name="hw_amt_r_teil_thema" text="Fits the farm"/>
+        <text name="hw_amt_r_teil_alter" text="Time in business"/>
+        <text name="hw_amt_r_teil_eigen" text="Own money"/>
+        <text name="hw_amt_r_teil_bank" text="Standing with the bank"/>
+        <text name="hw_amt_r_teil_frueher" text="Earlier grants"/>
+        <text name="hw_amt_teil_stark" text="strong"/>
+        <text name="hw_amt_teil_mittel" text="partly"/>
+        <text name="hw_amt_teil_schwach" text="little so far"/>
+        <text name="hw_amt_teil_abzug" text="count against you"/>
+        <text name="hw_amt_teil_keine" text="none"/>
     </texts>
 </l10n>

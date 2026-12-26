@@ -6,16 +6,17 @@
 HW.amt = HW.amt or {}
 local A = HW.amt
 
-A.S = { grants = {}, vz = {}, berater = {}, hinweis = {} }
+A.S = { grants = {}, vz = {}, berater = {}, hinweis = {}, bauHist = {} }
 local S = A.S
 
--- grants[grantId]  = { farm, nachfristBis (0 = keine), offen = {ids}, zusage (0 = keine), verfall, warnt = bool }
+-- grants[grantId]  = { farm, nachfristBis (0 = keine), offen = {ids}, zusage (0 = keine), verfall, warnt = bool, neu = bool (mit der Aussicht-Fassung gestellt) }
+-- bauHist[farm]    = { Monat einer Zusage, ... }
 -- vz[farm][steuerjahr] = { basis, rate, befreit, gezahlt = { [kalendermonat] = Euro }, summe, abgerechnet }
 -- berater[farm]    = { aktiv = bool, jahr = Kalenderjahr der Zahlung, gezahlt = Euro }
 -- hinweis[farm]    = { [schluessel] = Monat }  (merkt, welche Einblendung schon kam)
 
 function S.reset()
-    S.grants, S.vz, S.berater, S.hinweis = {}, {}, {}, {}
+    S.grants, S.vz, S.berater, S.hinweis, S.bauHist = {}, {}, {}, {}, {}
 end
 
 -- ------------------------------------------------------------------ Hilfen
@@ -84,7 +85,7 @@ end
 
 -- alles, was an einer Hofnummer haengt, entfernen (Hof geloescht, die Nummer wird neu vergeben)
 function A.hofVergessen(farmId)
-    S.vz[farmId], S.berater[farmId], S.hinweis[farmId] = nil, nil, nil
+    S.vz[farmId], S.berater[farmId], S.hinweis[farmId], S.bauHist[farmId] = nil, nil, nil, nil
     local weg = {}
     for id, g in pairs(S.grants) do
         if g.farm == farmId then weg[#weg + 1] = id end
@@ -235,7 +236,17 @@ function A.onSave(xmlFile, key)
         setXMLInt(xmlFile, k .. "#zusage", g.zusage or 0)
         setXMLInt(xmlFile, k .. "#verfall", g.verfall or 0)
         setXMLBool(xmlFile, k .. "#warnt", g.warnt == true)
+        if g.neu then setXMLBool(xmlFile, k .. "#neu", true) end
         i = i + 1
+    end
+    i = 0
+    for _, farm in ipairs(sortedKeys(S.bauHist)) do
+        for _, m in ipairs(S.bauHist[farm]) do
+            local k = string.format("%s.bauzusage(%d)", key, i)
+            setXMLInt(xmlFile, k .. "#farm", farm)
+            setXMLInt(xmlFile, k .. "#monat", m)
+            i = i + 1
+        end
     end
     i = 0
     for _, farm in ipairs(sortedKeys(S.vz)) do
@@ -292,7 +303,19 @@ function A.onLoad(xmlFile, key, version)
                 zusage = getXMLInt(xmlFile, k .. "#zusage") or 0,
                 verfall = getXMLInt(xmlFile, k .. "#verfall") or 0,
                 warnt = getXMLBool(xmlFile, k .. "#warnt") == true,
+                neu = getXMLBool(xmlFile, k .. "#neu") == true or nil,
             }
+        end
+        i = i + 1
+    end
+    i = 0
+    while true do
+        local k = string.format("%s.bauzusage(%d)", key, i)
+        if not hasXMLProperty(xmlFile, k) then break end
+        local farm, m = getXMLInt(xmlFile, k .. "#farm"), getXMLInt(xmlFile, k .. "#monat")
+        if farm ~= nil and m ~= nil then
+            S.bauHist[farm] = S.bauHist[farm] or {}
+            table.insert(S.bauHist[farm], m)
         end
         i = i + 1
     end

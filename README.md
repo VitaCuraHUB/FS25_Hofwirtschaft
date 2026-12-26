@@ -11,7 +11,8 @@ Bild) und auf dem Dedicated Server getestet; noch nicht mit zwei Spielern zuglei
   Einkaufen, Festgeld, Einstufung, Mahnungen mit Schonung abwesender Höfe und Verwertung als letzter Stufe.
 - **Startpakete:** Ein neu gegründeter Hof kann in den ersten 3 gespielten Monaten ein Paket wählen oder
   „Normal starten“ (nur Hofleiter, Reiter „Bank und Verträge“). Details unter „Neu in 1.1.0“.
-- **Amt:** Bau-Zuschüsse, Steuer-Vorauszahlungen, Steuerberater.
+- **Amt:** Bau-Zuschüsse mit Aussicht (Antragswesen und Gebäude-Zuschüsse stammen aus FS25_RedTape von Ozz,
+  die Mod bleibt unverändert), Steuer-Vorauszahlungen, Steuerberater.
 - **Richtlinien und Programme:** Fruchtvielfalt, Winterbedeckung, Hauptuntersuchung; Förderprogramme und
   Leihmaschinen aus dem Händlerbestand.
 - **Betrieb:** Helferlöhne, Versicherung gegen Schäden und echte Unwetter, Pacht, Preisniveau.
