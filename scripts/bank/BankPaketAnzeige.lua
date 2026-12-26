@@ -283,6 +283,15 @@ function D.wort(d, e, k, ist, soll)
     return "hw_bank_gr_w_gefahr"
 end
 
+-- Wort fuer die Seite: solange die Monate, die am Stichtag zaehlen, noch gar nicht begonnen haben, sagt "auf Kurs" nichts.
+-- (D.wort bleibt, wie es ist: daran haengt die Halbzeit-Belohnung.)
+function D.wortSeite(d, e, k, ist, soll)
+    if k.id == "einnahmen" and e.id == "stichtag" and e.s == "offen" and (e.nach or 0) - 12 >= d.aktiv and (e.nach or 0) > 12 then
+        return "hw_bank_gr_w_spaeter"
+    end
+    return D.wort(d, e, k, ist, soll)
+end
+
 local function etappeZeilen(zeilen, farmId, st, d, e)
     local rest = math.max(0, D.frist(e) - d.aktiv)
     local kopf = e.s == "nachfrist" and "hw_bank_gr_z_nachfrist"
@@ -294,7 +303,7 @@ local function etappeZeilen(zeilen, farmId, st, d, e)
         alle = alle and ok
         local text = "hw_bank_gr_k_" .. D.kritName(k)
         if e.s == "nachfrist" and k.rest ~= nil then text = { key = "hw_bank_gr_k_neu", "hw_bank_gr_k_" .. D.kritName(k) } end
-        zeilen[#zeilen + 1] = { text = text, w = { key = "hw_bank_gr_von", zahl(k, ist), zahl(k, soll), D.wort(d, e, k, ist, soll) } }
+        zeilen[#zeilen + 1] = { text = text, w = { key = "hw_bank_gr_von", zahl(k, ist), zahl(k, soll), D.wortSeite(d, e, k, ist, soll) } }
         zeilen[#zeilen + 1] = D.zaehlRegel(k)
         if e.id == "stichtag" and e.s ~= "nachfrist" then zeilen[#zeilen + 1] = D.fensterZeile(k, e.nach) end
         if k.id == "einnahmen" and e.s ~= "nachfrist" and d.aktiv < 12 then

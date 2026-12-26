@@ -303,13 +303,8 @@ function D.zukaufReparatur(farmId, st)
     end
     local jetzt, d, b = HW.month(), darlehenVon(st), st.bon
     for monat, betrag in pairs(ballen) do
-        if type(b) == "table" and type(b.kosten) == "table" and type(b.ware) == "table"
-            and (b.ware[monat] or 0) >= betrag - 1 and (b.kosten[monat] or 0) >= betrag - 1 then
-            b.kosten[monat] = math.max(0, b.kosten[monat] - betrag)
-            HW.log(B.ID, string.format("Hof %d: Ballen-Korrektur Monat %d: %d laufende Kosten weniger", farmId, monat, round(betrag)))
-        end
-        if d ~= nil and d.stand ~= "insolvent" and monat >= (d.start or jetzt) then
-            local ok = false
+        local ok, laeuft = false, d ~= nil and d.stand ~= "insolvent" and monat >= (d.start or jetzt)
+        if laeuft then
             if monat == jetzt then
                 ok = einmalAb(d.pm, "zukauf", betrag)
             elseif d.aktiv == jetzt - d.start then
@@ -328,6 +323,13 @@ function D.zukaufReparatur(farmId, st)
                 d.beste = math.max(d.beste or 0, D.einnahmen(d))
                 HW.log(B.ID, string.format("Hof %d: Ballen-Korrektur Monat %d: %d Zukauf weniger beim Startpaket", farmId, monat, round(betrag)))
             end
+        end
+        -- steht der Ballenkauf beim laufenden Startpaket nur einmal da, war dieser Stand schon berichtigt (Merker verloren, weil
+        -- dazwischen eine aeltere Fassung gespeichert hat): dann auch die Kosten in Ruhe lassen
+        if (ok or not laeuft) and type(b) == "table" and type(b.kosten) == "table" and type(b.ware) == "table"
+            and (b.ware[monat] or 0) >= betrag - 1 and (b.kosten[monat] or 0) >= betrag - 1 then
+            b.kosten[monat] = math.max(0, b.kosten[monat] - betrag)
+            HW.log(B.ID, string.format("Hof %d: Ballen-Korrektur Monat %d: %d laufende Kosten weniger", farmId, monat, round(betrag)))
         end
     end
 end

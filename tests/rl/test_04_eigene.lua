@@ -110,7 +110,7 @@ Stub.rl.farm(1).sprayHistory[5] = { FERTILIZER = 3000 }
 g_messageCenter:publish(MessageType.HOUR_CHANGED)
 g_messageCenter:publish(MessageType.HOUR_CHANGED)
 g_messageCenter:publish(MessageType.HOUR_CHANGED)
-T.eq(noteKeys("hw_rl_n_einstieg_acker"), 1, "Einstieg Acker gemeldet")
+T.eq(noteKeys("hw_rl_n_thema_acker"), 1, "Einstieg Acker gemeldet")
 Stub.nextMonth(7)
 T.eq(#events("points", 1, "R2"), 0, "erste Pruefung nach dem Einstieg: nur Hinweis, keine Punkte")
 Stub.nextMonth(12)

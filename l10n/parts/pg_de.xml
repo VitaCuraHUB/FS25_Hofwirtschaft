@@ -129,7 +129,8 @@
         <text name="hw_pg_msg_gekauft" text="%s gehört jetzt dir. Gekauft für %s."/>
         <text name="hw_pg_msg_geschenkt" text="%s ist ein Geschenk des Händlers – danke für die Mühe in der Ernte!"/>
         <text name="hw_pg_msg_kultur_des_jahres" text="Kultur des Jahres: %s. Mitmachen bei den Förderprogrammen, Leihmaschine wählen im Hofmanagement."/>
-        <text name="hw_pg_msg_kultur_angenommen" text="Du nimmst an der Kultur des Jahres teil: %s. Nötig sind %s ha auf eigenem Land, bisher %s ha. Gezählt wird im Dezember."/>
+        <text name="hw_pg_msg_kultur_angenommen" text="Du nimmst an der Kultur des Jahres teil: %s. Gezählt wird im Dezember."/>
+        <text name="hw_pg_msg_kultur_flaeche" text="Du nimmst an der Kultur des Jahres teil: %s. Nötig sind %s ha auf eigenem Land, bisher %s ha. Gezählt wird im Dezember."/>
         <text name="hw_pg_msg_kultur_ohne_maschine" text="Für diese Kultur gibt es gerade keine Leihmaschine. Du nimmst ohne Maschine teil (volle Prämie je Hektar)."/>
         <text name="hw_pg_msg_kultur_maschine" text="Deine Erntemaschine für die Kultur des Jahres steht am Shop: %s."/>
         <text name="hw_pg_msg_kultur_erfuellt" text="Kultur des Jahres %s: %s Hektar, Prämie %s"/>
@@ -139,7 +140,8 @@
         <text name="hw_pg_msg_tierwohl_ok" text="Tierwohl-Prämie (gute Monate: %s): %s"/>
         <text name="hw_pg_msg_tierwohl_nichts" text="Tierwohl-Prämie: In diesem Jahr kein einziger Monat ohne Mangel. Achte auf Stroh, Futter und Platz."/>
         <text name="hw_pg_msg_diesel_ok" text="Agrardiesel: Bei %s Dieselkosten gibt es %s zurück."/>
-        <text name="hw_pg_msg_p8_moeglich" text="%s gekauft: Zuschuss von %s möglich, Antrag bis Ende %s (Mein Hof). Nur ein Maschinen-Zuschuss im Jahr, nehmt den größten."/>
+        <text name="hw_pg_msg_p8_moeglich" text="%s gekauft: Zuschuss von %s möglich (Mein Hof, Maschinen-Zuschuss)."/>
+        <text name="hw_pg_msg_p8_moeglich_bis" text="%s gekauft: Zuschuss von %s möglich, Antrag bis Ende %s (Mein Hof). Nur ein Maschinen-Zuschuss im Jahr, nehmt den größten."/>
         <text name="hw_pg_msg_p8_aus" text="Der Maschinen-Zuschuss ist gerade abgeschaltet."/>
         <text name="hw_pg_msg_p8_jahr" text="In diesem Jahr hast du schon einen Maschinen-Zuschuss bekommen. Nächstes Jahr wieder."/>
         <text name="hw_pg_msg_p8_unbekannt" text="Für diese Maschine gibt es keinen Zuschuss-Antrag. Gilt nur für gekaufte Maschinen, nicht für Leihmaschinen."/>
@@ -194,12 +196,14 @@
         <text name="hw_pg_msg_kauf_geld_kurz" text="Zu wenig Geld für den Kauf (%s)."/>
         <text name="hw_pg_msg_kauf_sperre_kurz" text="Kauf gesperrt (%s). Frag den Admin."/>
         <text name="hw_pg_msg_kultur_des_jahres_kurz" text="Kultur des Jahres: %s. Jetzt mitmachen."/>
-        <text name="hw_pg_msg_kultur_angenommen_kurz" text="Kultur %s: nötig %s ha, bisher %s ha."/>
+        <text name="hw_pg_msg_kultur_angenommen_kurz" text="Kultur des Jahres angenommen: %s."/>
+        <text name="hw_pg_msg_kultur_flaeche_kurz" text="Kultur %s: nötig %s ha, bisher %s ha."/>
         <text name="hw_pg_msg_kultur_ohne_maschine_kurz" text="Keine Leihmaschine für diese Kultur: volle Prämie."/>
         <text name="hw_pg_msg_kultur_maschine_kurz" text="Deine Erntemaschine steht am Shop: %s."/>
         <text name="hw_pg_msg_tierwohl_nichts_kurz" text="Tierwohl-Prämie: dieses Jahr kein Monat ohne Mangel."/>
         <text name="hw_pg_msg_bluehstreifen_nichts_kurz" text="Blühstreifen: dieses Jahr keine Prämie."/>
-        <text name="hw_pg_msg_p8_moeglich_kurz" text="%s: Zuschuss %s bis Ende %s."/>
+        <text name="hw_pg_msg_p8_moeglich_kurz" text="%s: Zuschuss %s möglich."/>
+        <text name="hw_pg_msg_p8_moeglich_bis_kurz" text="%s: Zuschuss %s bis Ende %s."/>
         <text name="hw_pg_msg_p8_jahr_kurz" text="Dieses Jahr gab es schon einen Maschinen-Zuschuss."/>
         <text name="hw_pg_msg_p8_unbekannt_kurz" text="Für diese Maschine gibt es keinen Zuschuss."/>
         <text name="hw_pg_msg_p8_deckel_kurz" text="Prämien-Obergrenze für dieses Jahr erreicht."/>

@@ -91,11 +91,16 @@
         <text name="hw_rl_rep_r6_bestanden" text="Inspection"/>
         <text name="hw_rl_rep_r6_bestanden_text" text="passed, all machines in order"/>
         <text name="hw_rl_und_weitere" text="and %s more"/>
-        <text name="hw_rl_n_einstieg_tiere" text="You keep animals now. What counts: %s. In full from %s, more under My farm."/>
-        <text name="hw_rl_n_einstieg_mist" text="There is manure on your farm now. What counts: %s. In full from %s, more under My farm."/>
-        <text name="hw_rl_n_einstieg_acker" text="You farm arable land now. What counts: %s. In full from %s, more under My farm."/>
-        <text name="hw_rl_n_einstieg_wald" text="You work forest now. What counts: %s. In full from %s, more under My farm."/>
-        <text name="hw_rl_n_einstieg_maschinen" text="Your machines now need checking: %s. In full from %s, more under My farm."/>
+        <text name="hw_rl_n_einstieg_tiere" text="You keep animals now: policies no. %s apply fully from %s."/>
+        <text name="hw_rl_n_thema_tiere" text="You keep animals now. What counts: %s. In full from %s, more under My farm."/>
+        <text name="hw_rl_n_einstieg_mist" text="There is manure on your farm now: policy no. %s applies fully from %s."/>
+        <text name="hw_rl_n_thema_mist" text="There is manure on your farm now. What counts: %s. In full from %s, more under My farm."/>
+        <text name="hw_rl_n_einstieg_acker" text="You farm arable land now: policies no. %s apply fully from %s."/>
+        <text name="hw_rl_n_thema_acker" text="You farm arable land now. What counts: %s. In full from %s, more under My farm."/>
+        <text name="hw_rl_n_einstieg_wald" text="You work forest now: policy no. %s applies fully from %s."/>
+        <text name="hw_rl_n_thema_wald" text="You work forest now. What counts: %s. In full from %s, more under My farm."/>
+        <text name="hw_rl_n_einstieg_maschinen" text="Your machines now fall under the inspection: policy no. %s applies fully from %s."/>
+        <text name="hw_rl_n_thema_maschinen" text="Your machines now need checking: %s. In full from %s, more under My farm."/>
         <text name="hw_rl_n_r2_achtung" text="Fertiliser limit: %s percent of the allowed mineral fertiliser used."/>
         <text name="hw_rl_n_r4_vor" text="Winter cover warning: still bare: %s, deadline %s (%s)."/>
         <text name="hw_rl_n_r6_vor" text="Inspection warning: %s damaged too heavily, repair by %s (%s)."/>

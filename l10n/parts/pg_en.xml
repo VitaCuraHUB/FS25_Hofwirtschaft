@@ -129,7 +129,8 @@
         <text name="hw_pg_msg_gekauft" text="%s is yours now. Bought for %s."/>
         <text name="hw_pg_msg_geschenkt" text="%s is a gift from the dealer - thanks for the harvest effort!"/>
         <text name="hw_pg_msg_kultur_des_jahres" text="Crop of the year: %s. Join under programmes, choose a loan machine in farm management."/>
-        <text name="hw_pg_msg_kultur_angenommen" text="You take part in the crop of the year: %s. You need %s ha on your own land, so far %s ha. Counted in December."/>
+        <text name="hw_pg_msg_kultur_angenommen" text="You take part in the crop of the year: %s. Counted in December."/>
+        <text name="hw_pg_msg_kultur_flaeche" text="You take part in the crop of the year: %s. You need %s ha on your own land, so far %s ha. Counted in December."/>
         <text name="hw_pg_msg_kultur_ohne_maschine" text="There is no loan machine for this crop right now. You take part without a machine (full premium per hectare)."/>
         <text name="hw_pg_msg_kultur_maschine" text="Your harvest machine for the crop of the year is waiting at the shop: %s."/>
         <text name="hw_pg_msg_kultur_erfuellt" text="Crop of the year %s: %s hectares, premium %s"/>
@@ -139,7 +140,8 @@
         <text name="hw_pg_msg_tierwohl_ok" text="Animal welfare premium (good months: %s): %s"/>
         <text name="hw_pg_msg_tierwohl_nichts" text="Animal welfare premium: not a single month without a shortfall this year. Watch straw, feed and space."/>
         <text name="hw_pg_msg_diesel_ok" text="Agricultural diesel: for %s diesel costs you get %s back."/>
-        <text name="hw_pg_msg_p8_moeglich" text="%s bought: a grant of %s is possible, apply by the end of %s (My farm). Only one machinery grant a year, take the biggest."/>
+        <text name="hw_pg_msg_p8_moeglich" text="%s bought: a machinery grant of %s is possible (My farm, Machinery grant)."/>
+        <text name="hw_pg_msg_p8_moeglich_bis" text="%s bought: a grant of %s is possible, apply by the end of %s (My farm). Only one machinery grant a year, take the biggest."/>
         <text name="hw_pg_msg_p8_aus" text="The machinery grant is switched off at the moment."/>
         <text name="hw_pg_msg_p8_jahr" text="You already received a machinery grant this year. Next year again."/>
         <text name="hw_pg_msg_p8_unbekannt" text="There is no grant application for this machine. Only for bought machines, not loan machines."/>
@@ -194,12 +196,14 @@
         <text name="hw_pg_msg_kauf_geld_kurz" text="Not enough money for the purchase (%s)."/>
         <text name="hw_pg_msg_kauf_sperre_kurz" text="Purchase blocked (%s). Ask the admin."/>
         <text name="hw_pg_msg_kultur_des_jahres_kurz" text="Crop of the year: %s. Join now."/>
-        <text name="hw_pg_msg_kultur_angenommen_kurz" text="Crop %s: need %s ha, so far %s ha."/>
+        <text name="hw_pg_msg_kultur_angenommen_kurz" text="Crop of the year accepted: %s."/>
+        <text name="hw_pg_msg_kultur_flaeche_kurz" text="Crop %s: need %s ha, so far %s ha."/>
         <text name="hw_pg_msg_kultur_ohne_maschine_kurz" text="No loan machine for this crop: full premium."/>
         <text name="hw_pg_msg_kultur_maschine_kurz" text="Your harvester is at the shop: %s."/>
         <text name="hw_pg_msg_tierwohl_nichts_kurz" text="Animal welfare: no month without shortage this year."/>
         <text name="hw_pg_msg_bluehstreifen_nichts_kurz" text="Flower strips: no premium this year."/>
-        <text name="hw_pg_msg_p8_moeglich_kurz" text="%s: grant %s until end of %s."/>
+        <text name="hw_pg_msg_p8_moeglich_kurz" text="%s: grant of %s possible."/>
+        <text name="hw_pg_msg_p8_moeglich_bis_kurz" text="%s: grant %s until end of %s."/>
         <text name="hw_pg_msg_p8_jahr_kurz" text="You already got a machine grant this year."/>
         <text name="hw_pg_msg_p8_unbekannt_kurz" text="There is no grant for this machine."/>
         <text name="hw_pg_msg_p8_deckel_kurz" text="Premium cap for this year reached."/>

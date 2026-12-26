@@ -75,7 +75,7 @@ local NAMEN = {
     hw_amt_zusage_warnung = { 1 },
     hw_pg_msg_geschenkt = { 1 }, hw_pg_msg_gekauft = { 1 }, hw_pg_msg_angenommen = { 1 }, hw_pg_msg_abholung = { 1 },
     hw_pg_msg_auflage_einfuehrung = { 1 }, hw_pg_msg_auflage_gebuehr = { 1 }, hw_pg_msg_kultur_maschine = { 1 },
-    hw_pg_msg_p8_moeglich = { 1 }, hw_pg_msg_p8_bewilligt = { 1 }, hw_pg_msg_p8_rueckzahlung = { 1 },
+    hw_pg_msg_p8_moeglich = { 1 }, hw_pg_msg_p8_moeglich_bis = { 1 }, hw_pg_msg_p8_bewilligt = { 1 }, hw_pg_msg_p8_rueckzahlung = { 1 },
     hw_rl_n_geschont = { 1 }, hw_rl_n_bussgeld = { 1 }, hw_rl_n_verwarnung = { 1 }, hw_rl_n_r4_vor = { 2 }, hw_rl_n_r6_vor = { 2 },
     hw_rl_n_r6_verwarnt = { 2 },
     hw_core_einfuehrung = { 2 },

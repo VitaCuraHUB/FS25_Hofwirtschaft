@@ -102,7 +102,7 @@ neu()
 HW.vehicles.fireBought(1, fahrzeug("klein"), 3000)
 T.eq(#PG.hof(1).p8.kaeufe, 0, "unter 5.000 kein Anspruch")
 HW.vehicles.fireBought(1, fahrzeug("vx", "Traktor X"), 100000)
-T.eq(#PG.hof(1).p8.kaeufe, 1, "Kauf wird vorgemerkt"); T.ok(hat("hinweis:hw_pg_msg_p8_moeglich"), "Hinweis: Zuschuss moeglich")
+T.eq(#PG.hof(1).p8.kaeufe, 1, "Kauf wird vorgemerkt"); T.ok(hat("hinweis:hw_pg_msg_p8_moeglich_bis"), "Hinweis: Zuschuss moeglich")
 local rows = HW.menu.collect(1)
 local zeile = false
 local aktion = nil

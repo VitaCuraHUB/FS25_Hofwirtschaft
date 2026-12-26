@@ -25,7 +25,7 @@ Stub.rl.addStall(1, 10)
 hours(3)
 T.eq(#notes, 1, "Tierkauf: genau eine Meldung")
 T.eq(notes[1].stufe, "still", "Einstieg steht nur unter Meldungen, keine Einblendung")
-T.eq(notes[1].key, "hw_rl_n_einstieg_tiere", "Meldung Einstieg Tiere")
+T.eq(notes[1].key, "hw_rl_n_thema_tiere", "Meldung Einstieg Tiere")
 T.eq(notes[1].args[1].key, "hw_rl_stich_liste_3", "hoechstens drei Stichworte")
 T.eq(HW.menu.cell(notes[1].args[1]), "Stroh, Güllelager, Futter", "Stichworte statt Nummern")
 T.ok(string.find(HW.menu.cell({ key = notes[1].key, HW.menu.cell(notes[1].args[1]), "Juni" }), "mehr unter Mein Hof", 1, true) ~= nil, "Verweis")
@@ -97,7 +97,7 @@ hours(3)
 Stub.rl.farm(1).currentManureLevel = 100
 hours(3)
 local manure
-for _, n in ipairs(notes) do if n.key == "hw_rl_n_einstieg_mist" then manure = n end end
+for _, n in ipairs(notes) do if n.key == "hw_rl_n_thema_mist" then manure = n end end
 T.ok(manure ~= nil, "Mist auf dem Hof: Einstiegsmeldung")
 T.eq(HW.menu.cell(manure.args[1]), "Mist ausbringen", "Meldung nennt das Stichwort")
 Stub.nextMonth(2)     -- Maerz -> Mai (Monat 5): Richtlinien aktiv seit April, Mai ist erste Pruefung

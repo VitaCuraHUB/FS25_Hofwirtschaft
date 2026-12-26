@@ -652,7 +652,8 @@ local function standEintrag(farmId, data, jetzt)
         end
         if zahl > 1 then e.rows[#e.rows + 1] = { c1 = T("hw_core_due_summe"), c2 = "", c3 = betragText(summe), betrag = true } end
         for _, d in ipairs(nachMonat[m]) do
-            if (d.betrag or 0) == 0 then
+            -- Fristen dieses Monats stehen schon oben unter "Vor dem Schlafen erledigen"
+            if (d.betrag or 0) == 0 and not (m == naechst and d.offen ~= nil) then
                 e.rows[#e.rows + 1] = { c1 = U.dueText(d), c2 = "", c3 = T("hw_core_due_termin"), betrag = true, farbe = "grau" }
             end
         end

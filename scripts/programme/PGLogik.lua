@@ -593,7 +593,9 @@ function PG.kaufText(prog, scheme)
         local preis, geschenkt = PGR.p3Kaufpreis(lp, PG.cfg("P3", "kaufProzent"), PG.cfg("P3", "schenkungUnter"), HW.index())
         scheme:setProp("buyPrice", math.max(preis, basis))
         local geliefert, erfuellt = PG.kulturStandKauf(scheme)
-        if geliefert == false then return PG.T("hw_pg_kauf_frage_kultur_keine", titel) end
+        -- nur der Server weiss sicher, ob sie da ist (der Zustand am Spieler-PC kann eine Spielstunde alt sein). Ist nichts da,
+        -- lehnt er beim Bestaetigen ab und bucht nichts.
+        if geliefert == false and HW.isServer() then return PG.T("hw_pg_kauf_frage_kultur_keine", titel) end
         if erfuellt == true then
             if geschenkt then return PG.T("hw_pg_kauf_frage_kultur_geschenk", titel) end
             return PG.T("hw_pg_kauf_frage_kultur", titel, PG.geld(preis))
@@ -836,7 +838,7 @@ function PG.annehmenKultur(prog, scheme)
         end
     end
     HW.log("pg", string.format("Kulturpraemie angenommen: Hof %s, %s, %s", tostring(farmId), kultur, mit and "mit Maschine" or "ohne Maschine"))
-    PG.melde(farmId, "hinweis", "hw_pg_msg_kultur_angenommen", PG.kulturKey(kultur), PGR.zahl(PG.cfg("P3", "minHa")),
+    PG.melde(farmId, "hinweis", "hw_pg_msg_kultur_flaeche", PG.kulturKey(kultur), PGR.zahl(PG.cfg("P3", "minHa")),
         PGR.komma(PG.kulturFlaeche(farmId, kultur)))
     return true
 end
@@ -1139,7 +1141,7 @@ function PG.p8Gekauft(farmId, vehicle, preis)
     local liste = PG.hof(farmId).p8.kaeufe
     liste[#liste + 1] = { uid = uid, name = name, preis = preis, monat = HW.month() }
     while #liste > 6 do table.remove(liste, 1) end
-    PG.melde(farmId, "hinweis", "hw_pg_msg_p8_moeglich", name, { geld = PGR.p8Zuschuss(preis, PG.cfg("P8", "prozent"), PG.cfg("P8", "max"), HW.index()) },
+    PG.melde(farmId, "hinweis", "hw_pg_msg_p8_moeglich_bis", name, { geld = PGR.p8Zuschuss(preis, PG.cfg("P8", "prozent"), PG.cfg("P8", "max"), HW.index()) },
         { monat = HW.month() + PG.cfg("P8", "antragMonate") - 1 })
     return true
 end

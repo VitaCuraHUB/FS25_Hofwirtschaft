@@ -66,7 +66,7 @@ T.ok(r ~= nil and r.farbe == "warnung", "Menue: Flaeche mit Warnung")
 T.ok(string.find(HW.menu.cell(r[2]), "1,0 von 2,5 ha", 1, true) ~= nil, HW.menu.cell(r[2]))
 local args
 local orig = HW.notify
-HW.notify = function(farmId, stufe, key, ...) if key == "hw_pg_msg_kultur_angenommen" then args = { ... } end return orig(farmId, stufe, key, ...) end
+HW.notify = function(farmId, stufe, key, ...) if key == "hw_pg_msg_kultur_flaeche" then args = { ... } end return orig(farmId, stufe, key, ...) end
 local sch = Stub.pgAnnehmen(offer, 1)
 T.eq(args[2], "2,5", "noetig"); T.eq(args[3], "1,0", "hat")
 

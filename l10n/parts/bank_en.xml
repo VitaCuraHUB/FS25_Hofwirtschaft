@@ -497,11 +497,12 @@
         <text name="hw_bank_gr_z_pruefung_noch" text="Interim check: %d months left"/>
         <text name="hw_bank_gr_w_geschafft" text="done"/>
         <text name="hw_bank_gr_w_kurs" text="on track"/>
+        <text name="hw_bank_gr_w_spaeter" text="does not count yet"/>
         <text name="hw_bank_gr_w_knapp" text="close"/>
         <text name="hw_bank_gr_w_gefahr" text="at risk"/>
         <text name="hw_bank_gr_w_nicht" text="not done"/>
         <text name="hw_bank_gr_z_bisher" text="Income"/>
-        <text name="hw_bank_gr_bisher" text="%s so far in %d months"/>
+        <text name="hw_bank_gr_bisher" text="so far %s, months counted: %d"/>
         <text name="hw_bank_gr_z_tempo" text="At your pace by the deadline"/>
         <text name="hw_bank_gr_etwa" text="about %s"/>
         <text name="hw_bank_gr_z_heute" text="If today were the deadline"/>

@@ -28,6 +28,13 @@ local u = { id = "einnahmen" }
 T.eq(D.wort({ aktiv = 3 }, e, u, 25, 100), "hw_bank_gr_w_kurs", "Einnahmen hochgerechnet")
 T.eq(D.wort({ aktiv = 3 }, e, u, 20, 100), "hw_bank_gr_w_knapp", "80 Prozent")
 T.eq(D.wort({ aktiv = 3 }, e, u, 10, 100), "hw_bank_gr_w_gefahr", "zu wenig")
+-- auf der Seite: im Aufbaujahr zaehlen die Einnahmen am Stichtag noch nicht
+local e2 = { id = "stichtag", s = "offen", nach = 24 }
+T.eq(D.wortSeite({ aktiv = 1 }, e2, u, 60, 100), "hw_bank_gr_w_spaeter", "Monat 1 von 24")
+T.eq(D.wortSeite({ aktiv = 12 }, e2, u, 60, 100), "hw_bank_gr_w_spaeter", "Monat 12 von 24")
+T.eq(D.wortSeite({ aktiv = 13 }, e2, u, 60, 100), D.wort({ aktiv = 13 }, e2, u, 60, 100), "ab Monat 13 wie immer")
+T.eq(D.wortSeite({ aktiv = 1 }, e2, m, 5, 100), D.wort({ aktiv = 1 }, e2, m, 5, 100), "andere Ziele wie immer")
+T.eq(D.wortSeite({ aktiv = 3 }, { id = "stichtag", s = "offen", nach = 12 }, u, 25, 100), "hw_bank_gr_w_kurs", "Paket mit 12 Monaten wie immer")
 
 -- ------------------------------------------------------------------ Angebot: alle Teile des Vertrags
 setup()

@@ -230,8 +230,12 @@ local function melden(farmId, stufe, key, ...)
 end
 
 -- Einstieg in einen Betriebszweig: Hinweis mit Monat
-local EINSTIEG_KEY = { tiere = "hw_rl_n_einstieg_tiere", mist = "hw_rl_n_einstieg_mist", acker = "hw_rl_n_einstieg_acker",
-    wald = "hw_rl_n_einstieg_wald", maschinen = "hw_rl_n_einstieg_maschinen" }
+-- Bis 1.3.1 hiess die Meldung hw_rl_n_einstieg_* (mit Nummern). Diese Texte bleiben: gespeicherte Hinweise laufender
+-- Spielstaende zeigen auf sie, mit ihren alten Werten.
+RL.ALTE_MELDUNGEN = { "hw_rl_n_einstieg_tiere", "hw_rl_n_einstieg_mist", "hw_rl_n_einstieg_acker", "hw_rl_n_einstieg_wald",
+    "hw_rl_n_einstieg_maschinen" }
+local EINSTIEG_KEY = { tiere = "hw_rl_n_thema_tiere", mist = "hw_rl_n_thema_mist", acker = "hw_rl_n_thema_acker",
+    wald = "hw_rl_n_thema_wald", maschinen = "hw_rl_n_thema_maschinen" }
 
 -- statt Nummern hoechstens drei Stichworte in Alltagssprache (Stelle = Nummer der Richtlinie); der Rest steht unter "Mein Hof"
 local STICHWORT = { "hw_rl_stich_1", "hw_rl_stich_2", "hw_rl_stich_3", "hw_rl_stich_4", "hw_rl_stich_5",

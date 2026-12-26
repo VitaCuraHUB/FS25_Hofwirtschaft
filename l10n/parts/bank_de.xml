@@ -497,11 +497,12 @@
         <text name="hw_bank_gr_z_pruefung_noch" text="Zwischenprüfung: noch %d Monate"/>
         <text name="hw_bank_gr_w_geschafft" text="geschafft"/>
         <text name="hw_bank_gr_w_kurs" text="auf Kurs"/>
+        <text name="hw_bank_gr_w_spaeter" text="zählt noch nicht"/>
         <text name="hw_bank_gr_w_knapp" text="knapp"/>
         <text name="hw_bank_gr_w_gefahr" text="in Gefahr"/>
         <text name="hw_bank_gr_w_nicht" text="nicht geschafft"/>
         <text name="hw_bank_gr_z_bisher" text="Einnahmen"/>
-        <text name="hw_bank_gr_bisher" text="bisher %s in %d Monaten"/>
+        <text name="hw_bank_gr_bisher" text="bisher %s, gezählte Monate: %d"/>
         <text name="hw_bank_gr_z_tempo" text="Bei eurem Tempo am Stichtag"/>
         <text name="hw_bank_gr_etwa" text="etwa %s"/>
         <text name="hw_bank_gr_z_heute" text="Wäre heute Stichtag"/>
