@@ -286,6 +286,7 @@ local function createFrame()
 
     -- erst waehlen, dann die Rueckfrage (sie nennt die Wahl und die Folge), dann senden
     function cls:hwRun(a)
+        if a ~= nil and a.lokal ~= nil then a.lokal() return end      -- nur am eigenen PC: andere Seite oeffnen
         if a == nil or a.action == nil then return end
         if a.aus ~= nil then
             InfoDialog.show(T("hw_core_knopf_aus", a.titel, a.aus))

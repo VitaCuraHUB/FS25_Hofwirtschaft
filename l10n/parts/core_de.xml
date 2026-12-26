@@ -278,5 +278,10 @@
         <text name="hw_core_offen_titel" text="Vor dem Schlafen"/>
         <text name="hw_core_offen_frage" text="Trotzdem schlafen?"/>
         <text name="hw_core_offen_meldung" text="Bei dir ist noch etwas offen (%d): Hofwirtschaft, Übersicht."/>
+        <text name="hw_core_e_stand_tun_text" text="Oben steht, was diesen Monat noch verfällt, darunter, was sonst zu tun ist und was als Nächstes abgebucht wird. Ein Spieltag ist ein Monat. Schlaft ihr, beginnt der nächste, und zwar für alle auf dem Server."/>
+        <text name="hw_core_tun_block" text="Außerdem könnt ihr"/>
+        <text name="hw_core_tun_mehr" text="und %d weitere: Unser Hof, Zu tun"/>
+        <text name="hw_core_btn_auftragsbuch" text="Auftragsbuch öffnen"/>
+        <text name="hw_core_btn_unserhof" text="Unser Hof öffnen"/>
     </texts>
 </l10n>

@@ -278,5 +278,10 @@
         <text name="hw_core_offen_titel" text="Before sleeping"/>
         <text name="hw_core_offen_frage" text="Sleep anyway?"/>
         <text name="hw_core_offen_meldung" text="You still have open items (%d): Farm economy, Overview."/>
+        <text name="hw_core_e_stand_tun_text" text="At the top is what still expires this month, below it what else there is to do and what will be charged next. One game day is one month. When you sleep, the next one begins, for everyone on the server."/>
+        <text name="hw_core_tun_block" text="You can also"/>
+        <text name="hw_core_tun_mehr" text="and %d more: Our Farm, To do"/>
+        <text name="hw_core_btn_auftragsbuch" text="Open contract book"/>
+        <text name="hw_core_btn_unserhof" text="Open Our Farm"/>
     </texts>
 </l10n>
