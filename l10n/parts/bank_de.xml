@@ -417,6 +417,18 @@
         <text name="hw_bank_gr_nachfrist" text="Fast geschafft: %d Monate mehr Zeit."/>
         <text name="hw_bank_gr_verfehlt" text="Versprechen verfehlt. Die Folgen stehen in der Bankpost."/>
         <text name="hw_bank_gr_s_erinnerung" text="Startpaket: noch %d Monate. Den Stand seht ihr im Reiter Startpaket."/>
+        <text name="hw_bank_gr_post_erinnerung_geld" text="Halbzeit beim Versprechen: noch %d gespielte Monate. Stand: %d %%. Wird es verfehlt, verlangt die Bank etwa %s im Monat."/>
+        <text name="hw_bank_gr_post_erinnerung_geld_kurz" text="Halbzeit: noch %d Monate, Stand %d %%. Verfehlt: etwa %s im Monat."/>
+        <text name="hw_bank_gr_post_sechs_geld" text="Noch %d Monate. Was Ihnen gehören soll, müssen Sie spätestens 3 Monate vor dem Ende haben. Wird es verfehlt, verlangt die Bank etwa %s im Monat."/>
+        <text name="hw_bank_gr_post_sechs_geld_kurz" text="Noch %d Monate. Verfehlt: etwa %s im Monat."/>
+        <text name="hw_bank_gr_post_drei_geld" text="Noch %d Monate: bald schaut die Bank hin. Wird es verfehlt, verlangt sie etwa %s im Monat. Jetzt können Sie noch etwas tun."/>
+        <text name="hw_bank_gr_post_drei_geld_kurz" text="Noch %d Monate. Verfehlt: etwa %s im Monat."/>
+        <text name="hw_bank_gr_s_erinnerung_geld" text="Startpaket: noch %d Monate. Verfehlt kostet es etwa %s im Monat. Den Stand seht ihr im Reiter Startpaket."/>
+        <text name="hw_bank_gr_s_erinnerung_geld_kurz" text="Startpaket: noch %d Monate. Verfehlt: etwa %s im Monat."/>
+        <text name="hw_bank_gr_post_nachfrist_geld" text="Fast! Sie haben noch %d Monate. Wird es dann verfehlt, verlangt die Bank etwa %s im Monat."/>
+        <text name="hw_bank_gr_post_nachfrist_geld_kurz" text="Fast! Noch %d Monate. Verfehlt: etwa %s im Monat."/>
+        <text name="hw_bank_gr_nachfrist_geld" text="Fast geschafft: %d Monate mehr Zeit. Wird es dann verfehlt, verlangt die Bank etwa %s im Monat."/>
+        <text name="hw_bank_gr_nachfrist_geld_kurz" text="Fast: %d Monate mehr. Verfehlt: etwa %s im Monat."/>
         <text name="hw_bank_gr_dannkein" text="%s Achtung: Danach gibt es für euren Hof kein Startpaket mehr."/>
         <text name="hw_bank_gr_s_willkommen" text="Neuer Hof: Die Bank bietet euch ein Startpaket an. Ihr findet es unter Hofwirtschaft, Startpaket."/>
         <text name="hw_bank_gr_s_wahl" text="Startpaket: noch %d Monate wählbar (Hofwirtschaft, Startpaket)."/>

@@ -318,8 +318,14 @@ local function nachfristBeginn(farmId, st, d, e)
         end
     end
     e.s, e.q = "nachfrist", {}
-    B.post.brief(farmId, st, { key = "hw_bank_gr_post_nachfrist", e.nachfrist.monate })
-    HW.notify(farmId, "fenster", "hw_bank_gr_nachfrist", e.nachfrist.monate)
+    local teuer = D.verfehltMonat(st, d, e)
+    if teuer > 0 then
+        B.post.brief(farmId, st, { key = "hw_bank_gr_post_nachfrist_geld", e.nachfrist.monate, { geld = teuer } })
+        HW.notify(farmId, "fenster", "hw_bank_gr_nachfrist_geld", e.nachfrist.monate, { geld = teuer })
+    else
+        B.post.brief(farmId, st, { key = "hw_bank_gr_post_nachfrist", e.nachfrist.monate })
+        HW.notify(farmId, "fenster", "hw_bank_gr_nachfrist", e.nachfrist.monate)
+    end
 end
 
 -- Halbzeit: alle Versprechen geschafft oder auf Kurs (dieselben Woerter wie auf der Seite)
@@ -384,8 +390,16 @@ local function etappe(farmId, st, d, e, aktiv, jetzt)
             local brief = { key = "hw_bank_gr_post_erinnerung", rest, tief }
             if drei then brief = { key = "hw_bank_gr_post_drei", rest }
             elseif sechs then brief = { key = "hw_bank_gr_post_sechs", rest } end
-            B.post.brief(farmId, st, brief)
-            HW.sammel(farmId, "hw_bank_gr_s_erinnerung", rest)
+            local teuer = D.verfehltMonat(st, d, e)
+            if teuer > 0 then       -- eigene Texte mit Betrag: alte Briefe behalten ihren alten Schluessel
+                brief.key = brief.key .. "_geld"
+                brief[#brief + 1] = { geld = teuer }
+                B.post.brief(farmId, st, brief)
+                HW.sammel(farmId, "hw_bank_gr_s_erinnerung_geld", rest, { geld = teuer })
+            else
+                B.post.brief(farmId, st, brief)
+                HW.sammel(farmId, "hw_bank_gr_s_erinnerung", rest)
+            end
         end
         if halb then halbzeitBelohnung(farmId, st, d, e) end
     end

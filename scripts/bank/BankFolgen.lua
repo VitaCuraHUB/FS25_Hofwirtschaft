@@ -20,6 +20,39 @@ local function zumRest(farmId, st, f, grund)
     if f.rest <= 0 then schliessen(farmId, st, f, grund) else D.neueRate(f) end
 end
 
+-- Raten der Folgen: dieselben Rechnungen fuer das Buchen und fuer die Vorwarnungen
+local function strafRate(d, x)
+    local hoehe, raten = D.strafHoehe(d, x), math.max(1, x.raten or 1)
+    return math.ceil(hoehe / raten), hoehe, raten
+end
+
+-- feste Rate aus dem besten Jahr, damit Lagern oder Umleiten danach nichts mehr bringt
+local function zusatzRate(d, x)
+    local rate = round(math.max(0, (d.beste or 0) / 12 - (x.freibetrag or 0)) * (x.prozent or 0) / 100)
+    return rate, math.max(1, x.monate or 1)
+end
+
+local function planRate(f, x, zins100)
+    local teil = round((f.rest - (f.rueck or 0)) * x.anteil / 100)
+    if teil <= 0 then return 0, 0, 0 end
+    local monate = math.max(1, x.monate or 12)
+    return Q.rate(teil, zins100 / 100, monate), teil, monate
+end
+
+-- Was ein Verfehlen am Stichtag an Raten im Monat verlangt (Strafe, Rueckzahlplan, Zusatzrate), nach heutigem Stand,
+-- auf 100 gerundet. 0 = keine Raten.
+function D.verfehltMonat(st, d, e)
+    local f = D.vertrag(st, d.fz)
+    local summe, zins100 = 0, f ~= nil and f.zins100 or 0
+    for _, x in ipairs(e.verfehlt or {}) do
+        if x.art == "strafe" then summe = summe + strafRate(d, x)
+        elseif x.art == "zins" then zins100 = math.max(0, zins100 + round(x.plus * 100))
+        elseif x.art == "rueckzahlplan" and f ~= nil then summe = summe + planRate(f, x, zins100)
+        elseif x.art == "zusatzrate" then summe = summe + zusatzRate(d, x) end
+    end
+    return round(summe / 100) * 100
+end
+
 -- art -> fn(farmId, st, d, f (Darlehen, kann nil sein), x (Folge aus der Kopie))
 D.FOLGEN = {
     schuldErlass = function(farmId, st, _, f, x)
@@ -31,9 +64,8 @@ D.FOLGEN = {
         zumRest(farmId, st, f, "Rest erlassen")
     end,
     strafe = function(farmId, st, d, _, x)
-        local hoehe, raten = D.strafHoehe(d, x), math.max(1, x.raten or 1)
+        local rate, hoehe, raten = strafRate(d, x)
         if hoehe <= 0 then return end
-        local rate = math.ceil(hoehe / raten)
         local s = D.neuerVertrag(st, 2, HW.menu.text("hw_bank_gr_strafe_name"), hoehe, 0, rate, raten, 0, "", "")
         s.plan, s.zinsOffen = 1, hoehe
         B.post.brief(farmId, st, { key = "hw_bank_gr_post_strafe", { geld = hoehe }, { geld = rate }, raten })
@@ -43,10 +75,8 @@ D.FOLGEN = {
         f.zins100 = math.max(0, f.zins100 + round(x.plus * 100))
         D.neueRate(f)
     end,
-    -- feste Rate aus dem besten Jahr, damit Lagern oder Umleiten danach nichts mehr bringt
     zusatzrate = function(farmId, st, d, _, x)
-        local rate = round(math.max(0, (d.beste or 0) / 12 - (x.freibetrag or 0)) * (x.prozent or 0) / 100)
-        local monate = math.max(1, x.monate or 1)
+        local rate, monate = zusatzRate(d, x)
         if rate <= 0 then return end
         local s = D.neuerVertrag(st, 2, HW.menu.text("hw_bank_gr_zusatz_name"), rate * monate, 0, rate, monate, 0, "", "")
         s.plan, s.zinsOffen = 1, rate * monate
@@ -56,10 +86,8 @@ D.FOLGEN = {
     -- ein Anteil der Restschuld wird in festen Raten zurueckverlangt
     rueckzahlplan = function(farmId, st, _, f, x)
         if f == nil then return end
-        local teil = round((f.rest - (f.rueck or 0)) * x.anteil / 100)
+        local rate, teil, monate = planRate(f, x, f.zins100)
         if teil <= 0 then return end
-        local monate = math.max(1, x.monate or 12)
-        local rate = Q.rate(teil, f.zins100 / 100, monate)
         local s = D.neuerVertrag(st, 3, HW.menu.text("hw_bank_gr_plan_name"), teil, f.zins100, rate, monate, 0, f.wer, f.werId)
         s.plan = 1
         f.rest = f.rest - teil

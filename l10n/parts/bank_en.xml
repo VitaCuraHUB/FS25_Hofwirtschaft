@@ -417,6 +417,18 @@
         <text name="hw_bank_gr_nachfrist" text="Almost there: %d more months."/>
         <text name="hw_bank_gr_verfehlt" text="Promise missed. See the bank mail for what follows."/>
         <text name="hw_bank_gr_s_erinnerung" text="Start package: %d months left. See the Start package tab."/>
+        <text name="hw_bank_gr_post_erinnerung_geld" text="Halftime for your promise: %d played months left. You are at %d %%. If you miss it, the bank will ask about %s a month."/>
+        <text name="hw_bank_gr_post_erinnerung_geld_kurz" text="Halftime: %d months left, at %d %%. If missed: about %s a month."/>
+        <text name="hw_bank_gr_post_sechs_geld" text="%d months left. What is meant to be yours must be yours at least 3 months before the end. If you miss it, the bank will ask about %s a month."/>
+        <text name="hw_bank_gr_post_sechs_geld_kurz" text="%d months left. If missed: about %s a month."/>
+        <text name="hw_bank_gr_post_drei_geld" text="%d months left: the bank will look soon. If you miss it, it will ask about %s a month. You can still act now."/>
+        <text name="hw_bank_gr_post_drei_geld_kurz" text="%d months left. If missed: about %s a month."/>
+        <text name="hw_bank_gr_s_erinnerung_geld" text="Start package: %d months left. Missing it costs about %s a month. See the Start package tab."/>
+        <text name="hw_bank_gr_s_erinnerung_geld_kurz" text="Start package: %d months left. If missed: about %s a month."/>
+        <text name="hw_bank_gr_post_nachfrist_geld" text="Almost! You have %d more months. If you still miss it, the bank will ask about %s a month."/>
+        <text name="hw_bank_gr_post_nachfrist_geld_kurz" text="Almost! %d more months. If missed: about %s a month."/>
+        <text name="hw_bank_gr_nachfrist_geld" text="Almost there: %d more months. If you still miss it, the bank will ask about %s a month."/>
+        <text name="hw_bank_gr_nachfrist_geld_kurz" text="Almost: %d more months. If missed: about %s a month."/>
         <text name="hw_bank_gr_dannkein" text="%s Careful: after this your farm can no longer choose a start package."/>
         <text name="hw_bank_gr_s_willkommen" text="New farm: the bank offers you a start package. You find it under Farm Economy, Start package."/>
         <text name="hw_bank_gr_s_wahl" text="Start package: %d more months to choose (Farm Economy, Start package)."/>
