@@ -56,6 +56,17 @@ do
     -- A4 drittes kleines Geschaeft im selben Jahr
     r = pruefe{ preis = 10000, pct = 50, monate = 36, stufe = 1, n = 50, H = H, umsatz = 0, vertraege = { a2, a3 }, auswegZahl = 2 }
     ist(r, "nein", nil, nil, "A4: drittes kleines Geschaeft im Jahr wird abgelehnt"); T.eq(r.gruende[1], "ausweg", "A4: Grund 'schon entgegengekommen'")
+    -- Halbzeit-Belohnung: mit laufender Maschine gilt "a.zweites" auch dann, wenn die Zahl im Jahr erreicht ist
+    r = pruefe{ preis = 10000, pct = 50, monate = 36, stufe = 1, n = 50, H = H, umsatz = 0, vertraege = { a2, a3 }, auswegZahl = 2,
+        maschinen = 1, zweites = true }
+    T.ok(r.art == "zusage" and r.zweites == true, "Belohnung trotz zwei kleiner Geschaefte (ist " .. r.art .. ")")
+    r = pruefe{ preis = 10000, pct = 30, monate = 36, stufe = 1, n = 50, H = H, umsatz = 0, vertraege = { a2, a3 }, auswegZahl = 2,
+        maschinen = 1, zweites = true }
+    T.ok(r.art == "gegen" and r.pct == 50, "Belohnung: zu wenig angezahlt -> Gegenangebot (ist " .. r.art .. ")")
+    -- ohne laufende Maschine bleibt die Sperre auch mit der Belohnung
+    r = pruefe{ preis = 10000, pct = 50, monate = 36, stufe = 1, n = 50, H = H, umsatz = 0, vertraege = { a2, a3 }, auswegZahl = 2,
+        maschinen = 0, zweites = true }
+    ist(r, "nein", nil, nil, "ohne laufende Maschine: Zahl im Jahr gilt"); T.eq(r.gruende[1], "ausweg", "Grund")
     -- unter dem Mindestkredit
     r = pruefe{ preis = 4000, pct = 50, monate = 36, stufe = 1, n = 50, H = H, umsatz = 0 }
     ist(r, "nein", nil, nil, "A: Kredit unter 2.500 lohnt nicht"); T.eq(r.gruende[1], "min", "A: Grund Mindestkredit")

@@ -580,7 +580,10 @@ function Q.pruefe(a, p)
         return w.pct >= p.auswegAnzahlung and w.betrag >= p.fzMin and w.betrag <= p.auswegKreditMax and (a.mahnStufe or 0) <= 1
             and w.monate <= lzMax and wertReicht(w)
     end
-    if alsAusweg(v) and (a.auswegZahl or 0) < p.auswegJahr then return antwort("zusage", v, { ausweg = true, zweites = nurKlein }) end
+    -- nurKlein gibt es nur mit der Halbzeit-Belohnung: ihr Brief verspricht das zweite Geraet, deshalb gilt dafuer die
+    -- Zahl der kleinen Geschaefte im Jahr nicht
+    local auswegFrei = nurKlein or (a.auswegZahl or 0) < p.auswegJahr
+    if alsAusweg(v) and auswegFrei then return antwort("zusage", v, { ausweg = true, zweites = nurKlein }) end
 
     -- Gegenangebot suchen: erst mehr Anzahlung bei der gewaehlten Laufzeit, dann die laengste erlaubte Laufzeit
     local treffer = nil
@@ -625,7 +628,7 @@ function Q.pruefe(a, p)
         local basis = math.max(a.pct, p.auswegAnzahlung)
         local w = monate ~= nil and basis <= 100 and vertrag(basis, monate) or nil
         if w ~= nil and w.betrag >= p.fzMin and (a.mahnStufe or 0) <= 1 then
-            local frei = (a.auswegZahl or 0) < p.auswegJahr
+            local frei = auswegFrei
             if w.betrag <= p.auswegKreditMax and not wertReicht(w) then
                 -- zu wenig Verkaufswert: zuerst mit mehr Anzahlung versuchen, sonst deutlich ablehnen
                 local mehr = nil
