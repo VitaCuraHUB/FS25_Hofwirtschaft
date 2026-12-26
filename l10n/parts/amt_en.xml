@@ -166,5 +166,9 @@
         <text name="hw_amt_vz_erstattet_kurz" text="Tax: %s prepaid, bill %s. Refunded: %s."/>
         <text name="hw_amt_vz_verrechnet_kurz" text="Tax: %s offset, rest charged: %s."/>
         <text name="hw_amt_vz_abbau_erstattet_kurz" text="Tax prepayments refunded: %s."/>
+        <text name="hw_amt_offen_verfall" text="Building grant for %s: build now"/>
+        <text name="hw_amt_offen_verfall_folge" text="otherwise the approval lapses"/>
+        <text name="hw_amt_offen_nachfrist" text="Grant for %s: hand in the missing proof"/>
+        <text name="hw_amt_offen_nachfrist_folge" text="otherwise the application is rejected"/>
     </texts>
 </l10n>

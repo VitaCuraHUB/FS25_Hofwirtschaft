@@ -148,6 +148,7 @@ function A.onStartMission()
     end
     HW.console.register()
     HWMenuFrame.install()
+    HW.offen.install()
     HW.shop.install()
     HW.vehicles.installSellConfirm()
     if g_messageCenter ~= nil and MessageType ~= nil and MessageType.PLAYER_FARM_CHANGED ~= nil then
@@ -178,6 +179,7 @@ function A:update(dt)
     HW.settings.update(dt)
     HW.net.update(dt)
     HW.monthRun.update(dt)
+    HW.offen.update(dt)
     if HW.vehicles.update ~= nil then HW.vehicles.update(dt) end
     -- einmal je Minute (echte Zeit) duerfen Module auf dem Server etwas nachziehen: Callback onMinute()
     if HW.isServer() and HW.state() == "normal" then

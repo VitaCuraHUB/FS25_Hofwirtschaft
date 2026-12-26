@@ -463,9 +463,13 @@ function G.due(farmId)
         local s = S.grants[id]
         if grant.farmId == farmId and s ~= nil then
             if grant.status == st.APPROVED and (s.verfall or 0) > 0 then
-                list[#list + 1] = { monat = s.verfall - 1, text = { key = "hw_amt_due_verfall", A.storeName(grant.xmlFile) }, betrag = 0 }
+                list[#list + 1] = { monat = s.verfall - 1, text = { key = "hw_amt_due_verfall", A.storeName(grant.xmlFile) }, betrag = 0,
+                    offen = A.scharf("A1") and { bis = s.verfall - 1, text = { key = "hw_amt_offen_verfall", A.storeName(grant.xmlFile) },
+                        folge = "hw_amt_offen_verfall_folge", ort = "hw_core_offen_ort_hof" } or nil }
             elseif grant.status == st.PENDING and (s.nachfristBis or 0) > 0 then
-                list[#list + 1] = { monat = s.nachfristBis - 1, text = { key = "hw_amt_due_nachfrist", A.storeName(grant.xmlFile) }, betrag = 0 }
+                list[#list + 1] = { monat = s.nachfristBis - 1, text = { key = "hw_amt_due_nachfrist", A.storeName(grant.xmlFile) }, betrag = 0,
+                    offen = { bis = s.nachfristBis - 1, text = { key = "hw_amt_offen_nachfrist", A.storeName(grant.xmlFile) },
+                        folge = "hw_amt_offen_nachfrist_folge", ort = "hw_core_offen_ort_hof" } }
             end
         end
     end

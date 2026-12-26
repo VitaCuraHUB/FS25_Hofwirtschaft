@@ -104,6 +104,22 @@ for _, d in ipairs(due) do keys[#keys + 1] = d.monat .. ":" .. d.text end
 T.eq(#due, 4, "Faelligkeiten: R2, R3, R4, R6 (" .. table.concat(keys, "; ") .. ")")
 T.eq(due[1].monat, 7, "Faelligkeiten sortiert: Juli zuerst")
 T.eq(HW.due.collect(2)[1], nil, "Hof ohne Acker und Fahrzeuge hat keine Faelligkeit")
+local echt = HW.rl.zeilenFuer
+local n = HW.month() + 1
+local zeile = { name = "hw_rl_r4_name", status = "achtung", drohtPunkte = -20, droht = 0 }
+HW.rl.zeilenFuer = function() return { zeile } end
+local function markiert()
+    local rows = { { monat = n, text = HW.rl.t("hw_rl_due_r4") }, { monat = n + 1, text = HW.rl.t("hw_rl_due_r4") } }
+    HW.rl.offenMarkieren(1, rows, n - 1)
+    T.eq(rows[2].offen, nil, "spaetere Pruefung: nichts")
+    return rows[1].offen
+end
+T.ok(markiert() ~= nil, "Pruefung beim naechsten Wechsel und Verstoss: offen")
+zeile.drohtPunkte = 0
+T.eq(markiert(), nil, "nur nahe an der Grenze: nichts")
+zeile.drohtPunkte, zeile.hinweis = -20, true
+T.eq(markiert(), nil, "Schonfrist: nichts")
+HW.rl.zeilenFuer = echt
 
 -- ---- Baustein aus: Leerlauf, IDs bleiben
 setup()

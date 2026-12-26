@@ -133,7 +133,7 @@ local function encode(modulId, farmId)
         for _, n in ipairs(HW.noteStore.farms[farmId] or {}) do
             notes[#notes + 1] = { monat = n.monat, key = n.key, args = n.args, gelesen = n.gelesen, wichtig = n.wichtig }
         end
-        return HW.codec.encode({ plan = HW.plan.choices[farmId] or {}, notes = notes })
+        return HW.codec.encode({ plan = HW.plan.choices[farmId] or {}, notes = notes, offen = HW.offen.stand(farmId) })
     end
     local def = HW.modules[modulId]
     if def == nil or type(def.encodeState) ~= "function" then return nil end
@@ -151,6 +151,7 @@ local function apply(modulId, farmId, text)
         if not HW.isServer() then
             HW.plan.choices[farmId] = data.plan
             HW.noteStore.client[farmId] = data.notes
+            HW.offen.client[farmId] = data.offen
         end
         HW.menu.changed()
         return true
@@ -209,6 +210,7 @@ function N.onJoin(connection)
     N.lastRequest[connection] = nil
     N.pendingJoin[connection] = { t = 0, bis = HW.noteStore.nr }
     N.answerRequest(connection, {})
+    HW.offen.bald()
 end
 
 -- ------------------------------------------------------------------ Server: wer hat was gesehen, Hofwechsel
@@ -253,6 +255,7 @@ function N.pushFarm(connection)
     end
     N.setState("hof", farmId)
     HW.menu.push(farmId)
+    HW.offen.senden(farmId)
     if N.pendingJoin[connection] == nil then N.pendingJoin[connection] = { t = 0, bis = HW.noteStore.nr } end
     return true
 end
@@ -417,6 +420,7 @@ function N.runAction(modulId, name, args, farmId, isAdmin, connection)
                 return false
             end
         end
+        if name == "menu" and echterHof(farmId) then HW.offen.senden(farmId) end     -- die Seite ist offen: frisch rechnen
         return HW.console.run(name, args, farmId, isAdmin, connection)
     end
     if HW.state() ~= "normal" or HW.modules[modulId] == nil or not HW.isModuleOn(modulId) then return false end
@@ -427,6 +431,7 @@ function N.runAction(modulId, name, args, farmId, isAdmin, connection)
     end
     if name == "test" and not HW.isTestVersion() then return false end
     local ok, res = HW.call(modulId, "onAction", farmId, name, args, isAdmin, connection)
+    HW.offen.bald()
     return ok and res ~= false
 end
 

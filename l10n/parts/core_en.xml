@@ -268,5 +268,15 @@
         <!-- WUNSCH 1.2.0: die Wunschmaschine -->
         <text name="hw_core_fin_btn_wunsch" text="Save as dream machine"/>
         <text name="hw_core_fin_ist_wunsch" text="Is your dream machine"/>
+        <text name="hw_core_offen_block" text="To do before sleeping"/>
+        <text name="hw_core_offen_nichts" text="Nothing left open this month."/>
+        <text name="hw_core_offen_mehr" text="and %d more"/>
+        <text name="hw_core_offen_konto" text="Not enough money for the debits (%s missing)"/>
+        <text name="hw_core_offen_konto_folge" text="otherwise your account goes into the red"/>
+        <text name="hw_core_offen_ort_uebersicht" text="Farm economy, Overview"/>
+        <text name="hw_core_offen_ort_hof" text="Farm economy, My farm"/>
+        <text name="hw_core_offen_titel" text="Before sleeping"/>
+        <text name="hw_core_offen_frage" text="Sleep anyway?"/>
+        <text name="hw_core_offen_meldung" text="You still have open items (%d): Farm economy, Overview."/>
     </texts>
 </l10n>

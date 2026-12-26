@@ -319,6 +319,28 @@ function RL.pushAlle()
     for _, farmId in ipairs(D.hoefe()) do RL.pushHof(farmId) end
 end
 
+-- Winterbedeckung und Hauptuntersuchung: wird beim naechsten Monatswechsel geprueft und wuerde jetzt etwas kosten
+local OFFEN = {
+    hw_rl_due_r4 = { name = "hw_rl_r4_name", text = "hw_rl_offen_r4", folge = "hw_rl_offen_r4_folge" },
+    hw_rl_due_r6 = { name = "hw_rl_r6_name", text = "hw_rl_offen_r6", folge = "hw_rl_offen_r6_folge" },
+}
+function RL.offenMarkieren(farmId, rows, jetzt)
+    local zeilen = nil
+    for _, row in ipairs(rows) do
+        for key, o in pairs(OFFEN) do
+            if row.monat == jetzt + 1 and row.text == RL.t(key) then
+                zeilen = zeilen or RL.zeilenFuer(farmId)
+                for _, z in ipairs(zeilen) do
+                    if z.name == o.name and z.status == "achtung" and not z.hinweis
+                        and ((z.droht or 0) > 0 or (z.drohtPunkte or 0) < 0) then
+                        row.offen = { bis = jetzt, text = o.text, folge = o.folge, ort = "hw_core_offen_ort_hof" }
+                    end
+                end
+            end
+        end
+    end
+end
+
 -- ------------------------------------------------------------------ Berichte (Zeilen der RedTape-Berichtstabelle)
 
 local function bericht(a, b, c) return { cell1 = tostring(a or ""), cell2 = tostring(b or ""), cell3 = tostring(c or "") } end
@@ -768,6 +790,7 @@ function RL.menueAnmelden()
             eintrag("R4", "hw_rl_due_r4", s.R4.pruefmonat)
         end
         if C.zweigGilt("maschinen", m, s) then eintrag("R6", "hw_rl_due_r6", s.R6.pruefmonat) end
+        pcall(RL.offenMarkieren, farmId, rows, jetzt)
         return rows
     end)
 end

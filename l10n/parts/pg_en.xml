@@ -226,5 +226,9 @@
         <text name="hw_pg_menu_masch_spaet" text="will not come this year"/>
         <text name="hw_pg_msg_kultur_kein_platz" text="The harvest machine could not be placed at the shop. Make room there, it will be tried again."/>
         <text name="hw_pg_msg_kultur_kein_platz_kurz" text="Harvester not delivered: make room at the shop."/>
+        <text name="hw_pg_offen_zuschuss" text="Apply for the machine grant for %s (%s)"/>
+        <text name="hw_pg_offen_zuschuss_folge" text="otherwise it lapses; only one grant a year"/>
+        <text name="hw_pg_offen_auflage" text="Test machine %s: %s operating hours still to do"/>
+        <text name="hw_pg_offen_auflage_folge" text="otherwise there is a rental fee"/>
     </texts>
 </l10n>

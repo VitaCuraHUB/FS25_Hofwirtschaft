@@ -268,5 +268,15 @@
         <!-- WUNSCH 1.2.0: die Wunschmaschine -->
         <text name="hw_core_fin_btn_wunsch" text="Als Wunschmaschine merken"/>
         <text name="hw_core_fin_ist_wunsch" text="Ist eure Wunschmaschine"/>
+        <text name="hw_core_offen_block" text="Vor dem Schlafen erledigen"/>
+        <text name="hw_core_offen_nichts" text="In diesem Monat ist nichts mehr offen."/>
+        <text name="hw_core_offen_mehr" text="und %d weitere"/>
+        <text name="hw_core_offen_konto" text="Konto reicht nicht für die Abbuchungen (es fehlen %s)"/>
+        <text name="hw_core_offen_konto_folge" text="sonst geht das Konto ins Minus"/>
+        <text name="hw_core_offen_ort_uebersicht" text="Hofwirtschaft, Übersicht"/>
+        <text name="hw_core_offen_ort_hof" text="Hofwirtschaft, Mein Hof"/>
+        <text name="hw_core_offen_titel" text="Vor dem Schlafen"/>
+        <text name="hw_core_offen_frage" text="Trotzdem schlafen?"/>
+        <text name="hw_core_offen_meldung" text="Bei dir ist noch etwas offen (%d): Hofwirtschaft, Übersicht."/>
     </texts>
 </l10n>

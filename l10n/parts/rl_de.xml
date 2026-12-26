@@ -149,5 +149,9 @@
         <text name="hw_rl_n_r6_verwarnt_kurz" text="Hauptuntersuchung: Verwarnung für %s, bitte reparieren."/>
         <text name="hw_rl_n_geschont_kurz" text="Verwarnung statt Bußgeld (%s)."/>
         <text name="hw_rl_n_verwarnung_kurz" text="Verwarnung: %s."/>
+        <text name="hw_rl_offen_r4" text="Bodenbedeckung im Winter: zu viel Acker liegt nackt"/>
+        <text name="hw_rl_offen_r4_folge" text="Prüfung beim Monatswechsel"/>
+        <text name="hw_rl_offen_r6" text="Maschinen-TÜV: beschädigte Maschinen reparieren"/>
+        <text name="hw_rl_offen_r6_folge" text="Prüfung beim Monatswechsel"/>
     </texts>
 </l10n>

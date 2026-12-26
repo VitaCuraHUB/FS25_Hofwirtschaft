@@ -46,6 +46,7 @@ Zu finden im Spielmenü auf der Seite Hofwirtschaft. Einzelspieler, Mehrspieler 
         <sourceFile filename="scripts/core/HWVehicles.lua"/>
         <sourceFile filename="scripts/core/HWMenu.lua"/>
         <sourceFile filename="scripts/core/HWMenuFrame.lua"/>
+        <sourceFile filename="scripts/core/HWOffen.lua"/>
         <sourceFile filename="scripts/core/HWShop.lua"/>
         <sourceFile filename="scripts/core/HWConsole.lua"/>
         <!-- MODULE: je Modul genau diese eine Datei; weitere laedt das Modul mit HW.include nach. -->

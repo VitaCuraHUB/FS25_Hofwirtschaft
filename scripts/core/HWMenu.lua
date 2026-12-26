@@ -48,7 +48,7 @@ U.GRUPPE = { rl = "hw_core_g_richtlinien", pg = "hw_core_g_programme", amt = "hw
 U.GRUPPE_PLAN = { btr = "hw_core_g_vertraege", amt = "hw_core_g_amt", bank = "hw_core_g_bank", pg = "hw_core_g_programme" }
 -- feste Reihenfolge der Gruppen; jede Gruppe steht genau einmal in der Liste
 U.RANG = {
-    hw_core_g_testhilfen = 5, hw_core_g_ueberblick = 10, hw_core_g_richtlinien = 20, hw_core_g_programme = 30,
+    hw_core_g_testhilfen = 5, hw_core_g_ueberblick = 10, hw_core_g_programme = 30, hw_core_g_richtlinien = 45,
     hw_bank_gr_g_euer = 6, hw_bank_gr_g_info = 7, hw_bank_gr_g_ohne = 11, hw_bank_gr_g_mit = 12, hw_bank_gr_g_lesen = 13,
     hw_core_g_amt = 40, hw_core_g_bank = 50, hw_core_g_konto = 51, hw_core_g_leihen = 52, hw_core_g_sparen = 54, hw_core_g_vertraege = 60, hw_core_g_planung = 65,
     hw_core_g_test = 68, hw_core_g_sonst = 70, hw_core_g_server = 80, hw_core_g_module = 90,
@@ -421,7 +421,7 @@ end
 
 -- Richtlinien: kurzer Stand in der Liste, betroffene zuerst
 local RL_STAND = { achtung = { "hw_core_rl_kurz_achtung", "warnung", 1 }, aktiv = { "hw_core_rl_kurz_gilt", "gut", 2 },
-    nicht = { "hw_core_rl_kurz_nicht", "grau", 3 }, aus = { "hw_core_rl_kurz_aus", "grau", 4 } }
+    nicht = { "hw_core_rl_kurz_nicht", "grau", 4 }, aus = { "hw_core_rl_kurz_aus", "grau", 3 } }
 
 local function ruleEntry(list, r, monat, gruppeKey)
     local ok, t = pcall(HW.rl.zeileText, r, monat or HW.month())
@@ -602,6 +602,23 @@ local function standEintrag(farmId, data, jetzt)
         e.statusFarbe = "schlecht"
         e.rows[1] = { c1 = T("hw_core_geld_reicht_nicht", U.geld(ab - zu - money)), c2 = "", c3 = "", farbe = "schlecht" }
     end
+    -- ganz oben: was vor dem Schlafen noch offen ist (alle Mods)
+    local offen = HW.offen.sammeln(farmId)
+    local block = {}
+    if #offen == 0 then
+        if HW.offen.bereit(farmId) then block[1] = { c1 = T("hw_core_offen_nichts"), c2 = "", c3 = "" } end
+    else
+        block[1] = { head = true, c1 = T("hw_core_offen_block"), c2 = "", c3 = "" }
+        for i = 1, math.min(#offen, HW.offen.MAX_SEITE) do
+            block[#block + 1] = { c1 = offen[i].text, c2 = offen[i].folge, c3 = offen[i].ort }
+        end
+        if #offen > HW.offen.MAX_SEITE then
+            block[#block + 1] = { c1 = T("hw_core_offen_mehr", #offen - HW.offen.MAX_SEITE), c2 = "", c3 = "" }
+        end
+    end
+    -- steht das Konto schon im Block, braucht es die rote Zeile nicht noch einmal
+    if offen[1] ~= nil and offen[1].konto and e.rows[1] ~= nil then table.remove(e.rows, 1) end
+    for i, row in ipairs(block) do table.insert(e.rows, i, row) end
     local texte = {}
     local z = zustandsSatz()
     if z ~= nil then texte[#texte + 1] = z end

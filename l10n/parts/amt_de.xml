@@ -166,5 +166,9 @@
         <text name="hw_amt_vz_erstattet_kurz" text="Steuer: %s vorausgezahlt, Bescheid %s. Erstattet: %s."/>
         <text name="hw_amt_vz_verrechnet_kurz" text="Steuer: %s verrechnet, Rest abgebucht: %s."/>
         <text name="hw_amt_vz_abbau_erstattet_kurz" text="Steuer-Vorauszahlungen erstattet: %s."/>
+        <text name="hw_amt_offen_verfall" text="Bau-Zuschuss für %s: jetzt bauen"/>
+        <text name="hw_amt_offen_verfall_folge" text="sonst verfällt die Zusage"/>
+        <text name="hw_amt_offen_nachfrist" text="Zuschuss für %s: Nachweise nachreichen"/>
+        <text name="hw_amt_offen_nachfrist_folge" text="sonst wird der Antrag abgelehnt"/>
     </texts>
 </l10n>

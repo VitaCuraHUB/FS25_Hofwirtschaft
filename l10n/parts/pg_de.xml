@@ -226,5 +226,9 @@
         <text name="hw_pg_menu_masch_spaet" text="kommt dieses Jahr nicht mehr"/>
         <text name="hw_pg_msg_kultur_kein_platz" text="Die Erntemaschine konnte nicht an den Shop gestellt werden. Macht dort Platz, es wird noch einmal versucht."/>
         <text name="hw_pg_msg_kultur_kein_platz_kurz" text="Erntemaschine nicht geliefert: Platz am Shop machen."/>
+        <text name="hw_pg_offen_zuschuss" text="Maschinen-Zuschuss für %s beantragen (%s)"/>
+        <text name="hw_pg_offen_zuschuss_folge" text="sonst verfällt er; nur ein Zuschuss im Jahr"/>
+        <text name="hw_pg_offen_auflage" text="Testmaschine %s: noch %s Betriebsstunden fahren"/>
+        <text name="hw_pg_offen_auflage_folge" text="sonst kostet sie Leihgebühr"/>
     </texts>
 </l10n>

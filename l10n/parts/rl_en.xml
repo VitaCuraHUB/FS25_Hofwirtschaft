@@ -141,5 +141,9 @@
         <text name="hw_rl_n_r6_verwarnt_kurz" text="Inspection: warning for %s, please repair."/>
         <text name="hw_rl_n_geschont_kurz" text="Warning instead of a fine (%s)."/>
         <text name="hw_rl_n_verwarnung_kurz" text="Warning: %s."/>
+        <text name="hw_rl_offen_r4" text="Winter soil cover: too much bare arable land"/>
+        <text name="hw_rl_offen_r4_folge" text="checked at the month change"/>
+        <text name="hw_rl_offen_r6" text="Machine inspection: repair damaged machines"/>
+        <text name="hw_rl_offen_r6_folge" text="checked at the month change"/>
     </texts>
 </l10n>

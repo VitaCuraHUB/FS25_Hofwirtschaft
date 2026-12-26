@@ -123,6 +123,17 @@ local function zuschussText()
     return { key = "hw_pg_p8_zuschuss_beschr", PG.cfg("P8", "prozent"), { geld = PGR.mal(PG.cfg("P8", "max"), HW.index()) } }
 end
 
+-- Dauertest mit Auflage, die mit diesem Monat endet und noch nicht erfuellt ist (in der Einfuehrung kostet es nichts)
+function PG.offenAuflage(sch, prog, run, ende)
+    if prog.art ~= "auflage" or HW.intro("P2") then return nil end
+    local monate = tonumber(sch.props.monate) or 1
+    local ist = run ~= nil and run.stunden or 0
+    if PGR.p2Erfuellt(ist, monate, PG.cfg("P2", "stundenJeMonat")) then return nil end
+    local rest = math.max(0, PGR.p2Stunden(monate, PG.cfg("P2", "stundenJeMonat")) - ist)
+    return { bis = ende - 1, text = { key = "hw_pg_offen_auflage", sch.props.titel or "", PGR.komma(rest) },
+        folge = "hw_pg_offen_auflage_folge", ort = "hw_core_offen_ort_hof" }
+end
+
 function PG.faelligkeiten(farmId)
     local rows = {}
     for _, a in ipairs(PG.aktive(farmId)) do
@@ -131,7 +142,8 @@ function PG.faelligkeiten(farmId)
         if ende ~= nil and (prog.art == "test" or prog.art == "auflage" or (prog.art == "kultur" and sch.props.mit == "1")) then
             local run = PG.s.run[sch.id]
             local preis = PG.preisJetzt(sch, prog, run)
-            rows[#rows + 1] = { monat = ende, text = { key = "hw_pg_due_abholung", sch.props.titel or "", { geld = preis } }, betrag = 0 }
+            rows[#rows + 1] = { monat = ende, text = { key = "hw_pg_due_abholung", sch.props.titel or "", { geld = preis } }, betrag = 0,
+                offen = PG.offenAuflage(sch, prog, run, ende) }
         elseif ende ~= nil and prog.art == "bluehstreifen" then
             rows[#rows + 1] = { monat = ende, text = "hw_pg_due_bluehstreifen", betrag = 0 }
         end
@@ -140,8 +152,16 @@ function PG.faelligkeiten(farmId)
     for _, h in ipairs(p8.halt) do
         rows[#rows + 1] = { monat = h.bis, text = { key = "hw_pg_due_haltefrist", h.name }, betrag = 0 }
     end
+    local frei = HW.settings.isOn("P8") and PGR.p8JahrFrei(p8.jahr, HW.yearOf())     -- nur ein Zuschuss im Jahr
     for _, k in ipairs(p8.kaeufe) do
-        rows[#rows + 1] = { monat = k.monat + PG.cfg("P8", "antragMonate") - 1, text = { key = "hw_pg_due_p8_antrag", k.name }, betrag = 0 }
+        local bis = k.monat + PG.cfg("P8", "antragMonate") - 1
+        local offen = nil
+        if frei and PGR.p8AntragOffen(k.monat, HW.month(), PG.cfg("P8", "antragMonate")) and not PG.p8Weg(farmId, k.uid) then
+            local z = PGR.p8Zuschuss(k.preis, PG.cfg("P8", "prozent"), PG.cfg("P8", "max"), HW.index())
+            offen = { bis = bis, art = "zuschuss", betrag = z, text = { key = "hw_pg_offen_zuschuss", k.name, { geld = z } },
+                folge = "hw_pg_offen_zuschuss_folge", ort = "hw_core_offen_ort_hof" }
+        end
+        rows[#rows + 1] = { monat = bis, text = { key = "hw_pg_due_p8_antrag", k.name }, betrag = 0, offen = offen }
     end
     return rows
 end
