@@ -262,6 +262,22 @@ function G.hookProcess(orig, self, ...)
     return G.process(self)
 end
 
+-- Stand der drei Nachweise fuer diese Bausumme, mit derselben Rechnung wie die Pruefung. Der Kreditrahmen wird nicht gezeigt:
+-- beim Eigenanteil steht das Konto, ob es samt freiem Kredit reicht, sagt "erfuellt".
+function G.stand(farmId, bausumme)
+    local inp = G.gather(farmId, bausumme)
+    local checks = R.nachweise(inp, G.cfgNachweise())
+    return { verwarnung = checks[1], eigenanteil = checks[2], flaeche = checks[3], konto = math.max(0, math.floor(inp.konto or 0)) }
+end
+
+-- persoenliche Antwort beim Beantragen (wird nicht gespeichert)
+function G.meldeStand(connection, farmId, bausumme)
+    local s = G.stand(farmId, bausumme)
+    HW.notifyTo(connection, farmId, "hinweis", "hw_amt_antrag_stand",      -- ruhige Zeile: das Amt macht keine Fenster
+        { geld = s.konto }, { geld = s.eigenanteil.soll }, zehntel(s.flaeche.ist), zehntel(s.flaeche.soll),
+        s.verwarnung.verwarnungen, s.verwarnung.mahnstufe)
+end
+
 -- Antrag eines Clients am Server: Fenster pruefen, bevor RT den Antrag an alle Clients weitergibt
 function G.hookApplication(orig, self, connection, ...)
     if HW.isServer() and connection ~= nil and not connection:getIsServer() and A.scharf("A1") then
@@ -279,7 +295,13 @@ function G.hookApplication(orig, self, connection, ...)
             return
         end
     end
-    return orig(self, connection, ...)
+    local antrag = HW.isServer() and connection ~= nil and not connection:getIsServer() and A.scharf("A3")
+    local res = { orig(self, connection, ...) }
+    if antrag then
+        local ok, err = pcall(G.meldeStand, connection, self.farmId, self.price)
+        if not ok then HW.warnOnce("amt:stand", "Zuschuss: Stand beim Antrag: " .. tostring(err)) end
+    end
+    return unpackFn(res)
 end
 
 -- Knopf im Bau-Bildschirm und Anzeige "antragsberechtigt": auf Server UND Client
@@ -443,6 +465,15 @@ function G.rows(farmId)
                 rows[#rows + 1] = row("hw_amt_r_nachfrist", { name, A.monthCell(R.moyOf(s.nachfristBis - 1)) }, offen[1] or "", offen[2] or "")
             else
                 rows[#rows + 1] = row("hw_amt_r_pruefung", { name, A.monthCell(R.moyOf(grant.assessmentMonth or HW.month())) })
+            end
+            if grant.status == st.PENDING then
+                local n = G.stand(farmId, grant.price)
+                rows[#rows + 1] = pruefzeile(n.verwarnung.ok, "hw_amt_r_stand_verwarnung",
+                    { n.verwarnung.verwarnungen, n.verwarnung.mahnstufe })
+                rows[#rows + 1] = pruefzeile(n.eigenanteil.ok, "hw_amt_r_stand_eigenanteil",
+                    { { geld = n.konto }, { geld = n.eigenanteil.soll } })
+                rows[#rows + 1] = pruefzeile(n.flaeche.ok, "hw_amt_r_stand_flaeche",
+                    { zehntel(n.flaeche.ist), zehntel(n.flaeche.soll) })
             end
         end
     end

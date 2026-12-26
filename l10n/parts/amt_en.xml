@@ -73,6 +73,11 @@
         <text name="hw_amt_r_zusage" text="%s: approved for %s, valid until the end of %s - build by then"/>
         <text name="hw_amt_r_nachfrist" text="%s: grace period until the end of %s - missing"/>
         <text name="hw_amt_r_pruefung" text="%s: will be assessed in %s"/>
+        <text name="hw_amt_r_stand_verwarnung" text="So far: %s warnings, reminder level %s (both must be 0)"/>
+        <text name="hw_amt_r_stand_eigenanteil" text="Own share: account %s of %s (credit counts too)"/>
+        <text name="hw_amt_r_stand_flaeche" text="Own field area: %s of %s ha"/>
+        <text name="hw_amt_antrag_stand" text="Application sent. Today: account %s of %s (free credit counts too), own field area %s of %s ha, warnings %s, reminder level %s (both must be 0). The assessment uses the figures of that time."/>
+        <text name="hw_amt_antrag_stand_kurz" text="Application sent. Account %s of %s, own fields %s of %s ha."/>
         <text name="hw_amt_r_berater_an" text="Tax adviser: hired - %s %% less tax in the statement"/>
         <text name="hw_amt_r_berater_aus" text="No tax adviser (no disadvantage)"/>
         <text name="hw_amt_r_berater_info" text="Chosen in Farm Management. A change applies from January."/>

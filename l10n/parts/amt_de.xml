@@ -73,6 +73,11 @@
         <text name="hw_amt_r_zusage" text="%s: Zusage über %s, gültig bis Ende %s - bis dahin bauen"/>
         <text name="hw_amt_r_nachfrist" text="%s: Nachfrist bis Ende %s - es fehlt"/>
         <text name="hw_amt_r_pruefung" text="%s: wird im %s geprüft"/>
+        <text name="hw_amt_r_stand_verwarnung" text="Stand: %s Verwarnungen, Mahnstufe %s (beides muss 0 sein)"/>
+        <text name="hw_amt_r_stand_eigenanteil" text="Eigenanteil: Konto %s von %s (Kredit zählt mit)"/>
+        <text name="hw_amt_r_stand_flaeche" text="Eigene Feldfläche: %s von %s ha"/>
+        <text name="hw_amt_antrag_stand" text="Antrag gestellt. Stand heute: Konto %s von %s (freier Kredit zählt mit), eigene Feldfläche %s von %s ha, Verwarnungen %s, Mahnstufe %s (beides muss 0 sein). Bei der Prüfung zählt der Stand von dann."/>
+        <text name="hw_amt_antrag_stand_kurz" text="Antrag gestellt. Konto %s von %s, eigene Felder %s von %s ha."/>
         <text name="hw_amt_r_berater_an" text="Steuerberater: beauftragt - %s %% weniger Steuer im Bescheid"/>
         <text name="hw_amt_r_berater_aus" text="Kein Steuerberater (ohne Nachteil)"/>
         <text name="hw_amt_r_berater_info" text="Gewählt wird im Hofmanagement. Ein Wechsel gilt ab Januar."/>

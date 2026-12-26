@@ -252,3 +252,29 @@ T.ok(string.find(all, "Antragsfenster: offen bis Ende März", 1, true) ~= nil, "
 T.ok(string.find(all, "Maschinenhalle: wird im", 1, true) ~= nil, "laufender Antrag mit Pruefmonat")
 local enc = HW.codec.decode(HW.codec.encode(sections))
 T.ok(enc ~= nil, "Zeilen reisen ueber den Codec")
+
+-- ------------------------------------------------------------------ Stand der Nachweise beim Antrag und auf der Seite
+setup()
+Stub.amt.setLand(1, 1)
+local sid = apply(1, 120000)
+local ns = notices(conn, "hw_amt_antrag_stand")
+T.eq(#ns, 1, "beim Antrag eine persoenliche Antwort mit dem Stand")
+T.eq(ns[1].stufe, "hinweis", "ruhige Zeile, kein Fenster")
+T.eq(ns[1].args[3], 1, "eigene Feldflaeche: Stand"); T.eq(ns[1].args[4], 5, "von")
+T.eq(ns[1].args[1].geld, 99500, "Konto nach der Gebuehr"); T.eq(ns[1].args[2].geld, 60000, "nötig")
+local s = HW.amt.grants.stand(1, 120000)
+T.ok(not s.flaeche.ok and s.eigenanteil.ok and s.verwarnung.ok, "wie die Pruefung")
+T.eq(#HW.notices(1), 0, "nichts davon gespeichert")
+local text = HW.net.formatNotice("hw_amt_antrag_stand", ns[1].args)
+T.ok(string.find(text, "1 von 5 ha", 1, true) ~= nil, "Text: " .. text)
+local kurz = HW.net.formatNotice(HW.net.kurzKey("hw_amt_antrag_stand"), ns[1].args)
+T.ok(HW.net.zeichen(kurz) <= HW.net.MAX_ZEICHEN, "passt in eine Zeile: " .. kurz)
+local gefunden = {}
+for _, r in ipairs(HW.amt.grants.rows(1)) do
+    local key = type(r[1]) == "table" and r[1].key or r[1]
+    if string.find(tostring(key), "^hw_amt_r_stand_") then gefunden[key] = r end
+end
+T.ok(gefunden.hw_amt_r_stand_verwarnung ~= nil and gefunden.hw_amt_r_stand_eigenanteil ~= nil, "Seite: Stand zum laufenden Antrag")
+T.eq(gefunden.hw_amt_r_stand_flaeche[1][1], 1, "Seite: Flaeche Stand")
+T.eq(gefunden.hw_amt_r_stand_flaeche[2], "hw_amt_nicht_erfuellt", "Seite: nicht erfuellt")
+
