@@ -213,6 +213,7 @@ end
 -- SC Phase 3: Haken, die in Phase 1 noch fehlten, nachziehen; Zustand aller Hoefe zum Client.
 function B.onStart(ctx)
     B.installHooks()
+    if g_dedicatedServer == nil then B.alteSeite() end
     if HW.isServer() then
         B.gruender.start()                 -- merken, welche Hoefe es schon gab (vor dem ersten B.hof)
         -- Tierkaeufe mitzaehlen: sie werden von den Einnahmen abgezogen (BankAkte.lua). UNGETESTET: Name der Statistik.

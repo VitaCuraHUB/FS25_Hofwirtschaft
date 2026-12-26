@@ -229,6 +229,32 @@ local HAKEN_FN = {
     ["LoanService.drawRevolving"] = hakenZiehen,
 }
 
+-- C, mehrfach aufrufbar: BankCredits eigene Menueseite "Bank" ausblenden. Sie zeigt einen Kreditrahmen, der bei uns nicht gilt; Darlehen,
+-- Sondertilgung und alte Kreditlinien stehen auf unserer Seite. Die Mod selbst bleibt unveraendert. Baustein B9 aus: Seite wie gewohnt.
+-- Das Spielmenue fragt den Eintrag in pageEnablingPredicates bei jedem Oeffnen. UNGETESTET im Spiel.
+function B.alteSeite()
+    local bc = HW.access.env(HW.access.BC, "BankCredit")
+    local frame = type(bc) == "table" and bc.frame or nil
+    local menu = g_inGameMenu
+    if frame == nil or menu == nil then return false end
+    if B.alteSeiteFertig == frame then return true end
+    local fragen = menu.pageEnablingPredicates
+    if type(fragen) ~= "table" or type(fragen[frame]) ~= "function" then
+        HW.warnOnce("altebankseite", "Bank: Menueseite von BankCredit nicht gefunden, sie bleibt sichtbar")
+        return false
+    end
+    local orig = fragen[frame]
+    fragen[frame] = function(...)
+        local ok, an = pcall(B.an, "B9")
+        if ok and an then return false end
+        return orig(...)
+    end
+    B.alteSeiteFertig = frame
+    if type(menu.updatePages) == "function" then pcall(menu.updatePages, menu) end
+    HW.log(B.ID, "Menueseite von BankCredit ausgeblendet")
+    return true
+end
+
 -- SC, mehrfach aufrufbar (derselbe Besitzer ersetzt seinen Eintrag). Liefert die Zahl gesetzter Haken.
 function B.installHooks()
     local gesetzt = 0

@@ -247,6 +247,21 @@ Stub.BC.BankFrame:onClickNewLoan()
 T.eq(#offen, 1, "Baustein aus: BankCredit wie gewohnt")
 HW.settings.setOn("B9", true)
 
+-- ------------------------------------------------------------------ BankCredits eigene Menueseite
+setup()
+T.ok(not B.alteSeite(), "ohne Menue passiert nichts")
+local seite, andere, gezeichnet = {}, {}, 0
+Stub.BC.BankCredit = { frame = seite }
+g_inGameMenu = { pageEnablingPredicates = { [seite] = function() return true end, [andere] = function() return true end }, updatePages = function() gezeichnet = gezeichnet + 1 end }
+T.ok(B.alteSeite(), "Seite gefunden"); T.eq(gezeichnet, 1, "Menue neu aufgebaut")
+local frage = g_inGameMenu.pageEnablingPredicates
+T.eq(frage[seite](), false, "alte Bank-Seite ausgeblendet"); T.eq(frage[andere](), true, "andere Seiten bleiben")
+local vorher = frage[seite]; T.ok(B.alteSeite(), "zweiter Aufruf"); T.ok(frage[seite] == vorher, "nicht doppelt eingehaengt")
+HW.settings.setOn("B9", false); T.eq(frage[seite](), true, "Baustein aus: Seite wieder da"); HW.settings.setOn("B9", true)
+B.alteSeiteFertig = nil; g_inGameMenu = { pageEnablingPredicates = {} }
+T.ok(not B.alteSeite(), "Seite nicht angemeldet: bleibt sichtbar, kein Fehler")
+g_inGameMenu = nil; Stub.BC.BankCredit = nil
+
 -- ------------------------------------------------------------------ Anzeige
 local function einJahr()
     for _ = 1, 12 do Bank.einnahme(1, 40000); Stub.nextMonth(1) end
