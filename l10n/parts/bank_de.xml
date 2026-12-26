@@ -755,6 +755,10 @@
         <text name="hw_bank_weg_monat" text="noch %d gespielter Monat"/>
         <text name="hw_bank_weg_monate" text="noch %d gespielte Monate"/>
         <text name="hw_bank_weg_bald" text="Die Bank hebt euch in Kürze hoch."/>
+        <text name="hw_bank_weg_laufend" text="Laufende Einnahmen"/>
+        <text name="hw_bank_weg_laufend_ja" text="ja"/>
+        <text name="hw_bank_weg_laufend_nein" text="zuletzt zu wenig"/>
+        <text name="hw_bank_weg_laufend_hilfe" text="Die Bank stuft erst höher ein, wenn in den letzten gespielten Monaten Geld aus dem Betrieb kam. Wintermonate und Monate ohne euch zählen nicht dagegen."/>
         <text name="hw_bank_row_top_fehlt" text="Für „ausgezeichnet“ will die Bank sehen, dass ihr eine Finanzierung ganz abbezahlt habt (mit mindestens %d Raten)."/>
         <text name="hw_bank_wunsch_stand_anfang" text="am Anfang"/>
         <text name="hw_bank_wunsch_stand_weg" text="auf dem Weg"/>

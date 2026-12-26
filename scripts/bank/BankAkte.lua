@@ -61,7 +61,7 @@ function A.settings(list)
         local v = Q.P[key]
         if type(v) == "number" then
             list[#list + 1] = { "B6", "bon_" .. key, v, -1000000, 1000000000, "server" }
-        else
+        elseif key ~= "laufWinter" then     -- Menge von Kalendermonaten, keine Einstellung
             for i, x in ipairs(v) do list[#list + 1] = { "B6", "bon_" .. key .. i, x, -1000000, 1000000000, "server" } end
         end
     end
@@ -80,6 +80,8 @@ function A.p()
             if w == nil then w = v end
             if EURO[key] then w = HW.preis(w, index) end
             p[key] = w
+        elseif key == "laufWinter" then     -- keine Liste 1..n: unveraendert uebernehmen
+            p[key] = v
         else
             local t = {}
             for i, x in ipairs(v) do
@@ -98,7 +100,7 @@ function A.neu()
     return { v = 1, saat = 0, alter = 0, aktiv = false, serie = 0, n = 50, zaehler = 0, abZaehler = 0, nReihe = {}, tendenz = "haelt",
         beendet = {}, gutschrift = 0, eintraege = {}, vertraege = {}, ausweg = {}, tier = {}, konto = {}, fg = {}, hk = {},
         saetze = {}, hkLuft = 0, hkStatus = "zu", glatt = {}, kosten = {}, kostenSeit = 0, ware = {}, zuschuss = {},
-        sach = {}, auftrag = {}, sprossen = {}, kostenLang = 0, ruht = 0 }
+        sach = {}, auftrag = {}, sprossen = {}, kostenLang = 0, ruht = 0, gespielt = {} }
 end
 
 -- Kennung fuer den festen Zufall eines Hofs: aus der Laufzeit des Spiels und der Tageszeit im Spiel (einmal, beim
@@ -543,6 +545,18 @@ function A.deckelStufe(b)
     return s
 end
 
+-- ------------------------------------------------------------------ Laufende Einnahmen (Aufstiegsregel)
+
+-- Kommt genug laufendes Geld fuer den Aufstieg auf die Stufe ziel? Monate vor b.laufAb (seit dann merkt sich die Akte,
+-- ob jemand gespielt hat) gelten als gespielt, damit alte Staende weiterrechnen.
+function A.laufend(st, b, monat, ziel, p)
+    local gespielt = {}
+    for m = monat - 12, monat - 1 do
+        gespielt[m] = b.laufAb == nil or m < b.laufAb or (b.gespielt or {})[m] == true
+    end
+    return Q.laufend(A.reihe(st), gespielt, monat, ziel, p, HW.monthOfYear)
+end
+
 -- ------------------------------------------------------------------ Bis zur naechsten Stufe
 
 local function standWort(anteil)
@@ -556,7 +570,7 @@ local WEG_MAX = 4
 -- Was fehlt zur naechsten Stufe? Jede Bedingung prueft Q.noteRoh selbst (alles andere auf "erfuellt" gesetzt), damit
 -- die Anzeige nie etwas anderes sagt als die Berechnung. l = A.lage, minus = Minusmonate. Liefert Liste { k, w } mit
 -- hoechstens WEG_MAX Zeilen oder nil (beste Stufe).
-function A.weg(st, b, l, p, minus, kostenUeber)
+function A.weg(st, b, l, p, minus, kostenUeber, monat)
     local s = (b.stufe or 1) + 1
     if s > 4 then return nil end
     local function reicht(n, alter, zahl, lage) return Q.noteRoh(n, alter, zahl, p, lage) >= s end
@@ -571,6 +585,11 @@ function A.weg(st, b, l, p, minus, kostenUeber)
     if min ~= nil or tal ~= nil then
         local soll = math.max(min or 0, tal or 0)
         zeile("einnahmen", tal == nil and reicht(100, 100000, 100000, { umsatz = l.umsatz, stufe = b.stufe }), l.umsatz / math.max(1, soll))
+    end
+    if p.laufAn == 1 and monat ~= nil then
+        local ja = A.laufend(st, b, monat, s, p)
+        zeile("laufend", ja, 0, "hw_bank_weg_laufend_nein")
+        if ja then zeilen[#zeilen].w = "hw_bank_weg_laufend_ja" end
     end
     local alter = p.alter[s + 1] or 0
     if alter > 0 then
@@ -614,7 +633,10 @@ function A.zeilenWeg(st)
     local zeilen = { { text = "hw_bank_k_weg", kopf = true } }
     for _, z in ipairs(weg) do zeilen[#zeilen + 1] = { text = "hw_bank_weg_" .. z.k, w = z.w, stil = z.ok and "ok" or nil } end
     local alle = true
-    for _, z in ipairs(weg) do alle = alle and z.ok == true end
+    for _, z in ipairs(weg) do
+        alle = alle and z.ok == true
+        if z.k == "laufend" and not z.ok then zeilen[#zeilen + 1] = { text = "hw_bank_weg_laufend_hilfe" } end
+    end
     if alle then zeilen[#zeilen + 1] = { text = "hw_bank_weg_bald", stil = "ok" } end
     return zeilen
 end
@@ -670,12 +692,18 @@ function A.rechne(farmId, st, mgr, monat, wechsel)
     -- ohne einen benennbaren schwachen Punkt keine Rueckstufung: faellt nur der Bonus fuers Wachsen weg, bleibt ein
     -- gleichbleibend guter Hof, wo er ist
     if alt ~= nil and roh < alt and not sofort and A.schwachstelle(f, deckelGrund, b) == "sonst" then roh = alt end
+    -- aufsteigen nur mit laufenden Einnahmen; der Zaehler fuer den Aufstieg bleibt dabei stehen
+    b.bremse = nil
+    local stehen = nil
+    if p.laufAn == 1 and B.an("B6") and alt ~= nil and roh > alt and not A.laufend(st, b, monat, alt + 1, p) then
+        b.bremse, stehen, roh = "laufend", b.zaehler, alt
+    end
     if alt == nil then
         b.stufe, b.zaehler, b.abZaehler = roh, 0, 0
     elseif wechsel or (sofort and roh < alt) then
         local z
         b.stufe, z = Q.noteSchritt(alt, roh, { auf = b.zaehler, ab = b.abZaehler, abMonat = b.abMonat }, monat, p, sofort)
-        b.zaehler, b.abZaehler, b.abMonat = z.auf, z.ab, z.abMonat
+        b.zaehler, b.abZaehler, b.abMonat = stehen or z.auf, z.ab, z.abMonat
         if roh >= alt then
             b.warnung = nil
         elseif not sofort then
@@ -703,7 +731,7 @@ function A.rechne(farmId, st, mgr, monat, wechsel)
         b.tendenz = Q.tendenz(n, b.nReihe[monat - 3])
     end
     b.saetze = A.saetze(f, b, n, A.herkunft(farmId, st))
-    b.weg = B.an("B6") and b.stufe ~= nil and A.weg(st, b, l, p, minus, Q.kostenUeber(akte)) or nil
+    b.weg = B.an("B6") and b.stufe ~= nil and A.weg(st, b, l, p, minus, Q.kostenUeber(akte), monat) or nil
     local ue, sockel = Q.ueberschuss(l.umsatz, l.q, p)
     local lage = { H = l.H, F = raten, U = ungedeckt, R = l.R, ue = ue, dispo = l.dispo }
     b.hkLuft = A.sperre(st) and 0 or Q.hofkreditLuft(lage, b.stufe, p)
@@ -886,6 +914,11 @@ function A.monat(farmId, st, mgr, monat, aktiv)
     local b = A.von(farmId, st)
     local stand = B.kontostand(farmId)
     local l = A.lage(farmId, st, mgr, monat)
+    -- fuer Q.laufend: ab wann und in welchen Monaten gespielt wurde
+    b.laufAb = b.laufAb or monat
+    b.gespielt = b.gespielt or {}
+    if aktiv then b.gespielt[monat - 1] = true end
+    kuerzen(b.gespielt, monat - 24)
     if aktiv then
         b.alter = b.alter + 1
         if st.gruend ~= nil then
@@ -971,9 +1004,9 @@ function A.monat(farmId, st, mgr, monat, aktiv)
     b.vertraege = liste(b.vertraege, monat - 12)
     b.ausweg = liste(b.ausweg, monat - 12)
     local _, _, p, x = A.rechne(farmId, st, mgr, monat, true)
-    HW.log(B.ID, string.format("Hof %d: Einstufung %s (Tendenz %s), Punkte %.1f, Kundenalter %d%s, Serie %d, Umsatz %d%s, Auslastung %.0f %%, Hofkredit-Spielraum %s",
+    HW.log(B.ID, string.format("Hof %d: Einstufung %s (Tendenz %s), Punkte %.1f, Kundenalter %d%s, Serie %d, Umsatz %d%s, Auslastung %.0f %%, Hofkredit-Spielraum %s%s",
         farmId, Q.NOTEN[b.stufe + 1], b.tendenz, b.n, b.alter, aktiv and "" or " (Monat ohne Spieler)", b.serie, round(l.umsatz),
-        x.sockel and " (Einnahmen tragen den Sockel nicht)" or "", x.A == math.huge and 999 or x.A * 100, b.hkStatus))
+        x.sockel and " (Einnahmen tragen den Sockel nicht)" or "", x.A == math.huge and 999 or x.A * 100, b.hkStatus, b.bremse ~= nil and ", bremse=" .. b.bremse or ""))
 end
 
 -- ------------------------------------------------------------------ Anzeige

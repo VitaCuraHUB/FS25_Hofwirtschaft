@@ -755,6 +755,10 @@
         <text name="hw_bank_weg_monat" text="%d played month to go"/>
         <text name="hw_bank_weg_monate" text="%d played months to go"/>
         <text name="hw_bank_weg_bald" text="The bank will move you up shortly."/>
+        <text name="hw_bank_weg_laufend" text="Regular income"/>
+        <text name="hw_bank_weg_laufend_ja" text="yes"/>
+        <text name="hw_bank_weg_laufend_nein" text="too little lately"/>
+        <text name="hw_bank_weg_laufend_hilfe" text="The bank only moves you up once money has come in from the farm in the last months you played. Winter months and months without you do not count against you."/>
         <text name="hw_bank_row_top_fehlt" text="For “excellent” the bank wants to see that you have fully paid off one vehicle loan (with at least %d instalments)."/>
         <text name="hw_bank_wunsch_stand_anfang" text="just started"/>
         <text name="hw_bank_wunsch_stand_weg" text="on the way"/>

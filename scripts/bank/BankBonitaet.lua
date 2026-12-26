@@ -43,6 +43,10 @@ Q.P = {
     -- Tempo: aufwaerts nach hochMonate Monatswechseln, abwaerts aus wirtschaftlichen Gruenden erst nach runterMonate und
     -- dann eine Stufe, die naechste fruehestens runterAbstand Monate spaeter
     hochMonate = 2, runterMonate = 3, runterAbstand = 6, vorwarnAbstand = 6,
+    -- aufsteigen nur mit laufenden Einnahmen (Q.laufend): in den letzten laufFenster zaehlenden Monaten mindestens
+    -- laufAnteil Prozent des Mindestumsatzes der Zielstufe, nie unter laufMin; Wintermonate ohne Einnahme zaehlen nicht
+    laufAn = 1, laufFenster = 2, laufAnteil = 10, laufMin = 3000,
+    laufWinter = { [12] = true, [1] = true, [2] = true },
     talErholung = 120,      -- nach einem Abstieg wegen zu wenig Einnahmen: aufwaerts erst, wenn sie auf so viel Prozent des Tiefs sind
     vertragMinus = 2, vertragMax = 8,
     ruecklageTeiler = 3, ruecklageBasis = 2000, ruecklageMax = 5,
@@ -438,6 +442,23 @@ function Q.noteSchritt(alt, roh, z, monat, p, sofort)
     auf = auf + 1
     if auf >= p.hochMonate then return alt + 1, stand(0, 0, abMonat) end
     return alt, stand(auf, 0, abMonat)
+end
+
+-- Kommt laufend Geld aus dem Betrieb? Nur fuer den AUFSTIEG auf die Stufe ziel (1..4), Halten und Fallen fragen nicht.
+-- reihe = monat -> Einnahmen (dieselbe Reihe wie beim Umsatz), gespielt = monat -> true, moyFn = Kalendermonat.
+-- Ein Monat zaehlt, wenn er gespielt und kein Wintermonat ist oder mindestens 1.000 eingenommen hat.
+function Q.laufend(reihe, gespielt, monat, ziel, p, moyFn)
+    local min = ({ 0, p.minSolide, p.minGut, p.minTop })[ziel] or 0
+    local schwelle = math.max(p.laufMin, p.laufAnteil * min / 100)
+    local n, s = 0, 0
+    for m = monat - 1, monat - 12, -1 do
+        local wert = reihe[m] or 0
+        if wert >= 1000 or (gespielt[m] == true and not p.laufWinter[moyFn(m)]) then
+            n, s = n + 1, s + wert
+            if n >= p.laufFenster then break end
+        end
+    end
+    return n > 0 and s >= schwelle
 end
 
 -- Tendenz aus den Punkten heute und vor drei Monatswechseln
