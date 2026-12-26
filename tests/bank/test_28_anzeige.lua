@@ -53,7 +53,18 @@ sauber("Fortschritt")
 setup()
 T.ok(waehle("mittel", "acker"), "mittel")
 monate(2, 1000)
-T.ok(zeile("hw_bank_gr_z_bisher") ~= nil, "bisher x in n Monaten"); T.ok(zeile("hw_bank_gr_z_tempo") ~= nil, "Hochrechnung")
+T.ok(zeile("hw_bank_gr_z_bisher") ~= nil, "bisher x in n Monaten")
+T.eq(zeile("hw_bank_gr_z_tempo"), nil, "nach 2 Monaten noch keine Hochrechnung")
+monate(1, 1000)
+T.ok(zeile("hw_bank_gr_z_tempo") ~= nil, "Hochrechnung ab 3 Monaten")
+-- welche Monate zaehlen: aus den Daten
+local u = { id = "einnahmen", wert = 100 }
+T.eq(D.fensterZeile(u, 12), nil, "Stichtag nach 12: alles zaehlt")
+T.eq(D.fensterZeile({ id = "tiere" }, 24), nil, "nur beim Einnahmenziel")
+T.eq(D.fensterZeile(u, 24).text, "hw_bank_gr_z_fenster_jahr2", "Stichtag nach 24")
+T.ok(string.find(HW.menu.cell(D.fensterZeile(u, 36).text), "25 bis 36", 1, true) ~= nil, "sonst die Monate")
+T.ok(string.find(HW.menu.cell(D.fensterZeile(u, 24).text), "euer zweites Jahr", 1, true) ~= nil, "Text")
+T.ok(string.find(HW.menu.cell("hw_bank_gr_zaehlt_vieh"), "Sammelgegenst", 1, true) ~= nil, "was nicht zaehlt")
 sauber("Einnahmen")
 
 -- ------------------------------------------------------------------ Insolvenz

@@ -483,6 +483,8 @@
         <text name="hw_bank_gr_erkl_milch" text="&quot;Jede Kuh hat einen Namen.&quot;"/>
         <text name="hw_bank_gr_erkl_fabrik" text="&quot;Weizen verkaufen kann jeder.&quot;"/>
         <text name="hw_bank_gr_z_pflicht" text="Das müsst ihr schaffen"/>
+        <text name="hw_bank_gr_z_fenster_jahr2" text="Es zählen die letzten 12 gespielten Monate vor dem Stichtag, also euer zweites Jahr. Das erste Jahr ist zum Aufbauen."/>
+        <text name="hw_bank_gr_z_fenster" text="Es zählen die letzten 12 gespielten Monate vor dem Stichtag, also die Monate %d bis %d."/>
         <text name="hw_bank_gr_mit_allein" text="%s (allein: %s)"/>
         <text name="hw_bank_gr_z_pruefung" text="Prüfung nach %d Monaten"/>
         <text name="hw_bank_gr_z_geschafft" text="Geschafft"/>
@@ -520,14 +522,14 @@
         <text name="hw_bank_gr_btn_normal" text="Normal starten"/>
         <text name="hw_bank_gr_folge_normal" text="Danach gibt es für diesen Hof kein Startpaket mehr."/>
         <text name="hw_bank_gr_normal_ok" text="Ihr startet normal."/>
-        <text name="hw_bank_gr_zaehlt_acker" text="Alles Geld vom Hof zählt."/>
+        <text name="hw_bank_gr_zaehlt_acker" text="Zählt: Aufträge, Ernte, Milch, Produkte, Holz, Ballen, Biogas, Tierverkäufe minus Tierkäufe. Zugekaufte Handelsware wird abgezogen. Nicht: Sammelgegenstände, Verkauf von Maschinen, Gebäuden oder Land, Kredite, Zuschüsse."/>
         <text name="hw_bank_gr_sp_lohn" text="Lohnunternehmer"/>
         <text name="hw_bank_gr_zaehlt_lohn" text="Nur Geld aus Aufträgen zählt, eigene Ernte nicht."/>
         <text name="hw_bank_gr_erkl_lohn" text="&quot;Kein großer Hof, aber der Führerschein für alles mit Rädern.&quot;"/>
         <text name="hw_bank_gr_zaehlt_milch" text="Nur Milchgeld zählt."/>
         <text name="hw_bank_gr_zaehlt_fabrik" text="Nur Waren aus eigenen Fabriken zählen. Gemüse, Wolle und Lohnmühlen nicht."/>
         <text name="hw_bank_gr_sp_vieh" text="Viehhalter"/>
-        <text name="hw_bank_gr_zaehlt_vieh" text="Alles Geld vom Hof zählt."/>
+        <text name="hw_bank_gr_zaehlt_vieh" text="Zählt: Aufträge, Ernte, Milch, Produkte, Holz, Ballen, Biogas, Tierverkäufe minus Tierkäufe. Zugekaufte Handelsware wird abgezogen. Nicht: Sammelgegenstände, Verkauf von Maschinen, Gebäuden oder Land, Kredite, Zuschüsse."/>
         <text name="hw_bank_gr_erkl_vieh" text="&quot;Schweine machen Dreck, Arbeit und Geld, in dieser Reihenfolge.&quot;"/>
         <text name="hw_bank_gr_sp_molkerei" text="Molkerei-Vertrag"/>
         <text name="hw_bank_gr_zaehlt_molkerei" text="Zwei Jahresziele nur in Milchgeld."/>
@@ -601,7 +603,7 @@
         <text name="hw_bank_gr_post_jahr" text="Jahresabrechnung der Insolvenz: %s gehen an die Bank."/>
         <text name="hw_bank_gr_post_uebernahme" text="Aus Ihrem gelöschten Hof sind noch %s offen. Sie laufen als Insolvenzverfahren weiter."/>
         <text name="hw_bank_gr_sp_alle" text="Alle Höfe"/>
-        <text name="hw_bank_gr_zaehlt_alle" text="Alles Geld vom Hof zählt."/>
+        <text name="hw_bank_gr_zaehlt_alle" text="Zählt: Aufträge, Ernte, Milch, Produkte, Holz, Ballen, Biogas, Tierverkäufe minus Tierkäufe. Zugekaufte Handelsware wird abgezogen. Nicht: Sammelgegenstände, Verkauf von Maschinen, Gebäuden oder Land, Kredite, Zuschüsse."/>
         <text name="hw_bank_gr_erkl_alle" text="Für jeden Hof."/>
         <text name="hw_bank_gr_z_kuehe" text="Dafür braucht ihr"/>
         <text name="hw_bank_gr_kuehe" text="etwa %s Kühe"/>

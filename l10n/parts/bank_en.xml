@@ -483,6 +483,8 @@
         <text name="hw_bank_gr_erkl_milch" text="&quot;Every cow has a name.&quot;"/>
         <text name="hw_bank_gr_erkl_fabrik" text="&quot;Anyone can sell wheat.&quot;"/>
         <text name="hw_bank_gr_z_pflicht" text="You have to manage"/>
+        <text name="hw_bank_gr_z_fenster_jahr2" text="The last 12 played months before the deadline count, so your second year. The first year is for building up."/>
+        <text name="hw_bank_gr_z_fenster" text="The last 12 played months before the deadline count, so months %d to %d."/>
         <text name="hw_bank_gr_mit_allein" text="%s (playing alone: %s)"/>
         <text name="hw_bank_gr_z_pruefung" text="Check after %d months"/>
         <text name="hw_bank_gr_z_geschafft" text="Made it"/>
@@ -520,14 +522,14 @@
         <text name="hw_bank_gr_btn_normal" text="Start normally"/>
         <text name="hw_bank_gr_folge_normal" text="There will be no start package for this farm afterwards."/>
         <text name="hw_bank_gr_normal_ok" text="You start normally."/>
-        <text name="hw_bank_gr_zaehlt_acker" text="All money the farm earns counts."/>
+        <text name="hw_bank_gr_zaehlt_acker" text="Counts: contracts, harvest, milk, products, wood, bales, biogas, animal sales minus animal purchases. Bought-in trade goods are deducted. Not: collectibles, selling machines, buildings or land, loans, grants."/>
         <text name="hw_bank_gr_sp_lohn" text="Contractor"/>
         <text name="hw_bank_gr_zaehlt_lohn" text="Only contract money counts, not your own harvest."/>
         <text name="hw_bank_gr_erkl_lohn" text="&quot;No big farm, but a licence for anything on wheels.&quot;"/>
         <text name="hw_bank_gr_zaehlt_milch" text="Only milk money counts."/>
         <text name="hw_bank_gr_zaehlt_fabrik" text="Only goods from your own factories count, not vegetables, wool or contract mills."/>
         <text name="hw_bank_gr_sp_vieh" text="Stock Farmer"/>
-        <text name="hw_bank_gr_zaehlt_vieh" text="All money the farm earns counts."/>
+        <text name="hw_bank_gr_zaehlt_vieh" text="Counts: contracts, harvest, milk, products, wood, bales, biogas, animal sales minus animal purchases. Bought-in trade goods are deducted. Not: collectibles, selling machines, buildings or land, loans, grants."/>
         <text name="hw_bank_gr_erkl_vieh" text="&quot;Pigs make mess, work and money, in that order.&quot;"/>
         <text name="hw_bank_gr_sp_molkerei" text="Dairy Contract"/>
         <text name="hw_bank_gr_zaehlt_molkerei" text="Two yearly goals, milk money only."/>
@@ -601,7 +603,7 @@
         <text name="hw_bank_gr_post_jahr" text="Yearly insolvency settlement: %s go to the bank."/>
         <text name="hw_bank_gr_post_uebernahme" text="%s from your deleted farm are still open. They continue as insolvency."/>
         <text name="hw_bank_gr_sp_alle" text="Any farm"/>
-        <text name="hw_bank_gr_zaehlt_alle" text="All money the farm earns counts."/>
+        <text name="hw_bank_gr_zaehlt_alle" text="Counts: contracts, harvest, milk, products, wood, bales, biogas, animal sales minus animal purchases. Bought-in trade goods are deducted. Not: collectibles, selling machines, buildings or land, loans, grants."/>
         <text name="hw_bank_gr_erkl_alle" text="For any farm."/>
         <text name="hw_bank_gr_z_kuehe" text="For that you need"/>
         <text name="hw_bank_gr_kuehe" text="about %s cows"/>

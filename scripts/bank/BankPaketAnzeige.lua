@@ -25,6 +25,14 @@ local function zielText(k, allein)
     return { key = "hw_bank_gr_s_" .. D.kritName(k), zahl(k, x) }
 end
 
+-- Welche Monate zaehlen beim Einnahmenziel am Stichtag? Die Bank summiert die letzten 12 gespielten Monate; liegt der
+-- Stichtag spaeter, faellt davor Verdientes wieder heraus. nil bei anderen Zielen und Stichtagen bis 12 Monate.
+function D.fensterZeile(k, nach)
+    if k.id ~= "einnahmen" or (nach or 0) <= 12 then return nil end
+    if nach == 24 then return { text = "hw_bank_gr_z_fenster_jahr2" } end
+    return { text = { key = "hw_bank_gr_z_fenster", nach - 11, nach } }
+end
+
 -- was bei Tieren und Staellen zaehlt (Werte aus den Daten); nil bei anderen Zielen
 function D.zaehlRegel(k)
     if k.id == "staelle" then
@@ -151,6 +159,7 @@ local function groesse(zeilen, def, sp)
         local letztes = k.id == "einnahmen" and def.frist > 12
         zeilen[#zeilen + 1] = { text = letztes and "hw_bank_gr_z_pflicht_jahr" or "hw_bank_gr_z_pflicht", w = mitAllein(k) }
         zeilen[#zeilen + 1] = D.zaehlRegel(k)
+        zeilen[#zeilen + 1] = D.fensterZeile(k, e.nach)
         -- eine Kuh bringt im Jahr gut 2.000 Milchgeld
         if k.id == "einnahmen" and k.quelle == "milch" then
             zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_kuehe", w = { key = "hw_bank_gr_kuehe", tostring(round(k.wert / 2000)) } }
@@ -287,10 +296,12 @@ local function etappeZeilen(zeilen, farmId, st, d, e)
         if e.s == "nachfrist" and k.rest ~= nil then text = { key = "hw_bank_gr_k_neu", "hw_bank_gr_k_" .. D.kritName(k) } end
         zeilen[#zeilen + 1] = { text = text, w = { key = "hw_bank_gr_von", zahl(k, ist), zahl(k, soll), D.wort(d, e, k, ist, soll) } }
         zeilen[#zeilen + 1] = D.zaehlRegel(k)
+        if e.id == "stichtag" and e.s ~= "nachfrist" then zeilen[#zeilen + 1] = D.fensterZeile(k, e.nach) end
         if k.id == "einnahmen" and e.s ~= "nachfrist" and d.aktiv < 12 then
             zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_bisher", w = { key = "hw_bank_gr_bisher", zahl(k, ist), d.aktiv } }
         end
-        local hoch = hochrechnung(d, e, k, ist)
+        -- aus ein, zwei Monaten sagt die Hochrechnung noch nichts
+        local hoch = d.aktiv >= 3 and hochrechnung(d, e, k, ist) or nil
         if hoch ~= nil then zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_tempo", w = { key = "hw_bank_gr_etwa", zahl(k, hoch) } } end
     end
     if e.id == "stichtag" and e.s ~= "nachfrist" and d.aktiv >= math.floor(e.nach / 2) then
