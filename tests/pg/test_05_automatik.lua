@@ -136,7 +136,7 @@ T.eq(PG.hof(1).jahr[HW.yearOf()].rueck, -9000, "Jahreszeile Rueckzahlung negativ
 -- im neuen Jahr wieder moeglich; Frist: Antrag nach Ablauf zu
 neu()
 HW.vehicles.fireBought(1, fahrzeug("vz"), 100000)
-Stub.nextMonth(); Stub.nextMonth()
+Stub.nextMonth(); Stub.nextMonth(); Stub.nextMonth()     -- Antragsfrist 3 Monate
 ok = HW.modules.pg.onAction(1, "p8_beantragen", { uid = "vz" }, false)
 T.ok(not ok, "nach der Antragsfrist kein Zuschuss mehr")
 -- Verkauf ohne Zuschuss, nach Ablauf der Haltefrist: nichts

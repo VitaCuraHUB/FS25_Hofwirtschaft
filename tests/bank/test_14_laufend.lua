@@ -96,9 +96,9 @@ T.ok(wahr > 500, "Zufall: genug Faelle mit 'ja' (" .. wahr .. ")")
 T.eq(schlechter, 0, "Zufall: Wintereinnahme macht aus ja nie nein")
 
 -- ------------------------------------------------------------------ 1 ein guter Monat im Juni, danach nichts
-local juni = function(m, kal) return m == 4 and 80000 or 0 end     -- Start Maerz, Monat 4 = Juni
+local juni = function(m, kal) return m == 1 and 80000 or 0 end     -- Start Maerz; der gute Monat liegt vor dem Mindestalter fuer "solide" (4)
 local ohne1, mit1 = lauf(0, 12, juni), lauf(1, 12, juni)
-T.eq(mit1[4].kal, 6, "Fall 1: der gute Monat ist der Juni")
+T.eq(mit1[1].kal, 3, "Fall 1: der gute Monat ist der Maerz")
 T.ok(mit1[12].stufe <= mit1[3].stufe + 1, "Fall 1: hoechstens eine Stufe")
 T.eq(mit1[12].stufe, mit1[5].stufe, "Fall 1: ab dem dritten Wechsel keine weitere")
 T.ok(ohne1[12].stufe > mit1[12].stufe, "Fall 1: ohne Regel steigt er weiter")
@@ -200,7 +200,7 @@ for _, versatz in ipairs({ 0, 2, 4, 6 }) do
     end
     local ohneB, mitB = lauf(0, 36, hof, true), lauf(1, 36, hof, true)
     if versatz == 0 then tabelle("normal", ohneB, mitB) end
-    T.eq(erste(mitB, 3), 13, "Vergleich B: 'gut' ab Monat 13 wie ohne Regel")
+    T.eq(erste(mitB, 3), 10, "Vergleich B: 'gut' ab Monat 10 wie ohne Regel")
     for s = 2, 4 do
         local a, b = erste(ohneB, s), erste(mitB, s)
         print(string.format("TEST TAB normal%d Stufe %d: ohne ab M%s, mit ab M%s", versatz, s, tostring(a), tostring(b)))

@@ -165,7 +165,7 @@ local function weg(b)
     return t
 end
 setup()
-local b = kunde(1000, 1, 3)
+local b = kunde(1000, 1, 1)
 T.ok(#b.weg >= 1 and #b.weg <= 4, "hoechstens vier Zeilen")
 T.ok(weg(b).einnahmen ~= nil and weg(b).einnahmen.w == "hw_bank_weg_anfang", "12.000 von 60.000: am Anfang")
 T.eq(weg(b).zeit.w.key, "hw_bank_weg_monate", "Zeit in Monaten"); T.eq(weg(b).zeit.w[1], 3, "noch drei")

@@ -357,6 +357,7 @@ function B.onSave(xml, key)
             if st.gruend.kauf ~= nil then setXMLString(xml, k .. ".gruender#kauf", HW.codec.encode(st.gruend.kauf)) end
             if st.gruend.d ~= nil then setXMLString(xml, k .. ".gruender#darlehen", HW.codec.encode(st.gruend.d)) end
         end
+        setXMLInt(xml, k .. "#spielMin", st.spielMin or 0)
         setXMLInt(xml, k .. "#scoreJahr", st.scoreJahr)
         setXMLInt(xml, k .. "#scorePlus", st.scorePlus)
         setXMLInt(xml, k .. "#getilgt", st.getilgt)
@@ -458,6 +459,7 @@ function B.onLoad(xml, key, version)
                 local d = getXMLString(xml, k .. ".gruender#darlehen")
                 if d ~= nil then st.gruend.d = B.darlehen.lesen(d) end
             end
+            st.spielMin = getXMLInt(xml, k .. "#spielMin") or 0
             st.scorePlus = getXMLInt(xml, k .. "#scorePlus") or 0
             st.getilgt = getXMLInt(xml, k .. "#getilgt") or 0
             st.gesaet = getXMLBool(xml, k .. "#gesaet") == true

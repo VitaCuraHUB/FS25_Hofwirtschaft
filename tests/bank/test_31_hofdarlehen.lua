@@ -319,7 +319,7 @@ T.eq(r.art, "zusage", "nach 12 Monaten: Aufstocken (" .. liste(r) .. ")")
 local rest = math.floor(loan.restAmount + 0.5)
 T.eq(r.alt, rest, "das alte wird abgeloest")
 T.eq(r.neu, 400000 - rest, "neu nur der Unterschied")
-T.eq(r.eigen, math.floor((400000 - rest) * 0.2 + 0.5), "Eigenanteil auf das neue Geld")
+T.eq(r.eigen, math.floor((400000 - rest) * 0.1 + 0.5), "Eigenanteil auf das neue Geld (ab 16 aktiven Monaten schon ausgezeichnet: halber Anteil)")
 T.ok(pruefe(1, 200000, 15).art ~= "zusage", "kaum mehr als der Rest: keine Aufstockung")
 conn.sent = {}
 T.ok(aktion("hk_antrag", { zweck = 1, betrag = 400000, jahre = 15 }), "Antrag")

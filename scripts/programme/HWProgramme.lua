@@ -39,8 +39,8 @@ function PG.menueZeilen(farmId)
         local farbe = nil
         if prog.art == "auflage" then
             local run = PG.s.run[sch.id]
-            local ist, soll = run ~= nil and run.stunden or 0, tonumber(sch.props.stunden) or 0
-            status = status .. " - " .. PGR.stundenText(ist, soll) .. " h"
+            local ist, soll = run ~= nil and run.stunden or 0, PG.p2Soll(sch, tonumber(sch.props.monate) or 1)
+            status = { key = "hw_pg_menu_stand", status, PG.standZelle(ist, soll) }
             farbe = ist + 1e-9 >= soll and "gut" or "warnung"
         end
         rows[#rows + 1] = { "hw_pg_" .. prog.prog .. "_name", status, info, farbe = farbe }
@@ -128,9 +128,11 @@ function PG.offenAuflage(sch, prog, run, ende)
     if prog.art ~= "auflage" or HW.intro("P2") then return nil end
     local monate = tonumber(sch.props.monate) or 1
     local ist = run ~= nil and run.stunden or 0
-    if PGR.p2Erfuellt(ist, monate, PG.cfg("P2", "stundenJeMonat")) then return nil end
-    local rest = math.max(0, PGR.p2Stunden(monate, PG.cfg("P2", "stundenJeMonat")) - ist)
-    return { bis = ende - 1, text = { key = "hw_pg_offen_auflage", sch.props.titel or "", PGR.komma(rest) },
+    if PG.p2Fertig(sch, ist, monate) then return nil end
+    local rest = math.max(0, PG.p2Soll(sch, monate) - ist)
+    local text = { key = "hw_pg_offen_auflage", sch.props.titel or "", PGR.komma(rest) }
+    if rest < 1 - 1e-9 then text = { key = "hw_pg_offen_auflage_min", sch.props.titel or "", tostring(math.ceil(rest * 60 - 1e-6)) } end
+    return { bis = ende - 1, text = text,
         folge = "hw_pg_offen_auflage_folge", ort = "hw_core_offen_ort_hof" }
 end
 

@@ -378,6 +378,21 @@ function D.minute()
     end
 end
 
+-- S: jede echte Minute. Nur fuers Protokoll (wie lang ist ein Spielmonat wirklich?), daran haengt nichts.
+function D.spielMinute()
+    if not HW.isServer() then return end
+    local da = {}
+    pcall(function()
+        for _, player in pairs(g_currentMission.connectionsToPlayer or {}) do
+            if player.farmId ~= nil then da[player.farmId] = true end
+        end
+    end)
+    for farmId in pairs(da) do
+        local st = B.farms[farmId]
+        if st ~= nil then st.spielMin = (st.spielMin or 0) + 1 end
+    end
+end
+
 -- war in den letzten 12 aktiven Monaten nur eine Person da? Nichts gesehen: nein (die hoeheren Zahlen gelten).
 function D.allein(d)
     local ids, n = {}, 0

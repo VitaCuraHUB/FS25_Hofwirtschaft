@@ -141,7 +141,9 @@ local function gewaehlt(def, sp, args)
     return out
 end
 
--- die Etappen eines Pakets fuer diesen Schwerpunkt, als eigene Kopie; beim Stichtag kommen die Versprechen dazu
+-- die Etappen eines Pakets fuer diesen Schwerpunkt, als eigene Kopie; beim Stichtag kommen die Versprechen dazu.
+-- Laufende Vertraege lesen Ziele, Fristen und Folgen nur aus dieser Kopie (d.et, d.frist, im Spielstand),
+-- nie live aus B.PAKETE: geaenderte Paketzahlen treffen nur neu gewaehlte Pakete (Test test_41_tempo.lua).
 local function kopie(def, sp, wahl)
     local out = {}
     for i, e in ipairs(def.etappen[sp] or {}) do

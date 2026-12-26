@@ -127,7 +127,7 @@ end
 
 -- Stunden in der Berichtszeile: "1,3 / 4"
 function PGR.stundenText(ist, soll)
-    return PGR.komma(ist) .. " / " .. string.format("%d", soll or 0)
+    return PGR.komma(ist) .. " / " .. PGR.zahl(soll or 0)
 end
 
 -- ------------------------------------------------------------------ P3 Kulturpraemie
@@ -323,7 +323,7 @@ function PGR.p8Rueckzahlung(zuschuss, haltefristMonate, gehalteneMonate)
     return PGR.runden(zuschuss * rest / haltefristMonate)
 end
 
--- Antragsfrist: bis zum Ende des Monats, der nach dem Kauf folgt (antragMonate = 2 -> Kaufmonat und Folgemonat)
+-- Antragsfrist: bis zum Ende des Monats, der nach dem Kauf folgt (antragMonate = 3 -> Kaufmonat und zwei Folgemonate)
 function PGR.p8AntragOffen(kaufMonat, jetztMonat, antragMonate)
     return jetztMonat >= kaufMonat and jetztMonat < kaufMonat + (antragMonate or 2)
 end

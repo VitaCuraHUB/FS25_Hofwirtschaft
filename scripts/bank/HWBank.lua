@@ -163,6 +163,7 @@ HW.registerModule({
         B.finanz.minute()
         B.akte.minute()
         B.darlehen.minute()
+        B.darlehen.spielMinute()
     end,
     selfTest = function(ctx) return B.selfTest(ctx) end,
     teardown = function(ctx) B.teardown(ctx) end,

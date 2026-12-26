@@ -210,6 +210,8 @@ function B.monatHof(mgr, farmId, monat, nachgeholt)
         HW.log(B.ID, string.format("Hof %d: Monat %d abgeschlossen, Einnahmen %.0f, Konto %.0f, %s", farmId, monat - 1,
             tonumber(st.einnahmen[monat - 1]) or 0, B.kontostand(farmId), aktiv and "gespielt" or "niemand da"))
     end)
+    HW.log(B.ID, string.format("Hof %d: Monat %d hatte %d echte Minuten mit Spielern auf dem Hof", farmId, monat - 1, st.spielMin or 0))
+    st.spielMin = 0
     if HW.monthOfYear(monat) == (B.cfg("B6", "jahresMonat") or 1) then B.post.jahr(farmId, st, mgr, monat) end
     B.post.monat(farmId, st, mgr, monat, vorher, stat)
 

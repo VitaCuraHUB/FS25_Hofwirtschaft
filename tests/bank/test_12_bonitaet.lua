@@ -160,12 +160,13 @@ end
 -- ------------------------------------------------------------------ Note
 do
     T.eq(Q.noteRoh(50, 0, 0, p), 1, "neuer Hof: vorsichtig (Altersdeckel)")
-    T.eq(Q.noteRoh(50, 6, 0, p), 2, "nach 6 aktiven Monaten: solide")
-    T.eq(Q.noteRoh(70, 11, 0, p), 2, "gut erst ab 12 aktiven Monaten")
-    T.eq(Q.noteRoh(70, 12, 0, p), 3, "gut")
-    T.eq(Q.noteRoh(90, 23, 1, p), 3, "ausgezeichnet erst ab 24 aktiven Monaten")
-    T.eq(Q.noteRoh(90, 24, 0, p), 3, "ausgezeichnet braucht eine sauber beendete Finanzierung")
-    T.eq(Q.noteRoh(90, 24, 1, p), 4, "ausgezeichnet")
+    T.eq(Q.noteRoh(50, 3, 0, p), 1, "solide erst ab 4 aktiven Monaten")
+    T.eq(Q.noteRoh(50, 4, 0, p), 2, "nach 4 aktiven Monaten: solide")
+    T.eq(Q.noteRoh(70, 7, 0, p), 2, "gut erst ab 8 aktiven Monaten")
+    T.eq(Q.noteRoh(70, 8, 0, p), 3, "gut")
+    T.eq(Q.noteRoh(90, 15, 1, p), 3, "ausgezeichnet erst ab 16 aktiven Monaten")
+    T.eq(Q.noteRoh(90, 16, 0, p), 3, "ausgezeichnet braucht eine sauber beendete Finanzierung")
+    T.eq(Q.noteRoh(90, 16, 1, p), 4, "ausgezeichnet")
     T.eq(Q.noteRoh(20, 40, 3, p), 0, "unter 25 Punkten: kritisch")
     -- Traegheit
     -- KERN 1.2.0 (K5, gewollt geaendert): abwaerts aus wirtschaftlichen Gruenden erst nach drei Monaten, dann eine Stufe
@@ -212,7 +213,7 @@ do
     T.eq(hof(12), 3, "Tempo: nach einem Jahr gut")
     T.eq(hof(36), 3, "Tempo: ohne beendete Finanzierung nie ausgezeichnet")
     local wunsch = { beendet = { { betrag = 8000, raten = 24 }, { betrag = 20000, raten = 24 } }, abschluss = "amt", gewinn = 1, ruecklageRoh = 50000, raten = 6000 }
-    T.eq(hof(18, wunsch), 3, "Tempo: nach anderthalb Jahren noch nicht Wunschkunde")
+    T.eq(hof(15, wunsch), 3, "Tempo: vor 16 Monaten noch nicht Wunschkunde")
     T.eq(hof(24, wunsch), 4, "Tempo: Wunschkunde nach zwei Jahren - mit beendeten Finanzierungen, Abschluss, Gewinn und Ruecklagen")
     local _, n = hof(30, { beendet = { { betrag = 8000, raten = 24 } } })
     T.ok(n < p.schwellen[5], "Tempo: eine kleine beendete Finanzierung allein reicht nicht")
