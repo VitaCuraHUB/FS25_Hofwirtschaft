@@ -182,3 +182,27 @@ for stufe, punkte in pairs({ [1] = 0, [2] = 5, [3] = 10, [4] = 10 }) do
     local x = HW.amt.rules.aussicht(HW.amt.grants.aussichtInp(1, HW.amt.grants.gather(1, 97000), "tier", 39))
     T.eq(x.teile.bank, punkte, "Bankstufe " .. stufe .. " (solide = 2, gut = 3)")
 end
+
+-- ------------------------------------------------------------------ Mindestbausumme und wo man beantragt
+setup()
+Stub.RT.RTGrantSystem.MIN_PRICE_FOR_GRANT = 80000
+local zeilen = HW.amt.grants.rows(1)
+local nr = {}
+for i, r in ipairs(zeilen) do nr[r[1].key] = i end
+T.ok(nr.hw_amt_r_mindest ~= nil and nr.hw_amt_r_wo ~= nil and nr.hw_amt_r_mindest < nr.hw_amt_r_amt_kopf, "Mindestbausumme oben auf der Seite")
+T.eq(zeilen[nr.hw_amt_r_mindest][2].geld, 80000, "Wert aus RedTape")
+
+-- ------------------------------------------------------------------ Foerderhoehe neuer Antraege: ohne math.random
+local function betrag()
+    setup()
+    g_currentMission.RedTape.GrantSystem.getGrantPercentageForTier = function() return 0.30 + math.random() * 0.05 end
+    local id = apply()
+    WURF = 0
+    Stub.nextMonth(3)
+    return RTG.grants[id].amount, id
+end
+local b1 = betrag()
+math.random()
+local b2 = betrag()
+T.eq(b1, b2, "gleicher Stand, gleicher Betrag")
+T.eq(b1, math.floor(97000 * 0.325), "Stufe D: Mitte der Spanne, Abweichung 0 bei z = 0,5")

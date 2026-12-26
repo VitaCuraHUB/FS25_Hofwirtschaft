@@ -227,5 +227,7 @@
         <text name="hw_amt_dlg_monat" text="When the office assesses it is shown on the page afterwards."/>
         <text name="hw_amt_dlg_gestellt" text="Application sent. You can follow it under Hofwirtschaft, My farm, Building grants."/>
         <text name="hw_amt_dlg_laeuft" text="An application is already running (%s). A new one is possible once the office has decided."/>
+        <text name="hw_amt_r_mindest" text="Grants start at a building cost of"/>
+        <text name="hw_amt_r_wo" text="Apply: in the construction menu, choose the building and press the grant button. Only one application runs at a time."/>
     </texts>
 </l10n>

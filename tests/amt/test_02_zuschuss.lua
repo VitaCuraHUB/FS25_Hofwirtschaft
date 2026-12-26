@@ -90,7 +90,7 @@ Stub.nextMonth(2)                   -- Monat 41: noch nicht faellig
 T.eq(grantOf(id).status, RTG.STATUS.PENDING, "vor dem Pruefmonat nichts")
 Stub.nextMonth(1)                   -- Monat 42: faellig
 T.eq(grantOf(id).status, RTG.STATUS.APPROVED, "Zusage")
-T.eq(grantOf(id).amount, 36000, "30 % von 120.000 (Stufe D)")
+T.eq(grantOf(id).amount, 39000, "32,5 % von 120.000 (Stufe D, Mitte der Spanne)")
 T.eq(T.count(Stub.rtLog, "rt-wuerfel:" .. id), 0, "RTs Wuerfel wurde NICHT benutzt")
 T.eq(HW.amt.S.grants[id].zusage, 42, "Zusagemonat gemerkt"); T.eq(HW.amt.S.grants[id].verfall, 48, "Verfall nach 6 Monaten")
 local zn = {}

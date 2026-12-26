@@ -227,5 +227,7 @@
         <text name="hw_amt_dlg_monat" text="Wann das Amt prüft, steht danach auf der Seite."/>
         <text name="hw_amt_dlg_gestellt" text="Antrag gestellt. Den Stand seht ihr unter Hofwirtschaft, Mein Hof, Bau-Zuschüsse."/>
         <text name="hw_amt_dlg_laeuft" text="Es läuft schon ein Antrag (%s). Ein neuer geht erst, wenn das Amt darüber entschieden hat."/>
+        <text name="hw_amt_r_mindest" text="Zuschüsse gibt es ab einer Bausumme von"/>
+        <text name="hw_amt_r_wo" text="Beantragen: im Baumenü beim Gebäude auf „Zuschuss beantragen“. Es läuft immer nur ein Antrag."/>
     </texts>
 </l10n>

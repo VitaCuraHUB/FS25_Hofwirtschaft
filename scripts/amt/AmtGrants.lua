@@ -300,6 +300,21 @@ function G.prozent(gs, farmId)
     return pct or 0.33
 end
 
+-- Grundwert fuer NEUE Antraege: die Mitte von RedTapes Spanne je Stufe (A 37,5 ... D 32,5 %), ohne RedTapes
+-- math.random - so bleibt die Foerderhoehe beim Neuladen gleich
+function G.prozentFest(farmId)
+    local tier = nil
+    pcall(function() tier = HW.access.rt().PolicySystem:getProgressForFarm(farmId).tier end)
+    return R.ZUSAGE_PROZENT[tier] or R.ZUSAGE_PROZENT[4]
+end
+
+-- kleinste Bausumme, fuer die RedTape einen Zuschuss anbietet; nil, wenn nicht lesbar
+function G.mindestPreis()
+    local v = nil
+    pcall(function() v = tonumber(HW.access.env(HW.access.RT, "RTGrantSystem").MIN_PRICE_FOR_GRANT) end)
+    return v
+end
+
 function G.verfallFuer(monat)
     local v = R.verfallMonat(monat, A.cfg("A1", "zusageMonate", 6))
     if HW.intro("A1") then v = math.max(v, HW.settings.introEnd("A1") + 1) end
@@ -342,7 +357,8 @@ function G.processOne(gs, grant, monat)
         l.bestand and "Bestand" or "neu", d.typ))
 
     if d.typ == "zusage" then
-        local pct = R.foerderProzent(G.prozent(gs, grant.farmId), G.zufall(grant, "hoehe"), l.bestand)
+        local grundwert = l.bestand and G.prozent(gs, grant.farmId) or G.prozentFest(grant.farmId)
+        local pct = R.foerderProzent(grundwert, G.zufall(grant, "hoehe"), l.bestand)
         local betrag = R.zusageBetrag(grant.price, pct)
         if G.sendStatus(grant, st.APPROVED, betrag) then
             s.zusage, s.verfall = monat, G.verfallFuer(monat)
@@ -575,6 +591,9 @@ function G.rows(farmId)
         rows[#rows + 1] = row("hw_amt_r_fenster", {}, { key = "hw_amt_r_fenster_zu", A.monthCell(R.naechsteOeffnung(moy)) })
     end
     rows[#rows + 1] = row("hw_amt_r_fenster_info", { HW.anzahl(A.cfg("A1", "zusageMonate", 6), "hw_amt_n_monat_1", "hw_amt_n_monate") })
+    local mindest = G.mindestPreis()
+    if mindest ~= nil then rows[#rows + 1] = row("hw_amt_r_mindest", {}, { geld = mindest }) end
+    rows[#rows + 1] = row("hw_amt_r_wo")
 
     -- So entscheidet das Amt: Pflicht, sichere Zusage, Aussicht je Thema (Stand heute), Foerderhoehe
     local inp = G.gather(farmId, 0)
