@@ -766,9 +766,13 @@ local function hinweisEintrag(farmId)
         for i = #kept, 1, -1 do
             local n = kept[i]
             local text = noticeText(n)
+            local wann = n.monat ~= nil and U.monthText(n.monat) or ""
             gesehen[text] = true
             if n.gelesen == false then neu = neu + 1 end
-            e.rows[#e.rows + 1] = { c1 = text, c2 = "", c3 = n.monat ~= nil and U.monthText(n.monat) or "", betrag = true }
+            if not gesehen[text .. "|" .. wann] then      -- dieselbe Meldung im selben Monat steht nur einmal da
+                gesehen[text .. "|" .. wann] = true
+                e.rows[#e.rows + 1] = { c1 = text, c2 = "", c3 = wann, betrag = true }
+            end
         end
     end
     local sitzung = {}

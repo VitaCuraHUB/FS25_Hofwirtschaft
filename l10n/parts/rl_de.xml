@@ -109,7 +109,7 @@
         <text name="hw_rl_n_einstieg_maschinen" text="Deine Maschinen fallen jetzt unter die Hauptuntersuchung: Richtlinie Nr. %s gilt ab %s voll."/>
         <text name="hw_rl_n_thema_maschinen" text="Deine Maschinen müssen jetzt zur Prüfung: %s. Voll ab %s, mehr unter Mein Hof."/>
         <text name="hw_rl_n_r2_achtung" text="Düngeobergrenze: %s Prozent der erlaubten Mineraldüngermenge verbraucht."/>
-        <text name="hw_rl_n_r4_vor" text="Vorwarnung Winterbedeckung: noch kahl: %s, Frist %s (%s)."/>
+        <text name="hw_rl_n_r4_vor" text="Vorwarnung Winterbedeckung: noch kahl: %s, Frist %s (Feld-Nummer %s)."/>
         <text name="hw_rl_n_r6_vor" text="Vorwarnung Hauptuntersuchung: %s zu stark beschädigt, bis %s reparieren (%s)."/>
         <text name="hw_rl_n_r6_verwarnt" text="Hauptuntersuchung nicht bestanden: Verwarnung für %s (%s). Bis nächsten Monat reparieren."/>
         <text name="hw_rl_n_r6_bussgeld" text="Bußgeld Hauptuntersuchung: %s, zusammen %s"/>

@@ -185,7 +185,10 @@ setup()
 g_farmManager:getFarmById(1).money = 10000
 Stub.amt.limit[1] = 80000
 id = apply(1, 120000)
+local wurf = HW.amt.grants.zufall
+HW.amt.grants.zufall = function() return 0.3 end      -- hier geht es um den Eigenanteil, nicht um den Wurf
 Stub.nextMonth(3)
+HW.amt.grants.zufall = wurf
 T.eq(grantOf(id).status, RTG.STATUS.APPROVED, "Konto 9.500 + Kreditrahmen 80.000 decken 60.000")
 
 -- ------------------------------------------------------------------ Einfuehrungsphase: nur Hinweise
@@ -281,8 +284,9 @@ local function sucheHa()
         if type(r[1]) == "table" and r[1].key == "hw_amt_r_stand_sicherha" then return r end
     end
 end
-T.eq(sucheHa(), nil, "Bestandsantrag, schon sicher: keine Zeile zur Feldflaeche")
 local ab = HW.amt.rules.AUSSICHT.bestandAb
+HW.amt.rules.AUSSICHT.bestandAb = 10
+T.eq(sucheHa(), nil, "Bestandsantrag, schon sicher: keine Zeile zur Feldflaeche")
 HW.amt.rules.AUSSICHT.bestandAb = 200
 T.eq(sucheHa()[1][1], 1, "Bestandsantrag, noch offen: Zeile zur Feldflaeche")
 HW.amt.rules.AUSSICHT.bestandAb = ab

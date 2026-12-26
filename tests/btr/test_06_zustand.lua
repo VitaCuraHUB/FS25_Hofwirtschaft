@@ -118,6 +118,12 @@ for _, r in ipairs(due) do
     if r.text == "hw_btr_due_erneuerung_monatlich" then erneuerung = true; T.eq(r.monat, 16, "ab-10: Erneuerung am Ende des Vertragsjahrs (Beginn Monat 4)") end
 end
 T.ok(praemie and erneuerung, "Praemie und Erneuerung stehen in den Faelligkeiten")
+do      -- Vorschau: die Monatspraemie steht in jedem der naechsten drei Monate (Fund Neulings-Test 26.12.)
+    local monate = {}
+    for _, r in ipairs(due) do if r.text == "hw_btr_due_praemie" then monate[#monate + 1] = r.monat - HW.month() end end
+    table.sort(monate)
+    T.eq(table.concat(monate, ","), "1,2,3", "drei Monate Vorschau")
+end
 -- ------------------------------------------------------------------ hwTest-Faelle (Abnahme im Spiel)
 neu()
 Stub.fuhrpark()

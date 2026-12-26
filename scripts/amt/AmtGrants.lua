@@ -205,7 +205,7 @@ function G.zufall(grant, salz)
         saat = tostring(mi.creationDate) .. "|" .. tostring(mi.mapId)
     end)
     local Q = HWBankBonitaet
-    if Q == nil then return 0.5 end      -- ohne Bank-Modul-Dateien (nur in Tests): Mitte
+    if Q == nil then return salz == "bau" and 0.45 or 0.5 end      -- ohne Bank-Modul-Dateien (nur in Tests): feste Werte
     return Q.zufall(saat, grant.farmId, grant.id, grant.assessmentMonth, salz)
 end
 

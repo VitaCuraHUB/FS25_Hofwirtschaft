@@ -210,7 +210,7 @@
         <text name="hw_amt_r_heute" text="Chances as of today, with full money of your own. The assessment month decides."/>
         <text name="hw_amt_r_hoehe" text="Grant rate: %s to %s %% of the building cost"/>
         <text name="hw_amt_r_aussicht" text="Chance today (the assessment month decides)"/>
-        <text name="hw_amt_r_bestand" text="Filed before the new rule: approved as soon as the requirements are met"/>
+        <text name="hw_amt_r_bestand" text="Older application: it will be approved at the review if the requirements are met then"/>
         <text name="hw_amt_r_stand_sicherha" text="For a certain approval: own field area %s of %s ha"/>
         <text name="hw_amt_r_teil_thema" text="Fits the farm"/>
         <text name="hw_amt_r_teil_alter" text="Time in business"/>
@@ -231,6 +231,6 @@
         <text name="hw_amt_dlg_gestellt" text="Application sent. You can follow it under Hofwirtschaft, My farm, Building grants."/>
         <text name="hw_amt_dlg_laeuft" text="An application is already running (%s). A new one is possible once it has been rejected, has expired or has been built."/>
         <text name="hw_amt_r_mindest" text="Halls, silos, stables, factories, houses and selling points are funded from"/>
-        <text name="hw_amt_r_wo" text="Apply: in the construction menu, choose the building and press the grant button. Only one grant after another."/>
+        <text name="hw_amt_r_wo" text="Apply: in the construction menu, choose the building and press the grant button. There is a small application fee. Only one grant after another."/>
     </texts>
 </l10n>

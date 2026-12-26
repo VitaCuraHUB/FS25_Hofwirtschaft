@@ -329,8 +329,9 @@ local function etappeZeilen(zeilen, farmId, st, d, e)
         end
         local x = D.strafEintrag(d.et)
         if x ~= nil then
-            zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_sonst",
-                w = { key = "hw_bank_gr_strafe_heute", { geld = D.strafHoehe(d, x) }, { geld = x.betrag } } }
+            local heute = D.strafHoehe(d, x)
+            zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_sonst", w = heute == x.betrag and { key = "hw_bank_gr_strafe_genau", { geld = heute } }
+                or { key = "hw_bank_gr_strafe_heute", { geld = heute }, { geld = x.betrag } } }
         end
     end
 end

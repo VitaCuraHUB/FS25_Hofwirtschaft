@@ -292,7 +292,7 @@
         <text name="hw_bank_w_dispo" text="up to %s, interest %s"/>
         <text name="hw_bank_w_ueberzug" text="up to %s, interest %s"/>
         <text name="hw_bank_w_kuerzung" text="to %s from %s"/>
-        <text name="hw_bank_w_keiner" text="none – you can apply for one"/>
+        <text name="hw_bank_w_keiner" text="none at the moment"/>
         <text name="hw_bank_w_gz_schulden" text="none – debt higher than balance"/>
         <text name="hw_bank_w_gz_satz" text="none – rates too low"/>
         <text name="hw_bank_w_gz_null" text="none"/>
@@ -518,7 +518,8 @@
         <text name="hw_bank_gr_z_tempo" text="At your pace by the deadline"/>
         <text name="hw_bank_gr_etwa" text="about %s"/>
         <text name="hw_bank_gr_z_heute" text="If today were the deadline"/>
-        <text name="hw_bank_gr_strafe_heute" text="%s penalty (at least %s)"/>
+        <text name="hw_bank_gr_strafe_heute" text="%s penalty as things stand today (never less than %s)"/>
+        <text name="hw_bank_gr_strafe_genau" text="%s penalty"/>
         <text name="hw_bank_gr_ende_befreit" text="Insolvency finished, free of debt."/>
         <text name="hw_bank_gr_z_insolvenz" text="Insolvency: %d played months left"/>
         <text name="hw_bank_gr_z_gezahlt" text="Paid so far"/>

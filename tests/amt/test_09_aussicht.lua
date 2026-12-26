@@ -52,7 +52,7 @@ basis.fruehere = 2
 T.eq(R.aussicht(basis).prozent, 61, "zwei fruehere Zusagen: -20")
 basis.fruehere = 5
 T.eq(R.aussicht(basis).prozent, 61, "hoechstens -20")
-T.eq(R.aussicht({ thema = "sonst", konto = 0, bausumme = 100, fruehere = 2 }).prozent, 20, "Grund 30 + 10 - 20")
+T.eq(R.aussicht({ thema = "sonst", konto = 0, bausumme = 100, fruehere = 2 }).prozent, 10, "Grund 30 + 0 - 20")
 T.eq(R.aussicht({ thema = "tier", tiere = 99, alter = 99, konto = 100, bausumme = 100, bankStufe = 4 }).prozent, 90, "Deckel 90")
 T.eq(R.thema("SILOS"), "acker", "Silo"); T.eq(R.thema("productionPoints"), "verarbeitung", "Fabrik")
 T.eq(R.thema("gibtsnicht"), "sonst", "unbekannt")

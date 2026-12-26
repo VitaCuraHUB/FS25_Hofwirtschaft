@@ -162,7 +162,7 @@
         <text name="hw_core_folge_abbau" text="All Hofwirtschaft entries in RedTape and BankCredit are deleted. This cannot be undone."/>
         <text name="hw_core_due_monat" text="Start of %s"/>
         <text name="hw_core_due_termin" text="Date"/>
-        <text name="hw_core_intro_satz" text="Introduction phase until %s: hints only, no penalties."/>
+        <text name="hw_core_intro_satz" text="Introduction phase until %s: the office only gives hints, no penalties. Deadlines of contracts still apply."/>
         <text name="hw_core_e_geld" text="Money"/>
         <text name="hw_core_e_geld_text" text="Your account and what is booked at the next change of month."/>
         <text name="hw_core_geld_konto" text="Balance"/>

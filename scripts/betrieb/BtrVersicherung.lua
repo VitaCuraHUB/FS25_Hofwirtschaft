@@ -342,9 +342,13 @@ function V.faellig(farmId)
     if f == nil or not HW.settings.isOn("V1") then return rows end
     local monat = HW.month()
     if f.paket ~= "keine" and f.restMonate > 0 and f.zahlweise == "monatlich" then
-        local offen = f.jahrespraemie - f.bezahlt
-        local rate = (f.restMonate == 1) and offen or BtrCalc.rund(offen / f.restMonate)
-        rows[#rows + 1] = { monat = monat + 1, text = "hw_btr_due_praemie", betrag = -rate }
+        -- wie die Raten der Bank: die naechsten drei Monate, gerechnet wie bei der Abbuchung
+        local offen, rest = f.jahrespraemie - f.bezahlt, f.restMonate
+        for voraus = 1, math.min(3, rest) do
+            local rate = (rest == 1) and offen or BtrCalc.rund(offen / rest)
+            rows[#rows + 1] = { monat = monat + voraus, text = "hw_btr_due_praemie", betrag = -rate }
+            offen, rest = offen - rate, rest - 1
+        end
     end
     if f.paket ~= "keine" and (f.vertragBis or 0) > 0 then
         local naechstes = V.paketNachLaufzeit(farmId, f)

@@ -161,7 +161,7 @@
         <text name="hw_pg_menu_p8_antrag_letzter" text="Zuschuss möglich: %s, Antrag nur noch diesen Monat"/>
         <text name="hw_pg_menu_halt" text="Haltefrist Maschine"/>
         <text name="hw_pg_menu_halt_info" text="noch %s; bei Verkauf heute zurückzahlen: %s"/>
-        <text name="hw_pg_due_abholung" text="Leihmaschine %s wird beim Monatswechsel abgeholt, Kaufpreis %s"/>
+        <text name="hw_pg_due_abholung" text="Leihmaschine %s geht beim Monatswechsel zurück. Nur wenn ihr sie behalten wollt: Kauf für %s"/>
         <text name="hw_pg_due_bluehstreifen" text="Blühstreifen: Auswertung und Prämie"/>
         <text name="hw_pg_due_haltefrist" text="Haltefrist für %s endet"/>
         <text name="hw_pg_due_p8_antrag" text="Zuschuss für %s beantragen (letzter Monat)"/>
@@ -219,8 +219,8 @@
         <text name="hw_pg_angemeldet_bluehstreifen" text="Ihr müsst nichts abholen. Lasst ein ganzes Grasfeld von Mai bis August ungemäht. Das Geld kommt im September."/>
         <text name="hw_pg_angemeldet_tierwohl" text="Ihr müsst nichts abholen. Es zählt jeden Monat, ob eure Tiere gut versorgt sind. Das Geld kommt im Dezember."/>
         <text name="hw_pg_angemeldet_diesel" text="Ihr müsst nichts abholen. Tankt wie immer, das Amt zählt mit. Das Geld kommt im Dezember."/>
-        <text name="hw_pg_zeile_kultur_wann" text="Die Leihmaschine kommt im %s von selbst an den Shop. Läuft die Ernte schon, sofort."/>
-        <text name="hw_pg_plan_p3_wann" text="Die Leihmaschine kommt im %s von selbst an den Shop. Läuft die Ernte schon, sofort."/>
+        <text name="hw_pg_zeile_kultur_wann" text="Die Leihmaschine kommt zur Ernte (ab %s) von selbst an den Shop. Läuft die Ernte schon, kommt sie sofort."/>
+        <text name="hw_pg_plan_p3_wann" text="Die Leihmaschine kommt zur Ernte (ab %s) von selbst an den Shop. Läuft die Ernte schon, kommt sie sofort."/>
         <text name="hw_pg_plan_p3_wann_allg" text="Die Leihmaschine kommt zur Ernte von selbst an den Shop. Läuft die Ernte schon, sofort."/>
         <text name="hw_pg_menu_kultur_maschine" text="Leihmaschine"/>
         <text name="hw_pg_menu_kultur_flaeche" text="Angebaute Fläche"/>

@@ -102,7 +102,7 @@
         <text name="hw_rl_n_einstieg_maschinen" text="Your machines now fall under the inspection: policy no. %s applies fully from %s."/>
         <text name="hw_rl_n_thema_maschinen" text="Your machines now need checking: %s. In full from %s, more under My farm."/>
         <text name="hw_rl_n_r2_achtung" text="Fertiliser limit: %s percent of the allowed mineral fertiliser used."/>
-        <text name="hw_rl_n_r4_vor" text="Winter cover warning: still bare: %s, deadline %s (%s)."/>
+        <text name="hw_rl_n_r4_vor" text="Winter cover warning: still bare: %s, deadline %s (field number %s)."/>
         <text name="hw_rl_n_r6_vor" text="Inspection warning: %s damaged too heavily, repair by %s (%s)."/>
         <text name="hw_rl_n_r6_verwarnt" text="Inspection failed: warning for %s (%s). Repair by next month."/>
         <text name="hw_rl_n_r6_bussgeld" text="Inspection fine: %s, %s in total"/>

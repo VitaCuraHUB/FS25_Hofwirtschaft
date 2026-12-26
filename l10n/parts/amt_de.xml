@@ -210,7 +210,7 @@
         <text name="hw_amt_r_heute" text="Aussichten von heute, mit vollem eigenem Geld. Es entscheidet der Prüfmonat."/>
         <text name="hw_amt_r_hoehe" text="Förderhöhe: %s bis %s %% der Bausumme"/>
         <text name="hw_amt_r_aussicht" text="Aussicht heute (es entscheidet der Prüfmonat)"/>
-        <text name="hw_amt_r_bestand" text="Antrag von vor der neuen Regel: zugesagt, sobald die Pflicht erfüllt ist"/>
+        <text name="hw_amt_r_bestand" text="Älterer Antrag: Er wird bei der Prüfung zugesagt, wenn dann die Pflicht erfüllt ist"/>
         <text name="hw_amt_r_stand_sicherha" text="Für die sichere Zusage: eigene Feldfläche %s von %s ha"/>
         <text name="hw_amt_r_teil_thema" text="Passt zum Betrieb"/>
         <text name="hw_amt_r_teil_alter" text="Zeit dabei"/>
@@ -231,6 +231,6 @@
         <text name="hw_amt_dlg_gestellt" text="Antrag gestellt. Den Stand seht ihr unter Hofwirtschaft, Mein Hof, Bau-Zuschüsse."/>
         <text name="hw_amt_dlg_laeuft" text="Es läuft schon ein Antrag (%s). Ein neuer geht erst, wenn dieser abgelehnt, verfallen oder gebaut ist."/>
         <text name="hw_amt_r_mindest" text="Gefördert werden Hallen, Silos, Ställe, Fabriken, Wohnhäuser und Verkaufsstellen ab"/>
-        <text name="hw_amt_r_wo" text="Beantragen: im Baumenü beim Gebäude auf „Zuschuss beantragen“. Es geht immer nur ein Zuschuss nach dem anderen."/>
+        <text name="hw_amt_r_wo" text="Beantragen: im Baumenü beim Gebäude auf „Zuschuss beantragen“. Der Antrag kostet eine kleine Gebühr. Es geht immer nur ein Zuschuss nach dem anderen."/>
     </texts>
 </l10n>

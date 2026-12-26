@@ -162,7 +162,7 @@
         <text name="hw_core_folge_abbau" text="Alle Einträge der Hofwirtschaft in RedTape und BankCredit werden gelöscht. Das lässt sich nicht rückgängig machen."/>
         <text name="hw_core_due_monat" text="Anfang %s"/>
         <text name="hw_core_due_termin" text="Termin"/>
-        <text name="hw_core_intro_satz" text="Einführungsphase bis %s: nur Hinweise, keine Strafen."/>
+        <text name="hw_core_intro_satz" text="Einführungsphase bis %s: Vom Amt gibt es nur Hinweise, keine Strafen. Fristen bei Aufträgen gelten trotzdem."/>
         <text name="hw_core_e_geld" text="Geldlage"/>
         <text name="hw_core_e_geld_text" text="Dein Konto und was mit dem nächsten Monatswechsel gebucht wird."/>
         <text name="hw_core_geld_konto" text="Kontostand"/>

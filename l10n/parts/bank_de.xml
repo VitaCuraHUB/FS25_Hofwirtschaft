@@ -292,7 +292,7 @@
         <text name="hw_bank_w_dispo" text="bis %s, Zins %s"/>
         <text name="hw_bank_w_ueberzug" text="bis %s, Zins %s"/>
         <text name="hw_bank_w_kuerzung" text="auf %s ab %s"/>
-        <text name="hw_bank_w_keiner" text="keiner – ihr könnt einen beantragen"/>
+        <text name="hw_bank_w_keiner" text="zurzeit keiner"/>
         <text name="hw_bank_w_gz_schulden" text="keiner – Schulden höher als Guthaben"/>
         <text name="hw_bank_w_gz_satz" text="keiner – Zinsniveau zu niedrig"/>
         <text name="hw_bank_w_gz_null" text="keiner"/>
@@ -518,7 +518,8 @@
         <text name="hw_bank_gr_z_tempo" text="Bei eurem Tempo am Stichtag"/>
         <text name="hw_bank_gr_etwa" text="etwa %s"/>
         <text name="hw_bank_gr_z_heute" text="Wäre heute Stichtag"/>
-        <text name="hw_bank_gr_strafe_heute" text="%s Strafe (mindestens %s)"/>
+        <text name="hw_bank_gr_strafe_heute" text="%s Strafe nach heutigem Stand (nie weniger als %s)"/>
+        <text name="hw_bank_gr_strafe_genau" text="%s Strafe"/>
         <text name="hw_bank_gr_ende_befreit" text="Insolvenz abgeschlossen, schuldenfrei."/>
         <text name="hw_bank_gr_z_insolvenz" text="Insolvenzverfahren: noch %d gespielte Monate"/>
         <text name="hw_bank_gr_z_gezahlt" text="Bisher gezahlt"/>

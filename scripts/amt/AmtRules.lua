@@ -145,7 +145,7 @@ function R.aussicht(inp)
         local ha = inp.ha or 0
         t.thema = ((inp.fabriken or 0) >= 1 or ha >= 10) and 30 or (ha >= 3 and 15 or 5)
     else
-        t.thema = 10
+        t.thema = 0      -- passt zu keinem Betriebszweig besonders
     end
     t.alter = clamp(floor(inp.alter or 0), 0, 10)
     t.eigen = bausumme > 0 and 20 * clamp(geld / bausumme, 0, 1) or 20
