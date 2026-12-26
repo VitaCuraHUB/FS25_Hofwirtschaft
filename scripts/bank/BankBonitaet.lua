@@ -446,19 +446,26 @@ end
 
 -- Kommt laufend Geld aus dem Betrieb? Nur fuer den AUFSTIEG auf die Stufe ziel (1..4), Halten und Fallen fragen nicht.
 -- reihe = monat -> Einnahmen (dieselbe Reihe wie beim Umsatz), gespielt = monat -> true, moyFn = Kalendermonat.
--- Ein Monat zaehlt, wenn er gespielt und kein Wintermonat ist oder mindestens 1.000 eingenommen hat.
+-- Zurueck bis laufFenster gespielte Monate ausserhalb des Winters (hoechstens 12). Winter- und spielerlose Monate
+-- mit mindestens 1.000 aus diesem Abschnitt stehen mit zur Wahl; es zaehlen die laufFenster besten. So kann Geld
+-- aus Winter oder Abwesenheit nur helfen, nie einen guten Monat verdraengen.
 function Q.laufend(reihe, gespielt, monat, ziel, p, moyFn)
     local min = ({ 0, p.minSolide, p.minGut, p.minTop })[ziel] or 0
     local schwelle = math.max(p.laufMin, p.laufAnteil * min / 100)
-    local n, s = 0, 0
+    local werte, n = {}, 0
     for m = monat - 1, monat - 12, -1 do
         local wert = reihe[m] or 0
-        if wert >= 1000 or (gespielt[m] == true and not p.laufWinter[moyFn(m)]) then
-            n, s = n + 1, s + wert
+        if gespielt[m] == true and not p.laufWinter[moyFn(m)] then
+            werte[#werte + 1], n = wert, n + 1
             if n >= p.laufFenster then break end
+        elseif wert >= 1000 then
+            werte[#werte + 1] = wert
         end
     end
-    return n > 0 and s >= schwelle
+    table.sort(werte, function(x, y) return x > y end)
+    local s = 0
+    for i = 1, math.min(#werte, p.laufFenster) do s = s + werte[i] end
+    return #werte > 0 and s >= schwelle
 end
 
 -- Tendenz aus den Punkten heute und vor drei Monatswechseln

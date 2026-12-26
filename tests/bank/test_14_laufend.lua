@@ -61,6 +61,40 @@ T.ok(not Q.laufend({}, {}, 21, 1, p, moy), "kein zaehlender Monat: nein")
 -- Winter mit Einnahme zaehlt (Kalendermonat 1 = Monat 25)
 T.ok(Q.laufend({ [25] = 20000 }, alle, 26, 3, p, moy), "Einnahme im Januar zaehlt")
 
+-- ------------------------------------------------------------------ Winter und Abwesenheit helfen nur
+-- gute Herbstmonate (Oktober, November), dann Januar und Februar je 5.000: "gut" bleibt am Wechsel erreichbar
+local herbst = { [22] = 25000, [23] = 55000, [25] = 5000, [26] = 5000 }
+T.ok(Q.laufend(herbst, alle, 27, 3, p, moy), "kleine Wintereinnahmen verzoegern 'gut' nicht")
+-- und ein kleiner spaeterer Wintermonat verdraengt keinen grossen frueheren
+T.ok(Q.laufend({ [24] = 20000, [25] = 1000, [26] = 1000 }, alle, 27, 3, p, moy), "Dezember bleibt trotz Januar und Februar")
+-- Zufall (fest): Wintereinnahme dazugeben macht aus wahr nie falsch
+local zahl = 12345
+local function wurf(n) zahl = (zahl * 1103 + 12345) % 2147483647; return zahl % n end
+local schlechter, wahr = 0, 0
+for _ = 1, 4000 do
+    local r, g = {}, {}
+    local faktor = ({ 1, 3, 8 })[wurf(3) + 1]
+    for m = 20, 40 do
+        if wurf(2) == 0 then r[m] = wurf(12000) * faktor end
+        g[m] = wurf(5) > 0
+    end
+    local neu, ziel = 33 + wurf(8), 1 + wurf(4)
+    local vorher = Q.laufend(r, g, neu, ziel, p, moy)
+    local winter = {}
+    for m = neu - 12, neu - 1 do
+        local k = moy(m)
+        if k == 12 or k <= 2 then winter[#winter + 1] = m end
+    end
+    local m = winter[wurf(#winter) + 1]
+    r[m] = (r[m] or 0) + wurf(30000)
+    if vorher then
+        wahr = wahr + 1
+        if not Q.laufend(r, g, neu, ziel, p, moy) then schlechter = schlechter + 1 end
+    end
+end
+T.ok(wahr > 500, "Zufall: genug Faelle mit 'ja' (" .. wahr .. ")")
+T.eq(schlechter, 0, "Zufall: Wintereinnahme macht aus ja nie nein")
+
 -- ------------------------------------------------------------------ 1 ein guter Monat im Juni, danach nichts
 local juni = function(m, kal) return m == 4 and 80000 or 0 end     -- Start Maerz, Monat 4 = Juni
 local ohne1, mit1 = lauf(0, 12, juni), lauf(1, 12, juni)
@@ -166,6 +200,7 @@ for _, versatz in ipairs({ 0, 2, 4, 6 }) do
     end
     local ohneB, mitB = lauf(0, 36, hof, true), lauf(1, 36, hof, true)
     if versatz == 0 then tabelle("normal", ohneB, mitB) end
+    T.eq(erste(mitB, 3), 13, "Vergleich B: 'gut' ab Monat 13 wie ohne Regel")
     for s = 2, 4 do
         local a, b = erste(ohneB, s), erste(mitB, s)
         print(string.format("TEST TAB normal%d Stufe %d: ohne ab M%s, mit ab M%s", versatz, s, tostring(a), tostring(b)))
