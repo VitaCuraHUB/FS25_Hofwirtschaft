@@ -91,12 +91,22 @@ id = apply()
 Stub.nextMonth(3)
 T.eq(status(id), RTG.STATUS.APPROVED, "neu, Wurf gewonnen (50 < 81): Zusage")
 
--- alte Regel erfuellt (6 ha): sichere Zusage auch ohne Wurfglueck
-setup()
-Stub.amt.setLand(1, 6)
-id = apply()
+-- alte Regel (6 ha, 50 % Eigenanteil): gilt nur noch fuer Bestandsantraege
+local function sechsHektarOhneThema()
+    setup()
+    Stub.amt.setLand(1, 6)
+    g_farmManager:getFarmById(1).money = 49000          -- 50 % von 97.000 nach der Gebuehr
+    g_storeManager.items["stall.xml"] = { name = "Wohnhaus", categoryName = "farmhouses" }
+    g_currentMission.husbandrySystem = { placeables = {} }
+    return apply()
+end
+id = sechsHektarOhneThema()
 Stub.nextMonth(3)
-T.eq(status(id), RTG.STATUS.APPROVED, "drei Nachweise erfuellt: Zusage wie bisher")
+T.eq(status(id), RTG.STATUS.REJECTED, "neuer Antrag, 6 ha, unpassendes Thema: nicht automatisch sicher")
+id = sechsHektarOhneThema()
+alt(id)
+Stub.nextMonth(3)
+T.eq(status(id), RTG.STATUS.APPROVED, "Bestandsantrag: alte Regel wie bisher")
 
 -- Verwarnung bzw. Mahnung: Nachfrist, auch beim Bestandsantrag
 setup()
@@ -138,8 +148,37 @@ for _, r in ipairs(HW.amt.grants.rows(1)) do
     keys[r[1].key] = r
     zeilen[#zeilen + 1] = HW.menu.cell(r[1]) .. " | " .. HW.menu.cell(r[2])
 end
+T.ok(keys.hw_amt_r_hebt ~= nil and keys.hw_amt_r_senkt ~= nil, "was hebt und senkt")
+T.ok(keys.hw_amt_r_stand_sicherha == nil and keys.hw_amt_r_sicher == nil, "neuer Antrag: keine Feldflaechen-Zeile")
 T.ok(keys.hw_amt_r_amt_kopf ~= nil and keys.hw_amt_r_thema_tier ~= nil and keys.hw_amt_r_hoehe ~= nil, "Block des Amts")
 T.ok(keys.hw_amt_r_aussicht ~= nil and keys.hw_amt_r_teil_thema ~= nil, "Aussicht zum laufenden Antrag")
 for _, z in ipairs(zeilen) do
     T.ok(string.find(z, "%s", 1, true) == nil and string.find(z, "hw_amt_", 1, true) == nil, "Zeile uebersetzt: " .. z)
+end
+
+-- ------------------------------------------------------------------ sicher ab 90 Punkten; Werte aus der echten Akte der Bank
+local function mitAkte(alter, stufe)
+    setup({ mit = "bank" })
+    local st = HWBank.hof(1)
+    st.bon = nil
+    local b = HWBank.akte.von(1, st)                    -- echte Struktur aus BankAkte
+    b.alter, b.stufe = alter, stufe
+    return b
+end
+mitAkte(10, 1)
+local inp = HW.amt.grants.gather(1, 97000)
+local ai = HW.amt.grants.aussichtInp(1, inp, "tier", 39)
+T.eq(ai.alter, 10, "bon.alter gelesen"); T.eq(ai.bankStufe, 1, "bon.stufe gelesen")
+local a90 = HW.amt.rules.aussicht(ai)
+T.ok(a90.sicher and a90.wort == "sicher" and a90.prozent == 90, "30 + 30 + 10 + 20 = 90: sicher")
+id = apply()
+Stub.nextMonth(3)
+T.eq(status(id), RTG.STATUS.APPROVED, "ab 90 Punkten Zusage trotz verlorenem Wurf")
+local r = HW.amt.rules
+T.eq(r.aussicht({ thema = "tier", tiere = 30, alter = 9, konto = 100, bausumme = 100 }).sicher, false, "89 Punkte: nicht sicher")
+T.eq(r.aussicht({ thema = "tier", tiere = 30, alter = 10, konto = 100, bausumme = 100, verwarnungen = 1 }).sicher, false, "Pflicht offen: nie sicher")
+for stufe, punkte in pairs({ [1] = 0, [2] = 5, [3] = 10, [4] = 10 }) do
+    mitAkte(1, stufe)
+    local x = HW.amt.rules.aussicht(HW.amt.grants.aussichtInp(1, HW.amt.grants.gather(1, 97000), "tier", 39))
+    T.eq(x.teile.bank, punkte, "Bankstufe " .. stufe .. " (solide = 2, gut = 3)")
 end
