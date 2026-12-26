@@ -26,7 +26,9 @@ hours(3)
 T.eq(#notes, 1, "Tierkauf: genau eine Meldung")
 T.eq(notes[1].stufe, "still", "Einstieg steht nur unter Meldungen, keine Einblendung")
 T.eq(notes[1].key, "hw_rl_n_einstieg_tiere", "Meldung Einstieg Tiere")
-T.eq(notes[1].args[1], "3, 4, 5, 6, 7, 9", "Meldung nennt die Richtlinien-Nummern")
+T.eq(notes[1].args[1].key, "hw_rl_stich_liste_3", "hoechstens drei Stichworte")
+T.eq(HW.menu.cell(notes[1].args[1]), "Stroh, Güllelager, Futter", "Stichworte statt Nummern")
+T.ok(string.find(HW.menu.cell({ key = notes[1].key, HW.menu.cell(notes[1].args[1]), "Juni" }), "mehr unter Mein Hof", 1, true) ~= nil, "Verweis")
 T.eq(HW.monthOfYear(notes[1].args[2].monat), 6, "Meldung nennt den Monat, ab dem es voll gilt (Maerz + 3 = Juni)")
 T.eq(notes[1].farmId, 1, "Meldung an den richtigen Hof")
 hours(6)
@@ -97,7 +99,7 @@ hours(3)
 local manure
 for _, n in ipairs(notes) do if n.key == "hw_rl_n_einstieg_mist" then manure = n end end
 T.ok(manure ~= nil, "Mist auf dem Hof: Einstiegsmeldung")
-T.eq(manure.args[1], "8", "Meldung nennt Richtlinie 8")
+T.eq(HW.menu.cell(manure.args[1]), "Mist ausbringen", "Meldung nennt das Stichwort")
 Stub.nextMonth(2)     -- Maerz -> Mai (Monat 5): Richtlinien aktiv seit April, Mai ist erste Pruefung
 Stub.rtLog = {}
 -- Monat 5 ist Pruefmonat (Mai); der Wechsel nach Mai hat oben schon stattgefunden: ein Monat weiter bis Juni, dann November

@@ -91,11 +91,11 @@
         <text name="hw_rl_rep_r6_bestanden" text="Inspection"/>
         <text name="hw_rl_rep_r6_bestanden_text" text="passed, all machines in order"/>
         <text name="hw_rl_und_weitere" text="and %s more"/>
-        <text name="hw_rl_n_einstieg_tiere" text="You keep animals now: policies no. %s apply fully from %s."/>
-        <text name="hw_rl_n_einstieg_mist" text="There is manure on your farm now: policy no. %s applies fully from %s."/>
-        <text name="hw_rl_n_einstieg_acker" text="You farm arable land now: policies no. %s apply fully from %s."/>
-        <text name="hw_rl_n_einstieg_wald" text="You work forest now: policy no. %s applies fully from %s."/>
-        <text name="hw_rl_n_einstieg_maschinen" text="Your machines now fall under the inspection: policy no. %s applies fully from %s."/>
+        <text name="hw_rl_n_einstieg_tiere" text="You keep animals now. What counts: %s. In full from %s, more under My farm."/>
+        <text name="hw_rl_n_einstieg_mist" text="There is manure on your farm now. What counts: %s. In full from %s, more under My farm."/>
+        <text name="hw_rl_n_einstieg_acker" text="You farm arable land now. What counts: %s. In full from %s, more under My farm."/>
+        <text name="hw_rl_n_einstieg_wald" text="You work forest now. What counts: %s. In full from %s, more under My farm."/>
+        <text name="hw_rl_n_einstieg_maschinen" text="Your machines now need checking: %s. In full from %s, more under My farm."/>
         <text name="hw_rl_n_r2_achtung" text="Fertiliser limit: %s percent of the allowed mineral fertiliser used."/>
         <text name="hw_rl_n_r4_vor" text="Winter cover warning: still bare: %s, deadline %s (%s)."/>
         <text name="hw_rl_n_r6_vor" text="Inspection warning: %s damaged too heavily, repair by %s (%s)."/>
@@ -114,6 +114,23 @@
         <text name="hw_rl_rep_r3_gruen" text="Grassland (not counted)"/>
         <text name="hw_rl_rep_geschont" text="No fine, nobody from the farm was around"/>
         <text name="hw_rl_liste_mehr" text="%s and %s more"/>
+        <text name="hw_rl_stich_1" text="crop rotation"/>
+        <text name="hw_rl_stich_2" text="spraying"/>
+        <text name="hw_rl_stich_3" text="straw"/>
+        <text name="hw_rl_stich_4" text="slurry store"/>
+        <text name="hw_rl_stich_5" text="feed"/>
+        <text name="hw_rl_stich_6" text="barn space"/>
+        <text name="hw_rl_stich_7" text="animal output"/>
+        <text name="hw_rl_stich_8" text="spreading manure"/>
+        <text name="hw_rl_stich_9" text="spreading slurry"/>
+        <text name="hw_rl_stich_10" text="forest care"/>
+        <text name="hw_rl_stich_11" text="fertilising"/>
+        <text name="hw_rl_stich_12" text="crop variety"/>
+        <text name="hw_rl_stich_13" text="winter cover"/>
+        <text name="hw_rl_stich_14" text="inspection"/>
+        <text name="hw_rl_stich_liste_1" text="%s"/>
+        <text name="hw_rl_stich_liste_2" text="%s, %s"/>
+        <text name="hw_rl_stich_liste_3" text="%s, %s, %s"/>
         <text name="hw_rl_n_geschont" text="Warning instead of a fine (%s): nobody from the farm has been around for a while."/>
         <text name="hw_rl_n_maschine_1" text="1 machine"/>
         <text name="hw_rl_n_maschinen" text="%s machines"/>

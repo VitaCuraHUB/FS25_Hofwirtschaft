@@ -233,6 +233,18 @@ end
 local EINSTIEG_KEY = { tiere = "hw_rl_n_einstieg_tiere", mist = "hw_rl_n_einstieg_mist", acker = "hw_rl_n_einstieg_acker",
     wald = "hw_rl_n_einstieg_wald", maschinen = "hw_rl_n_einstieg_maschinen" }
 
+-- statt Nummern hoechstens drei Stichworte in Alltagssprache (Stelle = Nummer der Richtlinie); der Rest steht unter "Mein Hof"
+local STICHWORT = { "hw_rl_stich_1", "hw_rl_stich_2", "hw_rl_stich_3", "hw_rl_stich_4", "hw_rl_stich_5",
+    "hw_rl_stich_6", "hw_rl_stich_7", "hw_rl_stich_8", "hw_rl_stich_9", "hw_rl_stich_10",
+    "hw_rl_stich_11", "hw_rl_stich_12", "hw_rl_stich_13", "hw_rl_stich_14" }
+local STICH_LISTE = { "hw_rl_stich_liste_1", "hw_rl_stich_liste_2", "hw_rl_stich_liste_3" }
+local function stichworte(nrs)
+    local n = math.min(#nrs, #STICH_LISTE)
+    local teile = { key = STICH_LISTE[n] }
+    for i = 1, n do teile[i] = STICHWORT[nrs[i]] end
+    return teile
+end
+
 function RL.einstiegMelden(farmId, zweig, eintrag)
     local s = RL.einstellungen()
     if not HW.settings.isOn("R1") then return end
@@ -240,7 +252,7 @@ function RL.einstiegMelden(farmId, zweig, eintrag)
     local bis = eintrag.seit + (s.R1.schonMonate or 3)
     HW.log("rl", string.format("Hof %s steigt in Zweig '%s' ein: Richtlinien %s, Schonfrist bis Monat %d", tostring(farmId), zweig,
         table.concat(nrs, ","), bis))
-    melden(farmId, "still", EINSTIEG_KEY[zweig], table.concat(nrs, ", "), { monat = bis })
+    melden(farmId, "still", EINSTIEG_KEY[zweig], stichworte(nrs), { monat = bis })
 end
 
 -- ------------------------------------------------------------------ Betriebszweige nachfuehren (Server)

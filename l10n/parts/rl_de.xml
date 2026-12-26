@@ -98,13 +98,13 @@
         <text name="hw_rl_rep_r6_bestanden_text" text="bestanden, alle Maschinen in Ordnung"/>
         <!-- Meldungen -->
         <text name="hw_rl_und_weitere" text="und %s weitere"/>
-        <text name="hw_rl_n_einstieg_tiere" text="Du hältst jetzt Tiere: Die Richtlinien Nr. %s gelten ab %s voll."/>
-        <text name="hw_rl_n_einstieg_mist" text="Auf deinem Hof liegt jetzt Mist: Die Richtlinie Nr. %s gilt ab %s voll."/>
-        <text name="hw_rl_n_einstieg_acker" text="Du bewirtschaftest jetzt Äcker: Die Richtlinien Nr. %s gelten ab %s voll."/>
-        <text name="hw_rl_n_einstieg_wald" text="Du bewirtschaftest jetzt Wald: Die Richtlinie Nr. %s gilt ab %s voll."/>
-        <text name="hw_rl_n_einstieg_maschinen" text="Deine Maschinen fallen jetzt unter die Hauptuntersuchung: Richtlinie Nr. %s gilt ab %s voll."/>
+        <text name="hw_rl_n_einstieg_tiere" text="Du hältst jetzt Tiere. Darauf wird geachtet: %s. Voll ab %s, mehr unter Mein Hof."/>
+        <text name="hw_rl_n_einstieg_mist" text="Auf deinem Hof liegt jetzt Mist. Darauf wird geachtet: %s. Voll ab %s, mehr unter Mein Hof."/>
+        <text name="hw_rl_n_einstieg_acker" text="Du bewirtschaftest jetzt Äcker. Darauf wird geachtet: %s. Voll ab %s, mehr unter Mein Hof."/>
+        <text name="hw_rl_n_einstieg_wald" text="Du bewirtschaftest jetzt Wald. Darauf wird geachtet: %s. Voll ab %s, mehr unter Mein Hof."/>
+        <text name="hw_rl_n_einstieg_maschinen" text="Deine Maschinen müssen jetzt zur Prüfung: %s. Voll ab %s, mehr unter Mein Hof."/>
         <text name="hw_rl_n_r2_achtung" text="Düngeobergrenze: %s Prozent der erlaubten Mineraldüngermenge verbraucht."/>
-        <text name="hw_rl_n_r4_vor" text="Vorwarnung Winterbedeckung: noch kahl sind %s, Frist %s (%s)."/>
+        <text name="hw_rl_n_r4_vor" text="Vorwarnung Winterbedeckung: noch kahl: %s, Frist %s (%s)."/>
         <text name="hw_rl_n_r6_vor" text="Vorwarnung Hauptuntersuchung: %s zu stark beschädigt, bis %s reparieren (%s)."/>
         <text name="hw_rl_n_r6_verwarnt" text="Hauptuntersuchung nicht bestanden: Verwarnung für %s (%s). Bis nächsten Monat reparieren."/>
         <text name="hw_rl_n_r6_bussgeld" text="Bußgeld Hauptuntersuchung: %s, zusammen %s"/>
@@ -122,12 +122,29 @@
         <text name="hw_rl_rep_r3_gruen" text="Grünland (zählt nicht)"/>
         <text name="hw_rl_rep_geschont" text="Kein Bußgeld, weil niemand vom Hof da war"/>
         <text name="hw_rl_liste_mehr" text="%s und %s weitere"/>
+        <text name="hw_rl_stich_1" text="Fruchtfolge"/>
+        <text name="hw_rl_stich_2" text="Spritzen"/>
+        <text name="hw_rl_stich_3" text="Stroh"/>
+        <text name="hw_rl_stich_4" text="Güllelager"/>
+        <text name="hw_rl_stich_5" text="Futter"/>
+        <text name="hw_rl_stich_6" text="Platz im Stall"/>
+        <text name="hw_rl_stich_7" text="Tierleistung"/>
+        <text name="hw_rl_stich_8" text="Mist ausbringen"/>
+        <text name="hw_rl_stich_9" text="Gülle ausbringen"/>
+        <text name="hw_rl_stich_10" text="Waldpflege"/>
+        <text name="hw_rl_stich_11" text="Düngen"/>
+        <text name="hw_rl_stich_12" text="Fruchtvielfalt"/>
+        <text name="hw_rl_stich_13" text="Winterbedeckung"/>
+        <text name="hw_rl_stich_14" text="TÜV"/>
+        <text name="hw_rl_stich_liste_1" text="%s"/>
+        <text name="hw_rl_stich_liste_2" text="%s, %s"/>
+        <text name="hw_rl_stich_liste_3" text="%s, %s, %s"/>
         <text name="hw_rl_n_geschont" text="Verwarnung statt Bußgeld (%s): Vom Hof war länger niemand da."/>
         <text name="hw_rl_n_maschine_1" text="1 Maschine"/>
         <text name="hw_rl_n_maschinen" text="%s Maschinen"/>
         <text name="hw_rl_n_feld_1" text="1 Feld"/>
         <text name="hw_rl_n_felder" text="%s Felder"/>
-        <text name="hw_rl_n_r4_vor_kurz" text="Winterbedeckung: noch kahl sind %s, Frist %s."/>
+        <text name="hw_rl_n_r4_vor_kurz" text="Winterbedeckung: noch kahl: %s, Frist %s."/>
         <text name="hw_rl_n_r6_vor_kurz" text="Hauptuntersuchung: %s beschädigt, bis %s reparieren."/>
         <text name="hw_rl_n_r6_verwarnt_kurz" text="Hauptuntersuchung: Verwarnung für %s, bitte reparieren."/>
         <text name="hw_rl_n_geschont_kurz" text="Verwarnung statt Bußgeld (%s)."/>
