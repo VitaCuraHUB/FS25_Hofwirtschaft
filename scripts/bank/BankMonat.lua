@@ -206,6 +206,10 @@ function B.monatHof(mgr, farmId, monat, nachgeholt)
     guthabenMonat(st, farmId, mgr, B.kontostand(farmId))
     B.ziel.monat(farmId, st, monat)                              -- Jahresziel: vor akte.monat (Kontotief)
     B.akte.monat(farmId, st, mgr, monat, aktiv)                  -- Kundenalter, Serie, Eintraege, Einstufung
+    pcall(function()        -- Protokollzeile zum Auswerten, aendert nichts
+        HW.log(B.ID, string.format("Hof %d: Monat %d abgeschlossen, Einnahmen %.0f, Konto %.0f, %s", farmId, monat - 1,
+            tonumber(st.einnahmen[monat - 1]) or 0, B.kontostand(farmId), aktiv and "gespielt" or "niemand da"))
+    end)
     if HW.monthOfYear(monat) == (B.cfg("B6", "jahresMonat") or 1) then B.post.jahr(farmId, st, mgr, monat) end
     B.post.monat(farmId, st, mgr, monat, vorher, stat)
 

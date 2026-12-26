@@ -18,6 +18,16 @@ Bild) und auf dem Dedicated Server getestet; noch nicht mit zwei Spielern zuglei
 - **Menü:** eine Seite „Hofwirtschaft" im Spielmenü. Wenige Meldungen: je Monat eine Sammelmeldung, Fenster nur
   für Antworten auf eigene Anfragen und die letzte Warnung der Bank.
 
+## Neu in 1.3.2
+
+- **Vor dem Schlafen:** Steht in diesem Monat noch etwas offen, fragt das Spiel vor dem Schlafen nach und nennt es. Dieselbe Liste steht oben in „Was steht an?“, auch mit den Fristen aus Auftragsketten und den Ställen aus ServerRules, wenn diese Mods dabei sind.
+- **Gekaufte Ballen, Dünger und Saatgut zählen genau einmal.** Bisher zog das Startpaket Ballen doppelt ab, und die Bank zählte solche Käufe doppelt als Kosten. Laufende Spielstände werden einmal berichtigt.
+- **Startpaket-Seite:** Da steht, welches Geld zählt und welche Monate zählen. Eine Hochrechnung gibt es erst nach drei Monaten.
+- **Maschinen-Zuschuss:** Die Frist steht als Monat da, im letzten Monat „nur noch diesen Monat“.
+- **Kultur des Jahres:** Man sieht, wie viel eigene Fläche nötig ist und wie viel der Hof hat. Vor dem Kauf der Leihmaschine steht klar da, welcher Preis jetzt gilt.
+- **Mein Hof:** Programme und Zuschüsse stehen oben, die Richtlinien darunter. Hinweise nennen Themen statt Nummern.
+- **Halbzeit-Belohnung:** Das versprochene zweite Gerät wird nicht mehr abgelehnt, wenn die kleinen Geschäfte des Jahres schon verbraucht sind.
+
 ## Neu in 1.3.1
 
 - **Kultur des Jahres:** Wer mitten in der Erntezeit mit Leihmaschine mitmacht, bekommt die Maschine sofort und nicht erst am nächsten Monatswechsel. Ist am Shop kein Platz, sagt die Meldung das. Auf der Seite steht, wann die Maschine kommt.

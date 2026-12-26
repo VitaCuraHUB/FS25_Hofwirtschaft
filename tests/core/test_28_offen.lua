@@ -107,6 +107,18 @@ g_currentMission.environment.currentDayInPeriod = 3
 schlafen()
 T.ok(SleepManager.calls == 2 and Stub.dialog ~= nil, "letzter Tag: Rueckfrage")
 
+-- nach Mitternacht schlaeft man bis zum Morgen desselben Tages: keine Rueckfrage
+local stunde = g_currentMission.environment.currentHour
+Stub.dialog = nil
+g_currentMission.environment.currentHour = 2
+schlafen()
+T.ok(SleepManager.calls == 3 and Stub.dialog == nil, "zwei Uhr nachts: sofort schlafen")
+g_currentMission.environment.currentHour = 8
+schlafen()
+T.ok(SleepManager.calls == 3 and Stub.dialog ~= nil, "acht Uhr: Rueckfrage")
+g_currentMission.environment.currentHour = stunde
+SleepManager.calls = 2
+
 -- Fehler: Schlafen geht trotzdem
 local echt = YesNoDialog.show
 YesNoDialog.show = function() error("Fenster kaputt") end

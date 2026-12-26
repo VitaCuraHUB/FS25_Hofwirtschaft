@@ -173,8 +173,17 @@ local function zukauf(farmId, preis, liste, finanzart)
     if preis - ware >= 1 then B.akte.kosten(farmId, math.floor(preis - ware + 0.5)) end
 end
 
+-- Protokollzeile zum Auswerten: Auftragsgeld und groessere sonstige Buchungen (aendert nichts)
+local MESSEN = { missionIncome = true, other = true }
+local function messZeile(farm, amount, moneyType)
+    local stat = type(moneyType) == "table" and moneyType.statistic or nil
+    if not MESSEN[stat] or math.abs(amount) < 500 or not HW.vehicles.isRealFarm(farm.farmId) then return end
+    HW.log(B.ID, string.format("Buchung Hof %d: %s %+.0f", farm.farmId, stat, amount))
+end
+
 -- S: jede Kontobewegung eines Hofs (Farm.changeBalance laeuft nur auf dem Server)
 local function hakenKonto(orig, farm, amount, moneyType, ...)
+    if HW.isServer() and type(amount) == "number" and type(farm) == "table" then pcall(messZeile, farm, amount, moneyType) end
     if HW.isServer() and type(amount) == "number" and amount < 0 and type(moneyType) == "table" and type(farm) == "table" then
         local stat = moneyType.statistic
         if B.KOSTEN[stat] then

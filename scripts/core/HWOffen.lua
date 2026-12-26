@@ -155,9 +155,12 @@ end
 
 -- ------------------------------------------------------------------ Schlafen
 
--- fuehrt das Schlafen in einen neuen Monat? (letzter Tag des Monats)
+-- fuehrt das Schlafen in einen neuen Monat? (letzter Tag des Monats). Nach Mitternacht bis zur ueblichen Weckzeit bleibt
+-- es derselbe Tag.
+O.WECKZEIT = 8
 function O.neuerMonat()
     local env = g_currentMission.environment
+    if (tonumber(env.currentHour) or 24) < O.WECKZEIT then return false end
     local tage = math.max(1, tonumber(env.daysPerPeriod) or 1)
     return (tonumber(env.currentDayInPeriod) or tage) >= tage
 end
