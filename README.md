@@ -19,6 +19,11 @@ Bild) und auf dem Dedicated Server getestet; noch nicht mit zwei Spielern zuglei
 - **Menü:** eine Seite „Hofwirtschaft" im Spielmenü. Wenige Meldungen: je Monat eine Sammelmeldung, Fenster nur
   für Antworten auf eigene Anfragen und die letzte Warnung der Bank.
 
+## Neu in 1.5.2
+
+- **Nur noch eine Bank-Seite:** Die Menüseite von FS25_BankCredit ist ausgeblendet, solange die Hofwirtschaft die Hofdarlehen macht.
+  Sie zeigte einen Kreditrahmen, der hier nicht gilt. Alles Nötige steht unter Hofwirtschaft, „Bank und Verträge“.
+
 ## Neu in 1.5.1
 
 - **Geschenkte Maschinen** aus dem Auftragsbuch (FS25_Auftragsketten 0.13.0) zählen beim Startpaket nicht als eigene
