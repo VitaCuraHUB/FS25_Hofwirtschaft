@@ -188,7 +188,7 @@ end
 local o, s2 = p2()
 T.eq(#s2.vehicles, 1, "P2: Schlepper steht da")
 local mo = tonumber(s2.props.monate)
-T.eq(tonumber(s2.props.stunden), mo * 2, "Pflichtstunden = 2 je Monat")
+T.eq(tonumber(s2.props.stunden), mo * 0.5, "Pflichtstunden = 0,5 je Monat")
 local info2 = FS25_RedTape.RTSchemes[1140]
 local t2 = info2.action.description(info2, s2)
 T.ok(string.find(t2, "26000", 1, true) ~= nil and string.find(t2, "32800", 1, true) ~= nil, "Kaufoption nennt beide Preise (35 Prozent: 26.000 / sonst 32.800): " .. tostring(t2))

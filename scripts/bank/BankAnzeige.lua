@@ -424,9 +424,10 @@ local function einstufungZusatz(farmId, st)
         zeilen[#zeilen + 1] = { text = "hw_bank_row_zutrauen",
             w = zutrauen > 0 and { key = "hw_bank_w_zutrauen", { geld = zutrauen } } or "hw_bank_w_zutrauen_klein" }
     end
-    zeilen[#zeilen + 1] = { text = "hw_bank_row_weiter", a = "hw_bank_mittel_" .. B.post.punkt(farmId, st) }
+    local weg = B.akte.zeilenWeg(st)
+    zeilen[#zeilen + 1] = { text = (#weg > 0 and ((st.bon or {}).stufe or 0) < 4) and "hw_bank_row_weiter" or "hw_bank_row_weiter_oben", a = "hw_bank_mittel_" .. B.post.punkt(farmId, st) }
     zeilen[#zeilen + 1] = { text = "hw_bank_row_zaehlt" }
-    for _, z in ipairs(B.akte.zeilenWeg(st)) do zeilen[#zeilen + 1] = z end
+    for _, z in ipairs(weg) do zeilen[#zeilen + 1] = z end
     return zeilen
 end
 

@@ -54,3 +54,11 @@ for _, def in ipairs(HWBank.PAKETE) do
 end
 T.eq(Gr.darl().et[1].k[1].wert, vorher, "Ziel unveraendert")
 T.eq(Gr.darl().et[1].nach, nach, "Frist unveraendert")
+
+-- Statuswort: vor drei gemessenen Monaten "noch frueh", die Rechnung (D.wort) bleibt
+local D = HWBank.darlehen
+local e2, k = { id = "stichtag", s = "offen", nach = 12 }, { id = "tiere" }
+T.eq(D.wortSeite({ aktiv = 2 }, e2, k, 16, 220), "hw_bank_gr_w_frueh", "zwei Monate: noch frueh")
+T.eq(D.wortSeite({ aktiv = 2 }, e2, k, 220, 220), "hw_bank_gr_w_geschafft", "geschafft bleibt")
+T.eq(D.wortSeite({ aktiv = 3 }, e2, k, 100, 220), D.wort({ aktiv = 3 }, e2, k, 100, 220), "ab drei Monaten wie immer")
+T.ok(D.wort({ aktiv = 1 }, e2, k, 100, 220) ~= "hw_bank_gr_w_frueh", "D.wort unveraendert")

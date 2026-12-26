@@ -83,7 +83,7 @@ local s2 = p2()
 klick("RTSchemeEndedEvent", { id = s2.id, farmId = 1 })
 T.eq(farm1().money, 100000, "ohne Betriebsstunde sofort zurueck: keine Gebuehr"); T.eq(#Stub.pgAktive(1), 0, "beendet")
 s2 = p2()
-s2.vehicles[1].operatingTime = s2.vehicles[1].operatingTime + 0.5 * 3600000
+s2.vehicles[1].operatingTime = s2.vehicles[1].operatingTime + 0.25 * 3600000
 klick("RTSchemeEndedEvent", { id = s2.id, farmId = 1 }, ohneRecht())
 T.eq(#Stub.pgAktive(1), 1, "ohne Recht nicht beendet")
 klick("RTSchemeEndedEvent", { id = s2.id, farmId = 1 })
@@ -92,7 +92,7 @@ T.eq(#Stub.pgAktive(1), 0, "beendet")
 
 -- Kauf beendet das Programm selbst: keine Gebuehr obendrauf
 s2 = p2()
-s2.vehicles[1].operatingTime = s2.vehicles[1].operatingTime + 0.5 * 3600000
+s2.vehicles[1].operatingTime = s2.vehicles[1].operatingTime + 0.25 * 3600000
 klick("RTSchemeBuyVehiclesEvent", { schemeId = s2.id, farmId = 1, price = 1 })
 T.eq(farm1().money, 100000 - 32800, "nur der Kaufpreis")
 klick("RTSchemeEndedEvent", { id = s2.id, farmId = 1 })

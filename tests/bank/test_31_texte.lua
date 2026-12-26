@@ -75,7 +75,7 @@ T.eq(P.punkt(1, st), "rueckstand", "Rueckstand geht vor")
 B.verzug.rueckSumme = rueck
 for stufe = 0, 4 do
     st.bon.stufe = stufe
-    T.ok(Bank.zeile(B.zeilenEinstufung(1), "hw_bank_row_weiter") ~= nil, "auf jeder Stufe ein Rat: " .. stufe)
+    T.ok(Bank.zeile(B.zeilenEinstufung(1), stufe < 4 and "hw_bank_row_weiter" or "hw_bank_row_weiter_oben") ~= nil, "auf jeder Stufe ein Rat: " .. stufe)
     lesbar(B.zeilenEinstufung(1), "Einstufung " .. stufe)
 end
 

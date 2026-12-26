@@ -31,7 +31,7 @@ PG.P8 = { prog = "p8_zuschuss", baustein = "P8" }
 
 -- Einstellungen (Bauplan 3 Modul 2, Startwerte). {baustein, name, vorgabe, min, max}
 PG.EINSTELLUNGEN = {
-    { "P2", "rabattErfuellt", 35, 0, 80 }, { "P2", "stundenJeMonat", 2, 1, 20 }, { "P2", "gebuehrProzent", 1, 0, 10 }, { "P2", "gebuehrMax", 5000, 0, 50000 },
+    { "P2", "rabattErfuellt", 35, 0, 80 }, { "P2", "stundenJeMonat", 0.5, 0.5, 20 }, { "P2", "gebuehrProzent", 1, 0, 10 }, { "P2", "gebuehrMax", 5000, 0, 50000 },
     { "P3", "praemieHa", 1000, 0, 10000 }, { "P3", "mitMaschineProzent", 60, 10, 100 }, { "P3", "minHa", 2.5, 0, 100 }, { "P3", "maxHa", 30, 1, 500 },
     { "P3", "kaufProzent", 30, 0, 100 }, { "P3", "schenkungUnter", 50000, 0, 500000 }, { "P3", "maschineBeiAnnahme", 0, 0, 1 },
     { "P4", "praemieHa", 800, 0, 10000 }, { "P4", "maxHa", 5, 1, 100 },
@@ -69,7 +69,12 @@ end
 -- Platzhalter fuer Auflage und Folge je Programmart
 local function werte(p, pr)
     if p.art == "auflage" then
-        return { tostring(pr.stunden or "?"), HW.anzahlText(tonumber(pr.monate) or "?", "hw_pg_n_monat_1", "hw_pg_n_monate") },
+        local stunden = "?"
+        if tonumber(pr.stunden) ~= nil then
+            local z = PG.dauerZelle(PG.p2Soll({ props = pr }, tonumber(pr.monate) or 1))
+            stunden = txt(z.key, z[1])
+        end
+        return { stunden, HW.anzahlText(tonumber(pr.monate) or "?", "hw_pg_n_monat_1", "hw_pg_n_monate") },
             { zahl("P2", "rabattErfuellt"), zahl("P2", "gebuehrProzent"), euro("P2", "gebuehrMax") }
     elseif p.art == "kultur" then
         return { zahl("P3", "minHa"), zahl("P3", "maxHa") },

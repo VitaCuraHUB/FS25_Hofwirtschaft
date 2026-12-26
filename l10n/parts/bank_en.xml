@@ -36,7 +36,7 @@
 
 
         <text name="hw_bank_due_raten" text="Instalments for %s farm loans"/>
-        <text name="hw_bank_due_fzraten" text="Instalments for %s financed vehicles"/>
+        <text name="hw_bank_due_fzraten" text="Monthly instalments for %s contracts (machines and loans)"/>
         <text name="hw_bank_due_sollzins" text="Interest on the negative account balance"/>
         <text name="hw_bank_due_festgeld_zins" text="Fixed deposit interest (deposit renews)"/>
         <text name="hw_bank_due_festgeld_frei" text="Fixed deposit is paid out (with interest)"/>
@@ -309,7 +309,7 @@
         <text name="hw_bank_post_zusage" text="Financing for %s approved: instalment %s per month, %d months."/>
         <text name="hw_bank_sb_bestellt" text="Your tax adviser is hired. Once he has the first annual accounts ready for the bank (after the turn of the year), you will learn here how the bank sees your farm."/>
         <text name="hw_bank_bon_g_ausweg_gross" text="We don't yet see enough regular income from you. The small, well-secured deal is only available for cheaper machines – this one is too expensive for it. What helps: a cheaper machine, show income through our account, or place reserves with us as a fixed deposit."/>
-        <text name="hw_bank_due_fzrate_1" text="Instalment for your financed vehicle"/>
+        <text name="hw_bank_due_fzrate_1" text="Monthly instalment for your contract"/>
         <text name="hw_bank_due_rueck" text="Open arrears at the bank"/>
         <text name="hw_bank_row_zufluss_monat" text="Credits at the next month change (more than charges)"/>
         <text name="hw_bank_row_zufluss_3" text="Credits in the next 3 months (more than charges)"/>
@@ -508,7 +508,7 @@
         <text name="hw_bank_gr_volle_strafe" text="the full penalty"/>
         <text name="hw_bank_gr_z_pruefung_noch" text="Interim check: %d months left"/>
         <text name="hw_bank_gr_w_geschafft" text="done"/>
-        <text name="hw_bank_gr_w_kurs" text="on track"/>
+        <text name="hw_bank_gr_w_kurs" text="still on schedule"/>
         <text name="hw_bank_gr_w_spaeter" text="does not count yet"/>
         <text name="hw_bank_gr_w_knapp" text="close"/>
         <text name="hw_bank_gr_w_gefahr" text="at risk"/>
@@ -585,7 +585,7 @@
         <text name="hw_bank_gr_mut_stammkunde" text="Regular"/>
         <text name="hw_bank_gr_mutr_stammkunde" text="become a regular with %s / %s / %s customers"/>
         <text name="hw_bank_gr_mutz_stammkunde" text="Regular with %s customers"/>
-        <text name="hw_bank_gr_mut_losglueck" text="Lucky lots"/>
+        <text name="hw_bank_gr_mut_losglueck" text="Extra goal Lucky lots (fixed prices delivered in full)"/>
         <text name="hw_bank_gr_mutr_losglueck" text="deliver %s / %s / %s fixed prices in full"/>
         <text name="hw_bank_gr_mutz_losglueck" text="Lucky lots: fill %s fixed prices"/>
         <text name="hw_bank_gr_mut_bunterAcker" text="Colourful fields"/>
@@ -628,7 +628,7 @@
         <text name="hw_bank_row_zutrauen" text="The bank currently goes along"/>
         <text name="hw_bank_w_zutrauen" text="up to about %s (new machine, 30 %% down)"/>
         <text name="hw_bank_w_zutrauen_klein" text="only a small machine with a big down payment"/>
-        <text name="hw_bank_row_weiter" text="What gets you further: %s."/>
+        <text name="hw_bank_row_weiter" text="What generally helps with the bank: %s. What is still missing for the next level is listed below."/>
         <text name="hw_bank_row_zaehlt" text="The bank counts contracts and sales of the last 12 months. Selling machines or land, transfers and loans do not count."/>
         <text name="hw_bank_mittel_rueckstand" text="pay the overdue amount"/>
         <text name="hw_bank_mittel_konto" text="get the account back into the plus"/>
@@ -798,7 +798,7 @@
         <text name="hw_bank_post_ziel_frage" text="We suggest a goal for this year. You find the suggestions under “Goal of the year”. Taking part is voluntary."/>
         <text name="hw_bank_post_ziel_ja" text="Congratulations, you reached your goal “%s”. Until %s we credit you part of the interest on vehicle and farm loans every month."/>
         <text name="hw_bank_post_ziel_nein" text="You did not reach your goal “%s” this time. Nothing changes for you."/>
-        <text name="hw_bank_gr_z_gezaehlt" text="What counts"/>
+        <text name="hw_bank_gr_z_gezaehlt" text="Counted only from this age"/>
         <text name="hw_bank_gr_z_stallpreis" text="Barns count from"/>
         <text name="hw_bank_gr_alter_PIG" text="pigs from %d"/>
         <text name="hw_bank_gr_alter_SHEEP" text="sheep from %d"/>
@@ -809,5 +809,9 @@
         <text name="hw_bank_gr_jahr2" text="A year is twelve game months. How many evenings that takes is up to you."/>
         <text name="hw_bank_gr_z_gerechnet" text="Pace"/>
         <text name="hw_bank_gr_gerechnet" text="Designed for about two game months per evening."/>
+        <text name="hw_bank_gr_w_frueh" text="too early to say"/>
+        <text name="hw_bank_gr_z_noch_beide" text="Your promise: %d months left. In the end both goals must be met"/>
+        <text name="hw_bank_gr_z_noch_alle" text="Your promise: %d months left. In the end all goals must be met"/>
+        <text name="hw_bank_row_weiter_oben" text="What generally helps with the bank: %s."/>
     </texts>
 </l10n>

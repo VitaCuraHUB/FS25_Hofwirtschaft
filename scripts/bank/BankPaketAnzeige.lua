@@ -289,13 +289,19 @@ function D.wortSeite(d, e, k, ist, soll)
     if k.id == "einnahmen" and e.id == "stichtag" and e.s == "offen" and (e.nach or 0) - 12 >= d.aktiv and (e.nach or 0) > 12 then
         return "hw_bank_gr_w_spaeter"
     end
-    return D.wort(d, e, k, ist, soll)
+    local wort = D.wort(d, e, k, ist, soll)
+    -- vor drei gemessenen Monaten sagt der Stand noch nichts (nur Anzeige, D.wort rechnet wie immer)
+    if d.aktiv < 3 and wort ~= "hw_bank_gr_w_geschafft" then return "hw_bank_gr_w_frueh" end
+    return wort
 end
 
 local function etappeZeilen(zeilen, farmId, st, d, e)
     local rest = math.max(0, D.frist(e) - d.aktiv)
     local kopf = e.s == "nachfrist" and "hw_bank_gr_z_nachfrist"
         or (e.id == "stichtag" and "hw_bank_gr_z_noch" or "hw_bank_gr_z_pruefung_noch")
+    if kopf == "hw_bank_gr_z_noch" and #e.k > 1 then
+        kopf = #e.k == 2 and "hw_bank_gr_z_noch_beide" or "hw_bank_gr_z_noch_alle"
+    end
     zeilen[#zeilen + 1] = { text = { key = kopf, rest }, kopf = true }
     local alle = true
     for _, k in ipairs(e.k) do

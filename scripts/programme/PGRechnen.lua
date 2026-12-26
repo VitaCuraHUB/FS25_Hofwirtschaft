@@ -127,7 +127,7 @@ end
 
 -- Stunden in der Berichtszeile: "1,3 / 4"
 function PGR.stundenText(ist, soll)
-    return PGR.komma(ist) .. " / " .. string.format("%d", soll or 0)
+    return PGR.komma(ist) .. " / " .. PGR.zahl(soll or 0)
 end
 
 -- ------------------------------------------------------------------ P3 Kulturpraemie

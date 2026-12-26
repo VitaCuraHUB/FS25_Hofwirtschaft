@@ -188,6 +188,30 @@ end
 
 -- Betriebsstunden der Leihmaschine seit Annahme (die Basis wird erst gesetzt, wenn RedTape die Fahrzeug-
 -- Betriebsstunden gesetzt hat, also sobald das Fahrzeug in scheme.vehicles steht). Helferstunden zaehlen mit.
+-- Soll eines Dauertests: das beim Annehmen gespeicherte oder das heutige, je nachdem was niedriger ist
+function PG.p2Soll(scheme, monate)
+    local neu = PGR.p2Stunden(monate, PG.cfg("P2", "stundenJeMonat"))
+    local alt = tonumber(scheme.props.stunden)
+    if alt ~= nil and alt < neu then return alt end
+    return neu
+end
+
+function PG.p2Fertig(scheme, stunden, monate) return PGR.p2Erfuellt(stunden, 1, PG.p2Soll(scheme, monate)) end
+
+-- Zellen: unter einer Stunde in Minuten
+function PG.dauerZelle(h)
+    if h < 1 - 1e-9 then return { key = "hw_pg_dauer_minuten", tostring(PGR.runden(h * 60)) } end
+    if h < 1 + 1e-9 then return { key = "hw_pg_dauer_stunde_1" } end
+    return { key = "hw_pg_dauer_stunden", PGR.zahl(h) }
+end
+
+function PG.standZelle(ist, soll)
+    if soll < 1 - 1e-9 then
+        return { key = "hw_pg_stand_minuten", tostring(math.floor(ist * 60 + 1e-6)), tostring(PGR.runden(soll * 60)) }
+    end
+    return { key = "hw_pg_stand_stunden", PGR.komma(ist), PGR.zahl(soll) }
+end
+
 function PG.messeStunden(scheme, art)
     PG.fahrzeugeNachladen(scheme)
     local run = PG.lauf(scheme, art)
@@ -212,7 +236,7 @@ function PG.preisJetzt(scheme, prog, run)
     if prog.art == "auflage" then
         local stunden = PG.messeStunden(scheme, "test")
         local monate = tonumber(scheme.props.monate) or 1
-        local erfuellt = PGR.p2Erfuellt(stunden, monate, PG.cfg("P2", "stundenJeMonat"))
+        local erfuellt = PG.p2Fertig(scheme, stunden, monate)
         return PGR.p2Kaufpreis(lp, erfuellt, rabatt, PG.cfg("P2", "rabattErfuellt")), false
     elseif prog.art == "kultur" then
         if run ~= nil and run.erfuellt then
@@ -415,10 +439,11 @@ function PG.berichtTest(prog, scheme, run)
     report[#report + 1] = { cell1 = PG.T("hw_pg_bericht_maschine"), cell2 = scheme.props.titel or "", cell3 = "" }
     report[#report + 1] = { cell1 = PG.T("hw_pg_bericht_rest"), cell2 = HW.anzahlText(rest, "hw_pg_n_monat_1", "hw_pg_n_monate"), cell3 = "" }
     if prog.art == "auflage" then
-        local soll = tonumber(scheme.props.stunden) or 0
+        local soll = PG.p2Soll(scheme, tonumber(scheme.props.monate) or 1)
         local ist = run.stunden or 0
-        report[#report + 1] = { cell1 = PG.T("hw_pg_bericht_stunden"), cell2 = PGR.stundenText(ist, soll),
-            cell3 = PGR.p2Erfuellt(ist, tonumber(scheme.props.monate) or 1, PG.cfg("P2", "stundenJeMonat")) and PG.T("hw_pg_bericht_erfuellt") or PG.T("hw_pg_bericht_offen") }
+        local stand = PG.standZelle(ist, soll)
+        report[#report + 1] = { cell1 = PG.T("hw_pg_bericht_stunden"), cell2 = PG.T(stand.key, stand[1], stand[2]),
+            cell3 = PG.p2Fertig(scheme, ist, tonumber(scheme.props.monate) or 1) and PG.T("hw_pg_bericht_erfuellt") or PG.T("hw_pg_bericht_offen") }
     end
     report[#report + 1] = { cell1 = PG.T("hw_pg_bericht_kaufpreis"), cell2 = PG.geld(preis), cell3 = "" }
     return report
@@ -461,7 +486,7 @@ function PG.testEnde(prog, scheme, run)
     if prog.art == "auflage" then
         local monate = tonumber(scheme.props.monate) or 1
         local stunden = PG.messeStunden(scheme, prog.art)
-        local erfuellt = PGR.p2Erfuellt(stunden, monate, PG.cfg("P2", "stundenJeMonat"))
+        local erfuellt = PG.p2Fertig(scheme, stunden, monate)
         local lp = tonumber(scheme.props.listenpreis) or 0
         if not erfuellt then
             fehlt = PG.leiheFehlt(scheme)
@@ -474,7 +499,7 @@ function PG.testEnde(prog, scheme, run)
                 local gebucht = HW.money.book(farmId, -gebuehr, "pg_gebuehr")
                 if gebucht ~= 0 then
                     PG.jahrZeile(farmId, HW.yearOf()).gebuehr = PG.jahrZeile(farmId, HW.yearOf()).gebuehr + gebucht
-                    PG.melde(farmId, "sammel", "hw_pg_msg_auflage_gebuehr", scheme.props.titel or "", { geld = -gebucht }, PGR.stundenText(stunden, PGR.p2Stunden(monate, PG.cfg("P2", "stundenJeMonat"))))
+                    PG.melde(farmId, "sammel", "hw_pg_msg_auflage_gebuehr", scheme.props.titel or "", { geld = -gebucht }, PG.standZelle(stunden, PG.p2Soll(scheme, monate)))
                 end
             end
         else
@@ -541,7 +566,7 @@ function PG.vorzeitig(prog, scheme)
     if prog.art ~= "auflage" or run == nil or scheme.failedToLoadVehicles or HW.intro("P2") then return end
     local monate = tonumber(scheme.props.monate) or 1
     local stunden = PG.messeStunden(scheme, prog.art)
-    if PGR.p2Erfuellt(stunden, monate, PG.cfg("P2", "stundenJeMonat")) then return end
+    if PG.p2Fertig(scheme, stunden, monate) then return end
     local genutzt = HW.month() - (tonumber(run.start) or HW.month())
     if genutzt <= 0 and stunden <= 0 then return end
     genutzt = math.max(1, math.min(genutzt, monate))
@@ -555,7 +580,7 @@ function PG.vorzeitig(prog, scheme)
     local zeile = PG.jahrZeile(scheme.farmId, HW.yearOf())
     zeile.gebuehr = zeile.gebuehr + gebucht
     PG.melde(scheme.farmId, "hinweis", "hw_pg_msg_auflage_gebuehr", scheme.props.titel or "", { geld = -gebucht },
-        PGR.stundenText(stunden, PGR.p2Stunden(monate, PG.cfg("P2", "stundenJeMonat"))))
+        PG.standZelle(stunden, PG.p2Soll(scheme, monate)))
 end
 
 function PG.klickHaken()

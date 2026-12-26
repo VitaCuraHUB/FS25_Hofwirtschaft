@@ -43,17 +43,17 @@
         <text name="hw_pg_p1_lader_bericht" text="Yard and loader help"/>
         <text name="hw_pg_p2_schlepper_name" text="Endurance test tractor"/>
         <text name="hw_pg_p2_schlepper_beschr" text="The manufacturer is looking for farms for a real endurance test: he provides a tractor and you put it through its paces. In return you get a much better price at the end."/>
-        <text name="hw_pg_p2_schlepper_auflage" text="Condition: %s operating hours, time allowed: %s. Helper hours count too."/>
+        <text name="hw_pg_p2_schlepper_auflage" text="Condition: %s with the machine running, time allowed: %s. Helper hours count."/>
         <text name="hw_pg_p2_schlepper_folge" text="Condition met: %s percent purchase discount. Not met: rental fee of %s percent of the list price per month (max. %s), even if you end it early - you can still buy at the normal test price."/>
         <text name="hw_pg_p2_schlepper_bericht" text="Endurance test tractor"/>
         <text name="hw_pg_p2_ernte_name" text="Endurance test harvesting"/>
         <text name="hw_pg_p2_ernte_beschr" text="The test department needs harvest hours: a combine, forage harvester or root harvester is provided with header and you collect operating hours. The more you harvest, the cheaper the purchase."/>
-        <text name="hw_pg_p2_ernte_auflage" text="Condition: %s operating hours, time allowed: %s. Helper hours count too."/>
+        <text name="hw_pg_p2_ernte_auflage" text="Condition: %s with the machine running, time allowed: %s. Helper hours count."/>
         <text name="hw_pg_p2_ernte_folge" text="Condition met: %s percent purchase discount. Not met: rental fee of %s percent of the list price per month (max. %s), even if you end it early - you can still buy at the normal test price."/>
         <text name="hw_pg_p2_ernte_bericht" text="Endurance test harvesting"/>
         <text name="hw_pg_p2_boden_name" text="Endurance test tillage"/>
         <text name="hw_pg_p2_boden_beschr" text="Plough, cultivator or harrow in an endurance test: the maker wants to see how the tool does on real fields. You till, he gets operating hours - and you get a price worth seeing."/>
-        <text name="hw_pg_p2_boden_auflage" text="Condition: %s operating hours, time allowed: %s. Helper hours count too."/>
+        <text name="hw_pg_p2_boden_auflage" text="Condition: %s with the machine running, time allowed: %s. Helper hours count."/>
         <text name="hw_pg_p2_boden_folge" text="Condition met: %s percent purchase discount. Not met: rental fee of %s percent of the list price per month (max. %s), even if you end it early - you can still buy at the normal test price."/>
         <text name="hw_pg_p2_boden_bericht" text="Endurance test tillage"/>
         <text name="hw_pg_p3_kultur_name" text="Crop of the year"/>
@@ -93,7 +93,7 @@
         <text name="hw_pg_kauf_frage_kultur_keine" text="%s is not delivered yet, there is nothing to buy. Nothing will be booked."/>
         <text name="hw_pg_bericht_maschine" text="Machine"/>
         <text name="hw_pg_bericht_rest" text="Remaining"/>
-        <text name="hw_pg_bericht_stunden" text="Operating hours"/>
+        <text name="hw_pg_bericht_stunden" text="Running time"/>
         <text name="hw_pg_bericht_erfuellt" text="met"/>
         <text name="hw_pg_bericht_offen" text="still open"/>
         <text name="hw_pg_bericht_kaufpreis" text="Purchase price today"/>
@@ -117,12 +117,12 @@
         <text name="hw_pg_msg_angenommen" text="The loan machine %s is ready at the shop for %s."/>
         <text name="hw_pg_msg_abholung" text="%s will be collected in one month, purchase price until then %s"/>
         <text name="hw_pg_msg_recht" text="You need the farm permission to buy vehicles for this."/>
-        <text name="hw_pg_msg_auflage_gebuehr" text="Loan fee for %s (condition not met): %s. Operating hours: %s"/>
+        <text name="hw_pg_msg_auflage_gebuehr" text="Rental fee for %s (condition not met): %s. Driven: %s"/>
         <text name="hw_pg_msg_auflage_einfuehrung" text="Condition for %s not fully met - no fee during the introduction, from %s on there is."/>
         <text name="hw_pg_msg_auflage_erfuellt" text="Condition for %s met - the low purchase price applied until the end."/>
         <text name="hw_pg_msg_abgeholt" text="%s was collected by the dealer."/>
         <text name="hw_pg_msg_leihe_weg" text="The loan machine %s is no longer there, so you pay no fee."/>
-        <text name="hw_pg_msg_kauf_keine_maschine" text="The machine is not on your farm yet. Wait until it is delivered."/>
+        <text name="hw_pg_msg_kauf_keine_maschine" text="The loan machine has not been delivered yet. Wait with buying until it is at the shop."/>
         <text name="hw_pg_msg_kauf_nicht_moeglich" text="Purchase is not possible at the moment. Nothing was booked. Tell the admin."/>
         <text name="hw_pg_msg_kauf_abgelehnt" text="The purchase did not go through (price %s). Nothing was booked. Try again or tell the admin."/>
         <text name="hw_pg_msg_kauf_geld" text="The account lacks money for the purchase (%s). Sell goods or take a loan and buy again - the machine stays until the end of the test."/>
@@ -155,7 +155,7 @@
         <text name="hw_pg_msg_p8_rueckzahlung_bank" text="%s went to the bank before the holding period ended: %s of the grant repaid pro rata (holding period left: %s)."/>
         <text name="hw_pg_menu_titel" text="Running programmes"/>
         <text name="hw_pg_menu_kultur" text="Crop of the year"/>
-        <text name="hw_pg_menu_kultur_info" text="Join in RedTape under funding programmes. Choose the loan machine in farm management, it arrives at the shop at harvest."/>
+        <text name="hw_pg_menu_kultur_info" text="Sign up: in the paperwork menu (own icon on the left), funding programmes tab. Choose or drop the loan machine in farm management. It arrives at the shop at harvest by itself. Grow enough and you get a premium per hectare, otherwise there is no premium and no penalty."/>
         <text name="hw_pg_menu_bis" text="%s left"/>
         <text name="hw_pg_menu_p8_antrag_info" text="Grant possible: %s, apply by the end of %s"/>
         <text name="hw_pg_menu_p8_antrag_letzter" text="Grant possible: %s, apply this month only"/>
@@ -169,7 +169,7 @@
         <text name="hw_pg_plan_p3_folge" text="With a loan machine you get %s percent of the premium per hectare. Applies to your next participation."/>
         <text name="hw_pg_msg_abbruch_rolle" text="This machine does not fit your farm's role. Please choose another offer."/>
         <text name="hw_pg_msg_deckel" text="The yearly premium limit is reached - this payment is dropped."/>
-        <text name="hw_pg_menu_leer" text="Nothing is running. Offers are in RedTape under funding programmes."/>
+        <text name="hw_pg_menu_leer" text="Nothing is running. Offers are in the paperwork menu, funding programmes tab."/>
         <text name="hw_pg_menu_kultur_noch" text="This year's crop is announced at the next month change."/>
         <text name="hw_pg_menu_teilnahme" text="Your participation"/>
         <text name="hw_pg_menu_offen" text="still possible"/>
@@ -243,5 +243,12 @@
         <text name="hw_pg_passt_flaeche" text="less than %s ha of own fields"/>
         <text name="hw_pg_passt_feld" text="no own field up to %s ha"/>
         <text name="hw_pg_passt_tiere" text="no animals"/>
+        <text name="hw_pg_dauer_minuten" text="%s minutes"/>
+        <text name="hw_pg_dauer_stunde_1" text="1 hour"/>
+        <text name="hw_pg_dauer_stunden" text="%s hours"/>
+        <text name="hw_pg_stand_minuten" text="%s of %s minutes"/>
+        <text name="hw_pg_stand_stunden" text="%s of %s hours"/>
+        <text name="hw_pg_menu_stand" text="%s - %s"/>
+        <text name="hw_pg_offen_auflage_min" text="Test machine %s: %s more minutes to drive"/>
     </texts>
 </l10n>
