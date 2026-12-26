@@ -100,7 +100,7 @@ end
 
 -- ------------------------------------------------------------------ A3: Aussicht (Bau-Zuschuss)
 
-R.AUSSICHT = { anteilProzent = 25, grund = 30, min = 10, max = 90, bestandAb = 50, frueherMonate = 24 }
+R.AUSSICHT = { anteilProzent = 25, grund = 30, min = 10, max = 90, sicherAb = 90, bestandAb = 50, frueherMonate = 24 }
 R.PCT_MIN, R.PCT_MAX = 0.25, 0.45
 R.THEMEN = { "tier", "acker", "verarbeitung", "sonst" }
 
@@ -152,7 +152,8 @@ function R.aussicht(inp)
     local stufe = inp.bankStufe or 0
     t.bank = stufe >= 3 and 10 or (stufe == 2 and 5 or 0)
     t.frueher = -math.min(20, 10 * (inp.fruehere or 0))
-    local p = clamp(A.grund + t.thema + t.alter + t.eigen + t.bank + t.frueher, A.min, A.max)
+    local summe = A.grund + t.thema + t.alter + t.eigen + t.bank + t.frueher
+    local p = clamp(summe, A.min, A.max)
 
     local verw, mahn = inp.verwarnungen or 0, inp.mahnstufe or 0
     local soll = math.ceil(bausumme * A.anteilProzent / 100)
@@ -160,7 +161,11 @@ function R.aussicht(inp)
         { id = "verwarnung", ok = (verw == 0 and mahn == 0), verwarnungen = verw, mahnstufe = mahn },
         { id = "eigenanteil", ok = geld >= soll, ist = geld, soll = soll },
     }
-    return { prozent = p, wort = R.wort(p), teile = t, checks = checks, sperre = R.offene(checks), thema = inp.thema }
+    -- sicher ab 90 Punkten (vor der Begrenzung), wenn die Pflicht erfuellt ist; der kleine Abzug faengt Rundungsreste
+    local sperre = R.offene(checks)
+    local sicher = #sperre == 0 and summe >= A.sicherAb - 0.000001
+    return { prozent = p, wort = sicher and "sicher" or R.wort(p), sicher = sicher, teile = t, checks = checks, sperre = sperre,
+        thema = inp.thema }
 end
 
 -- die zwei Teile, denen am meisten fehlt

@@ -179,7 +179,7 @@
         <text name="hw_amt_abgelehnt_aussicht_kurz" text="Grant for %s rejected. Reason in the menu."/>
         <text name="hw_amt_antrag_aussicht" text="Application sent. Chance today: %s, about %s %%. Required: no warnings or reminders and %s from account and credit. The assessment uses the figures of that time."/>
         <text name="hw_amt_antrag_aussicht_kurz" text="Application sent. Chance today: %s, about %s %%."/>
-        <text name="hw_amt_antrag_sicher" text="Application sent. As of today the grant is certain, as long as %s from account and credit are there and nothing is overdue."/>
+        <text name="hw_amt_antrag_sicher" text="Application sent. As of today the grant is certain. Still required: %s from account and credit, nothing overdue. The assessment uses the figures of that time."/>
         <text name="hw_amt_antrag_sicher_kurz" text="Application sent. As of today: certain."/>
         <text name="hw_amt_wort_sehrgut" text="very good"/>
         <text name="hw_amt_wort_gut" text="good"/>
@@ -195,13 +195,14 @@
         <text name="hw_amt_tipp_frueher" text="You received a grant approval recently, which counts against you a little."/>
         <text name="hw_amt_r_amt_kopf" text="How the office decides"/>
         <text name="hw_amt_r_pflicht_eigen" text="Required: %s %% of the building cost from account and credit"/>
-        <text name="hw_amt_r_sicher" text="Certain: the requirement, plus %s %% from account and credit and %s ha of your own field area (you have %s ha)"/>
-        <text name="hw_amt_r_sonst" text="Otherwise the chance counts: topic, time in business, money, bank, earlier grants"/>
+        <text name="hw_amt_r_hebt" text="Raises the chance: fits the farm, own money, time in business, bank"/>
+        <text name="hw_amt_r_senkt" text="Lowers it: earlier grants"/>
         <text name="hw_amt_r_thema_tier" text="Stables"/>
         <text name="hw_amt_r_thema_acker" text="Silos and sheds"/>
         <text name="hw_amt_r_thema_verarbeitung" text="Factories and greenhouses"/>
         <text name="hw_amt_r_thema_sonst" text="Other buildings"/>
         <text name="hw_amt_r_etwa" text="%s, about %s %%"/>
+        <text name="hw_amt_wort_sicher" text="certain"/>
         <text name="hw_amt_r_wert_sicher" text="certain"/>
         <text name="hw_amt_r_heute" text="Chances as of today, with full money of your own. The assessment month decides."/>
         <text name="hw_amt_r_hoehe" text="Grant rate: %s to %s %% of the building cost"/>

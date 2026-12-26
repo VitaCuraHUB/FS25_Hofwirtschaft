@@ -274,4 +274,9 @@ for _, r in ipairs(HW.amt.grants.rows(1)) do
     if string.find(tostring(key), "^hw_amt_r_stand_") then gefunden[key] = r end
 end
 T.ok(gefunden.hw_amt_r_stand_verwarnung ~= nil and gefunden.hw_amt_r_stand_eigenanteil ~= nil, "Seite: Stand zum laufenden Antrag")
-T.eq(gefunden.hw_amt_r_stand_sicherha[1][1], 1, "Seite: Flaeche Stand")
+T.eq(gefunden.hw_amt_r_stand_sicherha, nil, "neuer Antrag: Feldflaeche zaehlt nicht mehr")
+HW.amt.S.grants[sid].neu = nil
+for _, r in ipairs(HW.amt.grants.rows(1)) do
+    if type(r[1]) == "table" and r[1].key == "hw_amt_r_stand_sicherha" then gefunden.sicherha = r end
+end
+T.eq(gefunden.sicherha[1][1], 1, "Bestandsantrag: Zeile zur sicheren Zusage")

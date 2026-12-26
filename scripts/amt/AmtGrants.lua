@@ -218,7 +218,10 @@ function G.lage(grant, monat)
     local s = S.grants[grant.id]
     local bestand = s == nil or not s.neu
     local frei = #a.sperre == 0
-    local sicher = #R.offene(alt) == 0 or (bestand and frei and a.prozent >= R.AUSSICHT.bestandAb)
+    -- neue Antraege: nur die Aussicht. Bestand: auch die alte Regel (alle drei Nachweise) oder ab 50 %
+    local sicher
+    if bestand then sicher = #R.offene(alt) == 0 or (frei and a.prozent >= R.AUSSICHT.bestandAb)
+    else sicher = a.sicher end
     return { inp = inp, alt = alt, a = a, bestand = bestand, frei = frei, sicher = sicher, kategorie = kat }
 end
 
@@ -313,8 +316,8 @@ local function tippe(a)
 end
 
 -- ein Antrag: gibt die Entscheidung zurueck (fuer Tests)
--- Zusage, wenn die bisherige Regel (drei Nachweise) ODER die Aussicht sie gibt. Antraege von vor dieser Fassung
--- (ohne Merker s.neu) sind nie schlechter gestellt: ab 50 % ohne Zufall, sonst zusaetzlich nach alter Regel.
+-- Neue Antraege (Merker s.neu): allein die Aussicht (sicher ab 90 Punkten, sonst fester Zufall).
+-- Antraege von vor dieser Fassung sind nie schlechter gestellt: alte Regel ODER Aussicht, ab 50 % ohne Zufall.
 function G.processOne(gs, grant, monat)
     local st = G.statusIds()
     local s = S.grants[grant.id] or G.neuerZustand(grant)
@@ -575,11 +578,10 @@ function G.rows(farmId)
 
     -- So entscheidet das Amt: Pflicht, sichere Zusage, Aussicht je Thema (Stand heute), Foerderhoehe
     local inp = G.gather(farmId, 0)
-    local cfg = G.cfgNachweise()
-    local checks = R.nachweise(inp, cfg)
+    local checks = R.nachweise(inp, G.cfgNachweise())
     rows[#rows + 1] = row("hw_amt_r_amt_kopf")
     rows[#rows].kopf = true
-    local c1, c3 = checks[1], checks[3]
+    local c1 = checks[1]
     local function pruefzeile(ok, key, args)
         local r = row(key, args, ok and "hw_amt_erfuellt" or "hw_amt_nicht_erfuellt")
         r.farbe = ok and "gut" or "schlecht"
@@ -596,16 +598,14 @@ function G.rows(farmId)
     local anteil = row("hw_amt_r_pflicht_eigen", { R.AUSSICHT.anteilProzent }, "hw_amt_beim_antrag")
     anteil.farbe = "grau"
     rows[#rows + 1] = anteil
-    local sicher = row("hw_amt_r_sicher", { cfg.anteilProzent, zehntel(c3.soll), zehntel(c3.ist) })
-    sicher.farbe = c3.ok and "gut" or "grau"
-    rows[#rows + 1] = sicher
-    rows[#rows + 1] = row("hw_amt_r_sonst")
+    rows[#rows + 1] = row("hw_amt_r_hebt")
+    rows[#rows + 1] = row("hw_amt_r_senkt")
     for _, thema in ipairs(R.THEMEN) do
         local ai = G.aussichtInp(farmId, inp, thema, HW.month())
         ai.konto, ai.rahmen, ai.bausumme = 1, 0, 1      -- gerechnet mit vollem eigenem Geld
         local a = R.aussicht(ai)
         local wert = { key = "hw_amt_r_etwa", wortCell(a.wort), R.rund5(a.prozent) }
-        if c1.ok and c3.ok then wert = "hw_amt_r_wert_sicher" end
+        if a.sicher and c1.ok then wert = "hw_amt_r_wert_sicher" end
         rows[#rows + 1] = row("hw_amt_r_thema_" .. thema, {}, wert)
     end
     rows[#rows + 1] = row("hw_amt_r_heute")
@@ -650,9 +650,11 @@ function G.rows(farmId)
                 rows[#rows + 1] = pruefzeile(v.ok, "hw_amt_r_stand_verwarnung", { v.verwarnungen, v.mahnstufe })
                 rows[#rows + 1] = pruefzeile(e.ok, "hw_amt_r_stand_eigenanteil",
                     { { geld = math.max(0, math.floor(l.inp.konto or 0)) }, { geld = e.soll } })
-                local f = row("hw_amt_r_stand_sicherha", { zehntel(l.alt[3].ist), zehntel(l.alt[3].soll) })
-                f.farbe = l.alt[3].ok and "gut" or "grau"
-                rows[#rows + 1] = f
+                if l.bestand then      -- nur fuer Antraege von vor der neuen Regel zaehlt noch die Feldflaeche
+                    local f = row("hw_amt_r_stand_sicherha", { zehntel(l.alt[3].ist), zehntel(l.alt[3].soll) })
+                    f.farbe = l.alt[3].ok and "gut" or "grau"
+                    rows[#rows + 1] = f
+                end
                 local t = l.a.teile
                 local function teil(key, wertTeil, max)
                     local q = wertTeil / max
