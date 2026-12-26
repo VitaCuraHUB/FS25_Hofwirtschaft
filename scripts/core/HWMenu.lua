@@ -592,6 +592,20 @@ local function naechsteSummen(data, jetzt)
     return ab, zu
 end
 
+-- Seiten anderer Mods im Spielmenue: Knopf nur, wenn die Seite da ist
+local SEITEN = { { feld = "akbBookFrame", titel = "hw_core_btn_auftragsbuch" }, { feld = "srBoardFrame", titel = "hw_core_btn_unserhof" } }
+
+function U.seitenKnoepfe(e)
+    for _, s in ipairs(SEITEN) do
+        if g_inGameMenu ~= nil and g_inGameMenu[s.feld] ~= nil and g_inGameMenu.goToPage ~= nil then
+            e.actions[#e.actions + 1] = { titel = T(s.titel), lokal = function()
+                local ok, err = pcall(function() g_inGameMenu:goToPage(g_inGameMenu[s.feld]) end)
+                if not ok then HW.warnOnce("menu:seite:" .. s.feld, "Seite oeffnen: " .. tostring(err)) end
+            end }
+        end
+    end
+end
+
 -- "Was steht an?": reicht das Geld, dann je Monatswechsel ein Block mit Summe
 local function standEintrag(farmId, data, jetzt)
     local ab, zu = naechsteSummen(data, jetzt)
@@ -616,6 +630,17 @@ local function standEintrag(farmId, data, jetzt)
             block[#block + 1] = { c1 = T("hw_core_offen_mehr", #offen - HW.offen.MAX_SEITE), c2 = "", c3 = "" }
         end
     end
+    local tun = HW.offen.sammelnTun(farmId)
+    if #tun > 0 then
+        block[#block + 1] = { head = true, c1 = T("hw_core_tun_block"), c2 = "", c3 = "" }
+        for i = 1, math.min(#tun, HW.offen.MAX_TUN) do
+            block[#block + 1] = { c1 = tun[i].text, c2 = tun[i].stand, c3 = tun[i].ort }
+        end
+        if #tun > HW.offen.MAX_TUN then
+            block[#block + 1] = { c1 = T("hw_core_tun_mehr", #tun - HW.offen.MAX_TUN), c2 = "", c3 = "" }
+        end
+    end
+    U.seitenKnoepfe(e)
     -- steht das Konto schon im Block, braucht es die rote Zeile nicht noch einmal
     if offen[1] ~= nil and offen[1].konto and e.rows[1] ~= nil then table.remove(e.rows, 1) end
     for i, row in ipairs(block) do table.insert(e.rows, i, row) end
@@ -625,7 +650,7 @@ local function standEintrag(farmId, data, jetzt)
     for _, s in ipairs(ruheSaetze(HW.moduleOrder)) do texte[#texte + 1] = s end
     local intro = U.einfuehrungsSatz()
     if intro ~= nil then texte[#texte + 1] = intro end
-    texte[#texte + 1] = T("hw_core_e_stand_text")
+    texte[#texte + 1] = T(HW.offen.hatTun() and "hw_core_e_stand_tun_text" or "hw_core_e_stand_text")
     e.text = table.concat(texte, "\n")
 
     local naechst = jetzt + 1

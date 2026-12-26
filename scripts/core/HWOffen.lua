@@ -4,6 +4,9 @@
 -- Schnittstelle zwischen den Mods (nur auf dem Spieler-PC, Texte in der Sprache des Spielers):
 --   g_currentMission.hofOffen[id] = function(farmId) return { { text = "...", folge = "...", ort = "..." }, ... } end
 -- Jede Mod laeuft ohne die anderen. Gezeigt wird nur, was in diesem Monat offen ist oder mit dem Monatswechsel verfaellt.
+-- Zweite Schnittstelle gleicher Bauart fuer das, was man tun kann, was aber nicht verfaellt oder wehtut (nur auf der
+-- Seite "Was steht an?", nie in der Rueckfrage beim Schlafen):
+--   g_currentMission.hofTun[id] = function(farmId) return { { text = "...", stand = "...", ort = "..." }, ... } end
 --
 -- Eigene Zeilen: Lieferanten von HW.due tragen an einer Frist ohne Buchung das Feld
 --   offen = { bis = <letzter Monat, in dem man noch handeln kann>, text = Zelle, folge = Zelle, ort = Textschluessel,
@@ -18,6 +21,7 @@ local unpack = unpack or table.unpack
 O.TAKT_MS = 30000       -- so oft rechnet der Server nach (gesendet wird nur, was sich geaendert hat)
 O.MAX_FENSTER = 5       -- Zeilen in der Rueckfrage beim Schlafen
 O.MAX_SEITE = 6         -- Zeilen unter "Was steht an?"
+O.MAX_TUN = 6           -- Zeilen unter "Ausserdem koennt ihr"
 
 local function T(key, ...) return HW.menu.text(key, ...) end
 
@@ -123,9 +127,8 @@ end
 -- ------------------------------------------------------------------ Spieler-PC: alle Lieferanten
 
 -- die Zeilen aller Mods: erst die eigenen, dann die anderen nach Name. Ein Fehler trifft nur seinen Lieferanten.
-function O.sammeln(farmId)
+local function einsammeln(liste, farmId, zeile, name)
     local out = {}
-    local liste = g_currentMission ~= nil and g_currentMission.hofOffen or nil
     if type(liste) ~= "table" or farmId == nil or farmId == 0 then return out end
     local ids = {}
     for id in pairs(liste) do
@@ -137,20 +140,36 @@ function O.sammeln(farmId)
         local ok, rows = pcall(function()
             local list = {}
             for _, r in ipairs(liste[id](farmId) or {}) do
-                if type(r) == "table" and r.text ~= nil and tostring(r.text) ~= "" then
-                    list[#list + 1] = { text = tostring(r.text), folge = tostring(r.folge or ""), ort = tostring(r.ort or ""),
-                        konto = r.konto == true }
-                end
+                if type(r) == "table" and r.text ~= nil and tostring(r.text) ~= "" then list[#list + 1] = zeile(r) end
             end
             return list
         end)
         if ok then
             for _, r in ipairs(rows) do out[#out + 1] = r end
         else
-            HW.warnOnce("offen:" .. id, "Offen-Liste von " .. id .. " wirft: " .. tostring(rows))
+            HW.warnOnce(name .. ":" .. id, name .. "-Liste von " .. id .. " wirft: " .. tostring(rows))
         end
     end
     return out
+end
+
+function O.sammeln(farmId)
+    return einsammeln(g_currentMission ~= nil and g_currentMission.hofOffen or nil, farmId, function(r)
+        return { text = tostring(r.text), folge = tostring(r.folge or ""), ort = tostring(r.ort or ""), konto = r.konto == true }
+    end, "Offen")
+end
+
+-- was man ausserdem tun kann (hofTun), in der Reihenfolge der Lieferanten
+function O.sammelnTun(farmId)
+    return einsammeln(g_currentMission ~= nil and g_currentMission.hofTun or nil, farmId, function(r)
+        return { text = tostring(r.text), stand = tostring(r.stand or ""), ort = tostring(r.ort or "") }
+    end, "Tun")
+end
+
+-- liefert ueberhaupt eine Mod solche Zeilen?
+function O.hatTun()
+    local liste = g_currentMission ~= nil and g_currentMission.hofTun or nil
+    return type(liste) == "table" and next(liste) ~= nil
 end
 
 -- ------------------------------------------------------------------ Schlafen
