@@ -550,11 +550,18 @@ end
 -- Kommt genug laufendes Geld fuer den Aufstieg auf die Stufe ziel? Monate vor b.laufAb (seit dann merkt sich die Akte,
 -- ob jemand gespielt hat) gelten als gespielt, damit alte Staende weiterrechnen.
 function A.laufend(st, b, monat, ziel, p)
+    -- Tierverkaeufe gehoeren dazu, abzueglich der Tierkaeufe davor: erst wenn der Einkauf wieder drin ist, zaehlt der Rest
+    local reihe, offen = A.reihe(st), 0
+    for m = monat - 24, monat - 1 do
+        local rest = ((b.tierVk or {})[m] or 0) - ((b.tier or {})[m] or 0) - offen
+        offen = math.max(0, -rest)
+        if rest > 0 then reihe[m] = (reihe[m] or 0) + rest end
+    end
     local gespielt = {}
     for m = monat - 12, monat - 1 do
         gespielt[m] = b.laufAb == nil or m < b.laufAb or (b.gespielt or {})[m] == true
     end
-    return Q.laufend(A.reihe(st), gespielt, monat, ziel, p, HW.monthOfYear)
+    return Q.laufend(reihe, gespielt, monat, ziel, p, HW.monthOfYear)
 end
 
 -- ------------------------------------------------------------------ Bis zur naechsten Stufe

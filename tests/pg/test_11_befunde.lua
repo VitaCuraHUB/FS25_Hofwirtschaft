@@ -8,6 +8,7 @@ local function neu()
     Stub.pgFruechte({ "WHEAT", "BARLEY" })
     Stub.start()
     PG.rnd = function() return 1 end
+    PG.p8Zufall = function() return 0.5 end      -- auch wenn vorher Bank-Tests liefen
     conn = Stub.newConnection(1, false)
     notices = {}
     local orig = HW.notify

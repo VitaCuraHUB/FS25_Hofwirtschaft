@@ -207,3 +207,24 @@ for _, versatz in ipairs({ 0, 2, 4, 6 }) do
         T.ok((a == nil and b == nil) or (a ~= nil and b ~= nil and b <= a + 1), "Vergleich B: Aufstieg auf " .. s .. " hoechstens einen Monat spaeter")
     end
 end
+
+-- ------------------------------------------------------------------ Hof, der von Tieren lebt (Pruefer-Fund 26.12.)
+do
+    local A, Q = HWBank.akte, HWBankBonitaet
+    local alt = HWBank.tierHaken
+    HWBank.tierHaken = true
+    local function hof(vk, kauf)
+        local ein = {}
+        for m, v in pairs(vk) do ein[m] = v end                 -- BankCredit zaehlt Tierverkaeufe als Einnahme mit
+        return { einnahmen = ein, bon = { tierVk = vk, tier = kauf or {} } }
+    end
+    local st = hof({ [19] = 20000, [20] = 20000 })
+    T.eq(A.laufend(st, st.bon, 21, 2, Q.P), true, "Tierverkaeufe zaehlen als laufendes Geld")
+    st = hof({ [19] = 20000, [20] = 20000 }, { [18] = 60000 })
+    T.eq(A.laufend(st, st.bon, 21, 2, Q.P), false, "erst muss der Tierkauf wieder drin sein")
+    st = hof({ [19] = 20000, [20] = 20000 }, { [18] = 25000 })
+    T.eq(A.laufend(st, st.bon, 21, 2, Q.P), true, "was ueber den Einkauf hinausgeht, zaehlt")
+    st = hof({}, {})
+    T.eq(A.laufend(st, st.bon, 21, 2, Q.P), false, "ohne Verkauf nichts")
+    HWBank.tierHaken = alt
+end

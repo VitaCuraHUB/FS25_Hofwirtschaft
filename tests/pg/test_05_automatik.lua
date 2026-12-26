@@ -17,6 +17,7 @@ local function neu(opts)
     Stub.rtSavedActive = opts.aktiv
     Stub.start()
     PG.rnd = function(n) return 1 end
+    PG.p8Zufall = function() return 0.5 end      -- auch wenn vorher Bank-Tests liefen
     notices = {}
     local orig = HW.notify
     HW.notify = function(farmId, stufe, key, ...) notices[#notices + 1] = stufe .. ":" .. key; return orig(farmId, stufe, key, ...) end
