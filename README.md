@@ -19,6 +19,15 @@ Bild) und auf dem Dedicated Server getestet; noch nicht mit zwei Spielern zuglei
 - **Menü:** eine Seite „Hofwirtschaft" im Spielmenü. Wenige Meldungen: je Monat eine Sammelmeldung, Fenster nur
   für Antworten auf eigene Anfragen und die letzte Warnung der Bank.
 
+## Neu in 1.5.0
+
+- **Eine Liste für alles:** „Was steht an?“ zeigt oben, was diesen Monat noch verfällt, darunter Monatsziele, Feldarbeit und Ställe (mit FS25_ServerRules) und dann die Abbuchungen. Zwei Knöpfe öffnen direkt das Auftragsbuch und „Unser Hof“.
+- **Zuschuss im Baumenü:** Die Rückfrage nennt eure Aussicht für dieses Gebäude. Auf der Seite steht, ab welcher Bausumme es Zuschüsse gibt, wo man sie beantragt und ob gerade schon ein Antrag läuft.
+- **Auf ruhigeres Tempo abgestimmt:** Wartezeiten bei der Bank, die Antragsfrist für den Maschinen-Zuschuss und die Auflage beim Dauertest passen jetzt zu etwa zwei Spielmonaten je Abend. Beträge und Strenge sind gleich geblieben, laufende Verträge auch.
+- **Förderprogramme** zeigen vor der Anmeldung, ob sie zu eurem Hof passen und woran es sonst fehlt.
+- **Klarere Texte** an den Stellen, an denen Testpersonen ohne Vorwissen hängen blieben. Beim Startpaket steht in den ersten drei Monaten „noch früh“ statt einer Hochrechnung.
+- **Jahresabschluss:** „Schulden bei der Bank“ zählt jetzt auch Hofdarlehen, Startpaket-Darlehen und finanzierte Maschinen.
+
 ## Neu in 1.4.0
 
 - **Bau-Zuschuss mit Aussicht:** Die Seite zeigt, wie gut die Chancen für Ställe, Silos und Hallen, Fabriken und andere Gebäude stehen. Es zählt, ob der Bau zum Betrieb passt (Tiere, eigene Felder, eigene Fabriken), wie lange der Hof dabei ist, wie viel eigenes Geld da ist und was die Bank von ihm hält. Pflicht sind nur noch keine offene Verwarnung oder Mahnung und ein Viertel eigenes Geld. Sagt das Amt nein, nennt es die Gründe und was hilft.
