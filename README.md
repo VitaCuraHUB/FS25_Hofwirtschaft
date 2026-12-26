@@ -19,6 +19,11 @@ Bild) und auf dem Dedicated Server getestet; noch nicht mit zwei Spielern zuglei
 - **Menü:** eine Seite „Hofwirtschaft" im Spielmenü. Wenige Meldungen: je Monat eine Sammelmeldung, Fenster nur
   für Antworten auf eigene Anfragen und die letzte Warnung der Bank.
 
+## Neu in 1.5.1
+
+- **Geschenkte Maschinen** aus dem Auftragsbuch (FS25_Auftragsketten 0.13.0) zählen beim Startpaket nicht als eigene
+  Anschaffung. Sonst unverändert.
+
 ## Neu in 1.5.0
 
 - **Eine Liste für alles:** „Was steht an?“ zeigt oben, was diesen Monat noch verfällt, darunter Monatsziele, Feldarbeit und Ställe (mit FS25_ServerRules) und dann die Abbuchungen. Zwei Knöpfe öffnen direkt das Auftragsbuch und „Unser Hof“.
