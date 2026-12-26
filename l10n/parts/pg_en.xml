@@ -130,7 +130,7 @@
         <text name="hw_pg_msg_geschenkt" text="%s is a gift from the dealer - thanks for the harvest effort!"/>
         <text name="hw_pg_msg_kultur_des_jahres" text="Crop of the year: %s. Join under programmes, choose a loan machine in farm management."/>
         <text name="hw_pg_msg_kultur_angenommen" text="You take part in the crop of the year: %s. Counted in December."/>
-        <text name="hw_pg_msg_kultur_flaeche" text="You take part in the crop of the year: %s. You need %s ha on your own land, so far %s ha. Counted in December."/>
+        <text name="hw_pg_msg_kultur_flaeche" text="You take part in the crop of the year: %s. You need %s ha of planted area on your own land, so far %s ha. Counted in December."/>
         <text name="hw_pg_msg_kultur_ohne_maschine" text="There is no loan machine for this crop right now. You take part without a machine (full premium per hectare)."/>
         <text name="hw_pg_msg_kultur_maschine" text="Your harvest machine for the crop of the year is waiting at the shop: %s."/>
         <text name="hw_pg_msg_kultur_erfuellt" text="Crop of the year %s: %s hectares, premium %s"/>
@@ -197,7 +197,7 @@
         <text name="hw_pg_msg_kauf_sperre_kurz" text="Purchase blocked (%s). Ask the admin."/>
         <text name="hw_pg_msg_kultur_des_jahres_kurz" text="Crop of the year: %s. Join now."/>
         <text name="hw_pg_msg_kultur_angenommen_kurz" text="Crop of the year accepted: %s."/>
-        <text name="hw_pg_msg_kultur_flaeche_kurz" text="Crop %s: need %s ha, so far %s ha."/>
+        <text name="hw_pg_msg_kultur_flaeche_kurz" text="Crop %s: need %s ha planted, so far %s ha."/>
         <text name="hw_pg_msg_kultur_ohne_maschine_kurz" text="No loan machine for this crop: full premium."/>
         <text name="hw_pg_msg_kultur_maschine_kurz" text="Your harvester is at the shop: %s."/>
         <text name="hw_pg_msg_tierwohl_nichts_kurz" text="Animal welfare: no month without shortage this year."/>
@@ -222,7 +222,7 @@
         <text name="hw_pg_plan_p3_wann" text="The loan machine arrives at the shop by itself in %s. If the harvest is on, right away."/>
         <text name="hw_pg_plan_p3_wann_allg" text="The loan machine arrives at the shop by itself at harvest. If the harvest is on, right away."/>
         <text name="hw_pg_menu_kultur_maschine" text="Loan machine"/>
-        <text name="hw_pg_menu_kultur_flaeche" text="Your own area"/>
+        <text name="hw_pg_menu_kultur_flaeche" text="Planted area"/>
         <text name="hw_pg_menu_kultur_flaeche_wert" text="%s of %s ha (as of the last month change)"/>
         <text name="hw_pg_menu_masch_da" text="waiting at the shop"/>
         <text name="hw_pg_menu_masch_kommt" text="arrives at the shop: %s"/>

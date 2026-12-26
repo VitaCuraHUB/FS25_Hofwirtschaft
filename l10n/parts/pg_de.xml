@@ -130,7 +130,7 @@
         <text name="hw_pg_msg_geschenkt" text="%s ist ein Geschenk des Händlers – danke für die Mühe in der Ernte!"/>
         <text name="hw_pg_msg_kultur_des_jahres" text="Kultur des Jahres: %s. Mitmachen bei den Förderprogrammen, Leihmaschine wählen im Hofmanagement."/>
         <text name="hw_pg_msg_kultur_angenommen" text="Du nimmst an der Kultur des Jahres teil: %s. Gezählt wird im Dezember."/>
-        <text name="hw_pg_msg_kultur_flaeche" text="Du nimmst an der Kultur des Jahres teil: %s. Nötig sind %s ha auf eigenem Land, bisher %s ha. Gezählt wird im Dezember."/>
+        <text name="hw_pg_msg_kultur_flaeche" text="Du nimmst an der Kultur des Jahres teil: %s. Auf eigenem Land sind %s ha angebaute Fläche nötig, bisher %s ha. Gezählt wird im Dezember."/>
         <text name="hw_pg_msg_kultur_ohne_maschine" text="Für diese Kultur gibt es gerade keine Leihmaschine. Du nimmst ohne Maschine teil (volle Prämie je Hektar)."/>
         <text name="hw_pg_msg_kultur_maschine" text="Deine Erntemaschine für die Kultur des Jahres steht am Shop: %s."/>
         <text name="hw_pg_msg_kultur_erfuellt" text="Kultur des Jahres %s: %s Hektar, Prämie %s"/>
@@ -197,7 +197,7 @@
         <text name="hw_pg_msg_kauf_sperre_kurz" text="Kauf gesperrt (%s). Frag den Admin."/>
         <text name="hw_pg_msg_kultur_des_jahres_kurz" text="Kultur des Jahres: %s. Jetzt mitmachen."/>
         <text name="hw_pg_msg_kultur_angenommen_kurz" text="Kultur des Jahres angenommen: %s."/>
-        <text name="hw_pg_msg_kultur_flaeche_kurz" text="Kultur %s: nötig %s ha, bisher %s ha."/>
+        <text name="hw_pg_msg_kultur_flaeche_kurz" text="Kultur %s: nötig %s ha angebaut, bisher %s ha."/>
         <text name="hw_pg_msg_kultur_ohne_maschine_kurz" text="Keine Leihmaschine für diese Kultur: volle Prämie."/>
         <text name="hw_pg_msg_kultur_maschine_kurz" text="Deine Erntemaschine steht am Shop: %s."/>
         <text name="hw_pg_msg_tierwohl_nichts_kurz" text="Tierwohl-Prämie: dieses Jahr kein Monat ohne Mangel."/>
@@ -222,7 +222,7 @@
         <text name="hw_pg_plan_p3_wann" text="Die Leihmaschine kommt im %s von selbst an den Shop. Läuft die Ernte schon, sofort."/>
         <text name="hw_pg_plan_p3_wann_allg" text="Die Leihmaschine kommt zur Ernte von selbst an den Shop. Läuft die Ernte schon, sofort."/>
         <text name="hw_pg_menu_kultur_maschine" text="Leihmaschine"/>
-        <text name="hw_pg_menu_kultur_flaeche" text="Eigene Fläche"/>
+        <text name="hw_pg_menu_kultur_flaeche" text="Angebaute Fläche"/>
         <text name="hw_pg_menu_kultur_flaeche_wert" text="%s von %s ha (Stand letzter Monatswechsel)"/>
         <text name="hw_pg_menu_masch_da" text="steht am Shop"/>
         <text name="hw_pg_menu_masch_kommt" text="kommt an den Shop: %s"/>

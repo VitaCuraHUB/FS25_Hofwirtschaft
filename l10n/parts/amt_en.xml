@@ -25,12 +25,12 @@
         <!-- Proofs -->
         <text name="hw_amt_nw_verwarnung" text="no open warnings or dunning notices"/>
         <text name="hw_amt_nw_eigenanteil" text="own share covered"/>
-        <text name="hw_amt_nw_flaeche" text="minimum land"/>
+        <text name="hw_amt_nw_flaeche" text="minimum field area"/>
         <text name="hw_amt_grund_verwarnung" text="Open warnings in your paperwork: %s. Fix the violations (paperwork, policies) and apply again in the next window."/>
         <text name="hw_amt_grund_mahnung" text="The bank is dunning you (level %s). Bring the account back into the black, then apply again."/>
         <text name="hw_amt_grund_verwarnung_mahnung" text="Open warnings: %s, and the bank is reminding you (level %s). Fix the violations and settle the account."/>
         <text name="hw_amt_grund_eigenanteil" text="Own share not covered: account and credit are not enough for the %s you have to pay yourself. Save money, sell goods or choose a cheaper building."/>
-        <text name="hw_amt_grund_flaeche" text="Not enough own land: %s ha owned, %s ha needed. Buy more land."/>
+        <text name="hw_amt_grund_flaeche" text="Not enough own field area: %s ha owned, %s ha needed. Buy more fields."/>
 
         <!-- Messages -->
         <text name="hw_amt_antrag_zu" text="Application not accepted: grants are only available in the application windows (February to March and August to September). The next window opens in %s. Nothing was charged."/>
@@ -122,7 +122,7 @@
         <text name="hw_amt_opt_kanzlei" text="with tax firm"/>
         <text name="hw_amt_kanzlei_an" text="Tax firm hired, fee %s."/>
         <text name="hw_amt_r_kanzlei_an" text="Tax firm: hired - %s %% less tax in the assessment"/>
-        <text name="hw_amt_r_nw_flaeche" text="At least %s ha of own land (you have %s ha)"/>
+        <text name="hw_amt_r_nw_flaeche" text="At least %s ha of own field area (you have %s ha)"/>
         <text name="hw_amt_erfuellt" text="met"/>
         <text name="hw_amt_nicht_erfuellt" text="not met"/>
         <text name="hw_amt_beim_antrag" text="checked with the application"/>

@@ -448,8 +448,8 @@
         <text name="hw_bank_gr_sp_fabrik" text="Müllerin"/>
         <text name="hw_bank_gr_k_maschinenNetto" text="Maschinenwert (Kaufpreis minus 15 Prozent)"/>
         <text name="hw_bank_gr_s_maschinenNetto" text="Maschinenwert %s (Einkauf etwa %s)"/>
-        <text name="hw_bank_gr_k_hektarEigen" text="Eigenes Land (ha)"/>
-        <text name="hw_bank_gr_s_hektarEigen" text="%s ha eigenes Land"/>
+        <text name="hw_bank_gr_k_hektarEigen" text="Eigene Grundstücksfläche (ha)"/>
+        <text name="hw_bank_gr_s_hektarEigen" text="%s ha eigene Grundstücksfläche"/>
         <text name="hw_bank_gr_k_tiere_PIG_SHEEP" text="Schweine und Schafe"/>
         <text name="hw_bank_gr_s_tiere_PIG_SHEEP" text="%s Schweine und Schafe zusammen"/>
         <text name="hw_bank_gr_k_staelle_PIG_SHEEP_CHICKEN" text="Ställe (Schwein, Schaf, Huhn)"/>
