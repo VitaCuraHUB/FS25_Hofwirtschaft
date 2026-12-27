@@ -82,6 +82,15 @@ HW.heute.update(HW.heute.MONAT_WARTEN_MS)
 T.eq(#Stub.shown, 1, "kommt die Zeile nach seiner Meldung, geht sie nicht verloren")
 T.eq(#g_currentMission.hofMenu.monat.hw(2), 0, "anderer Hof bekommt nichts")
 
+-- Spiel-Host: die Zeile eines fremden Hofs verdraengt die eigene nicht
+frisch(true); empfange()
+HW.net.receiveNotice(2, "sammel", "hw_core_sammelzeile", HW.codec.encode({ -900, 1, {}, 0 }))
+local eigen = g_currentMission.hofMenu.monat.hw(1)
+T.eq(#eigen, 1, "eigene Zeile bleibt")
+T.ok(eigen[1] ~= nil and string.find(eigen[1], "500", 1, true), "es ist die des eigenen Hofs")
+HW.heute.update(HW.heute.MONAT_WARTEN_MS)
+T.eq(#Stub.shown, 1, "die fremde kommt wie bisher selbst, die eigene holt der Wirt")
+
 -- ------------------------------------------------------------------ Woerterliste 2.4
 local function texte(lang)
     local out = {}

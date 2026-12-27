@@ -270,11 +270,11 @@ end
 -- Sammelt der Wirt die Saetze ein (hofMenu.monat), steht unsere Sammelzeile in seiner Meldung. Fragt er nicht
 -- (aelterer Wirt, Monatswechsel kurz nach dem Beitritt), zeigen wir sie nach kurzer Wartezeit selbst.
 H.MONAT_WARTEN_MS, H.MONAT_ALT_MS = 9000, 90000
-H.uhr, H.wartet = 0, nil
+H.uhr, H.wartet = 0, {}      -- wartet[farmId]: ein Spiel-Host bekommt auch die Zeilen fremder Hoefe
 
 function H.monatSaetze(farmId)
-    local p = H.wartet
-    if p == nil or p.farmId ~= farmId or p.selbst or H.uhr - p.ab > H.MONAT_ALT_MS then return {} end
+    local p = H.wartet[farmId]
+    if p == nil or p.selbst or H.uhr - p.ab > H.MONAT_ALT_MS then return {} end
     p.geholt = true
     return p.zeilen
 end
@@ -284,17 +284,18 @@ function H.monatAbgeben(farmId, zeilen, zeigen)
     local m = hofMenu()
     if not H.wirt() or type(m.monat) ~= "table" or g_dedicatedServer ~= nil then return false end
     -- als abgeholt gilt erst, was der Wirt wirklich bekommen hat (er fragt, solange seine Meldung noch offen ist)
-    H.wartet = { farmId = farmId, zeilen = zeilen, zeigen = zeigen, ab = H.uhr }
+    H.wartet[farmId] = { zeilen = zeilen, zeigen = zeigen, ab = H.uhr }
     return true
 end
 
 function H.update(dt)
     H.uhr = H.uhr + (tonumber(dt) or 0)
-    local p = H.wartet
-    if p ~= nil and not p.geholt and not p.selbst and H.uhr - p.ab >= H.MONAT_WARTEN_MS then
-        p.selbst = true
-        local ok, err = pcall(p.zeigen)
-        if not ok then HW.warnOnce("heute:monat", "Monatsmeldung: " .. tostring(err)) end
+    for _, p in pairs(H.wartet) do
+        if not p.geholt and not p.selbst and H.uhr - p.ab >= H.MONAT_WARTEN_MS then
+            p.selbst = true
+            local ok, err = pcall(p.zeigen)
+            if not ok then HW.warnOnce("heute:monat", "Monatsmeldung: " .. tostring(err)) end
+        end
     end
 end
 
@@ -307,7 +308,7 @@ function H.install()
     m.heute.hw = H.zeilen
     m.monat = m.monat or {}
     m.monat.hw = H.monatSaetze
-    H.uhr, H.wartet = 0, nil
+    H.uhr, H.wartet = 0, {}
     for name, tab in pairs({ hwBank = "geld", hwGeld = "geld", hwStart = "start", hwHof = "amt", hwAmt = "amt", hwJahr = "jahr" }) do
         m.ziel[name] = function() H.oeffne(tab) end
     end
