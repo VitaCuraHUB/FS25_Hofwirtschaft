@@ -61,7 +61,7 @@
         <text name="hw_rl_stand_wald" text="Trees planted: %s, felled: %s"/>
         <text name="hw_rl_hilfe_titel" text="How to do it"/>
         <text name="hw_rl_hilfe_verweis" text="How to replant: Farm economy, My farm, this policy."/>
-        <text name="hw_rl_hilfe_wald_1" text="Only the number counts: for every tree you fell on your own land you plant a new one. A small sapling counts as much as a big tree from the build menu."/>
+        <text name="hw_rl_hilfe_wald_1" text="Only the number counts: for every tree you fell on your own land you plant a new one. A small sapling counts as much as a big tree from the build menu. You can also buy a separate piece of land and plant only there."/>
         <text name="hw_rl_hilfe_wald_2" text="Buy saplings: in the shop with the pallets, forestry. A small pallet holds 20, that is much cheaper than trees from the build menu."/>
         <text name="hw_rl_hilfe_wald_3" text="Get a tree planter: for example the Damcon PL-75 (120 hp and up). For a few trees it pays to just lease it."/>
         <text name="hw_rl_hilfe_wald_4" text="Plant: drive up to the pallet and load it, lower the machine, switch it on and drive forward slowly. It sets a tree about every 10 metres. Off the field, switch off the limit to fields first, the key is shown in the help window."/>

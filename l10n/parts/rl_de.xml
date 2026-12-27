@@ -66,7 +66,7 @@
         <text name="hw_rl_stand_wald" text="Bäume gepflanzt: %s, gefällt: %s"/>
         <text name="hw_rl_hilfe_titel" text="So geht es"/>
         <text name="hw_rl_hilfe_verweis" text="Anleitung zum Nachpflanzen: Hofwirtschaft, Mein Hof, diese Richtlinie."/>
-        <text name="hw_rl_hilfe_wald_1" text="Es zählt nur die Anzahl: Für jeden Baum, den du auf eigenem Land fällst, pflanzt du einen neuen. Ein kleiner Setzling zählt genauso viel wie ein großer Baum aus dem Baumenü."/>
+        <text name="hw_rl_hilfe_wald_1" text="Es zählt nur die Anzahl: Für jeden Baum, den du auf eigenem Land fällst, pflanzt du einen neuen. Ein kleiner Setzling zählt genauso viel wie ein großer Baum aus dem Baumenü. Du kannst dafür auch ein eigenes Stück Land kaufen und nur dort aufforsten."/>
         <text name="hw_rl_hilfe_wald_2" text="Setzlinge kaufen: im Shop bei den Paletten unter Forst. Auf einer kleinen Palette sind 20 Stück, das ist viel billiger als Bäume aus dem Baumenü."/>
         <text name="hw_rl_hilfe_wald_3" text="Pflanzmaschine holen: zum Beispiel die Damcon PL-75 (ab 120 PS). Für ein paar Bäume lohnt es sich, sie nur zu mieten."/>
         <text name="hw_rl_hilfe_wald_4" text="Pflanzen: an die Palette fahren und aufladen, Maschine absenken, einschalten und langsam vorwärts fahren. Sie setzt etwa alle 10 Meter einen Baum. Neben dem Feld musst du vorher die Begrenzung auf Felder ausschalten, die Taste steht im Hilfefenster."/>
