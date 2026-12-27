@@ -19,6 +19,10 @@ Bild) und auf dem Dedicated Server getestet; noch nicht mit zwei Spielern zuglei
 - **Menü:** eine Seite „Hofwirtschaft" im Spielmenü. Wenige Meldungen: je Monat eine Sammelmeldung, Fenster nur
   für Antworten auf eigene Anfragen und die letzte Warnung der Bank.
 
+## Neu in 1.5.3
+
+- **Fehler beim Beitritt behoben:** Nach dem Laden stand man in der Karte und kam nicht mehr heraus (seit 1.5.2).
+
 ## Neu in 1.5.2
 
 - **Nur noch eine Bank-Seite:** Die Menüseite von FS25_BankCredit ist ausgeblendet, solange die Hofwirtschaft die Hofdarlehen macht.

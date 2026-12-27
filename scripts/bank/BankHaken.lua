@@ -231,7 +231,8 @@ local HAKEN_FN = {
 
 -- C, mehrfach aufrufbar: BankCredits eigene Menueseite "Bank" ausblenden. Sie zeigt einen Kreditrahmen, der bei uns nicht gilt; Darlehen,
 -- Sondertilgung und alte Kreditlinien stehen auf unserer Seite. Die Mod selbst bleibt unveraendert. Baustein B9 aus: Seite wie gewohnt.
--- Das Spielmenue fragt den Eintrag in pageEnablingPredicates bei jedem Oeffnen. UNGETESTET im Spiel.
+-- Das Spielmenue fragt den Eintrag in pageEnablingPredicates bei jedem Oeffnen. Hier NIE menu:updatePages() aufrufen: bei geschlossenem
+-- Menue oeffnet das die erste Seite (Karte) ohne Menue darum herum, und der Spieler kommt nicht mehr heraus (27.12.2026, Beitritt zum Server).
 function B.alteSeite()
     local bc = HW.access.env(HW.access.BC, "BankCredit")
     local frame = type(bc) == "table" and bc.frame or nil
@@ -250,7 +251,6 @@ function B.alteSeite()
         return orig(...)
     end
     B.alteSeiteFertig = frame
-    if type(menu.updatePages) == "function" then pcall(menu.updatePages, menu) end
     HW.log(B.ID, "Menueseite von BankCredit ausgeblendet")
     return true
 end

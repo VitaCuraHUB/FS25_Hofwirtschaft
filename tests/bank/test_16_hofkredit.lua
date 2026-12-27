@@ -253,7 +253,7 @@ T.ok(not B.alteSeite(), "ohne Menue passiert nichts")
 local seite, andere, gezeichnet = {}, {}, 0
 Stub.BC.BankCredit = { frame = seite }
 g_inGameMenu = { pageEnablingPredicates = { [seite] = function() return true end, [andere] = function() return true end }, updatePages = function() gezeichnet = gezeichnet + 1 end }
-T.ok(B.alteSeite(), "Seite gefunden"); T.eq(gezeichnet, 1, "Menue neu aufgebaut")
+T.ok(B.alteSeite(), "Seite gefunden"); T.eq(gezeichnet, 0, "das geschlossene Menue wird nicht neu aufgebaut, sonst haengt der Spieler in der Karte")
 local frage = g_inGameMenu.pageEnablingPredicates
 T.eq(frage[seite](), false, "alte Bank-Seite ausgeblendet"); T.eq(frage[andere](), true, "andere Seiten bleiben")
 local vorher = frage[seite]; T.ok(B.alteSeite(), "zweiter Aufruf"); T.ok(frage[seite] == vorher, "nicht doppelt eingehaengt")
