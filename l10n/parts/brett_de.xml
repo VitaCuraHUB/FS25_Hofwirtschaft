@@ -134,5 +134,24 @@
         <text name="hw_brett_F07_s" text="Eine Maschine reparieren, dann noch tanken."/>
         <text name="hw_brett_Z04_t" text="Alles bereit"/>
         <text name="hw_brett_Z04_s" text="Ein voller Tank und volle Tröge. Dann kann kommen, was will."/>
+        <text name="hw_brett_dorf_speicher" text="der alte Speicher"/>
+        <text name="hw_brett_dorf_schiff" text="das Spielschiff"/>
+        <text name="hw_brett_dorf_titel" text="Das Dorfprojekt: %s"/>
+        <text name="hw_brett_dorf_phase" text="Bauphase %s von %s"/>
+        <text name="hw_brett_dorf_was_speicher" text="Der alte Speicher wird wieder aufgebaut. Alle Höfe bauen zusammen daran."/>
+        <text name="hw_brett_dorf_was_schiff" text="Die Kinder bekommen ein Spielschiff. Alle Höfe bauen zusammen daran."/>
+        <text name="hw_brett_dorf_l_weiter" text="Wie es weitergeht"/>
+        <text name="hw_brett_dorf_weiter" text="Jeder geschaffte Zettel bringt Material auf die Baustelle. Gebaut wird dann nach und nach, das dauert."/>
+        <text name="hw_brett_dorf_l_fehlt" text="Was noch fehlt"/>
+        <text name="hw_brett_dorf_teil" text="%s: %s l"/>
+        <text name="hw_brett_dorf_nichts" text="Für diese Bauphase liegt alles da. Jetzt braucht es nur Zeit."/>
+        <text name="hw_brett_dorf_l_selbst" text="Selbst liefern"/>
+        <text name="hw_brett_dorf_selbst" text="Ihr könnt auch selbst Material zur Baustelle bringen. Das zählt mit und wird ganz normal bezahlt."/>
+        <text name="hw_brett_dorf_l" text="Dorfprojekt"/>
+        <text name="hw_brett_dorf_zettel" text="Ein geschaffter Zettel bringt auch das Dorfprojekt voran: %s."/>
+        <text name="hw_brett_dorf_msg_phase" text="Dorfprojekt, %s: Bauphase %s von %s hat begonnen."/>
+        <text name="hw_brett_dorf_msg_fertig" text="Einweihung im Dorf: Fertig ist %s. Danke an alle, die mitgeholfen haben."/>
+        <text name="hw_brett_dorf_chr_phase" text="Dorfprojekt, %s: Bauphase %s von %s hat begonnen."/>
+        <text name="hw_brett_dorf_chr_fertig" text="Einweihung: Fertig ist %s."/>
     </texts>
 </l10n>

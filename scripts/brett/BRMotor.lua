@@ -694,6 +694,8 @@ local function abschliessen(farmId, st, z, monat)
     end
     table.insert(st.chronik, 1, { monat = monat, kid = z.kid, wert = euro, wer = z.wer, name = z.name })
     while #st.chronik > W.chronikHoechstens do table.remove(st.chronik) end
+    local ok, err = pcall(BR.dorfGutschrift, z)
+    if not ok then HW.warnOnce("brett:dorf", "Dorfprojekt: " .. tostring(err)) end
     return true
 end
 
@@ -772,6 +774,8 @@ function BR.tick()
     if not BR.laeuft() then return end
     anwesenheit()
     BR.pruefen()
+    local ok, err = pcall(BR.dorfTick)
+    if not ok then HW.warnOnce("brett:dorf", "Dorfprojekt: " .. tostring(err)) end
     for _, farmId in ipairs(BR.hoefe()) do
         BR.messenHof(farmId)
         if BR.schmutzig[farmId] then BR.melde(farmId) end
