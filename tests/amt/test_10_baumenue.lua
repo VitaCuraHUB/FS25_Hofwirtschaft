@@ -27,7 +27,6 @@ local function setup()
         end
         return r
     end
-    Stub.RT.RTGrantSystem.APPLICATION_COST = 500
     g_currentMission.getFarmId = function() return 1 end
     g_farmManager:getFarmById(1).money = 144000
     g_storeManager.items["stall.xml"] = { name = "Grosser Schafstall" }
@@ -47,31 +46,23 @@ local function hat(text) return string.find(FRAGE.text, text, 1, true) ~= nil en
 setup()
 klick()
 T.eq(RTKLICK, 0, "RedTapes Klick ist ersetzt")
-T.ok(FRAGE ~= nil and hat("Zuschuss für Grosser Schafstall beantragen?") and hat("500"), "Frage mit Gebaeude und Kosten: " .. tostring(FRAGE and FRAGE.text))
-T.ok(hat("Eure Aussicht heute: sehr gut, etwa 80 %."), "Wert der Seite: " .. FRAGE.text)
-T.ok(hat("steht danach auf der Seite"), "kein geratener Pruefmonat")
-T.ok(not hat("Achtung") and not hat("%s") and not hat("50-60"), "ohne Warnung, ohne alte Zahlen")
+T.ok(FRAGE ~= nil and hat("Zuschuss für Grosser Schafstall beantragen?"), "Frage mit Gebaeude: " .. tostring(FRAGE and FRAGE.text))
+T.ok(hat("33950"), "Betrag vorher (35 % von 97.000): " .. FRAGE.text)
+T.ok(hat("Die Antwort kommt Anfang Mai."), "Antwortmonat: " .. FRAGE.text)
+T.ok(hat("24250") and hat("12 Monate") and hat("24 Monaten") and hat("kostet nichts"), "Bedingungen: " .. FRAGE.text)
+T.ok(not hat("Achtung") and not hat("%s") and not hat("Aussicht") and not hat("500 "), "ohne Warnung, ohne alte Regel")
 FRAGE.cb(FRAGE.target, false)
 T.eq(#GESENDET, 0, "Nein: nichts gesendet")
 FRAGE.cb(FRAGE.target, true)
 T.eq(#GESENDET, 1, "Ja: Antrag gesendet")
 T.eq(GESENDET[1].price, 97000, "mit dem Preis")
-T.eq(INFO[1], "Antrag gestellt. Den Stand seht ihr unter Hofwirtschaft, Mein Hof, Bau-Zuschüsse.", "Bestaetigung")
+T.eq(INFO[1], "Antrag gestellt. Den Stand seht ihr bei den Bau-Zuschüssen.", "Bestaetigung")
 
--- Stand vom Server (Spieler-PC): genau diese Werte, nichts neu gerechnet
+-- Eigenanteil fehlt: Warnung
 setup()
-HW.menu.client[1] = { sections = { { key = "amt:antraege", rows = {
-    { { key = "hw_amt_r_thema_tier" }, { key = "hw_amt_r_etwa", { key = "hw_amt_wort_offen" }, 45 }, "" } } } } }
 g_farmManager:getFarmById(1).money = 10000
 klick()
-T.ok(hat("wenn ihr die Bausumme selbst habt: offen, etwa 45 %."), "Seitenwert: " .. FRAGE.text)
-T.ok(hat("Achtung") and hat("24250"), "Pflichtanteil fehlt")
-
--- kein Stand: auf die Seite verweisen
-setup()
-HW.menu.client[1] = { sections = {} }
-klick()
-T.ok(hat("Eure Aussicht seht ihr unter Hofwirtschaft") and not hat("Aussicht heute"), "ohne Stand: " .. FRAGE.text)
+T.ok(hat("Achtung") and hat("24250"), "Pflichtanteil fehlt: " .. FRAGE.text)
 
 -- Antrag laeuft schon
 setup()
@@ -98,8 +89,9 @@ do
     end
     T.eq(grund(st.PENDING), "antrag", "offener Antrag sperrt")
     T.eq(grund(st.APPROVED), "zusage", "Zusage sperrt")
+    HW.settings.on["A3"] = true; HW.amt.foerder.schalter()
     T.eq(grund(st.COMPLETE, HW.month() - 2), "pause", "Pause nach dem Bau")
-    T.eq(grund(st.COMPLETE, HW.month() - 6), nil, "nach sechs Monaten frei")
+    T.eq(grund(st.COMPLETE, HW.month() - 3), nil, "nach drei Monaten frei")
     T.eq(grund(st.REJECTED), nil, "abgelehnt: frei")
     gs.grants = { x = { id = "x", farmId = 2, status = st.PENDING, price = 90000, xmlFile = "x.xml" } }
     T.eq(G.sperrGrund(1), nil, "Antrag eines anderen Hofs sperrt nicht")

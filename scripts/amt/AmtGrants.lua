@@ -1,6 +1,8 @@
 -- FS25_Hofwirtschaft - Amt (Modul 3): Zuschuss-Verfahren (A1) und Nachweise mit Nachfrist (A3-light).
 -- Gilt nur fuer RedTapes Gebaeude-Zuschuesse (Bauplan 3 "Nicht tun": keine eigenen Antragsarten in RTs Liste).
 --
+-- Antraege mit dieser Fassung folgen der Regel 2 (AmtFoerder.lua). Was hier steht, gilt fuer Antraege von vorher und
+-- fuer das gemeinsame Geruest (Haken, Monatslauf, Seite).
 -- Was hier anders ist als in RedTape (Quelle: GrantSystem.lua 1.0.3.0):
 --   * RT wuerfelt die Zusage (50-60 %) und laesst sie nie verfallen. HW entscheidet vor processGrantApplications
 --     anhand von drei Nachweisen aus dem Spielstand. Alle erfuellt = Zusage, sonst eine Nachfrist, dann Ablehnung
@@ -397,7 +399,7 @@ function G.process(gs)
     local monat = HW.month()
     local ids = {}
     for id, grant in pairs(gs.grants or {}) do
-        if grant.status == st.PENDING then ids[#ids + 1] = id end
+        if grant.status == st.PENDING and (S.grants[id] == nil or S.grants[id].regel == nil) then ids[#ids + 1] = id end
     end
     table.sort(ids)
     for _, id in ipairs(ids) do
@@ -409,8 +411,12 @@ end
 -- ------------------------------------------------------------------ Haken
 
 function G.hookProcess(orig, self, ...)
-    if not HW.isServer() or not A.scharf("A3") then return orig(self, ...) end
-    return G.process(self)
+    if not HW.isServer() then return orig(self, ...) end
+    local args = { ... }
+    return A.foerder.process(self, function()
+        if A.scharf("A3") then return G.process(self) end
+        return orig(self, unpackFn(args))
+    end)
 end
 
 -- Stand der drei Nachweise fuer diese Bausumme, mit derselben Rechnung wie die Pruefung. Der Kreditrahmen wird nicht gezeigt:
@@ -419,18 +425,6 @@ function G.stand(farmId, bausumme)
     local inp = G.gather(farmId, bausumme)
     local checks = R.nachweise(inp, G.cfgNachweise())
     return { verwarnung = checks[1], eigenanteil = checks[2], flaeche = checks[3], konto = math.max(0, math.floor(inp.konto or 0)) }
-end
-
--- persoenliche Antwort beim Beantragen (wird nicht gespeichert)
-function G.meldeStand(connection, farmId, grant)
-    local l = G.lage(grant, HW.month())
-    local soll = { geld = l.a.checks[2].soll }
-    if l.sicher then
-        HW.notifyTo(connection, farmId, "hinweis", "hw_amt_antrag_sicher", soll)
-    else
-        HW.notifyTo(connection, farmId, "hinweis", "hw_amt_antrag_aussicht",      -- ruhige Zeile: das Amt macht keine Fenster
-            wortCell(l.a.wort), R.rund5(l.a.prozent), soll)
-    end
 end
 
 -- Merker "mit dieser Fassung gestellt" an den eben angelegten Antraegen (wird mitgespeichert)
@@ -447,24 +441,20 @@ function G.merkeNeue(vorher)
     return neue
 end
 
--- Antrag eines Clients am Server: Fenster pruefen, bevor RT den Antrag an alle Clients weitergibt
+-- Antrag eines Clients am Server: pruefen, bevor RT den Antrag an alle Clients weitergibt (Antrag jederzeit)
 function G.hookApplication(orig, self, connection, ...)
-    if HW.isServer() and connection ~= nil and not connection:getIsServer() and A.scharf("A1") then
+    local spieler = HW.isServer() and connection ~= nil and not connection:getIsServer()
+    local neu = HW.isServer() and A.foerder.neu()
+    if spieler and (neu or A.scharf("A1")) then
         local farmId = self.farmId
         local connFarm = HW.net.identify(connection)
         if connFarm ~= nil and connFarm ~= 0 and connFarm ~= farmId then
             HW.log("amt", string.format("Zuschuss-Antrag verworfen: Verbindung gehoert zu Hof %s, Antrag nennt Hof %s", tostring(connFarm), tostring(farmId)))
             return
         end
-        local moy = HW.monthOfYear()
-        if not R.fensterOffen(moy) then
-            -- persoenliche Antwort nur an den Spieler, der gerade im Baumenue beantragt
-            HW.notifyTo(connection, farmId, "hinweis", "hw_amt_antrag_zu", "hw_amt_monat_" .. R.naechsteOeffnung(moy))
-            HW.log("amt", string.format("Zuschuss-Antrag Hof %s abgelehnt: Antragsfenster geschlossen (Monat %d)", tostring(farmId), moy))
-            return
-        end
     end
-    local antrag = HW.isServer() and connection ~= nil and not connection:getIsServer() and A.scharf("A3")
+    if neu then A.foerder.schalter() end
+    if spieler and neu and not A.foerder.pruefeAntrag(connection, self.farmId, self.price) then return end
     local vorher = {}
     if HW.isServer() then
         local gs = G.system()
@@ -474,19 +464,22 @@ function G.hookApplication(orig, self, connection, ...)
     if HW.isServer() then
         local ok, err = pcall(function()
             for _, grant in ipairs(G.merkeNeue(vorher)) do
-                if antrag then G.meldeStand(connection, self.farmId, grant) end
+                if neu then
+                    A.foerder.annehmen(grant)
+                    if spieler then A.foerder.meldeAntrag(connection, self.farmId, grant) end
+                    A.push(grant.farmId)
+                end
             end
         end)
-        if not ok then HW.warnOnce("amt:stand", "Zuschuss: Stand beim Antrag: " .. tostring(err)) end
+        if not ok then HW.warnOnce("amt:stand", "Zuschuss: Antrag festhalten: " .. tostring(err)) end
     end
     return unpackFn(res)
 end
 
--- Knopf im Bau-Bildschirm und Anzeige "antragsberechtigt": auf Server UND Client
+-- Knopf im Bau-Bildschirm: RedTapes Werte vorher auf den Stand bringen (Server UND Client)
 function G.hookCanApply(orig, self, farmId, ...)
-    local ok = orig(self, farmId, ...)
-    if ok and A.scharf("A1") and not R.fensterOffen(HW.monthOfYear()) then return false end
-    return ok
+    A.foerder.schalter()
+    return orig(self, farmId, ...)
 end
 
 function G.install()
@@ -509,6 +502,7 @@ function G.expire(gs, grant, s)
     local st = G.statusIds()
     local name = A.storeName(grant.xmlFile)
     if G.sendStatus(grant, st.REJECTED, 0) then
+        A.foerder.merkeAbgelaufen(grant)
         HW.sammel(grant.farmId, "hw_amt_zusage_verfallen", name)
         HW.log("amt", string.format("Zuschuss %s Hof %s: Zusage verfallen (nicht gebaut bis Monat %d)", tostring(grant.id), tostring(grant.farmId), s.verfall - 1))
         S.grants[grant.id] = nil
@@ -529,9 +523,10 @@ function G.onMonth(monat)
             if s == nil then s = G.neuerZustand(grant) end
             if (s.zusage or 0) == 0 then
                 -- Zusage aus der Zeit vor HW (oder von RTs Wuerfel in der Einfuehrung): Frist beginnt jetzt
-                s.zusage, s.verfall = monat, G.verfallFuer(monat)
+                s.zusage = monat
+                s.verfall = s.regel == 2 and R.verfallMonat(monat, R.FOERDER.bauMonate) or G.verfallFuer(monat)
             end
-            if A.scharf("A1") then
+            if s.regel == 2 or A.scharf("A1") then
                 local status = R.verfallStatus(s.verfall, monat)
                 if status == "verfallen" then
                     G.expire(gs, grant, s)
@@ -548,27 +543,6 @@ function G.onMonth(monat)
     end
     for id in pairs(S.grants) do
         if gs.grants[id] == nil then S.grants[id] = nil end
-    end
-end
-
--- Hinweise zum Antragsfenster (Oeffnung, ein Monat vor Schluss) und zur Einfuehrung
-function G.fensterHinweise(monat)
-    if not HW.settings.isOn("A1") or HW.state() ~= "normal" then return end
-    local moy = R.moyOf(monat)
-    local intro = HW.intro("A1")
-    for _, farmId in ipairs(A.farmIds()) do
-        if intro then
-            if A.einmal(farmId, "intro:A1", monat) then
-                HW.sammel(farmId, "hw_core_einfuehrung", "hw_amt_monat_" .. R.moyOf(HW.settings.introEnd("A1")),
-                    { key = "hw_amt_intro_a1", HW.anzahl(A.cfg("A1", "zusageMonate", 6), "hw_amt_n_monaten_1", "hw_amt_n_monaten") })
-            end
-        end
-        -- Fenster auf/zu nur in die Meldungsliste: die Seite Bau-Zuschuesse zeigt es dauerhaft
-        if R.FENSTER_OEFFNET[moy] then
-            HW.notify(farmId, "still", "hw_amt_fenster_offen", "hw_amt_monat_" .. (moy + 1))
-        elseif R.FENSTER_LETZTER[moy] and not intro then
-            HW.notify(farmId, "still", "hw_amt_fenster_zu", "hw_amt_monat_" .. moy)
-        end
     end
 end
 
@@ -603,62 +577,52 @@ end
 
 function G.rows(farmId)
     local rows = {}
-    if not HW.settings.isOn("A1") then
+    local neu = A.foerder.neu()
+    if not neu and not HW.settings.isOn("A1") then
         rows[#rows + 1] = row("hw_amt_r_aus")
         return rows
     end
-    local moy = HW.monthOfYear()
-    if R.fensterOffen(moy) then
-        local letzter = (moy <= 3) and 3 or 9
-        rows[#rows + 1] = row("hw_amt_r_fenster", {}, { key = "hw_amt_r_fenster_offen", A.monthCell(letzter) })
-    else
-        rows[#rows + 1] = row("hw_amt_r_fenster", {}, { key = "hw_amt_r_fenster_zu", A.monthCell(R.naechsteOeffnung(moy)) })
-    end
-    rows[#rows + 1] = row("hw_amt_r_fenster_info", { HW.anzahl(A.cfg("A1", "zusageMonate", 6), "hw_amt_n_monat_1", "hw_amt_n_monate") })
-    local mindest = G.mindestPreis()
-    if mindest ~= nil then rows[#rows + 1] = row("hw_amt_r_mindest", {}, { geld = mindest }) end
-    rows[#rows + 1] = row("hw_amt_r_wo")
     local grund = G.sperrGrund(farmId)
+    if neu then
+        rows[#rows + 1] = row("hw_amtf_r_hoehe", {}, { geld = A.foerder.hoechst() })
+        rows[#rows + 1] = row("hw_amtf_r_mindest", {}, { geld = R.FOERDER.minPreis })
+        rows[#rows + 1] = row("hw_amtf_r_frist")
+        rows[#rows + 1] = row("hw_amtf_r_rueck")
+        rows[#rows + 1] = row("hw_amtf_r_wo")
+    else
+        rows[#rows + 1] = row("hw_amt_r_fenster_info", { HW.anzahl(A.cfg("A1", "zusageMonate", 6), "hw_amt_n_monat_1", "hw_amt_n_monate") })
+        local mindest = G.mindestPreis()
+        if mindest ~= nil then rows[#rows + 1] = row("hw_amt_r_mindest", {}, { geld = mindest }) end
+        rows[#rows + 1] = row("hw_amt_r_wo")
+    end
     if grund ~= nil then
-        local r = row("hw_amt_r_belegt_" .. grund)
+        local r = row((neu and "hw_amtf_antrag_" or "hw_amt_r_belegt_") .. grund)
         r.farbe = "warnung"
         rows[#rows + 1] = r
     end
 
-    -- So entscheidet das Amt: Pflicht, sichere Zusage, Aussicht je Thema (Stand heute), Foerderhoehe
-    local inp = G.gather(farmId, 0)
-    local checks = R.nachweise(inp, G.cfgNachweise())
-    rows[#rows + 1] = row("hw_amt_r_amt_kopf")
-    rows[#rows].kopf = true
-    local c1 = checks[1]
     local function pruefzeile(ok, key, args)
         local r = row(key, args, ok and "hw_amt_erfuellt" or "hw_amt_nicht_erfuellt")
         r.farbe = ok and "gut" or "schlecht"
         return r
     end
-    local nwKey, nwArgs = "hw_amt_r_nw_verwarnung_ok", {}
-    if not c1.ok then
-        local w, m = c1.verwarnungen or 0, c1.mahnstufe or 0
-        if m <= 0 then nwKey, nwArgs = "hw_amt_r_nw_verwarnung_offen", { w }
-        elseif w <= 0 then nwKey, nwArgs = "hw_amt_r_nw_mahnung_offen", { m }
-        else nwKey, nwArgs = "hw_amt_r_nw_beides_offen", { w, m } end
+    local inp = G.gather(farmId, 0)
+    if neu then
+        local c1 = R.nachweise(inp, G.cfgNachweise())[1]
+        rows[#rows + 1] = row("hw_amt_r_amt_kopf")
+        rows[#rows].kopf = true
+        local nwKey, nwArgs = "hw_amt_r_nw_verwarnung_ok", {}
+        if not c1.ok then
+            local w, m = c1.verwarnungen or 0, c1.mahnstufe or 0
+            if m <= 0 then nwKey, nwArgs = "hw_amt_r_nw_verwarnung_offen", { w }
+            elseif w <= 0 then nwKey, nwArgs = "hw_amt_r_nw_mahnung_offen", { m }
+            else nwKey, nwArgs = "hw_amt_r_nw_beides_offen", { w, m } end
+        end
+        rows[#rows + 1] = pruefzeile(c1.ok, nwKey, nwArgs)
+        local anteil = row("hw_amt_r_pflicht_eigen", { R.FOERDER.eigenProzent }, "hw_amt_beim_antrag")
+        anteil.farbe = "grau"
+        rows[#rows + 1] = anteil
     end
-    rows[#rows + 1] = pruefzeile(c1.ok, nwKey, nwArgs)
-    local anteil = row("hw_amt_r_pflicht_eigen", { R.AUSSICHT.anteilProzent }, "hw_amt_beim_antrag")
-    anteil.farbe = "grau"
-    rows[#rows + 1] = anteil
-    rows[#rows + 1] = row("hw_amt_r_hebt")
-    rows[#rows + 1] = row("hw_amt_r_senkt")
-    for _, thema in ipairs(R.THEMEN) do
-        local ai = G.aussichtInp(farmId, inp, thema, HW.month())
-        ai.konto, ai.rahmen, ai.bausumme = 1, 0, 1      -- gerechnet mit vollem eigenem Geld
-        local a = R.aussicht(ai)
-        local wert = { key = "hw_amt_r_etwa", wortCell(a.wort), R.rund5(a.prozent) }
-        if a.sicher and c1.ok then wert = "hw_amt_r_wert_sicher" end
-        rows[#rows + 1] = row("hw_amt_r_thema_" .. thema, {}, wert)
-    end
-    rows[#rows + 1] = row("hw_amt_r_heute")
-    rows[#rows + 1] = row("hw_amt_r_hoehe", { R.rund5(R.PCT_MIN * 100), R.rund5(R.PCT_MAX * 100) })
 
     -- laufende Antraege des Hofs
     local gs = G.system()
@@ -676,7 +640,10 @@ function G.rows(farmId)
         for _, id in ipairs(ids) do
             local grant, s = gs.grants[id], S.grants[id] or {}
             local name = A.storeName(grant.xmlFile)
-            if grant.status == st.APPROVED then
+            if grant.status == st.PENDING and s.regel == 2 and (s.nachfristBis or 0) <= 0 then
+                rows[#rows + 1] = row("hw_amtf_r_pruefung", { name, A.monthCell(R.moyOf(grant.assessmentMonth or HW.month())),
+                    { geld = s.betrag or 0 } })
+            elseif grant.status == st.APPROVED then
                 local bis = (s.verfall or 0) > 0 and A.monthCell(R.moyOf(s.verfall - 1)) or "-"
                 rows[#rows + 1] = row("hw_amt_r_zusage", { name, { geld = grant.amount or 0 }, bis })
             elseif (s.nachfristBis or 0) > 0 then
@@ -687,7 +654,11 @@ function G.rows(farmId)
             else
                 rows[#rows + 1] = row("hw_amt_r_pruefung", { name, A.monthCell(R.moyOf(grant.assessmentMonth or HW.month())) })
             end
-            if grant.status == st.PENDING then
+            if grant.status == st.PENDING and s.regel == 2 then
+                local e = A.foerder.pruefungen(G.gather(farmId, grant.price))[2]
+                rows[#rows + 1] = pruefzeile(e.ok, "hw_amt_r_stand_eigenanteil",
+                    { { geld = math.max(0, math.floor(G.gather(farmId, 0).konto or 0)) }, { geld = e.soll } })
+            elseif grant.status == st.PENDING then
                 local l = G.lage(grant, HW.month())
                 local wert = { key = "hw_amt_r_etwa", wortCell(l.a.wort), R.rund5(l.a.prozent) }
                 if l.sicher then wert = "hw_amt_r_wert_sicher" end
@@ -735,7 +706,7 @@ function G.due(farmId)
         if grant.farmId == farmId and s ~= nil then
             if grant.status == st.APPROVED and (s.verfall or 0) > 0 then
                 list[#list + 1] = { monat = s.verfall - 1, text = { key = "hw_amt_due_verfall", A.storeName(grant.xmlFile) }, betrag = 0,
-                    offen = A.scharf("A1") and { bis = s.verfall - 1, text = { key = "hw_amt_offen_verfall", A.storeName(grant.xmlFile) },
+                    offen = (s.regel == 2 or A.scharf("A1")) and { bis = s.verfall - 1, text = { key = "hw_amt_offen_verfall", A.storeName(grant.xmlFile) },
                         folge = "hw_amt_offen_verfall_folge", ort = "hw_core_offen_ort_hof" } or nil }
             elseif grant.status == st.PENDING and (s.nachfristBis or 0) > 0 then
                 list[#list + 1] = { monat = s.nachfristBis - 1, text = { key = "hw_amt_due_nachfrist", A.storeName(grant.xmlFile) }, betrag = 0,

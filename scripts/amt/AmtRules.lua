@@ -34,23 +34,25 @@ function R.nextMonthWith(monat, moy)
     return monat + delta
 end
 
--- ------------------------------------------------------------------ A1: Antragsfenster
+-- ------------------------------------------------------------------ Gebaeudezuschuss, Regel 2 (neue Antraege)
 
--- Feb-Mrz und Aug-Sep (Bauplan 3, A1)
-R.FENSTER = { [2] = true, [3] = true, [8] = true, [9] = true }
-R.FENSTER_OEFFNET = { [2] = true, [8] = true }
-R.FENSTER_LETZTER = { [3] = true, [9] = true }
+-- 35 % der ersten 100.000 und 20 % vom Rest, hoechstens "max" (mit Preisniveau vom Aufrufer)
+R.FOERDER = { minPreis = 50000, anteil1 = 35, grenze = 100000, anteil2 = 20, max = 50000, antwortMonate = 2,
+    nachfristMonate = 1, bauMonate = 12, pauseMonate = 3, haltMonate = 24, eigenProzent = 25 }
 
-function R.fensterOffen(moy)
-    return R.FENSTER[moy] == true
+function R.zuschussNeu(preis, max)
+    local f = R.FOERDER
+    preis = math.max(0, preis or 0)
+    local b = floor((f.anteil1 * math.min(preis, f.grenze) + f.anteil2 * math.max(0, preis - f.grenze)) / 100)
+    return math.min(b, max or f.max)
 end
 
--- Monat (Kalendermonat), in dem das naechste Fenster oeffnet (offen = schon jetzt)
-function R.naechsteOeffnung(moy)
-    if R.fensterOffen(moy) then return moy end
-    if moy < 2 then return 2 end
-    if moy < 8 then return 8 end
-    return 2
+-- Abriss oder Verkauf vor Ende der Haltefrist: anteilig fuer die Restmonate (0 gehalten = alles)
+function R.rueckforderung(betrag, haltMonate, gehalten)
+    local halt = math.max(1, haltMonate or 24)
+    local rest = halt - math.max(0, gehalten or 0)
+    if rest <= 0 then return 0 end
+    return floor((betrag or 0) * math.min(rest, halt) / halt + 0.5)
 end
 
 -- ------------------------------------------------------------------ A3: Nachweise

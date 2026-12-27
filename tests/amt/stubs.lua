@@ -54,6 +54,7 @@ local origLoadBC = Stub.loadBC
 function Stub.loadRT()
     origLoadRT()
     local E = Stub.RT
+    X.bauEreignisse()           -- im Spiel gibt es Bauen und Verkaufen immer
     local rtGetCum = E.RedTape.getCumulativeMonth
 
     g_storeManager.items["buildings/halle.xml"] = { name = "Maschinenhalle" }
@@ -178,6 +179,16 @@ function Stub.loadRT()
     local GS = E.RTGrantSystem
     GS.STATUS = { PENDING = 1, APPROVED = 2, REJECTED = 3, COMPLETE = 4 }
     GS.APPLICATION_COST = 500
+    GS.MIN_PRICE_FOR_GRANT, GS.COOLDOWN_PERIOD_MONTHS, GS.hwOriginal = 80000, 6, nil
+    function GS:onPlaceablePurchased(farmId, xmlFilename)      -- GrantSystem.lua: erste passende Zusage auszahlen
+        for _, grant in pairs(self.grants) do
+            if grant.farmId == farmId and grant.xmlFile == xmlFilename and grant.status == GS.STATUS.APPROVED then
+                g_farmManager:getFarmById(farmId):changeBalance(grant.amount, MoneyType.GRANT_RECEIVED)
+                self:updateGrantStatus(grant.id, GS.STATUS.COMPLETE, grant.amount)
+                return
+            end
+        end
+    end
     MoneyType.GRANT_APPLICATION_COST = MoneyType.register("grantApplicationCost", "rt_ui_grantApplicationCost")
     MoneyType.GRANT_RECEIVED = MoneyType.register("grantReceived", "rt_ui_grantReceived")
     local GS_mt = { __index = GS }
@@ -220,7 +231,7 @@ function Stub.loadRT()
         for _, grant in pairs(self.grants) do
             if grant.farmId == farmId then
                 if grant.status == GS.STATUS.PENDING or grant.status == GS.STATUS.APPROVED then return false end
-                if grant.status == GS.STATUS.COMPLETE and (month - (grant.completionMonth or 0)) < 6 then return false end
+                if grant.status == GS.STATUS.COMPLETE and (month - (grant.completionMonth or 0)) < GS.COOLDOWN_PERIOD_MONTHS then return false end
             end
         end
         return true
@@ -322,4 +333,34 @@ end
 -- Die Kern-Tests brauchen weiter die aufzeichnende Verbindung (Stub.toServer), deshalb nicht global.
 function X.useLoop()
     g_client = { getServerConnection = function() return X.loop end }
+end
+
+-- Antraege wie vor der Regel 2 (Gebuehr, RedTapes Wuerfelmonat, Aussicht bzw. alte Nachweise): so liegen sie im Spielstand
+function X.alteRegel()
+    HW.amt.foerder.neu = function() return false end
+    HW.amt.foerder.schalter()
+end
+
+-- Spiel: Bauen (BuyPlaceableEvent mit RedTapes angehaengter Funktion) und Verkaufen/Abreissen (SellPlaceableEvent)
+function X.bauEreignisse()
+    PlaceableLoadingState = { OK = 1, ERROR = 2 }
+    BuyPlaceableEvent = { onPlaceableBoughtCallback = function(self, placeable, loadingState)
+        if loadingState == PlaceableLoadingState.OK then
+            g_currentMission.RedTape.GrantSystem:onPlaceablePurchased(placeable:getOwnerFarmId(), placeable.xmlFile.filename)
+        end
+    end }
+    SellPlaceableEvent = { run = function(self, connection)
+        local p = self.placeable
+        if self.abgelehnt then return end
+        g_farmManager:getFarmById(p.farm):changeBalance(self.forFullPrice and p.price or p.price / 2, MoneyType.SHOP_PROPERTY_SELL)
+        p.markedForDeletion = true
+    end }
+end
+
+function X.gebaeude(uid, xml, preis, farm)
+    local p = { farm = farm or 1, price = preis, xmlFile = { filename = xml } }
+    function p:getUniqueId() return uid end
+    function p:getOwnerFarmId() return self.farm end
+    function p:getPrice() return self.price end
+    return p
 end

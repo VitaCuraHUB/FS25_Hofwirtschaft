@@ -8,6 +8,7 @@ local function setup(o)
     Stub.start()
     Stub.amt.useLoop()
     Stub.amt.endIntro()
+    Stub.amt.alteRegel()
     Stub.amt.setMonth(39)
     g_farmManager:getFarmById(1).money = 1000000
     local rt = g_currentMission.RedTape

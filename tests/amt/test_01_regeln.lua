@@ -18,13 +18,13 @@ T.eq(R.nextMonthWith(39, 9), 45, "naechster September nach Maerz Jahr 3")
 T.eq(R.moyOf(45), 9, "45 ist ein September")
 T.eq(R.nextMonthWith(45, 9), 57, "naechster September nach einem September ist erst im Folgejahr")
 
--- A1: Fenster Feb-Mrz und Aug-Sep
-for moy = 1, 12 do
-    local want = (moy == 2 or moy == 3 or moy == 8 or moy == 9)
-    T.eq(R.fensterOffen(moy), want, "Fenster Monat " .. moy)
-end
-T.eq(R.naechsteOeffnung(1), 2, "Januar -> Februar"); T.eq(R.naechsteOeffnung(4), 8, "April -> August")
-T.eq(R.naechsteOeffnung(10), 2, "Oktober -> Februar"); T.eq(R.naechsteOeffnung(9), 9, "im Fenster: gleicher Monat")
+-- Gebaeudezuschuss Regel 2 (statt der Antragsfenster): 35 % bis 100.000, 20 % darueber, Deckel 50.000
+T.eq(R.fensterOffen, nil, "keine Antragsfenster mehr")
+T.eq(R.zuschussNeu(50000), 17500, "Mindestpreis"); T.eq(R.zuschussNeu(100000), 35000, "erste Stufe")
+T.eq(R.zuschussNeu(120000), 39000, "35.000 + 20 % von 20.000"); T.eq(R.zuschussNeu(400000), 50000, "Deckel")
+T.eq(R.zuschussNeu(400000, 60000), 60000, "Deckel mit Preisniveau")
+T.eq(R.rueckforderung(39000, 24, 0), 39000, "sofort: alles"); T.eq(R.rueckforderung(39000, 24, 6), 29250, "nach 6 Monaten")
+T.eq(R.rueckforderung(39000, 24, 24), 0, "nach 24 Monaten nichts"); T.eq(R.rueckforderung(39000, 24, 30), 0, "nie negativ")
 
 -- A3: Nachweise
 local cfg = { anteilProzent = 50, mindestHa = 5 }

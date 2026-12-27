@@ -7,6 +7,7 @@ local function setup(o)
     Stub.start()
     Stub.amt.useLoop()
     Stub.amt.endIntro()
+    Stub.amt.alteRegel()
     Stub.amt.setMonth(39)                  -- Maerz Jahr 3: Antragsfenster offen
     Stub.amt.setLand(1, 8)
     Stub.amt.tier = 4
@@ -59,21 +60,11 @@ T.ok(grantOf(id) ~= nil, "Antrag im Fenster wird angenommen")
 T.eq(g_farmManager:getFarmById(1).money, 99500, "Antragsgebuehr 500 gebucht")
 T.eq(grantOf(id).status, RTG.STATUS.PENDING, "Antrag offen")
 
+-- keine Antragsfenster mehr: auch im Mai
 setup()
-Stub.amt.setMonth(41)                      -- Mai: Fenster zu
-T.ok(not RTG:canFarmApplyForGrant(1), "Mai: Knopf gesperrt (Server-Seite der Huelle)")
-local before = #conn.sent
-local id2 = apply(1)
-T.eq(grantOf(id2), nil, "Antrag ausserhalb des Fensters: nicht angelegt")
-T.eq(g_farmManager:getFarmById(1).money, 100000, "keine Gebuehr gebucht")
-local n = notices(conn, "hw_amt_antrag_zu")
-T.eq(#n, 1, "Antwort mit Grund an den Antragsteller"); T.eq(n[1].stufe, "hinweis", "ruhige Antwort, kein Fenster")
-T.eq(txt(n[1].args[1]), "August", "nennt das naechste Fenster (August)")
-T.eq(#HW.notices(1), 0, "persoenliche Antwort wird nicht gespeichert")
-local broadcast = 0
-for _, p in ipairs(conn.sent) do if p.className == "RTGrantApplicationEvent" then broadcast = broadcast + 1 end end
-T.eq(broadcast, 0, "Antrag wurde NICHT an die Clients weitergegeben (sonst buchen sie die Gebuehr lokal)")
-T.ok(T.logHas("Antragsfenster geschlossen"), "im Log")
+Stub.amt.setMonth(41)
+T.ok(RTG:canFarmApplyForGrant(1), "Mai: Antrag jederzeit")
+T.ok(grantOf(apply(1)) ~= nil, "Antrag im Mai wird angenommen")
 
 -- Fremder Hof in der Anfrage: verworfen
 setup()
@@ -168,8 +159,7 @@ T.ok(string.find(txt(ab[1].args[2]), "Bank mahnt dich (Stufe 2)", 1, true) ~= ni
 T.ok(string.find(txt(ab[1].args[2]), "Feldfläche", 1, true) == nil, "neuer Antrag: Land ist keine Pflicht mehr")
 T.ok(string.find(txt(ab[1].args[2]), "Eigenanteil nicht gedeckt", 1, true) ~= nil, "Grund: Eigenanteil")
 T.eq(HW.amt.S.grants[id], nil, "Zustand weg")
-T.ok(RTG:canFarmApplyForGrant(1) == (HW.monthOfYear() == 3 or HW.monthOfYear() == 2 or HW.monthOfYear() == 8 or HW.monthOfYear() == 9),
-    "danach darf im naechsten Fenster neu beantragt werden")
+T.ok(RTG:canFarmApplyForGrant(1), "danach darf gleich neu beantragt werden")
 
 -- offene Verwarnungen aus RedTape zaehlen
 setup()
@@ -209,31 +199,14 @@ T.eq(#notices(conn, "hw_amt_abgelehnt"), 0, "keine Ablehnung in der Einfuehrung"
 setup()
 HW.settings.on["A1"], HW.settings.on["A3"] = false, false
 Stub.amt.setMonth(41)
-T.ok(RTG:canFarmApplyForGrant(1), "A1 aus: Fenster gilt nicht")
+T.ok(RTG:canFarmApplyForGrant(1), "A1 aus: Antrag jederzeit")
 id = apply(1)
 T.ok(grantOf(id) ~= nil, "A1 aus: Antrag angenommen")
 Stub.rtLog = {}
 Stub.nextMonth(3)
 T.ok(T.count(Stub.rtLog, "rt-wuerfel:" .. id) >= 1, "A3 aus: RTs Wuerfel entscheidet")
 
--- ------------------------------------------------------------------ Fenster-Hinweise und Menue
-setup()
-Stub.amt.setMonth(37)                      -- Januar
-Stub.nextMonth(1)                   -- Februar: Fenster oeffnet
-n = notices(conn, "hw_amt_fenster_offen")
-for _, m in ipairs(n) do T.eq(m.stufe, "info", "Februar: keine Einblendung, nur die Liste") end
-local offen = {}
-for _, m in ipairs(HW.notices(1)) do if m.key == "hw_amt_fenster_offen" then offen[#offen + 1] = m end end
-T.eq(#offen, 1, "Februar: Fenster geoeffnet in der Meldungsliste"); T.eq(txt(offen[1].args[1]), "März", "bis Ende Maerz")
-Stub.nextMonth(1)                   -- Maerz: ein Monat vor Schluss
-local zu, offenZahl = 0, 0
-for _, m in ipairs(HW.notices(1)) do
-    if m.key == "hw_amt_fenster_zu" then zu = zu + 1; T.ok(not m.wichtig, "nicht als wichtig") end
-    if m.key == "hw_amt_fenster_offen" then offenZahl = offenZahl + 1 end
-end
-T.eq(zu, 1, "Maerz: Fenster schliesst in der Meldungsliste")
-T.eq(offenZahl, 1, "Oeffnung nicht doppelt")
-
+-- ------------------------------------------------------------------ Menue
 -- Menue-Zeilen im v2-Zellformat
 setup()
 id = apply(1, 120000)
@@ -251,7 +224,7 @@ T.eq(rows[2].key, nil, "Zeilen sind Listen, keine benannten Felder")
 local text = {}
 for _, r in ipairs(rows) do text[#text + 1] = HW.menu.cell(r[1]) .. ": " .. HW.menu.cell(r[2]) end
 local all = table.concat(text, "|")
-T.ok(string.find(all, "Antragsfenster: offen bis Ende März", 1, true) ~= nil, "Fensterzeile uebersetzt")
+T.ok(string.find(all, "Antragsfenster", 1, true) == nil, "keine Fensterzeile mehr")
 T.ok(string.find(all, "Maschinenhalle: wird im", 1, true) ~= nil, "laufender Antrag mit Pruefmonat")
 local enc = HW.codec.decode(HW.codec.encode(sections))
 T.ok(enc ~= nil, "Zeilen reisen ueber den Codec")
@@ -260,17 +233,8 @@ T.ok(enc ~= nil, "Zeilen reisen ueber den Codec")
 setup()
 Stub.amt.setLand(1, 1)
 local sid = apply(1, 120000)
-local ns = notices(conn, "hw_amt_antrag_aussicht")
-T.eq(#ns, 1, "beim Antrag eine persoenliche Antwort mit der Aussicht")
-T.eq(ns[1].stufe, "hinweis", "ruhige Zeile, kein Fenster")
-T.eq(ns[1].args[3].geld, 30000, "Pflichtanteil 25 %")
 local s = HW.amt.grants.stand(1, 120000)
 T.ok(not s.flaeche.ok and s.eigenanteil.ok and s.verwarnung.ok, "wie die Pruefung")
-T.eq(#HW.notices(1), 0, "nichts davon gespeichert")
-local text = HW.net.formatNotice("hw_amt_antrag_aussicht", ns[1].args)
-T.ok(string.find(text, "%s", 1, true) == nil and string.find(text, "Aussicht heute", 1, true) ~= nil, "Text: " .. text)
-local kurz = HW.net.formatNotice(HW.net.kurzKey("hw_amt_antrag_aussicht"), ns[1].args)
-T.ok(HW.net.zeichen(kurz) <= HW.net.MAX_ZEICHEN, "passt in eine Zeile: " .. kurz)
 local gefunden = {}
 for _, r in ipairs(HW.amt.grants.rows(1)) do
     local key = type(r[1]) == "table" and r[1].key or r[1]

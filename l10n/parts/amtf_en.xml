@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<l10n>
+    <texts>
+        <text name="hw_amtf_antrag_klein" text="Grants start at a price of %s. No application was made."/>
+        <text name="hw_amtf_antrag_antrag" text="An application is already pending. A new one only after that."/>
+        <text name="hw_amtf_antrag_zusage" text="A grant is already promised. Build first, then apply again."/>
+        <text name="hw_amtf_antrag_pause" text="After a funded building there is a 3 month break."/>
+        <text name="hw_amtf_antrag" text="Application for %s made. Answer at the start of %s. If approved you get %s."/>
+        <text name="hw_amtf_antrag_kurz" text="%s: pending, answer at the start of %s."/>
+        <text name="hw_amtf_zusage" text="Grant for %s approved: %s. You have 12 months: build by the end of %s or it expires."/>
+        <text name="hw_amtf_zusage_kurz" text="Grant for %s approved: %s."/>
+        <text name="hw_amtf_abgelehnt" text="Grant for %s rejected. %s"/>
+        <text name="hw_amtf_abgelehnt_kurz" text="Grant for %s rejected. Reason in the menu."/>
+        <text name="hw_amtf_gezahlt" text="Grant paid: %s, %s are in the farm account."/>
+        <text name="hw_amtf_nicht_gezahlt" text="No grant for %s: grants are switched off, the approval stays."/>
+        <text name="hw_amtf_nicht_gezahlt_kurz" text="No grant for %s: grants are off."/>
+        <text name="hw_amtf_abgelaufen" text="No grant for %s: the approval has expired."/>
+        <text name="hw_amtf_anderes" text="No grant: the approval is only for %s, you built %s."/>
+        <text name="hw_amtf_anderes_kurz" text="No grant: approval is only for %s."/>
+        <text name="hw_amtf_zurueck" text="%s demolished or sold: %s of the grant paid back."/>
+        <text name="hw_amtf_zurueck_kurz" text="%s gone: %s grant paid back."/>
+        <text name="hw_amtf_r_hoehe" text="Grant: 35 percent of the first 100,000, 20 percent of the rest, at most"/>
+        <text name="hw_amtf_r_mindest" text="Halls, silos, barns, factories, farmhouses and selling points qualify from"/>
+        <text name="hw_amtf_r_frist" text="Apply any time, answer after 2 months, 12 months to build, then a 3 month break."/>
+        <text name="hw_amtf_r_rueck" text="Demolishing or selling within 24 months: the grant is paid back pro rata."/>
+        <text name="hw_amtf_r_wo" text="Apply: in the construction menu, on the building, “Apply for grant”. Free of charge."/>
+        <text name="hw_amtf_r_pruefung" text="%s: answer at the start of %s, if approved %s"/>
+        <text name="hw_amtf_k_von" text="Office"/>
+        <text name="hw_amtf_k_name" text="%s"/>
+        <text name="hw_amtf_k_info_titel" text="Building grant"/>
+        <text name="hw_amtf_k_info_bekommst" text="35 percent of the first 100,000, 20 percent of the rest, at most %s"/>
+        <text name="hw_amtf_k_info_tust" text="In the construction menu, on the building (from %s), “Apply for grant”"/>
+        <text name="hw_amtf_k_info_bis" text="Any time. Answer after 2 months, then 12 months to build"/>
+        <text name="hw_amtf_k_info_ende" text="Demolished or sold within 24 months: paid back pro rata"/>
+        <text name="hw_amtf_k_geld" text="%s grant"/>
+        <text name="hw_amtf_k_geld_offen" text="A grant, the amount is set on approval"/>
+        <text name="hw_amtf_k_gezahlt" text="%s paid"/>
+        <text name="hw_amtf_k_tust_warten" text="Nothing, the office is checking"/>
+        <text name="hw_amtf_k_tust_nachfrist" text="Provide what is missing"/>
+        <text name="hw_amtf_k_tust_bauen" text="Build exactly this building"/>
+        <text name="hw_amtf_k_tust_nichts" text="Nothing more"/>
+        <text name="hw_amtf_k_bis_antwort" text="Answer at the start of %s"/>
+        <text name="hw_amtf_k_bis_nachfrist" text="Provide by the end of %s"/>
+        <text name="hw_amtf_k_bis_bauen" text="Build by the end of %s"/>
+        <text name="hw_amtf_k_bis_halten" text="Keep until the end of %s"/>
+        <text name="hw_amtf_k_bis_offen" text="No deadline"/>
+        <text name="hw_amtf_k_ende_zusage" text="If approved, 12 months to build"/>
+        <text name="hw_amtf_k_ende_halten" text="Demolished or sold earlier: paid back pro rata"/>
+        <text name="hw_amtf_k_ende_alt" text="The previous rule applies"/>
+        <text name="hw_amtf_dlg_frage" text="Apply for a grant for %s? If approved you get %s when you build. The application is free."/>
+        <text name="hw_amtf_dlg_antwort" text="The answer comes at the start of %s."/>
+        <text name="hw_amtf_dlg_regel" text="Approval is certain if nothing is open at the office and %s is available from account and credit. Then 12 months to build. Demolishing or selling within 24 months: the grant is paid back pro rata."/>
+        <text name="hw_amtf_p8_titel" text="Machine grant"/>
+        <text name="hw_amtf_p8_info_bekommst" text="%s percent of the price, at most %s"/>
+        <text name="hw_amtf_p8_info_tust" text="Buy a machine from %s and apply here"/>
+        <text name="hw_amtf_p8_info_bis" text="Apply within %s, once a year"/>
+        <text name="hw_amtf_p8_info_ende" text="Holding period %s: sold earlier, paid back pro rata"/>
+        <text name="hw_amtf_p8_tust" text="Apply for the grant"/>
+        <text name="hw_amtf_p8_bis" text="Apply by the end of %s"/>
+        <text name="hw_amtf_p8_ende_jetzt" text="Selling today: %s paid back"/>
+        <text name="hw_amtf_p8_frage" text="Apply for the grant for %s: %s. Holding period %s, selling earlier means paying back pro rata."/>
+        <text name="hw_amtf_p8_seite" text="Bought a machine? The office adds %s percent of the price, at most %s, once a year. Apply here while the deadline runs."/>
+    </texts>
+</l10n>

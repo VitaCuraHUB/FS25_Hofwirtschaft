@@ -6,10 +6,12 @@
 HW.amt = HW.amt or {}
 local A = HW.amt
 
-A.S = { grants = {}, vz = {}, berater = {}, hinweis = {}, bauHist = {} }
+A.S = { grants = {}, vz = {}, berater = {}, hinweis = {}, bauHist = {}, gebaut = {}, abgelaufen = {} }
 local S = A.S
 
--- grants[grantId]  = { farm, nachfristBis (0 = keine), offen = {ids}, zusage (0 = keine), verfall, warnt = bool, neu = bool (mit der Aussicht-Fassung gestellt) }
+-- grants[grantId]  = { farm, nachfristBis (0 = keine), offen = {ids}, zusage (0 = keine), verfall, warnt = bool, neu = bool (mit der Aussicht-Fassung gestellt), regel (2 = neue Regel), betrag (bei Regel 2 beim Antrag festgeschrieben) }
+-- gebaut[uniqueId]  = { farm, grant, betrag, monat, xml, zurueck }  gefoerderte Gebaeude nach Regel 2 (Rueckforderung)
+-- abgelaufen        = { { farm, xml, monat }, ... }          verfallene Zusagen (Grund beim spaeteren Bau)
 -- bauHist[farm]    = { Monat einer Zusage, ... }
 -- vz[farm][steuerjahr] = { basis, rate, befreit, gezahlt = { [kalendermonat] = Euro }, summe, abgerechnet }
 -- berater[farm]    = { aktiv = bool, jahr = Kalenderjahr der Zahlung, gezahlt = Euro }
@@ -17,6 +19,7 @@ local S = A.S
 
 function S.reset()
     S.grants, S.vz, S.berater, S.hinweis, S.bauHist = {}, {}, {}, {}, {}
+    S.gebaut, S.abgelaufen = {}, {}
 end
 
 -- ------------------------------------------------------------------ Hilfen
@@ -59,7 +62,7 @@ end
 function A.storeName(xmlFilename)
     local name = nil
     pcall(function()
-        local item = g_storeManager:getItemByXMLFilename(xmlFilename)
+        local item = HW.vehicles.resolveItem(xmlFilename)
         if item ~= nil then name = item.name end
     end)
     if name == nil or name == "" then return A.text("hw_amt_gebaeude_unbekannt") end
@@ -91,6 +94,14 @@ function A.hofVergessen(farmId)
         if g.farm == farmId then weg[#weg + 1] = id end
     end
     for _, id in ipairs(weg) do S.grants[id] = nil end
+    local bau = {}
+    for uid, e in pairs(S.gebaut) do
+        if e.farm == farmId then bau[#bau + 1] = uid end
+    end
+    for _, uid in ipairs(bau) do S.gebaut[uid] = nil end
+    for i = #S.abgelaufen, 1, -1 do
+        if S.abgelaufen[i].farm == farmId then table.remove(S.abgelaufen, i) end
+    end
 end
 
 -- alle echten Hoefe
@@ -237,7 +248,30 @@ function A.onSave(xmlFile, key)
         setXMLInt(xmlFile, k .. "#verfall", g.verfall or 0)
         setXMLBool(xmlFile, k .. "#warnt", g.warnt == true)
         if g.neu then setXMLBool(xmlFile, k .. "#neu", true) end
+        if g.regel ~= nil then
+            setXMLInt(xmlFile, k .. "#regel", g.regel)
+            setXMLInt(xmlFile, k .. "#betrag", g.betrag or 0)
+        end
         i = i + 1
+    end
+    i = 0
+    for _, uid in ipairs(sortedKeys(S.gebaut)) do
+        local e = S.gebaut[uid]
+        local k = string.format("%s.gebaut(%d)", key, i)
+        setXMLString(xmlFile, k .. "#uid", tostring(uid))
+        setXMLInt(xmlFile, k .. "#farm", e.farm)
+        setXMLString(xmlFile, k .. "#grant", tostring(e.grant))
+        setXMLInt(xmlFile, k .. "#betrag", e.betrag)
+        setXMLInt(xmlFile, k .. "#monat", e.monat)
+        setXMLString(xmlFile, k .. "#xml", e.xml or "")
+        if e.zurueck then setXMLBool(xmlFile, k .. "#zurueck", true) end
+        i = i + 1
+    end
+    for n, e in ipairs(S.abgelaufen) do
+        local k = string.format("%s.abgelaufen(%d)", key, n - 1)
+        setXMLInt(xmlFile, k .. "#farm", e.farm)
+        setXMLString(xmlFile, k .. "#xml", e.xml or "")
+        setXMLInt(xmlFile, k .. "#monat", e.monat)
     end
     i = 0
     for _, farm in ipairs(sortedKeys(S.bauHist)) do
@@ -304,7 +338,31 @@ function A.onLoad(xmlFile, key, version)
                 verfall = getXMLInt(xmlFile, k .. "#verfall") or 0,
                 warnt = getXMLBool(xmlFile, k .. "#warnt") == true,
                 neu = getXMLBool(xmlFile, k .. "#neu") == true or nil,
+                regel = getXMLInt(xmlFile, k .. "#regel"),
+                betrag = getXMLInt(xmlFile, k .. "#betrag"),
             }
+        end
+        i = i + 1
+    end
+    i = 0
+    while true do
+        local k = string.format("%s.gebaut(%d)", key, i)
+        if not hasXMLProperty(xmlFile, k) then break end
+        local uid, farm = getXMLString(xmlFile, k .. "#uid"), getXMLInt(xmlFile, k .. "#farm")
+        local betrag, m = getXMLInt(xmlFile, k .. "#betrag"), getXMLInt(xmlFile, k .. "#monat")
+        if uid ~= nil and uid ~= "" and farm ~= nil and betrag ~= nil and m ~= nil then
+            S.gebaut[uid] = { farm = farm, grant = getXMLString(xmlFile, k .. "#grant") or "", betrag = betrag, monat = m,
+                xml = getXMLString(xmlFile, k .. "#xml") or "", zurueck = getXMLBool(xmlFile, k .. "#zurueck") == true or nil }
+        end
+        i = i + 1
+    end
+    i = 0
+    while true do
+        local k = string.format("%s.abgelaufen(%d)", key, i)
+        if not hasXMLProperty(xmlFile, k) then break end
+        local farm, m = getXMLInt(xmlFile, k .. "#farm"), getXMLInt(xmlFile, k .. "#monat")
+        if farm ~= nil and m ~= nil then
+            S.abgelaufen[#S.abgelaufen + 1] = { farm = farm, xml = getXMLString(xmlFile, k .. "#xml") or "", monat = m }
         end
         i = i + 1
     end
@@ -369,7 +427,15 @@ end
 
 function A.encodeState(farmId)
     local b = S.berater[farmId]
-    return HW.codec.encode({ farm = farmId, berater = (b ~= nil and b.aktiv) and 1 or 0, stufe = (b ~= nil and b.stufe) or "ja" })
+    -- Antwortmonate der Antraege nach Regel 2: RedTape wuerfelt sie auf jedem Spieler-PC selbst (applyState berichtigt)
+    local antwort = {}
+    local gs = A.grants ~= nil and A.grants.system() or nil
+    for id, grant in pairs((gs and gs.grants) or {}) do
+        local g = S.grants[id]
+        if grant.farmId == farmId and g ~= nil and g.regel == 2 then antwort[tostring(id)] = grant.assessmentMonth end
+    end
+    return HW.codec.encode({ farm = farmId, berater = (b ~= nil and b.aktiv) and 1 or 0, stufe = (b ~= nil and b.stufe) or "ja",
+        antwort = antwort })
 end
 
 function A.applyState(farmId, text)
@@ -379,6 +445,14 @@ function A.applyState(farmId, text)
     S.berater[fid] = S.berater[fid] or {}
     S.berater[fid].aktiv = (tonumber(data.berater) or 0) == 1
     S.berater[fid].stufe = type(data.stufe) == "string" and data.stufe or "ja"
+    if not HW.isServer() and type(data.antwort) == "table" and A.grants ~= nil then
+        local gs = A.grants.system()
+        for id, m in pairs(data.antwort) do
+            local grant = gs ~= nil and (gs.grants or {})[id] or nil
+            if grant ~= nil then grant.assessmentMonth = tonumber(m) or grant.assessmentMonth end
+        end
+    end
+    if A.foerder ~= nil then A.foerder.schalter() end
 end
 
 -- ------------------------------------------------------------------ Vorauszahlungen lesen

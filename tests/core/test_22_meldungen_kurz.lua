@@ -7,7 +7,7 @@ local function lies(pfad)
     f:close()
     return s
 end
-local TEILE = { "amt", "bank", "bankv", "btr", "core", "pg", "rl" }
+local TEILE = { "amt", "amtf", "bank", "bankv", "btr", "core", "pg", "rl" }
 local function texte(sprache)
     local t = {}
     for _, teil in ipairs(TEILE) do
@@ -73,6 +73,8 @@ local NAMEN = {
     hw_btr_vertrag_verlaengert_frist = { 1 },
     hw_amt_zusage = { 1 }, hw_amt_nachfrist_warnung = { 1, 2 }, hw_amt_abgelehnt = { 1, 2 }, hw_amt_zusage_verfallen = { 1 },
     hw_amt_zusage_warnung = { 1 },
+    hw_amtf_antrag = { 1 }, hw_amtf_zusage = { 1 }, hw_amtf_abgelehnt = { 1, 2 }, hw_amtf_gezahlt = { 1 }, hw_amtf_nicht_gezahlt = { 1 },
+    hw_amtf_abgelaufen = { 1 }, hw_amtf_anderes = { 1, 2 }, hw_amtf_zurueck = { 1 },
     hw_pg_msg_geschenkt = { 1 }, hw_pg_msg_gekauft = { 1 }, hw_pg_msg_angenommen = { 1 }, hw_pg_msg_abholung = { 1 },
     hw_pg_msg_auflage_einfuehrung = { 1 }, hw_pg_msg_auflage_gebuehr = { 1 }, hw_pg_msg_kultur_maschine = { 1 },
     hw_pg_msg_p8_moeglich = { 1 }, hw_pg_msg_p8_moeglich_bis = { 1 }, hw_pg_msg_p8_bewilligt = { 1 }, hw_pg_msg_p8_rueckzahlung = { 1 },

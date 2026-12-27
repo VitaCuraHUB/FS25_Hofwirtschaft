@@ -1434,32 +1434,19 @@ end
 
 -- ------------------------------------------------------------------ P8 Maschinen-Investitionszuschuss
 
--- passt das Geraet zum Betrieb? Forsttechnik immer, Tiertechnik mit Tieren, sonst (Ackertechnik) ab 5 ha
-function PG.p8Passt(farmId, vehicle)
-    local kat, tiere = "", 0
-    pcall(function() kat = string.lower(tostring(g_storeManager:getItemByXMLFilename(vehicle.configFileName).categoryName or "")) end)
-    if string.find(kat, "forest", 1, true) or string.find(kat, "wood", 1, true) then return true end
-    if string.find(kat, "animal", 1, true) or string.find(kat, "foragemixer", 1, true)
-        or string.find(kat, "slurry", 1, true) or string.find(kat, "manure", 1, true) then
-        pcall(function() tiere = HW.rl.daten.tiere(farmId) end)
-        return (tonumber(tiere) or 0) > 0
-    end
-    return PG.eigeneHa(farmId) >= 5
+-- Ein vorgemerkter Kauf mit regel = 2 traegt seine Konditionen selbst (prozent, max, halt, frist, xml). Eintraege
+-- ohne regel (aeltere Fassung) laufen wie bisher: ihr Satz, Deckel und Fristen aus den Einstellungen.
+function PG.p8Frist(kauf)
+    return kauf.frist or PG.cfg("P8", "antragMonate")
 end
 
--- fest je Fahrzeug: Neuladen wuerfelt nicht neu
-function PG.p8Zufall(farmId, uid)
-    if HWBankBonitaet == nil then return 0.5 end
-    local saat = ""
-    pcall(function()
-        local mi = g_currentMission.missionInfo
-        saat = tostring(mi.creationDate) .. "|" .. tostring(mi.mapId)
-    end)
-    return HWBankBonitaet.zufall(saat, farmId, uid, 0, "p8")
+function PG.p8Halt(eintrag)
+    return eintrag.halt or eintrag.dauer or PG.cfg("P8", "haltefrist")
 end
 
 -- Zuschuss zu einem vorgemerkten Kauf. Eintraege ohne prozent (alte Fassung) behalten die 20 % der Einstellung.
 function PG.p8Betrag(kauf)
+    if kauf.regel == 2 then return PGR.p8Zuschuss(kauf.preis, kauf.prozent, kauf.max, 1) end
     return PGR.p8Zuschuss(kauf.preis, kauf.prozent or PG.cfg("P8", "prozent"), PG.cfg("P8", "max"), HW.index())
 end
 
@@ -1471,12 +1458,13 @@ function PG.p8Gekauft(farmId, vehicle, preis)
     local name = "?"
     pcall(function() name = vehicle:getFullName() end)
     local liste = PG.hof(farmId).p8.kaeufe
-    local kauf = { uid = uid, name = name, preis = preis, monat = HW.month(),
-        prozent = PGR.p8Prozent(PG.p8Passt(farmId, vehicle), PG.p8Zufall(farmId, uid)) }
+    local kauf = { uid = uid, name = name, preis = preis, monat = HW.month(), regel = 2,
+        prozent = PG.cfg("P8", "prozent"), max = PGR.mal(PG.cfg("P8", "max"), HW.index()),
+        halt = PG.cfg("P8", "haltefrist"), frist = PG.cfg("P8", "antragMonate"), xml = vehicle.configFileName }
     liste[#liste + 1] = kauf
     while #liste > 6 do table.remove(liste, 1) end
     PG.melde(farmId, "hinweis", "hw_pg_msg_p8_moeglich_bis", name, { geld = PG.p8Betrag(kauf) },
-        { monat = HW.month() + PG.cfg("P8", "antragMonate") - 1 })
+        { monat = HW.month() + kauf.frist - 1 })
     return true
 end
 
@@ -1502,18 +1490,20 @@ function PG.p8Antrag(farmId, uid, connection)
     end
     if kauf == nil then return false, "hw_pg_msg_p8_unbekannt" end
     if PG.p8Weg(farmId, uid) then return false, "hw_pg_msg_p8_weg" end
-    if not PGR.p8AntragOffen(kauf.monat, HW.month(), PG.cfg("P8", "antragMonate")) then return false, "hw_pg_msg_p8_frist" end
+    if not PGR.p8AntragOffen(kauf.monat, HW.month(), PG.p8Frist(kauf)) then return false, "hw_pg_msg_p8_frist" end
     local betrag = PG.p8Betrag(kauf)
     local gebucht = HW.money.book(farmId, betrag, "pg_praemie")
     if gebucht <= 0 then return false, "hw_pg_msg_p8_deckel" end
     p8.jahr = jahr
-    p8.halt[#p8.halt + 1] = { uid = uid, name = kauf.name, zuschuss = gebucht, bis = HW.month() + PG.cfg("P8", "haltefrist"), von = HW.month() }
+    local dauer = PG.p8Halt(kauf)
+    p8.halt[#p8.halt + 1] = { uid = uid, name = kauf.name, zuschuss = gebucht, bis = HW.month() + dauer, von = HW.month(),
+        dauer = kauf.regel == 2 and dauer or nil, xml = kauf.xml }
     for i = #p8.kaeufe, 1, -1 do
         if p8.kaeufe[i].uid == uid then table.remove(p8.kaeufe, i) end
     end
     local z = PG.jahrZeile(farmId, jahr)
     z.praemie = z.praemie + gebucht
-    PG.antwort(connection, farmId, "hw_pg_msg_p8_bewilligt", kauf.name, { geld = gebucht }, PG.monate(PG.cfg("P8", "haltefrist")))
+    PG.antwort(connection, farmId, "hw_pg_msg_p8_bewilligt", kauf.name, { geld = gebucht }, PG.monate(dauer))
     HW.log("pg", string.format("P8 Zuschuss: Hof %d, %s, %d", farmId, tostring(kauf.name), gebucht))
     return true
 end
@@ -1527,12 +1517,12 @@ function PG.p8Verkauft(farmId, vehicle, erloes, meldung)
         if h.uid == uid then
             table.remove(p8.halt, i)
             local gehalten = HW.month() - (h.von or HW.month())
-            local rueck = PGR.p8Rueckzahlung(h.zuschuss, PG.cfg("P8", "haltefrist"), gehalten)
+            local rueck = PGR.p8Rueckzahlung(h.zuschuss, PG.p8Halt(h), gehalten)
             if rueck > 0 then
                 local gebucht = HW.money.book(farmId, -rueck, "pg_rueckzahlung")
                 local z = PG.jahrZeile(farmId, HW.yearOf())
                 z.rueck = z.rueck + gebucht
-                PG.melde(farmId, "hinweis", meldung or "hw_pg_msg_p8_rueckzahlung", h.name, { geld = -gebucht }, PG.monate(PG.cfg("P8", "haltefrist") - gehalten))
+                PG.melde(farmId, "hinweis", meldung or "hw_pg_msg_p8_rueckzahlung", h.name, { geld = -gebucht }, PG.monate(PG.p8Halt(h) - gehalten))
             end
             return true
         end
@@ -1561,6 +1551,57 @@ function PG.bankHaken()
     end, { label = "HW.vehicles.remove" })
 end
 
+-- Bild fuer die Karte: kauf.xml ist der Pfad des Servers. "/mods/<Mod>/<Datei>" findet die Seite ueber
+-- PG.shopEintrag im Mod-Ordner des Spieler-PCs; Grundspiel und DLC bleiben unveraendert.
+function PG.p8Bild(xml)
+    local net = HW.vehicles.netFilename(xml)
+    if type(net) == "string" and string.sub(net, 1, 8) == "$moddir$" then return "/mods/" .. string.sub(net, 9) end
+    return xml
+end
+
+-- PG.p8Karten(farmId): Maschinen-Zuschuss fuer die Seite Foerderung (offene Kaeufe und laufende Haltefristen, Server)
+function PG.p8Karten(farmId)
+    local karten = {}
+    if not HW.isServer() or not HW.settings.isOn("P8") then return karten end
+    local p8, monat = PG.hof(farmId).p8, HW.month()
+    local frei = PGR.p8JahrFrei(p8.jahr, HW.yearOf())
+    local function karte(id, titel, bild, felder)
+        local k = { id = "p8:" .. tostring(id), reiter = "zuschuss", sorte = "maschine", von = "hw_amtf_k_von", titel = titel,
+            bild = bild, knoepfe = {} }
+        for key, v in pairs(felder) do k[key] = v end
+        karten[#karten + 1] = k
+    end
+    for _, kauf in ipairs(p8.kaeufe) do
+        if PGR.p8AntragOffen(kauf.monat, monat, PG.p8Frist(kauf)) and not PG.p8Weg(farmId, kauf.uid) then
+            local betrag, ende, halt = PG.p8Betrag(kauf), kauf.monat + PG.p8Frist(kauf) - 1, PG.p8Halt(kauf)
+            karte(kauf.uid, kauf.name, PG.p8Bild(kauf.xml), {
+                bekommst = { key = "hw_amtf_k_geld", { geld = betrag } }, tust = "hw_amtf_p8_tust",
+                bis = { key = "hw_amtf_p8_bis", { monat = ende } },
+                ende = { key = "hw_amtf_p8_info_ende", PG.monate(halt) },
+                status = not frei and "gesperrt" or (ende <= monat and "endet" or "neu"),
+                grund = not frei and "hw_pg_msg_p8_jahr" or nil,
+                knoepfe = frei and { { aktion = "p8_beantragen", titel = "hw_pg_btn_zuschuss",
+                    frage = { key = "hw_amtf_p8_frage", kauf.name, { geld = betrag }, PG.monate(halt) } } } or {} })
+        end
+    end
+    for _, h in ipairs(p8.halt) do
+        local rueck = PGR.p8Rueckzahlung(h.zuschuss, PG.p8Halt(h), monat - (h.von or monat))
+        karte(h.uid, h.name, PG.p8Bild(h.xml), {
+            bekommst = { key = "hw_amtf_k_gezahlt", { geld = h.zuschuss } }, tust = "hw_amtf_k_tust_nichts",
+            bis = { key = "hw_amtf_k_bis_halten", { monat = h.bis - 1 } },
+            ende = { key = "hw_amtf_p8_ende_jetzt", { geld = rueck } }, status = "gezahlt" })
+    end
+    if #karten == 0 then
+        karte("info", "hw_amtf_p8_titel", nil, {
+            bekommst = { key = "hw_amtf_p8_info_bekommst", PG.cfg("P8", "prozent"), { geld = PGR.mal(PG.cfg("P8", "max"), HW.index()) } },
+            tust = { key = "hw_amtf_p8_info_tust", { geld = PGR.mal(PG.cfg("P8", "minPreis"), HW.index()) } },
+            bis = { key = "hw_amtf_p8_info_bis", PG.monate(PG.cfg("P8", "antragMonate")) },
+            ende = { key = "hw_amtf_p8_info_ende", PG.monate(PG.cfg("P8", "haltefrist")) },
+            status = frei and "neu" or "gesperrt", grund = not frei and "hw_pg_msg_p8_jahr" or nil })
+    end
+    return karten
+end
+
 -- Haltefristen abgelaufen / Antragsfristen abgelaufen (Monatsbeginn, Server)
 function PG.p8Pflege(monat)
     for farmId, f in pairs(PG.s.farm) do
@@ -1568,7 +1609,7 @@ function PG.p8Pflege(monat)
             if f.p8.halt[i].bis <= monat then table.remove(f.p8.halt, i) end
         end
         for i = #f.p8.kaeufe, 1, -1 do
-            if not PGR.p8AntragOffen(f.p8.kaeufe[i].monat, monat, PG.cfg("P8", "antragMonate")) then table.remove(f.p8.kaeufe, i) end
+            if not PGR.p8AntragOffen(f.p8.kaeufe[i].monat, monat, PG.p8Frist(f.p8.kaeufe[i])) then table.remove(f.p8.kaeufe, i) end
         end
     end
     for _, hof in pairs(PG.s.diesel) do          -- aeltere Tankmonate braucht niemand mehr

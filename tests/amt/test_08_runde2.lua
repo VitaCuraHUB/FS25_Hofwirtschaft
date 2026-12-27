@@ -55,8 +55,9 @@ T.ok(find(rows, "hw_amt_r_ab_hw").kopf, "'Durch Hofwirtschaft' ist Ueberschrift"
 -- C6: Nachweise als Ueberschrift, Antragsfenster als Tabellenzeile; B8
 local g = HW.amt.grants.rows(1)
 T.ok(find(g, "hw_amt_r_amt_kopf").kopf, "Nachweise sind Ueberschrift")
-local fenster = find(g, "hw_amt_r_fenster")
-T.ok(fenster ~= nil and type(fenster[2]) == "table", "Antragsfenster als Tabellenzeile")
+T.ok(find(g, "hw_amt_r_fenster") == nil, "keine Antragsfenster mehr")
+local hoehe = find(g, "hw_amtf_r_hoehe")
+T.ok(hoehe ~= nil and hoehe[2].geld == 50000, "Hoechstbetrag als Tabellenzeile")
 Stub.amt.mahn[1] = 0
 local gather = HW.amt.grants.gather
 HW.amt.grants.gather = function(f, p) local i = gather(f, p) i.verwarnungen, i.mahnstufe = 3, 0 return i end
