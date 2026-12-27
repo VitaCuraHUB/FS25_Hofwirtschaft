@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8" standalone="no" ?>
 <GUIProfiles>
     <!-- Profile der Seite "Foerderung"; alle leiten von Profilen des Grundspiels ab. Masse beziehen sich auf 1920 x 1080.
-         Karte: 242 px hoch (234 px Flaeche, 8 px Abstand), drei passen in die Liste von 726 px. -->
+         Karte: 242 px hoch (234 px Flaeche, 8 px Abstand), drei passen in die Liste von 726 px.
+         Umbruch: 298 px; mehrere Geraete: 494 px. -->
     <Profile name="hwfTable" extends="emptyPanel" with="anchorStretchingYLeft pivotTopLeft" />
 
     <Profile name="hwfCardItem" extends="baseReference" with="anchorTopStretchingX">
@@ -16,6 +17,19 @@
         <colorSelected value="0.045 0.045 0.045 0.96"/>
         <cornerSize value="0.4"/>
     </Profile>
+    <!-- hoehere Karten: Text bricht um ("Lang"), dazu die Bilder aller Geraete ("Mehr") -->
+    <Profile name="hwfCardItemLang" extends="hwfCardItem">
+        <height value="298px"/>
+    </Profile>
+    <Profile name="hwfCardItemMehr" extends="hwfCardItem">
+        <height value="494px"/>
+    </Profile>
+    <Profile name="hwfCardBgLang" extends="hwfCardBg">
+        <size value="1460px 290px"/>
+    </Profile>
+    <Profile name="hwfCardBgMehr" extends="hwfCardBg">
+        <size value="1460px 486px"/>
+    </Profile>
     <Profile name="hwfFrameTop" extends="baseReference" with="anchorTopLeft">
         <size value="1460px 3px"/>
         <color value="0 0 0 0"/>
@@ -28,10 +42,25 @@
         <color value="0.22323 0.40724 0.00368 1"/>
         <cornerSize value="0"/>
     </Profile>
+    <Profile name="hwfStripeLang" extends="hwfStripe">
+        <size value="10px 290px"/>
+    </Profile>
+    <Profile name="hwfStripeMehr" extends="hwfStripe">
+        <size value="10px 486px"/>
+    </Profile>
     <Profile name="hwfSchleier" extends="baseReference" with="anchorTopLeft">
         <size value="1460px 234px"/>
         <color value="0.03 0.03 0.03 0.55"/>
         <cornerSize value="0.4"/>
+    </Profile>
+    <Profile name="hwfSchleierLang" extends="hwfSchleier">
+        <size value="1460px 290px"/>
+    </Profile>
+    <Profile name="hwfSchleierMehr" extends="hwfSchleier">
+        <size value="1460px 486px"/>
+    </Profile>
+    <Profile name="hwfGeraetBild" extends="hwfBild">
+        <size value="130px 130px"/>
     </Profile>
     <Profile name="hwfBild" extends="baseReference" with="anchorTopLeft">
         <size value="198px 198px"/>
@@ -50,12 +79,13 @@
         <color value="0.22323 0.40724 0.00368 1"/>
     </Profile>
 
-    <!-- Texte: eine Zeile, links oben verankert, notfalls kleiner statt abgeschnitten -->
+    <!-- Texte: links oben verankert, brechen in eine zweite Zeile um (die Seite waehlt dann die hoehere Karte) -->
     <Profile name="hwfText" extends="baseReference" with="anchorTopLeft">
         <textSize value="18px" />
         <textBold value="false" />
         <textAlignment value="left" />
-        <textMaxNumLines value="1" />
+        <textMaxNumLines value="2" />
+        <textVerticalAlignment value="top" />
         <textLayoutMode value="resize" />
         <textMinSize value="13px" />
         <textColor value="$preset_fs25_colorMainLight" />
@@ -83,6 +113,12 @@
     </Profile>
     <Profile name="hwfGrund" extends="hwfText">
         <textBold value="true" />
+    </Profile>
+    <Profile name="hwfGeraetName" extends="hwfText">
+        <textSize value="15px" />
+        <textAlignment value="center" />
+        <textMaxNumLines value="3" />
+        <textMinSize value="11px" />
     </Profile>
     <Profile name="hwfLeer" extends="hwfText">
         <textSize value="22px" />

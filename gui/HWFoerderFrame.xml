@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="no" ?>
 <!-- Seite "Foerderung" im Spielmenue: Kopf und Reiter wie die Seite Hofwirtschaft, darunter eine Spalte mit grossen
-     Karten (drei je Bildschirm bei 1920 x 1080). Inhalt und Farben setzt scripts/programme/PGSeite.lua.
+     Karten (drei je Bildschirm bei 1920 x 1080; "karteLang", wenn ein Text umbricht,
+     "karteMehr" mit allen Bildern, wenn das Angebot aus mehreren Geraeten besteht). Inhalt und Farben setzt scripts/programme/PGSeite.lua.
      Reihenfolge in der Karte zaehlt: der Grauschleier liegt ueber allem, der Grund darueber bleibt hell. -->
 <GUI name="hwFoerderFrame">
     <GuiElement profile="baseReference">
@@ -53,6 +54,70 @@
                         <Bitmap profile="hwfHaken" position="178px -22px" name="haken"/>
                         <RoundCorner profile="hwfSchleier" position="0px -2px" name="schleier"/>
                         <Text profile="hwfGrund" position="250px -194px" size="1185px 24px" name="grund"/>
+                    </ListItem>
+                    <ListItem profile="hwfCardItemLang" name="karteLang">
+                        <RoundCorner profile="hwfCardBgLang" position="0px -2px"/>
+                        <RoundCorner profile="hwfFrameTop" position="0px -2px"/>
+                        <RoundCorner profile="hwfFrameBottom" position="0px -292px"/>
+                        <RoundCorner profile="hwfStripeLang" position="0px -2px" name="streifen"/>
+                        <Bitmap profile="hwfBild" position="24px -20px" name="bild"/>
+                        <Text profile="hwfWort" position="250px -12px" size="260px 24px" name="wort"/>
+                        <Text profile="hwfVon" position="520px -12px" size="915px 24px" name="von"/>
+                        <Text profile="hwfTitel" position="250px -38px" size="1185px 52px" name="titel"/>
+                        <Text profile="hwfLabel" position="250px -94px" size="150px 24px" text="$l10n_hw_pgs_l_bekommst" name="l1"/>
+                        <Text profile="hwfWert" position="410px -94px" size="1025px 40px" name="w1"/>
+                        <Text profile="hwfLabel" position="250px -136px" size="150px 24px" text="$l10n_hw_pgs_l_tust" name="l2"/>
+                        <Text profile="hwfWert" position="410px -136px" size="1025px 40px" name="w2"/>
+                        <Text profile="hwfLabel" position="250px -178px" size="150px 24px" text="$l10n_hw_pgs_l_bis" name="l3"/>
+                        <Text profile="hwfWert" position="410px -178px" size="1025px 40px" name="w3"/>
+                        <Text profile="hwfLabel" position="250px -220px" size="150px 24px" text="$l10n_hw_pgs_l_ende" name="l4"/>
+                        <Text profile="hwfWert" position="410px -220px" size="1025px 40px" name="w4"/>
+                        <RoundCorner profile="hwfBalkenBg" position="250px -274px" name="balkenBg"/>
+                        <RoundCorner profile="hwfBalken" position="250px -274px" name="balken"/>
+                        <Text profile="hwfBalkenText" position="630px -267px" size="800px 24px" name="balkenText"/>
+                        <Bitmap profile="hwfHaken" position="178px -22px" name="haken"/>
+                        <RoundCorner profile="hwfSchleierLang" position="0px -2px" name="schleier"/>
+                        <Text profile="hwfGrund" position="250px -266px" size="1185px 40px" name="grund"/>
+                    </ListItem>
+                    <ListItem profile="hwfCardItemMehr" name="karteMehr">
+                        <RoundCorner profile="hwfCardBgMehr" position="0px -2px"/>
+                        <RoundCorner profile="hwfFrameTop" position="0px -2px"/>
+                        <RoundCorner profile="hwfFrameBottom" position="0px -488px"/>
+                        <RoundCorner profile="hwfStripeMehr" position="0px -2px" name="streifen"/>
+                        <Bitmap profile="hwfBild" position="24px -20px" name="bild"/>
+                        <Text profile="hwfWort" position="250px -12px" size="260px 24px" name="wort"/>
+                        <Text profile="hwfVon" position="520px -12px" size="915px 24px" name="von"/>
+                        <Text profile="hwfTitel" position="250px -38px" size="1185px 52px" name="titel"/>
+                        <Text profile="hwfLabel" position="250px -94px" size="150px 24px" text="$l10n_hw_pgs_l_bekommst" name="l1"/>
+                        <Text profile="hwfWert" position="410px -94px" size="1025px 40px" name="w1"/>
+                        <Text profile="hwfLabel" position="250px -136px" size="150px 24px" text="$l10n_hw_pgs_l_tust" name="l2"/>
+                        <Text profile="hwfWert" position="410px -136px" size="1025px 40px" name="w2"/>
+                        <Text profile="hwfLabel" position="250px -178px" size="150px 24px" text="$l10n_hw_pgs_l_bis" name="l3"/>
+                        <Text profile="hwfWert" position="410px -178px" size="1025px 40px" name="w3"/>
+                        <Text profile="hwfLabel" position="250px -220px" size="150px 24px" text="$l10n_hw_pgs_l_ende" name="l4"/>
+                        <Text profile="hwfWert" position="410px -220px" size="1025px 40px" name="w4"/>
+                        <RoundCorner profile="hwfBalkenBg" position="250px -274px" name="balkenBg"/>
+                        <RoundCorner profile="hwfBalken" position="250px -274px" name="balken"/>
+                        <Text profile="hwfBalkenText" position="630px -267px" size="800px 24px" name="balkenText"/>
+                        <Bitmap profile="hwfHaken" position="178px -22px" name="haken"/>
+                        <Bitmap profile="hwfGeraetBild" position="40px -300px" name="gbild1"/>
+                        <Text profile="hwfGeraetName" position="20px -434px" size="170px 52px" name="gname1"/>
+                        <Bitmap profile="hwfGeraetBild" position="218px -300px" name="gbild2"/>
+                        <Text profile="hwfGeraetName" position="198px -434px" size="170px 52px" name="gname2"/>
+                        <Bitmap profile="hwfGeraetBild" position="396px -300px" name="gbild3"/>
+                        <Text profile="hwfGeraetName" position="376px -434px" size="170px 52px" name="gname3"/>
+                        <Bitmap profile="hwfGeraetBild" position="574px -300px" name="gbild4"/>
+                        <Text profile="hwfGeraetName" position="554px -434px" size="170px 52px" name="gname4"/>
+                        <Bitmap profile="hwfGeraetBild" position="752px -300px" name="gbild5"/>
+                        <Text profile="hwfGeraetName" position="732px -434px" size="170px 52px" name="gname5"/>
+                        <Bitmap profile="hwfGeraetBild" position="930px -300px" name="gbild6"/>
+                        <Text profile="hwfGeraetName" position="910px -434px" size="170px 52px" name="gname6"/>
+                        <Bitmap profile="hwfGeraetBild" position="1108px -300px" name="gbild7"/>
+                        <Text profile="hwfGeraetName" position="1088px -434px" size="170px 52px" name="gname7"/>
+                        <Bitmap profile="hwfGeraetBild" position="1286px -300px" name="gbild8"/>
+                        <Text profile="hwfGeraetName" position="1266px -434px" size="170px 52px" name="gname8"/>
+                        <RoundCorner profile="hwfSchleierMehr" position="0px -2px" name="schleier"/>
+                        <Text profile="hwfGrund" position="250px -266px" size="1185px 40px" name="grund"/>
                     </ListItem>
                 </SmoothList>
                 <ThreePartBitmap profile="hwfSliderBox" position="1490px -12px" size="6px 726px">

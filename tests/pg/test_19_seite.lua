@@ -144,7 +144,9 @@ for name in string.gmatch(lua, '[^%w_]e%("([%a]+[%d]*)"%)') do zahl = zahl + 1 T
 T.ok(zahl >= 12, "Felder gefunden: " .. zahl)
 for i = 1, 4 do T.ok(namen["w" .. i] and namen["l" .. i], "vier Zeilen " .. i) end
 for name in pairs(namen) do
-    if name ~= "karte" and name ~= "background" and name ~= "hwFoerderFrame" and not string.match(name, "^[wl]%d$") then
+    -- Kartenarten und die nummerierten Bildplaetze (im Lua zusammengesetzt, geprueft in test_20)
+    if not string.match(name, "^karte") and name ~= "background" and name ~= "hwFoerderFrame" and not string.match(name, "^[wl]%d$")
+        and not string.match(name, "^gbild%d$") and not string.match(name, "^gname%d$") then
         T.ok(string.find(lua, 'e("' .. name .. '")', 1, true) ~= nil, "Lua fuellt " .. name)
     end
 end

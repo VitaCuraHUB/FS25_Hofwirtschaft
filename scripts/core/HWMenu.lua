@@ -198,7 +198,7 @@ function U.monthText(monat)
 end
 
 local function istSchluessel(a)
-    return type(a) == "string" and (string.sub(a, 1, 3) == "hw_" or string.sub(a, 1, 9) == "fillType_")
+    return type(a) == "string" and (string.sub(a, 1, 3) == "hw_" or string.sub(a, 1, 3) == "rt_" or string.sub(a, 1, 9) == "fillType_")
 end
 
 -- Zelle zu Text (siehe Kopf)

@@ -51,6 +51,53 @@ function S.leerText(farmId, reiter, karten)
     return T("hw_pgs_leer_" .. reiter)
 end
 
+-- Ersatzzeichen, wenn es kein Bild gibt (nie eine leere Flaeche): Feld, Tier, Geld, sonst neutral
+function S.zeichen(k)
+    if k.sorte == "geld" or k.sorte == nil then
+        if k.revier == "tiere" then return "Tier" end
+        if k.revier == "feld" then return "Feld" end
+        return "Geld"
+    end
+    return "Neutral"
+end
+
+-- Breiten der Textfelder in den Karten (Bezugs-Pixel, mit etwas Reserve fuer die Schaetzung)
+local RAND = 0.95
+
+local function zuBreit(text, breite, groesse, bold)
+    return HW.menu.textWidth(tostring(text or ""), groesse, bold) > breite * RAND
+end
+
+-- bricht ein Text in der normalen Karte um?
+function S.umbricht(i)
+    for n = 1, 4 do
+        if zuBreit(i.zeilen[n], 1025, 18) then return true end
+    end
+    return zuBreit(string.upper(i.titel or ""), 1185, 24, true) or zuBreit(i.grund, 1185, 18, true) or zuBreit(i.von, 915, 16)
+end
+
+-- Kartenart: mehrere Geraete -> alle Bilder; langer Text -> hoehere Karte; sonst drei je Bildschirm
+function S.zellart(i)
+    if #i.bilder > 1 then return "karteMehr" end
+    if S.umbricht(i) then return "karteLang" end
+    return "karte"
+end
+
+S.BILDER = 8          -- Plaetze nebeneinander; gibt es mehr, nennt der letzte alle uebrigen Namen
+
+-- Belegung der Plaetze: { pfad, name }
+function S.plaetze(bilder)
+    local out = {}
+    for n, g in ipairs(bilder) do
+        if n <= S.BILDER then
+            out[n] = { pfad = g.pfad, name = g.name }
+        else
+            out[S.BILDER].name = out[S.BILDER].name .. " + " .. g.name
+        end
+    end
+    return out
+end
+
 -- Inhalt einer Karte als fertige Texte (in der Sprache des Spielers)
 function S.inhalt(k)
     local wort, farbe = S.wort(k)
@@ -64,7 +111,11 @@ function S.inhalt(k)
     if type(b) == "table" and (tonumber(b.soll) or 0) > 0 then
         ratio = math.max(0, math.min(1, (tonumber(b.ist) or 0) / b.soll))
     end
-    return { wort = T(wort), farbe = farbe, von = von, titel = HW.menu.cell(k.titel),
+    local bilder = {}
+    for _, g in ipairs(type(k.bilder) == "table" and k.bilder or {}) do
+        bilder[#bilder + 1] = { pfad = g.pfad, name = HW.menu.cell(g.name) }
+    end
+    return { bilder = bilder, zeichen = S.zeichen(k), wort = T(wort), farbe = farbe, von = von, titel = HW.menu.cell(k.titel),
         zeilen = { HW.menu.cell(k.bekommst), HW.menu.cell(k.tust), HW.menu.cell(k.bis), HW.menu.cell(k.ende) },
         ratio = ratio, balkenText = ratio ~= nil and HW.menu.cell(b.text) or "",
         grund = k.status == "gesperrt" and HW.menu.cell(k.grund) or nil, haken = k.status == "geschafft",
@@ -152,7 +203,11 @@ function S.createFrame()
     function cls:getNumberOfSections() return 1 end
     function cls:getTitleForSectionHeader() return "" end
     function cls:getNumberOfItemsInSection() return #self.hwfKarten end
-    function cls:getCellTypeForItemInSection() return "karte" end
+    function cls:getCellTypeForItemInSection(list, section, index)
+        local k = self.hwfKarten[index]
+        if k == nil then return "karte" end
+        return S.zellart(S.inhalt(k))
+    end
 
     function cls:populateCellForItemInSection(list, section, index, cell)
         local k = self.hwfKarten[index]
@@ -175,8 +230,25 @@ function S.createFrame()
         end
         local bild = S.bild(i.bild)
         local img = e("bild")
-        show(img, bild ~= nil)
-        if bild ~= nil and img ~= nil then pcall(function() img:setImageFilename(bild) end) end
+        if img ~= nil then
+            show(img, true)
+            pcall(function() img:setImageFilename(bild or (HW.dir .. "images/zeichen" .. i.zeichen .. ".dds")) end)
+        end
+        if #i.bilder > 1 then
+            local plaetze = S.plaetze(i.bilder)
+            for n = 1, S.BILDER do
+                local p = plaetze[n]
+                local gbild, gname = e("gbild" .. n), e("gname" .. n)
+                show(gbild, p ~= nil)
+                show(gname, p ~= nil)
+                if p ~= nil then
+                    local datei = S.bild(p.pfad) or (HW.dir .. "images/zeichenNeutral.dds")
+                    if gbild ~= nil then pcall(function() gbild:setImageFilename(datei) end) end
+                    setText(gname, p.name)
+                    paint(gname, gesperrt and C.blass or C.weiss)
+                end
+            end
+        end
         show(e("schleier"), gesperrt)
         show(e("grund"), gesperrt)
         setText(e("grund"), i.grund or "")

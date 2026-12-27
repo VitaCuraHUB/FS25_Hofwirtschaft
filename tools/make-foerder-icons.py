@@ -57,3 +57,19 @@ schreibe("foerderIcon.dds", zeichne(512,
      ((188, 196), (236, 246)), ((236, 246), (330, 142))],
     [((256, 200), 172)], 6.0))
 schreibe("haken.dds", zeichne(128, [((20, 68), (50, 98)), ((50, 98), (108, 32))], [((64, 64), 58)], 6.0))
+
+# Ersatzzeichen der Karten ohne Bild (256 Punkte, Zeichen in der Mitte, viel Rand)
+def linien(*punkte):
+    return [(punkte[i], punkte[i + 1]) for i in range(len(punkte) - 1)]
+
+# Feld: Raute mit Furchen
+schreibe("zeichenFeld.dds", zeichne(256, linien((40, 168), (128, 84), (216, 168), (128, 214), (40, 168))
+    + linien((70, 186), (158, 112)) + linien((100, 200), (188, 140)), [((192, 62), 18)], 4.0))
+# Tier: Pfote
+schreibe("zeichenTier.dds", zeichne(256, [], [((128, 166), 40), ((64, 112), 18), ((104, 70), 20), ((152, 70), 20), ((192, 112), 18)], 5.0))
+# Geld: Muenze mit Euro
+schreibe("zeichenGeld.dds", zeichne(256, linien((160, 96), (136, 86), (112, 94), (100, 128), (112, 162), (136, 170), (160, 160))
+    + linien((80, 116), (138, 116)) + linien((80, 140), (132, 140)), [((128, 128), 84)], 4.0))
+# neutral: Kiste
+schreibe("zeichenNeutral.dds", zeichne(256, linien((56, 94), (128, 60), (200, 94), (200, 168), (128, 204), (56, 168), (56, 94), (128, 128), (200, 94))
+    + linien((128, 128), (128, 204)), [], 4.0))

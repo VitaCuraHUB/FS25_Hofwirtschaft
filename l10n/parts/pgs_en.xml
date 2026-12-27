@@ -38,6 +38,7 @@
         <text name="hw_pgs_von_amt" text="Agriculture office"/>
         <text name="hw_pgs_von_zoll" text="Customs office"/>
         <text name="hw_pgs_von_gemeinde" text="Local council"/>
+        <text name="hw_pgs_geraet" text="Machine"/>
         <text name="hw_pgs_titel_unbekannt" text="Funding programme"/>
         <text name="hw_pgs_zahl_1" text="%.1f"/>
         <text name="hw_pgs_tust_nichts" text="Nothing, just try it"/>
@@ -68,8 +69,8 @@
         <text name="hw_pgs_bek_kultur_wartet" text="The machine arrives at harvest: %s"/>
         <text name="hw_pgs_tust_kultur" text="Grow at least %s ha of %s"/>
         <text name="hw_pgs_bis_kultur" text="Growing counts for this year"/>
-        <text name="hw_pgs_ende_kultur" text="Paid in January. Not done costs nothing"/>
-        <text name="hw_pgs_ende_kultur_masch" text="Money in January, then buy the machine cheaper"/>
+        <text name="hw_pgs_ende_kultur" text="Paid in December. Not done costs nothing"/>
+        <text name="hw_pgs_ende_kultur_masch" text="Money in December, then buy the machine cheaper"/>
         <text name="hw_pgs_bek_blueh" text="Money per hectare, up to %s ha"/>
         <text name="hw_pgs_tust_blueh" text="Whole fields of grass, no mowing May to August"/>
         <text name="hw_pgs_bis_blueh" text="September"/>
@@ -140,6 +141,6 @@
         <text name="hw_pgs_rt10_bek" text="Money per hectare of fallow land"/>
         <text name="hw_pgs_rt10_tust" text="Leave the field without a crop for nine months"/>
         <text name="hw_pgs_rt10_bis" text="January"/>
-        <text name="hw_pgs_rt10_ende" text="Paid in January"/>
+        <text name="hw_pgs_rt10_ende" text="Paid in December"/>
     </texts>
 </l10n>

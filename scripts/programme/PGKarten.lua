@@ -128,9 +128,58 @@ local function absender(sorte, scheme, prog, pfad)
     return "hw_pgs_von_amt"
 end
 
-local function geraeteName(scheme)
+-- Shopname eines Geraets mit Marke, nil wenn der Haendler es nicht kennt
+local function shopName(pfad)
+    local name = nil
+    pcall(function()
+        local item = PG.shopEintrag(pfad)
+        if item == nil or item.name == nil then return end
+        local m = marke(pfad) or ""
+        name = (m ~= "" and string.find(string.lower(item.name), string.lower(m), 1, true) == nil) and (m .. " " .. item.name) or item.name
+    end)
+    return name
+end
+
+-- alle Geraete eines Angebots oder Programms: { pfad, name }. Zuerst PG.geraete (Logik), sonst RedTapes vehicleToSpawnN.
+local function geraeteVon(scheme)
+    local out = {}
+    local function nimm(pfad, name)
+        if type(pfad) ~= "string" or pfad == "" then return end
+        if name == nil or name == "" or name == "?" then name = shopName(pfad) end
+        out[#out + 1] = { pfad = pfad, name = name or "hw_pgs_geraet" }
+    end
+    for _, g in ipairs(liste("PG.geraete", PG.geraete, scheme)) do
+        if type(g) == "table" then nimm(g.pfad, g.name) end
+    end
+    if #out == 0 then
+        local p = scheme.props or {}
+        local i = 1
+        while p["vehicleToSpawn" .. i] ~= nil do
+            nimm(p["vehicleToSpawn" .. i])
+            i = i + 1
+        end
+    end
+    return out
+end
+
+-- Name fuer Zeilen und Rueckfragen: gespeicherter Name, sonst die Shopnamen, zuletzt der Name des Programms
+local function geraeteName(scheme, bilder, ersatz)
     local p = scheme.props or {}
-    return p.namen or p.titel or ""
+    local name = p.namen or p.titel
+    if name ~= nil and name ~= "" then return name end
+    local namen = {}
+    for _, g in ipairs(bilder or {}) do
+        if g.name ~= "hw_pgs_geraet" then namen[#namen + 1] = g.name end
+    end
+    if #namen > 0 then return table.concat(namen, " + ") end
+    return ersatz or rtName(scheme)
+end
+
+local function mitBildern(karte, bilder)
+    if #bilder > 0 then
+        karte.bilder = bilder
+        karte.bild = bilder[1].pfad
+    end
 end
 
 -- Ziel einer Aufgabe mit Einheit
@@ -166,7 +215,7 @@ local function angebotTexte(karte, scheme, prog)
     local p = scheme.props or {}
     local monate = zahl(p.monate) or 1
     local dauer = PG.monate(monate)
-    local name = geraeteName(scheme)
+    local name = geraeteName(scheme, karte.bilder, karte.titel)
     if prog ~= nil and (prog.art == "test" or prog.art == "auflage") then
         karte.bekommst = T("hw_pgs_bek_leih", name)
         karte.bis = neueRegel(scheme) and T("hw_pgs_bis_volle", dauer) or T("hw_pgs_bis_annahme", dauer)
@@ -235,6 +284,7 @@ local function angebotKarte(farmId, a)
     local karte = { id = tostring(scheme.id), reiter = "angebot", sorte = sorte, revier = revierVon(scheme, prog),
         von = absender(sorte, scheme, prog, pfad), titel = titelVon(scheme, prog), bild = pfad, status = "neu", knoepfe = {},
         farmId = farmId }
+    mitBildern(karte, geraeteVon(scheme))
     local frage, mitMaschine = angebotTexte(karte, scheme, prog)
     karte.farmId = nil
     if a.grundKey ~= nil then
@@ -271,10 +321,12 @@ local function leihKarte(e)
     local sorte = sorteVon(scheme, prog)
     if kultur then sorte = "aufgabe" end
     local ende = zahl(e.ende) or zahl(p.endMonth)
-    local name = geraeteName(scheme)
+    local bilder = geraeteVon(scheme)
+    local name = geraeteName(scheme, bilder, titelVon(scheme, prog))
     local karte = { id = tostring(scheme.id), reiter = "laeuft", sorte = sorte, revier = revierVon(scheme, prog),
         von = absender(sorte, scheme, prog, pfad), titel = titelVon(scheme, prog), bild = pfad,
         status = laeuftStatus(ende, e.geschafft == true), knoepfe = {} }
+    mitBildern(karte, bilder)
     if kultur then karte.titel = name ~= "" and name or karte.titel end
     karte.bekommst = T("hw_pgs_bek_leih", name)
     karte.bis = ende ~= nil and T("hw_pgs_bis_abholung", { monat = ende }) or "hw_pgs_bis_dauer"
@@ -340,14 +392,16 @@ local function programmKarte(farmId, scheme, prog)
     local karte = { id = tostring(scheme.id), reiter = "laeuft", sorte = sorte, revier = revierVon(scheme, prog),
         von = absender(sorte, scheme, prog, pfad), titel = titelVon(scheme, prog),
         bild = sorte ~= "geld" and pfad or nil, status = "laeuft", knoepfe = {}, farmId = farmId }
+    mitBildern(karte, geraeteVon(scheme))
     local art = prog ~= nil and prog.art or nil
     if art == "test" or art == "auflage" then
         karte.status = laeuftStatus(ende, false)
-        karte.bekommst = T("hw_pgs_bek_leih", geraeteName(scheme))
+        local name = geraeteName(scheme, karte.bilder, karte.titel)
+        karte.bekommst = T("hw_pgs_bek_leih", name)
         karte.tust = art == "test" and "hw_pgs_tust_nichts" or "hw_pgs_tust_siehe"
         karte.bis = ende ~= nil and T("hw_pgs_bis_abholung", { monat = ende }) or "hw_pgs_bis_dauer"
         karte.ende = "hw_pgs_ende_testen_ohne"
-        karte.knoepfe[1] = zurueckKnopf(karte, T("hw_pgs_frage_zurueck", geraeteName(scheme)))
+        karte.knoepfe[1] = zurueckKnopf(karte, T("hw_pgs_frage_zurueck", name))
     else
         angebotTexte(karte, scheme, prog)
         karte.knoepfe[1] = beendenKnopf(karte.titel)
@@ -370,7 +424,7 @@ end
 local function waisenKarte(w)
     if w.uid == nil then return nil end
     local name = w.name or "?"
-    return { id = "waise:" .. tostring(w.uid), reiter = "laeuft", sorte = "testen", von = "hw_pgs_von_haendler", titel = name,
+    return { bilder = w.pfad ~= nil and { { pfad = w.pfad, name = name } } or nil, id = "waise:" .. tostring(w.uid), reiter = "laeuft", sorte = "testen", von = "hw_pgs_von_haendler", titel = name,
         bild = w.pfad, bekommst = T("hw_pgs_bek_waise", name), tust = "hw_pgs_tust_waise", bis = "hw_pgs_bis_jederzeit",
         ende = "hw_pgs_ende_waise", status = "wartet",
         knoepfe = { knopf("zurueckgeben", "hw_pgs_btn_zurueck", T("hw_pgs_frage_waise", name), PG.KARTEN_RECHT) } }

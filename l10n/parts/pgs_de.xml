@@ -38,6 +38,7 @@
         <text name="hw_pgs_von_amt" text="Landwirtschaftsamt"/>
         <text name="hw_pgs_von_zoll" text="Zollamt"/>
         <text name="hw_pgs_von_gemeinde" text="Gemeinde"/>
+        <text name="hw_pgs_geraet" text="Gerät"/>
         <text name="hw_pgs_titel_unbekannt" text="Förderprogramm"/>
         <text name="hw_pgs_zahl_1" text="%.1f"/>
         <text name="hw_pgs_tust_nichts" text="Nichts, einfach ausprobieren"/>
@@ -68,8 +69,8 @@
         <text name="hw_pgs_bek_kultur_wartet" text="Die Maschine kommt zur Ernte: %s"/>
         <text name="hw_pgs_tust_kultur" text="Mindestens %s ha %s anbauen"/>
         <text name="hw_pgs_bis_kultur" text="Anbau zählt für dieses Jahr"/>
-        <text name="hw_pgs_ende_kultur" text="Auszahlung im Januar. Nicht geschafft kostet nichts"/>
-        <text name="hw_pgs_ende_kultur_masch" text="Geld im Januar, danach Maschine günstiger kaufen"/>
+        <text name="hw_pgs_ende_kultur" text="Auszahlung im Dezember. Nicht geschafft kostet nichts"/>
+        <text name="hw_pgs_ende_kultur_masch" text="Geld im Dezember, danach Maschine günstiger kaufen"/>
         <text name="hw_pgs_bek_blueh" text="Geld je Hektar, bis zu %s ha"/>
         <text name="hw_pgs_tust_blueh" text="Ganze Felder mit Gras, Mai bis August nicht mähen"/>
         <text name="hw_pgs_bis_blueh" text="September"/>
@@ -140,6 +141,6 @@
         <text name="hw_pgs_rt10_bek" text="Geld je Hektar Stilllegung"/>
         <text name="hw_pgs_rt10_tust" text="Das Feld neun Monate ohne Frucht lassen"/>
         <text name="hw_pgs_rt10_bis" text="Januar"/>
-        <text name="hw_pgs_rt10_ende" text="Auszahlung im Januar"/>
+        <text name="hw_pgs_rt10_ende" text="Auszahlung im Dezember"/>
     </texts>
 </l10n>
