@@ -203,3 +203,18 @@ T.ok(z.fertig, "und laeuft zu Ende")
 HW.settings.on.Z2 = nil
 st().gehaengt = nil
 T.ok(BR.haengen(1), "wieder an: es haengt wieder")
+
+-- Server-Test 27.12.2026: der Maibaum gehoert auf den Dorfplatz, nicht zur Getreidemuehle
+do
+    local z11 = nil
+    for _, k in ipairs(HW.brett.KATALOG) do if k.kid == "Z11" then z11 = k end end
+    local hb = { felder = 1, staelle = {}, betriebe = {}, fahrzeuge = { {} }, bestand = {}, erzeugt = {}, gemacht = {}, baeume = 20, land = {},
+        stationen = { { id = "a", name = "Muehle", x = 1, z = 1, preise = {} }, { id = "b", name = "Bauernmarkt", x = 2, z = 2, preise = {}, markt = true },
+            { id = "c", name = "Hafen", x = 3, z = 3, preise = {} } } }
+    for monat = 1, 6 do
+        local t = z11.teile(hb, { farmId = 1, monat = monat, kal = 5, kid = "Z11", f = 1 })
+        local ort = nil
+        for _, x in ipairs(t or {}) do if x.art == "ort" then ort = x end end
+        T.eq(ort ~= nil and ort.station, "b", "Dorfplatz ist der Bauernmarkt, Monat " .. monat)
+    end
+end

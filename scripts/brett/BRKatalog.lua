@@ -315,6 +315,10 @@ local function platz(hb, c, fuerStamm)
     end
     -- ein Stamm nicht dorthin, wo ohnehin Holz zum Verkauf liegt
     if fuerStamm and #ohneHolz > 0 then out = ohneHolz end
+    -- Feste sind auf dem Dorfplatz: gibt es einen Bauernmarkt, dann dort
+    local markt = {}
+    for _, s in ipairs(out) do if s.markt then markt[#markt + 1] = s end end
+    if #markt > 0 then out = markt end
     if #out == 0 then return nil end
     table.sort(out, function(a, b) return a.id < b.id end)
     return out[BR.streu("platz", c.farmId, c.monat, c.kid) % #out + 1]

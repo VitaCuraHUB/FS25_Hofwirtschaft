@@ -261,7 +261,8 @@ function BR.stationen(waren)
                     preise[ware] = s:getEffectiveFillTypePrice(index) or 0
                 end
             end
-            out[#out + 1] = { id = id, name = stationName(s), x = x, z = z, preise = preise, holz = holz or nil, station = s }
+            out[#out + 1] = { id = id, name = stationName(s), x = x, z = z, preise = preise, holz = holz or nil, station = s,
+                markt = string.find(string.lower(tostring(p.configFileName)), "farmersmarket", 1, true) ~= nil or nil }
         end)
     end
     return out

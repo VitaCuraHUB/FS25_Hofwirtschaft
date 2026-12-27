@@ -218,7 +218,7 @@
         <text name="hw_brett_s_zaun" text="%s of %s m of new fence"/>
         <text name="hw_brett_s_bestand" text="%s of %s l more winter feed"/>
         <text name="hw_brett_s_ladung" text="%s of %s l delivered: %s"/>
-        <text name="hw_brett_s_stamm" text="Bring the trunk: %s"/>
+        <text name="hw_brett_s_stamm" text="Take the trunk to the village square: %s"/>
         <text name="hw_brett_s_stammDa" text="The trunk has arrived: %s"/>
         <text name="hw_brett_zaehlt_land" text="From &quot;I will do it&quot;. Only on your own land. Does not count for your start package."/>
         <text name="hw_brett_zaehlt_ort" text="From &quot;I will do it&quot;. Drive there yourselves and do not tip it. Does not count for your start package."/>
