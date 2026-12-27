@@ -41,7 +41,7 @@ local kopf = zeile(e.rows, "Außerdem könnt ihr")
 T.eq(kopf, 3, "danach der neue Abschnitt")
 T.ok(e.rows[kopf].head and e.rows[kopf + 1].c1 == "t1" and e.rows[kopf + 1].c2 == "s1" and e.rows[kopf + 1].c3 == "Unser Hof, Zu tun", "Text, Stand, Ort")
 T.eq(e.rows[kopf + 6].c1, "t6", "sechs Zeilen")
-T.eq(e.rows[kopf + 7].c1, "und 1 weitere: Unser Hof, Zu tun", "gekuerzt")
+T.eq(e.rows[kopf + 7].c1, "und 1 weitere: Hof, Heute", "gekuerzt")
 T.eq(zeile(e.rows, "t7"), nil, "die siebte fehlt")
 local nach = e.rows[kopf + 8]
 T.ok(nach ~= nil and (nach.head or nach.c1 == HW.menu.text("hw_core_nichts_faellig")), "darunter die Buchungen")

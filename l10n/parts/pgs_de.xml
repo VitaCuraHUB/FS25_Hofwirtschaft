@@ -87,7 +87,7 @@
         <text name="hw_pgs_ende_waise" text="Nach dem Zurückgeben wird es abgeholt"/>
         <text name="hw_pgs_frage_testen" text="%s für %s ausleihen? Das Gerät steht sofort am Händler."/>
         <text name="hw_pgs_frage_aufgabe" text="%s für %s ausleihen? Du tust: %s. Was am Ende passiert, steht auf der Karte."/>
-        <text name="hw_pgs_frage_kultur" text="Beim Anbau von %s mitmachen? Die Leihmaschine wählt ihr im Hofmanagement."/>
+        <text name="hw_pgs_frage_kultur" text="Beim Anbau von %s mitmachen? Die Leihmaschine wählt ihr auf der Karte."/>
         <text name="hw_pgs_frage_geld" text="Förderung „%s“ annehmen?"/>
         <text name="hw_pgs_frage_beenden" text="„%s“ beenden? Dafür gibt es dann kein Geld mehr."/>
         <text name="hw_pgs_frage_kaufen" text="%s für %s kaufen?"/>
@@ -97,10 +97,10 @@
         <text name="hw_pgs_frage_zurueck_gebuehr" text="%s zurückgeben? Die Auflage ist noch offen, dafür wird eine Leihgebühr fällig."/>
         <text name="hw_pgs_frage_zurueck_aufgabe" text="%s zurückgeben? Dann gibt es keine Prämie. Kosten entstehen nicht."/>
         <text name="hw_pgs_frage_waise" text="%s zurückgeben? Das Gerät wird abgeholt, das lässt sich nicht rückgängig machen."/>
-        <text name="hw_pgs_msg_weg" text="Das ist nicht mehr aktuell. Schaut auf der Seite Förderung noch einmal nach."/>
+        <text name="hw_pgs_msg_weg" text="Das ist nicht mehr aktuell. Schaut unter Büro, Förderung noch einmal nach."/>
         <text name="hw_pgs_msg_nicht" text="Das geht gerade nicht."/>
-        <text name="hw_pgs_ort_laeuft" text="Förderung, Läuft"/>
-        <text name="hw_pgs_ort_zuschuss" text="Förderung, Zuschüsse"/>
+        <text name="hw_pgs_ort_laeuft" text="Büro, Förderung"/>
+        <text name="hw_pgs_ort_zuschuss" text="Büro, Förderung"/>
         <text name="hw_pgs_rt1_bek" text="Geld je Hektar Wiese"/>
         <text name="hw_pgs_rt1_tust" text="Die Wiesen im Frühjahr stehen lassen"/>
         <text name="hw_pgs_rt1_bis" text="August"/>
@@ -143,7 +143,7 @@
         <text name="hw_pgs_rt10_ende" text="Auszahlung im Dezember"/>
         <text name="hw_pgs_titel_kultur" text="Kultur des Jahres: %s"/>
         <text name="hw_pgs_balken_monate" text="%s von %s Monaten gut"/>
-        <text name="hw_pgs_bek_kultur_ohne_wahl" text="Geld je Hektar, ohne Maschine (im Hofmanagement so gewählt)"/>
+        <text name="hw_pgs_bek_kultur_ohne_wahl" text="Geld je Hektar, ohne Maschine (so gewählt)"/>
         <text name="hw_pgs_bek_kultur_da" text="Leihgerät %s und im Dezember %s je ha"/>
         <text name="hw_pgs_ende_laedt" text="Das Gerät wird gerade geliefert"/>
         <text name="hw_pgs_ende_geschafft_praemie" text="Geschafft! %s Prämie zum Schluss. Kaufen für %s"/>
@@ -165,5 +165,22 @@
         <text name="hw_pgs_frage_zurueck_kultur" text="%s zurückgeben? Die Teilnahme läuft weiter, die Prämie bleibt."/>
         <text name="hw_pgs_frage_zurueck_rt" text="%s zurückgeben? Damit endet auch die Förderung „%s“."/>
         <text name="hw_pgs_grund_flaeche" text="Geht bei euch noch nicht: braucht %s ha, ihr habt %s ha."/>
+        <text name="hw_pgs_kopf_laeuft" text="LÄUFT"/>
+        <text name="hw_pgs_kopf_angebot" text="ANGEBOTE"/>
+        <text name="hw_pgs_kopf_zuschuss" text="ZUSCHÜSSE"/>
+        <text name="hw_pgs_leer_buero" text="Gerade gibt es hier nichts. Neue Angebote kommen mit dem Monatswechsel."/>
+        <text name="hw_pgs_btn_maschine" text="Leihmaschine wählen"/>
+        <text name="hw_pgs_btn_regeln" text="Regeln und Stand"/>
+        <text name="hw_pgs_k_kultur_titel" text="Kultur des Jahres"/>
+        <text name="hw_pgs_k_kultur_von" text="Amt"/>
+        <text name="hw_pgs_k_kultur_bekommst" text="Deine Wahl: %s"/>
+        <text name="hw_pgs_k_kultur_tust" text="Mit oder ohne Leihmaschine wählen"/>
+        <text name="hw_pgs_k_kultur_bis" text="Gilt, bis du die Wahl änderst"/>
+        <text name="hw_pgs_k_kultur_ende" text="Die Kultur des Jahres erscheint hier als Angebot"/>
+        <text name="hw_pgs_k_bau_von" text="Amt"/>
+        <text name="hw_pgs_k_bau_bekommst" text="Zuschuss für Gebäude"/>
+        <text name="hw_pgs_k_bau_tust" text="Antrag stellen im Baumenü"/>
+        <text name="hw_pgs_k_bau_bis" text="Siehe Regeln"/>
+        <text name="hw_pgs_k_bau_ende" text="Siehe Regeln"/>
     </texts>
 </l10n>

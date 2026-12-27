@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <l10n>
     <texts>
-        <text name="hw_bankv_s_erinnerung" text="The bank reminds you: a payment is open (bank mail)"/>
+        <text name="hw_bankv_s_erinnerung" text="The bank reminds you: a payment is open (mail)"/>
         <text name="hw_bankv_s_mahnung" text="Dunning notice: payments are open, no new business"/>
         <text name="hw_bankv_s_pfandkuendigung" text="The bank has terminated because of open payments"/>
         <text name="hw_bankv_s_pfand" text="The bank has collected and auctioned %s"/>
@@ -11,29 +11,29 @@
         <text name="hw_bankv_s_behalten" text="%s stays on the farm, the rest is paid in fixed instalments"/>
         <text name="hw_bankv_s_pfand_einnahmen" text="The bank has withheld %s of your income"/>
         <text name="hw_bankv_s_pfand_einnahmen_ohne" text="From now on the bank withholds part of the income"/>
-        <text name="hw_bankv_s_verwertung" text="The bank has auctioned %s (bank mail)"/>
-        <text name="hw_bankv_s_stillstand" text="The bank charges no more penalty interest (bank mail)"/>
+        <text name="hw_bankv_s_verwertung" text="The bank has auctioned %s (mail)"/>
+        <text name="hw_bankv_s_stillstand" text="The bank charges no more penalty interest (mail)"/>
         <text name="hw_bankv_s_festgeld" text="The bank has taken %s from your term deposit"/>
         <text name="hw_bankv_s_fertig" text="%s is paid off"/>
         <text name="hw_bankv_s_plan_fertig" text="The remaining debt for %s is paid"/>
         <text name="hw_bankv_s_hk_fertig" text="Farm loan of %s is paid off"/>
-        <text name="hw_bankv_vz_1_rate" text="The bank reminds you: instalments did not go through, %s is open (mostly %s). Press &quot;Pay arrears now&quot; (Bank and Contracts, at the contract). Or have this amount plus the next instalment on the account by the month change. Then there is no entry in your file."/>
+        <text name="hw_bankv_vz_1_rate" text="The bank reminds you: instalments did not go through, %s is open (mostly %s). Press &quot;Pay arrears now&quot; (Office, Money, at the contract). Or have this amount plus the next instalment on the account by the month change. Then there is no entry in your file."/>
         <text name="hw_bankv_vz_1_konto" text="The bank reminds you: your account is further overdrawn than we allow. Bring it back by the month change, for example by selling goods. Then there is no entry in your file."/>
         <text name="hw_bankv_vz_gebuehr" text="We charge a dunning fee of %s."/>
         <text name="hw_bankv_vz_gebuehr_keine" text="We do not charge a dunning fee this time."/>
-        <text name="hw_bankv_vz_2_rate" text="Dunning notice from the bank.&#10;&#10;Instalments of %s are open. %s Until the arrears are paid we do no new business.&#10;&#10;Talk to us: under Bank and Contracts you can agree a longer term for your vehicle. This costs a fee and leaves a small note in your file – that is far better than a termination."/>
-        <text name="hw_bankv_vz_2_plan" text="Dunning notice from the bank.&#10;&#10;Instalments of %s on your instalment plan are open. %s New business only once they are paid (Bank and Contracts)."/>
-        <text name="hw_bankv_vz_3_plan" text="Last warning: instalments of %s on your instalment plan are open. %s&#10;&#10;Pay by the month change (Bank and Contracts). Otherwise we terminate, withhold part of your income and may auction a machine."/>
+        <text name="hw_bankv_vz_2_rate" text="Dunning notice from the bank.&#10;&#10;Instalments of %s are open. %s Until the arrears are paid we do no new business.&#10;&#10;Talk to us: under Office, Money you can agree a longer term for your vehicle. This costs a fee and leaves a small note in your file – that is far better than a termination."/>
+        <text name="hw_bankv_vz_2_plan" text="Dunning notice from the bank.&#10;&#10;Instalments of %s on your instalment plan are open. %s New business only once they are paid (Office, Money)."/>
+        <text name="hw_bankv_vz_3_plan" text="Last warning: instalments of %s on your instalment plan are open. %s&#10;&#10;Pay by the month change (Office, Money). Otherwise we terminate, withhold part of your income and may auction a machine."/>
         <text name="hw_bankv_vz_2_konto" text="Dunning notice from the bank.&#10;&#10;Your account is still further overdrawn than we allow. %s Until it is settled we do no new business. Settle the account, for example by selling goods."/>
         <text name="hw_bankv_vz_dispo_weg" text="Your overdraft facility is cancelled."/>
         <text name="hw_bankv_vz_dispo_kein" text="We will do no new business for now."/>
-        <text name="hw_bankv_vz_3_rate" text="Last warning: %s is open. %s&#10;&#10;Pay by the month change (Bank and Contracts) or return the vehicle there. Otherwise we terminate, collect it and auction it well below value. You keep your last towing vehicle."/>
+        <text name="hw_bankv_vz_3_rate" text="Last warning: %s is open. %s&#10;&#10;Pay by the month change (Office, Money) or return the vehicle there. Otherwise we terminate, collect it and auction it well below value. You keep your last towing vehicle."/>
         <text name="hw_bankv_vz_folge_verwertung" text="Settle it by the month change. Otherwise we auction machines well below value. You keep your last towing vehicle."/>
         <text name="hw_bankv_vz_folge_sperre" text="Please settle it. Until then we do no new business."/>
         <text name="hw_bankv_vz_3_konto" text="Last warning: your account is too far overdrawn. %s&#10;&#10;%s"/>
-        <text name="hw_bankv_vz_4" text="Termination: the contract for %s is terminated, %s is open. We collect the vehicle as soon as it is free and auction it. Whatever is still missing you repay in fixed instalments. From now on we book whatever is on the account and in term deposits against the arrears every month.&#10;&#10;Your way back: pay what is open (Bank and Contracts, at the contract). Small deals are possible again right away; the entry in your file weighs less every month and is gone after two to three years."/>
-        <text name="hw_bankv_vz_5" text="Garnishment: your instalments are still not being paid. We have withheld %s of your income and will do so every month until nothing is open. From three open plan instalments on we also auction a machine.&#10;&#10;Your way back: pay what is open (Bank and Contracts, at the contract). Small deals are possible again right away; the entry in your file weighs less every month and is gone after two to three years."/>
-        <text name="hw_bankv_vz_5_ohne" text="Garnishment: your instalments are still not being paid. From now on we withhold part of your income every month until nothing is open. From three open plan instalments on we also auction a machine.&#10;&#10;Your way back: pay what is open (Bank and Contracts, at the contract). Small deals are possible again right away; the entry in your file weighs less every month and is gone after two to three years."/>
+        <text name="hw_bankv_vz_4" text="Termination: the contract for %s is terminated, %s is open. We collect the vehicle as soon as it is free and auction it. Whatever is still missing you repay in fixed instalments. From now on we book whatever is on the account and in term deposits against the arrears every month.&#10;&#10;Your way back: pay what is open (Office, Money, at the contract). Small deals are possible again right away; the entry in your file weighs less every month and is gone after two to three years."/>
+        <text name="hw_bankv_vz_5" text="Garnishment: your instalments are still not being paid. We have withheld %s of your income and will do so every month until nothing is open. From three open plan instalments on we also auction a machine.&#10;&#10;Your way back: pay what is open (Office, Money, at the contract). Small deals are possible again right away; the entry in your file weighs less every month and is gone after two to three years."/>
+        <text name="hw_bankv_vz_5_ohne" text="Garnishment: your instalments are still not being paid. From now on we withhold part of your income every month until nothing is open. From three open plan instalments on we also auction a machine.&#10;&#10;Your way back: pay what is open (Office, Money, at the contract). Small deals are possible again right away; the entry in your file weighs less every month and is gone after two to three years."/>
         <text name="hw_bankv_vz_verwertung" text="The bank has auctioned %s because your account has been far overdrawn for months. Proceeds: %s, credited to your account. If the account stays overdrawn, another vehicle may follow next month."/>
         <text name="hw_bankv_vz_still" text="The bank collects nothing more: there is no vehicle we may take. From now on we charge no penalty interest on the arrears and the overdraft. New business only once everything is settled. Sell goods, land or buildings."/>
         <text name="hw_bankv_vz_strecken_ok" text="The bank: agreed. For %s the new instalment is %s over about %d months, at a slightly higher rate. Any arrears are included. The fee of %s is added to the remaining debt."/>
@@ -42,7 +42,7 @@
         <text name="hw_bankv_fz_vertrag" text="Financing for %s agreed: %s a month, %d months."/>
         <text name="hw_bankv_fz_vertrag_pause" text="%s: %d months interest only (%s), then %s a month."/>
         <text name="hw_bankv_fz_abbau" text="Hofwirtschaft is being removed. %s was financed: %s charged, %s waived by the bank."/>
-        <text name="hw_bankv_fz_abbau_kurz" text="Farm Management is removed: financing %s settled with %s."/>
+        <text name="hw_bankv_fz_abbau_kurz" text="Farm Economy is removed: financing %s settled with %s."/>
         <text name="hw_bankv_fz_z_plan_fz" text="Remaining debt in fixed instalments, the vehicle stays on the farm"/>
         <text name="hw_bankv_recht_verkauf" text="Returning a vehicle needs the right to sell vehicles on this farm. The farm manager can grant it."/>
         <text name="hw_bankv_aus_geld" text="There is not enough money on the account for this."/>
@@ -101,8 +101,8 @@
         <text name="hw_bankv_hk_nur_leiter" text="Only the farm manager can take out a farm loan."/>
         <text name="hw_bankv_hk_fehler" text="Something went wrong at the bank – it is not your fault. Nothing was booked."/>
         <text name="hw_bankv_hk_bank_voll" text="The bank does not have enough funds for this amount right now. Try a smaller amount or ask again later."/>
-        <text name="hw_bankv_hk_antwort_zusage" text="The bank: %s&#10;&#10;Our offer: %s over %d years, interest %s %% a year, instalment %s a month, one-off fee %s.&#10;&#10;Accept it under Bank and Contracts at the farm loans. It is valid until the next month change.%s"/>
-        <text name="hw_bankv_hk_antwort_gegen" text="Not as requested. We offer you: %s over %d years, interest %s %% a year, instalment %s a month, one-off fee %s.&#10;&#10;Accept it under Bank and Contracts at the farm loans. It is valid until the next month change.%s"/>
+        <text name="hw_bankv_hk_antwort_zusage" text="The bank: %s&#10;&#10;Our offer: %s over %d years, interest %s %% a year, instalment %s a month, one-off fee %s.&#10;&#10;Accept it under Office, Money at the farm loans. It is valid until the next month change.%s"/>
+        <text name="hw_bankv_hk_antwort_gegen" text="Not as requested. We offer you: %s over %d years, interest %s %% a year, instalment %s a month, one-off fee %s.&#10;&#10;Accept it under Office, Money at the farm loans. It is valid until the next month change.%s"/>
         <text name="hw_bankv_hk_antwort_nein" text="The bank declines the farm loan.&#10;&#10;%s"/>
         <text name="hw_bankv_hk_kein_angebot" text="There is no offer from the bank any more. Offers are valid until the month change."/>
         <text name="hw_bankv_hk_f_geaendert" text="Something on your farm has changed since the offer. Nothing was paid out. Please apply again."/>
@@ -115,18 +115,18 @@
         <text name="hw_bankv_hk_abbezahlt" text="Your farm loan of %s is paid off."/>
         <text name="hw_bankv_hk_linie_ok" text="%s repaid to the credit line. Still drawn: %s."/>
         <text name="hw_bankv_hk_linie_zu" text="The credit line is closed."/>
-        <text name="hw_bankv_hk_linie_gesperrt" text="Old credit lines can no longer be drawn. Repay and close them under Bank and Contracts at the farm loans."/>
+        <text name="hw_bankv_hk_linie_gesperrt" text="Old credit lines can no longer be drawn. Repay and close them under Office, Money at the farm loans."/>
         <text name="hw_bankv_hk_linie_gesperrt_kurz" text="No more drawing from the old credit line."/>
-        <text name="hw_bankv_hk_bc_hinweis" text="Apply for new loans in Hofwirtschaft now: menu Hofwirtschaft, Bank and Contracts, Farm loans."/>
+        <text name="hw_bankv_hk_bc_hinweis" text="Apply for new loans in the office now: Office, Money, Farm loans."/>
         <text name="hw_bankv_post_zusage" text="Financing for %s approved: instalment %s per month, %d months, interest %s %% per year."/>
         <text name="hw_bankv_post_zusage_pause" text="Financing for %s approved: %d months interest only (%s per month), then instalment %s for %d months, interest %s %% per year. The term is extended by the months without repayment."/>
         <text name="hw_bankv_vz_dispo_plan" text="Overdraft cancelled: you repay the %s used in instalments of %s a month."/>
         <text name="hw_bankv_vz_folge_raten" text="Pay the instalments on time and there is nothing else to do."/>
-        <text name="hw_bankv_vz_4_plan" text="Termination: the instalments of your instalment plan are still open. From now on we book whatever is on the account and in term deposits against the arrears every month, and we withhold part of your income. From three open instalments on we also auction a machine.&#10;&#10;Your way back: pay what is open (Bank and Contracts, at the contract). Small deals are possible again right away; the entry in your file weighs less every month and is gone after two to three years."/>
+        <text name="hw_bankv_vz_4_plan" text="Termination: the instalments of your instalment plan are still open. From now on we book whatever is on the account and in term deposits against the arrears every month, and we withhold part of your income. From three open instalments on we also auction a machine.&#10;&#10;Your way back: pay what is open (Office, Money, at the contract). Small deals are possible again right away; the entry in your file weighs less every month and is gone after two to three years."/>
         <text name="hw_bankv_vz_4_konto" text="Termination: your account is still further overdrawn than we tolerate. We now take the money from your farm: by auction or, if every machine would be far too big for that, as an instalment plan.&#10;&#10;Your way back: settle the account. Small deals are possible again right away; the entry in your file weighs less every month and is gone after two to three years."/>
         <text name="hw_bankv_vz_verwertung_plan" text="The bank has auctioned %s because instalments of your instalment plan are open. Proceeds: %s, of which %s for the open instalments, the rest is on your account. Pay the next instalments on time and that is it."/>
         <text name="hw_bankv_vz_luecke" text="Your account is too far overdrawn, but every machine would be worth far more than the gap. So we auction nothing and cover %s for you instead. You repay it in fixed instalments of %s a month."/>
-        <text name="hw_bankv_s_luecke" text="The bank turns the overdraft into an instalment plan (bank mail)"/>
+        <text name="hw_bankv_s_luecke" text="The bank turns the overdraft into an instalment plan (mail)"/>
         <text name="hw_bankv_plan_dispo" text="Overdraft settlement"/>
         <text name="hw_bankv_plan_konto" text="Account settlement"/>
         <text name="hw_bankv_ueberweisen_mahnung" text="The bank has sent you a dunning notice. Until everything is settled, no money goes to other farms."/>

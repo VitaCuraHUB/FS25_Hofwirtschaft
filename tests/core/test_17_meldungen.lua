@@ -27,7 +27,7 @@ local function args(p) return HW.codec.decode(p.event.argText) end
 setup({ extra = {
     onMonth = function(ctx, monat)
         HW.money.book(1, -300, "probe_kosten"); HW.money.book(1, -200, "probe_kosten")
-        HW.notify(1, "sammel", "hw_core_einfuehrung", { monat = 27 }, "hw_core_tab_bank")
+        HW.notify(1, "sammel", "hw_core_einfuehrung", { monat = 27 }, "hw_core_tab_geld")
         HW.sammel(1, "hw_x_leih_zurueck")
         HW.notify(1, "still", "hw_x_still", 1)
     end,

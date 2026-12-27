@@ -257,8 +257,14 @@ function T.lohntAb(stufe)
 end
 
 -- Erklaertext der Auswahl im Hofmanagement (laeuft auf dem Spieler-PC, Werte aus den Server-Einstellungen)
-function T.planText()
-    return { key = "hw_amt_plan_berater_text", A.cfg("S9", "rabattProzent", 5), { geld = T.lohntAb("ja") or 0 },
+function T.planText(farmId)
+    -- ehrlich: solange Verluste verrechnet werden und keine Steuer anfaellt, spart der Berater nichts
+    local key = "hw_amt_plan_berater_text"
+    local ts = T.system()
+    local verlust = ts ~= nil and farmId ~= nil and (ts.lossRollover or {})[farmId] or 0
+    local bisher = verlust > 0 and T.steuerBisher(farmId) or nil
+    if bisher ~= nil and bisher <= 0 then key = "hw_amt_plan_berater_text_null" end
+    return { key = key, A.cfg("S9", "rabattProzent", 5), { geld = T.lohntAb("ja") or 0 },
         A.cfg("S9", "kanzleiRabatt", 10), { geld = T.lohntAb("kanzlei") or 0 } }
 end
 

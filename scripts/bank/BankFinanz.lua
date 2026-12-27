@@ -887,5 +887,5 @@ function F.register()
     })
     HW.vehicles.setSellCheck(B.ID, F.verkaufErlaubt)
     HW.vehicles.setSellConfirm(B.ID, F.verkaufFenster)
-    HW.menu.registerSection(B.ID, { key = "bank:finanzierungen", reiter = "bank", titel = "hw_bank_fin_titel", gruppe = "hw_core_g_leihen", reihenfolge = 60, rows = F.zeilen })
+    HW.menu.registerSection(B.ID, { key = "bank:finanzierungen", reiter = "geld", titel = "hw_bank_fin_titel", gruppe = "hw_core_g_leihen", reihenfolge = 60, rows = F.zeilen })
 end

@@ -101,7 +101,7 @@ end
 function M.register()
     HW.menu.registerSection("btr", { reiter = "uebersicht", titel = "hw_btr_titel_lohn", key = "btr:lohn",
         gruppe = "hw_btr_g_laufend", rows = M.uebersichtRows })
-    HW.menu.registerSection("btr", { reiter = "bank", key = "btr:vertraege", rows = M.bankRows,
+    HW.menu.registerSection("btr", { reiter = "geld", key = "btr:vertraege", rows = M.bankRows,
         titel = function() return HW.settings.isOn("V3") and "hw_btr_titel_vertraege" or "hw_btr_titel_versicherung" end })
     HW.menu.registerSection("btr", { reiter = "jahr", titel = "hw_btr_titel_wirtschaft", key = "btr:wirtschaft",
         gruppe = "hw_amt_g_berichte", rows = M.jahrRows })

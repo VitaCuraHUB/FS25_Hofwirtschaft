@@ -5,7 +5,7 @@
         <text name="hw_rl_r2_desc" text="Only a limited amount of mineral fertiliser may be applied per hectare of arable land each year. Manure, slurry, digestate, lime and pesticides do not count. To stay below: fewer applications or more manure and slurry. The table warns you before it gets tight."/>
         <text name="hw_rl_r2_report" text="Mineral fertiliser of the last 12 months against the limit for your fields."/>
         <text name="hw_rl_r3_name" text="Minimum Crop Diversity"/>
-        <text name="hw_rl_r3_desc" text="From a certain arable area on you should grow several crops, and none may cover most of the land. Grass, meadow, alfalfa, clover, grapes and olives do not count; with lots of grassland the rule does not apply. The first breach only costs points."/>
+        <text name="hw_rl_r3_desc" text="From a certain arable area on you should grow several crops, and none may cover most of the land. Grass, meadow, alfalfa, clover, grapes and olives do not count; with lots of grassland the rule does not apply. The first breach only hurts your standing with the authority."/>
         <text name="hw_rl_r3_report" text="Crop types and largest area share over the last 12 months."/>
         <text name="hw_rl_r4_name" text="Winter Ground Cover"/>
         <text name="hw_rl_r4_desc" text="In late autumn only a small part of your arable land should be bare. Grassland (also freshly mown), winter cereals, rape and oilseed radish count as cover. You get a warning with the affected fields beforehand."/>
@@ -28,7 +28,7 @@
         <text name="hw_rl_stand_keiner" text="nothing to count"/>
         <text name="hw_rl_droht_nichts" text="nothing"/>
         <text name="hw_rl_droht_euro" text="%s"/>
-        <text name="hw_rl_droht_punkte" text="%s points"/>
+        <text name="hw_rl_droht_punkte" text="worse standing with the authority"/>
         <text name="hw_rl_naechste_keine" text="not scheduled yet"/>
         <text name="hw_rl_naechste_jetzt" text="this month (%s)"/>
         <text name="hw_rl_naechste_eins" text="next month (%s)"/>
@@ -60,7 +60,7 @@
         <text name="hw_rl_stand_mist" text="%s l of manure, %s l allowed"/>
         <text name="hw_rl_stand_wald" text="Trees planted: %s, felled: %s"/>
         <text name="hw_rl_hilfe_titel" text="How to do it"/>
-        <text name="hw_rl_hilfe_verweis" text="How to replant: Farm economy, My farm, this rule."/>
+        <text name="hw_rl_hilfe_verweis" text="How to replant: Office, Authority, this rule."/>
         <text name="hw_rl_hilfe_wald_1" text="Only the number counts: for every tree you fell on your own land you plant a new one. A small sapling counts as much as a big tree from the build menu. You can also buy a separate piece of land and plant only there."/>
         <text name="hw_rl_hilfe_wald_2" text="Buy saplings: in the shop with the pallets, forestry. A small pallet holds 20, that is much cheaper than trees from the build menu."/>
         <text name="hw_rl_hilfe_wald_3" text="Get a tree planter: for example the Damcon PL-75 (120 hp and up). For a few trees it pays to just lease it."/>
@@ -71,7 +71,7 @@
         <text name="hw_rl_stand_r4" text="%s %% bare (allowed %s %%), %s ha without cover"/>
         <text name="hw_rl_stand_r4_ruhe" text="Only checked in autumn (from month %s)."/>
         <text name="hw_rl_stand_r6" text="Too damaged: %s of %s due for inspection (from %s %%)"/>
-        <text name="hw_rl_rep_punkte" text="Points"/>
+        <text name="hw_rl_rep_punkte" text="Standing with the authority"/>
         <text name="hw_rl_rep_hinweis" text="Notice"/>
         <text name="hw_rl_rep_bussgeld" text="Fine"/>
         <text name="hw_rl_rep_verwarnung" text="Warning"/>
@@ -99,15 +99,15 @@
         <text name="hw_rl_rep_r6_bestanden_text" text="passed, all machines in order"/>
         <text name="hw_rl_und_weitere" text="and %s more"/>
         <text name="hw_rl_n_einstieg_tiere" text="You keep animals now: rules no. %s apply fully from %s."/>
-        <text name="hw_rl_n_thema_tiere" text="You keep animals now. What counts: %s. In full from %s, more under My farm."/>
+        <text name="hw_rl_n_thema_tiere" text="You keep animals now. What counts: %s. In full from %s, more under Office, Authority."/>
         <text name="hw_rl_n_einstieg_mist" text="There is manure on your farm now: rule no. %s applies fully from %s."/>
-        <text name="hw_rl_n_thema_mist" text="There is manure on your farm now. What counts: %s. In full from %s, more under My farm."/>
+        <text name="hw_rl_n_thema_mist" text="Manure on your farm now. What counts: %s. In full from %s, more under Office, Authority."/>
         <text name="hw_rl_n_einstieg_acker" text="You farm arable land now: rules no. %s apply fully from %s."/>
-        <text name="hw_rl_n_thema_acker" text="You farm arable land now. What counts: %s. In full from %s, more under My farm."/>
+        <text name="hw_rl_n_thema_acker" text="You farm arable land now. What counts: %s. In full from %s, more under Office, Authority."/>
         <text name="hw_rl_n_einstieg_wald" text="You work forest now: rule no. %s applies fully from %s."/>
-        <text name="hw_rl_n_thema_wald" text="You work forest now. What counts: %s. In full from %s, more under My farm."/>
+        <text name="hw_rl_n_thema_wald" text="You work forest now. What counts: %s. In full from %s, more under Office, Authority."/>
         <text name="hw_rl_n_einstieg_maschinen" text="Your machines now fall under the inspection: rule no. %s applies fully from %s."/>
-        <text name="hw_rl_n_thema_maschinen" text="Your machines now need checking: %s. In full from %s, more under My farm."/>
+        <text name="hw_rl_n_thema_maschinen" text="Your machines now need checking: %s. In full from %s, more under Office, Authority."/>
         <text name="hw_rl_n_r2_achtung" text="Fertiliser limit: %s percent of the allowed mineral fertiliser used."/>
         <text name="hw_rl_n_r4_vor" text="Winter cover warning: still bare: %s, deadline %s (field number %s)."/>
         <text name="hw_rl_n_r6_vor" text="Inspection warning: %s damaged too heavily, repair by %s (%s)."/>

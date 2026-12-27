@@ -186,6 +186,7 @@ function A:update(dt)
     HW.net.update(dt)
     HW.monthRun.update(dt)
     HW.offen.update(dt)
+    HW.heute.update(dt)
     if HW.vehicles.update ~= nil then HW.vehicles.update(dt) end
     -- einmal je Minute (echte Zeit) duerfen Module auf dem Server etwas nachziehen: Callback onMinute()
     if HW.isServer() and HW.state() == "normal" then

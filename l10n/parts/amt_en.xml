@@ -26,7 +26,7 @@
         <text name="hw_amt_nw_verwarnung" text="no open warnings or dunning notices"/>
         <text name="hw_amt_nw_eigenanteil" text="own share covered"/>
         <text name="hw_amt_nw_flaeche" text="minimum field area"/>
-        <text name="hw_amt_grund_verwarnung" text="Open warnings with the office: %s. Fix the violations (Farm economy, My farm, at the rule), then you can apply again."/>
+        <text name="hw_amt_grund_verwarnung" text="Open warnings with the office: %s. Fix the violations (Office, Authority, at the rule), then you can apply again."/>
         <text name="hw_amt_grund_mahnung" text="The bank is dunning you (level %s). Bring the account back into the black, then apply again."/>
         <text name="hw_amt_grund_verwarnung_mahnung" text="Open warnings: %s, and the bank is reminding you (level %s). Fix the violations and settle the account."/>
         <text name="hw_amt_grund_eigenanteil" text="Own share not covered: account and credit are not enough for the %s you have to pay yourself. Save money, sell goods or choose a cheaper building."/>
@@ -75,7 +75,7 @@
         <text name="hw_amt_r_stand_flaeche" text="Own field area: %s of %s ha"/>
         <text name="hw_amt_r_berater_an" text="Tax adviser: hired - %s %% less tax in the statement"/>
         <text name="hw_amt_r_berater_aus" text="No tax adviser (no disadvantage)"/>
-        <text name="hw_amt_r_berater_info" text="Chosen in Farm Management. A change applies from January."/>
+        <text name="hw_amt_r_berater_info" text="Chosen here at the entry Tax adviser. A change applies from January."/>
         <text name="hw_amt_r_vz_befreit" text="Advance payments: exempt (last tax below %s)"/>
         <text name="hw_amt_r_vz_rate" text="Advance payment per quarter (%s %% of the last tax)"/>
         <text name="hw_amt_r_vz_bisher" text="Already prepaid this tax year"/>
@@ -84,7 +84,7 @@
         <text name="hw_amt_r_vz_info" text="Due dates: May, August, November, February. Offset against the statement in September."/>
         <text name="hw_amt_r_sept_zahlen" text="Still to pay after advance payments (charged in %s)"/>
         <text name="hw_amt_r_sept_erstattung" text="Refund when settled in %s"/>
-        <text name="hw_amt_r_prognose_ohne" text="With a tax adviser you see a forecast of your taxes and your average monthly profit here. You choose one in Farm Management; they start in January."/>
+        <text name="hw_amt_r_prognose_ohne" text="With a tax adviser you see a forecast of your taxes and your average monthly profit here. You choose one here at the entry Tax adviser; they start in January."/>
         <text name="hw_amt_r_prognose_bestellt" text="Your tax adviser is hired. They start in January – the fee is debited then, and from then on the forecast of your tax is shown here too. A first estimate is available right now:"/>
         <text name="hw_amt_r_prognose_keine" text="No figures for a forecast yet."/>
         <text name="hw_amt_r_prognose_bisher" text="Tax due so far (since April, %s)"/>
@@ -210,7 +210,7 @@
         <text name="hw_amt_teil_abzug" text="count against you"/>
         <text name="hw_amt_teil_keine" text="none"/>
         <text name="hw_amt_dlg_pflicht" text="Note: your account does not meet the requirement today. %s must come from account and credit."/>
-        <text name="hw_amt_dlg_gestellt" text="Application sent. You can follow it under the building grants."/>
+        <text name="hw_amt_dlg_gestellt" text="Application sent. You can follow it in the Office under Funding."/>
         <text name="hw_amt_dlg_laeuft" text="An application is already running (%s). A new one is possible once it has been rejected, has expired or has been built."/>
         <text name="hw_amt_r_mindest" text="Halls, silos, stables, factories, houses and selling points are funded from"/>
         <text name="hw_amt_r_wo" text="Apply: in the construction menu, choose the building and press the grant button. Only one grant after another."/>
@@ -221,5 +221,6 @@
         <text name="hw_amt_r_st_bescheid_bezahlt" text="Last assessment, settled"/>
         <text name="hw_amt_r_st_bescheid_offen" text="Last assessment, collected in September"/>
         <text name="hw_amt_r_st_termine" text="Assessment in %s, collected in %s."/>
+        <text name="hw_amt_plan_berater_text_null" text="A tax adviser lowers your tax bill and shows you a forecast.&#10;Adviser: %s %% less tax, worth it from about %s tax per year.&#10;Firm: %s %% less tax, worth it from about %s tax per year.&#10;Right now it saves you no tax: you are still offsetting losses."/>
     </texts>
 </l10n>

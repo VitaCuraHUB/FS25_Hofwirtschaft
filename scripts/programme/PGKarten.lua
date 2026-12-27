@@ -287,7 +287,7 @@ local function angebotKarte(farmId, a)
     local pfad = pfadVon(scheme)
     local karte = { id = tostring(scheme.id), reiter = "angebot", sorte = sorte, revier = revierVon(scheme, prog),
         von = absender(sorte, scheme, prog, pfad), titel = titelVon(scheme, prog), bild = pfad, status = "neu", knoepfe = {},
-        farmId = farmId }
+        farmId = farmId, kultur = prog ~= nil and prog.art == "kultur" or nil }
     mitBildern(karte, geraeteVon(scheme))
     local frage, mitMaschine = angebotTexte(karte, scheme, prog)
     karte.farmId = nil
@@ -423,7 +423,7 @@ local function leihKarte(e)
     local name = geraeteName(scheme, bilder, titelVon(scheme, prog))
     local karte = { id = tostring(scheme.id), reiter = "laeuft", sorte = sorte, revier = revierVon(scheme, prog),
         von = absender(sorte, scheme, prog, pfad), titel = titelVon(scheme, prog), bild = pfad,
-        status = laeuftStatus(ende, e.geschafft == true), knoepfe = {} }
+        status = laeuftStatus(ende, e.geschafft == true), knoepfe = {}, kultur = prog ~= nil and prog.art == "kultur" or nil }
     mitBildern(karte, bilder)
     if kultur and name ~= "" then karte.titel = T("hw_pgs_titel_kultur", name) end
     karte.bekommst = T("hw_pgs_bek_leih", name)
@@ -565,7 +565,7 @@ local function programmKarte(farmId, scheme, prog)
     local ende = zahl(p.endMonth)
     local karte = { id = tostring(scheme.id), reiter = "laeuft", sorte = sorte, revier = revierVon(scheme, prog),
         von = absender(sorte, scheme, prog, pfad), titel = titelVon(scheme, prog),
-        bild = sorte ~= "geld" and pfad or nil, status = "laeuft", knoepfe = {}, farmId = farmId }
+        bild = sorte ~= "geld" and pfad or nil, status = "laeuft", knoepfe = {}, farmId = farmId, kultur = prog ~= nil and prog.art == "kultur" or nil }
     local art = prog ~= nil and prog.art or nil
     if art ~= "kultur" or p.mit == "1" then mitBildern(karte, geraeteVon(scheme)) end
     if art == "test" or art == "auflage" then

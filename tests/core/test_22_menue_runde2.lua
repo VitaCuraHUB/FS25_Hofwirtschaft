@@ -37,12 +37,12 @@ for _, s in ipairs(HW.menu.collect(1)) do if s.key == "p:titel" then gefunden = 
 T.eq(gefunden, "Versicherung", "Titel vom Server je Hof")
 
 -- C8: Wahlseite mit Preis je Moeglichkeit
-HW.plan.register("probe", { key = "preise", titel = "hw_core_tab_bank", optionen = { "keine", "voll" }, start = "keine",
+HW.plan.register("probe", { key = "preise", titel = "hw_core_tab_geld", optionen = { "keine", "voll" }, start = "keine",
     wertTitel = "hw_core_tab_jahr", optionWert = function(f, o) return { geld = o == "voll" and 900 or 0 } end,
     zeilen = function() return { { "Selbstbehalt", { geld = 500 } } } end })
 HW.menu.client[1] = HW.codec.decode(HW.menu.encode(1))
 local e
-for _, x in ipairs(HW.menu.entries(1, "jahr", false)) do if x.titel == HW.menu.text("hw_core_tab_bank") then e = x end end
+for _, x in ipairs(HW.menu.entries(1, "jahr", false)) do if x.titel == HW.menu.text("hw_core_tab_geld") then e = x end end
 T.eq(e.rows[1].c3, HW.menu.text("hw_core_tab_jahr"), "Spaltenkopf")
 T.eq(e.rows[3].c3, HW.menu.geld(900), "Preis rechts"); T.eq(e.rows[2].c2, "gewählt", "Marke bleibt")
 T.eq(e.rows[4].c1, "Selbstbehalt", "Tabelle unter der Wahl")
@@ -96,8 +96,8 @@ end
 -- "Was steht an?": erst die Buchungen mit Summe, darunter die reinen Termine
 start()
 HW.due.add("probe", function() local n = HW.month() + 1
-    return { { monat = n, text = "hw_core_tab_hof", betrag = 0 }, { monat = n, text = "hw_core_tab_jahr", betrag = -100 },
-        { monat = n, text = "hw_core_tab_bank", betrag = -50 } } end)
+    return { { monat = n, text = "hw_core_tab_amt", betrag = 0 }, { monat = n, text = "hw_core_tab_jahr", betrag = -100 },
+        { monat = n, text = "hw_core_tab_geld", betrag = -50 } } end)
 HW.menu.client[1] = HW.codec.decode(HW.menu.encode(1))
 local folge = {}
 for _, x in ipairs(HW.menu.entries(1, "uebersicht", false)) do
@@ -105,5 +105,5 @@ for _, x in ipairs(HW.menu.entries(1, "uebersicht", false)) do
         for _, r in ipairs(x.rows) do if r.betrag then folge[#folge + 1] = r.c1 end end
     end
 end
-T.eq(table.concat(folge, "|"), table.concat({ HW.menu.text("hw_core_tab_jahr"), HW.menu.text("hw_core_tab_bank"),
-    HW.menu.text("hw_core_due_summe"), HW.menu.text("hw_core_tab_hof") }, "|"), "Buchungen, Summe, Termine")
+T.eq(table.concat(folge, "|"), table.concat({ HW.menu.text("hw_core_tab_jahr"), HW.menu.text("hw_core_tab_geld"),
+    HW.menu.text("hw_core_due_summe"), HW.menu.text("hw_core_tab_amt") }, "|"), "Buchungen, Summe, Termine")

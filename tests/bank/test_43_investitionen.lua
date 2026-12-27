@@ -63,7 +63,7 @@ for _, s in ipairs(HW.menu.get(1).sections) do
     if s.key == "bank:schaut" then sek = s end
 end
 T.ok(sek ~= nil, "Abschnitt kommt an")
-T.eq(sek.reiter, "bank", "auf der Bankseite")
+T.eq(sek.reiter, "jahr", "im Reiter Jahr")
 for _, r in ipairs(sek.rows) do T.ok(g_i18n.texts["FS25_Hofwirtschaft"][r.text] ~= nil, "Text vorhanden: " .. r.text) end
 T.eq(sek.rows[1].w.geld, 5000, "Umsatz"); T.eq(sek.rows[2].w.geld, 5000, "Landkauf zaehlt nicht als Verlust")
 

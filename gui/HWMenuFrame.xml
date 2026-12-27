@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8" standalone="no" ?>
-<!-- Seite "Hofwirtschaft" im Spielmenue. Aufbau wie die Seiten des Grundspiels mit Unterkategorien:
+<!-- Seite "Buero" (Geld und Amt) im Spielmenue. Aufbau wie die Seiten des Grundspiels mit Unterkategorien:
      Kopf mit Titel und Kontostand, Reiterleiste mit Pfeilen, links eine Liste, rechts das Detailfeld.
      Jede Liste hat mehrere Zellenarten (ListItem name="..."); welche gilt, sagt HWMenuFrame.lua. -->
 <GUI name="hwMenuFrame">
     <GuiElement profile="baseReference">
         <GuiElement profile="fs25_menuContainer">
             <GuiElement profile="fs25_menuHeaderPanel">
-                <Text profile="fs25_menuHeaderTitle" id="hwHeaderText" text="Hofwirtschaft"/>
+                <Text profile="fs25_menuHeaderTitle" id="hwHeaderText" text="$l10n_hw_core_buero_titel"/>
                 <RoundCorner profile="fs25_shopMoneyBoxBg" id="shopMoneyBoxBg"/>
                 <BoxLayout profile="fs25_shopMoneyBox" id="shopMoneyBox">
                     <Text profile="fs25_shopBalance" text="$l10n_ui_balance:"/>
@@ -18,24 +18,30 @@
                 <Button profile="fs25_subCategorySelectorTabbedTab" id="subCategoryTabs[1]" text="$l10n_hw_core_tab_uebersicht" onClick="onClickTab1">
                     <ThreePartBitmap profile="fs25_subCategorySelectorTabbedTabBg" name="background"/>
                 </Button>
-                <Button profile="fs25_subCategorySelectorTabbedTab" id="subCategoryTabs[2]" text="$l10n_hw_bank_gr_titel" onClick="onClickTab2">
+                <Button profile="fs25_subCategorySelectorTabbedTab" id="subCategoryTabs[2]" text="$l10n_hw_core_tab_geld" onClick="onClickTab2">
                     <ThreePartBitmap profile="fs25_subCategorySelectorTabbedTabBg" name="background"/>
                 </Button>
-                <Button profile="fs25_subCategorySelectorTabbedTab" id="subCategoryTabs[3]" text="$l10n_hw_core_tab_hof" onClick="onClickTab3">
+                <Button profile="fs25_subCategorySelectorTabbedTab" id="subCategoryTabs[3]" text="$l10n_hw_bank_gr_titel" onClick="onClickTab3">
                     <ThreePartBitmap profile="fs25_subCategorySelectorTabbedTabBg" name="background"/>
                 </Button>
-                <Button profile="fs25_subCategorySelectorTabbedTab" id="subCategoryTabs[4]" text="$l10n_hw_core_tab_bank" onClick="onClickTab4">
+                <Button profile="fs25_subCategorySelectorTabbedTab" id="subCategoryTabs[4]" text="$l10n_hw_core_tab_foerder" onClick="onClickTab4">
                     <ThreePartBitmap profile="fs25_subCategorySelectorTabbedTabBg" name="background"/>
                 </Button>
-                <Button profile="fs25_subCategorySelectorTabbedTab" id="subCategoryTabs[5]" text="$l10n_hw_core_tab_jahr" onClick="onClickTab5">
+                <Button profile="fs25_subCategorySelectorTabbedTab" id="subCategoryTabs[5]" text="$l10n_hw_core_tab_amt" onClick="onClickTab5">
                     <ThreePartBitmap profile="fs25_subCategorySelectorTabbedTabBg" name="background"/>
                 </Button>
-                <Button profile="fs25_subCategorySelectorTabbedTab" id="subCategoryTabs[6]" text="$l10n_hw_core_tab_admin" onClick="onClickTab6">
+                <Button profile="fs25_subCategorySelectorTabbedTab" id="subCategoryTabs[6]" text="$l10n_hw_core_tab_jahr" onClick="onClickTab6">
+                    <ThreePartBitmap profile="fs25_subCategorySelectorTabbedTabBg" name="background"/>
+                </Button>
+                <Button profile="fs25_subCategorySelectorTabbedTab" id="subCategoryTabs[7]" text="$l10n_hw_core_tab_admin" onClick="onClickTab7">
                     <ThreePartBitmap profile="fs25_subCategorySelectorTabbedTabBg" name="background"/>
                 </Button>
             </BoxLayout>
             <ThreePartBitmap profile="fs25_lineSeparatorTopHighlighted" position="0px -57px"/>
             <MultiTextOption profile="fs25_subCategorySelectorTabbed" id="subCategoryPaging" position="0px -10px" onClick="updateSubCategoryPages"/>
+
+            <!-- Reiter Foerderung: hier laedt PGSeite.lua die Kartenliste aus HWKarten.xml hinein -->
+            <GuiElement profile="fs25_subCategorySelectorTabbedContainer" id="hwKartenBox" visible="false"/>
 
             <GuiElement profile="fs25_subCategorySelectorTabbedContainer" id="hwPage">
                 <!-- links: Eintraege in Gruppen -->

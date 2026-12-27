@@ -87,7 +87,7 @@
         <text name="hw_pgs_ende_waise" text="Once you give it back it is collected"/>
         <text name="hw_pgs_frage_testen" text="Borrow %s for %s? The machine is at the dealer right away."/>
         <text name="hw_pgs_frage_aufgabe" text="Borrow %s for %s? Task: %s. See the card for what happens at the end."/>
-        <text name="hw_pgs_frage_kultur" text="Join in growing %s? Choose the loan machine under farm planning."/>
+        <text name="hw_pgs_frage_kultur" text="Join in growing %s? Choose the loan machine on the card."/>
         <text name="hw_pgs_frage_geld" text="Accept the support &quot;%s&quot;?"/>
         <text name="hw_pgs_frage_beenden" text="End &quot;%s&quot;? There will be no more money from it."/>
         <text name="hw_pgs_frage_kaufen" text="Buy %s for %s?"/>
@@ -97,10 +97,10 @@
         <text name="hw_pgs_frage_zurueck_gebuehr" text="Give back %s? The task is still open, so a loan fee applies."/>
         <text name="hw_pgs_frage_zurueck_aufgabe" text="Give back %s? There is no bonus then. It costs nothing."/>
         <text name="hw_pgs_frage_waise" text="Give back %s? The machine is collected, this cannot be undone."/>
-        <text name="hw_pgs_msg_weg" text="This is out of date. Have another look at the Funding page."/>
+        <text name="hw_pgs_msg_weg" text="This is out of date. Have another look under Office, Funding."/>
         <text name="hw_pgs_msg_nicht" text="This is not possible right now."/>
-        <text name="hw_pgs_ort_laeuft" text="Funding, Running"/>
-        <text name="hw_pgs_ort_zuschuss" text="Funding, Grants"/>
+        <text name="hw_pgs_ort_laeuft" text="Office, Funding"/>
+        <text name="hw_pgs_ort_zuschuss" text="Office, Funding"/>
         <text name="hw_pgs_rt1_bek" text="Money per hectare of meadow"/>
         <text name="hw_pgs_rt1_tust" text="Leave the meadows standing in spring"/>
         <text name="hw_pgs_rt1_bis" text="August"/>
@@ -143,7 +143,7 @@
         <text name="hw_pgs_rt10_ende" text="Paid in December"/>
         <text name="hw_pgs_titel_kultur" text="Crop of the year: %s"/>
         <text name="hw_pgs_balken_monate" text="%s of %s months good"/>
-        <text name="hw_pgs_bek_kultur_ohne_wahl" text="Money per hectare, without machine (chosen in farm management)"/>
+        <text name="hw_pgs_bek_kultur_ohne_wahl" text="Money per hectare, without machine (as chosen)"/>
         <text name="hw_pgs_bek_kultur_da" text="Loan machine %s and %s per ha in December"/>
         <text name="hw_pgs_ende_laedt" text="The machine is being delivered"/>
         <text name="hw_pgs_ende_geschafft_praemie" text="Done! %s bonus at the end. Buy for %s"/>
@@ -165,5 +165,22 @@
         <text name="hw_pgs_frage_zurueck_kultur" text="Give back %s? You stay signed up, the bonus stays."/>
         <text name="hw_pgs_frage_zurueck_rt" text="Give back %s? This also ends the support “%s”."/>
         <text name="hw_pgs_grund_flaeche" text="Not possible for you yet: needs %s ha, you have %s ha."/>
+        <text name="hw_pgs_kopf_laeuft" text="RUNNING"/>
+        <text name="hw_pgs_kopf_angebot" text="OFFERS"/>
+        <text name="hw_pgs_kopf_zuschuss" text="GRANTS"/>
+        <text name="hw_pgs_leer_buero" text="Nothing here right now. New offers arrive with the new month."/>
+        <text name="hw_pgs_btn_maschine" text="Choose loan machine"/>
+        <text name="hw_pgs_btn_regeln" text="Rules and status"/>
+        <text name="hw_pgs_k_kultur_titel" text="Crop of the year"/>
+        <text name="hw_pgs_k_kultur_von" text="Authority"/>
+        <text name="hw_pgs_k_kultur_bekommst" text="Your choice: %s"/>
+        <text name="hw_pgs_k_kultur_tust" text="Choose with or without a loan machine"/>
+        <text name="hw_pgs_k_kultur_bis" text="Applies until you change it"/>
+        <text name="hw_pgs_k_kultur_ende" text="The crop of the year shows up here as an offer"/>
+        <text name="hw_pgs_k_bau_von" text="Authority"/>
+        <text name="hw_pgs_k_bau_bekommst" text="A grant for buildings"/>
+        <text name="hw_pgs_k_bau_tust" text="Apply in the construction menu"/>
+        <text name="hw_pgs_k_bau_bis" text="See the rules"/>
+        <text name="hw_pgs_k_bau_ende" text="See the rules"/>
     </texts>
 </l10n>

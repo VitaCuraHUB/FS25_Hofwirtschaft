@@ -6,7 +6,7 @@
         <text name="hw_core_konsole" text="%s"/>
         <text name="hw_core_schutz" text="Hofwirtschaft läuft nur mit Schutzschicht: %s"/>
         <text name="hw_core_einfuehrung" text="Ab Monat %s gilt: %s"/>
-        <text name="hw_core_einfuehrung_kurz" text="Neu ab %s. Näheres unter Hofwirtschaft."/>
+        <text name="hw_core_einfuehrung_kurz" text="Neu ab %s. Näheres im Büro."/>
         <text name="hw_core_abgebaut" text="Hofwirtschaft ist abgebaut (%s)"/>
         <text name="hw_core_monat" text="%s, Jahr %d"/>
         <text name="hw_core_ja" text="ja"/>
@@ -19,9 +19,7 @@
         <text name="hw_core_leer" text="Hier gibt es noch nichts."/>
         <text name="hw_core_rueckfrage" text="%s&#10;&#10;Wirklich ausführen?"/>
         <text name="hw_core_tab_uebersicht" text="Übersicht"/>
-        <text name="hw_core_tab_hof" text="Mein Hof"/>
-        <text name="hw_core_tab_bank" text="Bank und Verträge"/>
-        <text name="hw_core_tab_jahr" text="Hofmanagement"/>
+        <text name="hw_core_tab_jahr" text="Jahr"/>
         <text name="hw_core_tab_admin" text="Verwaltung"/>
         <text name="hw_core_btn_ausfuehren" text="Ausführen"/>
         <text name="hw_core_admin_status" text="Status abrufen"/>
@@ -60,7 +58,7 @@
         <text name="hw_core_rl_naechste" text="Nächste Prüfung"/>
         <text name="hw_core_rl_droht" text="Es droht"/>
         <text name="hw_core_rl_schonfrist" text="Schonfrist"/>
-        <text name="hw_core_e_stand" text="Was steht an?"/>
+        <text name="hw_core_e_stand" text="Heute"/>
         <text name="hw_core_e_stand_text" text="Hier siehst du, was in den nächsten Monaten gebucht wird. Gebucht wird immer am Monatswechsel."/>
         <text name="hw_core_keine_meldungen" text="Noch keine Meldungen."/>
         <text name="hw_core_plan_text" text="Deine Wahl gilt, bis du sie änderst. Ohne Änderung bleibt alles wie im Vorjahr."/>
@@ -92,7 +90,7 @@
         <text name="hw_core_g_ueberblick" text="Überblick"/>
         <text name="hw_core_g_richtlinien" text="Regeln"/>
         <text name="hw_core_g_programme" text="Förderungen"/>
-        <text name="hw_core_g_amt" text="Amt und Steuern"/>
+        <text name="hw_core_g_amt" text="Steuer"/>
         <text name="hw_core_g_bank" text="Bank"/>
         <text name="hw_core_g_konto" text="Konto"/>
         <text name="hw_core_g_leihen" text="Geld leihen"/>
@@ -137,12 +135,12 @@
         <text name="hw_core_sammel_rest" text="+ %d weitere"/>
         <text name="hw_core_sammel_neu1" text="1 neue Post."/>
         <text name="hw_core_sammel_neu" text="%d neue Post."/>
-        <text name="hw_core_fenster_rest1" text="Außerdem 1 weitere Nachricht: siehe Hofwirtschaft, Reiter Übersicht."/>
-        <text name="hw_core_fenster_rest" text="Außerdem %d weitere Nachrichten: siehe Hofwirtschaft, Reiter Übersicht."/>
-        <text name="hw_core_seit_besuch1" text="Seit deinem letzten Besuch: %d Hinweis. Du findest ihn unter Hofwirtschaft im Reiter Übersicht."/>
-        <text name="hw_core_seit_besuch1_kurz" text="Seit deinem letzten Besuch: %d Hinweis (Hofwirtschaft, Übersicht)."/>
-        <text name="hw_core_seit_besuch" text="Seit deinem letzten Besuch: %d Hinweise. Du findest sie unter Hofwirtschaft im Reiter Übersicht."/>
-        <text name="hw_core_seit_besuch_kurz" text="Seit deinem letzten Besuch: %d Hinweise (Hofwirtschaft, Übersicht)."/>
+        <text name="hw_core_fenster_rest1" text="Außerdem 1 weitere Nachricht: siehe Büro, Übersicht."/>
+        <text name="hw_core_fenster_rest" text="Außerdem %d weitere Nachrichten: siehe Büro, Übersicht."/>
+        <text name="hw_core_seit_besuch1" text="Seit deinem letzten Besuch: %d neue Post. Du findest sie unter Büro, Übersicht."/>
+        <text name="hw_core_seit_besuch1_kurz" text="Seit deinem letzten Besuch: %d neue Post (Büro, Übersicht)."/>
+        <text name="hw_core_seit_besuch" text="Seit deinem letzten Besuch: %d neue Post. Du findest sie unter Büro, Übersicht."/>
+        <text name="hw_core_seit_besuch_kurz" text="Seit deinem letzten Besuch: %d neue Post (Büro, Übersicht)."/>
         <text name="hw_core_ohne_hof" text="Du gehörst gerade zu keinem Hof. Wähle erst einen Hof, dann geht das."/>
         <text name="hw_core_recht_plan" text="Für die Jahresplanung brauchst du das Recht „Geld überweisen“. Der Hofleiter kann es dir in der Hofverwaltung geben."/>
         <text name="hw_core_speichern_fehler" text="Hofwirtschaft konnte nicht speichern! Bitte ins Server-Log schauen, bevor das Spiel beendet wird."/>
@@ -276,14 +274,14 @@
         <text name="hw_core_offen_mehr" text="und %d weitere"/>
         <text name="hw_core_offen_konto" text="Konto reicht nicht für die Abbuchungen (es fehlen %s)"/>
         <text name="hw_core_offen_konto_folge" text="sonst geht das Konto ins Minus"/>
-        <text name="hw_core_offen_ort_uebersicht" text="Hofwirtschaft, Übersicht"/>
-        <text name="hw_core_offen_ort_hof" text="Hofwirtschaft, Mein Hof"/>
+        <text name="hw_core_offen_ort_uebersicht" text="Büro, Übersicht"/>
+        <text name="hw_core_offen_ort_hof" text="Büro, Amt"/>
         <text name="hw_core_offen_titel" text="Vor dem Schlafen"/>
         <text name="hw_core_offen_frage" text="Trotzdem schlafen?"/>
-        <text name="hw_core_offen_meldung" text="Bei dir ist noch etwas offen (%d): Hofwirtschaft, Übersicht."/>
+        <text name="hw_core_offen_meldung" text="Bei dir ist noch etwas offen (%d): Büro, Übersicht."/>
         <text name="hw_core_e_stand_tun_text" text="Oben steht, was diesen Monat noch verfällt, darunter, was sonst zu tun ist und was als Nächstes abgebucht wird. Ein Spieltag ist ein Monat. Schlaft ihr, beginnt der nächste, und zwar für alle auf dem Server."/>
         <text name="hw_core_tun_block" text="Außerdem könnt ihr"/>
-        <text name="hw_core_tun_mehr" text="und %d weitere: Unser Hof, Zu tun"/>
+        <text name="hw_core_tun_mehr" text="und %d weitere: Hof, Heute"/>
         <text name="hw_core_btn_auftragsbuch" text="Auftragsbuch öffnen"/>
         <text name="hw_core_btn_unserhof" text="Unser Hof öffnen"/>
         <text name="hw_core_heute_was" text="Was"/>
@@ -293,9 +291,9 @@
         <text name="hw_core_heute_wo" text="Wo"/>
         <text name="hw_core_heute_monatsende" text="bis Monatsende"/>
         <text name="hw_core_heute_wahlen" text="Jahreswahlen ansehen (jetzt im Januar)"/>
-        <text name="hw_core_heute_ort_jahr" text="Hofwirtschaft, Hofmanagement"/>
-        <text name="hw_core_heute_ort_bank" text="Hofwirtschaft, Bank und Verträge"/>
-        <text name="hw_core_heute_ort_start" text="Hofwirtschaft, Startpaket"/>
+        <text name="hw_core_heute_ort_jahr" text="Büro, Jahr"/>
+        <text name="hw_core_heute_ort_bank" text="Büro, Geld"/>
+        <text name="hw_core_heute_ort_start" text="Büro, Startpaket"/>
         <text name="hw_core_heute_post" text="Post"/>
         <text name="hw_core_heute_post_neu" text="Post (%d neu)"/>
         <text name="hw_core_heute_gelesen" text="Alles gelesen"/>
@@ -305,5 +303,11 @@
         <text name="hw_core_offen_meldung_wirt" text="Bei dir ist noch etwas offen (%d): Hof, Heute."/>
         <text name="hw_core_fenster_rest1_wirt" text="Außerdem 1 weitere Nachricht: siehe Hof, Heute, Post."/>
         <text name="hw_core_fenster_rest_wirt" text="Außerdem %d weitere Nachrichten: siehe Hof, Heute, Post."/>
+        <text name="hw_core_buero_titel" text="BÜRO – Geld und Amt"/>
+        <text name="hw_core_buero_name" text="Büro"/>
+        <text name="hw_core_tab_geld" text="Geld"/>
+        <text name="hw_core_tab_foerder" text="Förderung"/>
+        <text name="hw_core_tab_amt" text="Amt"/>
+        <text name="hw_core_heute_wahlen_was" text="Versicherung und Festgeld unter Geld, Steuerberater unter Amt, Leihmaschine unter Förderung."/>
     </texts>
 </l10n>

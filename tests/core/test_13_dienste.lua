@@ -90,7 +90,7 @@ T.eq(#due, 2, "Steuer steht nur einmal in der Liste"); T.eq(due[2].betrag, -3000
 
 -- Meldungen: Stufen und uebersetzte Argumente; sammel = stille Zeilen nach dem Monatswechsel
 local conn = Stub.newConnection(1, false)
-HW.notify(1, "sammel", "hw_core_einfuehrung", { monat = 27 }, "hw_core_tab_bank")
+HW.notify(1, "sammel", "hw_core_einfuehrung", { monat = 27 }, "hw_core_tab_geld")
 HW.notify(1, "hinweis", "hw_core_einfuehrung", 6, { geld = 1234 })
 HW.notify(1, "wichtig", "hw_core_admin_test", "bank", "hw_core_ja")
 local function notices() local l = {} for _, p in ipairs(conn.sent) do if p.className == "HWNoticeEvent" then l[#l + 1] = p end end return l end
@@ -113,7 +113,7 @@ T.eq(Stub.shown[2].text, "Test bank: ja", "Textschluessel als Argument wird beim
 T.eq(Stub.shown[2].kind, FSBaseMission.INGAME_NOTIFICATION_CRITICAL, "wichtig ist auffaellig")
 local ov = HW.menu.rows(1, "uebersicht", false)
 local found = false
-for _, r in ipairs(ov) do if r.c1 == "Ab Monat Maerz, Jahr 3 gilt: Bank und Verträge" then found = true end end
+for _, r in ipairs(ov) do if r.c1 == "Ab Monat Maerz, Jahr 3 gilt: Geld" then found = true end end
 T.ok(found, "stille Zeile steht mit uebersetzten Argumenten unter 'Letzte Meldungen'")
 
 -- Zeilenformate der Module und Auswahl statt Zahleneingabe

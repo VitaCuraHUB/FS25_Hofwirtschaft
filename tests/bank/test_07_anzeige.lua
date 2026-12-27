@@ -133,7 +133,7 @@ for _, s in ipairs(m.sections) do
     sek[s.key] = s
     if s.key == "bank:liquiditaet" then liq = s end
 end
-T.eq(konto.reiter, "bank", "Abschnitt Konto im Reiter Bank"); T.eq(liq.reiter, "uebersicht", "Abschnitt Liquiditaet in der Uebersicht")
+T.eq(konto.reiter, "geld", "Abschnitt Konto im Reiter Geld"); T.eq(liq.reiter, "uebersicht", "Abschnitt Liquiditaet in der Uebersicht")
 T.eq(konto.actions[1].name, "dispo_antrag", "Knopf: Dispo beantragen"); T.eq(#konto.actions, 4, "beim Konto: Dispo beantragen, halbieren, zurueckgeben, Rueckstaende zahlen")
 T.eq(#sek["bank:festgeld"].actions, 2, "Festgeld: anlegen (Betrag und Laufzeit per Auswahl) und aufloesen"); T.eq(sek["bank:festgeld"].actions[1].name, "festgeld_neu", "anlegen zuerst")
 T.eq(#sek["bank:festgeld"].actions[1].wahl, 2, "zwei Fragen: Betrag, Laufzeit")

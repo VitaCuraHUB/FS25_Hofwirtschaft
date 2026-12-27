@@ -43,10 +43,10 @@ local function onRegister(ctx)
         return list
     end)
 
-    HW.menu.registerSection("amt", { key = "amt:antraege", reiter = "hof", titel = "hw_amt_sec_antraege", rows = A.grants.rows })
-    HW.menu.registerSection("amt", { key = "amt:steuer", reiter = "hof", titel = "hw_amt_sec_steuer", rows = A.tax.rows })
-    HW.menu.registerSection("amt", { key = "amt:prognose", reiter = "jahr", titel = "hw_amt_sec_prognose",
-        gruppe = "hw_amt_g_berichte", rows = A.report.prognoseRows })
+    HW.menu.registerSection("amt", { key = "amt:antraege", reiter = "foerder", titel = "hw_amt_sec_antraege", rows = A.grants.rows })
+    HW.menu.registerSection("amt", { key = "amt:steuer", reiter = "amt", titel = "hw_amt_sec_steuer", rows = A.tax.rows })
+    HW.menu.registerSection("amt", { key = "amt:prognose", reiter = "amt", titel = "hw_amt_sec_prognose",
+        gruppe = "hw_core_g_amt", rows = A.report.prognoseRows })
     HW.menu.registerSection("amt", { key = "amt:abschluss", reiter = "jahr", titel = "hw_amt_sec_abschluss",
         gruppe = "hw_amt_g_berichte", rows = A.report.rows })
 end

@@ -31,8 +31,8 @@ end
 setup({ dedicated = false })
 local jetzt = HW.month()
 fristen(function() return {
-    { monat = jetzt + 1, text = "hw_core_tab_hof", betrag = -100 },
-    { monat = jetzt + 2, text = "hw_core_tab_hof", betrag = -999999 },
+    { monat = jetzt + 1, text = "hw_core_tab_amt", betrag = -100 },
+    { monat = jetzt + 2, text = "hw_core_tab_amt", betrag = -999999 },
     { monat = jetzt, text = "x", betrag = 0, offen = { bis = jetzt, art = "zuschuss", betrag = 10, text = "klein", folge = "f", ort = "o" } },
     { monat = jetzt, text = "x", betrag = 0, offen = { bis = jetzt, art = "zuschuss", betrag = 30, text = "gross", folge = "f", ort = "o" } },
     { monat = jetzt, text = "x", betrag = 0, offen = { bis = jetzt, art = "zuschuss", betrag = 20, text = "mittel", folge = "f", ort = "o" } },
@@ -44,7 +44,7 @@ g_farmManager:getFarmById(1).money = 100000
 local z = HW.offen.zeilen(1)
 T.eq(#z, 2, "Zuschuss einmal, dazu die zweite Frist; nichts ueber spaetere Monate")
 T.eq(z[1].text, "gross", "nur der hoechste Zuschuss")
-T.eq(z[2].text, "bauen", "Frist dieses Monats"); T.eq(z[2].ort, "Hofwirtschaft, Mein Hof", "Ort uebersetzt")
+T.eq(z[2].text, "bauen", "Frist dieses Monats"); T.eq(z[2].ort, "Büro, Amt", "Ort uebersetzt")
 g_farmManager:getFarmById(1).money = 40
 z = HW.offen.zeilen(1)
 T.eq(z[1].text, "Konto reicht nicht für die Abbuchungen (es fehlen 60 EUR)", "Konto zuerst, nur der naechste Wechsel")
@@ -73,7 +73,7 @@ local function stand()
 end
 local r = stand().rows
 T.ok(r[1].head and r[1].c1 == "Vor dem Schlafen erledigen", "Block ganz oben")
-T.ok(r[2].c1 == alle[1].text and r[2].c2 == "sonst geht das Konto ins Minus" and r[2].c3 == "Hofwirtschaft, Übersicht", "Text, Folge, Ort")
+T.ok(r[2].c1 == alle[1].text and r[2].c2 == "sonst geht das Konto ins Minus" and r[2].c3 == "Büro, Übersicht", "Text, Folge, Ort")
 T.eq(r[8].c1, "und 3 weitere", "hoechstens 6 Zeilen")
 local minus = 0
 for _, row in ipairs(r) do if string.find(row.c1, "im Minus", 1, true) then minus = minus + 1 end end
@@ -167,6 +167,6 @@ Stub.skipMonths(1)
 T.eq(#HW.offen.zeilen(1), 0, "Stand vom Vormonat gilt nicht")
 SleepManager = nil
 
--- ------------------------------------------------------------------ Mein Hof: Foerderprogramme, Amt, dann Richtlinien
+-- ------------------------------------------------------------------ Amt: erst Regeln, dann Steuer
 local rang = HW.menu.RANG
-T.ok(rang.hw_core_g_programme < rang.hw_core_g_amt and rang.hw_core_g_amt < rang.hw_core_g_richtlinien, "Reihenfolge der Gruppen")
+T.ok(rang.hw_core_g_richtlinien < rang.hw_core_g_amt, "Reihenfolge der Gruppen")

@@ -209,6 +209,6 @@ T.eq(neu.wunsch, nil, "kaputte Daten brechen nichts")
 T.ok(HW.shop.provider.wunsch ~= nil and HW.shop.provider.wunsch.aktion == "wunsch_setzen", "der Knopf im Laden ist angemeldet")
 local seite = false
 for _, s in ipairs(HW.menu.collect(1)) do
-    if s.key == "bank:wunsch" then seite = s.reiter == "bank" and #s.rows == 3 end
+    if s.key == "bank:wunsch" then seite = s.reiter == "geld" and #s.rows == 3 end
 end
-T.ok(seite, "Abschnitt auf der Seite 'Bank und Vertraege'")
+T.ok(seite, "Abschnitt im Reiter Geld")

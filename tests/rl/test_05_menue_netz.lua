@@ -5,7 +5,7 @@ local function setup(o)
     reloadMod(o)
 end
 
--- ---- Server: Abschnitt im Reiter "Mein Hof", Zeilen je Hof
+-- ---- Server: Abschnitt im Reiter "Amt", Zeilen je Hof
 setup()
 Stub.rl.addStall(1, 6)
 Stub.rl.addAcker(1, 3, 40, { [5] = "WHEAT" }, { "WHEAT", "WHEAT" })
@@ -15,7 +15,7 @@ local sections = HW.menu.collect(1)
 local mine
 for _, s in ipairs(sections) do if s.modul == "rl" then mine = s end end
 T.ok(mine ~= nil, "Menue-Abschnitt von rl ist da")
-T.eq(mine.reiter, "hof", "Reiter Mein Hof")
+T.eq(mine.reiter, "amt", "Reiter Amt")
 T.eq(#mine.rows, 14, "14 Zeilen im Abschnitt")
 local first = mine.rows[1]
 for _, f in ipairs({ "nr", "name", "status", "warum", "ausloeser", "naechste", "droht", "drohtPunkte", "schonBis" }) do

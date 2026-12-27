@@ -56,7 +56,7 @@ T.eq(#GESENDET, 0, "Nein: nichts gesendet")
 FRAGE.cb(FRAGE.target, true)
 T.eq(#GESENDET, 1, "Ja: Antrag gesendet")
 T.eq(GESENDET[1].price, 97000, "mit dem Preis")
-T.eq(INFO[1], "Antrag gestellt. Den Stand seht ihr bei den Bau-Zuschüssen.", "Bestaetigung")
+T.eq(INFO[1], "Antrag gestellt. Den Stand seht ihr im Büro bei der Förderung.", "Bestaetigung")
 
 -- Eigenanteil fehlt: Warnung
 setup()

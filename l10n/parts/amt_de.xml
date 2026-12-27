@@ -26,7 +26,7 @@
         <text name="hw_amt_nw_verwarnung" text="keine offenen Verwarnungen oder Mahnungen"/>
         <text name="hw_amt_nw_eigenanteil" text="Eigenanteil gedeckt"/>
         <text name="hw_amt_nw_flaeche" text="Mindest-Feldfläche"/>
-        <text name="hw_amt_grund_verwarnung" text="Offene Verwarnungen beim Amt: %s. Stelle die Verstöße ab (Hofwirtschaft, Mein Hof, bei der Regel), dann kannst du neu beantragen."/>
+        <text name="hw_amt_grund_verwarnung" text="Offene Verwarnungen beim Amt: %s. Stelle die Verstöße ab (Büro, Amt, bei der Regel), dann kannst du neu beantragen."/>
         <text name="hw_amt_grund_mahnung" text="Die Bank mahnt dich (Stufe %s). Gleiche das Konto aus, dann kannst du neu beantragen."/>
         <text name="hw_amt_grund_verwarnung_mahnung" text="Offene Verwarnungen: %s, dazu mahnt dich die Bank (Stufe %s). Beseitige die Verstöße und gleiche das Konto aus."/>
         <text name="hw_amt_grund_eigenanteil" text="Eigenanteil nicht gedeckt: Konto und Kredit reichen nicht für die %s, die du selbst tragen musst. Spare Geld an, verkaufe Ware oder wähle ein günstigeres Gebäude."/>
@@ -75,7 +75,7 @@
         <text name="hw_amt_r_stand_flaeche" text="Eigene Feldfläche: %s von %s ha"/>
         <text name="hw_amt_r_berater_an" text="Steuerberater: beauftragt - %s %% weniger Steuer im Bescheid"/>
         <text name="hw_amt_r_berater_aus" text="Kein Steuerberater (ohne Nachteil)"/>
-        <text name="hw_amt_r_berater_info" text="Gewählt wird im Hofmanagement. Ein Wechsel gilt ab Januar."/>
+        <text name="hw_amt_r_berater_info" text="Gewählt wird hier beim Eintrag Steuerberater. Ein Wechsel gilt ab Januar."/>
         <text name="hw_amt_r_vz_befreit" text="Vorauszahlungen: befreit (letzte Steuer unter %s)"/>
         <text name="hw_amt_r_vz_rate" text="Vorauszahlung je Quartal (%s %% der letzten Steuer)"/>
         <text name="hw_amt_r_vz_bisher" text="In diesem Steuerjahr schon vorausgezahlt"/>
@@ -84,7 +84,7 @@
         <text name="hw_amt_r_vz_info" text="Termine: Mai, August, November, Februar. Verrechnung mit dem Bescheid im September."/>
         <text name="hw_amt_r_sept_zahlen" text="Nach Abzug der Vorauszahlungen noch zu zahlen (Abbuchung im %s)"/>
         <text name="hw_amt_r_sept_erstattung" text="Erstattung bei der Abrechnung im %s"/>
-        <text name="hw_amt_r_prognose_ohne" text="Mit einem Steuerberater siehst du hier eine Prognose deiner Steuer und deinen durchschnittlichen Monatsgewinn. Du wählst ihn im Hofmanagement; er fängt im Januar an."/>
+        <text name="hw_amt_r_prognose_ohne" text="Mit einem Steuerberater siehst du hier eine Prognose deiner Steuer und deinen durchschnittlichen Monatsgewinn. Du wählst ihn hier beim Eintrag Steuerberater; er fängt im Januar an."/>
         <text name="hw_amt_r_prognose_bestellt" text="Dein Steuerberater ist bestellt. Er fängt im Januar an – dann wird das Honorar abgebucht, und ab dann steht hier auch die Prognose deiner Steuer. Eine erste Einschätzung gibt er dir schon jetzt:"/>
         <text name="hw_amt_r_prognose_keine" text="Noch keine Zahlen für eine Prognose."/>
         <text name="hw_amt_r_prognose_bisher" text="Steuer bisher zu zahlen (seit April, %s)"/>
@@ -210,7 +210,7 @@
         <text name="hw_amt_teil_abzug" text="ziehen etwas ab"/>
         <text name="hw_amt_teil_keine" text="keine"/>
         <text name="hw_amt_dlg_pflicht" text="Achtung: Euer Konto reicht heute nicht für die Pflicht. %s müssen aus Konto und Kredit kommen."/>
-        <text name="hw_amt_dlg_gestellt" text="Antrag gestellt. Den Stand seht ihr bei den Bau-Zuschüssen."/>
+        <text name="hw_amt_dlg_gestellt" text="Antrag gestellt. Den Stand seht ihr im Büro bei der Förderung."/>
         <text name="hw_amt_dlg_laeuft" text="Es läuft schon ein Antrag (%s). Ein neuer geht erst, wenn dieser abgelehnt, verfallen oder gebaut ist."/>
         <text name="hw_amt_r_mindest" text="Gefördert werden Hallen, Silos, Ställe, Fabriken, Wohnhäuser und Verkaufsstellen ab"/>
         <text name="hw_amt_r_wo" text="Beantragen: im Baumenü beim Gebäude auf „Zuschuss beantragen“. Es geht immer nur ein Zuschuss nach dem anderen."/>
@@ -221,5 +221,6 @@
         <text name="hw_amt_r_st_bescheid_bezahlt" text="Letzter Bescheid, erledigt"/>
         <text name="hw_amt_r_st_bescheid_offen" text="Letzter Bescheid, wird im September abgebucht"/>
         <text name="hw_amt_r_st_termine" text="Bescheid im %s, abgebucht im %s."/>
+        <text name="hw_amt_plan_berater_text_null" text="Ein Steuerberater senkt deinen Steuerbescheid und zeigt dir eine Prognose.&#10;Berater: %s %% weniger Steuer, lohnt sich ab etwa %s Steuer im Jahr.&#10;Kanzlei: %s %% weniger Steuer, lohnt sich ab etwa %s Steuer im Jahr.&#10;Zurzeit spart er euch keine Steuer: Ihr verrechnet noch Verluste."/>
     </texts>
 </l10n>

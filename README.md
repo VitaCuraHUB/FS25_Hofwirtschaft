@@ -16,8 +16,16 @@ Bild) und auf dem Dedicated Server getestet; noch nicht mit zwei Spielern zuglei
 - **Richtlinien und Programme:** Fruchtvielfalt, Winterbedeckung, Hauptuntersuchung; Förderprogramme und
   Leihmaschinen aus dem Händlerbestand.
 - **Betrieb:** Helferlöhne, Versicherung gegen Schäden und echte Unwetter, Pacht, Preisniveau.
-- **Menü:** eine Seite „Hofwirtschaft" im Spielmenü. Wenige Meldungen: je Monat eine Sammelmeldung, Fenster nur
+- **Menü:** eine Seite „Büro" im Spielmenü. Wenige Meldungen: je Monat eine Sammelmeldung, Fenster nur
   für Antworten auf eigene Anfragen und die letzte Warnung der Bank.
+
+## Office page (1.9, not yet tested in the game)
+
+- The menu page is now called **Office** and has the tabs Money, Start package, Funding, Authority, Year and,
+  for admins, Administration. The separate Funding page is gone; its cards are a tab of the Office page.
+  If the cards cannot be built, the old separate page stays.
+- Yearly choices sit next to the entry they belong to.
+- With a ServerRules version that collects them, the bookings of the new month are part of its single message.
 
 ## Village board and clear rules (1.8.0)
 
@@ -95,7 +103,7 @@ These changes have not been tested inside the game yet.
 ## Neu in 1.5.2
 
 - **Nur noch eine Bank-Seite:** Die Menüseite von FS25_BankCredit ist ausgeblendet, solange die Hofwirtschaft die Hofdarlehen macht.
-  Sie zeigte einen Kreditrahmen, der hier nicht gilt. Alles Nötige steht unter Hofwirtschaft, „Bank und Verträge“.
+  Sie zeigte einen Kreditrahmen, der hier nicht gilt. Alles Nötige steht unter Büro, „Geld“.
 
 ## Neu in 1.5.1
 

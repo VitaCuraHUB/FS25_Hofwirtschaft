@@ -1,17 +1,20 @@
 -- FS25_Hofwirtschaft - Menue: Daten, Eintraege und Anzeigezeilen (Bauplan 2.2, AP5). Gehoert dem Kern.
--- Eine Seite "Hofwirtschaft" im Spielmenue mit den Reitern Uebersicht, Mein Hof, Bank & Vertraege, Hofmanagement
--- und (nur fuer Admins) Verwaltung. Die Seite selbst steht in HWMenuFrame.lua / gui/.
+-- Eine Seite "Buero" (Geld und Amt) im Spielmenue mit den Reitern Geld, Startpaket, Foerderung, Amt, Jahr und
+-- (nur fuer Admins) Verwaltung; ohne die Liste "Heute" davor die Uebersicht. Die Seite selbst steht in
+-- HWMenuFrame.lua / gui/, die Karten des Reiters Foerderung in programme/PGSeite.lua.
 -- Das Menue laeuft auf dem Client, die Daten liegen auf dem Server: Abschnitte, Faelligkeiten und
 -- Aktionen werden auf dem SERVER berechnet und als Zustand "menu" je Hof geliefert.
 --
 -- Module:
---   HW.menu.registerSection("<id>", { reiter = "bank", titel = "hw_bank_titel",
+--   HW.menu.registerSection("<id>", { reiter = "geld", titel = "hw_bank_titel",
 --       rows = function(farmId) return { ... } end,            -- S
 --       actions = { { name = "kuendigen", titel = "hw_bank_btn_kuendigen" } },
 --       beschreibung = "hw_x_text",     -- Fliesstext ueber der Tabelle
 --       gruppe = "hw_x_gruppe",         -- Ueberschrift in der linken Liste (sonst die des Moduls)
 --       reihenfolge = 10,               -- Platz innerhalb der Gruppe (kleiner = weiter oben)
---       nurAdmin = true })              -- nur fuer Admins sichtbar
+--       nurAdmin = true,                -- nur fuer Admins sichtbar
+--       nurOhneWirt = true })           -- nur ohne die Liste "Heute" (dort steht dasselbe schon)
+--   reiter = "foerder" wird nicht als Tabelle gezeigt: dort stehen die Karten (ohne Karten erscheint er unter "amt").
 --   titel darf auch function(farmId) sein (Server), dann ist key = "..." Pflicht.
 --   Zwischenueberschrift: Zeile mit kopf = true (alle Zeilenformen).
 --   Tabelle mit Betrag rechts: { "hw_x_beschriftung", { geld = n } } oder { "hw_x", "", { geld = n } }.
@@ -35,27 +38,32 @@
 
 HW.menu = {
     sections = {}, order = {}, client = {},
-    REITER = { uebersicht = true, start = true, hof = true, bank = true, jahr = true },
-    TABS = { "uebersicht", "start", "hof", "bank", "jahr", "admin" },      -- "start" (Startpaket) nur, solange es etwas zeigt
+    REITER = { uebersicht = true, start = true, geld = true, foerder = true, amt = true, jahr = true },
+    ALT = { hof = "amt", bank = "geld" },       -- alte Namen der Reiter
+    TABS = { "uebersicht", "geld", "start", "foerder", "amt", "jahr", "admin" },      -- "start" nur, solange es etwas zeigt
 }
 
 local U = HW.menu
 local unpackFn = unpack or table.unpack
 
+-- wo die Jahreswahlen eines Moduls stehen (sonst Jahr); die Leihmaschine haengt an der Foerderkarte
+U.PLAN_REITER = { bank = "geld", btr = "geld", amt = "amt", pg = "foerder" }
+
 -- Themen je Modul (linke Liste) und je Wahl der Planung
 U.GRUPPE = { rl = "hw_core_g_richtlinien", pg = "hw_core_g_programme", amt = "hw_core_g_amt", bank = "hw_core_g_konto",
     btr = "hw_core_g_vertraege", brett = "hw_brett_g", probe = "hw_core_g_test" }
-U.GRUPPE_PLAN = { btr = "hw_core_g_vertraege", amt = "hw_core_g_amt", bank = "hw_core_g_bank", pg = "hw_core_g_programme" }
+U.GRUPPE_PLAN = { btr = "hw_core_g_vertraege", amt = "hw_core_g_amt", bank = "hw_core_g_sparen", pg = "hw_core_g_programme" }
 -- feste Reihenfolge der Gruppen; jede Gruppe steht genau einmal in der Liste
 U.RANG = {
     hw_core_g_testhilfen = 5, hw_core_g_ueberblick = 10, hw_core_g_programme = 30, hw_core_g_richtlinien = 45, hw_brett_g = 46,
     hw_bank_gr_g_euer = 6, hw_bank_gr_g_info = 7, hw_bank_gr_g_ohne = 11, hw_bank_gr_g_mit = 12, hw_bank_gr_g_lesen = 13,
-    hw_core_g_amt = 40, hw_core_g_bank = 50, hw_core_g_konto = 51, hw_core_g_leihen = 52, hw_core_g_sparen = 54, hw_core_g_vertraege = 60, hw_core_g_planung = 65,
+    hw_core_g_amt = 48, hw_core_g_bank = 50, hw_core_g_konto = 51, hw_core_g_leihen = 52, hw_core_g_sparen = 54, hw_core_g_vertraege = 60, hw_core_g_planung = 65,
     hw_core_g_test = 68, hw_core_g_sonst = 70, hw_core_g_server = 80, hw_core_g_module = 90,
     hw_core_g_tests = 97,
 }
 
 function U.registerSection(modulId, def)
+    if type(def) == "table" and U.ALT[def.reiter] ~= nil then def.reiter = U.ALT[def.reiter] end
     if type(def) ~= "table" or not U.REITER[def.reiter] or type(def.rows) ~= "function"
         or not (type(def.titel) == "string" or (type(def.titel) == "function" and type(def.key) == "string")) then
         HW.log(modulId, "Menue-Abschnitt abgelehnt (reiter, titel, rows noetig)")
@@ -100,7 +108,8 @@ function U.collect(farmId)
             if #rows > 0 or #actions > 0 then     -- Abschnitte ohne Zeilen und ohne Aktionen reisen nicht mit
                 result[#result + 1] = { key = key, modul = def.modul, reiter = def.reiter, titel = serverValue(def.titel, farmId) or "",
                     rows = rows, actions = actions, beschreibung = serverValue(def.beschreibung, farmId), bild = def.bild,
-                    gruppe = def.gruppe, reihenfolge = def.reihenfolge, nurAdmin = def.nurAdmin == true or nil, seite = def.seite }
+                    gruppe = def.gruppe, reihenfolge = def.reihenfolge, nurAdmin = def.nurAdmin == true or nil, seite = def.seite,
+                    nurOhneWirt = def.nurOhneWirt == true or nil }
             end
         end
     end
@@ -273,10 +282,23 @@ local function isAdminClient()
 end
 U.isAdminClient = isAdminClient
 
+-- stehen die Foerderkarten im Reiter "Foerderung"? (Einbau gelungen und das Modul laeuft)
+function U.kartenDa()
+    return HWFoerder ~= nil and HWFoerder.integriert == true and HW.modules.pg ~= nil and HW.isModuleOn("pg") ~= false
+end
+
+-- in welchem Reiter ein Abschnitt erscheint; nil = gar nicht
+local function reiterVon(sec)
+    if sec.nurOhneWirt and HW.heute.wirt() then return nil end
+    local r = U.ALT[sec.reiter] or sec.reiter
+    if r == "foerder" and not U.kartenDa() then return "amt" end
+    return r
+end
+
 -- Reiter, die dieser Spieler sieht
 local function hatInhalt(farmId, tab)
     for _, sec in ipairs((U.get(farmId) or {}).sections or {}) do
-        if sec.reiter == tab and (#(sec.rows or {}) > 0 or #(sec.actions or {}) > 0) then return true end
+        if reiterVon(sec) == tab and (#(sec.rows or {}) > 0 or #(sec.actions or {}) > 0) then return true end
     end
     return false
 end
@@ -286,7 +308,8 @@ function U.tabs(isAdmin, farmId)
     local wirt = HW.heute.wirt()      -- dann steht "Was steht an?" in der Liste "Heute"
     if not wirt then HW.warnOnce("menu:wirt", "Keine Liste Heute von ServerRules: die Uebersicht bleibt") end
     for _, t in ipairs(U.TABS) do
-        if (t ~= "admin" or isAdmin) and (t ~= "start" or hatInhalt(farmId, t)) and (t ~= "uebersicht" or not wirt) then
+        if (t ~= "admin" or isAdmin) and (t ~= "start" or hatInhalt(farmId, t)) and (t ~= "uebersicht" or not wirt)
+            and (t ~= "foerder" or U.kartenDa()) then
             list[#list + 1] = t
         end
     end
@@ -473,7 +496,7 @@ local function sectionGroup(sec)
 end
 
 local function sectionVisible(sec, tab, isAdmin)
-    return sec.reiter == tab and (isAdmin or not sec.nurAdmin)
+    return reiterVon(sec) == tab and (isAdmin or not sec.nurAdmin)
 end
 
 -- Seiten anderer Mods im Spielmenue: Knopf nur, wenn die Seite da ist
@@ -482,6 +505,10 @@ local SEITEN = { { feld = "hwFoerderFrame", titel = "hw_pgs_btn_oeffnen" }, { fe
 
 -- nur = nur die Seite mit diesem Feld (Abschnitt mit seite = "...")
 function U.seitenKnoepfe(e, nur)
+    -- die Foerderkarten stehen auf unserer Seite: der Knopf wechselt den Reiter
+    if (nur == nil or nur == "hwFoerderFrame") and U.kartenDa() then
+        e.actions[#e.actions + 1] = { titel = T("hw_pgs_btn_oeffnen"), lokal = function() HW.heute.oeffne("foerder") end }
+    end
     for _, s in ipairs(SEITEN) do
         if (nur == nil or s.feld == nur) and g_inGameMenu ~= nil and g_inGameMenu[s.feld] ~= nil and g_inGameMenu.goToPage ~= nil then
             e.actions[#e.actions + 1] = { titel = T(s.titel), lokal = function()
@@ -497,7 +524,7 @@ local function sectionEntries(list, data, tab, isAdmin)
         if sectionVisible(sec, tab, isAdmin) then
             local gruppeKey = sectionGroup(sec)
             local e = entry(U.cell(sec.titel), "", gruppeKey)
-            e.reihenfolge = sec.reihenfolge
+            e.reihenfolge, e.sec = sec.reihenfolge, sec.key
             if sec.beschreibung ~= nil then e.text = U.cell(sec.beschreibung) end
             e.bild = sec.bild
             local einzeln = {}
@@ -569,7 +596,7 @@ function U.grund(id)
     return U.cell(zelle)
 end
 
-local TAB_MODULE = { hof = { "rl", "pg", "amt" }, bank = { "bank" } }
+local TAB_MODULE = { amt = { "rl", "pg", "amt" }, geld = { "bank" } }
 
 -- je Grund ein Satz: "Richtlinien, Foerderprogramme: Die Mod RedTape fehlt."
 local function ruheSaetze(ids)
@@ -589,7 +616,7 @@ end
 local function ruheEintrag(list, tab)
     local saetze = ruheSaetze(TAB_MODULE[tab] or {})
     if #saetze == 0 then return end
-    local e = entry(T("hw_core_e_ruht"), "", tab == "bank" and "hw_core_g_konto" or "hw_core_g_richtlinien")
+    local e = entry(T("hw_core_e_ruht"), "", tab == "geld" and "hw_core_g_konto" or "hw_core_g_richtlinien")
     e.reihenfolge = 0
     e.statusFarbe = "warnung"
     e.text = table.concat(saetze, "\n")
@@ -726,20 +753,9 @@ function U.buchungsBloecke(e, data, jetzt)
     if #bloecke == 0 then e.rows[#e.rows + 1] = { c1 = T("hw_core_nichts_faellig"), c2 = "", c3 = "" } end
 end
 
--- "Geldlage": Konto, was beim naechsten Wechsel abgeht, dazu die Abschnitte der Module fuer die Uebersicht
-local function geldEintrag(farmId, data, jetzt, isAdmin)
-    local money = farmMoney(farmId)
-    local e = entry(T("hw_core_e_geld"), money ~= nil and U.geld(money) or "", "hw_core_g_ueberblick")
-    e.reihenfolge = 2
-    e.text = T("hw_core_e_geld_text")
-    local ab, zu = naechsteSummen(data, jetzt)
-    if money ~= nil then
-        local farbe = money < 0 and "schlecht" or nil
-        e.statusFarbe = farbe
-        e.rows[#e.rows + 1] = { c1 = T("hw_core_geld_konto"), c2 = U.geld(money), c3 = "", wert = true, farbe = farbe }
-    end
-    e.rows[#e.rows + 1] = { c1 = T("hw_core_geld_ab"), c2 = U.geld(ab), c3 = "", wert = true }
-    if zu > 0 then e.rows[#e.rows + 1] = { c1 = T("hw_core_geld_zu"), c2 = U.geld(zu), c3 = "", wert = true, farbe = "gut" } end
+-- die Abschnitte der Uebersicht (Liquiditaet, Helferlohn ...) an einen Eintrag haengen; Zeilen mit
+-- eintrag = true werden eigene Eintraege und kommen zurueck
+function U.uebersichtAnhaengen(e, data, isAdmin)
     local secs = {}
     for i, sec in ipairs(data.sections or {}) do
         if sectionVisible(sec, "uebersicht", isAdmin) then secs[#secs + 1] = { sec = sec, i = i } end
@@ -775,7 +791,24 @@ local function geldEintrag(farmId, data, jetzt, isAdmin)
             if isAdmin or not a.admin then addAction(e, T(a.titel), sec.modul, a) end
         end
     end
-    return e, einzeln
+    return einzeln
+end
+
+-- "Geldlage": Konto, was beim naechsten Wechsel abgeht, dazu die Abschnitte der Module fuer die Uebersicht
+local function geldEintrag(farmId, data, jetzt, isAdmin)
+    local money = farmMoney(farmId)
+    local e = entry(T("hw_core_e_geld"), money ~= nil and U.geld(money) or "", "hw_core_g_ueberblick")
+    e.reihenfolge = 2
+    e.text = T("hw_core_e_geld_text")
+    local ab, zu = naechsteSummen(data, jetzt)
+    if money ~= nil then
+        local farbe = money < 0 and "schlecht" or nil
+        e.statusFarbe = farbe
+        e.rows[#e.rows + 1] = { c1 = T("hw_core_geld_konto"), c2 = U.geld(money), c3 = "", wert = true, farbe = farbe }
+    end
+    e.rows[#e.rows + 1] = { c1 = T("hw_core_geld_ab"), c2 = U.geld(ab), c3 = "", wert = true }
+    if zu > 0 then e.rows[#e.rows + 1] = { c1 = T("hw_core_geld_zu"), c2 = U.geld(zu), c3 = "", wert = true, farbe = "gut" } end
+    return e, U.uebersichtAnhaengen(e, data, isAdmin)
 end
 
 local function keptNotices(farmId)
@@ -847,13 +880,30 @@ local function overviewEntries(list, farmId, data, isAdmin)
     list[#list + 1] = hinweisEintrag(farmId)
 end
 
--- Mit Wirt entfaellt der Reiter Uebersicht: Abbuchungen, Geldlage (mit Liquiditaet, Helferlohn, Startpaket-Hinweis)
--- stehen dann im Reiter "Bank und Vertraege"
-local function geldImBankReiter(list, farmId, data, isAdmin)
+-- Mit Wirt entfaellt der Reiter Uebersicht: "Konto und Dispo" nimmt Liquiditaet und Helferlohn auf, darunter die
+-- naechsten Abbuchungen. Die Post steht in der Liste "Heute".
+local function geldOben(list, farmId, data, isAdmin)
     local jetzt = data.monat or HW.month()
+    local konto = nil
+    for _, e in ipairs(list) do
+        if e.sec == "bank:konto" then konto = e break end
+    end
+    local einzeln
+    if konto == nil then
+        konto, einzeln = geldEintrag(farmId, data, jetzt, isAdmin)
+        list[#list + 1] = konto
+    else
+        einzeln = U.uebersichtAnhaengen(konto, data, isAdmin)
+        local money = farmMoney(farmId)
+        if money ~= nil then
+            konto.status, konto.statusFarbe = U.geld(money), money < 0 and "schlecht" or nil
+        end
+    end
+    konto.reihenfolge, konto.gruppeKey, konto.gruppe = 1, "hw_core_g_konto", T("hw_core_g_konto")
+
     local ab = naechsteSummen(data, jetzt)
     local e = entry(T("hw_core_e_abbuchungen"), ab > 0 and betragText(-ab) or U.monthText(jetzt), "hw_core_g_konto")
-    e.reihenfolge = 1
+    e.reihenfolge = 2
     local texte = {}
     local z = zustandsSatz()
     if z ~= nil then texte[#texte + 1] = z end
@@ -863,33 +913,32 @@ local function geldImBankReiter(list, farmId, data, isAdmin)
     e.text = table.concat(texte, "\n")
     U.buchungsBloecke(e, data, jetzt)
     list[#list + 1] = e
-    local geld, einzeln = geldEintrag(farmId, data, jetzt, isAdmin)
-    geld.reihenfolge, geld.gruppeKey, geld.gruppe = 2, "hw_core_g_konto", T("hw_core_g_konto")
-    list[#list + 1] = geld
-    for _, x in ipairs(einzeln) do
+    for _, x in ipairs(einzeln or {}) do
         x.gruppeKey, x.gruppe = "hw_core_g_konto", T("hw_core_g_konto")
         x.reihenfolge = 3
         list[#list + 1] = x
     end
-    -- die Post bleibt auch hier: beim Anschauen gilt sie als gelesen (die Liste "Heute" meldet das nicht)
-    local post = hinweisEintrag(farmId)
-    post.reihenfolge, post.gruppeKey, post.gruppe = 4, "hw_core_g_konto", T("hw_core_g_konto")
-    list[#list + 1] = post
 end
 
--- ------------------------------------------------------------------ Hofmanagement (Jahresplanung)
+-- ------------------------------------------------------------------ Jahreswahlen (beim jeweiligen Reiter)
 
-local function planEntries(list, farmId)
+local function planReiter(def)
+    return U.PLAN_REITER[def.modul] or "jahr"
+end
+
+-- tab = nil und nur = Kennung: genau diese Wahl
+local function planEntries(list, farmId, tab, nur)
     for _, key in ipairs(HW.plan.order) do
         local def = HW.plan.entries[key]
-        if HW.modules[def.modul] == nil or HW.isModuleOn(def.modul) then
+        if (tab == nil or planReiter(def) == tab) and (nur == nil or key == nur)
+            and (HW.modules[def.modul] == nil or HW.isModuleOn(def.modul)) then
             local function optText(o)
                 if type(def.optionTexte) == "table" and def.optionTexte[o] ~= nil then return U.cell(def.optionTexte[o]) end
                 return tostring(o)
             end
             local current = HW.plan.get(farmId, key)
             local e = entry(def.titel ~= nil and T(def.titel) or key, optText(current), def.gruppe or U.GRUPPE_PLAN[def.modul] or "hw_core_g_planung")
-            e.reihenfolge = def.reihenfolge
+            e.reihenfolge = def.reihenfolge or 80
             local besch = def.beschreibung
             if type(besch) == "function" then
                 local okB, res = pcall(besch, farmId)
@@ -927,6 +976,13 @@ local function planEntries(list, farmId)
             list[#list + 1] = e
         end
     end
+end
+
+-- C: eine Jahreswahl als Eintrag (status = was gewaehlt ist, actions[1] = "Auswahl aendern"); nil ohne
+function U.planEintrag(farmId, key)
+    local list = {}
+    planEntries(list, farmId, nil, key)
+    return list[1]
 end
 
 -- ------------------------------------------------------------------ Verwaltung (nur Admin)
@@ -1117,6 +1173,7 @@ end
 -- C: Eintraege eines Reiters
 function U.entries(farmId, tab, isAdmin)
     local list = {}
+    tab = U.ALT[tab] or tab
     local data = U.get(farmId) or {}
     if tab == "admin" then
         adminEntries(list, isAdmin)
@@ -1128,11 +1185,11 @@ function U.entries(farmId, tab, isAdmin)
         return { e }
     end
     if tab == "uebersicht" then overviewEntries(list, farmId, data, isAdmin) end
-    if tab == "jahr" then planEntries(list, farmId) end
-    if tab == "bank" and HW.heute.wirt() then geldImBankReiter(list, farmId, data, isAdmin) end
+    if tab ~= "uebersicht" and tab ~= "foerder" then planEntries(list, farmId, tab) end
     ruheEintrag(list, tab)
     -- die Abschnitte der Uebersicht stehen in "Geldlage", nicht noch einmal als eigene Eintraege
     if tab ~= "uebersicht" then sectionEntries(list, data, tab, isAdmin) end
+    if tab == "geld" and HW.heute.wirt() then geldOben(list, farmId, data, isAdmin) end
     if #list == 0 then
         local laedt = U.get(farmId) == nil
         local e = entry(T(laedt and "hw_core_laedt" or "hw_core_leer"), "")

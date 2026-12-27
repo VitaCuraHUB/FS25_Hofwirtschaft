@@ -34,13 +34,13 @@ local function abschnitte()
             { { key = "hw_core_admin_test", "bank", "x" }, 2.5, "frei" },
             { "Vertrag 3", "", "", aktion = "kuendigen", args = { 3 }, confirm = true, folge = "hw_core_folge_abbau" },
         } end,
-        actions = { { name = "antrag", titel = "hw_core_tab_bank" }, { name = "sperren", titel = "hw_core_tab_admin", admin = true } } })
+        actions = { { name = "antrag", titel = "hw_core_tab_geld" }, { name = "sperren", titel = "hw_core_tab_admin", admin = true } } })
 end
 abschnitte()
 HW.due.add("probe", function(farmId) local n = HW.month() + 1
-    return { { monat = n, text = "hw_core_tab_jahr", betrag = -100 }, { monat = n, text = "hw_core_tab_bank", betrag = -50 },
-        { monat = n + 1, text = "hw_core_tab_hof", betrag = 0 }, { monat = n + 2, text = "hw_core_titel", betrag = 70 } } end)
-HW.plan.register("probe", { key = "paket", titel = "hw_core_tab_bank", optionen = { "keine", "basis", "voll" }, optionTexte = { basis = "hw_core_ja" } })
+    return { { monat = n, text = "hw_core_tab_jahr", betrag = -100 }, { monat = n, text = "hw_core_tab_geld", betrag = -50 },
+        { monat = n + 1, text = "hw_core_tab_amt", betrag = 0 }, { monat = n + 2, text = "hw_core_titel", betrag = 70 } } end)
+HW.plan.register("probe", { key = "paket", titel = "hw_core_tab_geld", optionen = { "keine", "basis", "voll" }, optionTexte = { basis = "hw_core_ja" } })
 local c1 = Stub.newConnection(1, false)
 HW.net.runAction("core", "menu", {}, 1, false, c1)
 local packets = {}
@@ -52,7 +52,7 @@ for _, p in ipairs(c1.sent) do if p.className == "HWNoticeEvent" then status[#st
 WIRE = { menu = packets[1], status = status }
 
 setup({ server = false, dedicated = false, extra = { tests = { "eins", "zwei" } } })
-HW.plan.register("probe", { key = "paket", titel = "hw_core_tab_bank", optionen = { "keine", "basis", "voll" }, optionTexte = { basis = "hw_core_ja" } })
+HW.plan.register("probe", { key = "paket", titel = "hw_core_tab_geld", optionen = { "keine", "basis", "voll" }, optionTexte = { basis = "hw_core_ja" } })
 local leer = HW.menu.entries(1, "bank", false)
 T.eq(leer[#leer].titel, "Daten werden vom Server geholt …", "ohne Daten: Hinweis")
 local changes = 0
@@ -67,14 +67,14 @@ local e = eb[2]
 T.eq(e.rows[1].c2, "5000 EUR", "Geld-Zelle in der Waehrung des Clients")
 T.eq(e.rows[1].c3, "Maerz, Jahr 3", "Monats-Zelle: fortlaufender Monat 27 als Monatsname mit Jahr")
 T.eq(HW.menu.monthText(14), "2, Jahr 2", "fehlt der Monatsname im Spiel, steht die Zahl da")
-T.eq(e.rows[2].c1, "Hofmanagement", "Textschluessel-Zelle"); T.eq(e.rows[2].c2, "3", "Zahl"); T.eq(e.rows[2].c3, "ja", "Wahrheitswert")
+T.eq(e.rows[2].c1, "Jahr", "Textschluessel-Zelle"); T.eq(e.rows[2].c2, "3", "Zahl"); T.eq(e.rows[2].c3, "ja", "Wahrheitswert")
 T.eq(e.rows[3].c1, "Test bank: x", "Textschluessel mit Platzhaltern"); T.eq(e.rows[3].c2, "2,50", "Kommazahl mit Dezimalkomma")
 T.eq(HW.menu.text("hw_core_admin_test", 1.5, 2), "Test 1,50: 2", "auch in Textplatzhaltern mit Komma")
 T.eq(HW.menu.cell(3), "3", "ganze Zahl ohne Nachkommastellen")
 T.eq(#e.actions, 2, "Aktion der Zeile und Aktion des Abschnitts als Knoepfe (Admin-Aktion fehlt)")
 T.eq(e.actions[1].titel, "Vertrag 3", "Knopf der Zeile traegt ihren Text"); T.ok(e.actions[1].action.confirm, "mit Rueckfrage")
 T.eq(e.actions[1].action.args[1], 3, "mit Argumenten")
-T.eq(e.actions[2].titel, "Bank und Verträge", "Knopf des Abschnitts")
+T.eq(e.actions[2].titel, "Geld", "Knopf des Abschnitts")
 T.ok(not e.actions[2].action.confirm, "ohne Folge keine Rueckfrage")
 local frage = HW.menu.confirmText(e.actions[1])
 T.ok(string.find(frage, "Vertrag 3", 1, true) and string.find(frage, "nicht rückgängig", 1, true) and string.find(frage, "Wirklich ausführen?", 1, true),
@@ -90,7 +90,7 @@ T.eq(#e0, 1, "Hof 0: genau ein Eintrag"); T.eq(e0[1].titel, "Kein Hof", "Hof 0: 
 
 -- ------------------------------------------------------------------ Uebersicht: Was steht an, Geldlage, Hinweise
 local eu = HW.menu.entries(1, "uebersicht", false)
-T.eq(titel(eu), "#Überblick|Was steht an?|Geldlage|Post", "Uebersicht in fester Reihenfolge, Gruppe einmal")
+T.eq(titel(eu), "#Überblick|Heute|Geldlage|Post", "Uebersicht in fester Reihenfolge, Gruppe einmal")
 local stand = eu[2]
 T.ok(string.find(stand.text, "Einführungsphase bis", 1, true) ~= nil, "Einfuehrungsphase als ein Satz: " .. stand.text)
 local r = stand.rows
@@ -108,7 +108,7 @@ T.eq(geld.status, "100000 EUR", "Kontostand als Stand"); T.eq(geld.rows[1].c1, "
 T.eq(geld.rows[2].c2, "150 EUR", "was beim Wechsel abgeht")
 T.eq(HW.menu.entries(1, "uebersicht", false)[1].kopf, true, "Ueberschrift oben")
 g_farmManager:getFarmById(1).money = 40
-stand = entryOf(HW.menu.entries(1, "uebersicht", false), "Was steht an?")
+stand = entryOf(HW.menu.entries(1, "uebersicht", false), "Heute")
 T.eq(stand.statusFarbe, "schlecht", "reicht das Geld nicht, ist der Stand rot")
 T.ok(stand.rows[1].farbe == "schlecht" and string.find(stand.rows[1].c1, "110 EUR im Minus", 1, true), "ganz oben: wie weit ins Minus: " .. stand.rows[1].c1)
 g_farmManager:getFarmById(1).money = 100000
@@ -158,7 +158,7 @@ T.eq(titel(g1), "#X|a|b", "auch eine einzige Gruppe traegt ihre Ueberschrift")
 -- Farben, graue Knoepfe und Rechte
 HW.menu.client[2] = { sections = { { key = "a", modul = "bank", reiter = "bank", titel = "Konto",
     rows = { { "Saldo", "-5", farbe = "schlecht" }, { "Hinweis", "x", stil = "warn" }, { "Alles gut", "y", ampel = "gruen" },
-        { "Kauf", "", "", aktion = "kauf", aus = "hw_core_aus_recht", aktionTitel = "hw_core_tab_bank" } },
+        { "Kauf", "", "", aktion = "kauf", aus = "hw_core_aus_recht", aktionTitel = "hw_core_tab_geld" } },
     actions = { { name = "weg", titel = "hw_core_tab_hof", folge = { key = "hw_core_admin_test", "a", "b" } } } } }, due = {}, monat = 8 }
 e = entryOf(HW.menu.entries(2, "bank", false), "Konto")
 T.eq(e.rows[1].farbe, "schlecht", "farbe"); T.eq(e.rows[2].farbe, "warnung", "stil warn = warnung"); T.eq(e.rows[3].farbe, "gut", "ampel gruen = gut")
@@ -174,12 +174,12 @@ T.ok(warn ~= nil and warn.farbe == "grau", "die Seite sagt ruhig, warum der Knop
 
 -- ohne das Hof-Recht "Geld ueberweisen" ist die Jahresplanung grau (MP-03, Darstellung)
 g_currentMission.getHasPlayerPermission = function() return false end
-e = entryOf(HW.menu.entries(1, "jahr", false), "Bank und Verträge")
+e = entryOf(HW.menu.entries(1, "jahr", false), "Geld")
 T.ok(e.actions[1].aus ~= nil, "Auswahl aendern ohne Recht grau")
 g_currentMission.getHasPlayerPermission = function() return true end
 local ej = HW.menu.entries(1, "jahr", false)
 T.eq(ej[1].titel, "Planung", "Jahresplanung steht in ihrer Gruppe")
-e = entryOf(ej, "Bank und Verträge")
+e = entryOf(ej, "Geld")
 T.eq(e.status, "keine", "aktuelle Wahl als Stand")
 T.eq(#e.rows, 4, "Ueberschrift und alle Moeglichkeiten"); T.eq(e.rows[2].c2, "gewählt", "die geltende ist markiert")
 T.eq(e.actions[1].titel, "Auswahl ändern", "ein Knopf oeffnet die Auswahl")
@@ -190,7 +190,7 @@ T.ok(planArgs.key == "paket" and planArgs.wert == "voll", "gewaehlte Moeglichkei
 T.ok(string.find(HW.menu.confirmText(e.actions[1], { 2 }), "Auswahl ändern: ja", 1, true), "Rueckfrage nennt die Wahl")
 
 -- ------------------------------------------------------------------ Verwaltung (nur Admin)
-T.eq(table.concat(HW.menu.tabs(false), ","), "uebersicht,hof,bank,jahr", "Nicht-Admin: vier Reiter")
+T.eq(table.concat(HW.menu.tabs(false), ","), "uebersicht,geld,amt,jahr", "Nicht-Admin: vier Reiter, Startpaket und Foerderung nur mit Inhalt")
 T.eq(#HW.menu.tabs(true), 5, "Admin: fuenf Reiter")
 T.eq(#HW.menu.rows(1, "admin", false), 0, "Nicht-Admin: Verwaltung leer")
 local ea = HW.menu.entries(1, "admin", false)
@@ -285,7 +285,7 @@ T.eq(HWMenuFrame.listenTyp({ titel = "Maschinenversicherung", status = "automati
 
 -- ------------------------------------------------------------------ Seite einhaengen (Client)
 setup({ server = false, dedicated = false, extra = { tests = { "eins", "zwei" } } })
-HW.plan.register("probe", { key = "paket", titel = "hw_core_tab_bank", optionen = { "keine", "basis", "voll" }, optionTexte = { basis = "hw_core_ja" } })
+HW.plan.register("probe", { key = "paket", titel = "hw_core_tab_geld", optionen = { "keine", "basis", "voll" }, optionTexte = { basis = "hw_core_ja" } })
 g_currentMission.isMasterUser = true
 g_currentMission.ownFarmId = 1
 Stub.deliver(WIRE.menu, Stub.serverConnection)
@@ -302,14 +302,14 @@ Stub.toServer = {}
 frame:onFrameOpen()
 T.eq(Stub.toServer[1].event.name, "menu", "Oeffnen fordert frische Daten an")
 T.eq(#frame.subCategoryPaging.texts, 5, "Admin: fuenf Reiter im Umschalter")
-T.ok(frame.subCategoryTabs[6].visible, "Verwaltung sichtbar"); T.ok(not frame.subCategoryTabs[2].visible, "ohne Startpaket kein Reiter dafuer")
+T.ok(frame.subCategoryTabs[7].visible, "Verwaltung sichtbar"); T.ok(not frame.subCategoryTabs[3].visible, "ohne Startpaket kein Reiter dafuer")
 T.ok(frame.subCategoryTabs[1].getIsSelected() and not frame.subCategoryTabs[2].getIsSelected(), "der aktive Reiter ist markiert")
 T.eq(frame.currentBalanceText.text, "100000 EUR", "Kontostand rechts oben"); T.eq(frame.currentBalanceText.profile, "money", "normaler Stand")
 g_farmManager:getFarmById(1).money = -50
 g_messageCenter:publish(MessageType.MONEY_CHANGED)
 T.eq(frame.currentBalanceText.profile, "moneyNegative", "Minus wird rot gezeigt")
 T.eq(frame:getNumberOfItemsInSection(frame.hwList), #HW.menu.entries(1, "uebersicht", true), "linke Liste = Eintraege des Reiters")
-T.eq(frame.hwDetailTitle.text, "Was steht an?", "Detailfeld zeigt den ersten Eintrag")
+T.eq(frame.hwDetailTitle.text, "Heute", "Detailfeld zeigt den ersten Eintrag")
 T.eq(frame.hwList.selected, 2, "Auswahl ueberspringt die Gruppenueberschrift")
 local function cellFake()
     return { a = {}, getAttribute = function(self, n)
@@ -335,7 +335,7 @@ end
 T.eq(frame:getCellTypeForItemInSection(frame.hwDetailList, 1, bz), "betrag", "Zellenart folgt der Zeile")
 cell = cellFake()
 frame:populateCellForItemInSection(frame.hwDetailList, 1, bz, cell)
-T.eq(cell.a.c3.text, "- 100 EUR", "Betrag rechts"); T.eq(cell.a.c1.text, "Hofmanagement", "Text der Faelligkeit links")
+T.eq(cell.a.c3.text, "- 100 EUR", "Betrag rechts"); T.eq(cell.a.c1.text, "Jahr", "Text der Faelligkeit links")
 T.ok(cell.a.line.visible, "feine Linie je Wertezeile")
 cell = cellFake()
 frame:populateCellForItemInSection(frame.hwDetailList, 1, kz, cell)
@@ -363,13 +363,13 @@ HW.menu.changed()
 T.eq(#Stub.toServer, 1, "nur einmal je Oeffnen")
 HW.noteStore.client[1] = nil
 -- Reiter per Klick und per Pfeil
-frame:onClickTab4()
-T.eq(frame.hwDetailTitle.text, "Hofwirtschaft", "Klick auf Reiter 3: Bank und Vertraege")
+frame:onClickTab2()
+T.eq(frame.hwDetailTitle.text, "Hofwirtschaft", "Klick auf Reiter Geld")
 local knoepfe = frame:getMenuButtonInfo()
 T.eq(#knoepfe, 4, "Admin: drei Aktionen = drei Knoepfe plus 'Zurueck'")
-frame:onClickTab6()
+frame:onClickTab7()
 T.eq(frame.hwDetailTitle.text, "Zustand", "Verwaltung beginnt mit dem Zustand")
-frame:onClickTab4()
+frame:onClickTab2()
 knoepfe = frame:getMenuButtonInfo()
 T.eq(knoepfe[2].text, "Vertrag 3", "Knopf traegt den Namen der Aktion")
 Stub.toServer, Stub.dialog = {}, nil
@@ -381,8 +381,8 @@ Stub.dialog.cb(false); T.eq(#Stub.toServer, 0, "Nein: nichts gesendet")
 Stub.dialog.cb(true)
 T.eq(HW.codec.decode(Stub.toServer[1].event.argText)[1], 3, "Ja: Aktion geht mit ihren Argumenten zum Server")
 -- erst waehlen, dann bestaetigen
-frame:onClickTab5()
-T.eq(frame.hwDetailTitle.text, "Bank und Verträge", "Hofmanagement: Wahl")
+frame:onClickTab6()
+T.eq(frame.hwDetailTitle.text, "Geld", "Jahr: Wahl")
 OptionDialog = { show = function(cb, title, text, options) Stub.option = { cb = cb, text = text, options = options } end }
 Stub.toServer, Stub.dialog = {}, nil
 frame:getMenuButtonInfo()[2].callback()
@@ -434,25 +434,25 @@ T.eq(frame.currentBalanceText.profile, nil, "und nicht mehr am Kontostand")
 -- Nicht-Admin: Verwaltung weder als Reiter noch per Pfeil
 g_currentMission.isMasterUser = false
 frame:onFrameOpen()
-T.eq(#frame.subCategoryPaging.texts, 4, "Nicht-Admin: vier Reiter"); T.ok(not frame.subCategoryTabs[6].visible, "Verwaltung unsichtbar")
-frame:updateSubCategoryPages(5)
-T.ok(frame.hwTab ~= 5, "Reiter 5 nicht erreichbar")
+T.eq(#frame.subCategoryPaging.texts, 4, "Nicht-Admin: vier Reiter"); T.ok(not frame.subCategoryTabs[7].visible, "Verwaltung unsichtbar")
+frame:updateSubCategoryPages(7)
+T.ok(frame.hwTab ~= 7, "Verwaltung nicht erreichbar")
 -- Reiter "Startpaket": erscheint und verschwindet mit seinem Inhalt, der offene Reiter bleibt derselbe
-frame:onClickTab4()
-T.eq(frame:hwTabKey(), "bank", "Bank offen")
+frame:onClickTab2()
+T.eq(frame:hwTabKey(), "geld", "Geld offen")
 local daten = HW.menu.client[1]
 local ohne = daten.sections
 daten.sections = {}
 for i, s in ipairs(ohne) do daten.sections[i] = s end
 table.insert(daten.sections, { key = "bank:gruender", modul = "bank", reiter = "start", titel = "Worum", rows = { { "x", "", "" } }, actions = {} })
 HW.menu.changed()
-T.ok(frame.subCategoryTabs[2].visible, "Startpaket sichtbar"); T.eq(#frame.subCategoryPaging.texts, 5, "ein Reiter mehr")
-T.eq(frame:hwTabKey(), "bank", "Bank bleibt offen"); T.ok(frame.subCategoryTabs[4].getIsSelected() and not frame.subCategoryTabs[3].getIsSelected(), "und markiert")
-frame:onClickTab2()
+T.ok(frame.subCategoryTabs[3].visible, "Startpaket sichtbar"); T.eq(#frame.subCategoryPaging.texts, 5, "ein Reiter mehr")
+T.eq(frame:hwTabKey(), "geld", "Geld bleibt offen"); T.ok(frame.subCategoryTabs[2].getIsSelected() and not frame.subCategoryTabs[3].getIsSelected(), "und markiert")
+frame:onClickTab3()
 T.eq(frame:hwTabKey(), "start", "Klick oeffnet das Startpaket")
 daten.sections = ohne
 HW.menu.changed()
-T.ok(not frame.subCategoryTabs[2].visible, "abgerechnet: Reiter weg"); T.eq(frame:hwTabKey(), "uebersicht", "zurueck zur Uebersicht")
+T.ok(not frame.subCategoryTabs[3].visible, "abgerechnet: Reiter weg"); T.eq(frame:hwTabKey(), "uebersicht", "zurueck zur Uebersicht")
 frame:onFrameClose()
 
 -- Dedicated Server: keine Seite

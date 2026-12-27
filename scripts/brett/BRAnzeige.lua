@@ -305,7 +305,7 @@ function BR.chronikZeilen(farmId)
 end
 
 function BR.register()
-    HW.menu.registerSection("brett", { reiter = "uebersicht", titel = "hw_brett_titel", key = "brett:brett",
+    HW.menu.registerSection("brett", { reiter = "uebersicht", titel = "hw_brett_titel", key = "brett:brett", nurOhneWirt = true,
         gruppe = "hw_brett_g", rows = BR.uebersichtZeilen })
     HW.menu.registerSection("brett", { reiter = "jahr", titel = "hw_brett_titel_chronik", key = "brett:chronik",
         gruppe = "hw_amt_g_berichte", rows = BR.chronikZeilen })
