@@ -79,7 +79,7 @@
         <text name="hw_brett_s_liefer" text="%s of %s l %s to %s"/>
         <text name="hw_brett_s_herstellen" text="%s of %s l %s made"/>
         <text name="hw_brett_s_kauf" text="Animals bought for %s of %s"/>
-        <text name="hw_brett_s_gesund" text="All herds healthy enough at month end (80 %%)"/>
+        <text name="hw_brett_s_gesund" text="All herds healthy enough at month end (%s %%)"/>
         <text name="hw_brett_s_tank" text="%s of %s l refuelled"/>
         <text name="hw_brett_s_rep" text="%s of %s machines repaired (from 10 %% damage)"/>
         <text name="hw_brett_s_lack" text="%s of %s machines repainted"/>
@@ -123,5 +123,16 @@
         <text name="hw_brett_mon_ehre" text="%s says thank you"/>
         <text name="hw_brett_mon_neu1" text="One new note on the village board"/>
         <text name="hw_brett_mon_neu" text="%s new notes on the village board"/>
+        <text name="hw_brett_wer_hof" text="your farm"/>
+        <text name="hw_brett_bis_geld" text="up to %s"/>
+        <text name="hw_brett_zaehlt_zuschuss" text="Purchases from “I will do it” on. Animals sold in the last three months are taken off. Does not count for your starter package."/>
+        <text name="hw_brett_F05_t" text="Beams for the barn"/>
+        <text name="hw_brett_F05_s" text="My roof is sagging. Do you have strong timber?"/>
+        <text name="hw_brett_F06_t" text="Freshly sawn"/>
+        <text name="hw_brett_F06_s" text="Keep the saw running. I will need more soon."/>
+        <text name="hw_brett_F07_t" text="Give it a once-over"/>
+        <text name="hw_brett_F07_s" text="Repair one machine, then fill up."/>
+        <text name="hw_brett_Z04_t" text="All set"/>
+        <text name="hw_brett_Z04_s" text="A full tank and full troughs. Then anything may come."/>
     </texts>
 </l10n>

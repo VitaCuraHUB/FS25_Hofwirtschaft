@@ -170,7 +170,7 @@
         <text name="hw_rl_stand_amt_mittel" text="Euer Stand beim Amt ist ordentlich, saubere Monate bringen bessere Förderungen."/>
         <text name="hw_rl_stand_amt_start" text="Das Amt schaut bei euch noch genau hin, saubere Monate bringen bessere Förderungen."/>
         <text name="hw_rl_g_stall" text="Stall"/>
-        <text name="hw_rl_g_guelle" text="Gülle und Mist"/>
+        <text name="hw_rl_g_guelle" text="Düngen, Gülle und Mist"/>
         <text name="hw_rl_g_wechsel" text="Fruchtwechsel"/>
         <text name="hw_rl_g_winter" text="Boden im Winter"/>
         <text name="hw_rl_g_tuev" text="Maschinen-TÜV"/>
@@ -212,7 +212,7 @@
         <text name="hw_rl_v_r2" text="Mineraldünger je Hektar und Jahr höchstens: %s Liter je Gabe, %s Gaben."/>
         <text name="hw_rl_v_r3" text="Ab %s ha Acker mindestens %s Früchte, keine über %s Prozent der Fläche. Geprüft im %s."/>
         <text name="hw_rl_v_r4" text="Höchstens %s Prozent der Äcker dürfen kahl sein. Geprüft im %s."/>
-        <text name="hw_rl_v_r6" text="Einmal im Jahr, im %s: Maschinen ab %s Neupreis mit weniger als %s Prozent Schaden."/>
+        <text name="hw_rl_v_r6" text="Einmal im Jahr wird geprüft, im %s. Maschinen ab %s Neupreis müssen weniger als %s Prozent Schaden haben."/>
         <text name="hw_rl_s_verstoss" text="%s Bußgeld je Verstoß."/>
         <text name="hw_rl_s_3" text="%s Bußgeld je Stunde ohne Stroh."/>
         <text name="hw_rl_s_4" text="%s Bußgeld je Stunde mit vollem Lager."/>

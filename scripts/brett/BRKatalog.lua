@@ -86,6 +86,9 @@ local function erzeugt(hb, ware) return hb.erzeugt[ware] == true end
 
 -- Verkaufsstelle fuer die Waren: nie die mit dem derzeit besten Preis. nil = keine passende
 function BR.stelle(hb, waren, ...)
+    for _, ware in ipairs(waren) do
+        if hb.belegt ~= nil and hb.belegt[ware] then return nil end   -- nie zwei Zettel mit derselben Ware
+    end
     local passende = {}
     for _, s in ipairs(hb.stationen) do
         local alle = true
@@ -98,11 +101,13 @@ function BR.stelle(hb, waren, ...)
     for _, s in ipairs(passende) do
         local beste = false
         for _, ware in ipairs(waren) do
-            local max, zahl = 0, 0
+            local max, min = 0, nil
             for _, x in ipairs(hb.stationen) do
-                if (x.preise[ware] or 0) > 0 then zahl = zahl + 1; max = math.max(max, x.preise[ware]) end
+                local p = x.preise[ware] or 0
+                if p > 0 then max, min = math.max(max, p), math.min(min or p, p) end
             end
-            if zahl < 2 or s.preise[ware] >= max then beste = true end
+            -- "nie die beste" gilt nur, wenn es eine Wahl gibt
+            if min ~= nil and min < max and s.preise[ware] >= max then beste = true end
         end
         if not beste then erlaubt[#erlaubt + 1] = s end
     end
@@ -111,13 +116,24 @@ function BR.stelle(hb, waren, ...)
     return erlaubt[BR.streu("stelle", ...) % #erlaubt + 1]
 end
 
-local function liter(hb, stelle, ware, euro)
-    local l = euro / stelle.preise[ware]
-    return math.max(W.warenMin, runde(l, 100))
+-- was bis zum Ende des Zettels da sein kann: Bestand plus Erzeugung. nil = nicht schaetzbar (Feld)
+function BR.moeglich(hb, ware)
+    local zu = hb.zuwachs ~= nil and hb.zuwachs[ware] or nil
+    if zu == nil then return nil end
+    local netto = math.max(0, zu - ((hb.verbrauch or {})[ware] or 0))
+    return (hb.bestand[ware] or 0) + netto * W.lieferMonate * W.lieferSicher
 end
 
-local function lieferTeil(hb, ware, euro, stelle, braucht)
-    return { art = "liefer", ware = ware, ziel = liter(hb, stelle, ware, euro), station = stelle.id, sname = stelle.name,
+-- nil = die Menge ist fuer diesen Hof nicht zu schaffen
+local function lieferTeil(hb, c, ware, euro, stelle, braucht)
+    local ziel = math.max(W.warenMin, runde(euro / stelle.preise[ware], 100))
+    local max = BR.moeglich(hb, ware)
+    if max ~= nil and ziel > max then
+        local gedeckelt = math.floor(max / 100) * 100
+        if gedeckelt < W.warenMin or gedeckelt < ziel * (c.bes and W.lieferAnteilBes or W.lieferAnteil) then return nil end
+        ziel = gedeckelt
+    end
+    return { art = "liefer", ware = ware, ziel = ziel, station = stelle.id, sname = stelle.name,
         x = stelle.x, z = stelle.z, braucht = braucht }
 end
 
@@ -126,7 +142,8 @@ local function einLiefern(hb, c, waren, euro, pruef)
     for _, ware in ipairs(BR.mischen(waren, c.farmId, c.monat, c.kid)) do
         if pruef(ware) then
             local s = BR.stelle(hb, { ware }, c.farmId, c.monat, c.kid)
-            if s ~= nil then return { lieferTeil(hb, ware, euro, s) } end
+            local t = s ~= nil and lieferTeil(hb, c, ware, euro, s) or nil
+            if t ~= nil then return { t } end
         end
     end
     return nil
@@ -173,8 +190,8 @@ local function korb(hb, c, waren, n, euro)
             local s = BR.stelle(hb, wahl, c.farmId, c.monat, c.kid)
             if s ~= nil then
                 local teile = {}
-                for _, ware in ipairs(wahl) do teile[#teile + 1] = lieferTeil(hb, ware, euro, s) end
-                return teile
+                for _, ware in ipairs(wahl) do teile[#teile + 1] = lieferTeil(hb, c, ware, euro, s) end
+                if #teile == n then return teile end
             end
         end
     end
@@ -192,21 +209,55 @@ local function feldUndStall(hb, c, euroJe)
     local a = BR.mischen(feld, c.farmId, c.monat, c.kid)[1]
     local b = BR.mischen(andere, c.farmId, c.monat, c.kid)[1]
     local s = BR.stelle(hb, { a, b }, c.farmId, c.monat, c.kid)
-    if s ~= nil then return { lieferTeil(hb, a, euroJe, s), lieferTeil(hb, b, euroJe, s) } end
-    local sa = BR.stelle(hb, { a }, c.farmId, c.monat, c.kid)
-    local sb = BR.stelle(hb, { b }, c.farmId, c.monat, c.kid)
-    if sa == nil or sb == nil then return nil end
-    return { lieferTeil(hb, a, euroJe, sa), lieferTeil(hb, b, euroJe, sb) }
+    local sa, sb = s, s
+    if s == nil then
+        sa = BR.stelle(hb, { a }, c.farmId, c.monat, c.kid)
+        sb = BR.stelle(hb, { b }, c.farmId, c.monat, c.kid)
+        if sa == nil or sb == nil then return nil end
+    end
+    local x, y = lieferTeil(hb, c, a, euroJe, sa), lieferTeil(hb, c, b, euroJe, sb)
+    if x == nil or y == nil then return nil end
+    return { x, y }
 end
 
--- Betriebsrezepte, deren Eingang Stallware ist: ware -> true
+local function alleDrin(menge, liste)
+    for _, v in ipairs(liste) do if not menge[v] then return false end end
+    return true
+end
+
+-- was der Hof wirklich haben kann: Lager, eigene Ernte und Stallware, dazu alles,
+-- was die eigenen Rezepte daraus machen (auch ueber mehrere Stufen)
+function BR.erreichbar(hb)
+    local eigen, hat = {}, {}
+    for _, b in ipairs(hb.betriebe) do
+        for _, line in ipairs(b.linien) do for _, o in ipairs(line.outputs) do eigen[o] = true end end
+    end
+    for ware in pairs(hb.erzeugt) do if not eigen[ware] then hat[ware] = true end end
+    for ware, l in pairs(hb.bestand) do if l > 0 then hat[ware] = true end end
+    local neu = true
+    while neu do
+        neu = false
+        for _, b in ipairs(hb.betriebe) do
+            for _, line in ipairs(b.linien) do
+                if alleDrin(hat, line.inputs) then
+                    for _, o in ipairs(line.outputs) do
+                        if not hat[o] then hat[o], neu = true, true end
+                    end
+                end
+            end
+        end
+    end
+    return hat
+end
+
+-- Betriebsrezepte mit Stallware als Eingang, deren Zutaten alle erreichbar sind
 local function werkstubenWare(hb)
-    local out = {}
+    local out, hat = {}, BR.erreichbar(hb)
     for _, b in ipairs(hb.betriebe) do
         for _, line in ipairs(b.linien) do
             local stall = false
             for _, inp in ipairs(line.inputs) do if BR.istStallware[inp] then stall = true end end
-            if stall then for _, o in ipairs(line.outputs) do out[#out + 1] = o end end
+            if stall and alleDrin(hat, line.inputs) then for _, o in ipairs(line.outputs) do out[#out + 1] = o end end
         end
     end
     return out
@@ -237,6 +288,23 @@ BR.KATALOG = {
           local kaputt, lack = fahrzeuge(hb)
           if kaputt < 3 or lack < 1 then return nil end
           return { { art = "rep", ziel = 3 }, { art = "lack", ziel = 1 } }
+      end },
+
+    { kid = "F05", revier = "feld", wer = "nachbar", klasse = "bau", min = 15, monate = alle(), mag = { 3, 4, 5 },
+      teile = function(hb, c)
+          return einLiefern(hb, c, { "WOODBEAM", "PLANKS", "PREFABWALL" }, W.warenwert * c.f, function(w) return erzeugt(hb, w) end)
+      end },
+    { kid = "F06", revier = "feld", wer = "schreiner", klasse = "saegen", min = 15, monate = alle(),
+      teile = function(hb, c)
+          local waren = {}
+          for _, ware in ipairs(HOLZWARE) do if erzeugt(hb, ware) then waren[#waren + 1] = ware end end
+          if #waren == 0 then return nil end
+          return { { art = "herstellen", ware = BR.mischen(waren, c.farmId, c.monat, c.kid)[1], ziel = W.saegeLiter } }
+      end },
+    { kid = "F07", revier = "feld", wer = "werkstatt", klasse = "werkstatt", min = 15, monate = { 3, 4, 5, 6, 7, 8, 9, 10, 12 },
+      teile = function(hb)
+          if fahrzeuge(hb) < 1 then return nil end
+          return { { art = "rep", ziel = 1 }, { art = "tank", ziel = W.tankLiter } }
       end },
 
     { kid = "T01", revier = "tiere", wer = "spinnerin", klasse = "wolle", min = 15, monate = { 4, 5, 6, 7, 8, 9 },
@@ -275,7 +343,8 @@ BR.KATALOG = {
           local waren = werkstubenWare(hb)
           for _, ware in ipairs(BR.mischen(waren, c.farmId, c.monat, c.kid)) do
               local s = BR.stelle(hb, { ware }, c.farmId, c.monat, c.kid)
-              if s ~= nil then return { lieferTeil(hb, ware, W.warenwert * c.f, s, true) } end
+              local t = s ~= nil and lieferTeil(hb, c, ware, W.warenwert * c.f, s, true) or nil
+              if t ~= nil then return { t } end
           end
           return nil
       end },
@@ -313,6 +382,13 @@ BR.KATALOG = {
           return { { art = "herstellen", ware = BR.mischen(neu, c.farmId, c.monat, c.kid)[1], ziel = W.herstellenNeu } }
       end },
 
+    { kid = "Z04", revier = "beide", wer = "nachbar", klasse = "bereit", min = 15, monate = alle(),
+      teile = function(hb)
+          local st = tierStaelle(hb)
+          if #st == 0 or #hb.fahrzeuge == 0 then return nil end
+          return { { art = "tank", ziel = W.tankLiter }, { art = "trog", ziel = trogZiel(st, W.trogAnteil), darfLeer = true } }
+      end },
+
     -- ------------------------------ besondere Zettel (c.euro = Warenwert insgesamt)
     { kid = "BF1", revier = "feld", wer = "schreiner", klasse = "holz", monate = alle(), bes = true,
       teile = function(hb, c)
@@ -320,7 +396,8 @@ BR.KATALOG = {
           for _, ware in ipairs(BR.mischen(HOLZWARE, c.farmId, c.monat, c.kid)) do
               if erzeugt(hb, ware) then
                   local s = BR.stelle(hb, { ware }, c.farmId, c.monat, c.kid)
-                  if s ~= nil then t[#t + 1] = lieferTeil(hb, ware, c.euro, s) break end
+                  t[1] = s ~= nil and lieferTeil(hb, c, ware, c.euro, s) or nil
+                  if t[1] ~= nil then break end
               end
           end
           if #t == 0 then return nil end
@@ -346,7 +423,9 @@ BR.KATALOG = {
               local s1 = BR.stelle(hb, { "WOOL" }, c.farmId, c.monat, c.kid)
               local s2 = BR.stelle(hb, { ware }, c.farmId, c.monat, c.kid)
               if s1 ~= nil and s2 ~= nil and ware ~= "WOOL" then
-                  return { lieferTeil(hb, "WOOL", c.euro / 2, s1), lieferTeil(hb, ware, c.euro / 2, s2, true) }
+                  local a = lieferTeil(hb, c, "WOOL", c.euro / 2, s1)
+                  local b = lieferTeil(hb, c, ware, c.euro / 2, s2, true)
+                  if a ~= nil and b ~= nil then return { a, b } end
               end
           end
           return nil
@@ -358,7 +437,17 @@ BR.KATALOG = {
           return { { art = "trog", ziel = trogZiel(st, 1.5) } }
       end },
     { kid = "BT3", revier = "tiere", wer = "wirt", klasse = "milch", monate = alle(), bes = true,
-      teile = function(hb, c) return einLiefern(hb, c, STALLWARE, c.euro, function(w) return erzeugt(hb, w) end) end },
+      teile = function(hb, c)
+          local darf = function(w) return erzeugt(hb, w) end
+          local t = einLiefern(hb, c, STALLWARE, c.euro, darf)
+          if t ~= nil then return t end
+          -- passt der Betrag nicht in eine Ware: zwei Waren je zur Haelfte
+          local a = einLiefern(hb, c, STALLWARE, c.euro / 2, darf)
+          if a == nil then return nil end
+          local b = einLiefern(hb, c, STALLWARE, c.euro / 2, function(w) return w ~= a[1].ware and erzeugt(hb, w) end)
+          if b == nil then return nil end
+          return { a[1], b[1] }
+      end },
     { kid = "BZ1", revier = "beide", wer = "gemeinde", klasse = "korb", monate = alle(), bes = true,
       teile = function(hb, c)
           local w = eigeneWaren(hb)
@@ -382,12 +471,14 @@ local function enthaelt(t, v) for _, x in ipairs(t or {}) do if x == v then retu
 -- ctx = { farmId, monat, kal (1..12), f, hb, verlauf = { kid -> Monat }, klasse = { revier -> Klasse }, besonders = bool }
 function BR.waehle(ctx, revier)
     local bes = ctx.besonders == true
-    local function liste(pause, ersatz, gleich)
+    ctx.hb.belegt = ctx.belegt
+    local function liste(pause, ersatz, gleich, nochmal)
         local out = {}
         for _, k in ipairs(BR.KATALOG) do
             local passt = (k.bes == true) == bes and (revier == nil or k.revier == revier)
             passt = passt and (enthaelt(k.monate, ctx.kal) or (ersatz and k.ersatz == true))
             if passt and not bes and not gleich and ctx.klasse[k.revier] == k.klasse then passt = false end
+            if passt and not nochmal and ctx.verlauf[k.kid] == ctx.monat - 1 then passt = false end
             if passt and pause and ctx.verlauf[k.kid] ~= nil and ctx.monat - ctx.verlauf[k.kid] < W.pauseMonate then passt = false end
             if passt then out[#out + 1] = k end
         end
@@ -402,18 +493,25 @@ function BR.waehle(ctx, revier)
         end
         table.sort(cands, function(a, b) return wert[a.kid] < wert[b.kid] end)
         for _, k in ipairs(cands) do
-            local c = { farmId = ctx.farmId, monat = ctx.monat, f = ctx.f, kid = k.kid, euro = ctx.euro }
+            local c = { farmId = ctx.farmId, monat = ctx.monat, f = ctx.f, kid = k.kid, euro = ctx.euro, bes = k.bes }
             local ok, teile = pcall(k.teile, ctx.hb, c)
             if ok and teile ~= nil and #teile > 0 then return k, teile end
             if not ok then HW.warnOnce("brett:kid:" .. k.kid, "Zettel " .. k.kid .. ": " .. tostring(teile)) end
         end
         return nil
     end
-    -- erst mit Pause, dann ohne ("ausser es bleibt sonst nichts"), zuletzt die Ersatz-Zettel
+    -- erst mit Pause, dann ohne ("ausser es bleibt sonst nichts"), dann die Ersatz-Zettel. Den Zettel vom
+    -- letzten Monat gibt es erst wieder, wenn wirklich nichts anderes geht (lieber als ein leerer Platz)
     local k, teile = nimm(liste(true, false))
     if k == nil then k, teile = nimm(liste(false, false)) end
-    if k == nil and not bes then k, teile = nimm(liste(false, true)) end
-    -- sonst lieber dieselbe Taetigkeit noch einmal als ein leerer Platz
-    if k == nil and not bes then k, teile = nimm(liste(false, true, true)) end
+    if not bes then
+        if k == nil then k, teile = nimm(liste(false, true)) end
+        if k == nil then k, teile = nimm(liste(false, true, true)) end
+    end
+    if k == nil then k, teile = nimm(liste(false, false, false, true)) end
+    if not bes then
+        if k == nil then k, teile = nimm(liste(false, true, false, true)) end
+        if k == nil then k, teile = nimm(liste(false, true, true, true)) end
+    end
     return k, teile
 end

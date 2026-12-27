@@ -79,7 +79,7 @@
         <text name="hw_brett_s_liefer" text="%s von %s l %s an %s"/>
         <text name="hw_brett_s_herstellen" text="%s von %s l %s hergestellt"/>
         <text name="hw_brett_s_kauf" text="Tiere für %s von %s gekauft"/>
-        <text name="hw_brett_s_gesund" text="Alle Herden am Monatsende gesund genug (80 %%)"/>
+        <text name="hw_brett_s_gesund" text="Alle Herden am Monatsende gesund genug (%s %%)"/>
         <text name="hw_brett_s_tank" text="%s von %s l getankt"/>
         <text name="hw_brett_s_rep" text="%s von %s Maschinen repariert (ab 10 %% Schaden)"/>
         <text name="hw_brett_s_lack" text="%s von %s Maschinen neu lackiert"/>
@@ -123,5 +123,16 @@
         <text name="hw_brett_mon_ehre" text="%s sagt Danke"/>
         <text name="hw_brett_mon_neu1" text="Ein neuer Zettel am Dorfbrett"/>
         <text name="hw_brett_mon_neu" text="%s neue Zettel am Dorfbrett"/>
+        <text name="hw_brett_wer_hof" text="euer Hof"/>
+        <text name="hw_brett_bis_geld" text="bis %s"/>
+        <text name="hw_brett_zaehlt_zuschuss" text="Käufe ab „Mach ich“. Tierverkäufe der letzten drei Monate werden abgezogen. Zählt nicht für euer Startpaket."/>
+        <text name="hw_brett_F05_t" text="Balken für die Scheune"/>
+        <text name="hw_brett_F05_s" text="Mein Dach gibt nach. Habt ihr kräftiges Holz?"/>
+        <text name="hw_brett_F06_t" text="Frisch gesägt"/>
+        <text name="hw_brett_F06_s" text="Lasst die Säge laufen. Ich brauche bald Nachschub."/>
+        <text name="hw_brett_F07_t" text="Einmal durchsehen"/>
+        <text name="hw_brett_F07_s" text="Eine Maschine reparieren, dann noch tanken."/>
+        <text name="hw_brett_Z04_t" text="Alles bereit"/>
+        <text name="hw_brett_Z04_s" text="Ein voller Tank und volle Tröge. Dann kann kommen, was will."/>
     </texts>
 </l10n>

@@ -32,6 +32,14 @@ BR.WERTE = {
     -- Zuschuss (Tiere)
     zuschussAnteil = 0.25, zuschussMax = 3000, zuschussKaufMin = 6000, haltenMonate = 2, verkaufZurueck = 3,
     tierPreisSchaetzung = 1000,     -- freie Plaetze: Mindestkauf / Schaetzpreis (Annahme)
+    -- Liefermengen nie ueber Bestand plus Erzeugung im Zeitfenster
+    lieferMonate = 2, lieferSicher = 0.75,
+    lieferAnteil = 0.4, lieferAnteilBes = 0.8,   -- so viel der Menge muss erreichbar sein, sonst andere Zeile
+    -- Erzeugung je Tier und Monat: Alter in Monaten, Liter (Werte aus animals.xml des Spiels)
+    jeTier = { WOOL = { { 6, 10 }, { 18, 60 } }, GOATMILK = { { 6, 5 }, { 10, 25 } }, MILK = { { 12, 150 } },
+        BUFFALOMILK = { { 12, 30 } }, EGG = { { 6, 5 } } },
+    herdeBleibt = 0.75,         -- kranke Herde (T04): so viele Tiere muessen am Ende noch da sein
+    saegeLiter = 2000,
     -- Werkstatt
     schadenAb = 0.10, tankLiter = 300,
     -- Trog
@@ -71,6 +79,8 @@ HW.registerModule({
     applyState = function(farmId, text) return BR.apply(farmId, text) end,
     onFarmDeleted = function(farmId)
         BR.s.farms[farmId], BR.client[farmId] = nil, nil
+        if BR.letzte ~= nil then BR.letzte[farmId] = nil end
+        if BR.troege ~= nil then BR.troege[farmId] = nil end
     end,
     teardown = function()
         BR.abmelden()

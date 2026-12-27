@@ -21,7 +21,7 @@ T.ok(BR.waehle(ctx(), "tiere") == nil, "ohne Stall kein Tierzettel")
 local eine = {}
 for n, v in pairs(hb) do eine[n] = v end
 eine.stationen = { hb.stationen[1] }
-T.ok(BR.waehle(ctx{ hb = eine }, "feld") == nil, "ohne zweite Stelle kein Lieferzettel")
+T.eq(BR.waehle(ctx{ hb = eine }, "feld").kid, "F02", "nur eine Stelle: keine Wahl, also erlaubt")
 -- nicht selbst erzeugt
 local fremd = {}
 for n, v in pairs(hb) do fremd[n] = v end
@@ -32,7 +32,7 @@ local werk = { felder = 1, staelle = {}, betriebe = {}, bestand = {}, erzeugt = 
     fahrzeuge = { { schaden = 0.2, lack = 0.2 }, { schaden = 0.2, lack = 0 }, { schaden = 0.2, lack = 0 } } }
 T.eq(BR.waehle(ctx{ hb = werk, kal = 11 }, "feld").kid, "F03", "November")
 T.eq(BR.waehle(ctx{ hb = werk, kal = 1 }, "feld").kid, "F04", "Januar")
-T.ok(BR.waehle(ctx{ hb = werk, kal = 6 }, "feld") == nil, "im Juni keine Werkstatt")
+T.eq(BR.waehle(ctx{ hb = werk, kal = 6 }, "feld").kid, "F07", "im Juni nur eine Maschine")
 -- jede Kennung hat Titel und Satz in beiden Sprachen
 for _, lang in ipairs({ "de" }) do
     for _, e in ipairs(BR.KATALOG) do

@@ -162,7 +162,7 @@
         <text name="hw_rl_stand_amt_mittel" text="Your standing with the office is decent, clean months bring better funding."/>
         <text name="hw_rl_stand_amt_start" text="The office is still watching you closely, clean months bring better funding."/>
         <text name="hw_rl_g_stall" text="Barn"/>
-        <text name="hw_rl_g_guelle" text="Slurry and manure"/>
+        <text name="hw_rl_g_guelle" text="Fertilising, slurry and manure"/>
         <text name="hw_rl_g_wechsel" text="Crop rotation"/>
         <text name="hw_rl_g_winter" text="Soil in winter"/>
         <text name="hw_rl_g_tuev" text="Machine inspection"/>
@@ -204,7 +204,7 @@
         <text name="hw_rl_v_r2" text="Mineral fertiliser per hectare and year at most: %s litres per pass, %s passes."/>
         <text name="hw_rl_v_r3" text="From %s ha of fields at least %s crops, none above %s percent of the area. Checked in %s."/>
         <text name="hw_rl_v_r4" text="At most %s percent of your fields may be bare. Checked in %s."/>
-        <text name="hw_rl_v_r6" text="Once a year, in %s: machines from %s new price with less than %s percent damage."/>
+        <text name="hw_rl_v_r6" text="There is a check once a year, in %s. Machines from %s new price must have less than %s percent damage."/>
         <text name="hw_rl_s_verstoss" text="A fine of %s per breach."/>
         <text name="hw_rl_s_3" text="A fine of %s per hour without straw."/>
         <text name="hw_rl_s_4" text="A fine of %s per hour with a full store."/>

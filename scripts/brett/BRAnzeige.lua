@@ -3,6 +3,7 @@
 -- ServerRules eine einfache Liste in der Uebersicht. UNGETESTET im Spiel.
 
 local BR = HW.brett
+local W = BR.WERTE
 
 -- ------------------------------------------------------------------ Server: Sicht und Abgleich
 
@@ -14,7 +15,8 @@ function BR.sicht(farmId)
         local teile = {}
         for k, t in ipairs(z.teile) do
             teile[k] = { art = t.art, ware = t.ware, ziel = math.floor(t.ziel + 0.5), stand = math.floor((t.stand or 0) + 0.001),
-                sname = t.sname, x = t.x, z = t.z, darfLeer = t.darfLeer }
+                sname = t.sname, nid = t.station ~= nil and BR.netzId(t.station) or nil, x = t.x, z = t.z,
+                darfLeer = t.darfLeer }
         end
         zettel[i] = { id = z.id, kid = z.kid, revier = z.revier, wer = z.wer, name = z.name, teile = teile, wert = z.wert,
             bes = z.bes, zuschuss = z.zuschuss, an = z.an, fertig = z.fertig, gescheitert = z.gescheitert,
@@ -69,13 +71,13 @@ function BR.standText(z)
         local stand = z.fertig and t.ziel or t.stand
         local s
         if t.art == "liefer" then
-            s = T("hw_brett_s_liefer", zahl(stand), zahl(t.ziel), ware(t.ware), t.sname or "?")
+            s = T("hw_brett_s_liefer", zahl(stand), zahl(t.ziel), ware(t.ware), BR.stellenName(t) or "?")
         elseif t.art == "herstellen" then
             s = T("hw_brett_s_herstellen", zahl(stand), zahl(t.ziel), ware(t.ware))
         elseif t.art == "kauf" then
             s = T("hw_brett_s_kauf", geld(stand), geld(t.ziel))
         elseif t.art == "gesund" then
-            s = T("hw_brett_s_gesund")
+            s = T("hw_brett_s_gesund", zahl(W.gesundZiel))
         else
             s = T("hw_brett_s_" .. t.art, zahl(stand), zahl(t.ziel))
         end
@@ -107,13 +109,20 @@ end
 local function wo(z)
     local namen, gesehen = {}, {}
     for _, t in ipairs(z.teile) do
-        if t.sname ~= nil and not gesehen[t.sname] then
-            gesehen[t.sname] = true
-            namen[#namen + 1] = t.sname
+        local name = BR.stellenName(t)
+        if name ~= nil and not gesehen[name] then
+            gesehen[name] = true
+            namen[#namen + 1] = name
         end
     end
     if #namen == 0 then return T("hw_brett_wo_hof") end
     return table.concat(namen, ", ")
+end
+
+local function rechts(z)
+    if z.ohneGeld then return T("hw_brett_ehre") end
+    if z.zuschuss then return T("hw_brett_bis_geld", geld(z.wert)) end
+    return geld(z.wert)
 end
 
 local function sende(name, id)
@@ -124,8 +133,10 @@ local function zeile(z, frei)
     local block = BR.laeuftAb(z) and "muss" or "dorf"
     -- im Dorfbrett-Block setzt ServerRules selbst "Besonders:" davor (Feld besonders)
     local r = { key = "hof:hwBrett:" .. z.id, block = block, revier = z.revier, besonders = z.bes == true,
-        text = block == "dorf" and T("hw_brett_" .. z.kid .. "_t") or BR.titelText(z), rechts = z.ohneGeld and T("hw_brett_ehre") or geld(z.wert), ort = wo(z), wer = BR.wer(z),
+        text = block == "dorf" and T("hw_brett_" .. z.kid .. "_t") or BR.titelText(z), rechts = rechts(z), ort = wo(z),
         farbe = z.bes and "blau" or nil }
+    -- "wer" heisst: wer es macht. Der Absender steht im Blatt
+    if z.an then r.wer = (z.macher ~= nil and z.macher ~= "") and z.macher or T("hw_brett_wer_hof") end
     if z.fertig then
         r.folge = T(z.zuschuss and "hw_brett_f_wartet" or "hw_brett_f_fertig")
     elseif z.gescheitert then
@@ -154,7 +165,7 @@ local function zeile(z, frei)
         { T("hw_brett_l_bis"), T("hw_brett_bis", HW.menu.monthText(BR.bisMonat(z))) },
         { T("hw_brett_l_dank"), dank(z) },
         { T("hw_brett_l_sonst"), T("hw_brett_sonst") },
-        { T("hw_brett_l_zaehlt"), T("hw_brett_zaehlt") },
+        { T("hw_brett_l_zaehlt"), T(z.zuschuss and "hw_brett_zaehlt_zuschuss" or "hw_brett_zaehlt") },
         { T("hw_brett_l_wo"), r.ort },
     }
     return r
@@ -266,11 +277,12 @@ function BR.uebersichtZeilen(farmId)
         elseif t.art == "kauf" then
             c2 = { key = "hw_brett_s_kauf", { geld = t.stand }, { geld = t.ziel } }
         elseif t.art == "gesund" then
-            c2 = "hw_brett_s_gesund"
+            c2 = { key = "hw_brett_s_gesund", W.gesundZiel }
         else
             c2 = { key = "hw_brett_s_" .. t.art, t.stand, t.ziel }
         end
-        local r = { c1 = "hw_brett_" .. z.kid .. "_t", c2 = c2, c3 = z.ohneGeld and "hw_brett_ehre" or { geld = z.wert } }
+        local r = { c1 = "hw_brett_" .. z.kid .. "_t", c2 = c2, c3 = z.ohneGeld and "hw_brett_ehre"
+            or z.zuschuss and { key = "hw_brett_bis_geld", { geld = z.wert } } or { geld = z.wert } }
         if not z.fertig and not z.gescheitert then
             r.aktion = z.an and "abgeben" or "annehmen"
             r.aktionTitel = z.an and "hw_brett_btn_nicht" or "hw_brett_btn_mach"

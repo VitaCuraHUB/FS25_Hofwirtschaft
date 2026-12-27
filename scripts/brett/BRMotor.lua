@@ -54,9 +54,18 @@ function BR.jahresSumme(st, monat)
     return n
 end
 
+-- angenommen und noch nicht bezahlt: das Geld ist schon zugesagt
+local function zugesagt(st)
+    local n = 0
+    for _, z in ipairs(st.zettel) do
+        if z.an and not z.ohneGeld and not z.bezahlt and not z.gescheitert then n = n + z.wert end
+    end
+    return n
+end
+
 local function summeBei(farmId)
     local st = BR.hof(farmId)
-    return BR.jahresSumme(st, HW.month()), BR.deckel(umsatz(farmId))
+    return BR.jahresSumme(st, HW.month()) + zugesagt(st), BR.deckel(umsatz(farmId))
 end
 
 -- wie viele normale Zettel der Hof in diesem Monat annehmen darf
@@ -178,12 +187,21 @@ function BR.haengen(farmId)
     local f = BR.faktor(umsatz(farmId))
     local namen = BR.nachbarn()
     local ctx = { farmId = farmId, monat = monat, kal = HW.monthOfYear(monat), f = f, hb = hb,
-        verlauf = st.verlauf, klasse = st.klasse }
+        verlauf = st.verlauf, klasse = st.klasse, belegt = {} }
+    local function belege(z)
+        for _, t in ipairs(z.teile) do
+            if t.art == "liefer" then ctx.belegt[t.ware] = true end
+        end
+    end
+    for _, z in ipairs(st.zettel) do
+        if not z.fertig and not z.gescheitert then belege(z) end
+    end
     local klassen = {}
     for _, revier in ipairs(REVIERE) do
         local k, teile = BR.waehle(ctx, revier)
         if k ~= nil then
             st.zettel[#st.zettel + 1] = neuerZettel(farmId, k, teile, monat, f, namen)
+            belege(st.zettel[#st.zettel])
             st.verlauf[k.kid] = monat
             klassen[revier] = k.klasse
         end
@@ -333,13 +351,18 @@ function BR.tierGeld(farmId, betrag)
     end
 end
 
--- Kaeufe minus Verkaeufe seit drei Monaten vor dem Annehmen
-function BR.tierNetto(st, z)
+local function tierSumme(st, seit)
     local n = 0
     for m, euro in pairs(st.tiere) do
-        if m >= z.seit - W.verkaufZurueck then n = n + euro end
+        if m >= seit - W.verkaufZurueck then n = n + euro end
     end
-    return math.max(0, n)
+    return n
+end
+
+-- Kaeufe ab dem Annehmen; Verkaeufe auch der drei Monate davor ziehen ab.
+-- z.vorher = was beim Annehmen an Kaeufen schon da war
+function BR.tierNetto(st, z)
+    return math.max(0, tierSumme(st, z.seit) - (z.vorher or 0))
 end
 
 -- S: Jungtiere im Stall geboren
@@ -392,7 +415,7 @@ local function tankStand(v)
     return nil
 end
 
-local function werkstatt(farmId, z)
+local function werkstatt(farmId)
     BR.letzte[farmId] = BR.letzte[farmId] or {}
     local alt = BR.letzte[farmId]
     local tank, rep, lack = 0, 0, 0
@@ -442,8 +465,11 @@ function BR.messenHof(farmId)
             if t.art == "herstellen" then brauchtH = true end
         end
     end
+    -- ohne passenden Zettel keinen alten Stand aufheben: beim naechsten Annehmen wird neu gemessen
+    if not brauchtW then BR.letzte[farmId] = nil end
+    if not brauchtT then BR.troege[farmId] = nil end
     local tank, rep, lack = 0, 0, 0
-    if brauchtW then tank, rep, lack = werkstatt(farmId, zettel) end
+    if brauchtW then tank, rep, lack = werkstatt(farmId) end
     local dazu, leer = 0, false
     if brauchtT then
         local alt = BR.troege[farmId] or {}
@@ -484,9 +510,43 @@ end
 
 -- ------------------------------------------------------------------ Annehmen und Abgeben
 
+-- Tierzahl je Stall beim Annehmen, fuer Zettel, die eine Herde pflegen
+-- T04: die kranken Herden, T03: alle
+function BR.herde(farmId, z)
+    local gesund, trog = false, false
+    for _, t in ipairs(z.teile) do
+        if t.art == "gesund" then gesund = true end
+        if t.art == "trog" and not t.darfLeer and BR.amMonatsende(z) then trog = true end
+    end
+    if not gesund and not trog then return nil end
+    local out = {}
+    for _, s in ipairs(staelle(farmId)) do
+        if s.tiere > 0 and (trog or s.gesund < W.gesundZiel) then out[s.id] = s.tiere end
+    end
+    return out
+end
+
+-- Ist eine gemerkte Herde noch da? T04: nicht deutlich kleiner, sonst: nicht leer
+local function herdeDa(farmId, z)
+    if z.herde == nil then return true end
+    local jetzt = {}
+    for _, s in ipairs(staelle(farmId)) do jetzt[s.id] = s.tiere end
+    local anteil = 0
+    for _, t in ipairs(z.teile) do
+        if t.art == "gesund" then anteil = W.herdeBleibt end
+    end
+    for id, vorher in pairs(z.herde) do
+        local n = jetzt[id] or 0
+        if n <= 0 or n < vorher * anteil then return false end
+    end
+    return true
+end
+
 local function startwerte(farmId, z)
     z.seit = HW.month()
+    z.vorher, z.herde = nil, BR.herde(farmId, z)
     for _, t in ipairs(z.teile) do
+        if t.art == "kauf" then z.vorher = math.max(0, tierSumme(BR.hof(farmId), z.seit)) end
         t.stand, t.gemessen = 0, nil
         if t.art == "herstellen" then t.start = BR.hofbild(farmId, nil, nil).bestand[t.ware] or 0 end
     end
@@ -517,8 +577,9 @@ function BR.annehmen(farmId, id)
         st.angenommen = neu
     end
     BR.messenHof(farmId)      -- erst zaehlen, was bis jetzt lief
+    local ohneGeld = BR.kasseLeer(farmId) or nil     -- vor z.an: der Zettel zaehlt sich nicht selbst
     z.an, z.angenommenIm = true, monat
-    z.ohneGeld = BR.kasseLeer(farmId) or nil
+    z.ohneGeld = ohneGeld
     -- Monatsbedingungen enden am naechsten Wechsel, alles andere am Ende des Folgemonats des Aushangs
     z.bis = BR.amMonatsende(z) and monat or (z.monat + 1)
     startwerte(farmId, z)
@@ -540,7 +601,7 @@ function BR.abgeben(farmId, id)
             end
         end
         if z.monat == monat then
-            z.an, z.angenommenIm, z.bis, z.seit, z.ohneGeld = nil, nil, nil, nil, nil
+            z.an, z.angenommenIm, z.bis, z.seit, z.ohneGeld, z.vorher, z.herde = nil, nil, nil, nil, nil, nil, nil
         else
             table.remove(st.zettel, i)
         end
@@ -584,7 +645,7 @@ end
 
 local function pruefeEnde(farmId, z)
     if z.kid == "T04" or BR.amMonatsende(z) then
-        local ok = true
+        local ok = herdeDa(farmId, z)
         for _, t in ipairs(z.teile) do
             if t.art == "gesund" then
                 for _, s in ipairs(staelle(farmId)) do

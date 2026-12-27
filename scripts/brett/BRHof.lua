@@ -53,9 +53,18 @@ function BR.betriebe(farmId)
         for _, line in pairs(pp.activeProductions or {}) do aktiv[line] = true end
         for _, line in ipairs(pp.productions or {}) do
             if not line.serverRulesDisabled then
-                local l = { inputs = {}, outputs = {}, aktiv = aktiv[line] == true }
-                for _, i in ipairs(line.inputs or {}) do l.inputs[#l.inputs + 1] = BR.warenName(i.type) end
-                for _, o in ipairs(line.outputs or {}) do l.outputs[#l.outputs + 1] = BR.warenName(o.type) end
+                local l = { inputs = {}, outputs = {}, aktiv = aktiv[line] == true, rein = {}, raus = {} }
+                local laeufe = tonumber(line.cyclesPerMonth) or (tonumber(line.cyclesPerHour) or 0) * 24
+                for _, i in ipairs(line.inputs or {}) do
+                    local ware = BR.warenName(i.type)
+                    l.inputs[#l.inputs + 1] = ware
+                    if ware ~= nil and laeufe > 0 then l.rein[ware] = laeufe * (i.amount or 0) end
+                end
+                for _, o in ipairs(line.outputs or {}) do
+                    local ware = BR.warenName(o.type)
+                    l.outputs[#l.outputs + 1] = ware
+                    if ware ~= nil and laeufe > 0 then l.raus[ware] = laeufe * (o.amount or 0) end
+                end
                 b.linien[#b.linien + 1] = l
             end
         end
@@ -149,6 +158,47 @@ local function stallWare(out, p)
     if p.spec_beehive ~= nil then out.HONEY = true end
 end
 
+-- Liter je Tier und Monat nach Alter (lineare Stufen aus W.jeTier); ohne Alter: ausgewachsen
+local function jeTier(punkte, alter)
+    if alter == nil then return punkte[#punkte][2] end
+    if alter < punkte[1][1] then return 0 end
+    for i = 2, #punkte do
+        local a, b = punkte[i - 1], punkte[i]
+        if alter < b[1] then return a[2] + (b[2] - a[2]) * (alter - a[1]) / (b[1] - a[1]) end
+    end
+    return punkte[#punkte][2]
+end
+
+local function tierWare(cluster)
+    local sys = g_currentMission.animalSystem
+    if sys == nil or cluster.subTypeIndex == nil then return nil end
+    local sub = sys:getSubTypeByIndex(cluster.subTypeIndex)
+    local name = sub ~= nil and sub.name or ""
+    if name == "GOAT" then return "GOATMILK" end
+    if name == "COW_WATERBUFFALO" then return "BUFFALOMILK" end
+    if name:sub(1, 5) == "SHEEP" then return "WOOL" end
+    if name:sub(1, 3) == "COW" then return "MILK" end
+    if name:sub(1, 7) == "CHICKEN" then return "EGG" end
+    return nil
+end
+
+-- geschaetzte Erzeugung eines Stalls je Monat
+local function stallZuwachs(zu, p)
+    if p.spec_husbandryAnimals == nil then return end
+    local eigene = {}
+    stallWare(eigene, p)
+    local einzige, n = nil, 0
+    for ware in pairs(eigene) do
+        if W.jeTier[ware] ~= nil then einzige, n = ware, n + 1 end
+    end
+    for _, c in ipairs(p.spec_husbandryAnimals.clusterSystem:getClusters()) do
+        local ware = tierWare(c) or (n == 1 and einzige or nil)
+        if ware ~= nil and W.jeTier[ware] ~= nil then
+            zu[ware] = (zu[ware] or 0) + jeTier(W.jeTier[ware], c.age) * (c.numAnimals or 0)
+        end
+    end
+end
+
 local function feldFrucht(out, farmId)
     local n = 0
     for _, field in pairs((g_fieldManager or {}).fields or {}) do
@@ -185,7 +235,7 @@ function BR.stationen(waren)
         lies("station", function()
             if not (s.isSellingPoint and not s.hideFromPricesMenu and s.getEffectiveFillTypePrice ~= nil) then return end
             local p = s.owningPlaceable
-            if p == nil then return end
+            if p == nil or p.spec_constructible ~= nil then return end   -- Baustellen: im Spiel noch ungeprueft
             local owner = p.getOwnerFarmId ~= nil and p:getOwnerFarmId() or 0
             if HW.vehicles.isRealFarm(owner) then return end
             local id = BR.uid(p)
@@ -203,6 +253,28 @@ function BR.stationen(waren)
         end)
     end
     return out
+end
+
+-- Netz-Kennung der Stelle: damit liest der Spieler-PC den Namen in seiner Sprache (vermutet)
+function BR.netzId(id)
+    local sys = g_currentMission ~= nil and g_currentMission.storageSystem or nil
+    if sys == nil or sys.getUnloadingStations == nil or NetworkUtil == nil then return nil end
+    for _, s in pairs(sys:getUnloadingStations()) do
+        if BR.stationId(s) == id then
+            local ok, nid = pcall(NetworkUtil.getObjectId, s.owningPlaceable)
+            return ok and nid or nil
+        end
+    end
+    return nil
+end
+
+-- Name der Stelle eines Zettel-Teils; der mitgeschickte Name ist nur der Rueckfall
+function BR.stellenName(t)
+    if not HW.isServer() and t.nid ~= nil and NetworkUtil ~= nil then
+        local ok, name = pcall(function() return NetworkUtil.getObject(t.nid):getName() end)
+        if ok and type(name) == "string" and name ~= "" then return name end
+    end
+    return t.sname
 end
 
 -- Kennung einer Verkaufsstelle
@@ -250,16 +322,22 @@ end
 function BR.hofbild(farmId, erz, gemacht)
     local places = lies("gebaeude", BR.placeables, farmId) or {}
     local hb = { felder = 0, staelle = {}, betriebe = lies("betriebe", BR.betriebe, farmId) or {}, fahrzeuge = {},
-        bestand = lies("bestand", bestand, farmId, places) or {}, erzeugbar = {}, erzeugt = {}, gemacht = {} }
+        bestand = lies("bestand", bestand, farmId, places) or {}, erzeugbar = {}, erzeugt = {}, gemacht = {},
+        zuwachs = {}, verbrauch = {} }
     for _, p in ipairs(places) do
         local s = lies("stall", BR.stall, p)
         if s ~= nil then hb.staelle[#hb.staelle + 1] = s end
         lies("stallware", stallWare, hb.erzeugbar, p)
+        lies("zuwachs", stallZuwachs, hb.zuwachs, p)
     end
     hb.felder = lies("felder", feldFrucht, hb.erzeugbar, farmId) or 0
     for _, b in ipairs(hb.betriebe) do
         for _, line in ipairs(b.linien) do
-            if line.aktiv then for _, o in ipairs(line.outputs) do hb.erzeugbar[o] = true end end
+            if line.aktiv then
+                for _, o in ipairs(line.outputs) do hb.erzeugbar[o] = true end
+                for ware, l in pairs(line.rein) do hb.verbrauch[ware] = (hb.verbrauch[ware] or 0) + l end
+            end
+            for ware, l in pairs(line.raus) do hb.zuwachs[ware] = (hb.zuwachs[ware] or 0) + l end
         end
     end
     for _, v in ipairs(fahrzeugListe(farmId)) do
