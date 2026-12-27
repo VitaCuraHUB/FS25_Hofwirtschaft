@@ -11,6 +11,8 @@ HW.include("btr", "HWPreis.lua")        -- gemeinsame Rundung mit Preisniveau
 HW.include("pg", "PGRechnen.lua")
 HW.include("pg", "PGLeihe.lua")
 HW.include("pg", "PGLogik.lua")
+HW.include("pg", "PGAufgaben.lua")
+HW.include("pg", "PGLeihbuch.lua")
 HW.include("pg", "PGProgramme.lua")
 
 PG = PG or {}
@@ -37,13 +39,17 @@ function PG.menueZeilen(farmId)
         if ende ~= nil then info = { key = "hw_pg_menu_bis", PG.monate(math.max(0, ende - HW.month())) } end
         local status = sch.props.titel or sch.props.titelKultur or ""
         local farbe = nil
-        if prog.art == "auflage" then
+        if PG.istAufgabe(sch) then
+            local ist, soll = PG.aufgabeStand(sch)
+            status = { key = "hw_pgl_menu_stand", status, PGR.komma(ist), PGR.zahl(soll) }
+            farbe = PG.aufgabeGeschafft(sch) and "gut" or "warnung"
+        elseif prog.art == "auflage" then
             local run = PG.s.run[sch.id]
             local ist, soll = run ~= nil and run.stunden or 0, PG.p2Soll(sch, tonumber(sch.props.monate) or 1)
             status = { key = "hw_pg_menu_stand", status, PG.standZelle(ist, soll) }
             farbe = ist + 1e-9 >= soll and "gut" or "warnung"
         end
-        rows[#rows + 1] = { "hw_pg_" .. prog.prog .. "_name", status, info, farbe = farbe }
+        rows[#rows + 1] = { PG.textSchluessel(prog, "name"), status, info, farbe = farbe }
     end
     for _, h in ipairs(PG.hof(farmId).p8.halt) do
         local rueck = PGR.p8Rueckzahlung(h.zuschuss, PG.cfg("P8", "haltefrist"), HW.month() - (h.von or HW.month()))
@@ -125,7 +131,7 @@ end
 
 -- Dauertest mit Auflage, die mit diesem Monat endet und noch nicht erfuellt ist (in der Einfuehrung kostet es nichts)
 function PG.offenAuflage(sch, prog, run, ende)
-    if prog.art ~= "auflage" or HW.intro("P2") then return nil end
+    if prog.art ~= "auflage" or HW.intro("P2") or PG.istNeu(sch) then return nil end
     local monate = tonumber(sch.props.monate) or 1
     local ist = run ~= nil and run.stunden or 0
     if PG.p2Fertig(sch, ist, monate) then return nil end
@@ -271,6 +277,7 @@ local function onStart(ctx)
     HW.rt.refresh()
     PG.angeboteAuffrischen()
     for _, a in ipairs(PG.alleAktiven()) do PG.fahrzeugeNachladen(a.scheme) end
+    PG.leihbuchStart()
     HW.money.onCharge("pg", "purchaseFuel", PG.dieselBuchen)
     HW.money.onCharge("pg", "other", PG.dieselBuchen)          -- Zapfsaeulen buchen als "other" (finance_purchaseFuel)
     PG.deckelHaken()
@@ -293,6 +300,7 @@ local function onMonth(ctx, monat)
     end
     if HW.settings.isOn("P3") then PG.kulturMaschinenStellen("sammel") end
     PG.p8Pflege(monat)
+    PG.leihbuchMonat(monat)
     PG.registriereAlle()        -- Angebotsfenster der Kultur des Jahres (bis Ende des Saatfensters) neu setzen
     HW.net.setState("pg", 0)
     for _, farmId in ipairs(hofIds()) do
@@ -305,14 +313,16 @@ local function onHour(ctx)
     if HW.state() ~= "normal" then return end
     for _, a in ipairs(PG.alleAktiven()) do
         PG.fahrzeugeNachladen(a.scheme)
-        if a.prog.art == "auflage" then PG.messeStunden(a.scheme, "test") end
+        if a.prog.art == "auflage" and not PG.istNeu(a.scheme) then PG.messeStunden(a.scheme, "test") end
     end
+    PG.leihbuchStunde()
     -- angenommen, aber noch nicht gestellt, und die Ernte laeuft (auch nach dem Laden)
     if HW.settings.isOn("P3") then PG.kulturMaschinenStellen("hinweis", true) end
     for _, farmId in ipairs(hofIds()) do HW.net.setState("pg", farmId) end     -- nur bei Aenderung wird gesendet
 end
 
 local function onSave(xmlFile, key)
+    PG.leihbuchSichern()
     setXMLString(xmlFile, key .. "#daten", HW.codec.encode(PG.s))
 end
 
@@ -377,12 +387,14 @@ local function encodeState(farmId)
             end
         end
     end
+    PG.zustandSchreiben(t)
     return HW.codec.encode(t)
 end
 
 local function applyState(farmId, text)
     PG.client = PG.client or {}
     PG.client[farmId] = HW.codec.decode(text)
+    PG.zustandLesen(PG.client[farmId])
 end
 
 local function onAction(farmId, name, args, isAdmin, connection)

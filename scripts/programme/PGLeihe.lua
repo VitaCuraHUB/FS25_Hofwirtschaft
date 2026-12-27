@@ -22,6 +22,7 @@ PGL.LAUFZEIT = {
         haecksler      = { "FORAGEHARVESTERS" },
         pflege         = { "SPRAYERS", "FERTILIZERSPREADERS", "MANURESPREADERS", "SLURRYTANKS" },
         lader          = { "WHEELLOADERVEHICLES", "TELELOADERVEHICLES", "SKIDSTEERVEHICLES" },
+        gruenland      = { "MOWERS", "BALERSROUND", "BALERSSQUARE" },
     },
     motorisch = { schlepper = true, drescher = true, ruebenroder = true, kartoffelroder = true, haecksler = true, lader = true },
     selbstfahrer = { drescher = true, haecksler = true },       -- brauchen einen Vorsatz

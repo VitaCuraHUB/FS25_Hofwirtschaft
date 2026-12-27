@@ -130,6 +130,35 @@ function PGR.stundenText(ist, soll)
     return PGR.komma(ist) .. " / " .. PGR.zahl(soll or 0)
 end
 
+-- ------------------------------------------------------------------ Regeln "2" (Umbau der Foerderungen, nur neue Zusagen)
+
+-- Alle Konditionen werden beim Angebot in die Props geschrieben; hier stehen die Startwerte.
+PGR.NEU = { rabatt = 15, rabattGut = 30, praemieHa = 500, zielAnteil = 0.4, zielMin = 1, zielMax = 6,
+    aufgabeMonate = 2, sperreMonate = 6, halteMonate = 24 }
+
+-- Ziel der Aufgabe: 40 % der eigenen Ackerflaeche, 1 bis 6 ha, auf 0,5 ha gerundet
+function PGR.zielHa(eigeneHa)
+    local x = floor((tonumber(eigeneHa) or 0) * PGR.NEU.zielAnteil * 2 + 0.5) / 2
+    return max(PGR.NEU.zielMin, min(PGR.NEU.zielMax, x))
+end
+
+-- Weiterverkauf innerhalb der Haltefrist: der Gewinn geht zurueck, hoechstens der Nachlass
+function PGR.rueckVerkauf(nachlass, erloes, gezahlt)
+    return PGR.runden(min(tonumber(nachlass) or 0, max(0, (tonumber(erloes) or 0) - (tonumber(gezahlt) or 0))))
+end
+
+-- Betrag auf mehrere Fahrzeuge nach ihrem Listenpreis verteilen; der Rest geht an das erste
+function PGR.verteile(betrag, werte)
+    local summe, teile, rest = 0, {}, betrag
+    for _, w in ipairs(werte) do summe = summe + max(0, w) end
+    for i = 2, #werte do
+        teile[i] = summe > 0 and floor(betrag * max(0, werte[i]) / summe) or floor(betrag / #werte)
+        rest = rest - teile[i]
+    end
+    if #werte > 0 then teile[1] = rest end
+    return teile
+end
+
 -- ------------------------------------------------------------------ P3 Kulturpraemie
 
 -- Zufallszahl-Funktion fuer Tests: fester Ablauf

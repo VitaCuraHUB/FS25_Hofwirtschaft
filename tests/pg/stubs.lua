@@ -159,6 +159,13 @@ function Stub.loadRT()
 
     -- Programm-System
     local ss = E.RTSchemeSystem
+    function ss:registerSelectedScheme(offer, farmId)
+        local sch = offer:createFarmScheme(farmId)
+        self.activeSchemesByFarm[farmId] = self.activeSchemesByFarm[farmId] or {}
+        table.insert(self.activeSchemesByFarm[farmId], sch)
+        sch:selected()
+        return sch
+    end
     function ss:endActiveScheme(id, farmId)
         for i, sch in ipairs(self.activeSchemesByFarm[farmId] or {}) do
             if sch.id == id then
@@ -309,6 +316,14 @@ if STUB_OPTS ~= nil and STUB_OPTS.pg then
     FinanceStats.statNameToIndex["schemePayout"] = #FinanceStats.statNames
 end
 
+-- reloadMod{ alteRegeln = true }: Angebote wie vor den Regeln "2" (laufende alte Zusagen muessen so weiterlaufen)
+local origStart = Stub.pgStartOrig or Stub.start
+Stub.pgStartOrig = origStart
+function Stub.start(...)
+    if PG ~= nil and STUB_OPTS ~= nil and STUB_OPTS.alteRegeln then PG.angebotRegeln = function() end end
+    return origStart(...)
+end
+
 -- ein Angebot erzeugen und von einem Hof annehmen (wie RedTape: initialise auf dem Server, dann createFarmScheme + selected)
 function Stub.pgAngebot(index, tier)
     local rt = g_currentMission.RedTape
@@ -323,10 +338,7 @@ end
 function Stub.pgAnnehmen(offer, farmId)
     local rt = g_currentMission.RedTape
     local info = Stub.RT.RTSchemes[offer.schemeIndex]
-    local sch = offer:createFarmScheme(farmId)
-    rt.SchemeSystem.activeSchemesByFarm[farmId] = rt.SchemeSystem.activeSchemesByFarm[farmId] or {}
-    table.insert(rt.SchemeSystem.activeSchemesByFarm[farmId], sch)
-    sch:selected()
+    local sch = rt.SchemeSystem:registerSelectedScheme(offer, farmId)
     Stub.pgFlush()
     return sch
 end

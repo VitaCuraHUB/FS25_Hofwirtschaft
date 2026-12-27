@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<l10n>
+    <texts>
+        <text name="hw_pgl_p2_saat_name" text="Seeding task"/>
+        <text name="hw_pgl_p2_saat_beschr" text="The manufacturer lends you a seeder or planter and wants to see what it can do on your fields."/>
+        <text name="hw_pgl_p2_saat_auflage" text="Sow with the loaned machine. Helpers count."/>
+        <text name="hw_pgl_p2_saat_folge" text="Done: bonus and a cheaper purchase. Missing it costs nothing."/>
+        <text name="hw_pgl_p2_saat_bericht" text="Seeding task"/>
+        <text name="hw_pgl_p2_gruenland_name" text="Grassland task"/>
+        <text name="hw_pgl_p2_gruenland_beschr" text="The manufacturer lends you a mower or baler and wants to see how you bring in your forage with it."/>
+        <text name="hw_pgl_p2_gruenland_auflage" text="Mow or bale with the loaned machine. Helpers count."/>
+        <text name="hw_pgl_p2_gruenland_folge" text="Done: bonus and a cheaper purchase. Missing it costs nothing."/>
+        <text name="hw_pgl_p2_gruenland_bericht" text="Grassland task"/>
+        <text name="hw_pgl_p2_schlepper_beschr" text="The manufacturer lends you a tractor and wants to see what you get done with it in the field."/>
+        <text name="hw_pgl_p2_ernte_beschr" text="The manufacturer lends you a harvester and wants to see what it can do on your fields."/>
+        <text name="hw_pgl_p2_boden_beschr" text="A plough, cultivator or harrow to try: the manufacturer wants to see what it can do on your fields."/>
+        <text name="hw_pgl_test_auflage" text="No conditions: use the machine as you like."/>
+        <text name="hw_pgl_test_folge" text="You can buy it with %s percent off. Otherwise the dealer collects it again. That costs nothing."/>
+        <text name="hw_pgl_aufgabe_auflage" text="Task: work %s ha with the loaned machine within two full months. Helpers and contracts count."/>
+        <text name="hw_pgl_schlepper_auflage" text="Task: work %s ha with an implement on this tractor within two full months. Helpers count."/>
+        <text name="hw_pgl_gruenland_auflage" text="Task: mow or bale %s ha with the loaned machine within two full months. Helpers count."/>
+        <text name="hw_pgl_aufgabe_folge" text="Done: %s bonus and %s percent off the purchase. Not done: %s percent off, no fee."/>
+        <text name="hw_pgl_kultur_folge" text="Without a machine: %s per hectare. With a loaned machine: %s percent of that. Grew enough: buy the machine with %s percent off, otherwise %s percent. Nothing is given away."/>
+        <text name="hw_pgl_kauf_test" text="Buy %s for %s (%s percent off)? The machine then stays on your farm."/>
+        <text name="hw_pgl_kauf_geschafft" text="Buy %s for %s? Goal reached, the big discount applies."/>
+        <text name="hw_pgl_kauf_offen" text="Buy %s? %s if the goal is reached, otherwise %s. The state at the time of purchase counts."/>
+        <text name="hw_pgl_kauf_weiterverkauf" text="If you sell it at a profit within 24 months, you pay the profit back, at most the discount."/>
+        <text name="hw_pgl_bericht_flaeche" text="Area worked"/>
+        <text name="hw_pgl_stand_ha" text="%s of %s ha"/>
+        <text name="hw_pgl_menu_stand" text="%s - %s of %s ha"/>
+        <text name="hw_pgl_msg_geschafft" text="Task done: %s. The bonus is paid at the end, buying is cheaper now."/>
+        <text name="hw_pgl_msg_geschafft_kurz" text="Task done: %s."/>
+        <text name="hw_pgl_msg_praemie" text="Bonus for the task with %s: %s."/>
+        <text name="hw_pgl_msg_praemie_kurz" text="Bonus %s: %s."/>
+        <text name="hw_pgl_msg_warten" text="%s will be collected once nobody is using it."/>
+        <text name="hw_pgl_msg_warten_kurz" text="%s is collected once it is free."/>
+        <text name="hw_pgl_msg_gesperrt" text="This kind of machine is available to you again from %s."/>
+        <text name="hw_pgl_msg_gesperrt_kurz" text="This kind again from %s."/>
+        <text name="hw_pgl_passt_gesperrt" text="this kind again from %s"/>
+        <text name="hw_pgl_msg_rueck" text="%s sold at a profit: %s of the discount paid back."/>
+        <text name="hw_pgl_msg_rueck_kurz" text="%s sold: %s paid back."/>
+        <text name="hw_pgl_msg_rueck_bank" text="%s was liquidated: %s of the discount paid back."/>
+        <text name="hw_pgl_msg_rueck_bank_kurz" text="%s liquidated: %s paid back."/>
+        <text name="hw_pgl_msg_weg" text="That is no longer there. Please check again."/>
+        <text name="hw_pgl_msg_besetzt" text="Someone is still using it. Get out and try again."/>
+    </texts>
+</l10n>

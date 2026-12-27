@@ -1,4 +1,7 @@
 -- Befunde 10, 11, 13: Zuschuss nach Ruecknahme durch die Bank, verschwundene Leihmaschine, doppelte Annahme
+-- Diese Datei prueft die ALTEN Konditionen: sie gelten weiter fuer alle Zusagen ohne Regel-Marke.
+local neuLaden = reloadMod
+local function reloadMod(o) o.alteRegeln = true return neuLaden(o) end
 local GRUND = { { id = "L1", kategorie = "schlepper", stufen = "DCBA", datei = "vehicles/a/a.xml", mod = "FS25_testmod", marke = "FENDT", name = "Kleiner", preis = 40000 } }
 local notices, E, conn
 local function neu()

@@ -1,4 +1,4 @@
--- FS25_Hofwirtschaft - Modul 2 Programme: Katalog der 16 Programme und ihre RedTape-Eintraege.
+-- FS25_Hofwirtschaft - Modul 2 Programme: Katalog der Programme und ihre RedTape-Eintraege.
 -- IDs kommen ausschliesslich aus HWIds (Kern). Registriert wird IMMER vollstaendig, auf Server und Client gleich.
 -- Texte: l10n/parts/pg_de.xml / pg_en.xml, Schluessel hw_pg_<prog>_name / _beschr / _auflage / _folge / _bericht.
 -- Nur ASCII.
@@ -20,6 +20,9 @@ PG.PROGRAMME = {
     { prog = "p2_schlepper",   key = "PG_P2_AUFLAGE_01", baustein = "P2", art = "auflage", gruppe = "SCHLEPPER", kategorien = { "schlepper" },                               offer = { 1, 2, 3, 9, 10 },    minMonate = 1 },
     { prog = "p2_ernte",       key = "PG_P2_AUFLAGE_02", baustein = "P2", art = "auflage", gruppe = "ERNTE",   kategorien = { "drescher", "ruebenroder", "kartoffelroder", "haecksler" }, offer = { 5, 6, 7, 8, 9 }, minMonate = 2 },
     { prog = "p2_boden",       key = "PG_P2_AUFLAGE_03", baustein = "P2", art = "auflage", gruppe = "BODEN",   kategorien = { "boden" },                                      offer = { 2, 3, 4, 8, 9 },     minMonate = 1 },
+    -- ab Regeln "2": je eine Aufgabe fuer die Saat und fuers Gruenland (Texte in l10n/parts/pgl_*.xml)
+    { prog = "p2_saat",        key = "PG_P2_AUFLAGE_21", baustein = "P2", art = "auflage", gruppe = "SAAT",    kategorien = { "saat" },                                       offer = { 2, 3, 4, 8, 9 },     minMonate = 2, texte = "hw_pgl_" },
+    { prog = "p2_gruenland",   key = "PG_P2_AUFLAGE_22", baustein = "P2", art = "auflage", gruppe = "GRUENLAND", kategorien = { "gruenland" },                                offer = { 4, 5, 6, 7, 8 },     minMonate = 2, texte = "hw_pgl_" },
     { prog = "p3_kultur",      key = "PG_P3_KULTURPRAEMIE", baustein = "P3", art = "kultur", gruppe = "KULTUR", kategorien = {},                                           offer = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 }, minMonate = 1 },
     { prog = "p4_bluehstreifen", key = "PG_P4_BLUEHSTREIFEN", baustein = "P4", art = "bluehstreifen", gruppe = "BLUEHSTREIFEN", kategorien = {},                              offer = { 3, 4 },              minMonate = 1 },
     { prog = "p9_tierwohl",    key = "PG_P9_TIERWOHL", baustein = "P9", art = "tierwohl", gruppe = "TIERWOHL", kategorien = {},                                              offer = nil,                   minMonate = 1 },
@@ -41,6 +44,16 @@ PG.EINSTELLUNGEN = {
     { "P11", "prozent", 15, 0, 100 }, { "P11", "max", 5000, 0, 100000 },
 }
 
+-- Seite "Foerderung": sorte = testen / aufgabe / geld, revier = feld / tiere / nil (beide)
+local SORTE = { test = "testen", auflage = "aufgabe" }
+local REVIER = { p1_boden = "feld", p1_saat = "feld", p1_drescher = "feld", p1_hackfrucht = "feld", p1_pflege = "feld",
+    p2_ernte = "feld", p2_boden = "feld", p2_saat = "feld", p2_gruenland = "tiere", p3_kultur = "feld",
+    p4_bluehstreifen = "feld", p9_tierwohl = "tiere" }
+
+function PG.textSchluessel(p, teil)
+    return (p.texte or "hw_pg_") .. p.prog .. "_" .. teil
+end
+
 -- Index nach schemeIndex (feste ID aus HWIds)
 PG.byIndex = {}
 PG.byProg = {}
@@ -48,6 +61,8 @@ for _, p in ipairs(PG.PROGRAMME) do
     p.id = HWIds.get(p.key)
     if p.id ~= nil then PG.byIndex[p.id] = p end
     PG.byProg[p.prog] = p
+    p.sorte = SORTE[p.art] or "geld"
+    p.revier = REVIER[p.prog]
 end
 
 -- ------------------------------------------------------------------ Texte
@@ -56,7 +71,7 @@ local function txt(key, ...)
     return PG.T(key, ...)
 end
 
-local function nameKey(p) return "hw_pg_" .. p.prog .. "_name" end
+local function nameKey(p) return PG.textSchluessel(p, "name") end
 
 -- Euro-Wert mit Preisniveau fuer Texte (Zahlen kommen aus den Einstellungen, nie fest im Text)
 local function euro(baustein, name)
@@ -106,10 +121,35 @@ function PG.passtZeile(p, scheme, farmId)
     return txt("hw_pg_passt_nein", wert ~= nil and txt(key, wert) or txt(key))
 end
 
+-- Auflage und Folge nach den Regeln "2": alles aus den Props des Angebots
+local function regelZeilen(p, scheme)
+    local pr = scheme.props
+    local rabatt, gut = tostring(pr.rabatt or PGR.NEU.rabatt), tostring(pr.rabattGut or PGR.NEU.rabattGut)
+    if p.art == "test" then
+        return { txt("hw_pgl_test_auflage"), txt("hw_pgl_test_folge", rabatt) }
+    elseif p.art == "kultur" then
+        return { txt("hw_pg_p3_kultur_auflage", zahl("P3", "minHa"), zahl("P3", "maxHa")),
+            txt("hw_pgl_kultur_folge", euro("P3", "praemieHa"), zahl("P3", "mitMaschineProzent"), gut, rabatt) }
+    end
+    local ziel = tonumber(pr.ziel)
+    if ziel == nil then
+        local farmId = nil
+        pcall(function() farmId = g_currentMission:getFarmId() end)
+        ziel = PG.zielHa(farmId or 0)
+    end
+    local auflage = p.prog == "p2_gruenland" and "hw_pgl_gruenland_auflage"
+        or (p.prog == "p2_schlepper" and "hw_pgl_schlepper_auflage" or "hw_pgl_aufgabe_auflage")
+    return { txt(auflage, PGR.zahl(ziel)),
+        txt("hw_pgl_aufgabe_folge", PG.geld(ziel * (tonumber(pr.praemieHa) or 0)), gut, rabatt) }
+end
+
 -- Beschreibung mit den Werten dieses Angebots (Props, auf Server und Client gleich)
 local function beschreibung(p, scheme)
     local pr = scheme ~= nil and scheme.props or {}
-    local basis = txt("hw_pg_" .. p.prog .. "_beschr")
+    local neu = scheme ~= nil and PG.istNeu(scheme)
+    local beschrKey = PG.textSchluessel(p, "beschr")
+    if neu and p.art == "auflage" and p.texte == nil then beschrKey = "hw_pgl_" .. p.prog .. "_beschr" end
+    local basis = txt(beschrKey)
     if pr.leer == "1" then return basis .. "\n" .. txt("hw_pg_zeile_leer") end
     local zusatz = {}
     local aw, fw = werte(p, pr)
@@ -126,8 +166,12 @@ local function beschreibung(p, scheme)
             if pr.mit ~= "0" then zusatz[#zusatz + 1] = txt("hw_pg_zeile_kultur_wann", PG.ernteName(pr.fruitType)) end
         end
     end
-    zusatz[#zusatz + 1] = mitWerten(key .. "_auflage", aw)
-    zusatz[#zusatz + 1] = mitWerten(key .. "_folge", fw)
+    if neu and (p.art == "test" or p.art == "auflage" or p.art == "kultur") then
+        for _, z in ipairs(regelZeilen(p, scheme)) do zusatz[#zusatz + 1] = z end
+    else
+        zusatz[#zusatz + 1] = mitWerten(key .. "_auflage", aw)
+        zusatz[#zusatz + 1] = mitWerten(key .. "_folge", fw)
+    end
     zusatz[#zusatz + 1] = PG.passtZeile(p, scheme)
     return basis .. "\n" .. table.concat(zusatz, "\n")
 end
@@ -157,7 +201,7 @@ function PG.anmeldeText(scheme, farmId)
         if pr.maschine ~= "1" or HW.plan.get(farmId, "p3_maschine") ~= "mit" then
             return txt("hw_pg_angemeldet_ohne", pr.titelKultur or "?", zahl("P3", "minHa"))
         end
-        if PG.cfg("P3", "maschineBeiAnnahme") >= 1 or PG.ernteLaeuft(pr.fruitType) then return txt("hw_pg_angemeldet_ernte") end
+        if (not PG.istNeu(scheme) and PG.cfg("P3", "maschineBeiAnnahme") >= 1) or PG.ernteLaeuft(pr.fruitType) then return txt("hw_pg_angemeldet_ernte") end
         if HW.monthOfYear() < PG.kulturInfo(pr.fruitType).ernte then
             return txt("hw_pg_angemeldet_kommt", PG.ernteName(pr.fruitType))
         end
@@ -240,7 +284,9 @@ end
 local function wahrscheinlichkeit(p)
     -- Kein Geraet der Kategorie im Haendler -> Programm wird nie angeboten
     if p.art == "test" or p.art == "auflage" then
-        return (PGL.anzahl(p.kategorien) > 0) and 1 or 0
+        if PGL.anzahl(p.kategorien) == 0 then return 0 end
+        -- fuer das Tier-Revier gibt es nur dieses eine Leihprogramm: oefter anbieten
+        return p.prog == "p2_gruenland" and 5 or 1
     elseif p.art == "kultur" then
         return 5          -- die Kultur des Jahres soll in ihrem Fenster sicher unter den Angeboten sein
     end
@@ -250,8 +296,8 @@ end
 function PG.baueDef(p)
     local def = {
         name = nameKey(p),
-        description = "hw_pg_" .. p.prog .. "_beschr",
-        report_description = "hw_pg_" .. p.prog .. "_bericht",
+        description = PG.textSchluessel(p, "beschr"),
+        report_description = PG.textSchluessel(p, "bericht"),
         duplicationKey = PG.gruppenSchluessel(p),
         autoTierTransition = false,
         tiers = tiersFuer(p),

@@ -1,4 +1,7 @@
 -- Zuschuss-Frist als Termin, Flaeche der Kultur, Rueckfrage vor dem Kauf, gescheiterte Lieferung
+-- Diese Datei prueft die ALTEN Konditionen: sie gelten weiter fuer alle Zusagen ohne Regel-Marke.
+local neuLaden = reloadMod
+local function reloadMod(o) o.alteRegeln = true return neuLaden(o) end
 local P3 = 1160
 local SHOP = { "mods/FS25_testmod/vehicles/a/klein.xml", "mods/FS25_testmod/vehicles/a/kcut.xml" }
 local notices

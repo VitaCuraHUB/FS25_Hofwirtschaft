@@ -24,7 +24,7 @@ for _, p in ipairs(PG.PROGRAMME) do
     T.ok(e ~= nil and not e.hwPlaceholder, "Eintrag steht in RedTapes Tabelle (echt, kein Platzhalter): " .. p.prog)
     for t = 1, 4 do T.ok(e.tiers[t] ~= nil, p.prog .. " hat Stufe " .. t) end
 end
-T.ok(anzahl >= 12 and anzahl <= 16, "12 bis 16 Programme (mit P8 hier " .. anzahl .. " + 1)")
+T.eq(anzahl, 17, "17 Programme (Regeln 2: Saat- und Gruenland-Aufgabe dazu), P8 kommt ohne RT-Eintrag")
 T.eq(FS25_RedTape.RTSchemes[HWIds.get("PG_P1_TEST_04")].selectionProbability, 0, "keine Maschine im Haendler -> Drescher-Test wird nie angeboten")
 T.eq(FS25_RedTape.RTSchemes[HWIds.get("PG_P4_BLUEHSTREIFEN")].selectionProbability, 1, "P4 braucht keine Maschine")
 local ok, text = HW.modules.pg.selfTest({})
@@ -78,21 +78,24 @@ local function leseTexte(pfad)
     return set
 end
 local de, en = leseTexte("l10n/parts/pg_de.xml"), leseTexte("l10n/parts/pg_en.xml")
+for k in pairs(leseTexte("l10n/parts/pgl_de.xml") or {}) do if de then de[k] = true end end
+for k in pairs(leseTexte("l10n/parts/pgl_en.xml") or {}) do if en then en[k] = true end end
 if de == nil then
     T.ok(true, "Textdateien im Test nicht lesbar (io fehlt) - Build prueft sie")
 else
     for _, p in ipairs(PG.PROGRAMME) do
         for _, s in ipairs({ "name", "beschr", "auflage", "folge", "bericht" }) do
-            T.ok(de["hw_pg_" .. p.prog .. "_" .. s] and en["hw_pg_" .. p.prog .. "_" .. s], "Text vorhanden: hw_pg_" .. p.prog .. "_" .. s)
+            T.ok(de[PG.textSchluessel(p, s)] and en[PG.textSchluessel(p, s)], "Text vorhanden: " .. PG.textSchluessel(p, s))
         end
     end
     for _, s in ipairs({ "name", "beschr" }) do T.ok(de["hw_pg_p8_zuschuss_" .. s] and en["hw_pg_p8_zuschuss_" .. s], "P8-Text: " .. s) end
     local fehlende = {}
-    for _, datei in ipairs({ "scripts/programme/PGLogik.lua", "scripts/programme/PGProgramme.lua", "scripts/programme/HWProgramme.lua" }) do
+    for _, datei in ipairs({ "scripts/programme/PGLogik.lua", "scripts/programme/PGProgramme.lua", "scripts/programme/HWProgramme.lua",
+        "scripts/programme/PGLeihbuch.lua", "scripts/programme/PGAufgaben.lua" }) do
         local f = io.open(MOD_ROOT .. datei, "rb")
         local s = f:read("*a"); f:close()
-        for k in string.gmatch(s, '"(hw_pg_[%w_]+)"') do
-            if not de[k] then fehlende[k] = true end
+        for k in string.gmatch(s, '"(hw_pgl?_[%w_]+)"') do
+            if k ~= "hw_pg_" and k ~= "hw_pgl_" and not de[k] then fehlende[k] = true end
         end
     end
     local liste = {}

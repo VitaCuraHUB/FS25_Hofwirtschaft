@@ -1,4 +1,7 @@
 -- RedTapes Knoepfe auf dem Server: Hof und Recht aus der Verbindung, Angebot vom Server, Gebuehr bei fruehem Ende
+-- Diese Datei prueft die ALTEN Konditionen: sie gelten weiter fuer alle Zusagen ohne Regel-Marke.
+local neuLaden = reloadMod
+local function reloadMod(o) o.alteRegeln = true return neuLaden(o) end
 local P1_SCHLEPPER, P2_SCHLEPPER = HWIds.get("PG_P1_TEST_01") or 1101, 1140
 local GRUND = {
     { id = "L1", kategorie = "schlepper", stufen = "DCBA", datei = "vehicles/a/a.xml", mod = "FS25_testmod", marke = "FENDT", name = "Kleiner", preis = 40000 },

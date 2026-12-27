@@ -1,4 +1,7 @@
 -- Modul 2 (pg): P3 Kulturpraemie - Ziehung im Januar, Annahme, Auswertung im Dezember, Maschine zur Ernte, Kauf/Geschenk
+-- Diese Datei prueft die ALTEN Konditionen: sie gelten weiter fuer alle Zusagen ohne Regel-Marke.
+local neuLaden = reloadMod
+local function reloadMod(o) o.alteRegeln = true return neuLaden(o) end
 local FRUECHTE = { "WHEAT", "BARLEY", "MAIZE", "SUGARBEET", "GRASS", "OILSEEDRADISH" }
 local P3 = 1160
 

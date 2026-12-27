@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<l10n>
+    <texts>
+        <text name="hw_pgl_p2_saat_name" text="Saat-Aufgabe"/>
+        <text name="hw_pgl_p2_saat_beschr" text="Der Hersteller stellt dir eine Sämaschine oder Legemaschine und will sehen, was sie auf euren Äckern schafft."/>
+        <text name="hw_pgl_p2_saat_auflage" text="Sät mit dem Leihgerät. Helfer zählen mit."/>
+        <text name="hw_pgl_p2_saat_folge" text="Geschafft: Prämie und günstiger Kauf. Nicht geschafft kostet nichts."/>
+        <text name="hw_pgl_p2_saat_bericht" text="Saat-Aufgabe"/>
+        <text name="hw_pgl_p2_gruenland_name" text="Grünland-Aufgabe"/>
+        <text name="hw_pgl_p2_gruenland_beschr" text="Der Hersteller stellt dir ein Mähwerk oder eine Ballenpresse und will sehen, wie ihr damit euer Futter einbringt."/>
+        <text name="hw_pgl_p2_gruenland_auflage" text="Mäht oder presst mit dem Leihgerät. Helfer zählen mit."/>
+        <text name="hw_pgl_p2_gruenland_folge" text="Geschafft: Prämie und günstiger Kauf. Nicht geschafft kostet nichts."/>
+        <text name="hw_pgl_p2_gruenland_bericht" text="Grünland-Aufgabe"/>
+        <text name="hw_pgl_p2_schlepper_beschr" text="Der Hersteller stellt dir einen Schlepper und will sehen, was du mit ihm auf dem Acker schaffst."/>
+        <text name="hw_pgl_p2_ernte_beschr" text="Der Hersteller stellt dir eine Erntemaschine und will sehen, was sie auf euren Feldern schafft."/>
+        <text name="hw_pgl_p2_boden_beschr" text="Pflug, Grubber oder Egge zum Ausprobieren: Der Hersteller will sehen, was das Gerät auf euren Äckern schafft."/>
+        <text name="hw_pgl_test_auflage" text="Keine Auflage: Nutze das Gerät, wie du magst."/>
+        <text name="hw_pgl_test_folge" text="Du kannst es mit %s Prozent Nachlass kaufen. Sonst holt der Händler es wieder ab. Das kostet nichts."/>
+        <text name="hw_pgl_aufgabe_auflage" text="Aufgabe: %s ha mit dem Leihgerät bearbeiten, in zwei vollen Monaten. Helfer und Aufträge zählen mit."/>
+        <text name="hw_pgl_schlepper_auflage" text="Aufgabe: %s ha mit einem Gerät an diesem Schlepper bearbeiten, in zwei vollen Monaten. Helfer zählen mit."/>
+        <text name="hw_pgl_gruenland_auflage" text="Aufgabe: %s ha mit dem Leihgerät mähen oder pressen, in zwei vollen Monaten. Helfer zählen mit."/>
+        <text name="hw_pgl_aufgabe_folge" text="Geschafft: %s Prämie und Kauf mit %s Prozent Nachlass. Nicht geschafft: Kauf mit %s Prozent, ohne Gebühr."/>
+        <text name="hw_pgl_kultur_folge" text="Ohne Maschine: %s je Hektar. Mit Leihmaschine: %s Prozent davon. Genug angebaut: Kauf der Maschine mit %s Prozent Nachlass, sonst %s Prozent. Verschenkt wird nichts."/>
+        <text name="hw_pgl_kauf_test" text="%s kaufen für %s (%s Prozent Nachlass)? Die Maschine bleibt dann auf deinem Hof."/>
+        <text name="hw_pgl_kauf_geschafft" text="%s kaufen für %s? Geschafft, der große Nachlass gilt."/>
+        <text name="hw_pgl_kauf_offen" text="%s kaufen? Bei erreichtem Ziel %s, sonst %s. Abgerechnet wird nach dem Stand beim Kauf."/>
+        <text name="hw_pgl_kauf_weiterverkauf" text="Verkaufst du sie in den nächsten 24 Monaten mit Gewinn, geht der Gewinn zurück, höchstens der Nachlass."/>
+        <text name="hw_pgl_bericht_flaeche" text="Bearbeitete Fläche"/>
+        <text name="hw_pgl_stand_ha" text="%s von %s ha"/>
+        <text name="hw_pgl_menu_stand" text="%s - %s von %s ha"/>
+        <text name="hw_pgl_msg_geschafft" text="Aufgabe geschafft: %s. Die Prämie kommt beim Ende, der Kauf ist günstiger."/>
+        <text name="hw_pgl_msg_geschafft_kurz" text="Aufgabe geschafft: %s."/>
+        <text name="hw_pgl_msg_praemie" text="Prämie für die Aufgabe mit %s: %s."/>
+        <text name="hw_pgl_msg_praemie_kurz" text="Prämie %s: %s."/>
+        <text name="hw_pgl_msg_warten" text="%s wird abgeholt, sobald niemand mehr darin sitzt."/>
+        <text name="hw_pgl_msg_warten_kurz" text="%s wird abgeholt, sobald es frei ist."/>
+        <text name="hw_pgl_msg_gesperrt" text="Diese Art Gerät gibt es für euch erst wieder ab %s."/>
+        <text name="hw_pgl_msg_gesperrt_kurz" text="Diese Art erst wieder ab %s."/>
+        <text name="hw_pgl_passt_gesperrt" text="diese Art erst wieder ab %s"/>
+        <text name="hw_pgl_msg_rueck" text="%s mit Gewinn verkauft: %s vom Nachlass zurückgezahlt."/>
+        <text name="hw_pgl_msg_rueck_kurz" text="%s verkauft: %s zurückgezahlt."/>
+        <text name="hw_pgl_msg_rueck_bank" text="%s wurde verwertet: %s vom Nachlass zurückgezahlt."/>
+        <text name="hw_pgl_msg_rueck_bank_kurz" text="%s verwertet: %s zurückgezahlt."/>
+        <text name="hw_pgl_msg_weg" text="Das gibt es nicht mehr. Schau noch einmal nach."/>
+        <text name="hw_pgl_msg_besetzt" text="Da sitzt noch jemand drin. Steigt aus und drückt dann noch einmal."/>
+    </texts>
+</l10n>

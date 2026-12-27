@@ -36,7 +36,7 @@ for _, rtFirst in ipairs({ false, true }) do
         if rawget(tbl, e.id) ~= nil then if e.art == "policy" then np = np + 1 else ns = ns + 1 end end
     end
     T.eq(np, 5, "alle 5 Richtlinien-IDs eingetragen" .. label)
-    T.eq(ns, 64, "alle 64 Programm-IDs eingetragen" .. label)
+    T.eq(ns, 66, "alle 66 Programm-IDs eingetragen" .. label)
     T.ok(Stub.RT.RTPolicies[1002].hwPlaceholder, "nicht angemeldete ID ist Platzhalter")
     T.eq(Stub.RT.RTPolicies[1002].probability, 0, "Platzhalter wird nie gezogen")
     T.ok(not Stub.RT.RTPolicies[1099].hwPlaceholder, "angemeldete Richtlinie ist echt" .. label)

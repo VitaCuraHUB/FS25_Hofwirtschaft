@@ -16,6 +16,9 @@ function PG.neuerZustand()
         zuletzt = {},    -- prog -> { leihId, ... } zuletzt angebotene Eintraege
         farm = {},       -- farmId -> { p8 = { halt = {}, kaeufe = {}, jahr = nil }, p9 = { monate = {} }, jahr = {} }
         kaufteile = {},  -- uniqueId -> true, nur waehrend eines Programm-Kaufs
+        leih = {},       -- uniqueId -> { hof, prog = scheme.id, index }: eigene Leihliste (PGLeihbuch)
+        rueck = {},      -- uniqueId -> { hof, nachlass, gezahlt, bis, name }: Weiterverkauf nach Leihkauf
+        sperre = {},     -- farmId -> Gruppe -> Monat, bis zu dem es dieselbe Art nicht noch einmal gibt
     }
 end
 
@@ -241,6 +244,11 @@ end
 function PG.preisJetzt(scheme, prog, run)
     local lp = tonumber(scheme.props.listenpreis) or 0
     local rabatt = tonumber(scheme.props.rabatt) or PGR.RABATT.D
+    if PG.istNeu(scheme) then
+        local gut = (prog.art == "auflage" and PG.aufgabeGeschafft(scheme)) or (prog.art == "kultur" and PG.p3Geschafft(scheme, run))
+        if gut then rabatt = tonumber(scheme.props.rabattGut) or PGR.NEU.rabattGut end
+        return PGR.kaufpreis(lp, rabatt), false
+    end
     if prog.art == "auflage" then
         local stunden = PG.messeStunden(scheme, "test")
         local monate = tonumber(scheme.props.monate) or 1
@@ -273,8 +281,10 @@ function PG.kaufen(scheme, stufe)
         return false
     end
     PG.s.kaufteile = {}
+    local teile = {}
     for _, v in ipairs(scheme.vehicles) do
         if v.uniqueId ~= nil then PG.s.kaufteile[v.uniqueId] = true end
+        teile[#teile + 1] = v
     end
     local ok, grund = HW.vehicles.buyLoan(scheme, preis)
     PG.s.kaufteile = {}
@@ -285,6 +295,11 @@ function PG.kaufen(scheme, stufe)
         return false
     end
     HW.log("pg", string.format("Leihmaschine gekauft: Hof %s, Programm %s, Preis %d", tostring(scheme.farmId), prog.prog, preis))
+    for _, v in ipairs(teile) do PG.s.leih[v.uniqueId or ""] = nil end
+    if PG.istNeu(scheme) then
+        PG.rueckMerken(scheme.farmId, teile, tonumber(scheme.props.listenpreis) or 0, preis)
+        PG.praemieZahlen(scheme, "hinweis")
+    end
     if preis == 0 then
         PG.melde(scheme.farmId, stufe or "hinweis", "hw_pg_msg_geschenkt", scheme.props.titel or "")
     else
@@ -311,7 +326,8 @@ function PG.belegtDurch(farmId, prog, scheme)
     if not istTest(prog) and prog.art ~= "kultur" then return nil end
     local n, erster = 0, nil
     for _, a in ipairs(PG.aktive(farmId)) do
-        if a.scheme ~= scheme and (a.prog.art == prog.art or (istTest(prog) and istTest(a.prog))) then
+        local maschine = istTest(prog) and a.prog.art == "kultur" and a.scheme.props.mit == "1" and PG.istNeu(scheme)
+        if a.scheme ~= scheme and (a.prog.art == prog.art or (istTest(prog) and istTest(a.prog)) or maschine) then
             if PG.gruppenSchluessel(a.prog) == PG.gruppenSchluessel(prog) then return a, "gruppe" end
             n, erster = n + 1, erster or a
         end
@@ -377,6 +393,8 @@ end
 
 -- Was fehlt dem Hof noch fuer dieses Programm? Liefert textSchluessel, wert - oder nil (passt).
 function PG.passtNicht(farmId, prog, scheme)
+    local gesperrt = PG.istNeu(scheme) and PG.gesperrtBis(farmId, prog) or nil
+    if gesperrt ~= nil then return "hw_pgl_passt_gesperrt", HW.monthName(HW.monthOfYear(gesperrt)) end
     local belegt, warum, n = PG.belegtDurch(farmId, prog, scheme)
     if belegt ~= nil then
         if prog.art == "kultur" then return "hw_pg_passt_kultur" end
@@ -429,7 +447,24 @@ function PG.angebotTest(prog, scheme)
         scheme:setProp("stunden", PGR.p2Stunden(monate, PG.cfg("P2", "stundenJeMonat")))
     end
     scheme:setProp("expiryMonth", HW.month() + 2)
+    PG.angebotRegeln(prog, scheme, e)
     return true
+end
+
+-- Regeln "2": alle Konditionen und die Geraete stehen beim Angebot fest
+function PG.angebotRegeln(prog, scheme, e, kultur)
+    scheme:setProp("regel", PG.REGEL)
+    scheme:setProp("rabattGut", PGR.NEU.rabattGut)
+    scheme:setProp("rabatt", PGR.NEU.rabatt)
+    if prog.art == "test" or prog.art == "auflage" then
+        scheme.props.stunden = nil
+        scheme:setProp("monate", prog.art == "auflage" and PGR.NEU.aufgabeMonate or math.max(prog.minMonate, PG.rnd(2)))
+    end
+    if prog.art == "auflage" then scheme:setProp("praemieHa", PGR.mal(PGR.NEU.praemieHa, HW.index())) end
+    if e ~= nil then
+        local pfade, namen = PGL.pfade(e, kultur)
+        PG.geraeteProps(scheme, pfade, namen)
+    end
 end
 
 -- selected (Server): Props NEU aus der Leihliste (die Props des Clients werden nie benutzt), Pruefungen, Fahrzeuge stellen
@@ -446,6 +481,9 @@ function PG.annehmenTest(prog, scheme)
         local key, wert = PG.belegtGrund(prog, belegt, warum, n)
         return PG.abbruch(scheme, key, nil, wert)
     end
+    local neu = PG.istNeu(scheme)
+    local gesperrt = neu and PG.gesperrtBis(farmId, prog) or nil
+    if gesperrt ~= nil then return PG.abbruch(scheme, "hw_pgl_msg_gesperrt", nil, { monat = gesperrt }) end
     -- die Props kamen vom Client: Kategorie, Stufe, Dauer, Rabatt und Stunden werden hier vom Server neu bestimmt
     local stufe = PG.stufe(scheme.tier)
     local kategorieOk = false
@@ -465,18 +503,34 @@ function PG.annehmenTest(prog, scheme)
     setzeFahrzeugProps(scheme, pfade)
     if not PG.platzAmShop(scheme) then return PG.abbruch(scheme, "hw_pg_msg_abbruch_platz") end
     local monate = tonumber(scheme.props.monate) or 1
-    if not PGR.dauerErlaubt(stufe, prog.minMonate, monate) then monate = math.max(prog.minMonate, 1) end
-    scheme:setProp("monate", monate)
-    scheme:setProp("rabatt", PGR.RABATT[stufe] or 15)
-    if prog.art == "auflage" then scheme:setProp("stunden", PGR.p2Stunden(monate, PG.cfg("P2", "stundenJeMonat"))) end
     scheme:setProp("titel", namen[1] or e.name)
     scheme:setProp("listenpreis", PGL.preis(e))
-    scheme:setProp("endMonth", HW.month() + monate)
+    PG.geraeteProps(scheme, pfade, namen)
+    if neu then
+        if prog.art == "auflage" then
+            monate = PGR.NEU.aufgabeMonate
+            scheme:setProp("ziel", PG.zielHa(farmId))
+            scheme:setProp("rabattGut", PGR.NEU.rabattGut)
+            scheme:setProp("praemieHa", tonumber(scheme.props.praemieHa) or PGR.mal(PGR.NEU.praemieHa, HW.index()))
+        elseif monate ~= 1 and monate ~= 2 then
+            monate = math.max(prog.minMonate, 1)
+        end
+        monate = math.max(monate, prog.minMonate)
+        scheme:setProp("rabatt", PGR.NEU.rabatt)
+        scheme:setProp("endMonth", HW.month() + monate + 1)     -- der angebrochene Monat zaehlt nicht mit
+    else
+        if not PGR.dauerErlaubt(stufe, prog.minMonate, monate) then monate = math.max(prog.minMonate, 1) end
+        scheme:setProp("rabatt", PGR.RABATT[stufe] or 15)
+        if prog.art == "auflage" then scheme:setProp("stunden", PGR.p2Stunden(monate, PG.cfg("P2", "stundenJeMonat"))) end
+        scheme:setProp("endMonth", HW.month() + monate)
+    end
+    scheme:setProp("monate", monate)
     local run = PG.lauf(scheme, prog.art)
     run.monate = monate
     scheme:spawnVehicles()
     if scheme.hwAbbruch then return end      -- schon beim Laden gescheitert und gemeldet
     HW.log("pg", string.format("Programm %s angenommen: Hof %s, %s, %d Monate", prog.prog, tostring(farmId), tostring(scheme.props.titel), monate))
+    PG.messScan()
     PG.melde(farmId, "hinweis", "hw_pg_msg_angenommen", scheme.props.titel or "", PG.monate(monate))
     return true
 end
@@ -498,7 +552,11 @@ function PG.berichtTest(prog, scheme, run)
     local preis = PG.preisJetzt(scheme, prog, run)
     report[#report + 1] = { cell1 = PG.T("hw_pg_bericht_maschine"), cell2 = scheme.props.titel or "", cell3 = "" }
     report[#report + 1] = { cell1 = PG.T("hw_pg_bericht_rest"), cell2 = HW.anzahlText(rest, "hw_pg_n_monat_1", "hw_pg_n_monate"), cell3 = "" }
-    if prog.art == "auflage" then
+    if PG.istAufgabe(scheme) then
+        local ist, soll = PG.aufgabeStand(scheme)
+        report[#report + 1] = { cell1 = PG.T("hw_pgl_bericht_flaeche"), cell2 = PG.T("hw_pgl_stand_ha", PGR.komma(ist), PGR.zahl(soll)),
+            cell3 = PG.aufgabeGeschafft(scheme) and PG.T("hw_pg_bericht_erfuellt") or PG.T("hw_pg_bericht_offen") }
+    elseif prog.art == "auflage" then
         local soll = PG.p2Soll(scheme, tonumber(scheme.props.monate) or 1)
         local ist = run.stunden or 0
         local stand = PG.standZelle(ist, soll)
@@ -518,7 +576,7 @@ function PG.evaluateTest(prog, scheme)
     local ende = tonumber(scheme.props.endMonth)
     if ende == nil then return {} end
     local jetzt = HW.month()
-    if prog.art == "auflage" then PG.messeStunden(scheme, prog.art) end
+    if prog.art == "auflage" and not PG.istNeu(scheme) then PG.messeStunden(scheme, prog.art) end
     if jetzt >= ende then
         PG.testEnde(prog, scheme, run)
         return {}
@@ -543,7 +601,9 @@ end
 function PG.testEnde(prog, scheme, run)
     local farmId = scheme.farmId
     local fehlt = false
-    if prog.art == "auflage" then
+    if PG.istNeu(scheme) then
+        PG.praemieZahlen(scheme, "sammel")          -- nicht geschafft kostet nichts
+    elseif prog.art == "auflage" then
         local monate = tonumber(scheme.props.monate) or 1
         local stunden = PG.messeStunden(scheme, prog.art)
         local erfuellt = PG.p2Fertig(scheme, stunden, monate)
@@ -622,6 +682,10 @@ end
 
 -- Dauertest vor Ablauf beendet: Gebuehr fuer die genutzten Monate. Sofort zurueck ohne Betriebsstunde kostet nichts.
 function PG.vorzeitig(prog, scheme)
+    if PG.istNeu(scheme) then
+        PG.praemieZahlen(scheme, "hinweis")
+        return
+    end
     local run = PG.s.run[scheme.id]
     if prog.art ~= "auflage" or run == nil or scheme.failedToLoadVehicles or HW.intro("P2") then return end
     local monate = tonumber(scheme.props.monate) or 1
@@ -720,6 +784,26 @@ function PG.kaufText(prog, scheme)
     local titel = scheme.props.titel or ""
     local basis = PGR.kaufpreis(lp, rabatt)
     scheme:setProp("buyPrice", basis)
+    if PG.istNeu(scheme) then
+        local gut = PGR.kaufpreis(lp, tonumber(scheme.props.rabattGut) or PGR.NEU.rabattGut)
+        local text
+        if prog.art == "test" then
+            text = PG.T("hw_pgl_kauf_test", titel, PG.geld(basis), rabatt)
+        else
+            local geschafft = nil
+            if HW.isServer() then
+                if prog.art == "kultur" then geschafft = PG.p3Geschafft(scheme, PG.s.run[scheme.id])
+                else geschafft = PG.aufgabeGeschafft(scheme) end
+            end
+            if geschafft == true then
+                scheme:setProp("buyPrice", gut)
+                text = PG.T("hw_pgl_kauf_geschafft", titel, PG.geld(gut))
+            else
+                text = PG.T("hw_pgl_kauf_offen", titel, PG.geld(gut), PG.geld(basis))
+            end
+        end
+        return text .. " " .. PG.T("hw_pgl_kauf_weiterverkauf")
+    end
     if prog.art == "auflage" then
         local gut = PGR.kaufpreis(lp, PG.cfg("P2", "rabattErfuellt"))
         return PG.T("hw_pg_kauf_frage_auflage", titel, PG.geld(gut), PG.geld(basis))
@@ -891,6 +975,7 @@ function PG.angebotKultur(prog, scheme)
     scheme:setProp("titelKultur", PG.kulturTitel(kultur))
     scheme:setProp("jahr", jahr)
     scheme:setProp("maschine", "0")
+    PG.angebotRegeln(prog, scheme)
     scheme:setProp("expiryMonth", PGR.p3Annahmeschluss(HW.month(), mj, info.saatEnde))
     local stufe = PG.stufe(scheme.tier)
     PG.s.zuletzt[prog.prog] = PG.s.zuletzt[prog.prog] or {}
@@ -904,7 +989,12 @@ function PG.angebotKultur(prog, scheme)
         scheme:setProp("leihId", e.id)
         scheme:setProp("titel", namen[1] or e.name)
         scheme:setProp("listenpreis", PGL.preis(e, kultur))
-        scheme:setProp("rabatt", PGR.RABATT[stufe] or 15)
+        if PG.istNeu(scheme) then
+            local pfade, alle = PGL.pfade(e, kultur)
+            PG.geraeteProps(scheme, pfade, alle)
+        else
+            scheme:setProp("rabatt", PGR.RABATT[stufe] or 15)
+        end
         local zl = PG.s.zuletzt[prog.prog]
         zl[#zl + 1] = e.id
         while #zl > 4 do table.remove(zl, 1) end
@@ -938,7 +1028,7 @@ function PG.annehmenKultur(prog, scheme)
             mit = false
             scheme:setProp("maschine", "0")
         else
-            scheme:setProp("rabatt", PGR.RABATT[PG.stufe(scheme.tier)] or 15)
+            scheme:setProp("rabatt", PG.istNeu(scheme) and PGR.NEU.rabatt or PGR.RABATT[PG.stufe(scheme.tier)] or 15)
         end
     end
     local mj = HW.monthOfYear()
@@ -962,7 +1052,7 @@ function PG.annehmenKultur(prog, scheme)
             setzeFahrzeugProps(scheme, pfade)
             scheme:setProp("listenpreis", PGL.preis(e, kultur))
             -- laeuft die Ernte schon, steht die Maschine sofort da (nicht erst beim naechsten Monatswechsel)
-            if PG.cfg("P3", "maschineBeiAnnahme") >= 1 or PG.ernteLaeuft(kultur) then
+            if (not PG.istNeu(scheme) and PG.cfg("P3", "maschineBeiAnnahme") >= 1) or PG.ernteLaeuft(kultur) then
                 PG.kulturStellen(scheme, run, "hinweis")
             end
         end
@@ -971,6 +1061,12 @@ function PG.annehmenKultur(prog, scheme)
     PG.melde(farmId, "hinweis", "hw_pg_msg_kultur_flaeche", PG.kulturKey(kultur), PGR.zahl(PG.cfg("P3", "minHa")),
         PGR.komma(PG.kulturFlaeche(farmId, kultur)))
     return true
+end
+
+-- Regeln 2: verdient die Kultur den grossen Nachlass? Nach der Auswertung das Ergebnis, vorher die Flaeche von jetzt
+function PG.p3Geschafft(scheme, run)
+    if run ~= nil and run.ausgewertet then return run.erfuellt == true end
+    return PG.kulturFlaeche(scheme.farmId, scheme.props.fruitType or "") + 1e-9 >= PG.cfg("P3", "minHa")
 end
 
 -- Zeit fuer die Leihmaschine: ab dem Erntemonat bis November
@@ -1014,6 +1110,7 @@ function PG.schemeHaken()
     if type(klasse.onSpawnedVehicle) == "function" then
         HW.hooks.wrap(klasse, "onSpawnedVehicle", "pg", function(orig, self, ...)
             local r = orig(self, ...)
+            if HW.isServer() then PG.leihSyncScheme(self) end      -- auch RedTapes Leihen
             local prog = HW.isServer() and PG.progFuerIndex(self.schemeIndex) or nil
             if prog ~= nil and istTest(prog) then
                 if self.failedToLoadVehicles then
@@ -1025,6 +1122,7 @@ function PG.schemeHaken()
             return r
         end, { label = "RTScheme.onSpawnedVehicle" })
     end
+    PG.leihHaken()
     return gesetzt
 end
 
@@ -1131,7 +1229,7 @@ function PG.evaluateKultur(prog, scheme)
     end
     if jetzt >= ende then
         -- Ende: kleine Maschinen werden verschenkt, grosse waren zu 30 % kaeuflich (Knopf in der Zwischenzeit)
-        if run.erfuellt and run.mit and #(scheme.vehicles or {}) > 0 then
+        if not PG.istNeu(scheme) and run.erfuellt and run.mit and #(scheme.vehicles or {}) > 0 then
             local preis, geschenkt = PGR.p3Kaufpreis(tonumber(scheme.props.listenpreis) or 0, PG.cfg("P3", "kaufProzent"), PG.cfg("P3", "schenkungUnter"), HW.index())
             if geschenkt then
                 PG.kaufen(scheme, "sammel")
@@ -1461,7 +1559,7 @@ function PG.angeboteAuffrischen()
             local prog = PG.progFuerIndex(scheme.schemeIndex)
             local props = scheme.props or {}
             if prog ~= nil and (prog.art == "test" or prog.art == "auflage" or prog.art == "kultur")
-                and (props.leer == "1" or (props.leihId ~= nil and PGL.byId[props.leihId] == nil)) then
+                and (props.leer == "1" or props.regel ~= PG.REGEL or (props.leihId ~= nil and PGL.byId[props.leihId] == nil)) then
                 local ablauf = props.expiryMonth
                 props.leer, props.leihId, props.leihPfad, props.titel, props.namen = nil, nil, nil, nil, nil
                 if prog.art == "kultur" then PG.angebotKultur(prog, scheme) else PG.angebotTest(prog, scheme) end
@@ -1491,4 +1589,5 @@ function PG.hofGeloescht(farmId)
     end
     PG.s.farm[farmId] = nil
     PG.s.diesel[farmId] = nil
+    PG.leihbuchHofWeg(farmId)
 end

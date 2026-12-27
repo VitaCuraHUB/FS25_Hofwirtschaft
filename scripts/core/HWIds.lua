@@ -79,6 +79,8 @@ HWIds.list = {
     { id = 1161, art = "scheme", modul = "pg", baustein = "P4", key = "PG_P4_BLUEHSTREIFEN" },
     { id = 1171, art = "scheme", modul = "pg", baustein = "P9", key = "PG_P9_TIERWOHL" },
     { id = 1172, art = "scheme", modul = "pg", baustein = "P11", key = "PG_P11_AGRARDIESEL" },
+    { id = 1173, art = "scheme", modul = "pg", baustein = "P2", key = "PG_P2_AUFLAGE_21" },
+    { id = 1174, art = "scheme", modul = "pg", baustein = "P2", key = "PG_P2_AUFLAGE_22" },
     { id = 1199, art = "scheme", modul = "probe", baustein = "K0", key = "KERN_PROBE_PROGRAMM" },
 }
 
