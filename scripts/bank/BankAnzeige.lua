@@ -530,7 +530,7 @@ function B.registerAnzeige()
     local wahlLaufzeit = { name = "laufzeit", titel = "hw_bank_wahl_laufzeit", werte = { 3, 6, 12 }, einheit = "hw_bank_wahl_monate" }
     HW.hooks.wrap(HW.menu, "confirmText", B.ID, festgeldFrage, { label = "HW.menu.confirmText (Bank)" })
     B.post.register()      -- Haken der Bankpost: Beitritt, Seite gelesen, Meldungen an alle
-    HW.menu.registerSection(B.ID, { key = "bank:konto", reiter = "bank", titel = "hw_bank_titel_konto", reihenfolge = 10,
+    HW.menu.registerSection(B.ID, { key = "bank:konto", reiter = "geld", titel = "hw_bank_titel_konto", reihenfolge = 10,
         rows = B.zeilenKonto,
         actions = {
             { name = "dispo_antrag", titel = "hw_bank_btn_dispo_antrag", folge = "hw_bank_folge_dispo_antrag", aus = ausDispoAntrag, recht = geld },
@@ -542,16 +542,16 @@ function B.registerAnzeige()
         titel = function(farmId) return B.darlehen.von(B.farms[farmId]) ~= nil and "hw_bank_gr_euer" or "hw_bank_gr_worum" end,
         rows = function(farmId) return B.darlehen.reiterZeilen(farmId) end, actions = {} })
     -- dazu, solange gewaehlt werden kann, ein kurzer Hinweis mit dem Weg in der Uebersicht
-    HW.menu.registerSection(B.ID, { key = "bank:startpaket_hinweis", reiter = "uebersicht", titel = "hw_bank_gr_titel",
+    HW.menu.registerSection(B.ID, { key = "bank:startpaket_hinweis", reiter = "uebersicht", titel = "hw_bank_gr_titel", nurOhneWirt = true,
         rows = function(farmId) return B.darlehen.zeilenHinweis(farmId) end, actions = {} })
-    HW.menu.registerSection(B.ID, { key = "bank:post", reiter = "bank", titel = "hw_bank_titel_post", beschreibung = "hw_bank_text_post",
+    HW.menu.registerSection(B.ID, { key = "bank:post", reiter = "geld", nurOhneWirt = true, titel = "hw_bank_titel_post", beschreibung = "hw_bank_text_post",
         reihenfolge = 35, rows = function(farmId) return B.post.zeilen(farmId) end, actions = {} })
-    HW.menu.registerSection(B.ID, { key = "bank:schaut", reiter = "bank", titel = "hw_bankv_titel_schaut",
+    HW.menu.registerSection(B.ID, { key = "bank:schaut", reiter = "jahr", titel = "hw_bankv_titel_schaut",
         reihenfolge = 25, rows = B.zeilenSchaut, actions = {} })
-    HW.menu.registerSection(B.ID, { key = "bank:historie", reiter = "bank", titel = "hw_bank_titel_historie",
+    HW.menu.registerSection(B.ID, { key = "bank:historie", reiter = "jahr", titel = "hw_bank_titel_historie",
         beschreibung = "hw_bank_text_historie", reihenfolge = 30,
         rows = B.zeilenEinstufung, actions = {} })
-    HW.menu.registerSection(B.ID, { key = "bank:festgeld", reiter = "bank", gruppe = "hw_core_g_sparen", titel = "hw_bank_titel_festgeld",
+    HW.menu.registerSection(B.ID, { key = "bank:festgeld", reiter = "geld", gruppe = "hw_core_g_sparen", titel = "hw_bank_titel_festgeld",
         beschreibung = "hw_bank_text_festgeld", reihenfolge = 40,
         rows = function(farmId)
             festgeldWahl(wahlBetrag, wahlLaufzeit)      -- der Kern liest die Wahl erst nach den Zeilen

@@ -214,7 +214,7 @@ local sections = HW.menu.collect(1)
 local mine = {}
 for _, s in ipairs(sections) do if s.modul == "amt" then mine[s.key] = s end end
 T.ok(mine["amt:antraege"] ~= nil and mine["amt:steuer"] ~= nil and mine["amt:abschluss"] ~= nil and mine["amt:prognose"] ~= nil, "vier Menue-Abschnitte")
-T.eq(mine["amt:antraege"].reiter, "hof", "Antraege im Reiter Mein Hof"); T.eq(mine["amt:abschluss"].reiter, "jahr", "Abschluss im Reiter Jahr")
+T.eq(mine["amt:antraege"].reiter, "foerder", "Antraege im Reiter Foerderung"); T.eq(mine["amt:steuer"].reiter, "amt", "Steuer im Reiter Amt"); T.eq(mine["amt:abschluss"].reiter, "jahr", "Abschluss im Reiter Jahr")
 local rows = mine["amt:antraege"].rows
 T.ok(#rows >= 5, "Zeilen vorhanden")
 for i, r in ipairs(rows) do

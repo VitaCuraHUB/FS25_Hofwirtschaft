@@ -1,8 +1,10 @@
 -- FS25_Hofwirtschaft - Menue: die Seite im Spielmenue. Gehoert dem Kern. Nur Client.
 -- Aufbau wie die Seiten des Grundspiels mit Unterkategorien:
 --   Kopfzeile mit Titel und Kontostand
---   Reiterleiste mit Pfeilen: Uebersicht | Mein Hof | Bank und Vertraege | Hofmanagement | Verwaltung (nur Admins)
+--   Reiterleiste mit Pfeilen: Geld | Startpaket | Foerderung | Amt | Jahr | Verwaltung (nur Admins);
+--   ohne die Liste "Heute" (kein Wirt) davor die Uebersicht
 --   links die Liste der Eintraege in Gruppen, rechts Ueberschrift, Stand, Fliesstext und Wertetabelle
+--   Reiter "Foerderung": statt dessen die Kartenliste (PGSeite.lua baut sie in den Behaelter hwKartenBox)
 --   Aktionen des gewaehlten Eintrags als Knoepfe in der Fussleiste; mehr als drei -> "Weitere Aktionen"
 -- Inhalt, Umbruch und Zeilenarten kommen aus HWMenu.lua (U.entries, U.displayRows; offline getestet).
 -- Im Spiel gelaufen (0.3.91 bis 0.4.93): Einhaengen vor den Einstellungen, Reiterleiste, Kontostand, beide Listen,
@@ -11,7 +13,7 @@
 HWMenuFrame = { installed = false }
 
 local F = HWMenuFrame
-local TAB_KEYS = { "uebersicht", "start", "hof", "bank", "jahr", "admin" }     -- Plaetze der Reiter im XML, in dieser Reihenfolge
+local TAB_KEYS = { "uebersicht", "geld", "start", "foerder", "amt", "jahr", "admin" }     -- Plaetze der Reiter im XML, in dieser Reihenfolge
 
 -- Farben (linear, wie die Profile des Spiels). "gut" ist das Gruen der Spielmenues.
 F.FARBEN = {
@@ -62,6 +64,47 @@ function F.detailTyp(row)
     return row ~= nil and row.eng and (typ .. "Eng") or typ
 end
 
+-- Fragen einer Aktion der Reihe nach stellen (Auswahldialog des Spiels)
+local function fragen(a, i, antworten, fertig)
+    local liste = a.action.wahl or {}
+    if i > #liste then
+        fertig(antworten)
+        return
+    end
+    local frage = liste[i]
+    OptionDialog.show(function(index)
+        if index == nil or index < 1 then return end      -- abgebrochen: nichts senden
+        antworten[i] = index
+        fragen(a, i + 1, antworten, fertig)
+    end, T("hw_core_buero_name"), T(frage.titel or "hw_core_wahl"), HW.menu.choiceTexts(frage))
+end
+
+-- erst waehlen, dann die Rueckfrage (sie nennt die Wahl und die Folge), dann senden. hof() = der Hof der Seite.
+function F.senden(a, hof)
+    if a ~= nil and a.lokal ~= nil then a.lokal() return end      -- nur am eigenen PC: andere Seite oeffnen
+    if a == nil or a.action == nil then return end
+    if a.aus ~= nil then
+        InfoDialog.show(T("hw_core_knopf_aus", a.titel, a.aus))
+        return
+    end
+    local farm = hof()
+    local function senden(args)
+        -- Hof gewechselt, waehrend der Dialog offen war: die Rueckfrage galt dem alten Hof
+        if hof() == farm then HW.menu.runAction(a, args) end
+    end
+    fragen(a, 1, {}, function(antworten)
+        local args = HW.menu.choiceArgs(a.action, antworten)
+        if args == nil then return end
+        if a.action.confirm then
+            YesNoDialog.show(function(yes)
+                if yes then senden(args) end
+            end, nil, HW.menu.confirmText(a, antworten))
+        else
+            senden(args)
+        end
+    end)
+end
+
 -- Klasse erst auf dem Client anlegen (auf dem Dedicated Server wird sie nie gebraucht)
 local function createFrame()
     local cls = {}
@@ -71,6 +114,7 @@ local function createFrame()
     frame.hwTab = 1                 -- der wievielte SICHTBARE Reiter
     frame.hwTabs = { TAB_KEYS[1] }  -- die sichtbaren Reiter
     frame.hwEntries = {}
+    frame.hwKarten, frame.hwKartenPos, frame.hwKartenId = {}, 1, nil
     frame.hwShown = {}
     frame.hwSelected = 1
     frame.hwSelTitel = nil
@@ -90,16 +134,32 @@ local function createFrame()
     function cls:getNumberOfSections() return 1 end
     function cls:getTitleForSectionHeader() return "" end
     function cls:getNumberOfItemsInSection(list)
+        if self.hwfList ~= nil and list == self.hwfList then return #self.hwKarten end
         if list == self.hwDetailList then return #self.hwShown end
         return #self.hwEntries
     end
     -- das Spiel fragt auch nach Index 0 und bei leerer Liste: immer eine gueltige Zellenart liefern
     function cls:getCellTypeForItemInSection(list, section, index)
+        if self.hwfList ~= nil and list == self.hwfList then
+            local k = self.hwKarten[index]
+            if k == nil then return "karte" end
+            if k.kopf then return "kopf" end
+            return HWFoerder.zellart(HWFoerder.inhalt(k))
+        end
         if list == self.hwDetailList then return F.detailTyp(self.hwShown[index]) end
         return F.listenTyp(self.hwEntries[index])
     end
 
     function cls:populateCellForItemInSection(list, section, index, cell)
+        if self.hwfList ~= nil and list == self.hwfList then
+            local k = self.hwKarten[index]
+            if k ~= nil and k.kopf then
+                setText(cell:getAttribute("group"), k.titel)
+            else
+                HWFoerder.karteFuellen(cell, k)
+            end
+            return
+        end
         if list == self.hwDetailList then
             local row = self.hwShown[index] or { kind = "leer" }
             local k = row.kind
@@ -148,6 +208,10 @@ local function createFrame()
     end
 
     function cls:onListSelectionChanged(list, section, index)
+        if self.hwfList ~= nil and list == self.hwfList then
+            self:hwKarteGewaehlt(index)
+            return
+        end
         if list == self.hwDetailList then return end
         local e = self.hwEntries[index]
         -- eine Zwischenueberschrift ist kein Eintrag: in Laufrichtung zum naechsten echten Eintrag springen
@@ -179,6 +243,94 @@ local function createFrame()
         return index
     end
 
+    -- ---------------------------------------------------------------- Reiter Foerderung: die Kartenliste
+
+    function cls:hwKarte()
+        local k = self.hwKarten[self.hwKartenPos]
+        if k == nil or k.kopf then return nil end
+        return k
+    end
+
+    -- naechste Karte ab index in Richtung dir (Ueberschriften werden uebersprungen)
+    function cls:hwNaechsteKarte(index, dir)
+        for _, d in ipairs({ dir or 1, -(dir or 1) }) do
+            local i = index
+            while i >= 1 and i <= #self.hwKarten do
+                if not self.hwKarten[i].kopf then return i end
+                i = i + d
+            end
+        end
+        return index
+    end
+
+    function cls:hwKarteGewaehlt(index)
+        local k = self.hwKarten[index]
+        if k ~= nil and k.kopf then
+            local ziel = self:hwNaechsteKarte(index, index >= self.hwKartenPos and 1 or -1)
+            if ziel ~= index then
+                pcall(function() self.hwfList:setSelectedIndex(ziel) end)
+                index = ziel
+            end
+        end
+        if index ~= self.hwKartenPos then
+            self.hwKartenPos = index
+            local jetzt = self:hwKarte()
+            self.hwKartenId = jetzt ~= nil and jetzt.id or nil
+        end
+        self:hwUpdateButtons()
+    end
+
+    function cls:hwKartenLaden()
+        local farm = self:hwFarmId()
+        if self.hwKartenHof ~= farm then      -- Hofwechsel oder Reiter neu geoeffnet: Stand anfordern
+            if self.hwKartenHof ~= nil then self.hwKartenPos, self.hwKartenId = 1, nil end
+            self.hwKartenHof = farm
+            if farm ~= 0 then HW.net.sendAction("pg", "oeffnen", {}) end
+        end
+        local liste = farm ~= 0 and HWFoerder.liste(farm) or nil
+        self.hwKarten = liste or {}
+        local ziel = nil
+        for i, k in ipairs(self.hwKarten) do
+            if self.hwKartenId ~= nil and k.id == self.hwKartenId then ziel = i break end
+        end
+        ziel = ziel or math.max(1, math.min(self.hwKartenPos, #self.hwKarten))
+        self.hwKartenPos = self:hwNaechsteKarte(ziel)
+        local k = self:hwKarte()
+        self.hwKartenId = k ~= nil and k.id or nil
+        local leer = #self.hwKarten == 0
+        show(self.hwfLeer, leer)
+        setText(self.hwfLeer, leer and HWFoerder.leerText(farm, "buero", liste) or "")
+        if self.hwfList ~= nil then
+            local sel = self.hwKartenPos
+            self.hwfList:reloadData(true)
+            if not leer then pcall(function() self.hwfList:setSelectedIndex(sel) end) end
+        end
+        self:hwUpdateButtons()
+    end
+
+    -- Knoepfe der gewaehlten Karte, hoechstens drei
+    function cls:hwKartenKnoepfe()
+        local inputs = { InputAction.MENU_ACTIVATE, InputAction.MENU_EXTRA_1, InputAction.MENU_EXTRA_2 }
+        local buttons = { { inputAction = InputAction.MENU_BACK } }
+        local k = self:hwKarte()
+        for i, kn in ipairs(HWFoerder.knoepfe(k)) do
+            buttons[#buttons + 1] = { inputAction = inputs[i], text = kn.titel, disabled = kn.aus,
+                callback = function() self:hwKartenKnopf(kn, k) end }
+        end
+        return buttons
+    end
+
+    function cls:hwKartenKnopf(kn, k)
+        HWFoerder.ausfuehren(kn, k, function() return self:hwFarmId() end)
+    end
+
+    -- Doppelklick auf eine Karte: ihr erster Knopf
+    function cls:onDoppelklick()
+        local k = self:hwKarte()
+        local kn = HWFoerder.knoepfe(k)[1]
+        if kn ~= nil then self:hwKartenKnopf(kn, k) end
+    end
+
     -- ---------------------------------------------------------------- Anzeige
 
     function cls:hwReload()
@@ -186,6 +338,14 @@ local function createFrame()
         if self.hwOffen and table.concat(HW.menu.tabs(isAdmin, self:hwFarmId()), " ") ~= table.concat(self.hwTabs, " ") then
             local ok, err = pcall(function() self:hwSetupTabs() end)
             if not ok then HW.warnOnce("menutabs", "Reiterleiste der Menueseite: " .. tostring(err)) end
+        end
+        local karten = self:hwTabKey() == "foerder"
+        show(self.hwPage, not karten)
+        show(self.hwKartenBox, karten)
+        setText(self.hwHeaderText, T("hw_core_buero_titel"))
+        if karten then
+            self:hwKartenLaden()
+            return
         end
         self.hwEntries = HW.menu.entries(self:hwFarmId(), self:hwTabKey(), isAdmin)
         -- nach neuen Daten beim selben Eintrag bleiben, auch wenn sich die Liste verschoben hat
@@ -199,7 +359,6 @@ local function createFrame()
         if self.hwSelected > #self.hwEntries then self.hwSelected = 1 end
         self.hwSelected = self:hwNextEntry(self.hwSelected)
         self.hwSelTitel = self.hwEntries[self.hwSelected] ~= nil and self.hwEntries[self.hwSelected].titel or nil
-        setText(self.hwHeaderText, T("hw_core_titel"))
         if self.hwList ~= nil then
             local sel = self.hwSelected
             self.hwList:reloadData(true)
@@ -241,6 +400,11 @@ local function createFrame()
     -- Fussleiste: bis zu drei Aktionen direkt; sind es mehr, zwei direkt und "Weitere Aktionen" als Auswahl.
     -- Was gerade geht, steht vorn; was nicht geht, ist grau (die Seite nennt den Grund).
     function cls:hwUpdateButtons()
+        if self:hwTabKey() == "foerder" then
+            self.hwButtons = self:hwKartenKnoepfe()
+            self:setMenuButtonInfoDirty()
+            return
+        end
         local e = self:hwEntry()
         local actions = {}
         for _, a in ipairs((e ~= nil and e.actions) or {}) do
@@ -269,45 +433,8 @@ local function createFrame()
 
     -- ---------------------------------------------------------------- Aktionen
 
-    -- Fragen einer Aktion der Reihe nach stellen (Auswahldialog des Spiels)
-    function cls:hwAsk(a, i, antworten, fertig)
-        local fragen = a.action.wahl or {}
-        if i > #fragen then
-            fertig(antworten)
-            return
-        end
-        local frage = fragen[i]
-        OptionDialog.show(function(index)
-            if index == nil or index < 1 then return end      -- abgebrochen: nichts senden
-            antworten[i] = index
-            self:hwAsk(a, i + 1, antworten, fertig)
-        end, T("hw_core_titel"), T(frage.titel or "hw_core_wahl"), HW.menu.choiceTexts(frage))
-    end
-
-    -- erst waehlen, dann die Rueckfrage (sie nennt die Wahl und die Folge), dann senden
     function cls:hwRun(a)
-        if a ~= nil and a.lokal ~= nil then a.lokal() return end      -- nur am eigenen PC: andere Seite oeffnen
-        if a == nil or a.action == nil then return end
-        if a.aus ~= nil then
-            InfoDialog.show(T("hw_core_knopf_aus", a.titel, a.aus))
-            return
-        end
-        local hof = self:hwFarmId()
-        local function senden(args)
-            -- Hof gewechselt, waehrend der Dialog offen war: die Rueckfrage galt dem alten Hof
-            if self:hwFarmId() == hof then HW.menu.runAction(a, args) end
-        end
-        self:hwAsk(a, 1, {}, function(antworten)
-            local args = HW.menu.choiceArgs(a.action, antworten)
-            if args == nil then return end
-            if a.action.confirm then
-                YesNoDialog.show(function(yes)
-                    if yes then senden(args) end
-                end, nil, HW.menu.confirmText(a, antworten))
-            else
-                senden(args)
-            end
-        end)
+        F.senden(a, function() return self:hwFarmId() end)
     end
 
     function cls:hwMore(actions, ab)
@@ -324,7 +451,7 @@ local function createFrame()
         OptionDialog.show(function(index)
             if index == nil or index < 1 or rest[index] == nil then return end
             self:hwRun(rest[index])
-        end, T("hw_core_titel"), T("hw_core_btn_weitere"), namen)
+        end, T("hw_core_buero_name"), T("hw_core_btn_weitere"), namen)
     end
 
     -- ---------------------------------------------------------------- Reiter
@@ -340,6 +467,7 @@ local function createFrame()
             self.hwTab = i
             self.hwSelected = 1
             self.hwSelTitel = nil
+            self.hwKartenPos, self.hwKartenId, self.hwKartenHof = 1, nil, nil
             self:hwReload()
         end
     end
@@ -367,6 +495,7 @@ local function createFrame()
     function cls:onClickTab4() self:hwKlick(4) end
     function cls:onClickTab5() self:hwKlick(5) end
     function cls:onClickTab6() self:hwKlick(6) end
+    function cls:onClickTab7() self:hwKlick(7) end
 
     -- vom Umschalter mit den Pfeilen (und von setState) gerufen
     function cls:updateSubCategoryPages(state)
@@ -411,6 +540,8 @@ local function createFrame()
     -- "Dorthin" aus der Liste Heute: den gewuenschten Reiter waehlen
     function cls:hwZielTab()
         local ziel = F.zielTab
+        ziel = ziel ~= nil and (HW.menu.ALT[ziel] or ziel) or nil
+        if ziel == "foerder" and not HW.menu.kartenDa() then ziel = "amt" end
         F.zielTab = nil
         for i, key in ipairs(self.hwTabs) do
             if key == ziel then self:hwSetTab(i) end
@@ -455,30 +586,37 @@ local function createFrame()
         end
         HW.menu.hoeren("menu", function() self:hwReload() end)
         HW.net.sendAction("core", "menu", {})
+        self.hwKartenHof = nil          -- beim Oeffnen immer frisch anfordern
         self:hwReload()
         pcall(function() self:hwZielTab() end)
         pcall(function() self:hwListeVerlassen() end)
-        -- Tastatur: Auswahl beginnt in der linken Liste
-        pcall(function() FocusManager:setFocus(self.hwList) end)
+        -- Tastatur: Auswahl beginnt in der linken Liste bzw. bei den Karten
+        pcall(function()
+            FocusManager:setFocus(self:hwTabKey() == "foerder" and self.hwfList or self.hwList)
+        end)
     end
 
     -- Steuerkreuz "hoch" auf dem ersten Eintrag: die Liste verlassen (zu den Reitern). Sonst springt die Auswahl
     -- von der Zwischenueberschrift darueber sofort zurueck und die Reiter sind ohne Maus nicht erreichbar.
     function cls:hwListeVerlassen()
-        local list = self.hwList
-        if list == nil or FocusManager == nil then return end
-        if not list.hwVerlassen then
-            list.hwVerlassen = true
-            local original = list.shouldFocusChange
-            list.shouldFocusChange = function(l, direction, ...)
-                if direction == FocusManager.TOP and (self.hwSelected or 1) <= self:hwNextEntry(1, 1) then return true end
-                if original ~= nil then return original(l, direction, ...) end
-                return true
+        if FocusManager == nil then return end
+        local function einrichten(list, ganzOben)
+            if list == nil then return end
+            if not list.hwVerlassen then
+                list.hwVerlassen = true
+                local original = list.shouldFocusChange
+                list.shouldFocusChange = function(l, direction, ...)
+                    if direction == FocusManager.TOP and ganzOben() then return true end
+                    if original ~= nil then return original(l, direction, ...) end
+                    return true
+                end
+            end
+            if FocusManager.linkElements ~= nil and self.subCategoryPaging ~= nil then
+                FocusManager:linkElements(list, FocusManager.TOP, self.subCategoryPaging)
             end
         end
-        if FocusManager.linkElements ~= nil and self.subCategoryPaging ~= nil then
-            FocusManager:linkElements(list, FocusManager.TOP, self.subCategoryPaging)
-        end
+        einrichten(self.hwList, function() return (self.hwSelected or 1) <= self:hwNextEntry(1, 1) end)
+        einrichten(self.hwfList, function() return (self.hwKartenPos or 1) <= self:hwNaechsteKarte(1, 1) end)
     end
 
     function cls:onFrameClose()
@@ -513,7 +651,7 @@ local function moveBefore(menu, frame, anchor)
     return true
 end
 
-F.moveBefore = moveBefore     -- auch die Seite "Foerderung" (PGSeite.lua) sortiert sich so ein
+F.moveBefore = moveBefore     -- auch die Rueckfall-Seite "Foerderung" (PGSeite.lua) sortiert sich so ein
 
 -- Phase 3, nur Client. Jeder Schritt wird geloggt, wenn er scheitert; das Spiel laeuft dann ohne Seite weiter.
 function F.install()
@@ -531,6 +669,8 @@ function F.install()
         local frame = createFrame()
         step = "loadGui"
         g_gui:loadGui(HW.dir .. "gui/HWMenuFrame.xml", "hwMenuFrame", frame, true)
+        step = "Karten"
+        if HWFoerder ~= nil and HW.modules.pg ~= nil then HWFoerder.einbauen(frame) end      -- faengt Fehler selbst ab
         step = "controlIDs"
         if menu.controlIDs ~= nil then menu.controlIDs["hwMenuFrame"] = nil end
         menu.hwMenuFrame = frame
@@ -555,7 +695,7 @@ function F.install()
         menu:rebuildTabList()
         F.frame = frame
         F.installed = true
-        HW.log("core", "Menueseite Hofwirtschaft eingehaengt" .. (sorted and " (vor den Einstellungen)" or " (am Ende - Einstellungen nicht gefunden)"))
+        HW.log("core", "Menueseite Buero eingehaengt" .. (sorted and " (vor den Einstellungen)" or " (am Ende - Einstellungen nicht gefunden)"))
     end)
     if not ok then
         HW.warnOnce("menupage", "Menueseite nicht eingehaengt, Schritt '" .. step .. "': " .. tostring(err))

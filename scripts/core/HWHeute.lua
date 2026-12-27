@@ -4,7 +4,8 @@
 -- Spieler-PC:  g_currentMission.hofMenu = { api = 1, heute = {}, ziel = {}, feld = {}, hoerer = {} }
 --   heute.hw(farmId) -> nil (Stand fehlt noch) | {} (nichts) | { { key, block = "muss"|"lohnt"|"lang", revier, text,
 --       rechts, folge, blatt, ort, ziel, aktion, post, neu }, ... }
---   ziel.hwBank|hwStart|hwHof|hwJahr|hwFoerderung()
+--   ziel.hwBank|hwGeld|hwStart|hwHof|hwAmt|hwJahr|hwFoerderung()     Reiter der Seite "Buero"
+--   monat.hw(farmId) -> die Saetze der Sammelzeile zum Monatswechsel (der Wirt zeigt sie in seiner einen Meldung)
 --   hofMenu.wirt setzt der Wirt. Ohne Wirt bleibt die Hofwirtschaft wie vorher (Uebersicht, Schlaf-Rueckfrage).
 -- Server:      g_currentMission.hofPost(farmId, { text, art = "achtung"|"quittung"|"info", ort, mod, args })
 --   text = Textschluessel (dann mod = Name der Mod mit dem Text) oder fertiger Satz; args = Liste der Platzhalter.
@@ -44,7 +45,7 @@ function H.add(modulId, fn)
     return true
 end
 
-local ORT_ZIEL = { hw_pgs_ort_laeuft = "hwFoerderung", hw_pgs_ort_zuschuss = "hwFoerderung", hw_core_offen_ort_hof = "hwHof" }
+local ORT_ZIEL = { hw_pgs_ort_laeuft = "hwFoerderung", hw_pgs_ort_zuschuss = "hwFoerderung", hw_core_offen_ort_hof = "hwAmt" }
 
 local function schluessel(text)
     if type(text) == "table" then return tostring(text.key) .. ":" .. tostring(text[1]) end
@@ -71,7 +72,8 @@ function H.berechnen(farmId, offen)
     end
     -- Januar: die Jahreswahlen
     if HW.monthOfYear() == 1 and #HW.plan.order > 0 then
-        rows[#rows + 1] = { block = "lang", key = "jahreswahlen", text = "hw_core_heute_wahlen", ort = "hw_core_heute_ort_jahr", ziel = "hwJahr" }
+        rows[#rows + 1] = { block = "lang", key = "jahreswahlen", text = "hw_core_heute_wahlen", was = "hw_core_heute_wahlen_was",
+            ort = "hw_core_heute_ort_bank", ziel = "hwBank" }
     end
     -- doppelte Schluessel eindeutig machen
     local gesehen = {}
@@ -264,6 +266,38 @@ function H.oeffne(tab)
     return true
 end
 
+-- ------------------------------------------------------------------ Monatswechsel: eine Meldung
+-- Sammelt der Wirt die Saetze ein (hofMenu.monat), steht unsere Sammelzeile in seiner Meldung. Fragt er nicht
+-- (aelterer Wirt, Monatswechsel kurz nach dem Beitritt), zeigen wir sie nach kurzer Wartezeit selbst.
+H.MONAT_WARTEN_MS, H.MONAT_ALT_MS = 9000, 90000
+H.uhr, H.wartet = 0, nil
+
+function H.monatSaetze(farmId)
+    local p = H.wartet
+    if p == nil or p.farmId ~= farmId or p.selbst or H.uhr - p.ab > H.MONAT_ALT_MS then return {} end
+    p.geholt = true
+    return p.zeilen
+end
+
+-- true = uebernommen; zeigen() ist unsere eigene Einblendung, falls niemand fragt
+function H.monatAbgeben(farmId, zeilen, zeigen)
+    local m = hofMenu()
+    if not H.wirt() or type(m.monat) ~= "table" or g_dedicatedServer ~= nil then return false end
+    -- als abgeholt gilt erst, was der Wirt wirklich bekommen hat (er fragt, solange seine Meldung noch offen ist)
+    H.wartet = { farmId = farmId, zeilen = zeilen, zeigen = zeigen, ab = H.uhr }
+    return true
+end
+
+function H.update(dt)
+    H.uhr = H.uhr + (tonumber(dt) or 0)
+    local p = H.wartet
+    if p ~= nil and not p.geholt and not p.selbst and H.uhr - p.ab >= H.MONAT_WARTEN_MS then
+        p.selbst = true
+        local ok, err = pcall(p.zeigen)
+        if not ok then HW.warnOnce("heute:monat", "Monatsmeldung: " .. tostring(err)) end
+    end
+end
+
 -- C: beim Wirt anmelden (nie auf dem Dedicated Server)
 function H.install()
     if g_dedicatedServer ~= nil or g_currentMission == nil then return false end
@@ -271,10 +305,15 @@ function H.install()
     g_currentMission.hofMenu = m
     m.heute, m.ziel, m.feld, m.hoerer = m.heute or {}, m.ziel or {}, m.feld or {}, m.hoerer or {}
     m.heute.hw = H.zeilen
-    for name, tab in pairs({ hwBank = "bank", hwStart = "start", hwHof = "hof", hwJahr = "jahr" }) do
+    m.monat = m.monat or {}
+    m.monat.hw = H.monatSaetze
+    H.uhr, H.wartet = 0, nil
+    for name, tab in pairs({ hwBank = "geld", hwGeld = "geld", hwStart = "start", hwHof = "amt", hwAmt = "amt", hwJahr = "jahr" }) do
         m.ziel[name] = function() H.oeffne(tab) end
     end
-    m.ziel.hwFoerderung = function() seiteOeffnen("hwFoerderFrame") end
+    m.ziel.hwFoerderung = function()
+        if HW.menu.kartenDa() then H.oeffne("foerder") else seiteOeffnen("hwFoerderFrame") end
+    end
     m.ziel.hwPostGelesen = function() HW.net.sendAction("core", "gelesen", {}) end
     return true
 end

@@ -30,8 +30,8 @@
         <text name="hw_bank_row_sollzins" text="Zins fürs Minus (letzter Monat)"/>
         <text name="hw_bank_row_guthabenzins" text="Guthabenzins (letzter Monat)"/>
         <text name="hw_bank_row_festgeld" text="Festgeld"/>
-        <text name="hw_bank_row_festgeld_verlaengern" text="Festgeld verlängert sich am Ende von selbst, die Zinsen kommen aufs Konto. Ändern im Hofmanagement."/>
-        <text name="hw_bank_row_festgeld_auslaufen" text="Festgeld wird am Ende ausgezahlt. Ändern im Hofmanagement."/>
+        <text name="hw_bank_row_festgeld_verlaengern" text="Festgeld verlängert sich am Ende von selbst, die Zinsen kommen aufs Konto. Ändern unter Büro, Geld."/>
+        <text name="hw_bank_row_festgeld_auslaufen" text="Festgeld wird am Ende ausgezahlt. Ändern unter Büro, Geld."/>
         <text name="hw_bank_row_hofkredite" text="Hofdarlehen"/>
 
 
@@ -235,7 +235,7 @@
         <text name="hw_bank_row_stufe_3" text="Letzte Warnung: %s offen. Als Nächstes kündigt die Bank."/>
         <text name="hw_bank_row_stufe_4" text="Gekündigt: %s offen. Bitte das Konto ausgleichen."/>
         <text name="hw_bank_row_stufe_5" text="Pfändung: %s offen. Die Bank behält einen Teil eurer Einnahmen ein."/>
-        <text name="hw_bank_titel_post" text="Bankpost"/>
+        <text name="hw_bank_titel_post" text="Post"/>
         <text name="hw_bank_text_post" text="Briefe der Bank, der neueste zuerst. Sie warten hier, auch wenn ihr nicht da wart."/>
         <text name="hw_bank_post_zeile" text="%s"/>
         <text name="hw_bank_post_leer" text="Noch keine Post."/>
@@ -263,7 +263,7 @@
         <text name="hw_bank_akte_verlust" text="Schreibt Verlust"/>
         <text name="hw_bank_akte_aufschub" text="Hat um Aufschub gebeten"/>
         <text name="hw_bank_akte_abzug" text="Hat Rücklagen abgezogen"/>
-        <text name="hw_bank_sb_ohne" text="Mit einem Steuerberater erfahrt ihr hier, wie die Bank euren Hof sieht. Ihr bestellt ihn im Hofmanagement."/>
+        <text name="hw_bank_sb_ohne" text="Mit einem Steuerberater erfahrt ihr hier, wie die Bank euren Hof sieht. Ihr bestellt ihn unter Büro, Amt."/>
         <text name="hw_bank_sb_gut" text="Die Bank sieht euch eher gut."/>
         <text name="hw_bank_sb_mittel" text="Die Bank sieht euch mittel."/>
         <text name="hw_bank_sb_kritisch" text="Die Bank sieht euch eher kritisch."/>
@@ -347,8 +347,8 @@
         <text name="hw_bank_post_k_einstufung" text="Einstufung, %s"/>
         <text name="hw_bank_post_k_dispo" text="Dispo, %s"/>
         <text name="hw_bank_post_k_kredit" text="Hofdarlehen, %s"/>
-        <text name="hw_bank_msg_jahr" text="Das Jahresgespräch mit der Bank liegt in der Bankpost."/>
-        <text name="hw_bank_msg_jahr_kurz" text="Jahresgespräch: siehe Bankpost"/>
+        <text name="hw_bank_msg_jahr" text="Das Jahresgespräch mit der Bank liegt in der Post."/>
+        <text name="hw_bank_msg_jahr_kurz" text="Jahresgespräch: siehe Post"/>
         <text name="hw_bank_bon_g_wert" text="Für ein kleines, gut abgesichertes Geschäft ist der Wiederverkaufswert dieses Geräts zu gering. Es hilft: mehr anzahlen oder ein wertbeständigeres Gerät wählen."/>
         <text name="hw_bank_bon_g_sicherheit" text="Für diesen Betrag haben Sie uns zu wenig Sicherheiten: Land, Gebäude und Maschinen, die Ihnen gehören und nicht finanziert sind. Es hilft: ein kleinerer Betrag oder erst Schulden abbauen."/>
         <text name="hw_bank_bon_g_hk_raten" text="Ihre laufenden Verträge lassen dafür keinen Platz. Es hilft: einen davon zuerst abzahlen oder einen kleineren Betrag wählen."/>
@@ -411,11 +411,11 @@
         <text name="hw_bank_gr_post_abgeloest" text="Darlehen zurückgezahlt, Gebühr %s. Kein Ziel und kein Geschenk mehr."/>
         <text name="hw_bank_gr_post_erfuellt" text="Glückwunsch! Sie haben Ihr Versprechen gehalten."/>
         <text name="hw_bank_gr_post_nachfrist" text="Fast! Sie haben noch %d Monate."/>
-        <text name="hw_bank_gr_post_verfehlt" text="Versprechen verfehlt. Was jetzt fällig wird, steht im Reiter Bank."/>
+        <text name="hw_bank_gr_post_verfehlt" text="Versprechen verfehlt. Was jetzt fällig wird, steht unter Büro, Geld."/>
         <text name="hw_bank_gr_post_erinnerung" text="Halbzeit beim Versprechen: noch %d gespielte Monate. Stand: %d %%."/>
         <text name="hw_bank_gr_erfuellt" text="Versprechen gehalten, Glückwunsch!"/>
         <text name="hw_bank_gr_nachfrist" text="Fast geschafft: %d Monate mehr Zeit."/>
-        <text name="hw_bank_gr_verfehlt" text="Versprechen verfehlt. Die Folgen stehen in der Bankpost."/>
+        <text name="hw_bank_gr_verfehlt" text="Versprechen verfehlt. Die Folgen stehen in der Post."/>
         <text name="hw_bank_gr_s_erinnerung" text="Startpaket: noch %d Monate. Den Stand seht ihr im Reiter Startpaket."/>
         <text name="hw_bank_gr_post_erinnerung_geld" text="Halbzeit beim Versprechen: noch %d gespielte Monate. Stand: %d %%. Wird es verfehlt, verlangt die Bank etwa %s im Monat."/>
         <text name="hw_bank_gr_post_erinnerung_geld_kurz" text="Halbzeit: noch %d Monate, Stand %d %%. Verfehlt: etwa %s im Monat."/>
@@ -430,9 +430,9 @@
         <text name="hw_bank_gr_nachfrist_geld" text="Fast geschafft: %d Monate mehr Zeit. Wird es dann verfehlt, verlangt die Bank etwa %s im Monat."/>
         <text name="hw_bank_gr_nachfrist_geld_kurz" text="Fast: %d Monate mehr. Verfehlt: etwa %s im Monat."/>
         <text name="hw_bank_gr_dannkein" text="%s Achtung: Danach gibt es für euren Hof kein Startpaket mehr."/>
-        <text name="hw_bank_gr_s_willkommen" text="Neuer Hof: Die Bank bietet euch ein Startpaket an. Ihr findet es unter Hofwirtschaft, Startpaket."/>
-        <text name="hw_bank_gr_s_wahl" text="Startpaket: noch %d Monate wählbar (Hofwirtschaft, Startpaket)."/>
-        <text name="hw_bank_gr_s_wahl_1" text="Startpaket: nur noch %d Monat wählbar (Hofwirtschaft, Startpaket)."/>
+        <text name="hw_bank_gr_s_willkommen" text="Neuer Hof: Die Bank bietet euch ein Startpaket an. Ihr findet es unter Büro, Startpaket."/>
+        <text name="hw_bank_gr_s_wahl" text="Startpaket: noch %d Monate wählbar (Büro, Startpaket)."/>
+        <text name="hw_bank_gr_s_wahl_1" text="Startpaket: nur noch %d Monat wählbar (Büro, Startpaket)."/>
         <text name="hw_bank_gr_hinweis" text="Neuer Hof: noch %s Monate könnt ihr ein Startpaket wählen, im Reiter „Startpaket“."/>
         <text name="hw_bank_gr_hinweis_1" text="Neuer Hof: noch %s Monat könnt ihr ein Startpaket wählen, im Reiter „Startpaket“."/>
         <text name="hw_bank_gr_k_tiere_COW" text="Kühe"/>
@@ -482,7 +482,7 @@
         <text name="hw_bank_gr_s_pfand" text="Die Bank hat Pfand geholt."/>
         <text name="hw_bank_gr_post_pleite_bald" text="Bei Ihnen ist nichts mehr zu holen. Zahlen Sie den Rückstand nicht, beginnt nächsten Monat das Insolvenzverfahren: alles außer dem Hofplatz wird verwertet."/>
         <text name="hw_bank_gr_post_insolvenz" text="Insolvenzverfahren: %s Schulden. Sie fangen mit %s neu an. %d gespielte Monate lang geht ein Teil Ihrer Einnahmen an die Bank."/>
-        <text name="hw_bank_gr_insolvent" text="Das Insolvenzverfahren hat begonnen. Näheres steht in der Bankpost."/>
+        <text name="hw_bank_gr_insolvent" text="Das Insolvenzverfahren hat begonnen. Näheres steht in der Post."/>
         <text name="hw_bank_gr_post_befreit" text="Sie sind frei. Gezahlt: %s, erlassen: %s."/>
         <text name="hw_bank_gr_befreit" text="Das Insolvenzverfahren ist zu Ende. Ihr seid schuldenfrei."/>
         <text name="hw_bank_gr_s_gepfaendet" text="Insolvenzverfahren: %s gepfändet."/>
@@ -605,7 +605,7 @@
         <text name="hw_bank_gr_post_mut_nein" text="Mutkarte %s gebrochen."/>
         <text name="hw_bank_gr_zusatz_name" text="Zusatzrate"/>
         <text name="hw_bank_gr_post_zusatz" text="Zusatzrate: %s im Monat, %d Monate lang."/>
-        <text name="hw_bank_gr_post_pruefung" text="Zwischenziel verfehlt. Die Strafe steht im Reiter Bank, der Vertrag läuft weiter."/>
+        <text name="hw_bank_gr_post_pruefung" text="Zwischenziel verfehlt. Die Strafe steht unter Büro, Geld, der Vertrag läuft weiter."/>
         <text name="hw_bank_gr_post_sechs" text="Noch %d Monate. Was Ihnen gehören soll, müssen Sie spätestens 3 Monate vor dem Ende haben."/>
         <text name="hw_bank_gr_k_neu" text="Neu: %s"/>
         <text name="hw_bank_gr_k_einnahmen_milch" text="Milchgeld"/>
@@ -663,10 +663,10 @@
         <text name="hw_bank_neu_4" text="Sie können jetzt ohne Anzahlung und mit der längsten Laufzeit finanzieren, dazu der größte Dispo."/>
         <text name="hw_bank_msg_note_auf" text="Die Bank stuft euch besser ein: %s (vorher %s)."/>
         <text name="hw_bank_msg_note_auf_kurz" text="Einstufung besser: %s"/>
-        <text name="hw_bank_msg_note_ab" text="Die Bank stuft euch schlechter ein: %s (vorher %s). Warum, steht in der Bankpost."/>
+        <text name="hw_bank_msg_note_ab" text="Die Bank stuft euch schlechter ein: %s (vorher %s). Warum, steht in der Post."/>
         <text name="hw_bank_msg_note_ab_kurz" text="Einstufung schlechter: %s"/>
         <text name="hw_bank_post_vorwarnung" text="Ihre Zahlen sind schwächer geworden: %s. Bleibt das so, stufen wir Sie zurück.&#10;&#10;Das hilft: %s."/>
-        <text name="hw_bank_msg_vorwarnung" text="Die Bank warnt: Eure Zahlen sind schwächer geworden. Mehr in der Bankpost."/>
+        <text name="hw_bank_msg_vorwarnung" text="Die Bank warnt: Eure Zahlen sind schwächer geworden. Mehr in der Post."/>
         <text name="hw_bank_post_sprosse_auf" text="Wir trauen Ihrem Betrieb jetzt Maschinen bis etwa %s zu."/>
         <text name="hw_bank_post_sprosse_ab" text="Im Moment gehen wir nur noch bis etwa %s mit."/>
         <text name="hw_bank_post_sprosse_klein" text="Im Moment gehen wir nur noch bei einem kleinen, gut angezahlten Gerät mit."/>
@@ -691,8 +691,8 @@
         <text name="hw_bank_msg_abgeloest" text="%s hat %s ganz bezahlt – gehört jetzt euch."/>
         <text name="hw_bank_msg_abgeloest_kurz" text="%s hat %s ganz bezahlt."/>
         <text name="hw_bank_msg_gehoert" text="Geschafft: %s gehört jetzt euch."/>
-        <text name="hw_bank_msg_neues" text="Neues von der Bank: %s. Mehr unter Hofwirtschaft, Bankpost."/>
-        <text name="hw_bank_msg_neues2" text="Neues von der Bank: %s und %s. Mehr unter Hofwirtschaft, Bankpost."/>
+        <text name="hw_bank_msg_neues" text="Neues von der Bank: %s. Mehr unter Hof, Heute, Post."/>
+        <text name="hw_bank_msg_neues2" text="Neues von der Bank: %s und %s. Mehr unter Hof, Heute, Post."/>
         <text name="hw_bank_msg_neues2_kurz" text="Neues von der Bank: %s, %s."/>
         <text name="hw_bank_neues_kuendigung" text="eine Kündigung"/>
         <text name="hw_bank_neues_mahnung" text="eine Mahnung"/>
@@ -792,7 +792,7 @@
         <text name="hw_bank_ziel_w_festgeld" text="es fehlt noch Festgeld"/>
         <text name="hw_bank_ziel_w_vorbei" text="dieses Jahr nicht mehr zu schaffen"/>
         <text name="hw_bank_ziel_recht" text="Dafür braucht ihr im Hof das Recht, Geld zu verwalten."/>
-        <text name="hw_bank_ziel_msg_frage" text="Die Bank schlägt ein Jahresziel vor. Ihr findet es unter „Bank und Verträge“."/>
+        <text name="hw_bank_ziel_msg_frage" text="Die Bank schlägt ein Jahresziel vor. Ihr findet es unter „Büro, Geld“."/>
         <text name="hw_bank_ziel_msg_gewaehlt" text="Euer Jahresziel: %s."/>
         <text name="hw_bank_ziel_msg_ja" text="Jahresziel geschafft. Die Bank verlangt ein Jahr lang etwas weniger Zins."/>
         <text name="hw_bank_ziel_msg_nein" text="Jahresziel nicht geschafft. Es passiert nichts weiter."/>

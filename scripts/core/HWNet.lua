@@ -726,6 +726,21 @@ function N.formatSammel(args)
     return text, rot
 end
 
+-- C: die Sammelzeile als kurze Saetze fuer die eine Meldung des Wirts ({ summe, posten, zeilen, ... })
+function N.sammelSaetze(args)
+    local out = {}
+    local summe = tonumber(args[1]) or 0
+    if (tonumber(args[2]) or 0) > 0 and summe ~= 0 then
+        out[#out + 1] = HW.menu.text(summe < 0 and "hw_core_sammel_ab_kurz" or "hw_core_sammel_zu_kurz", HW.money.text(math.abs(summe)))
+    end
+    local z = (args[3] or {})[1]
+    if z ~= nil then
+        local ok, text = pcall(N.formatNotice, N.kurzKey(z.key), z.args)
+        if ok then out[#out + 1] = text end
+    end
+    return out
+end
+
 -- C: Text bilden und zeigen. UNGETESTET im Spiel (Einblendung).
 function N.receiveNotice(farmId, stufe, textKey, argText)
     local args = HW.codec.decode(argText) or {}
@@ -773,6 +788,10 @@ function N.receiveNotice(farmId, stufe, textKey, argText)
     end
     local rotes = stufe == "wichtig" or rot
     if art ~= nil then rotes = art == "achtung" end
+    if stufe == "sammel" and textKey == "hw_core_sammelzeile"
+        and HW.heute.monatAbgeben(farmId, N.sammelSaetze(args), function() notification(bild, rotes) end) then
+        return text
+    end
     notification(bild, rotes)
     return text
 end

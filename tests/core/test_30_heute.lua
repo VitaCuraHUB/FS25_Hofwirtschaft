@@ -31,7 +31,7 @@ local rows = m.heute.hw(1)
 T.ok(rows ~= nil, "Stand da")
 local konto = zeile(rows, "hof:hw:konto")
 T.ok(konto ~= nil and konto.block == "muss", "Konto reicht nicht: Muss sein")
-T.eq(konto.ziel, "hwBank", "Sprung zur Bank")
+T.eq(konto.ziel, "hwBank", "Sprung zu Geld")
 local seen = {}
 for _, r in ipairs(rows) do
     T.ok(not seen[r.key], "Schluessel eindeutig: " .. r.key); seen[r.key] = true
@@ -46,8 +46,8 @@ local bank = HW.menu.entries(1, "bank", false)
 local titel = {}
 for _, e in ipairs(bank) do titel[#titel + 1] = tostring(e.titel) end
 titel = table.concat(titel, "|")
-T.ok(string.find(titel, "Nächste Abbuchungen", 1, true) and string.find(titel, "Geldlage", 1, true),
-    "Buchungen und Geldlage im Reiter Bank: " .. titel)
+T.ok(string.find(titel, "Nächste Abbuchungen", 1, true) and string.find(titel, "Konto", 1, true),
+    "Konto und Buchungen im Reiter Geld: " .. titel)
 
 -- ------------------------------------------------------------------ Post
 setup(); wirt()
@@ -63,12 +63,12 @@ T.eq(post.neu, 2, "zwei neue")
 T.eq(post.blatt[1][2], "Konto leer", "Neueste zuerst")
 T.eq(post.aktion ~= nil, true, "Knopf Alles gelesen")
 
--- der Reiter Bank zeigt die Post und meldet sie als gelesen
+-- mit Wirt steht die Post nur in der Liste "Heute", nicht noch einmal im Reiter Geld
 local gelesen = nil
-for _, e in ipairs(HW.menu.entries(1, "bank", false)) do
+for _, e in ipairs(HW.menu.entries(1, "geld", false)) do
     if e.liesGelesen then gelesen = e end
 end
-T.ok(gelesen ~= nil, "Post im Reiter Bank, meldet gelesen")
+T.ok(gelesen == nil, "keine zweite Post im Reiter Geld")
 m.ziel.hwPostGelesen()
 T.eq(zeile(m.heute.hw(1), "hof:hw:post").neu, 0, "Wirt kann gelesen melden")
 

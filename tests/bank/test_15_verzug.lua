@@ -483,7 +483,7 @@ HW.menu.client[1] = HW.codec.decode(HW.menu.encode(1))
 local function eintrag(tab, titel)
     for _, x in ipairs(HW.menu.entries(1, tab, true)) do if x.titel == titel then return x end end
 end
-local einstufung = eintrag("bank", "Einstufung der Bank")
+local einstufung = eintrag("jahr", "Einstufung der Bank")
 T.ok(einstufung ~= nil, "Eintrag 'Einstufung der Bank'")
 local anzeige = HW.menu.displayRows(einstufung)
 local arten, hatKopf, achtung = {}, false, false

@@ -103,13 +103,13 @@ local menu = HW.menu.collect(1)
 local reiter = {}
 for _, s in ipairs(menu) do if s.modul == "btr" then reiter[s.reiter] = s end end
 T.ok(HW.menu.sections["btr:lohn"] ~= nil and HW.menu.sections["btr:vertraege"] ~= nil and HW.menu.sections["btr:wirtschaft"] ~= nil, "drei Menue-Abschnitte von btr angemeldet")
-T.ok(reiter.bank ~= nil, "Abschnitt mit Zeilen reist mit (leere Abschnitte liefert der Kern nicht mehr aus)")
+T.ok(reiter.geld ~= nil, "Abschnitt mit Zeilen reist mit (leere Abschnitte liefert der Kern nicht mehr aus)")
 T.eq(#reiter.uebersicht.rows, 1, "eine Lohn-Zeile in der Uebersicht")
 local text = HW.codec.encode(menu)
 T.ok(HW.codec.decode(text) ~= nil, "Menue-Zeilen sind kodierbar")
-local zeile = reiter.bank.rows[1]
+local zeile = reiter.geld.rows[1]
 T.eq(zeile[2], "hw_btr_opt_basis", "Versicherungszeile")
-local satz = HW.menu.rowTexts(reiter.bank.rows[2], HW.month())[1].c2      -- so bildet der Spieler-PC den Wert
+local satz = HW.menu.rowTexts(reiter.geld.rows[2], HW.month())[1].c2      -- so bildet der Spieler-PC den Wert
 T.ok(string.find(satz, "3000 EUR", 1, true) ~= nil, "Tabelle nennt die Praemie: " .. satz)
 local due = HW.due.collect(1)
 local praemie, erneuerung = false, false

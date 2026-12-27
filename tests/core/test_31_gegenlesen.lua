@@ -42,8 +42,7 @@ for _, lang in ipairs({ "de", "en" }) do
         f:close()
     end
     local reiter = {}
-    for _, k in ipairs({ "hw_core_tab_hof", "hw_core_tab_bank", "hw_core_tab_jahr", "hw_bank_gr_titel",
-        "hw_pgs_tab_laeuft", "hw_pgs_tab_zuschuss" }) do
+    for _, k in ipairs({ "hw_core_tab_geld", "hw_core_tab_foerder", "hw_core_tab_amt", "hw_core_tab_jahr", "hw_bank_gr_titel" }) do
         T.ok(texte[k] ~= nil, lang .. " Reitertitel " .. k)
         reiter[texte[k] or k] = true
     end

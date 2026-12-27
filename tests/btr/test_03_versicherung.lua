@@ -373,5 +373,5 @@ vt = HW.menu.cell(HWBtr.versicherungText())
 T.ok(string.find(vt, "%s", 1, true) == nil, "kein offener Platzhalter")
 T.ok(string.find(HW.menu.cell(HWBtr.zahlweiseText()), "3 %", 1, true) ~= nil, "Zahlweise nennt den Nachlass")
 local planV
-for _, e in ipairs(HW.menu.entries(1, "jahr", false)) do if e.titel == "Versicherung" then planV = e end end
-T.ok(planV ~= nil and string.find(planV.text, "Maschinenbruch", 1, true) ~= nil, "Eintrag Versicherung im Reiter Hofmanagement traegt die Erklaerung")
+for _, e in ipairs(HW.menu.entries(1, "geld", false)) do if e.titel == "Versicherung" then planV = e end end
+T.ok(planV ~= nil and string.find(planV.text, "Maschinenbruch", 1, true) ~= nil, "Eintrag Versicherung im Reiter Geld traegt die Erklaerung")

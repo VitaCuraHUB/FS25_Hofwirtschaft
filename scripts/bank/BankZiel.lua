@@ -332,7 +332,7 @@ end
 local HAKEN = "bank_ziel"
 
 function Z.register()
-    HW.menu.registerSection(B.ID, { key = "bank:ziel", reiter = "bank", titel = "hw_bank_ziel_titel", gruppe = "hw_core_g_sparen", reihenfolge = 60,
+    HW.menu.registerSection(B.ID, { key = "bank:ziel", reiter = "geld", titel = "hw_bank_ziel_titel", gruppe = "hw_core_g_sparen", reihenfolge = 60,
         rows = Z.zeilen, actions = {} })
     HW.hooks.wrap(B.post, "jahr", HAKEN, function(orig, farmId, st, mgr, monat)
         local vorher = st.bon ~= nil and st.bon.jahr or nil

@@ -15,7 +15,7 @@
 - Operations: wages, insurance against damage and real storms, leases, price index.
 
 Requires the mods Red Tape and Bank Credit. Without them the parts that need them are paused and the menu says why.
-Open it in the in-game menu (page Farm Economy). Single player, multiplayer and dedicated server.]]></en>
+Open it in the in-game menu (page Office). Single player, multiplayer and dedicated server.]]></en>
         <de><![CDATA[Eine realistische Hofwirtschaft, ruhig und gut lesbar.
 
 - Bank: Fahrzeuge finanzieren (mit Wunschfarbe und Kennzeichen), Hofkredit, Dispo beim Einkaufen, Festgeld, Mahnungen, die abwesende Höfe schonen.
@@ -24,7 +24,7 @@ Open it in the in-game menu (page Farm Economy). Single player, multiplayer and 
 - Betrieb: Löhne, Versicherung gegen Schäden und echte Unwetter, Pacht, Preisniveau.
 
 Braucht die Mods Red Tape und Bank Credit. Fehlt eine, ruht der Teil und das Menü sagt warum.
-Zu finden im Spielmenü auf der Seite Hofwirtschaft. Einzelspieler, Mehrspieler und Dedicated Server.]]></de>
+Zu finden im Spielmenü auf der Seite Büro. Einzelspieler, Mehrspieler und Dedicated Server.]]></de>
     </description>
     <iconFilename>icon_hofwirtschaft.dds</iconFilename>
     <multiplayer supported="true"/>

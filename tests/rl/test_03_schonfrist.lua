@@ -28,7 +28,7 @@ T.eq(notes[1].stufe, "still", "Einstieg steht nur unter Meldungen, keine Einblen
 T.eq(notes[1].key, "hw_rl_n_thema_tiere", "Meldung Einstieg Tiere")
 T.eq(notes[1].args[1].key, "hw_rl_stich_liste_3", "hoechstens drei Stichworte")
 T.eq(HW.menu.cell(notes[1].args[1]), "Stroh, Güllelager, Futter", "Stichworte statt Nummern")
-T.ok(string.find(HW.menu.cell({ key = notes[1].key, HW.menu.cell(notes[1].args[1]), "Juni" }), "mehr unter Mein Hof", 1, true) ~= nil, "Verweis")
+T.ok(string.find(HW.menu.cell({ key = notes[1].key, HW.menu.cell(notes[1].args[1]), "Juni" }), "mehr unter Büro, Amt", 1, true) ~= nil, "Verweis")
 T.eq(HW.monthOfYear(notes[1].args[2].monat), 6, "Meldung nennt den Monat, ab dem es voll gilt (Maerz + 3 = Juni)")
 T.eq(notes[1].farmId, 1, "Meldung an den richtigen Hof")
 hours(6)

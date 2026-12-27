@@ -1,12 +1,15 @@
--- FS25_Hofwirtschaft - Modul 2 Programme: die Menueseite "Foerderung". Nur Spieler-PC.
---   Kopf mit Titel und Kontostand, Reiter Angebote | Laeuft | Zuschuesse, darunter EINE Spalte mit grossen Karten
---   (SmoothList, drei je Bildschirm), Knoepfe der gewaehlten Karte in der Fussleiste, jeder mit Rueckfrage.
+-- FS25_Hofwirtschaft - Modul 2 Programme: die Foerderkarten. Nur Spieler-PC.
+-- Normalfall (S.IM_BUERO): die Kartenliste steht als eigener Behaelter im Reiter "Foerderung" der Seite "Buero"
+-- (HWKarten.xml, S.einbauen), mit den Ueberschriften LAEUFT, ANGEBOTE, ZUSCHUESSE.
+-- Rueckfall, wenn das Einbauen scheitert (beim Laden entschieden, mit Logzeile): die alte eigene Seite
+-- "Foerderung" mit den Reitern Angebote | Laeuft | Zuschuesse (HWFoerderFrame.xml).
 -- Die Karten baut der Server (PGKarten.lua), sie kommen mit dem Zustand "pg" (PG.client[farmId].karten).
--- Aufbau und Bedienung wie HWMenuFrame.lua. Rein rechnende Teile (HWFoerder.*) sind offline getestet; das Aussehen,
--- Maus, Tastatur und Controller sind im Spiel UNGETESTET.
+-- Rein rechnende Teile (HWFoerder.*) sind offline getestet; Aussehen, Maus, Tastatur und Controller sind im Spiel
+-- UNGETESTET.
 -- NIE menu:updatePages() o. ae. bei geschlossenem Menue aufrufen (hat den Beitritt blockiert). Nur ASCII.
 
-HWFoerder = { installed = false, TABS = { "angebot", "laeuft", "zuschuss" } }
+HWFoerder = { installed = false, integriert = false, IM_BUERO = true, TABS = { "angebot", "laeuft", "zuschuss" },
+    REIHE = { "laeuft", "angebot", "zuschuss" } }      -- Reihenfolge der Ueberschriften im Buero
 
 local S = HWFoerder
 
@@ -35,11 +38,100 @@ end
 
 -- Karten eines Reiters (nil = noch keine Daten vom Server)
 function S.karten(farmId, reiter)
+    local alle = S.alleKarten(farmId)
+    if alle == nil then return nil end
+    local out = {}
+    for _, k in ipairs(alle) do
+        if k.reiter == reiter then out[#out + 1] = k end
+    end
+    return out
+end
+
+-- ------------------------------------------------------------------ Zusaetze, die nur der Spieler-PC kennt
+
+-- Zeilen des Abschnitts "Bau-Zuschuesse" (Regeln und Stand beim Amt) als Fliesstext; nil ohne Abschnitt
+function S.zuschussRegeln(farmId)
+    local data = HW.menu.get(farmId)
+    for _, sec in ipairs(data ~= nil and data.sections or {}) do
+        if sec.key == "amt:antraege" then
+            local zeilen = {}
+            for _, r in ipairs(sec.rows or {}) do
+                for _, row in ipairs(HW.menu.rowTexts(r, data.monat)) do
+                    local teile = {}
+                    for _, c in ipairs({ row.c1, row.c2, row.c3 }) do
+                        if c ~= nil and c ~= "" then teile[#teile + 1] = c end
+                    end
+                    if #teile > 0 then zeilen[#zeilen + 1] = table.concat(teile, ": ") end
+                end
+            end
+            if #zeilen > 0 then return table.concat(zeilen, "\n") end
+        end
+    end
+    return nil
+end
+
+local function mitKnopf(k, knopf)
+    local neu = {}
+    for key, v in pairs(k) do neu[key] = v end
+    local knoepfe = {}
+    for _, kn in ipairs(k.knoepfe or {}) do knoepfe[#knoepfe + 1] = kn end
+    knoepfe[#knoepfe + 1] = knopf
+    neu.knoepfe = knoepfe
+    return neu
+end
+
+-- alle Karten vom Server, dazu: "Leihmaschine waehlen" (Jahreswahl) auf der Karte der Kultur des Jahres und
+-- "Regeln und Stand" auf der Karte der Bau-Zuschuesse. Fehlt die Karte, steht dafuer eine eigene da.
+function S.alleKarten(farmId)
     local c = PG.client ~= nil and PG.client[farmId] or nil
     if c == nil or c.karten == nil then return nil end
-    local out = {}
+    local wahl = HW.menu.planEintrag(farmId, "p3_maschine")
+    local waehlen = wahl ~= nil and { titel = T("hw_pgs_btn_maschine"), lokal = function(senden)
+        senden(wahl.actions[1])
+    end } or nil
+    local regeln = S.zuschussRegeln(farmId)
+    local zeigen = regeln ~= nil and { titel = T("hw_pgs_btn_regeln"), lokal = function() InfoDialog.show(regeln) end } or nil
+    local out, kultur, bau = {}, false, false
     for _, k in ipairs(c.karten) do
-        if type(k) == "table" and k.reiter == reiter then out[#out + 1] = k end
+        if type(k) == "table" then
+            if k.kultur and waehlen ~= nil then
+                kultur = true
+                k = mitKnopf(k, waehlen)
+            end
+            if k.id == "bau:info" and zeigen ~= nil then
+                bau = true
+                k = mitKnopf(k, zeigen)
+            end
+            out[#out + 1] = k
+        end
+    end
+    if waehlen ~= nil and not kultur then
+        out[#out + 1] = { id = "hw:kulturwahl", reiter = "angebot", sorte = "aufgabe", revier = "feld", status = "neu",
+            titel = "hw_pgs_k_kultur_titel", von = "hw_pgs_k_kultur_von", bekommst = { key = "hw_pgs_k_kultur_bekommst", wahl.status },
+            tust = "hw_pgs_k_kultur_tust", bis = "hw_pgs_k_kultur_bis", ende = "hw_pgs_k_kultur_ende", knoepfe = { waehlen } }
+    end
+    if zeigen ~= nil and not bau then
+        out[#out + 1] = { id = "hw:bauregeln", reiter = "zuschuss", sorte = "geld", status = "neu", titel = "hw_amt_sec_antraege",
+            von = "hw_pgs_k_bau_von", bekommst = "hw_pgs_k_bau_bekommst", tust = "hw_pgs_k_bau_tust",
+            bis = "hw_pgs_k_bau_bis", ende = "hw_pgs_k_bau_ende", knoepfe = { zeigen } }
+    end
+    return out
+end
+
+-- die eine Liste im Buero: je Gruppe eine Ueberschrift { kopf = true }, darunter ihre Karten; nil ohne Daten
+function S.liste(farmId)
+    local alle = S.alleKarten(farmId)
+    if alle == nil then return nil end
+    local out = {}
+    for _, reiter in ipairs(S.REIHE) do
+        local erste = true
+        for _, k in ipairs(alle) do
+            if k.reiter == reiter then
+                if erste then out[#out + 1] = { kopf = true, titel = T("hw_pgs_kopf_" .. reiter) } end
+                erste = false
+                out[#out + 1] = k
+            end
+        end
     end
     return out
 end
@@ -136,7 +228,7 @@ function S.knoepfe(k)
     for _, kn in ipairs(k ~= nil and k.knoepfe or {}) do
         if #out < 3 then
             out[#out + 1] = { titel = HW.menu.cell(kn.titel), aktion = kn.aktion, frage = kn.frage, recht = kn.recht,
-                aus = not HW.menu.darf(kn.recht) }
+                lokal = kn.lokal, aus = not HW.menu.darf(kn.recht) }
         end
     end
     return out
@@ -161,7 +253,7 @@ function S.sperre(farmId, id)
     return nil
 end
 
--- ------------------------------------------------------------------ Klasse (erst auf dem Client anlegen)
+-- ------------------------------------------------------------------ Zelle und Klasse (nur auf dem Client)
 
 local function setText(element, text)
     if element ~= nil and element.setText ~= nil then element:setText(tostring(text or "")) end
@@ -192,6 +284,92 @@ local function setzeBild(element, datei)
     end)
 end
 
+-- eine Karte in eine Listenzelle schreiben (Seite "Buero" und alte Seite)
+function S.karteFuellen(cell, k)
+    if k == nil then return end
+    local i = S.inhalt(k)
+    local gesperrt = i.gesperrt
+    local farbe = C[i.farbe] or C.geld
+    local function e(name) return cell:getAttribute(name) end
+    faerbe(e("streifen"), farbe)
+    setText(e("wort"), i.wort)
+    paint(e("wort"), farbe == C.grau and C.label or farbe)
+    setText(e("von"), i.von)
+    paint(e("von"), C.label)
+    setText(e("titel"), i.titel)
+    paint(e("titel"), gesperrt and C.blass or C.weiss)
+    for n = 1, 4 do
+        setText(e("w" .. n), i.zeilen[n])
+        paint(e("w" .. n), gesperrt and C.blass or C.weiss)
+        paint(e("l" .. n), C.label)
+    end
+    local bild = S.bild(i.bild)
+    local img = e("bild")
+    if img ~= nil then
+        show(img, true)
+        setzeBild(img, bild or (HW.dir .. "images/zeichen" .. i.zeichen .. ".dds"))
+    end
+    if #i.bilder > 1 then
+        local plaetze = S.plaetze(i.bilder)
+        for n = 1, S.BILDER do
+            local p = plaetze[n]
+            local gbild, gname = e("gbild" .. n), e("gname" .. n)
+            show(gbild, p ~= nil)
+            show(gname, p ~= nil)
+            if p ~= nil then
+                local datei = S.bild(p.pfad) or (HW.dir .. "images/zeichenNeutral.dds")
+                setzeBild(gbild, datei)
+                setText(gname, p.name)
+                paint(gname, gesperrt and C.blass or C.weiss)
+            end
+        end
+    end
+    show(e("schleier"), gesperrt)
+    show(e("grund"), i.grund ~= nil)          -- auch bei "wartet" (Nachfrist), dann ohne Grauschleier
+    setText(e("grund"), i.grund or "")
+    paint(e("grund"), C.warnung)
+    local bg, fill = e("balkenBg"), e("balken")
+    local mitBalken = i.ratio ~= nil and i.grund == nil
+    show(bg, mitBalken)
+    show(fill, mitBalken and i.ratio > 0)
+    show(e("balkenText"), mitBalken)
+    setText(e("balkenText"), i.balkenText)
+    if mitBalken and bg ~= nil and fill ~= nil and bg.absSize ~= nil and i.ratio > 0 then
+        faerbe(fill, farbe)
+        fill:setSize(bg.absSize[1] * i.ratio, nil)
+    end
+    local haken = e("haken")
+    show(haken, i.haken)
+    if i.haken then setzeBild(haken, HW.dir .. "images/haken.dds") end
+end
+
+-- Knopf einer Karte ausfuehren. hof() = der Hof, dem die Seite gerade gehoert.
+function S.ausfuehren(kn, k, hof)
+    if kn == nil or k == nil then return end
+    if kn.aus then
+        InfoDialog.show(T("hw_core_knopf_aus", kn.titel, T("hw_core_aus_recht")))
+        return
+    end
+    if kn.lokal ~= nil then      -- nur am eigenen PC: Jahreswahl oder Regeln zeigen
+        kn.lokal(function(a) HWMenuFrame.senden(a, hof) end)
+        return
+    end
+    local farm = hof()
+    if kn.aktion == "annehmen" then
+        local sperre = S.sperre(farm, k.id)
+        if sperre ~= nil then
+            InfoDialog.show(sperre)
+            return
+        end
+    end
+    local frage = kn.frage ~= nil and HW.menu.cell(kn.frage) or T("hw_core_rueckfrage", kn.titel)
+    local id, aktion = k.id, kn.aktion
+    YesNoDialog.show(function(yes)
+        -- Hof gewechselt, waehrend der Dialog offen war: die Rueckfrage galt dem alten Hof
+        if yes and hof() == farm then HW.net.sendAction("pg", aktion, { id = id }) end
+    end, nil, frage)
+end
+
 function S.createFrame()
     local cls = {}
     local mt = Class(cls, TabbedMenuFrameElement)
@@ -220,62 +398,7 @@ function S.createFrame()
     end
 
     function cls:populateCellForItemInSection(list, section, index, cell)
-        local k = self.hwfKarten[index]
-        if k == nil then return end
-        local i = S.inhalt(k)
-        local gesperrt = i.gesperrt
-        local farbe = C[i.farbe] or C.geld
-        local function e(name) return cell:getAttribute(name) end
-        faerbe(e("streifen"), farbe)
-        setText(e("wort"), i.wort)
-        paint(e("wort"), farbe == C.grau and C.label or farbe)
-        setText(e("von"), i.von)
-        paint(e("von"), C.label)
-        setText(e("titel"), i.titel)
-        paint(e("titel"), gesperrt and C.blass or C.weiss)
-        for n = 1, 4 do
-            setText(e("w" .. n), i.zeilen[n])
-            paint(e("w" .. n), gesperrt and C.blass or C.weiss)
-            paint(e("l" .. n), C.label)
-        end
-        local bild = S.bild(i.bild)
-        local img = e("bild")
-        if img ~= nil then
-            show(img, true)
-            setzeBild(img, bild or (HW.dir .. "images/zeichen" .. i.zeichen .. ".dds"))
-        end
-        if #i.bilder > 1 then
-            local plaetze = S.plaetze(i.bilder)
-            for n = 1, S.BILDER do
-                local p = plaetze[n]
-                local gbild, gname = e("gbild" .. n), e("gname" .. n)
-                show(gbild, p ~= nil)
-                show(gname, p ~= nil)
-                if p ~= nil then
-                    local datei = S.bild(p.pfad) or (HW.dir .. "images/zeichenNeutral.dds")
-                    setzeBild(gbild, datei)
-                    setText(gname, p.name)
-                    paint(gname, gesperrt and C.blass or C.weiss)
-                end
-            end
-        end
-        show(e("schleier"), gesperrt)
-        show(e("grund"), i.grund ~= nil)          -- auch bei "wartet" (Nachfrist), dann ohne Grauschleier
-        setText(e("grund"), i.grund or "")
-        paint(e("grund"), C.warnung)
-        local bg, fill = e("balkenBg"), e("balken")
-        local mitBalken = i.ratio ~= nil and i.grund == nil
-        show(bg, mitBalken)
-        show(fill, mitBalken and i.ratio > 0)
-        show(e("balkenText"), mitBalken)
-        setText(e("balkenText"), i.balkenText)
-        if mitBalken and bg ~= nil and fill ~= nil and bg.absSize ~= nil and i.ratio > 0 then
-            faerbe(fill, farbe)
-            fill:setSize(bg.absSize[1] * i.ratio, nil)
-        end
-        local haken = e("haken")
-        show(haken, i.haken)
-        if i.haken then setzeBild(haken, HW.dir .. "images/haken.dds") end
+        S.karteFuellen(cell, self.hwfKarten[index])
     end
 
     function cls:onListSelectionChanged(list, section, index)
@@ -332,25 +455,7 @@ function S.createFrame()
     -- ---------------------------------------------------------------- Aktionen: Rueckfrage, dann senden
 
     function cls:hwfRun(kn, k)
-        if kn == nil or k == nil then return end
-        if kn.aus then
-            InfoDialog.show(T("hw_core_knopf_aus", kn.titel, T("hw_core_aus_recht")))
-            return
-        end
-        local hof = self:hwfFarmId()
-        if kn.aktion == "annehmen" then
-            local sperre = S.sperre(hof, k.id)
-            if sperre ~= nil then
-                InfoDialog.show(sperre)
-                return
-            end
-        end
-        local frage = kn.frage ~= nil and HW.menu.cell(kn.frage) or T("hw_core_rueckfrage", kn.titel)
-        local id, aktion = k.id, kn.aktion
-        YesNoDialog.show(function(yes)
-            -- Hof gewechselt, waehrend der Dialog offen war: die Rueckfrage galt dem alten Hof
-            if yes and self:hwfFarmId() == hof then HW.net.sendAction("pg", aktion, { id = id }) end
-        end, nil, frage)
+        S.ausfuehren(kn, k, function() return self:hwfFarmId() end)
     end
 
     -- Doppelklick: der erste Knopf der Karte (mit Rueckfrage)
@@ -476,6 +581,11 @@ end
 
 -- neue Daten vom Server: nur die offene Seite neu zeichnen
 function S.onKarten(farmId)
+    local buero = HWMenuFrame.frame
+    if S.integriert and buero ~= nil and buero.hwOffen and farmId == buero:hwFarmId() and buero:hwTabKey() == "foerder" then
+        local ok, err = pcall(function() buero:hwReload() end)
+        if not ok then HW.warnOnce("pgs:buero", "Reiter Foerderung: " .. tostring(err)) end
+    end
     local frame = S.frame
     if frame ~= nil and frame.hwfOffen and farmId == frame:hwfFarmId() then
         local ok, err = pcall(function() frame:hwfReload() end)
@@ -483,9 +593,50 @@ function S.onKarten(farmId)
     end
 end
 
--- Phase 3, nur Client, wie HWMenuFrame.install (Seite hinter "Hofwirtschaft", vor den Einstellungen)
+-- Die Kartenliste in den leeren Behaelter der Buero-Seite laden (aus HWMenuFrame.install, nach loadGui). Scheitert
+-- irgendein Schritt, wird der Behaelter wieder geleert, die Seite bleibt heil und S.install baut die alte Seite.
+function S.einbauen(frame)
+    S.integriert = false
+    if not S.IM_BUERO or g_dedicatedServer ~= nil then return false end
+    local step = "Behaelter"
+    local ok, err = pcall(function()
+        local box = frame.hwKartenBox
+        if box == nil then error("Behaelter fehlt") end
+        step = "Profile"
+        g_gui:loadProfiles(HW.dir .. "gui/foerderProfiles.xml")
+        step = "XML lesen"
+        local xml = loadXMLFile("hwKarten", HW.dir .. "gui/HWKarten.xml")
+        if xml == nil or xml == 0 then error("HWKarten.xml nicht lesbar") end
+        step = "Elemente"
+        FocusManager:setGui("hwMenuFrame")
+        g_gui:loadGuiRec(xml, "GUI", box, frame)
+        delete(xml)
+        step = "Felder"
+        frame:exposeControlsAsFields("hwMenuFrame")
+        if frame.hwfList == nil or frame.hwfLeer == nil then error("Liste fehlt") end
+        step = "Liste"
+        box:onGuiSetupFinished()
+        frame.hwfList:setDataSource(frame)
+        frame.hwfList:setDelegate(frame)
+        box:setVisible(false)
+    end)
+    if not ok then
+        HW.log("pg", "Foerderkarten passen nicht in die Seite Buero (Schritt '" .. step .. "': " .. tostring(err)
+            .. ") - die eigene Seite Foerderung bleibt")
+        pcall(function()
+            for i = #frame.hwKartenBox.elements, 1, -1 do frame.hwKartenBox.elements[i]:delete() end
+        end)
+        frame.hwfList, frame.hwfLeer = nil, nil
+        return false
+    end
+    S.integriert, S.installed = true, true      -- installed: Red Tapes Unterseiten duerfen ausgeblendet werden
+    HW.log("pg", "Foerderkarten stehen im Reiter Foerderung der Seite Buero")
+    return true
+end
+
+-- Rueckfall, nur Client: die alte eigene Seite (hinter "Buero", vor den Einstellungen)
 function S.install()
-    if S.installed or g_dedicatedServer ~= nil then return false end
+    if S.installed or g_dedicatedServer ~= nil then return false end      -- installed auch nach S.einbauen
     local step = "start"
     local ok, err = pcall(function()
         local menu = g_inGameMenu

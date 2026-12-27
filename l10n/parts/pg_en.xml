@@ -114,7 +114,7 @@
         <text name="hw_pg_msg_abbruch_platz" text="There is no space for the machine at the shop. Move vehicles away and sign up again. Nothing was booked."/>
         <text name="hw_pg_msg_abbruch_fahrzeug" text="The machine cannot be delivered right now. Nothing was booked and nothing parked. Choose another offer or try again later."/>
         <text name="hw_pg_msg_abbruch_laden" text="The machine did not arrive and the support was ended. Nothing was booked. Choose another offer."/>
-        <text name="hw_pg_msg_abbruch_kultur" text="The crop of the year has changed, the offer is outdated. Have another look at the Funding page."/>
+        <text name="hw_pg_msg_abbruch_kultur" text="The crop of the year has changed, the offer is outdated. Have another look under Office, Funding."/>
         <text name="hw_pg_msg_abbruch_limit_kultur" text="You already take part in the crop of the year. Only one per year."/>
         <text name="hw_pg_msg_angenommen" text="The loan machine %s is ready at the shop for %s."/>
         <text name="hw_pg_msg_abholung" text="%s will be collected in one month, purchase price until then %s"/>
@@ -131,7 +131,7 @@
         <text name="hw_pg_msg_kauf_sperre" text="This purchase is blocked (%s). The server rules do not allow this machine."/>
         <text name="hw_pg_msg_gekauft" text="%s is yours now. Bought for %s."/>
         <text name="hw_pg_msg_geschenkt" text="%s is a gift from the dealer - thanks for the harvest effort!"/>
-        <text name="hw_pg_msg_kultur_des_jahres" text="Crop of the year: %s. Join on the Funding page, choose a loan machine in farm management."/>
+        <text name="hw_pg_msg_kultur_des_jahres" text="Crop of the year: %s. Join and choose a loan machine: Office, Funding."/>
         <text name="hw_pg_msg_kultur_angenommen" text="You take part in the crop of the year: %s. Counted in December."/>
         <text name="hw_pg_msg_kultur_flaeche" text="You take part in the crop of the year: %s. You need %s ha of planted area on your own land, so far %s ha. Counted in December."/>
         <text name="hw_pg_msg_kultur_ohne_maschine" text="There is no loan machine for this crop right now. You take part without a machine (full premium per hectare)."/>
@@ -143,8 +143,8 @@
         <text name="hw_pg_msg_tierwohl_ok" text="Animal welfare premium (good months: %s): %s"/>
         <text name="hw_pg_msg_tierwohl_nichts" text="Animal welfare premium: not a single month without a shortfall this year. Watch straw, feed and space."/>
         <text name="hw_pg_msg_diesel_ok" text="Agricultural diesel: for %s diesel costs you get %s back."/>
-        <text name="hw_pg_msg_p8_moeglich" text="%s bought: a machinery grant of %s is possible (Funding, Grants)."/>
-        <text name="hw_pg_msg_p8_moeglich_bis" text="%s bought: a grant of %s is possible, apply by the end of %s (Funding, Grants). Only one machinery grant a year, take the biggest."/>
+        <text name="hw_pg_msg_p8_moeglich" text="%s bought: a machinery grant of %s is possible (Office, Funding)."/>
+        <text name="hw_pg_msg_p8_moeglich_bis" text="%s bought: a grant of %s is possible, apply by the end of %s (Office, Funding). Only one machinery grant a year, take the biggest."/>
         <text name="hw_pg_msg_p8_aus" text="The machinery grant is switched off at the moment."/>
         <text name="hw_pg_msg_p8_jahr" text="You already received a machinery grant this year. Next year again."/>
         <text name="hw_pg_msg_p8_unbekannt" text="There is no grant application for this machine. Only for bought machines, not loan machines."/>
@@ -183,7 +183,7 @@
         <text name="hw_pg_msg_abbruch_liste_kurz" text="Offer no longer valid. Choose another one."/>
         <text name="hw_pg_msg_abbruch_fahrzeug_kurz" text="Machine cannot be delivered, nothing charged."/>
         <text name="hw_pg_msg_abbruch_laden_kurz" text="Machine did not arrive, nothing charged."/>
-        <text name="hw_pg_msg_abbruch_kultur_kurz" text="Offer outdated, check the support page again."/>
+        <text name="hw_pg_msg_abbruch_kultur_kurz" text="Offer outdated, check Office, Funding again."/>
         <text name="hw_pg_msg_kauf_abgelehnt_kurz" text="Purchase failed (%s), nothing charged."/>
         <text name="hw_pg_msg_kauf_geld_kurz" text="Not enough money for the purchase (%s)."/>
         <text name="hw_pg_msg_kauf_sperre_kurz" text="Purchase blocked (%s)."/>
