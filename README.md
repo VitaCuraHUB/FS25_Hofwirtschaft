@@ -19,11 +19,15 @@ Bild) und auf dem Dedicated Server getestet; noch nicht mit zwei Spielern zuglei
 - **Menü:** eine Seite „Hofwirtschaft" im Spielmenü. Wenige Meldungen: je Monat eine Sammelmeldung, Fenster nur
   für Antworten auf eigene Anfragen und die letzte Warnung der Bank.
 
-## Village board (in work)
+## Village board and clear rules (1.8.0)
 
-- Small optional tasks from the village. Nobody has to take one; missing one costs nothing.
+- Village board: small optional tasks from the village. Nobody has to take one; missing one costs nothing.
 - Only what you do after accepting counts. Own produce only. The thank-you is paid at the next month change.
 - Counts on its own, independent of FS25_RedTape, and can be switched off in the administration.
+- With ServerRules the notes are on the "Today" page, the goals of the month run out while the board runs, and the
+  month change is told in one ServerRules message. With Contract Chains the neighbours of the map sign the notes.
+- Rules of the office: six clear groups, a warning before the first fine, mail and field history. Prices and
+  strictness are unchanged.
 - Not tested in the game.
 
 ## Fixes (1.7.1)

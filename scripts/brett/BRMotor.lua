@@ -104,6 +104,25 @@ local function post(farmId, art, key, ...)
     end
 end
 
+-- Fuer ServerRules (ohne Abhaengigkeit): solange das Brett laeuft, gibt es keine neuen Monatsziele
+function BR.flagge()
+    if g_currentMission == nil or not HW.isServer() then return end
+    g_currentMission.hofBrettAktiv = BR.laeuft() and true or nil
+end
+
+-- ServerRules hakt den Einfuehrungsschritt "Zettel geschafft" ab
+local function geschafft(farmId)
+    local fn = g_currentMission.hofZettelGeschafft
+    if type(fn) ~= "function" then return end
+    local ok, err = pcall(fn, farmId)
+    if not ok then HW.warnOnce("brett:geschafft", "hofZettelGeschafft: " .. tostring(err)) end
+end
+
+-- mit ServerRules steht das Dankeschoen in der einen Monatsmeldung (hofMenu.monat): dann nur in die Post
+local function artDank()
+    return type(g_currentMission.hofZettelGeschafft) == "function" and "info" or "quittung"
+end
+
 -- Absender als Zelle: Name eines Nachbarn oder Dorfrolle (uebersetzt am Spieler-PC)
 function BR.absender(z)
     if z.name ~= nil then return z.name end
@@ -217,6 +236,7 @@ local function geprueft(farmId, z)
     BR.schmutzig[farmId] = true
     if not BR.amMonatsende(z) and alleDa(z) then
         z.fertig = true
+        geschafft(farmId)
         if z.zuschuss then
             z.zahltAb = HW.month() + W.haltenMonate
             post(farmId, "quittung", "hw_brett_msg_gekauft", BR.titel(z))
@@ -580,7 +600,10 @@ local function pruefeEnde(farmId, z)
                 end
             elseif (t.stand or 0) < t.ziel then ok = false end
         end
-        if ok then z.fertig = true end
+        if ok then
+            z.fertig = true
+            geschafft(farmId)
+        end
     end
 end
 
@@ -604,9 +627,9 @@ local function abschliessen(farmId, st, z, monat)
             return false
         end
         st.zahlungen[monat] = (st.zahlungen[monat] or 0) + euro
-        post(farmId, "quittung", "hw_brett_msg_danke", BR.absender(z), { geld = euro })
+        post(farmId, artDank(), "hw_brett_msg_danke", BR.absender(z), { geld = euro })
     else
-        post(farmId, "quittung", "hw_brett_msg_chronik", BR.absender(z))
+        post(farmId, artDank(), "hw_brett_msg_chronik", BR.absender(z))
     end
     table.insert(st.chronik, 1, { monat = monat, kid = z.kid, wert = euro, wer = z.wer, name = z.name })
     while #st.chronik > W.chronikHoechstens do table.remove(st.chronik) end
@@ -684,6 +707,7 @@ local function anwesenheit()
 end
 
 function BR.tick()
+    BR.flagge()
     if not BR.laeuft() then return end
     anwesenheit()
     BR.pruefen()
@@ -802,6 +826,8 @@ function BR.onStart()
     BR.anbieten()
     if not HW.isServer() then return end
     BR.haken()
+    -- sofort, noch bevor ServerRules das erste Mal nach den Hoefen sieht
+    BR.flagge()
     if g_messageCenter ~= nil and MessageType ~= nil and MessageType.PERIOD_CHANGED ~= nil then
         g_messageCenter:subscribe(MessageType.PERIOD_CHANGED, BR.onPeriodChanged, BR)
     end

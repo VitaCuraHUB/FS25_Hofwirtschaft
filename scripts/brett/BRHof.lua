@@ -216,6 +216,14 @@ end
 -- Namen der Nachbarn (Bauern der Karte), M9. Leer = Dorfrollen.
 function BR.nachbarn()
     local out, gesehen = {}, {}
+    -- mit Auftragsketten: dieselben Bauern, die auch dort Kunden sind
+    local fn = g_currentMission ~= nil and g_currentMission.hofNachbarn or nil
+    if type(fn) == "function" then
+        for _, n in ipairs(lies("nachbarnAk", fn) or {}) do
+            if type(n) == "table" and type(n.title) == "string" and n.title ~= "" then out[#out + 1] = n.title end
+        end
+        if #out > 0 then return out end
+    end
     lies("nachbarn", function()
         local lands = g_farmlandManager ~= nil and (g_farmlandManager.getFarmlands ~= nil and g_farmlandManager:getFarmlands()
             or g_farmlandManager.farmlands) or {}

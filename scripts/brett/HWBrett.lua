@@ -23,10 +23,10 @@ BR.WERTE = {
     offenHoechstens = 3,        -- angenommene normale Zettel gleichzeitig
     pauseMonate = 6,            -- dieselbe Zettelart fruehestens wieder nach
     -- Dankeschoen
-    jeMinute = 150, wertMin = 1500, wertMax = 3000, rundung = 100,
-    faktorBasis = 120000, faktorMin = 1.0, faktorMax = 2.5,
+    jeMinute = 120, wertMin = 1500, wertMax = 3000, rundung = 100,
+    faktorBasis = 120000, faktorMin = 1.0, faktorMax = 1.6,
     -- Jahresdeckel (gleitend 12 Monate)
-    deckelAnteil = 0.40, deckelMin = 20000, deckelMax = 100000, bremse = 0.70,
+    deckelAnteil = 0.30, deckelMin = 20000, deckelMax = 100000, bremse = 0.70,
     -- Liefermengen: Warenwert in Euro je 10 bis 15 Minuten
     warenwert = 4000, warenwertKorb = 1000, warenMin = 100,
     -- Zuschuss (Tiere)
@@ -41,7 +41,7 @@ BR.WERTE = {
     besonders = true,           -- Schalter
     besChance = 0.25,           -- je Monat, ab zwei Monaten Abstand
     besAbstandMin = 2, besAbstandMax = 6,
-    besVon = 5000, besBis = 10000, besSchritt = 500, besFaktorMax = 1.5, besJeMinute = 165, besMinutenMin = 30, besMinutenMax = 60,
+    besVon = 5000, besBis = 10000, besSchritt = 500, besFaktorMax = 1.2, besJeMinute = 165, besMinutenMin = 30, besMinutenMax = 60,
     -- Takt (ms)
     takt = 5000,
     anwesendMonate = 2,         -- Brett nur, wenn in den letzten Monaten jemand da war
@@ -74,6 +74,7 @@ HW.registerModule({
     end,
     teardown = function()
         BR.abmelden()
+        if g_currentMission ~= nil then g_currentMission.hofBrettAktiv = nil end
         BR.gestartet = false
         BR.s = { farms = {}, lauf = nil }
     end,

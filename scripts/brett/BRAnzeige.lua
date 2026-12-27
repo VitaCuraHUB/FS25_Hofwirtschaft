@@ -21,7 +21,7 @@ function BR.sicht(farmId)
             monat = z.monat, bis = z.bis, macher = z.macher, ende = BR.amMonatsende(z) or nil,
             ohneGeld = z.an and z.ohneGeld or (not z.an and BR.kasseLeer(farmId)) or nil }
     end
-    return { monat = monat, zettel = zettel, frei = BR.nochFrei(farmId), chronik = st.chronik, leer = st.leer == true }
+    return { monat = monat, lauf = st.monat, zettel = zettel, frei = BR.nochFrei(farmId), chronik = st.chronik, leer = st.leer == true }
 end
 
 function BR.encode(farmId)
@@ -121,8 +121,10 @@ local function sende(name, id)
 end
 
 local function zeile(z, frei)
-    local r = { key = "hof:hwBrett:" .. z.id, block = BR.laeuftAb(z) and "muss" or "dorf", revier = z.revier,
-        text = BR.titelText(z), rechts = z.ohneGeld and T("hw_brett_ehre") or geld(z.wert), ort = wo(z), wer = BR.wer(z),
+    local block = BR.laeuftAb(z) and "muss" or "dorf"
+    -- im Dorfbrett-Block setzt ServerRules selbst "Besonders:" davor (Feld besonders)
+    local r = { key = "hof:hwBrett:" .. z.id, block = block, revier = z.revier, besonders = z.bes == true,
+        text = block == "dorf" and T("hw_brett_" .. z.kid .. "_t") or BR.titelText(z), rechts = z.ohneGeld and T("hw_brett_ehre") or geld(z.wert), ort = wo(z), wer = BR.wer(z),
         farbe = z.bes and "blau" or nil }
     if z.fertig then
         r.folge = T(z.zuschuss and "hw_brett_f_wartet" or "hw_brett_f_fertig")
@@ -182,6 +184,40 @@ function BR.zeilen(farmId)
     end)
     local out = {}
     for _, e in ipairs(liste) do out[#out + 1] = zeile(e.z, data.frei) end
+    if #out > 0 then
+        -- fuer ServerRules: Ueberschrift "ihr koennt noch n annehmen" und die Zeile "Im Dorf"
+        out.frei, out.kopf = data.frei, BR.kopf()
+    end
+    return out
+end
+
+-- hofMenu.monat.hwBrett (Spieler-PC): kurze Saetze fuer die eine Meldung zum Monatswechsel.
+-- nil = der Server ist mit dem neuen Monat noch nicht durch, {} = nichts
+function BR.monatsSaetze(farmId)
+    if HW.state() ~= "normal" or not HW.vehicles.isRealFarm(farmId) then return {} end
+    if not HW.isModuleOn("brett") or not HW.settings.isOn("Z1") then return {} end
+    local data = BR.daten(farmId)
+    local monat = HW.month()
+    if data == nil or data.lauf ~= monat then return nil end
+    local out, dank, summe, neu = {}, {}, 0, 0
+    for _, e in ipairs(data.chronik or {}) do
+        if e.monat == monat then
+            dank[#dank + 1] = e
+            summe = summe + (e.wert or 0)
+        end
+    end
+    if #dank > 0 then
+        local wer = #dank == 1 and BR.wer(dank[1]) or T("hw_brett_mon_dorf")
+        out[#out + 1] = summe > 0 and T("hw_brett_msg_danke", wer, geld(summe)) or T("hw_brett_mon_ehre", wer)
+    end
+    for _, z in ipairs(data.zettel) do
+        if z.monat == monat then neu = neu + 1 end
+    end
+    if neu == 1 then
+        out[#out + 1] = T("hw_brett_mon_neu1")
+    elseif neu > 1 then
+        out[#out + 1] = T("hw_brett_mon_neu", zahl(neu))
+    end
     return out
 end
 
@@ -268,8 +304,9 @@ function BR.anbieten()
     if g_dedicatedServer ~= nil or g_currentMission == nil then return false end
     local m = g_currentMission.hofMenu or { api = 1 }
     g_currentMission.hofMenu = m
-    m.heute, m.kopf = m.heute or {}, m.kopf or {}
+    m.heute, m.kopf, m.monat = m.heute or {}, m.kopf or {}, m.monat or {}
     m.heute.hwBrett = BR.zeilen
+    m.monat.hwBrett = BR.monatsSaetze
     m.kopf.hwBrett = BR.kopf
     g_currentMission.hofOffen = g_currentMission.hofOffen or {}
     g_currentMission.hofOffen.hwBrett = BR.offenZeilen
@@ -281,6 +318,7 @@ function BR.abmelden()
     if m ~= nil then
         if m.heute ~= nil then m.heute.hwBrett = nil end
         if m.kopf ~= nil then m.kopf.hwBrett = nil end
+        if m.monat ~= nil then m.monat.hwBrett = nil end
     end
     if g_currentMission ~= nil and g_currentMission.hofOffen ~= nil then g_currentMission.hofOffen.hwBrett = nil end
 end

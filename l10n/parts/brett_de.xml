@@ -119,5 +119,9 @@
         <text name="hw_brett_msg_chronik" text="%s sagt Danke. Das steht jetzt in eurer Hofchronik."/>
         <text name="hw_brett_msg_abgehaengt" text="%s hat den Zettel abgehängt. Kein Problem."/>
         <text name="hw_brett_msg_leer" text="„%s“: Ein Trog war leer. Das kostet nichts."/>
+        <text name="hw_brett_mon_dorf" text="Das Dorf"/>
+        <text name="hw_brett_mon_ehre" text="%s sagt Danke"/>
+        <text name="hw_brett_mon_neu1" text="Ein neuer Zettel am Dorfbrett"/>
+        <text name="hw_brett_mon_neu" text="%s neue Zettel am Dorfbrett"/>
     </texts>
 </l10n>
