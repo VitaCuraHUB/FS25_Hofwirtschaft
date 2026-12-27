@@ -64,6 +64,19 @@ T.ok(antrag({ uid = "alt" }), "alter Kauf beantragbar")
 T.eq(farm1().money, 100000 + 23000, "sein Satz von damals")
 T.eq(PG.hof(1).p8.halt[1].dauer, nil, "Haltefrist wie bisher")
 
+-- Bild der Karte: der Mod-Ordner des Servers heisst beliebig, der Spieler-PC findet das Fahrzeug trotzdem
+neu()
+NetworkUtil.convertToNetworkFilename = function(f) return (string.gsub(f, "^S:/paket/aktiv/", "$moddir$")) end
+HW.vehicles.fireBought(1, { uniqueId = "m1", configFileName = "S:/paket/aktiv/FS25_Traktor/t.xml",
+    getFullName = function() return "Modtraktor" end }, 100000)
+local karte = PG.p8Karten(1)[1]
+T.eq(karte.bild, "/mods/FS25_Traktor/t.xml", "offener Kauf: kein Server-Ordner")
+g_modNameToDirectory = { FS25_Traktor = "C:/spieler/mods/FS25_Traktor/" }
+g_storeManager.items["C:/spieler/mods/FS25_Traktor/t.xml"] = { name = "Modtraktor", imageFilename = "bild.dds" }
+T.ok(PG.shopEintrag(karte.bild) ~= nil, "Spieler-PC findet den Shop-Eintrag")
+T.ok(antrag({ uid = "m1" }), "Antrag")
+T.eq(PG.p8Karten(1)[1].bild, "/mods/FS25_Traktor/t.xml", "laufende Haltefrist ebenso")
+
 -- Speichern und Laden
 neu()
 HW.vehicles.fireBought(1, fz("s1", "Speicher"), 100000)

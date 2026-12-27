@@ -54,6 +54,7 @@ local origLoadBC = Stub.loadBC
 function Stub.loadRT()
     origLoadRT()
     local E = Stub.RT
+    X.bauEreignisse()           -- im Spiel gibt es Bauen und Verkaufen immer
     local rtGetCum = E.RedTape.getCumulativeMonth
 
     g_storeManager.items["buildings/halle.xml"] = { name = "Maschinenhalle" }

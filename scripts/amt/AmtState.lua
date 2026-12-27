@@ -10,7 +10,7 @@ A.S = { grants = {}, vz = {}, berater = {}, hinweis = {}, bauHist = {}, gebaut =
 local S = A.S
 
 -- grants[grantId]  = { farm, nachfristBis (0 = keine), offen = {ids}, zusage (0 = keine), verfall, warnt = bool, neu = bool (mit der Aussicht-Fassung gestellt), regel (2 = neue Regel), betrag (bei Regel 2 beim Antrag festgeschrieben) }
--- gebaut[uniqueId]  = { farm, grant, betrag, monat, xml }  gefoerderte Gebaeude nach Regel 2 (Rueckforderung)
+-- gebaut[uniqueId]  = { farm, grant, betrag, monat, xml, zurueck }  gefoerderte Gebaeude nach Regel 2 (Rueckforderung)
 -- abgelaufen        = { { farm, xml, monat }, ... }          verfallene Zusagen (Grund beim spaeteren Bau)
 -- bauHist[farm]    = { Monat einer Zusage, ... }
 -- vz[farm][steuerjahr] = { basis, rate, befreit, gezahlt = { [kalendermonat] = Euro }, summe, abgerechnet }
@@ -62,7 +62,7 @@ end
 function A.storeName(xmlFilename)
     local name = nil
     pcall(function()
-        local item = g_storeManager:getItemByXMLFilename(xmlFilename)
+        local item = HW.vehicles.resolveItem(xmlFilename)
         if item ~= nil then name = item.name end
     end)
     if name == nil or name == "" then return A.text("hw_amt_gebaeude_unbekannt") end
@@ -264,6 +264,7 @@ function A.onSave(xmlFile, key)
         setXMLInt(xmlFile, k .. "#betrag", e.betrag)
         setXMLInt(xmlFile, k .. "#monat", e.monat)
         setXMLString(xmlFile, k .. "#xml", e.xml or "")
+        if e.zurueck then setXMLBool(xmlFile, k .. "#zurueck", true) end
         i = i + 1
     end
     for n, e in ipairs(S.abgelaufen) do
@@ -351,7 +352,7 @@ function A.onLoad(xmlFile, key, version)
         local betrag, m = getXMLInt(xmlFile, k .. "#betrag"), getXMLInt(xmlFile, k .. "#monat")
         if uid ~= nil and uid ~= "" and farm ~= nil and betrag ~= nil and m ~= nil then
             S.gebaut[uid] = { farm = farm, grant = getXMLString(xmlFile, k .. "#grant") or "", betrag = betrag, monat = m,
-                xml = getXMLString(xmlFile, k .. "#xml") or "" }
+                xml = getXMLString(xmlFile, k .. "#xml") or "", zurueck = getXMLBool(xmlFile, k .. "#zurueck") == true or nil }
         end
         i = i + 1
     end

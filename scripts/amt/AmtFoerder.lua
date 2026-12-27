@@ -67,9 +67,73 @@ end
 -- ------------------------------------------------------------------ Antrag
 
 local function storeItem(xmlFile)
-    local item = nil
-    pcall(function() item = g_storeManager:getItemByXMLFilename(xmlFile) end)
-    return item
+    return HW.vehicles.resolveItem(xmlFile)
+end
+
+-- ------------------------------------------------------------------ Gebaeude-Pfade zwischen den Rechnern
+-- Mod-Ordner liegen auf jedem PC woanders. RedTape schickt den Pfad roh, seine Suche beim Bau vergleicht aber
+-- zeichengenau. Deshalb geht der Pfad in der Netz-Schreibweise ($moddir$...) ueber die Leitung.
+
+-- Netz-Schreibweise zurueck auf den Pfad DIESES Rechners; alles andere bleibt, wie es ist
+function F.lokalPfad(xml)
+    if type(xml) ~= "string" or string.sub(xml, 1, 1) ~= "$" then return xml end
+    local lokal = xml
+    pcall(function() lokal = NetworkUtil.convertFromNetworkFilename(xml) or xml end)
+    local item = HW.vehicles.resolveItem(lokal)
+    return item ~= nil and item.xmlFilename or lokal
+end
+
+-- Antrag senden (Spieler-PC und Weitergabe durch den Server): nur fuer die Dauer des Schreibens umstellen
+function F.hookWrite(orig, self, ...)
+    local pfad = self.xmlFile
+    self.xmlFile = HW.vehicles.netFilename(pfad)
+    local res = { pcall(orig, self, ...) }
+    self.xmlFile = pfad
+    if not res[1] then error(res[2], 0) end
+    return unpackFn(res, 2)
+end
+
+-- Antrag angekommen: vor RedTape auf den eigenen Pfad bringen
+function F.hookRun(orig, self, ...)
+    self.xmlFile = F.lokalPfad(self.xmlFile)
+    return orig(self, ...)
+end
+
+-- Beitritt: RedTape schickt alle Antraege mit; gleiche Umstellung
+function F.hookWriteState(orig, self, ...)
+    local alt = {}
+    for id, grant in pairs(self.grants or {}) do
+        alt[id] = grant.xmlFile
+        grant.xmlFile = HW.vehicles.netFilename(grant.xmlFile)
+    end
+    local res = { pcall(orig, self, ...) }
+    for id, pfad in pairs(alt) do self.grants[id].xmlFile = pfad end
+    if not res[1] then error(res[2], 0) end
+    return unpackFn(res, 2)
+end
+
+function F.hookReadState(orig, self, ...)
+    local res = { orig(self, ...) }
+    for _, grant in pairs(self.grants or {}) do grant.xmlFile = F.lokalPfad(grant.xmlFile) end
+    return unpackFn(res)
+end
+
+-- Zusagen von frueher tragen den Pfad des Antragsteller-PCs: gleiche Mod und gleiche Datei = gleiches Gebaeude
+function F.gleicheDatei(gespeichert, xmlFilename)
+    if type(gespeichert) ~= "string" or type(xmlFilename) ~= "string" then return false end
+    local net = HW.vehicles.netFilename(xmlFilename)
+    if string.sub(net, 1, 8) ~= "$moddir$" then return false end
+    local ende = "/" .. string.lower(string.sub(net, 9))
+    local pfad = string.lower((string.gsub(gespeichert, "\\", "/")))
+    return string.sub(pfad, -#ende) == ende
+end
+
+-- Bild fuer eine Karte: der Mod-Ordner des Servers hilft dem Spieler-PC nicht. "/mods/<Mod>/<Datei>" findet die
+-- Seite ueber PG.shopEintrag in ihrem eigenen Mod-Ordner; Grundspiel und DLC bleiben unveraendert.
+function F.bildPfad(xml)
+    local net = HW.vehicles.netFilename(xml)
+    if type(net) == "string" and string.sub(net, 1, 8) == "$moddir$" then return "/mods/" .. string.sub(net, 9) end
+    return xml
 end
 
 -- Server, vor RedTape: darf dieser Antrag angelegt werden? false = Antwort ist schon raus
@@ -187,6 +251,15 @@ function F.hookPaid(orig, self, farmId, xmlFilename, ...)
                 break
             end
         end
+        if treffer == nil then
+            for _, grant in pairs(self.grants or {}) do
+                if grant.farmId == farmId and grant.status == st.APPROVED and F.gleicheDatei(grant.xmlFile, xmlFilename) then
+                    grant.xmlFile = xmlFilename        -- damit RedTapes eigene Suche sie findet
+                    treffer = grant
+                    break
+                end
+            end
+        end
     end
     local res = { orig(self, farmId, xmlFilename, ...) }
     if treffer ~= nil then
@@ -275,7 +348,7 @@ function F.onBalance(farmId, betrag, statistik)
 end
 
 function F.fordere(uid, e, voll)
-    S.gebaut[uid] = nil
+    e.zurueck = true        -- der Eintrag bleibt: die Karte darf nicht mehr "gezahlt" zeigen
     local gehalten = voll and 0 or (HW.month() - e.monat)
     local rueck = R.rueckforderung(e.betrag, R.FOERDER.haltMonate, gehalten)
     if rueck <= 0 then return 0 end
@@ -296,6 +369,7 @@ function F.hookSell(orig, self, connection, ...)
         pcall(function()
             uid = placeable:getUniqueId()
             e = uid ~= nil and S.gebaut[uid] or nil
+            if e ~= nil and e.zurueck then e = nil end
             if e ~= nil then
                 farm = placeable:getOwnerFarmId()
                 preis = tonumber(placeable:getPrice()) or 0
@@ -345,6 +419,25 @@ function F.install()
     local gsClass = F.rtKlasse()
     if gsClass == nil then return end
     F.schalter()
+    -- Modul aus oder Hofwirtschaft ruht: dann laufen weder onHour noch Haken. HW.rt.refresh ruft der Kern bei jedem
+    -- solchen Wechsel (Server und Spieler-PC), deshalb haengt das Zuruecksetzen dort als Schutzschicht.
+    HW.hooks.wrap(HW.rt, "refresh", "guard", function(orig, ...)
+        local res = { orig(...) }
+        pcall(F.schalter)
+        return unpackFn(res)
+    end, { label = "HW.rt.refresh" })
+    -- Pfade: Besitzer ohne Modul, damit es auch bei abgeschaltetem Amt auf beiden Seiten gleich bleibt
+    local evClass = HW.access.env(HW.access.RT, "RTGrantApplicationEvent")
+    if type(evClass) == "table" then
+        HW.hooks.wrap(evClass, "writeStream", "amt_pfad", F.hookWrite, { label = "RTGrantApplicationEvent.writeStream" })
+        HW.hooks.wrap(evClass, "run", "amt_pfad", F.hookRun, { label = "RTGrantApplicationEvent.run" })
+    end
+    if type(gsClass.writeInitialClientState) == "function" and type(gsClass.readInitialClientState) == "function" then
+        HW.hooks.wrap(gsClass, "writeInitialClientState", "amt_pfad", F.hookWriteState,
+            { label = "RTGrantSystem.writeInitialClientState" })
+        HW.hooks.wrap(gsClass, "readInitialClientState", "amt_pfad", F.hookReadState,
+            { label = "RTGrantSystem.readInitialClientState" })
+    end
     if not HW.isServer() then return end
     HW.hooks.wrap(gsClass, "onPlaceablePurchased", "amt", F.hookPaid, { label = "RTGrantSystem.onPlaceablePurchased" })
     if type(BuyPlaceableEvent) == "table" then
@@ -371,7 +464,7 @@ local function karte(id, titel, felder)
 end
 
 local function gebaeudeKarte(id, xmlFile, felder)
-    felder.bild = xmlFile
+    felder.bild = F.bildPfad(xmlFile)
     return karte("bau:" .. tostring(id), { key = "hw_amtf_k_name", A.storeName(xmlFile) }, felder)
 end
 
@@ -419,14 +512,16 @@ function A.bauKarten(farmId)
                 ende = s.regel == F.REGEL and "hw_amtf_k_ende_halten" or "hw_amtf_k_ende_alt",
                 status = (verfall > 0 and monat >= verfall - 1) and "endet" or "zugesagt" })
         elseif grant.status == st.COMPLETE and grant.completionMonth ~= nil and monat - grant.completionMonth < R.FOERDER.haltMonate then
-            local bis = nil
+            local bis, zurueck = nil, false
             for _, e in pairs(S.gebaut) do
-                if e.grant == id then bis = e.monat + R.FOERDER.haltMonate - 1 end
+                if e.grant == id then
+                    bis, zurueck = e.monat + R.FOERDER.haltMonate - 1, e.zurueck == true
+                end
             end
-            karten[#karten + 1] = gebaeudeKarte(id, grant.xmlFile, {
+            if not zurueck then karten[#karten + 1] = gebaeudeKarte(id, grant.xmlFile, {
                 bekommst = { key = "hw_amtf_k_gezahlt", { geld = grant.amount or 0 } }, tust = "hw_amtf_k_tust_nichts",
                 bis = bis ~= nil and { key = "hw_amtf_k_bis_halten", { monat = bis } } or "hw_amtf_k_bis_offen",
-                ende = bis ~= nil and "hw_amtf_k_ende_halten" or "hw_amtf_k_ende_alt", status = "gezahlt" })
+                ende = bis ~= nil and "hw_amtf_k_ende_halten" or "hw_amtf_k_ende_alt", status = "gezahlt" }) end
         end
     end
     return karten

@@ -1419,6 +1419,14 @@ function PG.bankHaken()
     end, { label = "HW.vehicles.remove" })
 end
 
+-- Bild fuer die Karte: kauf.xml ist der Pfad des Servers. "/mods/<Mod>/<Datei>" findet die Seite ueber
+-- PG.shopEintrag im Mod-Ordner des Spieler-PCs; Grundspiel und DLC bleiben unveraendert.
+function PG.p8Bild(xml)
+    local net = HW.vehicles.netFilename(xml)
+    if type(net) == "string" and string.sub(net, 1, 8) == "$moddir$" then return "/mods/" .. string.sub(net, 9) end
+    return xml
+end
+
 -- PG.p8Karten(farmId): Maschinen-Zuschuss fuer die Seite Foerderung (offene Kaeufe und laufende Haltefristen, Server)
 function PG.p8Karten(farmId)
     local karten = {}
@@ -1434,7 +1442,7 @@ function PG.p8Karten(farmId)
     for _, kauf in ipairs(p8.kaeufe) do
         if PGR.p8AntragOffen(kauf.monat, monat, PG.p8Frist(kauf)) and not PG.p8Weg(farmId, kauf.uid) then
             local betrag, ende, halt = PG.p8Betrag(kauf), kauf.monat + PG.p8Frist(kauf) - 1, PG.p8Halt(kauf)
-            karte(kauf.uid, kauf.name, kauf.xml, {
+            karte(kauf.uid, kauf.name, PG.p8Bild(kauf.xml), {
                 bekommst = { key = "hw_amtf_k_geld", { geld = betrag } }, tust = "hw_amtf_p8_tust",
                 bis = { key = "hw_amtf_p8_bis", { monat = ende } },
                 ende = { key = "hw_amtf_p8_info_ende", PG.monate(halt) },
@@ -1446,7 +1454,7 @@ function PG.p8Karten(farmId)
     end
     for _, h in ipairs(p8.halt) do
         local rueck = PGR.p8Rueckzahlung(h.zuschuss, PG.p8Halt(h), monat - (h.von or monat))
-        karte(h.uid, h.name, h.xml, {
+        karte(h.uid, h.name, PG.p8Bild(h.xml), {
             bekommst = { key = "hw_amtf_k_gezahlt", { geld = h.zuschuss } }, tust = "hw_amtf_k_tust_nichts",
             bis = { key = "hw_amtf_k_bis_halten", { monat = h.bis - 1 } },
             ende = { key = "hw_amtf_p8_ende_jetzt", { geld = rueck } }, status = "gezahlt" })

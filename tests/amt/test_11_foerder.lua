@@ -162,7 +162,7 @@ local p = gefoerdert()
 local vor = geld()
 verkaufe(p, false)
 T.eq(geld() - vor, 48500 - 33950, "sofort im selben Monat ohne Rueckgaengig: ganzer Zuschuss (0 Monate gehalten)")
-T.eq(HW.amt.S.gebaut.P1, nil, "Eintrag weg")
+T.eq(HW.amt.S.gebaut.P1.zurueck, true, "als zurueckgezahlt gemerkt")
 
 p = gefoerdert()
 Stub.nextMonth(6)
