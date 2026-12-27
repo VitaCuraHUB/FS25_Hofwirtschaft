@@ -19,6 +19,15 @@ Bild) und auf dem Dedicated Server getestet; noch nicht mit zwei Spielern zuglei
 - **Menü:** eine Seite „Hofwirtschaft" im Spielmenü. Wenige Meldungen: je Monat eine Sammelmeldung, Fenster nur
   für Antworten auf eigene Anfragen und die letzte Warnung der Bank.
 
+## Fixes (1.7.1)
+
+- With the "Today" page the join sentence that pointed to the hidden Overview tab is no longer listed.
+- Outside normal operation Hofwirtschaft takes no mail, so other mods show their messages themselves.
+- "Where" in the Today list now names the real tabs "Farm management" and "Start package".
+- Known difference to the plan: at the month change there are still two messages, the Hofwirtschaft bookings and the
+  ServerRules month message.
+- Not tested in the game.
+
 ## Today list and mail (1.7.0)
 
 Needs the "Today" page of ServerRules. Without it the mod behaves as before (Overview tab, sleep question).

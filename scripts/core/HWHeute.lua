@@ -102,7 +102,7 @@ end
 
 -- S: Post einer anderen Mod. Liste und, bei Achtung und Quittung, die Einblendung.
 function H.post(farmId, msg)
-    if not HW.isServer() or type(msg) ~= "table" then return false end
+    if not HW.isServer() or HW.state() ~= "normal" or type(msg) ~= "table" then return false end
     local key, args, mod = msg.text or msg.key, {}, msg.mod
     for i, a in ipairs(type(msg.args) == "table" and msg.args or {}) do args[i] = a end
     if type(key) == "table" then      -- auch { key = "x", a, b }
@@ -279,9 +279,14 @@ function H.install()
     return true
 end
 
--- S: Eingang fuer die Post anderer Mods
+-- S: Eingang fuer die Post anderer Mods. Nur im Normalbetrieb: sonst zeigt "Heute" nichts von der Hofwirtschaft,
+-- und ohne Eingang melden die anderen Mods wie bisher selbst.
 function H.installServer()
     if not HW.isServer() or g_currentMission == nil then return false end
-    g_currentMission.hofPost = H.post
+    if HW.state() == "normal" then
+        g_currentMission.hofPost = H.post
+    elseif g_currentMission.hofPost == H.post then
+        g_currentMission.hofPost = nil
+    end
     return true
 end

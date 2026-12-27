@@ -290,9 +290,9 @@
         <text name="hw_core_heute_wo" text="Where"/>
         <text name="hw_core_heute_monatsende" text="by month end"/>
         <text name="hw_core_heute_wahlen" text="Check the yearly choices (now in January)"/>
-        <text name="hw_core_heute_ort_jahr" text="Farm economy, Year plan"/>
+        <text name="hw_core_heute_ort_jahr" text="Farm economy, Farm management"/>
         <text name="hw_core_heute_ort_bank" text="Farm economy, Bank and contracts"/>
-        <text name="hw_core_heute_ort_start" text="Farm economy, Start"/>
+        <text name="hw_core_heute_ort_start" text="Farm economy, Start package"/>
         <text name="hw_core_heute_post" text="Mail"/>
         <text name="hw_core_heute_post_neu" text="Mail (%d new)"/>
         <text name="hw_core_heute_gelesen" text="Mark all read"/>

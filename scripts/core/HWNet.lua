@@ -747,6 +747,8 @@ function N.receiveNotice(farmId, stufe, textKey, argText)
             text = N.formatNotice(textKey, args)
         end
     end)
+    -- der Beitrittssatz nennt die Uebersicht; mit Wirt gibt es sie nicht, und in der Post waere er sinnlos
+    if (textKey == "hw_core_seit_besuch" or textKey == "hw_core_seit_besuch1") and HW.heute.wirt() then return text end
     N.notices[#N.notices + 1] = { farmId = farmId, stufe = stufe, textKey = textKey, text = text, monat = HW.month() }
     if #N.notices > 80 then table.remove(N.notices, 1) end
     HW.menu.changed()

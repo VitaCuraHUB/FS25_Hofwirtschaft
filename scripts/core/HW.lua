@@ -6,7 +6,7 @@
 -- S = nur Server, C = nur Client, SC = beide. Jeder Aufruf eines Moduls durch den Kern laeuft in pcall.
 
 HW = {
-    VERSION = "1.7.0",
+    VERSION = "1.7.1",
     API = 3,
     modules = {},       -- id -> Definition
     moduleOrder = {},   -- Reihenfolge der Anmeldung
@@ -77,6 +77,7 @@ function HW.setState(state, reason)
     HW._stateReason = tostring(reason or "")
     HW.log("core", "Betriebszustand: " .. state .. (reason and (" (" .. tostring(reason) .. ")") or ""))
     if HW.rt ~= nil and HW.rt.refresh ~= nil then pcall(HW.rt.refresh) end
+    if HW.heute ~= nil and HW.heute.installServer ~= nil then pcall(HW.heute.installServer) end
     if HW.net ~= nil and HW.net.setState ~= nil and HW.isServer() then pcall(HW.net.setState, "core", 0) end
     return true
 end

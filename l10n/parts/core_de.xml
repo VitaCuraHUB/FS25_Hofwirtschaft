@@ -290,9 +290,9 @@
         <text name="hw_core_heute_wo" text="Wo"/>
         <text name="hw_core_heute_monatsende" text="bis Monatsende"/>
         <text name="hw_core_heute_wahlen" text="Jahreswahlen ansehen (jetzt im Januar)"/>
-        <text name="hw_core_heute_ort_jahr" text="Hofwirtschaft, Jahresplanung"/>
+        <text name="hw_core_heute_ort_jahr" text="Hofwirtschaft, Hofmanagement"/>
         <text name="hw_core_heute_ort_bank" text="Hofwirtschaft, Bank und Verträge"/>
-        <text name="hw_core_heute_ort_start" text="Hofwirtschaft, Start"/>
+        <text name="hw_core_heute_ort_start" text="Hofwirtschaft, Startpaket"/>
         <text name="hw_core_heute_post" text="Post"/>
         <text name="hw_core_heute_post_neu" text="Post (%d neu)"/>
         <text name="hw_core_heute_gelesen" text="Alles gelesen"/>
