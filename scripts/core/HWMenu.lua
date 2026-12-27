@@ -860,6 +860,10 @@ local function geldImBankReiter(list, farmId, data, isAdmin)
         x.reihenfolge = 3
         list[#list + 1] = x
     end
+    -- die Post bleibt auch hier: beim Anschauen gilt sie als gelesen (die Liste "Heute" meldet das nicht)
+    local post = hinweisEintrag(farmId)
+    post.reihenfolge, post.gruppeKey, post.gruppe = 4, "hw_core_g_konto", T("hw_core_g_konto")
+    list[#list + 1] = post
 end
 
 -- ------------------------------------------------------------------ Hofmanagement (Jahresplanung)

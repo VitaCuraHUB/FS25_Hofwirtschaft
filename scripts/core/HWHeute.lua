@@ -275,6 +275,7 @@ function H.install()
         m.ziel[name] = function() H.oeffne(tab) end
     end
     m.ziel.hwFoerderung = function() seiteOeffnen("hwFoerderFrame") end
+    m.ziel.hwPostGelesen = function() HW.net.sendAction("core", "gelesen", {}) end
     return true
 end
 

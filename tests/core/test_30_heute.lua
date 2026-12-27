@@ -63,6 +63,15 @@ T.eq(post.neu, 2, "zwei neue")
 T.eq(post.blatt[1][2], "Konto leer", "Neueste zuerst")
 T.eq(post.aktion ~= nil, true, "Knopf Alles gelesen")
 
+-- der Reiter Bank zeigt die Post und meldet sie als gelesen
+local gelesen = nil
+for _, e in ipairs(HW.menu.entries(1, "bank", false)) do
+    if e.liesGelesen then gelesen = e end
+end
+T.ok(gelesen ~= nil, "Post im Reiter Bank, meldet gelesen")
+m.ziel.hwPostGelesen()
+T.eq(zeile(m.heute.hw(1), "hof:hw:post").neu, 0, "Wirt kann gelesen melden")
+
 -- hoechstens 60, gelesene gehen zuerst
 setup()
 for i = 1, 30 do g_currentMission.hofPost(1, { text = "alt " .. i, art = "info" }) end
