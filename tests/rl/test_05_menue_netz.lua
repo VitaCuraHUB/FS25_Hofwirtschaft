@@ -134,7 +134,7 @@ local rows = HW.rl.zeilenFuer(1)
 local z2
 for _, r in ipairs(rows) do if r.nr == 11 then z2 = r end end
 T.eq(z2.status, "aus", "R2 aus: Zeile zeigt abgeschaltet")
-T.eq(HW.rl.text(z2.warum), "Diese Richtlinie ist abgeschaltet.", "R2 aus: Text")
+T.eq(HW.rl.text(z2.warum), "Diese Regel ist abgeschaltet.", "R2 aus: Text")
 Stub.rl.farm(1).sprayHistory[5] = { FERTILIZER = 30000 }
 Stub.nextMonth(7)
 local punkte = 0

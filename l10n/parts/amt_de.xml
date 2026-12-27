@@ -26,7 +26,7 @@
         <text name="hw_amt_nw_verwarnung" text="keine offenen Verwarnungen oder Mahnungen"/>
         <text name="hw_amt_nw_eigenanteil" text="Eigenanteil gedeckt"/>
         <text name="hw_amt_nw_flaeche" text="Mindest-Feldfläche"/>
-        <text name="hw_amt_grund_verwarnung" text="Offene Verwarnungen im Papierkram: %s. Beseitige die Verstöße (Papierkram, Richtlinien), dann kannst du neu beantragen."/>
+        <text name="hw_amt_grund_verwarnung" text="Offene Verwarnungen beim Amt: %s. Stelle die Verstöße ab (Hofwirtschaft, Mein Hof, bei der Regel), dann kannst du neu beantragen."/>
         <text name="hw_amt_grund_mahnung" text="Die Bank mahnt dich (Stufe %s). Gleiche das Konto aus, dann kannst du neu beantragen."/>
         <text name="hw_amt_grund_verwarnung_mahnung" text="Offene Verwarnungen: %s, dazu mahnt dich die Bank (Stufe %s). Beseitige die Verstöße und gleiche das Konto aus."/>
         <text name="hw_amt_grund_eigenanteil" text="Eigenanteil nicht gedeckt: Konto und Kredit reichen nicht für die %s, die du selbst tragen musst. Spare Geld an, verkaufe Ware oder wähle ein günstigeres Gebäude."/>
@@ -157,10 +157,10 @@
         <text name="hw_amt_hw_zinsen" text="– Zinsen der Bank"/>
         <text name="hw_amt_hw_gebuehren" text="– Gebühren der Bank"/>
         <text name="hw_amt_hw_berater" text="– Steuerberater"/>
-        <text name="hw_amt_hw_programme" text="– Gebühren und Rückzahlungen aus Programmen"/>
+        <text name="hw_amt_hw_programme" text="– Gebühren und Rückzahlungen aus der Förderung"/>
         <text name="hw_amt_hw_leistung" text="– Versicherungsleistungen"/>
         <text name="hw_amt_hw_zinsertrag" text="– Zinserträge"/>
-        <text name="hw_amt_hw_praemien" text="– Prämien und Zuschüsse aus Programmen"/>
+        <text name="hw_amt_hw_praemien" text="– Prämien und Zuschüsse aus der Förderung"/>
         <text name="hw_amt_hw_sonstiges" text="– Sonstiges"/>
         <text name="hw_amt_r_nw_mahnung_offen" text="Keine Mahnung der Bank (du hast Stufe %s)"/>
         <text name="hw_amt_r_nw_beides_offen" text="Keine Verwarnungen oder Mahnungen (Verwarnungen: %s, Mahnstufe: %s)"/>

@@ -58,7 +58,9 @@ T.eq(#PG.hof(1).p8.halt, 0, "Haltefrist weg"); T.ok(hat("hw_pg_msg_p8_rueckzahlu
 v = kauf()
 v:delete()
 local knopf = false
-for _, r in ipairs(PG.menueZuschuss(1)) do if r.aktion == "p8_beantragen" then knopf = true end end
+for _, k in ipairs(PG.p8Karten(1)) do
+    if k.knoepfe[1] ~= nil and k.knoepfe[1].aktion == "p8_beantragen" then knopf = true end
+end
 T.ok(not knopf, "kein Knopf fuer ein Fahrzeug, das weg ist")
 T.ok(not antrag(), "Antrag abgelehnt"); T.eq(farm1().money, 100000, "nichts gezahlt"); T.ok(hat("hw_pg_msg_p8_weg"), "mit Grund")
 

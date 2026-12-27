@@ -138,6 +138,7 @@ function A.onStartMission()
         HW.save.reconcile()
         HW.net.setState("core", 0)
     end
+    HW.heute.installServer()      -- Post anderer Mods (auch auf dem Dedicated Server)
     for _, id in ipairs(HW.moduleOrder) do
         if HW.isModuleOn(id) then HW.call(id, "onStart", HW.ctx(id)) end
     end
@@ -153,6 +154,7 @@ function A.onStartMission()
         PGRT.install()            -- erst danach Red Tapes Unterseiten ausblenden
     end
     HW.offen.install()
+    HW.heute.install()
     HW.shop.install()
     HW.vehicles.installSellConfirm()
     if g_messageCenter ~= nil and MessageType ~= nil and MessageType.PLAYER_FARM_CHANGED ~= nil then

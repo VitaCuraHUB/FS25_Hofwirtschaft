@@ -133,9 +133,20 @@ function U.push(farmId)
     return HW.net.setState("menu", farmId)
 end
 
--- C: die offene Seite neu zeichnen (HWMenuFrame haengt sich hier ein)
+-- C: offene Seiten neu zeichnen. Jede Seite meldet sich unter ihrem Namen an; fn = nil meldet sie ab.
+U.hoerer = {}
+
+function U.hoeren(name, fn)
+    U.hoerer[name] = fn
+end
+
 function U.changed()
-    if U.onChanged ~= nil then pcall(U.onChanged) end
+    local namen = {}
+    for name in pairs(U.hoerer) do namen[#namen + 1] = name end
+    table.sort(namen)
+    for _, name in ipairs(namen) do
+        if U.hoerer[name] ~= nil then pcall(U.hoerer[name]) end
+    end
 end
 
 -- ------------------------------------------------------------------ Texte und Zahlen (Client)
@@ -272,8 +283,12 @@ end
 
 function U.tabs(isAdmin, farmId)
     local list = {}
+    local wirt = HW.heute.wirt()      -- dann steht "Was steht an?" in der Liste "Heute"
+    if not wirt then HW.warnOnce("menu:wirt", "Keine Liste Heute von ServerRules: die Uebersicht bleibt") end
     for _, t in ipairs(U.TABS) do
-        if (t ~= "admin" or isAdmin) and (t ~= "start" or hatInhalt(farmId, t)) then list[#list + 1] = t end
+        if (t ~= "admin" or isAdmin) and (t ~= "start" or hatInhalt(farmId, t)) and (t ~= "uebersicht" or not wirt) then
+            list[#list + 1] = t
+        end
     end
     return list
 end
@@ -661,6 +676,12 @@ local function standEintrag(farmId, data, jetzt)
     texte[#texte + 1] = T(HW.offen.hatTun() and "hw_core_e_stand_tun_text" or "hw_core_e_stand_text")
     e.text = table.concat(texte, "\n")
 
+    U.buchungsBloecke(e, data, jetzt)
+    return e
+end
+
+-- je Monatswechsel ein Block mit den Buchungen und den reinen Terminen
+function U.buchungsBloecke(e, data, jetzt)
     local naechst = jetzt + 1
     local bloecke, nachMonat = {}, {}
     for _, d in ipairs(data.due or {}) do
@@ -692,7 +713,6 @@ local function standEintrag(farmId, data, jetzt)
         end
     end
     if #bloecke == 0 then e.rows[#e.rows + 1] = { c1 = T("hw_core_nichts_faellig"), c2 = "", c3 = "" } end
-    return e
 end
 
 -- "Geldlage": Konto, was beim naechsten Wechsel abgeht, dazu die Abschnitte der Module fuer die Uebersicht
@@ -814,6 +834,32 @@ local function overviewEntries(list, farmId, data, isAdmin)
     list[#list + 1] = geld
     for _, e in ipairs(einzeln) do list[#list + 1] = e end
     list[#list + 1] = hinweisEintrag(farmId)
+end
+
+-- Mit Wirt entfaellt der Reiter Uebersicht: Abbuchungen, Geldlage (mit Liquiditaet, Helferlohn, Startpaket-Hinweis)
+-- stehen dann im Reiter "Bank und Vertraege"
+local function geldImBankReiter(list, farmId, data, isAdmin)
+    local jetzt = data.monat or HW.month()
+    local ab = naechsteSummen(data, jetzt)
+    local e = entry(T("hw_core_e_abbuchungen"), ab > 0 and betragText(-ab) or U.monthText(jetzt), "hw_core_g_konto")
+    e.reihenfolge = 1
+    local texte = {}
+    local z = zustandsSatz()
+    if z ~= nil then texte[#texte + 1] = z end
+    for _, s in ipairs(ruheSaetze(HW.moduleOrder)) do texte[#texte + 1] = s end
+    local intro = U.einfuehrungsSatz()
+    if intro ~= nil then texte[#texte + 1] = intro end
+    e.text = table.concat(texte, "\n")
+    U.buchungsBloecke(e, data, jetzt)
+    list[#list + 1] = e
+    local geld, einzeln = geldEintrag(farmId, data, jetzt, isAdmin)
+    geld.reihenfolge, geld.gruppeKey, geld.gruppe = 2, "hw_core_g_konto", T("hw_core_g_konto")
+    list[#list + 1] = geld
+    for _, x in ipairs(einzeln) do
+        x.gruppeKey, x.gruppe = "hw_core_g_konto", T("hw_core_g_konto")
+        x.reihenfolge = 3
+        list[#list + 1] = x
+    end
 end
 
 -- ------------------------------------------------------------------ Hofmanagement (Jahresplanung)
@@ -1067,6 +1113,7 @@ function U.entries(farmId, tab, isAdmin)
     end
     if tab == "uebersicht" then overviewEntries(list, farmId, data, isAdmin) end
     if tab == "jahr" then planEntries(list, farmId) end
+    if tab == "bank" and HW.heute.wirt() then geldImBankReiter(list, farmId, data, isAdmin) end
     ruheEintrag(list, tab)
     -- die Abschnitte der Uebersicht stehen in "Geldlage", nicht noch einmal als eigene Eintraege
     if tab ~= "uebersicht" then sectionEntries(list, data, tab, isAdmin) end

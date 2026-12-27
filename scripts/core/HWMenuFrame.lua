@@ -408,6 +408,15 @@ local function createFrame()
         end
     end
 
+    -- "Dorthin" aus der Liste Heute: den gewuenschten Reiter waehlen
+    function cls:hwZielTab()
+        local ziel = F.zielTab
+        F.zielTab = nil
+        for i, key in ipairs(self.hwTabs) do
+            if key == ziel then self:hwSetTab(i) end
+        end
+    end
+
     -- ---------------------------------------------------------------- Kontostand
 
     function cls:hwMoney()
@@ -444,9 +453,10 @@ local function createFrame()
         if g_messageCenter ~= nil and MessageType ~= nil and MessageType.MONEY_CHANGED ~= nil then
             g_messageCenter:subscribe(MessageType.MONEY_CHANGED, self.hwMoney, self)
         end
-        HW.menu.onChanged = function() self:hwReload() end
+        HW.menu.hoeren("menu", function() self:hwReload() end)
         HW.net.sendAction("core", "menu", {})
         self:hwReload()
+        pcall(function() self:hwZielTab() end)
         pcall(function() self:hwListeVerlassen() end)
         -- Tastatur: Auswahl beginnt in der linken Liste
         pcall(function() FocusManager:setFocus(self.hwList) end)
@@ -474,7 +484,7 @@ local function createFrame()
     function cls:onFrameClose()
         TabbedMenuFrameElement.onFrameClose(self)
         self.hwOffen = false
-        HW.menu.onChanged = nil
+        HW.menu.hoeren("menu", nil)
         if g_messageCenter ~= nil and g_messageCenter.unsubscribeAll ~= nil then g_messageCenter:unsubscribeAll(self) end
     end
 

@@ -124,7 +124,7 @@ function PG.aktive(farmId)
     if ss == nil then return liste end
     local alle = ss.activeSchemesByFarm ~= nil and ss.activeSchemesByFarm[farmId] or {}
     for _, scheme in ipairs(alle) do
-        local prog = PG.progFuerIndex(scheme.schemeIndex)
+        local prog = PG.progVon(farmId, scheme, PG.progFuerIndex(scheme.schemeIndex))
         if prog ~= nil then liste[#liste + 1] = { scheme = scheme, prog = prog } end
     end
     return liste
@@ -136,7 +136,7 @@ function PG.alleAktiven()
     if ss == nil then return liste end
     for farmId, schemes in pairs(ss.activeSchemesByFarm or {}) do
         for _, scheme in ipairs(schemes) do
-            local prog = PG.progFuerIndex(scheme.schemeIndex)
+            local prog = PG.progVon(farmId, scheme, PG.progFuerIndex(scheme.schemeIndex))
             if prog ~= nil then liste[#liste + 1] = { scheme = scheme, prog = prog, farmId = farmId } end
         end
     end
@@ -243,6 +243,7 @@ end
 
 -- Kaufpreis nach dem Stand auf dem SERVER (Client-Preis wird nie benutzt)
 function PG.preisJetzt(scheme, prog, run)
+    if scheme.props.frei == "1" then prog = PG.progVon(scheme.farmId, scheme, prog) end
     local lp = tonumber(scheme.props.listenpreis) or 0
     local rabatt = tonumber(scheme.props.rabatt) or PGR.RABATT.D
     if PG.istNeu(scheme) then
@@ -487,7 +488,10 @@ function PG.angebotRegeln(prog, scheme, e, kultur)
         scheme.props.stunden = nil
         scheme:setProp("monate", prog.art == "auflage" and PGR.NEU.aufgabeMonate or math.max(prog.minMonate, PG.rnd(2)))
     end
-    if prog.art == "auflage" then scheme:setProp("praemieHa", PGR.mal(PGR.NEU.praemieHa, HW.index())) end
+    if prog.art == "auflage" then
+        scheme:setProp("praemieHa", PGR.mal(PGR.NEU.praemieHa, HW.index()))
+        scheme:setProp("ab", PG.AB_PRAEMIE)
+    end
     if e ~= nil then
         local pfade, namen = PGL.pfade(e, kultur)
         PG.geraeteProps(scheme, pfade, namen)
@@ -533,7 +537,14 @@ function PG.annehmenTest(prog, scheme)
     scheme:setProp("titel", namen[1] or e.name)
     scheme:setProp("listenpreis", PGL.preis(e))
     PG.geraeteProps(scheme, pfade, namen)
-    if neu then
+    if neu and prog.art == "auflage" and PG.istFrei(farmId, scheme) then
+        -- zu kleine Aufgabe: freies Testen, ohne Ziel und Praemie
+        monate = PGR.NEU.aufgabeMonate
+        scheme:setProp("frei", "1")
+        scheme.props.ziel, scheme.props.praemieHa = nil, nil
+        scheme:setProp("rabatt", PGR.NEU.rabatt)
+        scheme:setProp("endMonth", HW.month() + monate + 1)
+    elseif neu then
         if prog.art == "auflage" then
             monate = PGR.NEU.aufgabeMonate
             scheme:setProp("ziel", PG.zielHa(farmId))
@@ -573,6 +584,7 @@ end
 
 -- Berichtszeilen fuer den Client (spaetere setProp erreichen den Client nicht - der Stand steht deshalb hier)
 function PG.berichtTest(prog, scheme, run)
+    prog = PG.progVon(scheme.farmId, scheme, prog)
     local report = {}
     local ende = tonumber(scheme.props.endMonth) or 0
     local rest = math.max(0, ende - HW.month())
@@ -714,7 +726,7 @@ function PG.vorzeitig(prog, scheme)
         return
     end
     local run = PG.s.run[scheme.id]
-    if prog.art ~= "auflage" or run == nil or scheme.failedToLoadVehicles or HW.intro("P2") then return end
+    if prog.art ~= "auflage" or scheme.props.frei == "1" or run == nil or scheme.failedToLoadVehicles or HW.intro("P2") then return end
     local monate = tonumber(scheme.props.monate) or 1
     local stunden = PG.messeStunden(scheme, prog.art)
     if PG.p2Fertig(scheme, stunden, monate) then return end
@@ -813,6 +825,7 @@ end
 
 -- Kaufoption (RedTape-Knopf "Aktion"): Text und Preis aus den Props, der Server entscheidet beim Bestaetigen
 function PG.kaufText(prog, scheme)
+    if scheme.props.frei == "1" then prog = PG.progVon(scheme.farmId, scheme, prog) end
     local lp = tonumber(scheme.props.listenpreis)
     if lp == nil then return nil end
     local rabatt = tonumber(scheme.props.rabatt) or 15

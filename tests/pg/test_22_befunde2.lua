@@ -166,7 +166,7 @@ local v = Stub.pg.neuesFahrzeug("g/streuer.xml", 1)
 g_currentMission.RedTape.SchemeSystem.activeSchemesByFarm[1] = { { id = "W1", schemeIndex = 8, farmId = 1, tier = 3, props = {}, vehicles = { v } } }
 k = karte("W1")
 T.eq(k.tust, "hw_pgs_rt8_tust", "Straßen streuen"); T.eq(k.ende, "hw_pgs_rt8_ende", "Verdienst genannt")
-T.eq(#k.knoepfe, 1, "nur ein Knopf"); T.ok(hat(k.knoepfe[1].frage, "endet auch das Programm"), text(k.knoepfe[1].frage))
+T.eq(#k.knoepfe, 1, "nur ein Knopf"); T.ok(hat(k.knoepfe[1].frage, "endet auch die Förderung"), text(k.knoepfe[1].frage))
 T.eq(k.knoepfe[1].recht, "BUY_VEHICLE", "Geraet")
 
 -- ------------------------------------------------------------------ nach dem Laden der Leihmaschine neu senden

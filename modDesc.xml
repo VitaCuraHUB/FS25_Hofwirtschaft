@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <modDesc descVersion="114">
     <author>FS25_Hofwirtschaft contributors</author>
-    <version>1.6.0.0</version>
+    <version>1.7.0.0</version>
     <title>
         <en>Farm Economy Pack</en>
         <de>Hofwirtschaft</de>
@@ -23,7 +23,7 @@ Open it in the in-game menu (page Farm Economy). Single player, multiplayer and 
 - Richtlinien und Programme: Umwelt- und Maschinenregeln mit Bußgeld, Förderprogramme und Leihmaschinen.
 - Betrieb: Löhne, Versicherung gegen Schäden und echte Unwetter, Pacht, Preisniveau.
 
-Braucht die Mods Papierkram (Red Tape) und Bank Credit. Fehlt eine, ruht der Teil und das Menü sagt warum.
+Braucht die Mods Red Tape und Bank Credit. Fehlt eine, ruht der Teil und das Menü sagt warum.
 Zu finden im Spielmenü auf der Seite Hofwirtschaft. Einzelspieler, Mehrspieler und Dedicated Server.]]></de>
     </description>
     <iconFilename>icon_hofwirtschaft.dds</iconFilename>
@@ -47,6 +47,7 @@ Zu finden im Spielmenü auf der Seite Hofwirtschaft. Einzelspieler, Mehrspieler 
         <sourceFile filename="scripts/core/HWMenu.lua"/>
         <sourceFile filename="scripts/core/HWMenuFrame.lua"/>
         <sourceFile filename="scripts/core/HWOffen.lua"/>
+        <sourceFile filename="scripts/core/HWHeute.lua"/>
         <sourceFile filename="scripts/core/HWShop.lua"/>
         <sourceFile filename="scripts/core/HWConsole.lua"/>
         <!-- MODULE: je Modul genau diese eine Datei; weitere laedt das Modul mit HW.include nach. -->

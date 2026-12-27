@@ -39,10 +39,10 @@
         <text name="hw_core_probe_gutschrift" text="Probe-Gutschrift"/>
         <text name="hw_core_probe_fahrzeuge" text="Fahrzeuge"/>
         <text name="hw_core_probe_kv" text="%d gekauft, %d verkauft"/>
-        <text name="hw_core_probe_pruefungen" text="Prüfungen der Probe-Richtlinie / Einführung"/>
+        <text name="hw_core_probe_pruefungen" text="Prüfungen der Probe-Regel / Einführung"/>
         <text name="hw_core_probe_btn_buchen" text="Probe-Buchung jetzt auslösen"/>
         <text name="hw_core_probe_wichtig" text="Probe: wichtige Meldung im Monat %d"/>
-        <text name="hw_core_probe_richtlinie" text="Probe-Richtlinie (Hofwirtschaft)"/>
+        <text name="hw_core_probe_richtlinie" text="Probe-Regel (Hofwirtschaft)"/>
         <text name="hw_core_probe_richtlinie_text" text="Test-Eintrag der Hofwirtschaft. Keine Auflagen, keine Strafen."/>
         <text name="hw_core_probe_richtlinie_bericht" text="Jeder Monat zählt eine Prüfung."/>
         <text name="hw_core_probe_programm" text="Probe-Programm (Hofwirtschaft)"/>
@@ -90,8 +90,8 @@
         <text name="hw_core_fin_d_anz_wahl" text="%d %% (%s)"/>
         <text name="hw_core_fin_d_lz_wahl" text="%d Monate"/>
         <text name="hw_core_g_ueberblick" text="Überblick"/>
-        <text name="hw_core_g_richtlinien" text="Richtlinien"/>
-        <text name="hw_core_g_programme" text="Förderprogramme"/>
+        <text name="hw_core_g_richtlinien" text="Regeln"/>
+        <text name="hw_core_g_programme" text="Förderungen"/>
         <text name="hw_core_g_amt" text="Amt und Steuern"/>
         <text name="hw_core_g_bank" text="Bank"/>
         <text name="hw_core_g_konto" text="Konto"/>
@@ -135,8 +135,8 @@
         <text name="hw_core_sammel_zu_kurz" text="%s gutgeschrieben."/>
         <text name="hw_core_sammel_rest1" text="+ 1 weitere"/>
         <text name="hw_core_sammel_rest" text="+ %d weitere"/>
-        <text name="hw_core_sammel_neu1" text="1 neuer Hinweis."/>
-        <text name="hw_core_sammel_neu" text="%d neue Hinweise."/>
+        <text name="hw_core_sammel_neu1" text="1 neue Post."/>
+        <text name="hw_core_sammel_neu" text="%d neue Post."/>
         <text name="hw_core_fenster_rest1" text="Außerdem 1 weitere Nachricht: siehe Hofwirtschaft, Reiter Übersicht."/>
         <text name="hw_core_fenster_rest" text="Außerdem %d weitere Nachrichten: siehe Hofwirtschaft, Reiter Übersicht."/>
         <text name="hw_core_seit_besuch1" text="Seit deinem letzten Besuch: %d Hinweis. Du findest ihn unter Hofwirtschaft im Reiter Übersicht."/>
@@ -168,7 +168,7 @@
         <text name="hw_core_geld_konto" text="Kontostand"/>
         <text name="hw_core_geld_ab" text="Geht beim nächsten Monatswechsel ab"/>
         <text name="hw_core_geld_zu" text="Kommt beim nächsten Monatswechsel dazu"/>
-        <text name="hw_core_e_hinweise" text="Hinweise"/>
+        <text name="hw_core_e_hinweise" text="Post"/>
         <text name="hw_core_e_hinweise_text" text="Die neuesten stehen oben."/>
         <text name="hw_core_hinweise_wichtig" text="Dein Hof"/>
         <text name="hw_core_neu" text="%d neu"/>
@@ -198,8 +198,8 @@
         <text name="hw_core_e_baustein_frage" text="Welchen Baustein umschalten?"/>
         <text name="hw_core_admin_selbsttest_btn" text="Selbsttest starten"/>
         <text name="hw_core_g_tests" text="Tests"/>
-        <text name="hw_core_mod_rl" text="Richtlinien"/>
-        <text name="hw_core_mod_pg" text="Förderprogramme"/>
+        <text name="hw_core_mod_rl" text="Regeln"/>
+        <text name="hw_core_mod_pg" text="Förderungen"/>
         <text name="hw_core_mod_amt" text="Amt und Steuern"/>
         <text name="hw_core_mod_bank" text="Bank"/>
         <text name="hw_core_mod_btr" text="Betrieb und Versicherung"/>
@@ -234,7 +234,7 @@
         <text name="hw_core_b_P8" text="Maschinen-Zuschuss"/>
         <text name="hw_core_b_P9" text="Tierwohl-Prämie"/>
         <text name="hw_core_b_P11" text="Agrardiesel-Erstattung"/>
-        <text name="hw_core_b_R1" text="Übersicht der Richtlinien"/>
+        <text name="hw_core_b_R1" text="Übersicht der Regeln"/>
         <text name="hw_core_b_R2" text="Düngeobergrenze"/>
         <text name="hw_core_b_R3" text="Mindest-Fruchtvielfalt"/>
         <text name="hw_core_b_R4" text="Bodenbedeckung im Winter"/>
@@ -283,5 +283,24 @@
         <text name="hw_core_tun_mehr" text="und %d weitere: Unser Hof, Zu tun"/>
         <text name="hw_core_btn_auftragsbuch" text="Auftragsbuch öffnen"/>
         <text name="hw_core_btn_unserhof" text="Unser Hof öffnen"/>
+        <text name="hw_core_heute_was" text="Was"/>
+        <text name="hw_core_heute_bis" text="Bis"/>
+        <text name="hw_core_heute_sonst" text="Sonst"/>
+        <text name="hw_core_heute_amende" text="Am Ende"/>
+        <text name="hw_core_heute_wo" text="Wo"/>
+        <text name="hw_core_heute_monatsende" text="bis Monatsende"/>
+        <text name="hw_core_heute_wahlen" text="Jahreswahlen ansehen (jetzt im Januar)"/>
+        <text name="hw_core_heute_ort_jahr" text="Hofwirtschaft, Jahresplanung"/>
+        <text name="hw_core_heute_ort_bank" text="Hofwirtschaft, Bank und Verträge"/>
+        <text name="hw_core_heute_ort_start" text="Hofwirtschaft, Start"/>
+        <text name="hw_core_heute_post" text="Post"/>
+        <text name="hw_core_heute_post_neu" text="Post (%d neu)"/>
+        <text name="hw_core_heute_gelesen" text="Alles gelesen"/>
+        <text name="hw_core_heute_noch_monate" text="noch %s Mon."/>
+        <text name="hw_core_e_abbuchungen" text="Nächste Abbuchungen"/>
+        <text name="hw_core_sammel_ort" text="(Hof, Heute)"/>
+        <text name="hw_core_offen_meldung_wirt" text="Bei dir ist noch etwas offen (%d): Hof, Heute."/>
+        <text name="hw_core_fenster_rest1_wirt" text="Außerdem 1 weitere Nachricht: siehe Hof, Heute, Post."/>
+        <text name="hw_core_fenster_rest_wirt" text="Außerdem %d weitere Nachrichten: siehe Hof, Heute, Post."/>
     </texts>
 </l10n>

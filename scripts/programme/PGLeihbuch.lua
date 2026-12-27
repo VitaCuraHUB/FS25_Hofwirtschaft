@@ -649,6 +649,12 @@ function PG.angebotGrund(farmId, prog, scheme)
     if bis ~= nil then return "hw_pgl_msg_gesperrt", { monat = bis } end
     local belegt, warum, n = PG.belegtDurch(farmId, prog, scheme)
     if belegt ~= nil then return PG.belegtGrund(prog, belegt, warum, n) end
+    if prog.art == "kultur" then
+        local ha, min = PG.eigeneHa(farmId), PG.cfg("P3", "minHa")
+        if ha + 1e-9 < min then
+            return { key = "hw_pgs_grund_flaeche", math.floor(min * 10 + 0.5) / 10, math.floor(ha * 10 + 0.5) / 10 }
+        end
+    end
     if machtMaschine(prog, scheme, farmId) then
         local items = {}
         for _, g in ipairs(PG.geraete(scheme)) do
@@ -692,6 +698,7 @@ function PG.angebote(farmId)
             local doppelt = info ~= nil and belegt[info.duplicationKey] == true
             if prog ~= nil and (prog.art == "test" or prog.art == "auflage" or prog.art == "kultur") then doppelt = false end
             if not PG.genommen(farmId, scheme.id) and not doppelt then
+                prog = PG.progVon(farmId, scheme, prog)
                 local e = { scheme = scheme, prog = prog }
                 if prog ~= nil then e.grundKey, e.grundWert = PG.angebotGrund(farmId, prog, scheme) end
                 liste[#liste + 1] = e
@@ -719,7 +726,7 @@ function PG.leihen(farmId)
     local ss = PG.schemeSystem()
     for _, scheme in ipairs(ss ~= nil and ss.activeSchemesByFarm ~= nil and ss.activeSchemesByFarm[farmId] or {}) do
         PG.fahrzeugeNachladen(scheme)
-        local prog = PG.progFuerIndex(scheme.schemeIndex)
+        local prog = PG.progVon(farmId, scheme, PG.progFuerIndex(scheme.schemeIndex))
         local leihe
         if prog ~= nil then
             leihe = prog.art == "test" or prog.art == "auflage" or (prog.art == "kultur" and scheme.props.mit == "1")
@@ -784,7 +791,9 @@ function PG.annehmen(farmId, id, connection)
     if prog ~= nil then maschine = machtMaschine(prog, scheme, farmId) else maschine = scheme.props.vehicleToSpawn1 ~= nil end
     local ok, grund = klickOk(farmId, connection, maschine)
     if not ok then return false, grund end
-    if gefunden.grundKey ~= nil then return false, gefunden.grundKey, gefunden.grundWert end
+    local grundKey = gefunden.grundKey
+    if type(grundKey) == "table" then return false, grundKey.key, grundKey[1], grundKey[2] end
+    if grundKey ~= nil then return false, grundKey, gefunden.grundWert end
     if prog ~= nil and PG.schonAktiv(farmId, prog) then return false, "hw_pg_msg_schon_aktiv" end
     PG.eigeneAnnahme = PG.annahmeSchluessel(farmId, scheme)      -- sonst haelt PG.klickHaken den Server fuer einen Spieler ohne Hof
     local gesendet = rtSenden("RTSchemeSelectedEvent", scheme, farmId)

@@ -184,9 +184,11 @@ function O.neuerMonat()
     return (tonumber(env.currentDayInPeriod) or tage) >= tage
 end
 
+-- mit Wirt: genau der Block "Muss sein" aller Anbieter; ohne Wirt wie bisher
 local function offenBeimSchlafen()
     if not O.neuerMonat() then return nil end
-    local list = O.sammeln(HW.net.ownFarmId())
+    local list
+    if HW.heute.wirt() then list = HW.heute.muss(HW.net.ownFarmId()) else list = O.sammeln(HW.net.ownFarmId()) end
     if #list == 0 then return nil end
     return list
 end
@@ -233,7 +235,8 @@ function O.onSleepRequest(orig, manager, ...)
     pcall(function()
         local list = offenBeimSchlafen()
         if list ~= nil then
-            g_currentMission:addIngameNotification(FSBaseMission.INGAME_NOTIFICATION_INFO, T("hw_core_offen_meldung", #list))
+            local key = HW.heute.wirt() and "hw_core_offen_meldung_wirt" or "hw_core_offen_meldung"
+            g_currentMission:addIngameNotification(FSBaseMission.INGAME_NOTIFICATION_INFO, T(key, #list))
         end
     end)
     return result

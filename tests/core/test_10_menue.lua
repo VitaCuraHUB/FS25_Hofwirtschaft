@@ -56,7 +56,7 @@ HW.plan.register("probe", { key = "paket", titel = "hw_core_tab_bank", optionen 
 local leer = HW.menu.entries(1, "bank", false)
 T.eq(leer[#leer].titel, "Daten werden vom Server geholt …", "ohne Daten: Hinweis")
 local changes = 0
-HW.menu.onChanged = function() changes = changes + 1 end
+HW.menu.hoeren("test", function() changes = changes + 1 end)
 Stub.deliver(WIRE.menu, Stub.serverConnection)
 T.eq(changes, 1, "neue Daten melden sich bei der offenen Seite")
 
@@ -90,7 +90,7 @@ T.eq(#e0, 1, "Hof 0: genau ein Eintrag"); T.eq(e0[1].titel, "Kein Hof", "Hof 0: 
 
 -- ------------------------------------------------------------------ Uebersicht: Was steht an, Geldlage, Hinweise
 local eu = HW.menu.entries(1, "uebersicht", false)
-T.eq(titel(eu), "#Überblick|Was steht an?|Geldlage|Hinweise", "Uebersicht in fester Reihenfolge, Gruppe einmal")
+T.eq(titel(eu), "#Überblick|Was steht an?|Geldlage|Post", "Uebersicht in fester Reihenfolge, Gruppe einmal")
 local stand = eu[2]
 T.ok(string.find(stand.text, "Einführungsphase bis", 1, true) ~= nil, "Einfuehrungsphase als ein Satz: " .. stand.text)
 local r = stand.rows
@@ -121,7 +121,7 @@ end
 -- Hinweise: eigener Hof, keine Konsolenzeilen, keine Meldungen fremder Hoefe (pk-07)
 HW.net.notices = { { farmId = 2, stufe = "hinweis", text = "Fremder Hof" }, { farmId = 1, stufe = "hinweis", text = "Eigener Hof" },
     { farmId = 0, stufe = "hinweis", text = "Fuer alle" }, { farmId = 1, stufe = "konsole", text = "Konsole" } }
-local hin = entryOf(HW.menu.entries(1, "uebersicht", false), "Hinweise")
+local hin = entryOf(HW.menu.entries(1, "uebersicht", false), "Post")
 local alle = {}
 for _, z in ipairs(hin.rows) do alle[#alle + 1] = z.c1 end
 alle = table.concat(alle, "|")
@@ -129,15 +129,15 @@ T.ok(string.find(alle, "Eigener Hof", 1, true) and string.find(alle, "Fuer alle"
 T.ok(not string.find(alle, "Fremder Hof", 1, true) and not string.find(alle, "Konsole", 1, true), "keine fremden und keine Konsolenzeilen")
 -- bleibende Meldungen des Hofs mit "neu"
 HW.noteStore.client[1] = { { monat = 8, key = "hw_core_admin_test", args = { "bank", "x" }, gelesen = false } }
-hin = entryOf(HW.menu.entries(1, "uebersicht", false), "Hinweise")
+hin = entryOf(HW.menu.entries(1, "uebersicht", false), "Post")
 T.eq(hin.status, "1 neu", "ungelesene Meldung"); T.ok(hin.liesGelesen, "Seite meldet 'gelesen', wenn der Eintrag gezeigt wird")
 T.eq(hin.rows[2].c1, "Test bank: x", "bleibende Meldung mit Argumenten uebersetzt")
 HW.noteStore.client[1][1].gelesen = true
-hin = entryOf(HW.menu.entries(1, "uebersicht", false), "Hinweise")
+hin = entryOf(HW.menu.entries(1, "uebersicht", false), "Post")
 T.eq(hin.status, "", "gelesen: kein Zaehler mehr"); T.ok(not hin.liesGelesen, "nichts mehr zu melden")
 HW.noteStore.client[1] = nil
 HW.net.notices = {}
-hin = entryOf(HW.menu.entries(1, "uebersicht", false), "Hinweise")
+hin = entryOf(HW.menu.entries(1, "uebersicht", false), "Post")
 T.eq(hin.text, "Noch keine Meldungen.", "leerer Zustand in einem Satz"); T.eq(#hin.rows, 0, "ohne Zeilen")
 
 -- ------------------------------------------------------------------ Gruppen: jede genau einmal, feste Reihenfolge (B-AUFBAU)
@@ -356,7 +356,7 @@ T.eq(frame.hwDetailTitle.text, "Geldlage", "nach neuen Daten beim selben Eintrag
 HW.noteStore.client[1] = { { monat = 8, key = "hw_core_tab_hof", args = {}, gelesen = false } }
 HW.menu.changed()
 Stub.toServer = {}
-local _, hi = entryOf(frame.hwEntries, "Hinweise")
+local _, hi = entryOf(frame.hwEntries, "Post")
 frame:onListSelectionChanged(frame.hwList, 1, hi)
 T.eq(#Stub.toServer, 1, "'gelesen' gemeldet"); T.eq(Stub.toServer[1].event.name, "gelesen", "als Kern-Aktion")
 HW.menu.changed()
@@ -426,7 +426,7 @@ Stub.toServer = {}
 Stub.option.cb(2)
 T.eq(Stub.toServer[1].event.name, "status", "gewaehlte Aktion geht zum Server")
 frame:onFrameClose()
-T.eq(HW.menu.onChanged, nil, "geschlossene Seite haengt nicht mehr an den Daten")
+T.eq(HW.menu.hoerer.menu, nil, "geschlossene Seite haengt nicht mehr an den Daten")
 frame.currentBalanceText.profile = nil
 g_messageCenter:publish(MessageType.MONEY_CHANGED)
 T.eq(frame.currentBalanceText.profile, nil, "und nicht mehr am Kontostand")

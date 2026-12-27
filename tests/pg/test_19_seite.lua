@@ -67,7 +67,7 @@ local b = f:getMenuButtonInfo()
 T.eq(#b, 2, "Zurueck und Annehmen"); T.eq(b[2].text, "Annehmen", "Knopftext"); T.ok(not b[2].disabled, "mit Recht")
 Stub.dialog = nil
 b[2].callback()
-T.eq(Stub.dialog.text, "Programm „X“ annehmen?", "Rueckfrage vor dem Senden")
+T.eq(Stub.dialog.text, "Förderung „X“ annehmen?", "Rueckfrage vor dem Senden")
 local n = #gesendet
 Stub.dialog.cb(false); T.eq(#gesendet, n, "Nein sendet nichts")
 Stub.dialog.cb(true)

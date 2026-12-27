@@ -39,10 +39,10 @@
         <text name="hw_pgs_von_zoll" text="Zollamt"/>
         <text name="hw_pgs_von_gemeinde" text="Gemeinde"/>
         <text name="hw_pgs_geraet" text="Gerät"/>
-        <text name="hw_pgs_titel_unbekannt" text="Förderprogramm"/>
+        <text name="hw_pgs_titel_unbekannt" text="Förderung"/>
         <text name="hw_pgs_zahl_1" text="%.1f"/>
         <text name="hw_pgs_tust_nichts" text="Nichts, einfach ausprobieren"/>
-        <text name="hw_pgs_tust_siehe" text="Siehe Bedingungen des Programms"/>
+        <text name="hw_pgs_tust_siehe" text="Siehe Bedingungen der Förderung"/>
         <text name="hw_pgs_tust_ha" text="Mit genau diesem Gerät %s ha bearbeiten"/>
         <text name="hw_pgs_tust_stunden" text="Das Gerät %s Stunden laufen lassen"/>
         <text name="hw_pgs_tust_menge" text="Mit genau diesem Gerät %s %s schaffen"/>
@@ -81,14 +81,14 @@
         <text name="hw_pgs_bek_diesel" text="Ein Teil der Tankkosten zurück"/>
         <text name="hw_pgs_tust_diesel" text="Tanken wie gewohnt"/>
         <text name="hw_pgs_bek_geld" text="Geld, wenn die Bedingung erfüllt ist"/>
-        <text name="hw_pgs_ende_programm" text="Auszahlung nach dem Programm"/>
-        <text name="hw_pgs_bek_waise" text="Leihgerät ohne Programm: %s"/>
+        <text name="hw_pgs_ende_programm" text="Auszahlung nach den Bedingungen"/>
+        <text name="hw_pgs_bek_waise" text="Leihgerät ohne Förderung: %s"/>
         <text name="hw_pgs_tust_waise" text="Gebt es zurück, es gehört nicht zum Hof"/>
         <text name="hw_pgs_ende_waise" text="Nach dem Zurückgeben wird es abgeholt"/>
         <text name="hw_pgs_frage_testen" text="%s für %s ausleihen? Das Gerät steht sofort am Händler."/>
-        <text name="hw_pgs_frage_aufgabe" text="%s für %s ausleihen? Aufgabe: %s. Was am Ende passiert, steht auf der Karte."/>
+        <text name="hw_pgs_frage_aufgabe" text="%s für %s ausleihen? Du tust: %s. Was am Ende passiert, steht auf der Karte."/>
         <text name="hw_pgs_frage_kultur" text="Beim Anbau von %s mitmachen? Die Leihmaschine wählt ihr im Hofmanagement."/>
-        <text name="hw_pgs_frage_geld" text="Programm „%s“ annehmen?"/>
+        <text name="hw_pgs_frage_geld" text="Förderung „%s“ annehmen?"/>
         <text name="hw_pgs_frage_beenden" text="„%s“ beenden? Dafür gibt es dann kein Geld mehr."/>
         <text name="hw_pgs_frage_kaufen" text="%s für %s kaufen?"/>
         <text name="hw_pgs_frage_kaufen_neu" text="%s für %s kaufen? Wer in den ersten 24 Monaten verkauft, zahlt den Nachlass aus dem Gewinn zurück."/>
@@ -99,7 +99,6 @@
         <text name="hw_pgs_frage_waise" text="%s zurückgeben? Das Gerät wird abgeholt, das lässt sich nicht rückgängig machen."/>
         <text name="hw_pgs_msg_weg" text="Das ist nicht mehr aktuell. Schaut auf der Seite Förderung noch einmal nach."/>
         <text name="hw_pgs_msg_nicht" text="Das geht gerade nicht."/>
-        <text name="hw_pgs_verweis" text="Angebote, laufende Förderungen und Zuschüsse stehen jetzt auf der Seite Förderung (eigenes Symbol links)."/>
         <text name="hw_pgs_ort_laeuft" text="Förderung, Läuft"/>
         <text name="hw_pgs_ort_zuschuss" text="Förderung, Zuschüsse"/>
         <text name="hw_pgs_rt1_bek" text="Geld je Hektar Wiese"/>
@@ -162,8 +161,9 @@
         <text name="hw_pgs_frage_kaufen_offen" text="%s schon jetzt für %s kaufen? Nach geschaffter Aufgabe kostet es %s und ihr bekommt %s Prämie. Wer jetzt kauft, verzichtet auf beides. Wer in den ersten 24 Monaten verkauft, zahlt den Nachlass aus dem Gewinn zurück."/>
         <text name="hw_pgs_frage_kaufen_kultur" text="%s für %s kaufen? Die Teilnahme läuft weiter, die Prämie bleibt. Wer in den ersten 24 Monaten verkauft, zahlt den Nachlass aus dem Gewinn zurück."/>
         <text name="hw_pgs_frage_kaufen_kultur_offen" text="%s schon jetzt für %s kaufen? Ab %s ha Anbau kostet es nur %s. Die Teilnahme läuft weiter, die Prämie bleibt. Wer in den ersten 24 Monaten verkauft, zahlt den Nachlass aus dem Gewinn zurück."/>
-        <text name="hw_pgs_frage_kaufen_kultur_alt" text="%s für %s kaufen? Damit endet das Programm, die Prämie im Dezember entfällt."/>
+        <text name="hw_pgs_frage_kaufen_kultur_alt" text="%s für %s kaufen? Damit endet die Förderung, die Prämie im Dezember entfällt."/>
         <text name="hw_pgs_frage_zurueck_kultur" text="%s zurückgeben? Die Teilnahme läuft weiter, die Prämie bleibt."/>
-        <text name="hw_pgs_frage_zurueck_rt" text="%s zurückgeben? Damit endet auch das Programm „%s“."/>
+        <text name="hw_pgs_frage_zurueck_rt" text="%s zurückgeben? Damit endet auch die Förderung „%s“."/>
+        <text name="hw_pgs_grund_flaeche" text="Geht bei euch noch nicht: braucht %s ha, ihr habt %s ha."/>
     </texts>
 </l10n>

@@ -31,9 +31,9 @@
         <text name="hw_pgl_bericht_flaeche" text="Bearbeitete Fläche"/>
         <text name="hw_pgl_stand_ha" text="%s von %s ha"/>
         <text name="hw_pgl_menu_stand" text="%s - %s von %s ha"/>
-        <text name="hw_pgl_msg_geschafft" text="Aufgabe geschafft: %s. Die Prämie kommt beim Ende, der Kauf ist günstiger."/>
-        <text name="hw_pgl_msg_geschafft_kurz" text="Aufgabe geschafft: %s."/>
-        <text name="hw_pgl_msg_praemie" text="Prämie für die Aufgabe mit %s: %s."/>
+        <text name="hw_pgl_msg_geschafft" text="Ziel geschafft: %s. Die Prämie kommt beim Ende, der Kauf ist günstiger."/>
+        <text name="hw_pgl_msg_geschafft_kurz" text="Ziel geschafft: %s."/>
+        <text name="hw_pgl_msg_praemie" text="Prämie für die Förderung mit %s: %s."/>
         <text name="hw_pgl_msg_praemie_kurz" text="Prämie %s: %s."/>
         <text name="hw_pgl_msg_warten" text="%s wird abgeholt, sobald niemand mehr darin sitzt."/>
         <text name="hw_pgl_msg_warten_kurz" text="%s wird abgeholt, sobald es frei ist."/>

@@ -39,10 +39,10 @@
         <text name="hw_pgs_von_zoll" text="Customs office"/>
         <text name="hw_pgs_von_gemeinde" text="Local council"/>
         <text name="hw_pgs_geraet" text="Machine"/>
-        <text name="hw_pgs_titel_unbekannt" text="Funding programme"/>
+        <text name="hw_pgs_titel_unbekannt" text="Support"/>
         <text name="hw_pgs_zahl_1" text="%.1f"/>
         <text name="hw_pgs_tust_nichts" text="Nothing, just try it"/>
-        <text name="hw_pgs_tust_siehe" text="See the programme terms"/>
+        <text name="hw_pgs_tust_siehe" text="See the support terms"/>
         <text name="hw_pgs_tust_ha" text="Work %s ha with exactly this machine"/>
         <text name="hw_pgs_tust_stunden" text="Run the machine for %s hours"/>
         <text name="hw_pgs_tust_menge" text="Get %s %s done with exactly this machine"/>
@@ -81,14 +81,14 @@
         <text name="hw_pgs_bek_diesel" text="Part of your fuel costs back"/>
         <text name="hw_pgs_tust_diesel" text="Refuel as usual"/>
         <text name="hw_pgs_bek_geld" text="Money when the condition is met"/>
-        <text name="hw_pgs_ende_programm" text="Paid as the programme says"/>
-        <text name="hw_pgs_bek_waise" text="Loan machine without a programme: %s"/>
+        <text name="hw_pgs_ende_programm" text="Paid as the terms say"/>
+        <text name="hw_pgs_bek_waise" text="Loan machine without support: %s"/>
         <text name="hw_pgs_tust_waise" text="Give it back, it does not belong to the farm"/>
         <text name="hw_pgs_ende_waise" text="Once you give it back it is collected"/>
         <text name="hw_pgs_frage_testen" text="Borrow %s for %s? The machine is at the dealer right away."/>
         <text name="hw_pgs_frage_aufgabe" text="Borrow %s for %s? Task: %s. See the card for what happens at the end."/>
         <text name="hw_pgs_frage_kultur" text="Join in growing %s? Choose the loan machine under farm planning."/>
-        <text name="hw_pgs_frage_geld" text="Accept the programme &quot;%s&quot;?"/>
+        <text name="hw_pgs_frage_geld" text="Accept the support &quot;%s&quot;?"/>
         <text name="hw_pgs_frage_beenden" text="End &quot;%s&quot;? There will be no more money from it."/>
         <text name="hw_pgs_frage_kaufen" text="Buy %s for %s?"/>
         <text name="hw_pgs_frage_kaufen_neu" text="Buy %s for %s? If you sell within the first 24 months, the discount is taken back from the profit."/>
@@ -99,7 +99,6 @@
         <text name="hw_pgs_frage_waise" text="Give back %s? The machine is collected, this cannot be undone."/>
         <text name="hw_pgs_msg_weg" text="This is out of date. Have another look at the Funding page."/>
         <text name="hw_pgs_msg_nicht" text="This is not possible right now."/>
-        <text name="hw_pgs_verweis" text="Offers, running support and grants are now on the Funding page (own icon on the left)."/>
         <text name="hw_pgs_ort_laeuft" text="Funding, Running"/>
         <text name="hw_pgs_ort_zuschuss" text="Funding, Grants"/>
         <text name="hw_pgs_rt1_bek" text="Money per hectare of meadow"/>
@@ -160,10 +159,11 @@
         <text name="hw_pgs_ende_kultur_deckel" text="Done, but this year's bonus limit was reached"/>
         <text name="hw_pgs_ende_diesel" text="Refund in December, fuel so far %s, of which back %s"/>
         <text name="hw_pgs_frage_kaufen_offen" text="Buy %s now for %s? After the task it costs %s and you get a %s bonus. Buying now gives up both. Selling within 24 months pays the discount back from the profit."/>
-        <text name="hw_pgs_frage_kaufen_kultur" text="Buy %s for %s? You stay in the programme, the bonus stays. Selling within 24 months pays the discount back from the profit."/>
+        <text name="hw_pgs_frage_kaufen_kultur" text="Buy %s for %s? You stay signed up, the bonus stays. Selling within 24 months pays the discount back from the profit."/>
         <text name="hw_pgs_frage_kaufen_kultur_offen" text="Buy %s now for %s? From %s ha grown it costs only %s. You stay in the programme, the bonus stays. Selling within 24 months pays the discount back from the profit."/>
-        <text name="hw_pgs_frage_kaufen_kultur_alt" text="Buy %s for %s? This ends the programme, the December bonus is lost."/>
-        <text name="hw_pgs_frage_zurueck_kultur" text="Give back %s? You stay in the programme, the bonus stays."/>
-        <text name="hw_pgs_frage_zurueck_rt" text="Give back %s? This also ends the programme “%s”."/>
+        <text name="hw_pgs_frage_kaufen_kultur_alt" text="Buy %s for %s? This ends the support, the December bonus is lost."/>
+        <text name="hw_pgs_frage_zurueck_kultur" text="Give back %s? You stay signed up, the bonus stays."/>
+        <text name="hw_pgs_frage_zurueck_rt" text="Give back %s? This also ends the support “%s”."/>
+        <text name="hw_pgs_grund_flaeche" text="Not possible for you yet: needs %s ha, you have %s ha."/>
     </texts>
 </l10n>

@@ -83,16 +83,16 @@ T.eq(#HW.notices(1), 3, "persoenliche Antwort wird nicht gespeichert")
 HW.notify(0, "hinweis", "hw_core_abgebaut", "alle")
 HW.notify(14, "sammel", "hw_core_abgebaut", "zuschauer")
 T.eq(#HW.notices(0) + #HW.notices(14), 0, "kein Hof, keine Liste")
-for i = 1, 40 do HW.notify(1, "still", "hw_core_probe_wichtig", i) end
+for i = 1, 70 do HW.notify(1, "still", "hw_core_probe_wichtig", i) end
 local l = HW.notices(1)
-T.eq(#l, 30, "hoechstens 30 je Hof")
-T.eq(l[1].key, "hw_core_abgebaut", "Routine verdraengt das Wichtige nicht"); T.eq(l[30].args[1], 40, "das Neueste ist da")
+T.eq(#l, 60, "hoechstens 60 je Hof")
+T.eq(l[1].key, "hw_core_abgebaut", "Routine verdraengt das Wichtige nicht"); T.eq(l[60].args[1], 70, "das Neueste ist da")
 HW.noticesGelesen(1)
-T.ok(HW.notices(1)[30].gelesen, "gelesen")
+T.ok(HW.notices(1)[60].gelesen, "gelesen")
 Stub.save()
 setup({ keepFiles = true })
-T.eq(#HW.notices(1), 30, "Liste steht im Spielstand")
-T.eq(HW.notices(1)[30].args[1], 40, "mit Argumenten"); T.ok(HW.notices(1)[30].gelesen, "und Lese-Stand")
+T.eq(#HW.notices(1), 60, "Liste steht im Spielstand")
+T.eq(HW.notices(1)[60].args[1], 70, "mit Argumenten"); T.ok(HW.notices(1)[60].gelesen, "und Lese-Stand")
 
 -- ------------------------------------------------------------------ Beitritt: EINE kurze Meldung
 setup()

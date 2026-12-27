@@ -439,7 +439,7 @@ function S.createFrame()
             g_messageCenter:subscribe(MessageType.MONEY_CHANGED, self.hwfMoney, self)
         end
         self.hwfOnChanged = function() self:hwfReload() end
-        HW.menu.onChanged = self.hwfOnChanged
+        HW.menu.hoeren("foerderung", self.hwfOnChanged)
         self.hwfHof = nil          -- beim Oeffnen immer frisch anfordern
         self:hwfReload()
         pcall(function() self:hwfListeVerlassen() end)
@@ -467,7 +467,7 @@ function S.createFrame()
     function cls:onFrameClose()
         TabbedMenuFrameElement.onFrameClose(self)
         self.hwfOffen = false
-        if HW.menu.onChanged == self.hwfOnChanged then HW.menu.onChanged = nil end
+        HW.menu.hoeren("foerderung", nil)
         if g_messageCenter ~= nil and g_messageCenter.unsubscribeAll ~= nil then g_messageCenter:unsubscribeAll(self) end
     end
 

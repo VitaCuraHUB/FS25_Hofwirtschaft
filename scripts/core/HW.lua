@@ -6,7 +6,7 @@
 -- S = nur Server, C = nur Client, SC = beide. Jeder Aufruf eines Moduls durch den Kern laeuft in pcall.
 
 HW = {
-    VERSION = "1.6.0",
+    VERSION = "1.7.0",
     API = 3,
     modules = {},       -- id -> Definition
     moduleOrder = {},   -- Reihenfolge der Anmeldung
@@ -420,7 +420,7 @@ end
 
 -- farms[farmId] = { {nr, monat, key, args, wichtig, gelesen} }, aelteste zuerst
 -- seen["<Spieler>:<Hof>"] = letzte Nummer, die der Spieler sehen konnte (fuer "Seit deinem letzten Besuch")
-HW.noteStore = { farms = {}, seen = {}, nr = 0, client = {}, dirty = {}, monatNeu = {}, MAX = 30 }
+HW.noteStore = { farms = {}, seen = {}, nr = 0, client = {}, dirty = {}, monatNeu = {}, MAX = 60 }
 HW.sammelListe = {}     -- farmId -> { {key=, args=, rot=} } bis zum naechsten Monatswechsel
 
 local DIREKT = { fenster = true, hinweis = true, wichtig = true, still = true }
@@ -442,14 +442,19 @@ local function echterHof(farmId)
     return true
 end
 
-local function trimNotes(list)
-    while #list > HW.noteStore.MAX do
-        local weg = 1
+-- zuerst gehen gelesene (darunter Routine vor Wichtigem), dann Routine, zuletzt das aelteste
+local function opfer(list)
+    for _, passt in ipairs({ function(n) return n.gelesen and not n.wichtig end, function(n) return n.gelesen end,
+        function(n) return not n.wichtig end }) do
         for i, n in ipairs(list) do
-            if not n.wichtig then weg = i break end     -- Routine verdraengt nie das Wichtige
+            if i < #list and passt(n) then return i end      -- nie der gerade neue Eintrag
         end
-        table.remove(list, weg)
     end
+    return 1
+end
+
+local function trimNotes(list)
+    while #list > HW.noteStore.MAX do table.remove(list, opfer(list)) end
 end
 
 -- S: Eintrag in die Liste des Hofs. quelle "merk" (HW.wichtig) verschmilzt mit einer gleichen Meldung desselben
@@ -479,13 +484,24 @@ local function addNote(farmId, key, args, wichtig, quelle)
     return true
 end
 
+-- S: Eintrag der Post ohne Verschmelzen (HWHeute.lua): art, Ort und Mod des Textes reisen mit
+function HW.postNote(farmId, key, args, art, ort, mod, quelle)
+    local ok = addNote(farmId, key, args, art == "achtung", quelle)
+    if not ok then return false end
+    local list = HW.noteStore.farms[farmId]
+    local n = list[#list]
+    n.art, n.ort, n.mod = art, ort, mod
+    return true
+end
+
 -- S: Meldungen eines Hofs, aelteste zuerst: { monat, key, args, gelesen, wichtig }. C: Stand vom Server.
 function HW.notices(farmId)
     local list
     if HW.isServer() then list = HW.noteStore.farms[farmId] else list = HW.noteStore.client[farmId] end
     local out = {}
     for _, n in ipairs(list or {}) do
-        out[#out + 1] = { monat = n.monat, key = n.key, args = n.args, gelesen = n.gelesen == true, wichtig = n.wichtig == true }
+        out[#out + 1] = { monat = n.monat, key = n.key, args = n.args, gelesen = n.gelesen == true, wichtig = n.wichtig == true,
+            art = n.art, ort = n.ort, mod = n.mod, quelle = n.quelle }
     end
     return out
 end

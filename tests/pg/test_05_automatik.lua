@@ -109,7 +109,9 @@ T.eq(#PG.hof(1).p8.kaeufe, 1, "Kauf wird vorgemerkt"); T.ok(hat("hinweis:hw_pg_m
 -- seit 1.6.0 steht der Antrag auf der Seite "Foerderung" (PG.p8Karten), nicht mehr auf "Mein Hof"
 local zeile = false
 local aktion = nil
-for _, r in ipairs(PG.menueZuschuss(1)) do if r[1] == "Traktor X" then zeile = true; aktion = r.aktion end end
+for _, k in ipairs(PG.p8Karten(1)) do
+    if k.titel == "Traktor X" then zeile = true; aktion = k.knoepfe[1] and k.knoepfe[1].aktion end
+end
 T.ok(zeile, "der moegliche Zuschuss ist vorgemerkt"); T.eq(aktion, "p8_beantragen", "die Zeile traegt den Antrag als Aktion")
 T.eq(#HW.due.collect(1), 1, "B12: Antragsfrist steht in den Faelligkeiten")
 local ok = HW.modules.pg.onAction(1, "p8_beantragen", { uid = "unbekannt" }, false)

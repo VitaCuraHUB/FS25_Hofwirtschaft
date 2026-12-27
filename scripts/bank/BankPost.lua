@@ -114,6 +114,12 @@ function P.brief(farmId, st, zelle)
     st.postNr = (st.postNr or 0) + 1
     st.post[#st.post + 1] = { monat = HW.month(), nr = st.postNr, text = zelle }
     HW.log(B.ID, string.format("Bankpost Hof %d: Brief %s", farmId, schluessel(zelle)))
+    -- der Brief liegt auch in der Post der Liste "Heute"
+    local args = {}
+    if type(zelle) == "table" then
+        for i, a in ipairs(zelle) do args[i] = a end
+    end
+    HW.heute.merk(farmId, schluessel(zelle), args, P.art(zelle) == "mahnung" and "achtung" or "info")
     while #st.post > POST_MAX do
         local weg = 1
         for i = 1, #st.post - 1 do
@@ -601,7 +607,7 @@ end
 
 -- C: die Seite "Bankpost" liegt offen vor dem Spieler -> dem Server sagen (einmal je Stand der Post)
 function P.angeschaut(e)
-    if HW.menu.onChanged == nil or type(e) ~= "table" or e.titel ~= HW.menu.text("hw_bank_titel_post") then return false end
+    if HW.menu.hoerer.menu == nil or type(e) ~= "table" or e.titel ~= HW.menu.text("hw_bank_titel_post") then return false end
     local r = e.rows or {}
     local stand = #r .. "|" .. tostring(r[1] and (tostring(r[1].c1) .. tostring(r[1].c3))) .. "|" .. tostring(r[2] and r[2].c1)
     if stand == P.gemeldet then return false end

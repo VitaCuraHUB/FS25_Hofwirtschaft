@@ -464,8 +464,64 @@ function B.zeilenSchaut(farmId)
     }
 end
 
+-- Zeilen fuer die Liste "Heute": Rueckstand (Muss), Startpaket, Jahresziel
+B.HEUTE_ENDSPURT = 6      -- in den letzten Monaten ist das Startpaket immer ein Muss
+
+local function heuteStartpaket(farmId, st, rows)
+    local D = B.darlehen
+    local d = st.gruend ~= nil and st.gruend.d or nil
+    if d == nil then
+        if #D.zeilenHinweis(farmId) == 0 then return end
+        local n = B.gruender.wahlRest(farmId, st, B.akte.p())
+        rows[#rows + 1] = { block = "lang", key = "bank:startpaket", text = "hw_bank_heute_sp_waehlen",
+            rechts = { key = "hw_core_heute_noch_monate", n }, ort = "hw_core_heute_ort_start", ziel = "hwStart" }
+        return
+    end
+    if d.stand ~= "offen" then return end
+    local rest, rueck = nil, false
+    for _, e in ipairs(d.et or {}) do
+        if e.s == "offen" or e.s == "nachfrist" then
+            local r = math.max(0, D.frist(e) - d.aktiv)
+            rest = math.min(rest or r, r)
+            if e.s == "nachfrist" then rueck = true end
+            for _, k in ipairs(e.k) do
+                local ist, soll = D.kritStand(farmId, st, d, e, k)
+                local wort = D.wortSeite(d, e, k, ist, soll)
+                if wort == "hw_bank_gr_w_knapp" or wort == "hw_bank_gr_w_gefahr" then rueck = true end
+            end
+        end
+    end
+    if rest == nil then return end
+    local muss = rueck or rest <= B.HEUTE_ENDSPURT
+    rows[#rows + 1] = { block = muss and "muss" or "lang", key = "bank:startpaket",
+        text = rueck and "hw_bank_heute_sp_rueck" or "hw_bank_heute_sp", rechts = { key = "hw_core_heute_noch_monate", rest },
+        folge = muss and "hw_bank_heute_sp_folge" or nil, ort = "hw_core_heute_ort_start", ziel = "hwStart" }
+end
+
+function B.heuteZeilen(farmId)
+    local rows = {}
+    local st = B.farms[farmId]
+    if st == nil then return rows end
+    if st.mahn ~= nil and (st.mahn.stufe or 0) > 0 then
+        rows[#rows + 1] = { block = "muss", key = "bank:rueckstand", text = "hw_bank_heute_rueckstand",
+            folge = "hw_bank_heute_rueckstand_folge", rechts = "hw_core_heute_monatsende", ort = "hw_core_heute_ort_bank", ziel = "hwBank" }
+    end
+    heuteStartpaket(farmId, st, rows)
+    local z = st.ziel
+    if z ~= nil and z.ids ~= nil then
+        if z.wahl ~= nil then
+            rows[#rows + 1] = { block = "lang", key = "bank:ziel", text = "hw_bank_ziel_titel", rechts = B.ziel.stand(farmId, st, z),
+                bis = { monat = z.ab + 12 }, ort = "hw_core_heute_ort_bank", ziel = "hwBank" }
+        elseif #B.ziel.zeilen(farmId) > 0 and B.ziel.zeilen(farmId)[1].text == "hw_bank_ziel_frage" then
+            rows[#rows + 1] = { block = "lang", key = "bank:ziel", text = "hw_bank_heute_ziel_frage", ort = "hw_core_heute_ort_bank", ziel = "hwBank" }
+        end
+    end
+    return rows
+end
+
 function B.registerAnzeige()
     HW.due.add(B.ID, B.faellig)
+    HW.heute.add(B.ID, B.heuteZeilen)
     HW.menu.registerSection(B.ID, { key = "bank:liquiditaet", reiter = "uebersicht", titel = "hw_bank_titel_liquiditaet",
         rows = B.zeilenLiquiditaet, actions = {} })
     -- Reiter "Bank und Vertraege" (ab 0.3.93 in Themen geteilt)

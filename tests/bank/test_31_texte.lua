@@ -263,17 +263,17 @@ local gesendet = {}
 local send = HW.net.sendAction
 HW.net.sendAction = function(m, name) gesendet[#gesendet + 1] = name end
 local seite = { titel = HW.menu.text("hw_bank_titel_post"), rows = { { c1 = "a", c2 = "", c3 = "" } } }
-HW.menu.onChanged = nil
+HW.menu.hoeren("menu", nil)
 HW.menu.displayRows(seite)
 T.eq(#gesendet, 0, "Menue zu: nichts gemeldet")
-HW.menu.onChanged = function() end
+HW.menu.hoeren("menu", function() end)
 HW.menu.displayRows(seite)
 HW.menu.displayRows(seite)
 T.eq(#gesendet, 1, "offen: einmal gemeldet")
 T.eq(gesendet[1], "post_gesehen", "die Aktion")
 HW.menu.displayRows({ titel = "anderes", rows = {} })
 T.eq(#gesendet, 1, "andere Seiten melden nichts")
-HW.menu.onChanged = nil
+HW.menu.hoeren("menu", nil)
 HW.net.sendAction = send
 
 -- ------------------------------------------------------------------ T7 Uebersicht und Fahrzeugeintrag

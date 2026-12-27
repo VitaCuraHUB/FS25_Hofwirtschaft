@@ -192,6 +192,7 @@ local RT_OHNE_MASCHINE = { bluehstreifen = "hw_pg_angemeldet_bluehstreifen", tie
 
 function PG.anmeldeText(scheme, farmId)
     local p = PG.progFuerIndex(scheme.schemeIndex)
+    if p ~= nil and scheme.props.frei == "1" then p = PG.progVon(scheme.farmId, scheme, p) end
     if p == nil then return nil end
     local pr = scheme.props
     if p.art == "test" or p.art == "auflage" then
@@ -244,6 +245,7 @@ local function menueSperre(menu)
     if menu.schemeDisplaySwitcher:getState() ~= arten.AVAILABLE then return nil end
     local scheme = menu.schemesRenderer.data[arten.AVAILABLE][menu.schemesRenderer.selectedRow]
     local prog = scheme ~= nil and PG.progFuerIndex(scheme.schemeIndex) or nil
+    if prog ~= nil and scheme.props.frei == "1" then prog = PG.progVon(scheme.farmId, scheme, prog) end
     if prog == nil then return nil end
     return PG.anmeldeSperre(g_currentMission:getFarmId(), prog, scheme)
 end

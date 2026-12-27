@@ -34,13 +34,6 @@ local function zahl(key)
     for _, x in ipairs(notices) do if x == "hinweis:" .. key then n = n + 1 end end
     return n
 end
-local function zeile(rows, key)
-    for _, r in ipairs(rows) do
-        if r[1] == key then return r end
-    end
-    return nil
-end
-
 -- Zuschuss: Termin statt Restmonate, im letzten Monat klar gesagt
 neu(); bis(8)
 g_currentMission.vehicleSystem.vehicles = {}
@@ -48,14 +41,12 @@ local auto = { uniqueId = "zz", configFileName = "a.xml", ownerFarmId = 1, getFu
     getOwnerFarmId = function() return 1 end }
 table.insert(g_currentMission.vehicleSystem.vehicles, auto)
 HW.vehicles.fireBought(1, auto, 100000)
-local function info() for _, r in ipairs(PG.menueZuschuss(1)) do if r.aktion ~= nil then return r[3] end end end
-T.eq(info().key, "hw_pg_menu_p8_antrag_info", "Kaufmonat: mit Termin")
-T.eq(info()[2].monat, HW.month() + 2, "Ende des uebernaechsten Monats")
-T.ok(string.find(HW.menu.cell(info()), "Antrag bis Ende 10", 1, true) ~= nil, HW.menu.cell(info()))
+local function karte() for _, k in ipairs(PG.p8Karten(1)) do if k.knoepfe[1] ~= nil then return k end end end
+T.eq(karte().bis.key, "hw_amtf_p8_bis", "Kaufmonat: mit Termin")
+T.eq(karte().bis[1].monat, HW.month() + 2, "Ende des uebernaechsten Monats")
+T.eq(karte().status, "neu", "noch Zeit")
 Stub.nextMonth(); Stub.nextMonth()
-T.eq(info().key, "hw_pg_menu_p8_antrag_letzter", "letzter Monat")
-T.ok(string.find(HW.menu.cell(info()), "nur noch diesen Monat", 1, true) ~= nil, HW.menu.cell(info()))
-T.ok(string.find(HW.menu.cell(info()), "0 Monate", 1, true) == nil, "nie 0 Monate")
+T.eq(karte().status, "endet", "letzter Monat")
 
 -- Flaeche der Kultur: wie die Dezember-Pruefung
 neu(); bis(1); bis(8)
@@ -64,9 +55,6 @@ Stub.pgFlaechen(1, { { ha = 1, history = { [start - 1] = { name = "WHEAT" } } },
     { ha = 4, history = { [start - 8] = { name = "WHEAT" } } } })          -- voriges Jahr: zaehlt nicht
 T.eq(PG.kulturFlaeche(1, "WHEAT"), 1, "nur die Monate dieses Jahres")
 local offer = angebot()
-local r = zeile(PG.menueKultur(1), "hw_pg_menu_kultur_flaeche")
-T.ok(r ~= nil and r.farbe == "warnung", "Menue: Flaeche mit Warnung")
-T.ok(string.find(HW.menu.cell(r[2]), "1,0 von 2,5 ha", 1, true) ~= nil, HW.menu.cell(r[2]))
 local args
 local orig = HW.notify
 HW.notify = function(farmId, stufe, key, ...) if key == "hw_pg_msg_kultur_flaeche" then args = { ... } end return orig(farmId, stufe, key, ...) end

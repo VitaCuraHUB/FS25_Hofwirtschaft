@@ -151,6 +151,7 @@ T.ok(PG.anmeldeSperre(1, PG.byProg.p3_kultur, o) ~= nil, "und vor der Anmeldung"
 Stub.pgAnnehmen(o, 1)
 T.eq(#Stub.pgAktive(1), 3, "abgelehnt"); T.eq(gemeldet("hw_pgl_msg_kultur_zahl"), 1, "mit Grund")
 HW.plan.get = function() return "ohne" end
+Stub.pgFlaechen(1, { { ha = 3 } })
 T.eq(PG.angebotGrund(1, PG.byProg.p3_kultur, o), nil, "ohne Maschine geht es")
 
 -- ------------------------------------------------------------------ 5: Sperre auf dem Spieler-PC

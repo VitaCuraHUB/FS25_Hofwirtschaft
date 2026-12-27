@@ -814,5 +814,12 @@
         <text name="hw_bank_gr_z_noch_beide" text="Euer Versprechen: noch %d Monate. Am Ende müssen beide Ziele stimmen"/>
         <text name="hw_bank_gr_z_noch_alle" text="Euer Versprechen: noch %d Monate. Am Ende müssen alle Ziele stimmen"/>
         <text name="hw_bank_row_weiter_oben" text="Allgemein hilft bei der Bank: %s."/>
+        <text name="hw_bank_heute_rueckstand" text="Bank: Zahlungen sind offen"/>
+        <text name="hw_bank_heute_rueckstand_folge" text="sonst kommt die nächste Mahnstufe"/>
+        <text name="hw_bank_heute_sp" text="Startpaket: nächster Stichtag"/>
+        <text name="hw_bank_heute_sp_rueck" text="Startpaket: ihr liegt zurück"/>
+        <text name="hw_bank_heute_sp_folge" text="sonst hat das Folgen bei der Bank"/>
+        <text name="hw_bank_heute_sp_waehlen" text="Startpaket: noch wählbar"/>
+        <text name="hw_bank_heute_ziel_frage" text="Jahresziel der Bank wählen"/>
     </texts>
 </l10n>

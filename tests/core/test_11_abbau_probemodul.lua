@@ -22,7 +22,7 @@ Stub.nextMonth(2)
 local rt = g_currentMission.RedTape
 T.eq(#rt.PolicySystem.policies, 2, "RT-Original und Probe-Richtlinie 1099 aktiv")
 T.eq(rt.PolicySystem.policies[2].policyIndex, 1099, "feste ID 1099")
-T.eq(rt.PolicySystem.policies[2]:getName(), "Probe-Richtlinie (Hofwirtschaft)", "Name aus der eigenen Mod-Umgebung")
+T.eq(rt.PolicySystem.policies[2]:getName(), "Probe-Regel (Hofwirtschaft)", "Name aus der eigenen Mod-Umgebung")
 T.eq(farm.money, 100000 - 200 + 80, "zwei Monate: je einmal -100 und +40")
 local kosten, gutschrift = 0, 0
 for _, b in ipairs(farm.booked) do

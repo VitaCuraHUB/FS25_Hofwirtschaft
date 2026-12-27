@@ -19,6 +19,21 @@ Bild) und auf dem Dedicated Server getestet; noch nicht mit zwei Spielern zuglei
 - **Menü:** eine Seite „Hofwirtschaft" im Spielmenü. Wenige Meldungen: je Monat eine Sammelmeldung, Fenster nur
   für Antworten auf eigene Anfragen und die letzte Warnung der Bank.
 
+## Today list and mail (1.7.0)
+
+Needs the "Today" page of ServerRules. Without it the mod behaves as before (Overview tab, sleep question).
+
+- Hofwirtschaft delivers its lines to "Today": must do (account too low, rules due this month, loan machine being
+  collected, application deadlines, starter package behind), worth doing (running support with progress) and long
+  term (starter package, bank goal, yearly choices in January). The Overview tab is hidden; charges and the money
+  situation are on "Bank and contracts".
+- Mail: one saved list per farm (60 entries, read ones are dropped first). Other mods can post to it. On screen only
+  warnings and answers to your own actions appear.
+- A new support task with a loan machine exists only if the premium is at least 1,500 €; below that the same machine
+  is a free test. Running and already offered tasks are unchanged.
+- The crop of the year is greyed out without "Accept" if the farm has too little land.
+- Not tested in the game.
+
 ## Funding page (1.6.0)
 
 A new page in the in-game menu, **Funding**, brings all support into one place.

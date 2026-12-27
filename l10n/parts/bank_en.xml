@@ -814,5 +814,12 @@
         <text name="hw_bank_gr_z_noch_beide" text="Your promise: %d months left. In the end both goals must be met"/>
         <text name="hw_bank_gr_z_noch_alle" text="Your promise: %d months left. In the end all goals must be met"/>
         <text name="hw_bank_row_weiter_oben" text="What generally helps with the bank: %s."/>
+        <text name="hw_bank_heute_rueckstand" text="Bank: payments are overdue"/>
+        <text name="hw_bank_heute_rueckstand_folge" text="otherwise the next dunning level follows"/>
+        <text name="hw_bank_heute_sp" text="Starter package: next deadline"/>
+        <text name="hw_bank_heute_sp_rueck" text="Starter package: you are behind"/>
+        <text name="hw_bank_heute_sp_folge" text="otherwise there are consequences at the bank"/>
+        <text name="hw_bank_heute_sp_waehlen" text="Starter package: still available"/>
+        <text name="hw_bank_heute_ziel_frage" text="Choose the bank's yearly goal"/>
     </texts>
 </l10n>

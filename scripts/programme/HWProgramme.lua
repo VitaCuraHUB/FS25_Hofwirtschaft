@@ -34,45 +34,6 @@ local function hofIds()
     return ids
 end
 
--- menueKultur und menueZuschuss sind seit 1.6.0 nicht mehr im Menue angemeldet (Seite "Foerderung": PGKarten.lua);
--- sie bleiben als Datenquelle mit ihren Tests.
-
--- Kultur des Jahres: Frucht, Stand des Hofs, wie man mitmacht
-function PG.menueKultur(farmId)
-    if not HW.settings.isOn("P3") then return {} end
-    local cur = PG.s.p3.jahr == HW.yearOf() and PG.s.p3.cur or nil
-    if cur == nil then return { { "hw_pg_menu_kultur_noch" } } end
-    local stand, maschine = nil, nil
-    for _, a in ipairs(PG.aktive(farmId)) do
-        if a.prog.art == "kultur" and a.scheme.props.fruitType == cur then
-            stand = a.scheme.props.mit == "1" and "hw_pg_bericht_mit" or "hw_pg_bericht_ohne"
-            if a.scheme.props.mit == "1" then maschine = PG.maschineStand(a.scheme) end
-        end
-    end
-    local offen = HW.monthOfYear() <= PG.kulturInfo(cur).saatEnde
-    local rows = {
-        { "hw_pg_bericht_kultur", PG.kulturKey(cur) },
-        { "hw_pg_menu_teilnahme", stand or (offen and "hw_pg_menu_offen" or "hw_pg_menu_vorbei"), farbe = stand ~= nil and "gut" or nil },
-    }
-    local ha, soll = PG.kulturFlaeche(farmId, cur), PG.cfg("P3", "minHa")
-    rows[#rows + 1] = { "hw_pg_menu_kultur_flaeche", { key = "hw_pg_menu_kultur_flaeche_wert", PGR.komma(ha), PGR.zahl(soll) },
-        farbe = ha + 1e-9 >= soll and "gut" or "warnung" }
-    if maschine ~= nil then rows[#rows + 1] = { "hw_pg_menu_kultur_maschine", maschine } end
-    rows[#rows + 1] = { "hw_pg_menu_kultur_info" }
-    return rows
-end
-
--- Wo ist die Leihmaschine, wann kommt sie?
-function PG.maschineStand(scheme)
-    local run = PG.s.run[scheme.id]
-    if run ~= nil and run.gestellt then return "hw_pg_menu_masch_da" end
-    local kultur = scheme.props.fruitType
-    if PG.ernteLaeuft(kultur) then return "hw_pg_menu_masch_bald" end
-    local mj, ernte = HW.monthOfYear(), PG.kulturInfo(kultur).ernte
-    if mj >= ernte then return "hw_pg_menu_masch_spaet" end
-    return { key = "hw_pg_menu_masch_kommt", { monat = HW.month() + ernte - mj } }
-end
-
 -- Satz auf der Wahlseite im Hofmanagement (Server und Spieler-PC)
 function PG.planWann(farmId)
     local cur = PG.s.p3.cur
@@ -82,29 +43,6 @@ function PG.planWann(farmId)
     end
     if cur == nil or cur == "" then return "hw_pg_plan_p3_wann_allg" end
     return { key = "hw_pg_plan_p3_wann", PG.ernteName(cur) }
-end
-
--- je gekaufter Maschine ein eigener Eintrag mit Knopf "Zuschuss beantragen"
-function PG.menueZuschuss(farmId)
-    if not HW.settings.isOn("P8") then return {} end
-    local rows = {}
-    for _, k in ipairs(PG.hof(farmId).p8.kaeufe) do
-      if not PG.p8Weg(farmId, k.uid) then
-        local z = PG.p8Betrag(k)
-        local ende = k.monat + PG.p8Frist(k) - 1
-        local info = { key = "hw_pg_menu_p8_antrag_info", { geld = z }, { monat = ende } }
-        if ende <= HW.month() then info = { key = "hw_pg_menu_p8_antrag_letzter", { geld = z } } end
-        rows[#rows + 1] = { k.name, { geld = z }, info, eintrag = true,
-            aktion = "p8_beantragen", aktionTitel = "hw_pg_btn_zuschuss", args = { k.uid }, confirm = true,
-            folge = { key = "hw_pg_p8_folge_kurz", PG.monate(PG.p8Halt(k)) } }
-      end
-    end
-    if #rows == 0 then rows[1] = { "hw_pg_menu_p8_leer" } end
-    return rows
-end
-
-local function zuschussText()
-    return { key = "hw_amtf_p8_seite", PG.cfg("P8", "prozent"), { geld = PGR.mal(PG.cfg("P8", "max"), HW.index()) } }
 end
 
 -- Dauertest mit Auflage, die mit diesem Monat endet und noch nicht erfuellt ist (in der Einfuehrung kostet es nichts)
@@ -151,16 +89,6 @@ function PG.faelligkeiten(farmId)
         rows[#rows + 1] = { monat = bis, text = { key = "hw_pg_due_p8_antrag", k.name }, betrag = 0, offen = offen }
     end
     return rows
-end
-
--- ein kurzer Verweis auf "Mein Hof"; alles Weitere steht auf der Seite "Foerderung"
-function PG.menueVerweis()
-    return { { "hw_pgs_verweis" } }
-end
-
-function PG.menueAnmelden()
-    HW.menu.registerSection("pg", { key = "pg:foerderung", reiter = "hof", titel = "hw_pgs_titel", rows = PG.menueVerweis,
-        seite = "hwFoerderFrame", reihenfolge = 10 })
 end
 
 -- ------------------------------------------------------------------ Praemien-Deckel fuer RedTapes eigene Auszahlungen
@@ -236,7 +164,7 @@ local function onRegister(ctx)
         PG.bankHaken()
         HW.due.add("pg", PG.faelligkeiten)
     end
-    PG.menueAnmelden()
+    HW.heute.add("pg", PG.heuteZeilen)
 end
 
 local function onStart(ctx)

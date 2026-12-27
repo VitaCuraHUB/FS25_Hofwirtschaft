@@ -20,7 +20,26 @@ end
 
 function PG.istAufgabe(scheme)
     local p = PG.progFuerIndex(scheme.schemeIndex)
-    return p ~= nil and p.art == "auflage" and PG.istNeu(scheme)
+    return p ~= nil and p.art == "auflage" and PG.istNeu(scheme) and scheme.props.frei ~= "1"
+end
+
+-- Ab 1.7.0 gibt es eine Aufgabe nur, wenn ihre Praemie mindestens AB_PRAEMIE bringt; sonst ist dasselbe Geraet
+-- freies Testen. Nur Angebote, die beim Erzeugen die Marke "ab" bekommen haben (laufende und schon angebotene bleiben).
+PG.AB_PRAEMIE = 1500
+
+function PG.istFrei(farmId, scheme)
+    local p = scheme ~= nil and scheme.props or {}
+    if p.frei == "1" then return true end
+    local ab = tonumber(p.ab)
+    if ab == nil or not PG.istNeu(scheme) then return false end
+    local ziel = tonumber(p.ziel) or PG.zielHa(farmId)
+    return PGR.runden(ziel * (tonumber(p.praemieHa) or 0)) < ab
+end
+
+-- das Programm, wie es fuer diesen Hof gilt: eine Aufgabe unter der Grenze ist ein Geraetetest
+function PG.progVon(farmId, scheme, prog)
+    if prog == nil or prog.art ~= "auflage" or not PG.istFrei(farmId, scheme) then return prog end
+    return setmetatable({ art = "test" }, { __index = prog })
 end
 
 -- Stand der Aufgabe: ha bearbeitet, Ziel in ha. Mehrere Arbeitsgaenge auf einmal (saeen und duengen) zaehlen nur

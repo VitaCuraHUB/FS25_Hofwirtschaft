@@ -131,9 +131,12 @@ local function encode(modulId, farmId)
     if modulId == "hof" then
         local notes = {}
         for _, n in ipairs(HW.noteStore.farms[farmId] or {}) do
-            notes[#notes + 1] = { monat = n.monat, key = n.key, args = n.args, gelesen = n.gelesen, wichtig = n.wichtig }
+            notes[#notes + 1] = { monat = n.monat, key = n.key, args = n.args, gelesen = n.gelesen, wichtig = n.wichtig,
+                art = n.art, ort = n.ort, mod = n.mod, quelle = n.quelle }
         end
-        return HW.codec.encode({ plan = HW.plan.choices[farmId] or {}, notes = notes, offen = HW.offen.stand(farmId) })
+        local offen = HW.offen.stand(farmId)
+        return HW.codec.encode({ plan = HW.plan.choices[farmId] or {}, notes = notes, offen = offen,
+            heute = HW.heute.stand(farmId, offen) })
     end
     local def = HW.modules[modulId]
     if def == nil or type(def.encodeState) ~= "function" then return nil end
@@ -152,8 +155,10 @@ local function apply(modulId, farmId, text)
             HW.plan.choices[farmId] = data.plan
             HW.noteStore.client[farmId] = data.notes
             HW.offen.client[farmId] = data.offen
+            HW.heute.client[farmId] = data.heute
         end
         HW.menu.changed()
+        HW.heute.neu()
         return true
     end
     if HW.modules[modulId] ~= nil then HW.call(modulId, "applyState", farmId, text) end
@@ -582,7 +587,7 @@ function N.showNextWindow()
         local texte = {}
         for i = 1, N.MAX_WINDOWS do texte[i] = list[i].text end
         local rest = #list - N.MAX_WINDOWS
-        texte[#texte + 1] = HW.menu.text(rest == 1 and "hw_core_fenster_rest1" or "hw_core_fenster_rest", rest)
+        texte[#texte + 1] = HW.menu.text((rest == 1 and "hw_core_fenster_rest1" or "hw_core_fenster_rest") .. (HW.heute.wirt() and "_wirt" or ""), rest)
         N.windows = { { text = table.concat(texte, "\n\n"), farmId = list[1].farmId } }
         list = N.windows
     end
@@ -605,7 +610,14 @@ end
 
 -- Meldungstext in der Sprache des Clients (Textschluessel, Geld, Monat); Zahlen bleiben Zahlen fuer %d
 function N.formatNotice(textKey, args)
-    local raw = HW.monthShift(g_i18n:getText(textKey, HW.modName))
+    local mod = args ~= nil and args._mod or HW.modName
+    local ok, raw = pcall(function() return g_i18n:getText(textKey, mod) end)
+    if not ok or type(raw) ~= "string" or raw == "" or string.sub(raw, 1, 7) == "Missing" then raw = textKey end
+    -- mit Wirt nennen manche Texte den neuen Ort: <schluessel>_wirt
+    if mod == HW.modName and HW.heute.wirt() and N.hatText(textKey .. "_wirt") then
+        raw = g_i18n:getText(textKey .. "_wirt", mod)
+    end
+    raw = HW.monthShift(raw)
     local shown = {}
     local n = 0
     for i, a in pairs(args or {}) do
@@ -616,7 +628,20 @@ function N.formatNotice(textKey, args)
         end
     end
     for i = 1, n do if shown[i] == nil then shown[i] = "" end end
+    if n == 0 and raw == textKey then return raw end      -- fertiger Satz einer anderen Mod
     return string.format(raw, unpackFn(shown, 1, n))
+end
+
+-- Text eines Eintrags der gespeicherten Liste
+function N.noteText(n)
+    if n.quelle == "brief" then      -- Bankpost: Zellen wie im Reiter Bankpost
+        local zelle = { key = n.key }
+        for i, a in pairs(n.args or {}) do zelle[i] = a end
+        return HW.menu.cell(zelle)
+    end
+    local ok, text = pcall(N.formatNotice, n.key, n.args)
+    if ok then return text end
+    return HW.menu.text(tostring(n.key))
 end
 
 -- ------------------------------------------------------------------ Bildschirm: EINE Zeile
@@ -643,14 +668,14 @@ local function kuerze(text, max)
     return (string.gsub(out, "[%.,;:]+$", "")) .. " \226\128\166"
 end
 
-local function hatText(key)
+function N.hatText(key)
     local ok, text = pcall(function() return g_i18n:getText(key, HW.modName) end)
     return ok and type(text) == "string" and text ~= "" and text ~= key and string.sub(text, 1, 7) ~= "Missing"
 end
 
 -- C: Schluessel fuer den Bildschirm
 function N.kurzKey(textKey)
-    if type(textKey) == "string" and hatText(textKey .. "_kurz") then return textKey .. "_kurz" end
+    if type(textKey) == "string" and N.hatText(textKey .. "_kurz") then return textKey .. "_kurz" end
     return textKey
 end
 
@@ -678,6 +703,7 @@ function N.formatSammel(args)
         ende = T(neu == 1 and "hw_core_sammel_neu1" or "hw_core_sammel_neu", neu)
     end
 
+    local ort = HW.heute.wirt() and (" " .. T("hw_core_sammel_ort")) or ""
     local kopf = rot and "hw_core_sammel_achtung" or "hw_core_sammel_kopf"
     local function bauen(geldKey, mitte)
         local teile = {}
@@ -696,6 +722,7 @@ function N.formatSammel(args)
     if zeichen(text) > N.MAX_ZEICHEN and zeile ~= nil then                    -- dann die Zeile
         text = bauen(knapp, kuerze(zeile, N.MAX_ZEICHEN - zeichen(bauen(knapp, "")) - 1))
     end
+    if ort ~= "" and zeichen(text) + zeichen(ort) <= N.MAX_ZEICHEN then text = text .. ort end
     return text, rot
 end
 
@@ -728,6 +755,12 @@ function N.receiveNotice(farmId, stufe, textKey, argText)
         return text
     end
     if stufe == "info" then return text end      -- stille Zeile fuer die Uebersicht
+    -- mit Wirt (Liste "Heute"): nur Achtung und Quittung oben am Bildschirm, alles andere steht in der Post
+    local art = (stufe == "achtung" or stufe == "quittung") and stufe or nil
+    if art == nil and HW.heute.wirt() and (stufe == "hinweis" or stufe == "wichtig") then
+        art = HW.heute.art(textKey)
+        if art == "info" then return text end
+    end
     if stufe == "fenster" then
         N.queueWindow(text, farmId)
         return text
@@ -736,7 +769,9 @@ function N.receiveNotice(farmId, stufe, textKey, argText)
     if stufe ~= "sammel" and N.kurzKey(textKey) ~= textKey then
         pcall(function() bild = N.formatNotice(N.kurzKey(textKey), args) end)
     end
-    notification(bild, stufe == "wichtig" or rot)
+    local rotes = stufe == "wichtig" or rot
+    if art ~= nil then rotes = art == "achtung" end
+    notification(bild, rotes)
     return text
 end
 

@@ -293,7 +293,9 @@ local function angebotKarte(farmId, a)
     karte.farmId = nil
     -- Kultur ohne Maschine: keine Bilder von Geraeten, die es nicht gibt
     if prog ~= nil and prog.art == "kultur" and not mitMaschine then karte.bild, karte.bilder = nil, nil end
-    if a.grundKey ~= nil then
+    if type(a.grundKey) == "table" then
+        karte.status, karte.grund = "gesperrt", a.grundKey
+    elseif a.grundKey ~= nil then
         karte.status = "gesperrt"
         karte.grund = a.grundWert ~= nil and { key = a.grundKey, a.grundWert } or a.grundKey
     else
@@ -659,7 +661,8 @@ function PG.karten(farmId)
     local ss = PG.schemeSystem()
     for _, scheme in ipairs(ss ~= nil and ss.activeSchemesByFarm ~= nil and ss.activeSchemesByFarm[farmId] or {}) do
         if scheme.id ~= nil and not gesehen[tostring(scheme.id)] then
-            laeuft[#laeuft + 1] = sicher("programm", programmKarte, farmId, scheme, PG.progFuerIndex(scheme.schemeIndex))
+            laeuft[#laeuft + 1] = sicher("programm", programmKarte, farmId, scheme,
+                PG.progVon(farmId, scheme, PG.progFuerIndex(scheme.schemeIndex)))
         end
     end
     for _, w in ipairs(liste("PG.waisen", PG.waisen, farmId)) do
@@ -714,9 +717,41 @@ function PG.seitenAktion(farmId, aktion, id, connection)
     end
     local fn = PG[fnName]
     if type(fn) ~= "function" then return absage(connection, farmId, "hw_pgs_msg_nicht") end
-    local ok, grundKey, wert = fn(farmId, id, connection)
+    local ok, grundKey, wert, wert2 = fn(farmId, id, connection)
     if not ok and grundKey ~= nil then
-        if wert ~= nil then PG.antwort(connection, farmId, grundKey, wert) else PG.antwort(connection, farmId, grundKey) end
+        if wert2 ~= nil then PG.antwort(connection, farmId, grundKey, wert, wert2)
+        elseif wert ~= nil then PG.antwort(connection, farmId, grundKey, wert)
+        else PG.antwort(connection, farmId, grundKey) end
     end
     return ok == true
+end
+
+-- ------------------------------------------------------------------ Zeilen fuer die Liste "Heute" (Server)
+
+PG.HEUTE_LOHNT = 4
+
+-- Muss: Leihgeraete, die mit diesem Monat abgeholt werden. Lohnt: laufende Foerderung mit Fortschritt.
+function PG.heuteZeilen(farmId)
+    local rows, weg = {}, {}
+    for _, a in ipairs(PG.aktive(farmId)) do
+        local sch = a.scheme
+        local prog = PG.progVon(farmId, sch, a.prog)
+        local ende = tonumber(sch.props.endMonth)
+        local leih = prog.art == "test" or prog.art == "auflage" or (prog.art == "kultur" and sch.props.mit == "1")
+        if leih and ende ~= nil and ende <= HW.month() + 1 and PG.offenAuflage(sch, prog, PG.s.run[sch.id], ende) == nil then
+            weg[tostring(sch.id)] = true
+            rows[#rows + 1] = { block = "muss", key = "pg:abholung:" .. tostring(sch.id), revier = revierVon(sch, prog),
+                text = { key = "hw_pg_heute_abholung", sch.props.titel or "" }, folge = "hw_pg_heute_abholung_folge",
+                rechts = "hw_core_heute_monatsende", bis = "hw_core_heute_monatsende", ort = "hw_pgs_ort_laeuft", ziel = "hwFoerderung" }
+        end
+    end
+    local n = 0
+    for _, k in ipairs(PG.karten(farmId)) do
+        if k.reiter == "laeuft" and k.balken ~= nil and k.status ~= "gezahlt" and not weg[k.id] and n < PG.HEUTE_LOHNT then
+            n = n + 1
+            rows[#rows + 1] = { block = "lohnt", key = "pg:lauf:" .. k.id, revier = k.revier, text = k.titel, rechts = k.balken.text,
+                was = k.tust, ende = k.ende, ort = "hw_pgs_ort_laeuft", ziel = "hwFoerderung" }
+        end
+    end
+    return rows
 end

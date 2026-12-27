@@ -39,10 +39,10 @@
         <text name="hw_core_probe_gutschrift" text="Probe credit"/>
         <text name="hw_core_probe_fahrzeuge" text="Vehicles"/>
         <text name="hw_core_probe_kv" text="%d bought, %d sold"/>
-        <text name="hw_core_probe_pruefungen" text="Checks of the probe policy / introduction"/>
+        <text name="hw_core_probe_pruefungen" text="Checks of the probe rule / introduction"/>
         <text name="hw_core_probe_btn_buchen" text="Trigger a probe booking now"/>
         <text name="hw_core_probe_wichtig" text="Probe: important message in month %d"/>
-        <text name="hw_core_probe_richtlinie" text="Probe policy (Farm Economy)"/>
+        <text name="hw_core_probe_richtlinie" text="Probe rule (Farm Economy)"/>
         <text name="hw_core_probe_richtlinie_text" text="Test entry of Farm Economy. No requirements, no fines."/>
         <text name="hw_core_probe_richtlinie_bericht" text="Every month counts one check."/>
         <text name="hw_core_probe_programm" text="Probe scheme (Farm Economy)"/>
@@ -90,8 +90,8 @@
         <text name="hw_core_fin_d_anz_wahl" text="%d %% (%s)"/>
         <text name="hw_core_fin_d_lz_wahl" text="%d months"/>
         <text name="hw_core_g_ueberblick" text="Overview"/>
-        <text name="hw_core_g_richtlinien" text="Policies"/>
-        <text name="hw_core_g_programme" text="Subsidy programmes"/>
+        <text name="hw_core_g_richtlinien" text="Rules"/>
+        <text name="hw_core_g_programme" text="Support"/>
         <text name="hw_core_g_amt" text="Office and taxes"/>
         <text name="hw_core_g_bank" text="Bank"/>
         <text name="hw_core_g_konto" text="Account"/>
@@ -135,8 +135,8 @@
         <text name="hw_core_sammel_zu_kurz" text="%s paid in."/>
         <text name="hw_core_sammel_rest1" text="+ 1 more"/>
         <text name="hw_core_sammel_rest" text="+ %d more"/>
-        <text name="hw_core_sammel_neu1" text="1 new note."/>
-        <text name="hw_core_sammel_neu" text="%d new notes."/>
+        <text name="hw_core_sammel_neu1" text="1 new mail."/>
+        <text name="hw_core_sammel_neu" text="%d new mail."/>
         <text name="hw_core_fenster_rest1" text="Also 1 more message: see Farm Economy, Overview tab."/>
         <text name="hw_core_fenster_rest" text="Also %d more messages: see Farm Economy, Overview tab."/>
         <text name="hw_core_seit_besuch1" text="Since your last visit: %d note. You find it under Farm Economy, Overview tab."/>
@@ -168,7 +168,7 @@
         <text name="hw_core_geld_konto" text="Balance"/>
         <text name="hw_core_geld_ab" text="Charged at the next month end"/>
         <text name="hw_core_geld_zu" text="Paid in at the next month end"/>
-        <text name="hw_core_e_hinweise" text="Notes"/>
+        <text name="hw_core_e_hinweise" text="Mail"/>
         <text name="hw_core_e_hinweise_text" text="Newest first."/>
         <text name="hw_core_hinweise_wichtig" text="Your farm"/>
         <text name="hw_core_neu" text="%d new"/>
@@ -283,5 +283,24 @@
         <text name="hw_core_tun_mehr" text="and %d more: Our Farm, To do"/>
         <text name="hw_core_btn_auftragsbuch" text="Open contract book"/>
         <text name="hw_core_btn_unserhof" text="Open Our Farm"/>
+        <text name="hw_core_heute_was" text="What"/>
+        <text name="hw_core_heute_bis" text="Until"/>
+        <text name="hw_core_heute_sonst" text="Otherwise"/>
+        <text name="hw_core_heute_amende" text="In the end"/>
+        <text name="hw_core_heute_wo" text="Where"/>
+        <text name="hw_core_heute_monatsende" text="by month end"/>
+        <text name="hw_core_heute_wahlen" text="Check the yearly choices (now in January)"/>
+        <text name="hw_core_heute_ort_jahr" text="Farm economy, Year plan"/>
+        <text name="hw_core_heute_ort_bank" text="Farm economy, Bank and contracts"/>
+        <text name="hw_core_heute_ort_start" text="Farm economy, Start"/>
+        <text name="hw_core_heute_post" text="Mail"/>
+        <text name="hw_core_heute_post_neu" text="Mail (%d new)"/>
+        <text name="hw_core_heute_gelesen" text="Mark all read"/>
+        <text name="hw_core_heute_noch_monate" text="%s months left"/>
+        <text name="hw_core_e_abbuchungen" text="Next charges"/>
+        <text name="hw_core_sammel_ort" text="(Farm, Today)"/>
+        <text name="hw_core_offen_meldung_wirt" text="You still have open items (%d): Farm, Today."/>
+        <text name="hw_core_fenster_rest1_wirt" text="Also 1 more message: see Farm, Today, Mail."/>
+        <text name="hw_core_fenster_rest_wirt" text="Also %d more messages: see Farm, Today, Mail."/>
     </texts>
 </l10n>

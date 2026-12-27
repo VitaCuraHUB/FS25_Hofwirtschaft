@@ -240,7 +240,7 @@ function Stub.pgFlaechen(farmId, liste)
     g_farmlandManager.farmlands = {}
     Stub.farmlandData = {}
     for i, f in ipairs(liste) do
-        g_farmlandManager.farmlands[#g_farmlandManager.farmlands + 1] = { id = i, farmId = farmId, field = {} }
+        g_farmlandManager.farmlands[#g_farmlandManager.farmlands + 1] = { id = i, farmId = farmId, field = { getAreaHa = function() return f.ha end } }
         Stub.farmlandData[i] = { areaHa = f.ha, fruitHistory = f.history or {}, lastGrassHarvest = f.schnitt }
     end
 end
