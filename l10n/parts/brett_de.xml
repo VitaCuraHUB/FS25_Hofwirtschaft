@@ -243,5 +243,20 @@
         <text name="hw_brett_dorf_msg_fertig" text="Einweihung im Dorf: Fertig ist %s. Danke an alle, die mitgeholfen haben."/>
         <text name="hw_brett_dorf_chr_phase" text="Dorfprojekt, %s: Bauphase %s von %s hat begonnen."/>
         <text name="hw_brett_dorf_chr_fertig" text="Einweihung: Fertig ist %s."/>
+        <text name="hw_brett_wer_pfarrer" text="Der Pfarrer"/>
+        <text name="hw_brett_Z20_t" text="Bänke und Milch fürs Fest"/>
+        <text name="hw_brett_Z20_s" text="Holz zum Sitzen und was Gutes aus dem Stall. Stehen und dürsten will keiner."/>
+        <text name="hw_brett_Z21_t" text="Die Dorfkrippe"/>
+        <text name="hw_brett_Z21_s" text="Die Krippe wackelt und das Christkind friert. Habt ihr Holz und Wolle?"/>
+        <text name="hw_brett_Z22_t" text="Erst das Holz, dann der Stall"/>
+        <text name="hw_brett_Z22_s" text="Drei Bäume um, dann die Tröge voll. Danach dürft ihr an den Ofen."/>
+        <text name="hw_brett_Z23_t" text="Mähen und füttern"/>
+        <text name="hw_brett_Z23_s" text="Einer mäht, einer füttert. Wer was macht, klärt ihr unter euch."/>
+        <text name="hw_brett_Z24_t" text="Der Frühjahrsputz"/>
+        <text name="hw_brett_Z24_s" text="Maschinen heil, einmal Farbe drauf, Tröge voll. Dann darf der Frühling rein."/>
+        <text name="hw_brett_Z25_t" text="Zum Erntedank"/>
+        <text name="hw_brett_Z25_s" text="Drei kleine Gaben. Der liebe Gott zählt nicht nach, ich schon."/>
+        <text name="hw_brett_Z26_t" text="Der Faschingswagen"/>
+        <text name="hw_brett_Z26_s" text="Holz für den Wagen und etwas Weiches für die Kostüme. Fragt nicht, als was wir gehen."/>
     </texts>
 </l10n>

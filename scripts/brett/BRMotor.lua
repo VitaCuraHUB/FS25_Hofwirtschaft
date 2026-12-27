@@ -205,6 +205,9 @@ function BR.haengen(farmId)
     local function belege(teile)
         for _, t in ipairs(teile) do
             if t.art == "liefer" then ctx.belegt[t.ware] = true end
+            -- dasselbe Futter und dieselben Baeume nicht auf zwei gemeinsamen Zetteln zaehlen
+            if t.art == "trog" then ctx.belegt.TROG = true end
+            if t.art == "faellen" then ctx.belegt.BAUM = true end
             if t.art == "ort" then for _, w in ipairs(t.waren or {}) do ctx.belegt[w] = true end end
         end
     end

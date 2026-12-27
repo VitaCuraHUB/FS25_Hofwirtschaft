@@ -289,11 +289,11 @@ end
 local function hat(hb, art) return (hb.geraete or {})[art] == true end
 
 -- eine Feldarbeit: Geraet da, passende Felder da, Ziel A (vom Acker oder von der Wiese)
-local function feldArbeit(hb, geraet, arbeit, pruef, basis)
+local function feldArbeit(hb, geraet, arbeit, pruef, basis, anteil)
     if not hat(hb, geraet) then return nil end
     local ha, liste = felderHa(hb, pruef)
     if ha <= 0 then return nil end
-    local ziel = math.min(aZiel(basis or hb.acker or 0), zehntel(ha))
+    local ziel = math.min(zehntel(aZiel(basis or hb.acker or 0) * (anteil or 1)), zehntel(ha))
     if ziel < 0.2 then return nil end
     local f = liste[1]
     return { { art = "flaeche", arbeit = arbeit, ziel = ziel, x = f.x, z = f.z } }
@@ -338,19 +338,85 @@ local function vorraetig(hb, liste, mind)
 end
 
 -- Fuhre ins Dorf nach Warenwert: Menge aus dem hoechsten Preis, gedeckelt auf den Vorrat
-local function fuhreNachWert(hb, c, waren, euro, s)
+local function fuhreNachWert(hb, c, waren, euro, s, anteil)
     for _, ware in ipairs(BR.mischen(waren, c.farmId, c.monat, c.kid)) do
         local preis = 0
         for _, x in ipairs(hb.stationen) do preis = math.max(preis, x.preise[ware] or 0) end
         local da = hb.bestand[ware] or 0
         if preis > 0 and da > 0 and hb.erzeugt[ware] and not (hb.belegt ~= nil and hb.belegt[ware]) then
             local ziel = math.max(W.warenMin, runde(euro / preis, 100))
-            if da >= ziel * W.lieferAnteil then
+            if da >= ziel * (anteil or W.lieferAnteil) then
                 return ortTeil(s, "ladung", { ware }, math.min(ziel, math.floor(da / 100) * 100))
             end
         end
     end
     return nil
+end
+
+-- ------------------------------------------------------------------ Bausteine der gemeinsamen Zettel
+
+-- zwei Lieferungen je halber Warenwert: eine Holzware und eine Ware aus der zweiten Liste
+local function holzUnd(hb, c, andere, pruef)
+    local euro = W.warenwert * c.f / 2
+    local a = einLiefern(hb, c, HOLZWARE, euro, function(w) return erzeugt(hb, w) end)
+    if a == nil then return nil end
+    local b = einLiefern(hb, c, andere, euro, function(w) return w ~= a[1].ware and pruef(w) end)
+    if b == nil then return nil end
+    return { a[1], b[1] }
+end
+
+local function stallDazu(hb, c, waren)
+    return holzUnd(hb, c, waren, function(w) return erzeugt(hb, w) end)
+end
+
+-- Futter nachfuellen als Teil eines gemeinsamen Zettels: zaehlt sofort, ohne Bedingung zum Monatsende.
+-- nil, wenn schon ein anderer Zettel dasselbe Futter zaehlt
+local function futterTeil(hb)
+    local st = tierStaelle(hb)
+    if #st == 0 or (hb.belegt ~= nil and hb.belegt.TROG) then return nil end
+    return { art = "trog", ziel = trogZiel(st, W.trogAnteil), darfLeer = true }
+end
+
+-- selbst hergestellt: aus einem eigenen Betrieb, keine Rohware
+local function hergestellteWare(hb)
+    local roh, out, da = {}, {}, {}
+    for _, l in ipairs({ FELDWARE, HOLZWARE, STALLWARE }) do for _, w in ipairs(l) do roh[w] = true end end
+    for _, b in ipairs(hb.betriebe) do
+        for _, line in ipairs(b.linien) do
+            for _, o in ipairs(line.outputs) do
+                if not roh[o] and not da[o] and erzeugt(hb, o) then out[#out + 1], da[o] = o, true end
+            end
+        end
+    end
+    return out
+end
+
+-- drei kleine Gaben: Feld oder Holz, Stall, selbst gemacht; eine Stelle fuer alle, sonst je eine passende
+local function dreiGaben(hb, c)
+    local euro = W.warenwertKorb * c.f
+    local istFeld = menge(FELDWARE)
+    local ersteListe = {}
+    for _, l in ipairs({ FELDWARE, HOLZWARE }) do for _, w in ipairs(l) do ersteListe[#ersteListe + 1] = w end end
+    -- je Gabe die erste Ware, die eine Stelle hat und deren Menge zu schaffen ist
+    local teile, waren = {}, {}
+    for i, liste in ipairs({ ersteListe, STALLWARE, hergestellteWare(hb) }) do
+        for _, ware in ipairs(BR.mischen(liste, c.farmId, c.monat, c.kid)) do
+            if teile[i] == nil and erzeugt(hb, ware) then
+                local s = BR.stelle(hb, { ware }, c.farmId, c.monat, c.kid)
+                local t = s ~= nil and lieferTeil(hb, c, ware, euro, s) or nil
+                -- Feldware laesst sich nicht schaetzen: sie muss im Lager liegen
+                if t ~= nil and (not istFeld[ware] or (hb.bestand[ware] or 0) >= t.ziel) then teile[i], waren[i] = t, ware end
+            end
+        end
+        if teile[i] == nil then return nil end
+    end
+    local s = BR.stelle(hb, waren, c.farmId, c.monat, c.kid)
+    if s ~= nil then
+        local an = {}
+        for i, ware in ipairs(waren) do an[i] = lieferTeil(hb, c, ware, euro, s) end
+        if #an == #waren then return an end
+    end
+    return teile
 end
 
 -- ------------------------------------------------------------------ Katalog
@@ -441,7 +507,7 @@ BR.KATALOG = {
       end },
     { kid = "Z02", revier = "beide", wer = "wirt", klasse = "tisch", min = 20, monate = { 6, 10, 1 },
       teile = function(hb, c) return feldUndStall(hb, c, W.warenwert * c.f / 2) end },
-    { kid = "Z03", revier = "beide", wer = "dorfladen", klasse = "neu", min = 30, monate = alle(), oft = 2,
+    { kid = "Z03", revier = "beide", wer = "dorfladen", klasse = "neu", min = 30, monate = alle(), oft = 2, reserve = true,
       teile = function(hb, c)
           local neu = {}
           for _, b in ipairs(hb.betriebe) do
@@ -574,6 +640,42 @@ BR.KATALOG = {
           return { ortTeil(s, "ladung", waren, W.fuhreLiter) }
       end },
 
+    -- ------------------------------ gemeinsame Zettel: je einer fuers Feld oder Holz und fuer den Stall
+    { kid = "Z20", revier = "beide", wer = "gemeinde", klasse = "bank", min = 20, monate = { 4, 5, 6, 7, 8, 9 },
+      teile = function(hb, c) return stallDazu(hb, c, { "GOATMILK", "MILK", "EGG", "WOOL" }) end },
+    { kid = "Z21", revier = "beide", wer = "pfarrer", klasse = "krippe", min = 20, monate = { 11, 12 },
+      teile = function(hb, c) return stallDazu(hb, c, { "WOOL" }) end },
+    { kid = "Z22", revier = "beide", wer = "nachbar", klasse = "holzstall", min = 25, monate = { 12, 1, 2 },
+      teile = function(hb)
+          local trog = futterTeil(hb)
+          if trog == nil or not hb.land or (hb.belegt ~= nil and hb.belegt.BAUM) or baeume(hb) < 3 then return nil end
+          return { { art = "faellen", ziel = 3 }, trog }
+      end },
+    { kid = "Z23", revier = "beide", wer = "nachbar", klasse = "wiesestall", min = 25, monate = { 5, 6, 7, 8, 9 },
+      teile = function(hb)
+          local trog = futterTeil(hb)
+          if trog == nil then return nil end
+          local t = feldArbeit(hb, "mahd", "mahd", function(f) return f.gras end, hb.wiese, 0.6)
+          if t == nil then return nil end
+          return { t[1], trog }
+      end },
+    { kid = "Z24", revier = "beide", wer = "werkstatt", klasse = "putz", min = 25, monate = { 3, 4 },
+      teile = function(hb)
+          local kaputt, lack = fahrzeuge(hb)
+          local trog = futterTeil(hb)
+          if kaputt < 2 or lack < 1 or trog == nil then return nil end
+          return { { art = "rep", ziel = 2 }, { art = "lack", ziel = 1 }, trog }
+      end },
+    { kid = "Z25", revier = "beide", wer = "pfarrer", klasse = "dank", min = 25, monate = { 9, 10 }, teile = dreiGaben },
+    { kid = "Z26", revier = "beide", wer = "gemeinde", klasse = "fasching", min = 20, monate = { 1, 2 },
+      teile = function(hb, c)
+          local weich, werk = { "WOOL" }, {}
+          for _, ware in ipairs(werkstubenWare(hb)) do
+              weich[#weich + 1], werk[ware] = ware, true
+          end
+          return holzUnd(hb, c, weich, function(w) return werk[w] == true or erzeugt(hb, w) end)
+      end },
+
     -- ------------------------------ besondere Zettel (c.euro = Warenwert insgesamt)
     { kid = "BF1", revier = "feld", wer = "schreiner", klasse = "holz", monate = alle(), bes = true,
       teile = function(hb, c)
@@ -595,10 +697,12 @@ BR.KATALOG = {
           return nil
       end },
     { kid = "BF3", revier = "feld", wer = "werkstatt", klasse = "werkstatt", monate = { 11, 12, 1, 2 }, bes = true,
-      teile = function(hb)
+      teile = function(hb, c)
           local kaputt, lack = fahrzeuge(hb)
-          if kaputt < 5 or lack < 2 then return nil end
-          return { { art = "rep", ziel = 5 }, { art = "lack", ziel = 2 }, { art = "tank", ziel = 1000 } }
+          local min = c.min or 40
+          local rep, neu = math.floor(min / 10 + 0.5), math.floor(min / 20 + 0.5)
+          if kaputt < rep or lack < neu then return nil end
+          return { { art = "rep", ziel = rep }, { art = "lack", ziel = neu }, { art = "tank", ziel = 20 * min } }
       end },
     { kid = "BT1", revier = "tiere", wer = "spinnerin", klasse = "wolle", monate = alle(), bes = true,
       teile = function(hb, c)
@@ -653,8 +757,10 @@ BR.KATALOG = {
       end },
     { kid = "BF5", revier = "feld", wer = "lagerhaus", klasse = "boden", monate = alle(), bes = true,
       teile = function(hb, c)
-          if not hat(hb, "grubber") or not hat(hb, "walze") or (hb.acker or 0) < 1 then return nil end
-          local ziel = zehntel(math.min(hb.acker, W.flaecheMax, (c.min or 40) / 12))
+          if not hat(hb, "grubber") or not hat(hb, "walze") then return nil end
+          -- ein kleiner Acker macht den Zettel nicht billiger: dann haengt er nicht
+          local ziel = zehntel(math.min(W.flaecheMax, (c.min or 40) / 12))
+          if (hb.acker or 0) < ziel then return nil end
           return { { art = "flaeche", arbeit = "grubber", ziel = ziel }, { art = "flaeche", arbeit = "walze", ziel = ziel } }
       end },
     { kid = "BT4", revier = "tiere", wer = "tieraerztin", klasse = "zaun", monate = alle(), bes = true,
@@ -666,7 +772,7 @@ BR.KATALOG = {
       teile = function(hb, c)
           local s = platz(hb, c)
           if s == nil or #hb.fahrzeuge == 0 then return nil end
-          local t = fuhreNachWert(hb, c, STALLWARE, c.euro, s)
+          local t = fuhreNachWert(hb, c, STALLWARE, c.euro, s, W.lieferAnteilBes)
           if t == nil then return nil end
           return { t }
       end },
@@ -674,8 +780,8 @@ BR.KATALOG = {
       teile = function(hb, c)
           local s = platz(hb, c)
           if s == nil or #hb.fahrzeuge == 0 then return nil end
-          local a = fuhreNachWert(hb, c, HOLZFUHRE, c.euro / 2, s)
-          local b = fuhreNachWert(hb, c, STALLWARE, c.euro / 2, s)
+          local a = fuhreNachWert(hb, c, HOLZFUHRE, c.euro / 2, s, W.lieferAnteilBes)
+          local b = fuhreNachWert(hb, c, STALLWARE, c.euro / 2, s, W.lieferAnteilBes)
           if a == nil or b == nil then return nil end
           return { a, b }
       end },
@@ -749,6 +855,8 @@ function BR.waehle(ctx, revier)
         end
         -- erst die seltener gehaengten, dann der feste Streuwert
         table.sort(cands, function(a, b)
+            -- die Reserve erst, wenn kein anderer passt: sie muss fuer die duennen Monate reichen
+            if (a.reserve == true) ~= (b.reserve == true) then return b.reserve == true end
             local na, nb = BR.oft(ctx.oft, a.kid, ctx.monat), BR.oft(ctx.oft, b.kid, ctx.monat)
             if na ~= nb then return na < nb end
             return wert[a.kid] < wert[b.kid]
@@ -807,5 +915,7 @@ function BR.dreiZettel(ctx, belege)
             ctx.sparen = false
         end
     end
+    -- der gemeinsame Platz soll nicht leer bleiben: dafuer darf auch das aufgesparte Mal dran
+    if wahl.beide == nil then nimm("beide") end
     return wahl
 end
