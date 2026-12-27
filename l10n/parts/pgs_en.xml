@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!-- Seite "Foerderung" (Modul Programme, Vorsatz hw_pgs_). -->
+<l10n>
+    <texts>
+        <text name="hw_pgs_titel" text="Funding"/>
+        <text name="hw_pgs_tab_angebot" text="Offers"/>
+        <text name="hw_pgs_tab_laeuft" text="Running"/>
+        <text name="hw_pgs_tab_zuschuss" text="Grants"/>
+        <text name="hw_pgs_l_bekommst" text="You get"/>
+        <text name="hw_pgs_l_tust" text="You do"/>
+        <text name="hw_pgs_l_bis" text="Until"/>
+        <text name="hw_pgs_l_ende" text="At the end"/>
+        <text name="hw_pgs_revier_feld" text="Fields"/>
+        <text name="hw_pgs_revier_tiere" text="Animals"/>
+        <text name="hw_pgs_wort_testen" text="Try out"/>
+        <text name="hw_pgs_wort_aufgabe" text="Task"/>
+        <text name="hw_pgs_wort_geld" text="Money"/>
+        <text name="hw_pgs_wort_gebaeude" text="Building"/>
+        <text name="hw_pgs_wort_maschine" text="Machine"/>
+        <text name="hw_pgs_wort_geschafft" text="Done"/>
+        <text name="hw_pgs_wort_endet" text="Ends soon"/>
+        <text name="hw_pgs_wort_waise" text="Return"/>
+        <text name="hw_pgs_wort_zugesagt" text="Approved"/>
+        <text name="hw_pgs_wort_gezahlt" text="Paid"/>
+        <text name="hw_pgs_leer_hof" text="No farm, no funding. Join a farm first."/>
+        <text name="hw_pgs_leer_laedt" text="One moment, loading the funding offers."/>
+        <text name="hw_pgs_leer_angebot" text="No offers right now. Have another look next month."/>
+        <text name="hw_pgs_leer_laeuft" text="Nothing is running. You will find something new under Offers."/>
+        <text name="hw_pgs_leer_zuschuss" text="No grants yet. Build or buy something bigger and it shows up here."/>
+        <text name="hw_pgs_btn_annehmen" text="Accept"/>
+        <text name="hw_pgs_btn_kaufen" text="Buy"/>
+        <text name="hw_pgs_btn_zurueck" text="Give back"/>
+        <text name="hw_pgs_btn_beenden" text="End"/>
+        <text name="hw_pgs_btn_oeffnen" text="Open funding"/>
+        <text name="hw_pgs_von_haendler" text="Machinery dealer"/>
+        <text name="hw_pgs_von_hersteller" text="Manufacturer %s"/>
+        <text name="hw_pgs_von_ring" text="Machinery ring"/>
+        <text name="hw_pgs_von_amt" text="Agriculture office"/>
+        <text name="hw_pgs_von_zoll" text="Customs office"/>
+        <text name="hw_pgs_von_gemeinde" text="Local council"/>
+        <text name="hw_pgs_geraet" text="Machine"/>
+        <text name="hw_pgs_titel_unbekannt" text="Funding programme"/>
+        <text name="hw_pgs_zahl_1" text="%.1f"/>
+        <text name="hw_pgs_tust_nichts" text="Nothing, just try it"/>
+        <text name="hw_pgs_tust_siehe" text="See the programme terms"/>
+        <text name="hw_pgs_tust_ha" text="Work %s ha with exactly this machine"/>
+        <text name="hw_pgs_tust_stunden" text="Run the machine for %s hours"/>
+        <text name="hw_pgs_tust_menge" text="Get %s %s done with exactly this machine"/>
+        <text name="hw_pgs_balken_ha" text="%s of %s ha"/>
+        <text name="hw_pgs_balken_stunden" text="%s of %s hours"/>
+        <text name="hw_pgs_balken_menge" text="%s of %s %s"/>
+        <text name="hw_pgs_bek_leih" text="Loan machine right away: %s"/>
+        <text name="hw_pgs_bis_volle" text="%s, the current month does not count"/>
+        <text name="hw_pgs_bis_annahme" text="%s from acceptance"/>
+        <text name="hw_pgs_bis_abholung" text="Start of %s, then it is collected"/>
+        <text name="hw_pgs_bis_dauer" text="Runs until you end it or time is up"/>
+        <text name="hw_pgs_bis_jederzeit" text="Any time"/>
+        <text name="hw_pgs_ende_testen" text="Buy for %s or it is collected"/>
+        <text name="hw_pgs_ende_testen_ohne" text="Buy at a discount or it is collected"/>
+        <text name="hw_pgs_ende_aufgabe" text="Done: bonus and a cheaper price. Otherwise buy or it is collected"/>
+        <text name="hw_pgs_ende_aufgabe_geld" text="Done: %s bonus and a cheaper price. Otherwise buy or it is collected"/>
+        <text name="hw_pgs_ende_aufgabe_alt" text="Done: %s %% off when you buy. Otherwise a loan fee"/>
+        <text name="hw_pgs_ende_offen" text="Buy for %s or have it collected. Not done costs nothing"/>
+        <text name="hw_pgs_ende_offen_alt" text="Buy for %s. Task still open: a loan fee applies"/>
+        <text name="hw_pgs_ende_geschafft" text="Done! Now buy cheaper for %s"/>
+        <text name="hw_pgs_ende_geschenk" text="Done! The machine is yours for free"/>
+        <text name="hw_pgs_bek_kultur" text="Money per hectare for the crop of the year"/>
+        <text name="hw_pgs_bek_kultur_masch" text="Money per hectare and at harvest the machine: %s"/>
+        <text name="hw_pgs_bek_kultur_wartet" text="The machine arrives at harvest: %s"/>
+        <text name="hw_pgs_tust_kultur" text="Grow at least %s ha of %s"/>
+        <text name="hw_pgs_bis_kultur" text="Growing counts for this year"/>
+        <text name="hw_pgs_ende_kultur" text="Paid in December. Not done costs nothing"/>
+        <text name="hw_pgs_ende_kultur_masch" text="Money in December, then buy the machine cheaper"/>
+        <text name="hw_pgs_bek_blueh" text="Money per hectare, up to %s ha"/>
+        <text name="hw_pgs_tust_blueh" text="Whole fields of grass, no mowing May to August"/>
+        <text name="hw_pgs_bis_blueh" text="September"/>
+        <text name="hw_pgs_ende_blueh" text="Paid in September. Not done costs nothing"/>
+        <text name="hw_pgs_bek_tierwohl" text="Money per animal for every good month"/>
+        <text name="hw_pgs_tust_tierwohl" text="Keep your animals well cared for"/>
+        <text name="hw_pgs_ende_dezember" text="Settled in December"/>
+        <text name="hw_pgs_bek_diesel" text="Part of your fuel costs back"/>
+        <text name="hw_pgs_tust_diesel" text="Refuel as usual"/>
+        <text name="hw_pgs_bek_geld" text="Money when the condition is met"/>
+        <text name="hw_pgs_ende_programm" text="Paid as the programme says"/>
+        <text name="hw_pgs_bek_waise" text="Loan machine without a programme: %s"/>
+        <text name="hw_pgs_tust_waise" text="Give it back, it does not belong to the farm"/>
+        <text name="hw_pgs_ende_waise" text="Once you give it back it is collected"/>
+        <text name="hw_pgs_frage_testen" text="Borrow %s for %s? The machine is at the dealer right away."/>
+        <text name="hw_pgs_frage_aufgabe" text="Borrow %s for %s? Task: %s. See the card for what happens at the end."/>
+        <text name="hw_pgs_frage_kultur" text="Join in growing %s? Choose the loan machine under farm planning."/>
+        <text name="hw_pgs_frage_geld" text="Accept the programme &quot;%s&quot;?"/>
+        <text name="hw_pgs_frage_beenden" text="End &quot;%s&quot;? There will be no more money from it."/>
+        <text name="hw_pgs_frage_kaufen" text="Buy %s for %s?"/>
+        <text name="hw_pgs_frage_kaufen_neu" text="Buy %s for %s? If you sell within the first 24 months, the discount is taken back from the profit."/>
+        <text name="hw_pgs_frage_geschenk" text="Keep %s? It costs nothing."/>
+        <text name="hw_pgs_frage_zurueck" text="Give back %s? It is collected right away."/>
+        <text name="hw_pgs_frage_zurueck_gebuehr" text="Give back %s? The task is still open, so a loan fee applies."/>
+        <text name="hw_pgs_frage_zurueck_aufgabe" text="Give back %s? There is no bonus then. It costs nothing."/>
+        <text name="hw_pgs_frage_waise" text="Give back %s? The machine is collected, this cannot be undone."/>
+        <text name="hw_pgs_msg_weg" text="This is out of date. Have another look at the Funding page."/>
+        <text name="hw_pgs_msg_nicht" text="This is not possible right now."/>
+        <text name="hw_pgs_verweis" text="Offers, running support and grants are now on the Funding page (own icon on the left)."/>
+        <text name="hw_pgs_ort_laeuft" text="Funding, Running"/>
+        <text name="hw_pgs_ort_zuschuss" text="Funding, Grants"/>
+        <text name="hw_pgs_rt1_bek" text="Money per hectare of meadow"/>
+        <text name="hw_pgs_rt1_tust" text="Leave the meadows standing in spring"/>
+        <text name="hw_pgs_rt1_bis" text="August"/>
+        <text name="hw_pgs_rt1_ende" text="Paid in July"/>
+        <text name="hw_pgs_rt2_bek" text="Money per hectare of grass"/>
+        <text name="hw_pgs_rt2_tust" text="Avoid wrapping bales"/>
+        <text name="hw_pgs_rt2_bis" text="One year"/>
+        <text name="hw_pgs_rt2_ende" text="Settled in harvest months"/>
+        <text name="hw_pgs_rt3_bek" text="Money per grazing animal"/>
+        <text name="hw_pgs_rt3_tust" text="Keep the animals on pasture"/>
+        <text name="hw_pgs_rt3_bis" text="One year"/>
+        <text name="hw_pgs_rt3_ende" text="Settled every month"/>
+        <text name="hw_pgs_rt4_bek" text="Money for natural fertiliser"/>
+        <text name="hw_pgs_rt4_tust" text="Fertilise mainly with slurry, manure or digestate"/>
+        <text name="hw_pgs_rt4_bis" text="One year"/>
+        <text name="hw_pgs_rt4_ende" text="Settled every month"/>
+        <text name="hw_pgs_rt5_bek" text="Money per hectare of a set crop"/>
+        <text name="hw_pgs_rt5_tust" text="Grow the set crop"/>
+        <text name="hw_pgs_rt5_bis" text="Into next year"/>
+        <text name="hw_pgs_rt5_ende" text="Paid in December"/>
+        <text name="hw_pgs_rt6_bek" text="Demo tractor to try"/>
+        <text name="hw_pgs_rt6_tust" text="Nothing, just try it"/>
+        <text name="hw_pgs_rt6_bis" text="A few months"/>
+        <text name="hw_pgs_rt6_ende" text="Buy at a discount or it is collected"/>
+        <text name="hw_pgs_rt7_bek" text="Money per hectare of cover crop"/>
+        <text name="hw_pgs_rt7_tust" text="Keep oilseed radish standing over winter"/>
+        <text name="hw_pgs_rt7_bis" text="April"/>
+        <text name="hw_pgs_rt7_ende" text="Paid in March"/>
+        <text name="hw_pgs_rt8_bek" text="Money for snow clearing"/>
+        <text name="hw_pgs_rt8_tust" text="Salt the roads and drive slowly"/>
+        <text name="hw_pgs_rt8_bis" text="While there is snow"/>
+        <text name="hw_pgs_rt8_ende" text="Paid per cleared section"/>
+        <text name="hw_pgs_rt9_bek" text="Demo machines to try"/>
+        <text name="hw_pgs_rt9_tust" text="Nothing, just try it"/>
+        <text name="hw_pgs_rt9_bis" text="A few months"/>
+        <text name="hw_pgs_rt9_ende" text="Buy at a discount or it is collected"/>
+        <text name="hw_pgs_rt10_bek" text="Money per hectare of fallow land"/>
+        <text name="hw_pgs_rt10_tust" text="Leave the field without a crop for nine months"/>
+        <text name="hw_pgs_rt10_bis" text="January"/>
+        <text name="hw_pgs_rt10_ende" text="Paid in December"/>
+    </texts>
+</l10n>

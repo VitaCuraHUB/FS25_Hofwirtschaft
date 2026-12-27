@@ -106,11 +106,11 @@ HW.vehicles.fireBought(1, fahrzeug("klein"), 3000)
 T.eq(#PG.hof(1).p8.kaeufe, 0, "unter 5.000 kein Anspruch")
 HW.vehicles.fireBought(1, fahrzeug("vx", "Traktor X"), 100000)
 T.eq(#PG.hof(1).p8.kaeufe, 1, "Kauf wird vorgemerkt"); T.ok(hat("hinweis:hw_pg_msg_p8_moeglich_bis"), "Hinweis: Zuschuss moeglich")
-local rows = HW.menu.collect(1)
+-- seit 1.6.0 steht der Antrag auf der Seite "Foerderung" (PG.p8Karten), nicht mehr auf "Mein Hof"
 local zeile = false
 local aktion = nil
-for _, sec in ipairs(rows) do if sec.modul == "pg" then for _, r in ipairs(sec.rows) do if r[1] == "Traktor X" then zeile = true; aktion = r.aktion; end end end end
-T.ok(zeile, "Menue zeigt den moeglichen Zuschuss"); T.eq(aktion, "p8_beantragen", "die Zeile traegt den Antrag als Aktion")
+for _, r in ipairs(PG.menueZuschuss(1)) do if r[1] == "Traktor X" then zeile = true; aktion = r.aktion end end
+T.ok(zeile, "der moegliche Zuschuss ist vorgemerkt"); T.eq(aktion, "p8_beantragen", "die Zeile traegt den Antrag als Aktion")
 T.eq(#HW.due.collect(1), 1, "B12: Antragsfrist steht in den Faelligkeiten")
 local ok = HW.modules.pg.onAction(1, "p8_beantragen", { uid = "unbekannt" }, false)
 T.ok(not ok, "unbekannte Maschine: kein Zuschuss")

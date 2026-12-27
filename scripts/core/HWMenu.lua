@@ -100,7 +100,7 @@ function U.collect(farmId)
             if #rows > 0 or #actions > 0 then     -- Abschnitte ohne Zeilen und ohne Aktionen reisen nicht mit
                 result[#result + 1] = { key = key, modul = def.modul, reiter = def.reiter, titel = serverValue(def.titel, farmId) or "",
                     rows = rows, actions = actions, beschreibung = serverValue(def.beschreibung, farmId), bild = def.bild,
-                    gruppe = def.gruppe, reihenfolge = def.reihenfolge, nurAdmin = def.nurAdmin == true or nil }
+                    gruppe = def.gruppe, reihenfolge = def.reihenfolge, nurAdmin = def.nurAdmin == true or nil, seite = def.seite }
             end
         end
     end
@@ -198,7 +198,7 @@ function U.monthText(monat)
 end
 
 local function istSchluessel(a)
-    return type(a) == "string" and (string.sub(a, 1, 3) == "hw_" or string.sub(a, 1, 9) == "fillType_")
+    return type(a) == "string" and (string.sub(a, 1, 3) == "hw_" or string.sub(a, 1, 3) == "rt_" or string.sub(a, 1, 9) == "fillType_")
 end
 
 -- Zelle zu Text (siehe Kopf)
@@ -461,6 +461,22 @@ local function sectionVisible(sec, tab, isAdmin)
     return sec.reiter == tab and (isAdmin or not sec.nurAdmin)
 end
 
+-- Seiten anderer Mods im Spielmenue: Knopf nur, wenn die Seite da ist
+local SEITEN = { { feld = "hwFoerderFrame", titel = "hw_pgs_btn_oeffnen" }, { feld = "akbBookFrame", titel = "hw_core_btn_auftragsbuch" },
+    { feld = "srBoardFrame", titel = "hw_core_btn_unserhof" } }
+
+-- nur = nur die Seite mit diesem Feld (Abschnitt mit seite = "...")
+function U.seitenKnoepfe(e, nur)
+    for _, s in ipairs(SEITEN) do
+        if (nur == nil or s.feld == nur) and g_inGameMenu ~= nil and g_inGameMenu[s.feld] ~= nil and g_inGameMenu.goToPage ~= nil then
+            e.actions[#e.actions + 1] = { titel = T(s.titel), lokal = function()
+                local ok, err = pcall(function() g_inGameMenu:goToPage(g_inGameMenu[s.feld]) end)
+                if not ok then HW.warnOnce("menu:seite:" .. s.feld, "Seite oeffnen: " .. tostring(err)) end
+            end }
+        end
+    end
+end
+
 local function sectionEntries(list, data, tab, isAdmin)
     for _, sec in ipairs(data.sections or {}) do
         if sectionVisible(sec, tab, isAdmin) then
@@ -501,6 +517,7 @@ local function sectionEntries(list, data, tab, isAdmin)
             for _, a in ipairs(sec.actions or {}) do
                 if isAdmin or not a.admin then addAction(e, T(a.titel), sec.modul, a) end
             end
+            if sec.seite ~= nil then U.seitenKnoepfe(e, sec.seite) end
             if #e.rows > 0 or #e.actions > 0 then list[#list + 1] = e end
             for _, own in ipairs(einzeln) do list[#list + 1] = own end
         end
@@ -596,19 +613,6 @@ local function naechsteSummen(data, jetzt)
     return ab, zu
 end
 
--- Seiten anderer Mods im Spielmenue: Knopf nur, wenn die Seite da ist
-local SEITEN = { { feld = "akbBookFrame", titel = "hw_core_btn_auftragsbuch" }, { feld = "srBoardFrame", titel = "hw_core_btn_unserhof" } }
-
-function U.seitenKnoepfe(e)
-    for _, s in ipairs(SEITEN) do
-        if g_inGameMenu ~= nil and g_inGameMenu[s.feld] ~= nil and g_inGameMenu.goToPage ~= nil then
-            e.actions[#e.actions + 1] = { titel = T(s.titel), lokal = function()
-                local ok, err = pcall(function() g_inGameMenu:goToPage(g_inGameMenu[s.feld]) end)
-                if not ok then HW.warnOnce("menu:seite:" .. s.feld, "Seite oeffnen: " .. tostring(err)) end
-            end }
-        end
-    end
-end
 
 -- "Was steht an?": reicht das Geld, dann je Monatswechsel ein Block mit Summe
 local function standEintrag(farmId, data, jetzt)

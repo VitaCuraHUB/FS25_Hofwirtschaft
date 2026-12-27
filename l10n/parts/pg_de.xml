@@ -114,7 +114,7 @@
         <text name="hw_pg_msg_abbruch_platz" text="Am Shop ist kein Platz für die Maschine. Fahrt dort Fahrzeuge weg und meldet euch dann noch einmal an. Es wurde nichts gebucht."/>
         <text name="hw_pg_msg_abbruch_fahrzeug" text="Die Maschine lässt sich gerade nicht liefern. Es wurde nichts gebucht und nichts abgestellt. Wähle ein anderes Angebot oder sag dem Admin Bescheid."/>
         <text name="hw_pg_msg_abbruch_laden" text="Die Maschine ist nicht angekommen, das Programm wurde beendet. Es wurde nichts gebucht. Wähle ein anderes Angebot."/>
-        <text name="hw_pg_msg_abbruch_kultur" text="Die Kultur des Jahres hat sich geändert, das Angebot ist veraltet. Sieh dir die Förderprogramme noch einmal an."/>
+        <text name="hw_pg_msg_abbruch_kultur" text="Die Kultur des Jahres hat sich geändert, das Angebot ist veraltet. Sieh auf der Seite Förderung noch einmal nach."/>
         <text name="hw_pg_msg_abbruch_limit_kultur" text="Du nimmst schon an der Kultur des Jahres teil. Pro Jahr geht nur eine."/>
         <text name="hw_pg_msg_angenommen" text="Die Leihmaschine %s steht für %s auf der Shop-Fläche bereit."/>
         <text name="hw_pg_msg_abholung" text="%s wird in einem Monat abgeholt, Kaufpreis bis dahin %s"/>
@@ -131,7 +131,7 @@
         <text name="hw_pg_msg_kauf_sperre" text="Dieser Kauf ist gesperrt (%s). Frag den Admin, ob die Maschine freigegeben werden kann."/>
         <text name="hw_pg_msg_gekauft" text="%s gehört jetzt dir. Gekauft für %s."/>
         <text name="hw_pg_msg_geschenkt" text="%s ist ein Geschenk des Händlers – danke für die Mühe in der Ernte!"/>
-        <text name="hw_pg_msg_kultur_des_jahres" text="Kultur des Jahres: %s. Mitmachen bei den Förderprogrammen, Leihmaschine wählen im Hofmanagement."/>
+        <text name="hw_pg_msg_kultur_des_jahres" text="Kultur des Jahres: %s. Mitmachen auf der Seite Förderung, Leihmaschine wählen im Hofmanagement."/>
         <text name="hw_pg_msg_kultur_angenommen" text="Du nimmst an der Kultur des Jahres teil: %s. Gezählt wird im Dezember."/>
         <text name="hw_pg_msg_kultur_flaeche" text="Du nimmst an der Kultur des Jahres teil: %s. Auf eigenem Land sind %s ha angebaute Fläche nötig, bisher %s ha. Gezählt wird im Dezember."/>
         <text name="hw_pg_msg_kultur_ohne_maschine" text="Für diese Kultur gibt es gerade keine Leihmaschine. Du nimmst ohne Maschine teil (volle Prämie je Hektar)."/>
@@ -143,8 +143,8 @@
         <text name="hw_pg_msg_tierwohl_ok" text="Tierwohl-Prämie (gute Monate: %s): %s"/>
         <text name="hw_pg_msg_tierwohl_nichts" text="Tierwohl-Prämie: In diesem Jahr kein einziger Monat ohne Mangel. Achte auf Stroh, Futter und Platz."/>
         <text name="hw_pg_msg_diesel_ok" text="Agrardiesel: Bei %s Dieselkosten gibt es %s zurück."/>
-        <text name="hw_pg_msg_p8_moeglich" text="%s gekauft: Zuschuss von %s möglich (Mein Hof, Maschinen-Zuschuss)."/>
-        <text name="hw_pg_msg_p8_moeglich_bis" text="%s gekauft: Zuschuss von %s möglich, Antrag bis Ende %s (Mein Hof). Nur ein Maschinen-Zuschuss im Jahr, nehmt den größten."/>
+        <text name="hw_pg_msg_p8_moeglich" text="%s gekauft: Zuschuss von %s möglich (Förderung, Zuschüsse)."/>
+        <text name="hw_pg_msg_p8_moeglich_bis" text="%s gekauft: Zuschuss von %s möglich, Antrag bis Ende %s (Förderung, Zuschüsse). Nur ein Maschinen-Zuschuss im Jahr, nehmt den größten."/>
         <text name="hw_pg_msg_p8_aus" text="Der Maschinen-Zuschuss ist gerade abgeschaltet."/>
         <text name="hw_pg_msg_p8_jahr" text="In diesem Jahr hast du schon einen Maschinen-Zuschuss bekommen. Nächstes Jahr wieder."/>
         <text name="hw_pg_msg_p8_unbekannt" text="Für diese Maschine gibt es keinen Zuschuss-Antrag. Gilt nur für gekaufte Maschinen, nicht für Leihmaschinen."/>

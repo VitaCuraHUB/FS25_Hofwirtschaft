@@ -148,6 +148,10 @@ function A.onStartMission()
     end
     HW.console.register()
     HWMenuFrame.install()
+    if HWFoerder ~= nil then        -- ausgeschaltetes Modul: die Seite blendet sich selbst aus
+        HWFoerder.install()       -- Seite "Foerderung" (nur Spieler-PC)
+        PGRT.install()            -- erst danach Red Tapes Unterseiten ausblenden
+    end
     HW.offen.install()
     HW.shop.install()
     HW.vehicles.installSellConfirm()

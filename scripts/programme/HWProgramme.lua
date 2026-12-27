@@ -4,6 +4,8 @@
 --   PGLeihe.lua     Leihmaschinen aus dem Haendlerbestand (nur Server)
 --   PGLogik.lua     Laufzeit: Annahme, Monatslauf, Kauf, P3/P4/P8/P9/P11
 --   PGProgramme.lua Katalog der Programme und ihre RedTape-Eintraege
+--   PGKarten.lua    Karten und Aktionen der Seite "Foerderung" (Server)
+--   PGSeite.lua     die Seite (Spieler-PC), PGRedTape.lua blendet Red Tapes Unterseiten aus
 -- Regeln: MODULE-ANLEITUNG.md. Alles hier ist im Spiel UNGETESTET.
 -- Nur ASCII (Umlaute stehen in l10n/parts/pg_*.xml).
 
@@ -14,6 +16,9 @@ HW.include("pg", "PGLogik.lua")
 HW.include("pg", "PGAufgaben.lua")
 HW.include("pg", "PGLeihbuch.lua")
 HW.include("pg", "PGProgramme.lua")
+HW.include("pg", "PGKarten.lua")          -- Karten der Seite "Foerderung" (Server)
+HW.include("pg", "PGRedTape.lua")         -- Red Tapes Unterseiten ausblenden (Spieler-PC)
+HW.include("pg", "PGSeite.lua")           -- die Seite "Foerderung" (Spieler-PC)
 
 PG = PG or {}
 
@@ -29,35 +34,8 @@ local function hofIds()
     return ids
 end
 
--- Zellen: Textschluessel, Zahlen und { geld = }, { key = } - fertige Saetze gibt es hier nicht (Vertrag v2, Abschnitt 8)
-function PG.menueZeilen(farmId)
-    local rows = {}
-    for _, a in ipairs(PG.aktive(farmId)) do
-        local sch, prog = a.scheme, a.prog
-        local ende = tonumber(sch.props.endMonth)
-        local info = ""
-        if ende ~= nil then info = { key = "hw_pg_menu_bis", PG.monate(math.max(0, ende - HW.month())) } end
-        local status = sch.props.titel or sch.props.titelKultur or ""
-        local farbe = nil
-        if PG.istAufgabe(sch) then
-            local ist, soll = PG.aufgabeStand(sch)
-            status = { key = "hw_pgl_menu_stand", status, PGR.komma(ist), PGR.zahl(soll) }
-            farbe = PG.aufgabeGeschafft(sch) and "gut" or "warnung"
-        elseif prog.art == "auflage" then
-            local run = PG.s.run[sch.id]
-            local ist, soll = run ~= nil and run.stunden or 0, PG.p2Soll(sch, tonumber(sch.props.monate) or 1)
-            status = { key = "hw_pg_menu_stand", status, PG.standZelle(ist, soll) }
-            farbe = ist + 1e-9 >= soll and "gut" or "warnung"
-        end
-        rows[#rows + 1] = { PG.textSchluessel(prog, "name"), status, info, farbe = farbe }
-    end
-    for _, h in ipairs(PG.hof(farmId).p8.halt) do
-        local rueck = PGR.p8Rueckzahlung(h.zuschuss, PG.p8Halt(h), HW.month() - (h.von or HW.month()))
-        rows[#rows + 1] = { "hw_pg_menu_halt", h.name, { key = "hw_pg_menu_halt_info", PG.monate(math.max(0, h.bis - HW.month())), { geld = rueck } } }
-    end
-    if #rows == 0 then rows[1] = { "hw_pg_menu_leer" } end
-    return rows
-end
+-- menueKultur und menueZuschuss sind seit 1.6.0 nicht mehr im Menue angemeldet (Seite "Foerderung": PGKarten.lua);
+-- sie bleiben als Datenquelle mit ihren Tests.
 
 -- Kultur des Jahres: Frucht, Stand des Hofs, wie man mitmacht
 function PG.menueKultur(farmId)
@@ -139,7 +117,7 @@ function PG.offenAuflage(sch, prog, run, ende)
     local text = { key = "hw_pg_offen_auflage", sch.props.titel or "", PGR.komma(rest) }
     if rest < 1 - 1e-9 then text = { key = "hw_pg_offen_auflage_min", sch.props.titel or "", tostring(math.ceil(rest * 60 - 1e-6)) } end
     return { bis = ende - 1, text = text,
-        folge = "hw_pg_offen_auflage_folge", ort = "hw_core_offen_ort_hof" }
+        folge = "hw_pg_offen_auflage_folge", ort = "hw_pgs_ort_laeuft" }
 end
 
 function PG.faelligkeiten(farmId)
@@ -167,19 +145,21 @@ function PG.faelligkeiten(farmId)
         if frei and PGR.p8AntragOffen(k.monat, HW.month(), PG.p8Frist(k)) and not PG.p8Weg(farmId, k.uid) then
             local z = PG.p8Betrag(k)
             offen = { bis = bis, art = "zuschuss", betrag = z, text = { key = "hw_pg_offen_zuschuss", k.name, { geld = z } },
-                folge = "hw_pg_offen_zuschuss_folge", ort = "hw_core_offen_ort_hof" }
+                folge = "hw_pg_offen_zuschuss_folge", ort = "hw_pgs_ort_zuschuss" }
         end
         rows[#rows + 1] = { monat = bis, text = { key = "hw_pg_due_p8_antrag", k.name }, betrag = 0, offen = offen }
     end
     return rows
 end
 
--- drei Eintraege unter "Foerderprogramme" (leere Seiten sagen in einem Satz, was zu tun ist)
+-- ein kurzer Verweis auf "Mein Hof"; alles Weitere steht auf der Seite "Foerderung"
+function PG.menueVerweis()
+    return { { "hw_pgs_verweis" } }
+end
+
 function PG.menueAnmelden()
-    HW.menu.registerSection("pg", { key = "pg:laufend", reiter = "hof", titel = "hw_pg_menu_titel", rows = PG.menueZeilen, reihenfolge = 10 })
-    HW.menu.registerSection("pg", { key = "pg:kultur", reiter = "hof", titel = "hw_pg_menu_kultur", rows = PG.menueKultur, reihenfolge = 20 })
-    HW.menu.registerSection("pg", { key = "pg:zuschuss", reiter = "hof", titel = "hw_pg_p8_zuschuss_name", rows = PG.menueZuschuss,
-        beschreibung = zuschussText, reihenfolge = 30 })
+    HW.menu.registerSection("pg", { key = "pg:foerderung", reiter = "hof", titel = "hw_pgs_titel", rows = PG.menueVerweis,
+        seite = "hwFoerderFrame", reihenfolge = 10 })
 end
 
 -- ------------------------------------------------------------------ Praemien-Deckel fuer RedTapes eigene Auszahlungen
@@ -244,8 +224,14 @@ local function onRegister(ctx)
     HW.log("pg", string.format("%d Programme registriert (%s)", n, HW.isServer() and "Server" or "Client"))
     if not PG.angemeldet then
         PG.angemeldet = true
-        HW.vehicles.onBought(function(farmId, vehicle, preis) PG.p8Gekauft(farmId, vehicle, preis) end)
-        HW.vehicles.onSold(function(farmId, vehicle, erloes) PG.p8Verkauft(farmId, vehicle, erloes) end)
+        HW.vehicles.onBought(function(farmId, vehicle, preis)
+            PG.p8Gekauft(farmId, vehicle, preis)
+            PG.senden(farmId)
+        end)
+        HW.vehicles.onSold(function(farmId, vehicle, erloes)
+            PG.p8Verkauft(farmId, vehicle, erloes)
+            PG.senden(farmId)
+        end)
         PG.bankHaken()
         HW.due.add("pg", PG.faelligkeiten)
     end
@@ -372,6 +358,13 @@ local function reconcile(ctx)
     end
 end
 
+-- S: Zustand eines Hofs (mit den Karten) neu senden; unveraendert wird nichts gesendet
+function PG.senden(farmId)
+    if HW.isServer() and farmId ~= nil and HW.vehicles.isRealFarm(farmId) and HW.state() == "normal" then
+        HW.net.setState("pg", farmId)
+    end
+end
+
 local function encodeState(farmId)
     local p3 = PG.s.p3
     local t = { kultur = p3.cur or "", jahr = p3.jahr or 0 }
@@ -388,6 +381,15 @@ local function encodeState(farmId)
         end
     end
     PG.zustandSchreiben(t, farmId)
+    if farmId ~= 0 then
+        local ok, karten = pcall(PG.karten, farmId)
+        if ok then
+            t.karten = karten
+        else
+            HW.warnOnce("pgs:karten", "Foerderkarten: " .. tostring(karten))
+            t.karten = {}
+        end
+    end
     return HW.codec.encode(t)
 end
 
@@ -395,13 +397,25 @@ local function applyState(farmId, text)
     PG.client = PG.client or {}
     PG.client[farmId] = HW.codec.decode(text)
     PG.zustandLesen(PG.client[farmId], farmId)
+    HWFoerder.onKarten(farmId)
 end
 
 local function onAction(farmId, name, args, isAdmin, connection)
     args = args or {}
-    if name == "p8_beantragen" then
-        local ok, grund = PG.p8Antrag(farmId, args.uid or (args.id ~= nil and (string.gsub(tostring(args.id), "^p8:", ""))) or args[1], connection)
+    if name == "oeffnen" then           -- die Seite "Foerderung" ist offen: Stand frisch rechnen
+        PG.senden(farmId)
+        return true
+    elseif name == "annehmen" or name == "kaufen" or name == "zurueckgeben" then
+        local ok = PG.seitenAktion(farmId, name, args.id, connection)
+        PG.senden(farmId)
+        HW.menu.push(farmId)
+        return ok
+    elseif name == "p8_beantragen" then
+        -- die Karte heisst "p8:<uid>"; p8Antrag prueft Hof, Frist und Besitz selbst
+        local uid = args.id ~= nil and string.match(tostring(args.id), "^p8:(.+)$") or args.uid or args[1]
+        local ok, grund = PG.p8Antrag(farmId, uid, connection)
         if not ok then PG.antwort(connection, farmId, grund or "hw_pg_msg_p8_unbekannt") end
+        PG.senden(farmId)
         HW.menu.push(farmId)
         return ok
     elseif name == "test" and isAdmin then

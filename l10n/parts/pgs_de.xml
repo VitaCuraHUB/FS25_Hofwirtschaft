@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!-- Seite "Foerderung" (Modul Programme, Vorsatz hw_pgs_). -->
+<l10n>
+    <texts>
+        <text name="hw_pgs_titel" text="Förderung"/>
+        <text name="hw_pgs_tab_angebot" text="Angebote"/>
+        <text name="hw_pgs_tab_laeuft" text="Läuft"/>
+        <text name="hw_pgs_tab_zuschuss" text="Zuschüsse"/>
+        <text name="hw_pgs_l_bekommst" text="Du bekommst"/>
+        <text name="hw_pgs_l_tust" text="Du tust"/>
+        <text name="hw_pgs_l_bis" text="Bis"/>
+        <text name="hw_pgs_l_ende" text="Am Ende"/>
+        <text name="hw_pgs_revier_feld" text="Feld"/>
+        <text name="hw_pgs_revier_tiere" text="Tiere"/>
+        <text name="hw_pgs_wort_testen" text="Testen"/>
+        <text name="hw_pgs_wort_aufgabe" text="Aufgabe"/>
+        <text name="hw_pgs_wort_geld" text="Geld"/>
+        <text name="hw_pgs_wort_gebaeude" text="Gebäude"/>
+        <text name="hw_pgs_wort_maschine" text="Maschine"/>
+        <text name="hw_pgs_wort_geschafft" text="Geschafft"/>
+        <text name="hw_pgs_wort_endet" text="Endet bald"/>
+        <text name="hw_pgs_wort_waise" text="Zurückgeben"/>
+        <text name="hw_pgs_wort_zugesagt" text="Zugesagt"/>
+        <text name="hw_pgs_wort_gezahlt" text="Gezahlt"/>
+        <text name="hw_pgs_leer_hof" text="Ohne Hof gibt es keine Förderung. Tritt erst einem Hof bei."/>
+        <text name="hw_pgs_leer_laedt" text="Einen Moment, die Förderungen werden geladen."/>
+        <text name="hw_pgs_leer_angebot" text="Gerade gibt es kein Angebot. Schaut im nächsten Monat wieder herein."/>
+        <text name="hw_pgs_leer_laeuft" text="Bei euch läuft gerade nichts. Unter Angebote findet ihr Neues."/>
+        <text name="hw_pgs_leer_zuschuss" text="Noch kein Zuschuss. Baut oder kauft etwas Größeres, dann steht es hier."/>
+        <text name="hw_pgs_btn_annehmen" text="Annehmen"/>
+        <text name="hw_pgs_btn_kaufen" text="Kaufen"/>
+        <text name="hw_pgs_btn_zurueck" text="Zurückgeben"/>
+        <text name="hw_pgs_btn_beenden" text="Beenden"/>
+        <text name="hw_pgs_btn_oeffnen" text="Förderung öffnen"/>
+        <text name="hw_pgs_von_haendler" text="Landmaschinenhändler"/>
+        <text name="hw_pgs_von_hersteller" text="Hersteller %s"/>
+        <text name="hw_pgs_von_ring" text="Maschinenring"/>
+        <text name="hw_pgs_von_amt" text="Landwirtschaftsamt"/>
+        <text name="hw_pgs_von_zoll" text="Zollamt"/>
+        <text name="hw_pgs_von_gemeinde" text="Gemeinde"/>
+        <text name="hw_pgs_geraet" text="Gerät"/>
+        <text name="hw_pgs_titel_unbekannt" text="Förderprogramm"/>
+        <text name="hw_pgs_zahl_1" text="%.1f"/>
+        <text name="hw_pgs_tust_nichts" text="Nichts, einfach ausprobieren"/>
+        <text name="hw_pgs_tust_siehe" text="Siehe Bedingungen des Programms"/>
+        <text name="hw_pgs_tust_ha" text="Mit genau diesem Gerät %s ha bearbeiten"/>
+        <text name="hw_pgs_tust_stunden" text="Das Gerät %s Stunden laufen lassen"/>
+        <text name="hw_pgs_tust_menge" text="Mit genau diesem Gerät %s %s schaffen"/>
+        <text name="hw_pgs_balken_ha" text="%s von %s ha"/>
+        <text name="hw_pgs_balken_stunden" text="%s von %s Stunden"/>
+        <text name="hw_pgs_balken_menge" text="%s von %s %s"/>
+        <text name="hw_pgs_bek_leih" text="Leihgerät sofort: %s"/>
+        <text name="hw_pgs_bis_volle" text="%s, der angebrochene Monat zählt nicht mit"/>
+        <text name="hw_pgs_bis_annahme" text="%s ab der Annahme"/>
+        <text name="hw_pgs_bis_abholung" text="Anfang %s, dann wird abgeholt"/>
+        <text name="hw_pgs_bis_dauer" text="Läuft, bis ihr es beendet oder die Zeit um ist"/>
+        <text name="hw_pgs_bis_jederzeit" text="Jederzeit"/>
+        <text name="hw_pgs_ende_testen" text="Kaufen für %s oder es wird abgeholt"/>
+        <text name="hw_pgs_ende_testen_ohne" text="Kaufen mit Nachlass oder es wird abgeholt"/>
+        <text name="hw_pgs_ende_aufgabe" text="Geschafft: Prämie und günstiger kaufen. Sonst kaufen oder abholen"/>
+        <text name="hw_pgs_ende_aufgabe_geld" text="Geschafft: %s Prämie und günstiger kaufen. Sonst kaufen oder abholen"/>
+        <text name="hw_pgs_ende_aufgabe_alt" text="Geschafft: %s %% Nachlass beim Kauf. Sonst Leihgebühr"/>
+        <text name="hw_pgs_ende_offen" text="Kaufen für %s oder abholen lassen. Nicht geschafft kostet nichts"/>
+        <text name="hw_pgs_ende_offen_alt" text="Kaufen für %s. Auflage offen: dann fällt eine Leihgebühr an"/>
+        <text name="hw_pgs_ende_geschafft" text="Geschafft! Jetzt günstiger kaufen für %s"/>
+        <text name="hw_pgs_ende_geschenk" text="Geschafft! Die Maschine ist geschenkt"/>
+        <text name="hw_pgs_bek_kultur" text="Geld je Hektar für die Kultur des Jahres"/>
+        <text name="hw_pgs_bek_kultur_masch" text="Geld je Hektar und zur Ernte die Maschine: %s"/>
+        <text name="hw_pgs_bek_kultur_wartet" text="Die Maschine kommt zur Ernte: %s"/>
+        <text name="hw_pgs_tust_kultur" text="Mindestens %s ha %s anbauen"/>
+        <text name="hw_pgs_bis_kultur" text="Anbau zählt für dieses Jahr"/>
+        <text name="hw_pgs_ende_kultur" text="Auszahlung im Dezember. Nicht geschafft kostet nichts"/>
+        <text name="hw_pgs_ende_kultur_masch" text="Geld im Dezember, danach Maschine günstiger kaufen"/>
+        <text name="hw_pgs_bek_blueh" text="Geld je Hektar, bis zu %s ha"/>
+        <text name="hw_pgs_tust_blueh" text="Ganze Felder mit Gras, Mai bis August nicht mähen"/>
+        <text name="hw_pgs_bis_blueh" text="September"/>
+        <text name="hw_pgs_ende_blueh" text="Auszahlung im September. Nicht geschafft kostet nichts"/>
+        <text name="hw_pgs_bek_tierwohl" text="Geld je Tier für jeden guten Monat"/>
+        <text name="hw_pgs_tust_tierwohl" text="Die Tiere immer gut versorgen"/>
+        <text name="hw_pgs_ende_dezember" text="Abrechnung im Dezember"/>
+        <text name="hw_pgs_bek_diesel" text="Ein Teil der Tankkosten zurück"/>
+        <text name="hw_pgs_tust_diesel" text="Tanken wie gewohnt"/>
+        <text name="hw_pgs_bek_geld" text="Geld, wenn die Bedingung erfüllt ist"/>
+        <text name="hw_pgs_ende_programm" text="Auszahlung nach dem Programm"/>
+        <text name="hw_pgs_bek_waise" text="Leihgerät ohne Programm: %s"/>
+        <text name="hw_pgs_tust_waise" text="Gebt es zurück, es gehört nicht zum Hof"/>
+        <text name="hw_pgs_ende_waise" text="Nach dem Zurückgeben wird es abgeholt"/>
+        <text name="hw_pgs_frage_testen" text="%s für %s ausleihen? Das Gerät steht sofort am Händler."/>
+        <text name="hw_pgs_frage_aufgabe" text="%s für %s ausleihen? Aufgabe: %s. Was am Ende passiert, steht auf der Karte."/>
+        <text name="hw_pgs_frage_kultur" text="Beim Anbau von %s mitmachen? Die Leihmaschine wählt ihr im Hofmanagement."/>
+        <text name="hw_pgs_frage_geld" text="Programm „%s“ annehmen?"/>
+        <text name="hw_pgs_frage_beenden" text="„%s“ beenden? Dafür gibt es dann kein Geld mehr."/>
+        <text name="hw_pgs_frage_kaufen" text="%s für %s kaufen?"/>
+        <text name="hw_pgs_frage_kaufen_neu" text="%s für %s kaufen? Wer in den ersten 24 Monaten verkauft, zahlt den Nachlass aus dem Gewinn zurück."/>
+        <text name="hw_pgs_frage_geschenk" text="%s behalten? Sie kostet nichts."/>
+        <text name="hw_pgs_frage_zurueck" text="%s zurückgeben? Es wird sofort abgeholt."/>
+        <text name="hw_pgs_frage_zurueck_gebuehr" text="%s zurückgeben? Die Auflage ist noch offen, dafür wird eine Leihgebühr fällig."/>
+        <text name="hw_pgs_frage_zurueck_aufgabe" text="%s zurückgeben? Dann gibt es keine Prämie. Kosten entstehen nicht."/>
+        <text name="hw_pgs_frage_waise" text="%s zurückgeben? Das Gerät wird abgeholt, das lässt sich nicht rückgängig machen."/>
+        <text name="hw_pgs_msg_weg" text="Das ist nicht mehr aktuell. Schaut auf der Seite Förderung noch einmal nach."/>
+        <text name="hw_pgs_msg_nicht" text="Das geht gerade nicht."/>
+        <text name="hw_pgs_verweis" text="Angebote, laufende Förderungen und Zuschüsse stehen jetzt auf der Seite Förderung (eigenes Symbol links)."/>
+        <text name="hw_pgs_ort_laeuft" text="Förderung, Läuft"/>
+        <text name="hw_pgs_ort_zuschuss" text="Förderung, Zuschüsse"/>
+        <text name="hw_pgs_rt1_bek" text="Geld je Hektar Wiese"/>
+        <text name="hw_pgs_rt1_tust" text="Die Wiesen im Frühjahr stehen lassen"/>
+        <text name="hw_pgs_rt1_bis" text="August"/>
+        <text name="hw_pgs_rt1_ende" text="Auszahlung im Juli"/>
+        <text name="hw_pgs_rt2_bek" text="Geld je Hektar Gras"/>
+        <text name="hw_pgs_rt2_tust" text="Möglichst keine Ballen wickeln"/>
+        <text name="hw_pgs_rt2_bis" text="Ein Jahr"/>
+        <text name="hw_pgs_rt2_ende" text="Abrechnung in den Erntemonaten"/>
+        <text name="hw_pgs_rt3_bek" text="Geld je Tier auf der Weide"/>
+        <text name="hw_pgs_rt3_tust" text="Die Tiere auf der Weide halten"/>
+        <text name="hw_pgs_rt3_bis" text="Ein Jahr"/>
+        <text name="hw_pgs_rt3_ende" text="Abrechnung jeden Monat"/>
+        <text name="hw_pgs_rt4_bek" text="Geld für Naturdünger"/>
+        <text name="hw_pgs_rt4_tust" text="Überwiegend mit Gülle, Mist oder Gärrest düngen"/>
+        <text name="hw_pgs_rt4_bis" text="Ein Jahr"/>
+        <text name="hw_pgs_rt4_ende" text="Abrechnung jeden Monat"/>
+        <text name="hw_pgs_rt5_bek" text="Geld je Hektar einer bestimmten Frucht"/>
+        <text name="hw_pgs_rt5_tust" text="Die vorgegebene Frucht anbauen"/>
+        <text name="hw_pgs_rt5_bis" text="Ins nächste Jahr"/>
+        <text name="hw_pgs_rt5_ende" text="Auszahlung im Dezember"/>
+        <text name="hw_pgs_rt6_bek" text="Vorführschlepper zum Ausprobieren"/>
+        <text name="hw_pgs_rt6_tust" text="Nichts, einfach ausprobieren"/>
+        <text name="hw_pgs_rt6_bis" text="Ein paar Monate"/>
+        <text name="hw_pgs_rt6_ende" text="Kaufen mit Nachlass oder Abholung"/>
+        <text name="hw_pgs_rt7_bek" text="Geld je Hektar Zwischenfrucht"/>
+        <text name="hw_pgs_rt7_tust" text="Ölrettich über den Winter stehen lassen"/>
+        <text name="hw_pgs_rt7_bis" text="April"/>
+        <text name="hw_pgs_rt7_ende" text="Auszahlung im März"/>
+        <text name="hw_pgs_rt8_bek" text="Geld für den Winterdienst"/>
+        <text name="hw_pgs_rt8_tust" text="Straßen streuen und langsam fahren"/>
+        <text name="hw_pgs_rt8_bis" text="Solange Schnee liegt"/>
+        <text name="hw_pgs_rt8_ende" text="Bezahlt je geräumtem Abschnitt"/>
+        <text name="hw_pgs_rt9_bek" text="Vorführgeräte zum Ausprobieren"/>
+        <text name="hw_pgs_rt9_tust" text="Nichts, einfach ausprobieren"/>
+        <text name="hw_pgs_rt9_bis" text="Ein paar Monate"/>
+        <text name="hw_pgs_rt9_ende" text="Kaufen mit Nachlass oder Abholung"/>
+        <text name="hw_pgs_rt10_bek" text="Geld je Hektar Stilllegung"/>
+        <text name="hw_pgs_rt10_tust" text="Das Feld neun Monate ohne Frucht lassen"/>
+        <text name="hw_pgs_rt10_bis" text="Januar"/>
+        <text name="hw_pgs_rt10_ende" text="Auszahlung im Dezember"/>
+    </texts>
+</l10n>
