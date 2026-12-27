@@ -142,5 +142,28 @@
         <text name="hw_pgs_rt10_tust" text="Leave the field without a crop for nine months"/>
         <text name="hw_pgs_rt10_bis" text="January"/>
         <text name="hw_pgs_rt10_ende" text="Paid in December"/>
+        <text name="hw_pgs_titel_kultur" text="Crop of the year: %s"/>
+        <text name="hw_pgs_balken_monate" text="%s of %s months good"/>
+        <text name="hw_pgs_bek_kultur_ohne_wahl" text="Money per hectare, without machine (chosen in farm management)"/>
+        <text name="hw_pgs_bek_kultur_da" text="Loan machine %s and %s per ha in December"/>
+        <text name="hw_pgs_ende_laedt" text="The machine is being delivered"/>
+        <text name="hw_pgs_ende_geschafft_praemie" text="Done! %s bonus at the end. Buy for %s"/>
+        <text name="hw_pgs_ende_offen_praemie" text="Now %s. Done: %s bonus, then buy for %s. Otherwise return free"/>
+        <text name="hw_pgs_ende_kultur_offen_masch" text="Now %s. Done: bonus and buy for %s. Otherwise it costs nothing"/>
+        <text name="hw_pgs_ende_kultur_offen_alt" text="Buy for %s. Buying before December loses the bonus"/>
+        <text name="hw_pgs_ende_kultur_geschafft_masch" text="Bonus in December: %s. Buy the machine for %s"/>
+        <text name="hw_pgs_ende_kultur_bezahlt_masch" text="Bonus paid: %s. Buy the machine for %s or it is collected"/>
+        <text name="hw_pgs_ende_kultur_nichts_masch" text="No bonus this year. Buy for %s or it is collected"/>
+        <text name="hw_pgs_ende_kultur_stand" text="Bonus in December, as of now: %s"/>
+        <text name="hw_pgs_ende_kultur_gezahlt" text="Paid: %s"/>
+        <text name="hw_pgs_ende_kultur_verfehlt" text="Not done, it costs nothing"/>
+        <text name="hw_pgs_ende_kultur_deckel" text="Done, but this year's bonus limit was reached"/>
+        <text name="hw_pgs_ende_diesel" text="Refund in December, fuel so far %s, of which back %s"/>
+        <text name="hw_pgs_frage_kaufen_offen" text="Buy %s now for %s? After the task it costs %s and you get a %s bonus. Buying now gives up both. Selling within 24 months pays the discount back from the profit."/>
+        <text name="hw_pgs_frage_kaufen_kultur" text="Buy %s for %s? You stay in the programme, the bonus stays. Selling within 24 months pays the discount back from the profit."/>
+        <text name="hw_pgs_frage_kaufen_kultur_offen" text="Buy %s now for %s? From %s ha grown it costs only %s. You stay in the programme, the bonus stays. Selling within 24 months pays the discount back from the profit."/>
+        <text name="hw_pgs_frage_kaufen_kultur_alt" text="Buy %s for %s? This ends the programme, the December bonus is lost."/>
+        <text name="hw_pgs_frage_zurueck_kultur" text="Give back %s? You stay in the programme, the bonus stays."/>
+        <text name="hw_pgs_frage_zurueck_rt" text="Give back %s? This also ends the programme “%s”."/>
     </texts>
 </l10n>

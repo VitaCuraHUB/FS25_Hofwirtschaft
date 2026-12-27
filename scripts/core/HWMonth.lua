@@ -91,6 +91,7 @@ function R.finish(kind, monat)
         if HW.state() == "normal" then
             HW.settings.markIntro(monat)
             HW.money.flushSammel()
+            HW.each("onMonthEnd")            -- alle Module sind durch: wer Anzeigen hat, sendet sie neu
             HW.net.setState("core", 0)
             for _, farmId in ipairs(HW.net.connectedFarms()) do HW.menu.push(farmId) end
         end

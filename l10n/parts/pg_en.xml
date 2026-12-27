@@ -112,7 +112,7 @@
         <text name="hw_pg_msg_abbruch_gruppe" text="You are already testing a machine of this kind (%s). Return it or buy it, then you can take the next one."/>
         <text name="hw_pg_msg_abbruch_zahl" text="You are already testing %s machines, that is the limit. Return one or buy it, then you can take the next one."/>
         <text name="hw_pg_msg_abbruch_platz" text="There is no space for the machine at the shop. Move vehicles away and sign up again. Nothing was booked."/>
-        <text name="hw_pg_msg_abbruch_fahrzeug" text="The machine cannot be delivered right now. Nothing was booked and nothing parked. Choose another offer or tell the admin."/>
+        <text name="hw_pg_msg_abbruch_fahrzeug" text="The machine cannot be delivered right now. Nothing was booked and nothing parked. Choose another offer or try again later."/>
         <text name="hw_pg_msg_abbruch_laden" text="The machine did not arrive and the programme was ended. Nothing was booked. Choose another offer."/>
         <text name="hw_pg_msg_abbruch_kultur" text="The crop of the year has changed, the offer is outdated. Have another look at the Funding page."/>
         <text name="hw_pg_msg_abbruch_limit_kultur" text="You already take part in the crop of the year. Only one per year."/>
@@ -125,10 +125,10 @@
         <text name="hw_pg_msg_abgeholt" text="%s was collected by the dealer."/>
         <text name="hw_pg_msg_leihe_weg" text="The loan machine %s is no longer there, so you pay no fee."/>
         <text name="hw_pg_msg_kauf_keine_maschine" text="The loan machine has not been delivered yet. Wait with buying until it is at the shop."/>
-        <text name="hw_pg_msg_kauf_nicht_moeglich" text="Purchase is not possible at the moment. Nothing was booked. Tell the admin."/>
-        <text name="hw_pg_msg_kauf_abgelehnt" text="The purchase did not go through (price %s). Nothing was booked. Try again or tell the admin."/>
+        <text name="hw_pg_msg_kauf_nicht_moeglich" text="Purchase is not possible at the moment. Nothing was booked. Try again later."/>
+        <text name="hw_pg_msg_kauf_abgelehnt" text="The purchase did not go through (price %s). Nothing was booked. Try again."/>
         <text name="hw_pg_msg_kauf_geld" text="The account lacks money for the purchase (%s). Sell goods or take a loan and buy again - the machine stays until the end of the test."/>
-        <text name="hw_pg_msg_kauf_sperre" text="This purchase is blocked (%s). Ask the admin whether the machine can be released."/>
+        <text name="hw_pg_msg_kauf_sperre" text="This purchase is blocked (%s). The server rules do not allow this machine."/>
         <text name="hw_pg_msg_gekauft" text="%s is yours now. Bought for %s."/>
         <text name="hw_pg_msg_geschenkt" text="%s is a gift from the dealer - thanks for the harvest effort!"/>
         <text name="hw_pg_msg_kultur_des_jahres" text="Crop of the year: %s. Join on the Funding page, choose a loan machine in farm management."/>
@@ -200,7 +200,7 @@
         <text name="hw_pg_msg_abbruch_kultur_kurz" text="Offer outdated, check the programmes again."/>
         <text name="hw_pg_msg_kauf_abgelehnt_kurz" text="Purchase failed (%s), nothing charged."/>
         <text name="hw_pg_msg_kauf_geld_kurz" text="Not enough money for the purchase (%s)."/>
-        <text name="hw_pg_msg_kauf_sperre_kurz" text="Purchase blocked (%s). Ask the admin."/>
+        <text name="hw_pg_msg_kauf_sperre_kurz" text="Purchase blocked (%s)."/>
         <text name="hw_pg_msg_kultur_des_jahres_kurz" text="Crop of the year: %s. Join now."/>
         <text name="hw_pg_msg_kultur_angenommen_kurz" text="Crop of the year accepted: %s."/>
         <text name="hw_pg_msg_kultur_flaeche_kurz" text="Crop %s: need %s ha planted, so far %s ha."/>

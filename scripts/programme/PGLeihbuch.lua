@@ -737,6 +737,12 @@ function PG.leihen(farmId)
             elseif prog ~= nil and prog.art == "auflage" then
                 e.ist, e.ziel = run ~= nil and run.stunden or 0, PG.p2Soll(scheme, tonumber(scheme.props.monate) or 1)
                 e.einheit, e.geschafft = "h", e.ist + 1e-9 >= e.ziel
+            elseif prog ~= nil and prog.art == "kultur" then
+                local ha = run ~= nil and run.ausgewertet and run.flaeche or nil
+                if ha == nil then pcall(function() ha = PG.kulturFlaeche(farmId, scheme.props.fruitType) end) end
+                e.ist, e.ziel, e.einheit = ha or 0, PG.cfg("P3", "minHa"), "ha"
+                if run ~= nil and run.ausgewertet then e.geschafft = run.erfuellt == true
+                else e.geschafft = e.ist + 1e-9 >= e.ziel end
             end
             local g = PG.geraete(scheme)
             e.pfad = g[1] ~= nil and g[1].pfad or nil
@@ -750,7 +756,10 @@ end
 local function klickOk(farmId, connection, mitMaschine)
     if not HW.isServer() or HW.state() ~= "normal" then return false, "hw_pg_msg_abbruch_ruht" end
     local von = PG.absender(connection)
-    if von ~= nil and not PG.darf(connection, von, farmId, mitMaschine) then return false, "hw_pg_msg_recht" end
+    if von ~= nil and not PG.darf(connection, von, farmId, mitMaschine) then
+        if von == farmId then return false end      -- PG.darf hat das fehlende Recht schon gemeldet
+        return false, "hw_pg_msg_recht"
+    end
     return true
 end
 
@@ -814,10 +823,12 @@ function PG.kulturZurueck(scheme)
 end
 
 function PG.zurueckgeben(farmId, id, connection)
-    local ok, grund = klickOk(farmId, connection, true)
-    if not ok then return false, grund end
     local uid = string.match(tostring(id), "^waise:(.+)$")
     local scheme = uid == nil and aktivesScheme(farmId, id) or nil
+    local prog = scheme ~= nil and PG.progFuerIndex(scheme.schemeIndex) or nil
+    -- das Kaufrecht nur, wenn ein Geraet weggeht
+    local ok, grund = klickOk(farmId, connection, scheme == nil or PG.brauchtKaufrecht(scheme, prog))
+    if not ok then return false, grund end
     if scheme == nil then
         for _, w in ipairs(PG.waisen(farmId)) do
             if w.uid == (uid or id) then
@@ -832,16 +843,37 @@ function PG.zurueckgeben(farmId, id, connection)
         return false, "hw_pgl_msg_weg"
     end
     PG.fahrzeugeNachladen(scheme)
-    local prog = PG.progFuerIndex(scheme.schemeIndex)
-    -- Kultur mit Maschine: nur das Geraet geht zurueck, die Teilnahme (und die Praemie) bleibt. Ohne Geraet heisst
-    -- der Knopf "Beenden" und beendet das Programm.
-    if prog ~= nil and prog.art == "kultur" and scheme.props.mit == "1" then
-        if scheme.pendingVehicleUniqueIds ~= nil or #(scheme.pendingVehicleLoadingData or {}) > 0 then
-            return false, "hw_pgl_msg_weg"          -- laedt noch: gleich noch einmal
+    -- Kultur: nur das Geraet geht zurueck, die Teilnahme (und die Praemie) bleibt. Ohne Geraet gibt es nichts
+    -- zurueckzugeben - das Programm beendet allein PG.beendenPerKnopf.
+    if prog ~= nil and prog.art == "kultur" then
+        if scheme.props.mit ~= "1" or scheme.pendingVehicleUniqueIds ~= nil
+            or #(scheme.pendingVehicleLoadingData or {}) > 0 or #(scheme.vehicles or {}) == 0 then
+            return false, "hw_pgl_msg_weg"
         end
-        if #(scheme.vehicles or {}) > 0 then return PG.kulturZurueck(scheme) end
+        return PG.kulturZurueck(scheme)
     end
     if prog ~= nil then PG.vorzeitig(prog, scheme) end
+    PG.beende(scheme)
+    return true
+end
+
+-- Knopf "Beenden": Programme ohne Geraet (bei der Kultur: solange keine Maschine da ist)
+function PG.beendenPerKnopf(farmId, id, connection)
+    local scheme = aktivesScheme(farmId, id)
+    if scheme == nil then return false, "hw_pgl_msg_weg" end
+    local prog = PG.progFuerIndex(scheme.schemeIndex)
+    local ok, grund = klickOk(farmId, connection, PG.brauchtKaufrecht(scheme, prog))
+    if not ok then return false, grund end
+    PG.fahrzeugeNachladen(scheme)
+    if prog ~= nil then
+        local run = PG.s.run[scheme.id]
+        if prog.art == "test" or prog.art == "auflage" then return false, "hw_pgl_msg_weg" end
+        if prog.art == "kultur" and (#(scheme.vehicles or {}) > 0 or scheme.pendingVehicleUniqueIds ~= nil
+            or #(scheme.pendingVehicleLoadingData or {}) > 0 or (run ~= nil and run.ausgewertet)) then
+            return false, "hw_pgl_msg_weg"
+        end
+        PG.vorzeitig(prog, scheme)
+    end
     PG.beende(scheme)
     return true
 end

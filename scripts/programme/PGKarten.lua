@@ -226,13 +226,16 @@ local function angebotTexte(karte, scheme, prog)
             return T("hw_pgs_frage_testen", name, dauer), true
         end
         local ziel = zahl(p.ziel)
+        -- neue Regel: das Ziel steht erst bei der Annahme in den Props, es richtet sich nach der Flaeche des Hofs
+        if ziel == nil and neueRegel(scheme) and prog.art == "auflage" then ziel = PG.zielHa(karte.farmId) end
         if ziel ~= nil then
             karte.tust = zielText(ziel, p.einheit)
         else
             karte.tust = zielText(zahl(p.stunden) or PGR.p2Stunden(monate, PG.cfg("P2", "stundenJeMonat")), "h")
         end
         if neueRegel(scheme) then
-            local praemie = zahl(p.praemie)
+            local praemie = ziel ~= nil and PGR.runden(ziel * (zahl(p.praemieHa) or 0)) or 0
+            if praemie <= 0 then praemie = nil end
             karte.ende = praemie ~= nil and T("hw_pgs_ende_aufgabe_geld", { geld = praemie }) or "hw_pgs_ende_aufgabe"
         else
             karte.ende = T("hw_pgs_ende_aufgabe_alt", zahl(p.rabattErfuellt) or PG.cfg("P2", "rabattErfuellt"))
@@ -248,6 +251,7 @@ local function angebotTexte(karte, scheme, prog)
             maschine = p.maschine == "1" and HW.plan.get(karte.farmId, "p3_maschine") == "mit"
         end
         karte.bekommst = maschine and T("hw_pgs_bek_kultur_masch", p.titel or "?") or "hw_pgs_bek_kultur"
+        if not maschine and karte.reiter == "angebot" and p.maschine == "1" then karte.bekommst = "hw_pgs_bek_kultur_ohne_wahl" end
         karte.tust = T("hw_pgs_tust_kultur", zahlZelle(PG.cfg("P3", "minHa")), frucht)
         karte.bis = "hw_pgs_bis_kultur"
         karte.ende = maschine and "hw_pgs_ende_kultur_masch" or "hw_pgs_ende_kultur"
@@ -287,6 +291,8 @@ local function angebotKarte(farmId, a)
     mitBildern(karte, geraeteVon(scheme))
     local frage, mitMaschine = angebotTexte(karte, scheme, prog)
     karte.farmId = nil
+    -- Kultur ohne Maschine: keine Bilder von Geraeten, die es nicht gibt
+    if prog ~= nil and prog.art == "kultur" and not mitMaschine then karte.bild, karte.bilder = nil, nil end
     if a.grundKey ~= nil then
         karte.status = "gesperrt"
         karte.grund = a.grundWert ~= nil and { key = a.grundKey, a.grundWert } or a.grundKey
@@ -298,18 +304,108 @@ end
 
 -- ------------------------------------------------------------------ Laufende Programme
 
+-- Braucht "zurueckgeben" oder "beenden" dieses Programms das Kaufrecht? Nur, wenn ein Geraet daran haengt.
+function PG.brauchtKaufrecht(scheme, prog)
+    local p = scheme.props or {}
+    if prog ~= nil then
+        return prog.art == "test" or prog.art == "auflage" or (prog.art == "kultur" and p.mit == "1")
+    end
+    return #(scheme.vehicles or {}) > 0 or p.vehicleToSpawn1 ~= nil or scheme.pendingVehicleUniqueIds ~= nil
+end
+
 local function zurueckKnopf(karte, frage)
     return knopf("zurueckgeben", "hw_pgs_btn_zurueck", frage, PG.KARTEN_RECHT)
 end
 
-local function beendenKnopf(titel)
-    return knopf("zurueckgeben", "hw_pgs_btn_beenden", T("hw_pgs_frage_beenden", titel), nil)
+-- eigene Aktion: eine alte Rueckfrage "zurueckgeben" darf nie das ganze Programm beenden
+local function beendenKnopf(titel, scheme, prog)
+    return knopf("beenden", "hw_pgs_btn_beenden", T("hw_pgs_frage_beenden", titel),
+        PG.brauchtKaufrecht(scheme, prog) and PG.KARTEN_RECHT or nil)
 end
 
 local function laeuftStatus(ende, geschafft)
     if geschafft then return "geschafft" end
     if ende ~= nil and ende - HW.month() <= 1 then return "endet" end
     return "laeuft"
+end
+
+-- Kultur: Hektar-Satz, wie PGR.p3Praemie rechnet
+local function kulturSatz(mitMaschine)
+    local satz = (PG.cfg("P3", "praemieHa") or 1000) * ((mitMaschine and (PG.cfg("P3", "mitMaschineProzent") or 60) or 100) / 100)
+    return PGR.runden(PGR.mal(satz, HW.index()))
+end
+
+local function kulturPraemie(ha, mitMaschine)
+    local betrag = PGR.p3Praemie(ha, mitMaschine, PG.cfg("P3", "praemieHa"), PG.cfg("P3", "minHa"), PG.cfg("P3", "maxHa"),
+        PG.cfg("P3", "mitMaschineProzent"), HW.index())
+    return betrag
+end
+
+local function preisGut(p)
+    local lp = zahl(p.listenpreis)
+    if lp == nil then return nil end
+    return PGR.kaufpreis(lp, zahl(p.rabattGut) or PGR.NEU.rabattGut)
+end
+
+local function kaufKnopf(frage)
+    return knopf("kaufen", "hw_pgs_btn_kaufen", frage, PG.KARTEN_RECHT)
+end
+
+-- Kultur mit gelieferter Maschine: Praemie und Kaufpreis
+local function kulturZeilen(karte, e, scheme, name)
+    local p = scheme.props or {}
+    local run = e.run
+    local fertig = run ~= nil and run.ausgewertet == true
+    local ha, minHa = zahl(e.ist) or 0, PG.cfg("P3", "minHa")
+    local preis, neu, geschafft = zahl(e.preis), neueRegel(scheme), e.geschafft == true
+    local gut = preisGut(p)
+    karte.bekommst = T("hw_pgs_bek_kultur_da", name, { geld = kulturSatz(true) })
+    if preis == nil then
+        karte.ende = "hw_pgs_ende_kultur_masch"
+    elseif fertig then
+        local gezahlt = zahl(run.praemie) or 0
+        if gezahlt > 0 then
+            karte.ende = T("hw_pgs_ende_kultur_bezahlt_masch", { geld = gezahlt }, { geld = preis })
+        else
+            karte.ende = T("hw_pgs_ende_kultur_nichts_masch", { geld = preis })
+        end
+    elseif geschafft then
+        karte.ende = T("hw_pgs_ende_kultur_geschafft_masch", { geld = kulturPraemie(ha, true) }, { geld = preis })
+    elseif neu and gut ~= nil then
+        karte.ende = T("hw_pgs_ende_kultur_offen_masch", { geld = preis }, { geld = gut })
+    else
+        karte.ende = T("hw_pgs_ende_kultur_offen_alt", { geld = preis })
+    end
+    if preis ~= nil then
+        local frage
+        if preis == 0 then
+            frage = T("hw_pgs_frage_geschenk", name)
+        elseif neu and not geschafft and not fertig and gut ~= nil then
+            frage = T("hw_pgs_frage_kaufen_kultur_offen", name, { geld = preis }, zahlZelle(minHa), { geld = gut })
+        elseif neu then
+            frage = T("hw_pgs_frage_kaufen_kultur", name, { geld = preis })
+        elseif not fertig then
+            frage = T("hw_pgs_frage_kaufen_kultur_alt", name, { geld = preis })
+        else
+            frage = T("hw_pgs_frage_kaufen", name, { geld = preis })
+        end
+        karte.knoepfe[#karte.knoepfe + 1] = kaufKnopf(frage)
+    end
+    karte.knoepfe[#karte.knoepfe + 1] = zurueckKnopf(karte, T("hw_pgs_frage_zurueck_kultur", name))
+end
+
+-- RedTapes Programme mit Fahrzeug (Winterdienst, alte Kulturfoerderung): es ist keine Probefahrt
+local function rtZeilen(karte, scheme, name)
+    local i = scheme.schemeIndex
+    karte.bekommst = T("hw_pgs_bek_leih", name)
+    if RT_TEXT[i] then
+        local s = "hw_pgs_rt" .. i
+        karte.tust, karte.bis, karte.ende = s .. "_tust", s .. "_bis", s .. "_ende"
+    else
+        local info = rtSchemes()[i]
+        karte.tust = info ~= nil and info.description or "hw_pgs_tust_siehe"
+        karte.bis, karte.ende = "hw_pgs_bis_dauer", "hw_pgs_ende_programm"
+    end
 end
 
 local function leihKarte(e)
@@ -327,7 +423,7 @@ local function leihKarte(e)
         von = absender(sorte, scheme, prog, pfad), titel = titelVon(scheme, prog), bild = pfad,
         status = laeuftStatus(ende, e.geschafft == true), knoepfe = {} }
     mitBildern(karte, bilder)
-    if kultur then karte.titel = name ~= "" and name or karte.titel end
+    if kultur and name ~= "" then karte.titel = T("hw_pgs_titel_kultur", name) end
     karte.bekommst = T("hw_pgs_bek_leih", name)
     karte.bis = ende ~= nil and T("hw_pgs_bis_abholung", { monat = ende }) or "hw_pgs_bis_dauer"
 
@@ -339,24 +435,50 @@ local function leihKarte(e)
         karte.tust = "hw_pgs_tust_nichts"
     end
 
+    local laedt = #(scheme.pendingVehicleLoadingData or {}) > 0
     -- Kultur: die Erntemaschine kommt erst zur Ernte
-    if kultur and #(scheme.vehicles or {}) == 0 and scheme.pendingVehicleUniqueIds == nil then
+    if kultur and not laedt and #(scheme.vehicles or {}) == 0 and scheme.pendingVehicleUniqueIds == nil then
         karte.status = "wartet"
         karte.bekommst = T("hw_pgs_bek_kultur_wartet", name)
         karte.bis = "hw_pgs_bis_kultur"
         karte.ende = "hw_pgs_ende_kultur_masch"
-        karte.knoepfe[1] = beendenKnopf(karte.titel)
+        karte.knoepfe[1] = beendenKnopf(name, scheme, prog)
+        return karte
+    end
+
+    if prog == nil and not RT_LEIHE[scheme.schemeIndex] then
+        rtZeilen(karte, scheme, name)
+        if not laedt then karte.knoepfe[1] = zurueckKnopf(karte, T("hw_pgs_frage_zurueck_rt", name, rtName(scheme))) end
+        return karte
+    end
+    -- noch nichts da: keine Knoepfe; ist alles geladen, sendet PG.schemeHaken neu
+    if laedt and #(scheme.vehicles or {}) == 0 then
+        karte.ende = "hw_pgs_ende_laedt"
+        return karte
+    end
+    if kultur then
+        kulturZeilen(karte, e, scheme, name)
         return karte
     end
 
     local preis = zahl(e.preis)
     local offen = sorte == "aufgabe" and e.geschafft ~= true
+    local praemie, gut = 0, nil
+    if sorte == "aufgabe" and neueRegel(scheme) and ziel ~= nil then
+        praemie = PGR.runden(ziel * (zahl(p.praemieHa) or 0))
+        gut = preisGut(p)
+    end
+    local mitPraemie = praemie > 0 and gut ~= nil
     if preis == nil then
         karte.ende = "hw_pgs_ende_testen_ohne"
+    elseif e.geschafft == true and mitPraemie then
+        karte.ende = T("hw_pgs_ende_geschafft_praemie", { geld = praemie }, { geld = preis })
     elseif e.geschafft == true then
         karte.ende = T(preis == 0 and "hw_pgs_ende_geschenk" or "hw_pgs_ende_geschafft", { geld = preis })
     elseif offen and not neueRegel(scheme) and prog ~= nil and prog.art == "auflage" then
         karte.ende = T("hw_pgs_ende_offen_alt", { geld = preis })
+    elseif offen and mitPraemie then
+        karte.ende = T("hw_pgs_ende_offen_praemie", { geld = preis }, { geld = praemie }, { geld = gut })
     elseif offen and neueRegel(scheme) then
         karte.ende = T("hw_pgs_ende_offen", { geld = preis })
     else
@@ -367,10 +489,12 @@ local function leihKarte(e)
         local frage = T("hw_pgs_frage_kaufen", name, { geld = preis })
         if preis == 0 then
             frage = T("hw_pgs_frage_geschenk", name)
+        elseif offen and mitPraemie then
+            frage = T("hw_pgs_frage_kaufen_offen", name, { geld = preis }, { geld = gut }, { geld = praemie })
         elseif neueRegel(scheme) then
             frage = T("hw_pgs_frage_kaufen_neu", name, { geld = preis })
         end
-        karte.knoepfe[#karte.knoepfe + 1] = knopf("kaufen", "hw_pgs_btn_kaufen", frage, PG.KARTEN_RECHT)
+        karte.knoepfe[#karte.knoepfe + 1] = kaufKnopf(frage)
     end
 
     local frage = T("hw_pgs_frage_zurueck", name)
@@ -383,6 +507,54 @@ local function leihKarte(e)
     return karte
 end
 
+-- Zwischenstand der laufenden Geld-Programme (das zeigte frueher Red Tapes Bericht)
+local function zwischenstand(karte, farmId, scheme, prog)
+    local p = scheme.props or {}
+    local art = prog.art
+    if art == "tierwohl" then
+        local mit, gut = 0, 0
+        for _, m in ipairs(PG.hof(farmId).p9.monate) do
+            if m.tiere then mit = mit + 1 end
+            if m.gut then gut = gut + 1 end
+        end
+        if mit > 0 then
+            karte.balken = { ist = math.min(gut, mit), soll = mit, text = { key = "hw_pgs_balken_monate", gut, mit } }
+        end
+    elseif art == "diesel" then
+        local run = PG.s.run[scheme.id] or {}
+        local jetzt = HW.month()
+        -- abgerechnet wird im Dezember: gezaehlt wird seit dem letzten Zahltag
+        local von = math.max(run.start or jetzt, jetzt - HW.monthOfYear() % 12)
+        local kosten = PGR.dieselSumme(PG.s.diesel[farmId], von, jetzt)
+        local erst = PGR.p11Erstattung(kosten, PG.cfg("P11", "prozent"), PG.cfg("P11", "max"), HW.index())
+        karte.ende = T("hw_pgs_ende_diesel", { geld = kosten }, { geld = erst })
+    elseif art == "kultur" then
+        local run = PG.s.run[scheme.id]
+        local fertig = run ~= nil and run.ausgewertet == true
+        local ha = fertig and run.flaeche or nil
+        if ha == nil then pcall(function() ha = PG.kulturFlaeche(farmId, p.fruitType) end) end
+        if ha == nil then return end
+        local soll = PG.cfg("P3", "minHa")
+        karte.balken = balkenVon(ha, soll, "ha")
+        local geschafft = ha + 1e-9 >= soll
+        if fertig then geschafft = run.erfuellt == true end
+        if geschafft then karte.status = "geschafft" end
+        local mitMaschine = run ~= nil and run.mit == true and run.gestellt == true
+        if fertig then
+            local gezahlt = zahl(run.praemie) or 0
+            if gezahlt > 0 then
+                karte.ende, karte.status = T("hw_pgs_ende_kultur_gezahlt", { geld = gezahlt }), "gezahlt"
+            else
+                karte.ende = geschafft and "hw_pgs_ende_kultur_deckel" or "hw_pgs_ende_kultur_verfehlt"
+                karte.status = "laeuft"
+            end
+            karte.knoepfe = {}
+        elseif geschafft then
+            karte.ende = T("hw_pgs_ende_kultur_stand", { geld = kulturPraemie(ha, mitMaschine) })
+        end
+    end
+end
+
 -- laufende Programme ohne Geraet (und alles, was der Leih-Lieferant nicht kennt: nichts soll unsichtbar werden)
 local function programmKarte(farmId, scheme, prog)
     local p = scheme.props or {}
@@ -392,8 +564,8 @@ local function programmKarte(farmId, scheme, prog)
     local karte = { id = tostring(scheme.id), reiter = "laeuft", sorte = sorte, revier = revierVon(scheme, prog),
         von = absender(sorte, scheme, prog, pfad), titel = titelVon(scheme, prog),
         bild = sorte ~= "geld" and pfad or nil, status = "laeuft", knoepfe = {}, farmId = farmId }
-    mitBildern(karte, geraeteVon(scheme))
     local art = prog ~= nil and prog.art or nil
+    if art ~= "kultur" or p.mit == "1" then mitBildern(karte, geraeteVon(scheme)) end
     if art == "test" or art == "auflage" then
         karte.status = laeuftStatus(ende, false)
         local name = geraeteName(scheme, karte.bilder, karte.titel)
@@ -404,17 +576,8 @@ local function programmKarte(farmId, scheme, prog)
         karte.knoepfe[1] = zurueckKnopf(karte, T("hw_pgs_frage_zurueck", name))
     else
         angebotTexte(karte, scheme, prog)
-        karte.knoepfe[1] = beendenKnopf(karte.titel)
-        if art == "kultur" then
-            local frucht = p.fruitType
-            local ha = nil
-            pcall(function() ha = PG.kulturFlaeche(farmId, frucht) end)
-            local soll = PG.cfg("P3", "minHa")
-            if ha ~= nil then
-                karte.balken = balkenVon(ha, soll, "ha")
-                if ha + 1e-9 >= soll then karte.status = "geschafft" end
-            end
-        end
+        karte.knoepfe[1] = beendenKnopf(karte.titel, scheme, prog)
+        if prog ~= nil then zwischenstand(karte, farmId, scheme, prog) end
         if RT_LEIHE[scheme.schemeIndex] and prog == nil then karte.knoepfe[1] = zurueckKnopf(karte, T("hw_pgs_frage_zurueck", karte.titel)) end
     end
     karte.farmId = nil
@@ -424,8 +587,9 @@ end
 local function waisenKarte(w)
     if w.uid == nil then return nil end
     local name = w.name or "?"
-    return { bilder = w.pfad ~= nil and { { pfad = w.pfad, name = name } } or nil, id = "waise:" .. tostring(w.uid), reiter = "laeuft", sorte = "testen", von = "hw_pgs_von_haendler", titel = name,
-        bild = w.pfad, bekommst = T("hw_pgs_bek_waise", name), tust = "hw_pgs_tust_waise", bis = "hw_pgs_bis_jederzeit",
+    local pfad = w.pfad ~= nil and PG.p8Bild(w.pfad) or nil
+    return { bilder = pfad ~= nil and { { pfad = pfad, name = name } } or nil, id = "waise:" .. tostring(w.uid), reiter = "laeuft", sorte = "testen", von = "hw_pgs_von_haendler", titel = name,
+        bild = pfad, bekommst = T("hw_pgs_bek_waise", name), tust = "hw_pgs_tust_waise", bis = "hw_pgs_bis_jederzeit",
         ende = "hw_pgs_ende_waise", status = "wartet",
         knoepfe = { knopf("zurueckgeben", "hw_pgs_btn_zurueck", T("hw_pgs_frage_waise", name), PG.KARTEN_RECHT) } }
 end
@@ -508,7 +672,7 @@ end
 
 -- ------------------------------------------------------------------ Aktionen der Seite (Server)
 
-local AKTION = { annehmen = "annehmen", kaufen = "kaufenPerKnopf", zurueckgeben = "zurueckgeben" }
+local AKTION = { annehmen = "annehmen", kaufen = "kaufenPerKnopf", zurueckgeben = "zurueckgeben", beenden = "beendenPerKnopf" }
 
 local function absage(connection, farmId, text)
     if type(text) == "table" and text.key ~= nil then

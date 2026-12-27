@@ -83,24 +83,27 @@ local function literZuHa(fill, liter)
     return liter / (jeQm * 10000)
 end
 
--- Zu welcher Aufgabe gehoert die Arbeit dieses Geraets? Selbst Leihmaschine oder an einer haengend.
+-- Zu welchen Aufgaben gehoert die Arbeit dieses Geraets? Selbst Leihmaschine oder an einer haengend - haengt ein
+-- Leihgeraet am Leih-Schlepper, zaehlt die Flaeche fuer beide (je Aufgabe einmal).
 function PG.messZu(vehicle)
+    local ids, gesehen = {}, {}
     local v, tiefe = vehicle, 0
     while v ~= nil and tiefe < 6 do
         local id = v.uniqueId ~= nil and PG.messUids[v.uniqueId] or nil
-        if id ~= nil then return id end
+        if id ~= nil and not gesehen[id] then
+            gesehen[id] = true
+            ids[#ids + 1] = id
+        end
         local zug = nil
         pcall(function() zug = v.getAttacherVehicle ~= nil and v:getAttacherVehicle() or nil end)
         v, tiefe = zug, tiefe + 1
     end
-    return nil
+    return ids
 end
 
 function PG.messBuchen(vehicle, workArea, wert)
-    local id = PG.messZu(vehicle)
-    if id == nil then return end
-    local run = PG.s.run[id]
-    if run == nil then return end
+    local ids = PG.messZu(vehicle)
+    if #ids == 0 then return end
     local fn = workArea.functionName or "arbeit"
     local ha
     if fn == "processBalerArea" then
@@ -122,12 +125,20 @@ function PG.messBuchen(vehicle, workArea, wert)
         ha = pixelZuHa(wert)
     end
     if ha <= 0 then return end
-    run.ha = run.ha or {}
-    run.ha[fn] = (run.ha[fn] or 0) + ha
+    for _, id in ipairs(ids) do
+        local run = PG.s.run[id]
+        if run ~= nil then
+            run.ha = run.ha or {}
+            run.ha[fn] = (run.ha[fn] or 0) + ha
+        end
+    end
 end
 
+-- Wender und Schwader melden Breite mal Fahrweg (Quadratmeter, auch ohne Heu) - das waere Flaeche fuers Spazierenfahren
+local OHNE_ERTRAG = { processTedderArea = true, processWindrowerArea = true }
+
 local function zaehltNicht(fn)
-    return type(fn) ~= "string" or string.find(fn, "RidgeMarker", 1, true) ~= nil or string.find(fn, "Drop", 1, true) ~= nil
+    return type(fn) ~= "string" or OHNE_ERTRAG[fn] == true or string.find(fn, "RidgeMarker", 1, true) ~= nil or string.find(fn, "Drop", 1, true) ~= nil
 end
 
 local function huellen(vehicle)
@@ -196,6 +207,16 @@ function PG.messTick(dt)
     if PG.messRest < 1000 then return end
     PG.messRest = 0
     if HW.state() ~= "normal" then return end
-    local ok, err = pcall(function() PG.messScan(); PG.zielPruefen() end)
+    local ok, err = pcall(function()
+        PG.messScan()
+        PG.zielPruefen()
+        -- besetzte Leihgeraete gleich nach dem Aussteigen abholen, nicht erst zur vollen Stunde
+        for _, e in pairs(PG.s.leih) do
+            if e.wartet then
+                PG.leihAbholen()
+                break
+            end
+        end
+    end)
     if not ok then HW.warnOnce("pg:messtick", "Flaechenmessung: " .. tostring(err)) end
 end

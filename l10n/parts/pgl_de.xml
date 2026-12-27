@@ -17,7 +17,7 @@
         <text name="hw_pgl_test_auflage" text="Keine Auflage: Nutze das Gerät, wie du magst."/>
         <text name="hw_pgl_test_folge" text="Du kannst es mit %s Prozent Nachlass kaufen. Sonst holt der Händler es wieder ab. Das kostet nichts."/>
         <text name="hw_pgl_aufgabe_auflage" text="Aufgabe: %s ha mit dem Leihgerät bearbeiten, in zwei vollen Monaten. Helfer und Aufträge zählen mit."/>
-        <text name="hw_pgl_schlepper_auflage" text="Aufgabe: %s ha mit einem Gerät an diesem Schlepper bearbeiten, in zwei vollen Monaten. Helfer zählen mit."/>
+        <text name="hw_pgl_schlepper_auflage" text="Aufgabe: %s ha mit einem Gerät an diesem Schlepper bearbeiten, in zwei vollen Monaten. Helfer zählen mit, Wenden und Schwaden nicht."/>
         <text name="hw_pgl_gruenland_auflage" text="Aufgabe: %s ha mit dem Leihgerät mähen oder pressen, in zwei vollen Monaten. Helfer zählen mit."/>
         <text name="hw_pgl_aufgabe_folge" text="Geschafft: %s Prämie und Kauf mit %s Prozent Nachlass. Nicht geschafft: Kauf mit %s Prozent, ohne Gebühr."/>
         <text name="hw_pgl_kultur_folge" text="Ohne Maschine: %s je Hektar. Mit Leihmaschine: %s Prozent davon. Genug angebaut: Kauf der Maschine mit %s Prozent Nachlass, sonst %s Prozent. Verschenkt wird nichts."/>

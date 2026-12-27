@@ -118,7 +118,8 @@ function S.inhalt(k)
     return { bilder = bilder, zeichen = S.zeichen(k), wort = T(wort), farbe = farbe, von = von, titel = HW.menu.cell(k.titel),
         zeilen = { HW.menu.cell(k.bekommst), HW.menu.cell(k.tust), HW.menu.cell(k.bis), HW.menu.cell(k.ende) },
         ratio = ratio, balkenText = ratio ~= nil and HW.menu.cell(b.text) or "",
-        grund = k.status == "gesperrt" and HW.menu.cell(k.grund) or nil, haken = k.status == "geschafft",
+        gesperrt = k.status == "gesperrt", haken = k.status == "geschafft",
+        grund = (k.status == "gesperrt" or (k.status == "wartet" and k.grund ~= nil)) and HW.menu.cell(k.grund) or nil,
         bild = k.bild }
 end
 
@@ -213,7 +214,7 @@ function S.createFrame()
         local k = self.hwfKarten[index]
         if k == nil then return end
         local i = S.inhalt(k)
-        local gesperrt = i.grund ~= nil
+        local gesperrt = i.gesperrt
         local farbe = C[i.farbe] or C.geld
         local function e(name) return cell:getAttribute(name) end
         faerbe(e("streifen"), farbe)
@@ -250,11 +251,11 @@ function S.createFrame()
             end
         end
         show(e("schleier"), gesperrt)
-        show(e("grund"), gesperrt)
+        show(e("grund"), i.grund ~= nil)          -- auch bei "wartet" (Nachfrist), dann ohne Grauschleier
         setText(e("grund"), i.grund or "")
         paint(e("grund"), C.warnung)
         local bg, fill = e("balkenBg"), e("balken")
-        local mitBalken = i.ratio ~= nil and not gesperrt
+        local mitBalken = i.ratio ~= nil and i.grund == nil
         show(bg, mitBalken)
         show(fill, mitBalken and i.ratio > 0)
         show(e("balkenText"), mitBalken)

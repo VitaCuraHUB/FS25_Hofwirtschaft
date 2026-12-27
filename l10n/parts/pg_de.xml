@@ -112,7 +112,7 @@
         <text name="hw_pg_msg_abbruch_gruppe" text="Ihr testet schon ein Gerät dieser Art (%s). Gebt es zurück oder kauft es, dann könnt ihr das nächste nehmen."/>
         <text name="hw_pg_msg_abbruch_zahl" text="Ihr testet schon %s Geräte, mehr geht nicht gleichzeitig. Gebt eines zurück oder kauft es, dann könnt ihr das nächste nehmen."/>
         <text name="hw_pg_msg_abbruch_platz" text="Am Shop ist kein Platz für die Maschine. Fahrt dort Fahrzeuge weg und meldet euch dann noch einmal an. Es wurde nichts gebucht."/>
-        <text name="hw_pg_msg_abbruch_fahrzeug" text="Die Maschine lässt sich gerade nicht liefern. Es wurde nichts gebucht und nichts abgestellt. Wähle ein anderes Angebot oder sag dem Admin Bescheid."/>
+        <text name="hw_pg_msg_abbruch_fahrzeug" text="Die Maschine lässt sich gerade nicht liefern. Es wurde nichts gebucht und nichts abgestellt. Wähle ein anderes Angebot oder probier es später noch einmal."/>
         <text name="hw_pg_msg_abbruch_laden" text="Die Maschine ist nicht angekommen, das Programm wurde beendet. Es wurde nichts gebucht. Wähle ein anderes Angebot."/>
         <text name="hw_pg_msg_abbruch_kultur" text="Die Kultur des Jahres hat sich geändert, das Angebot ist veraltet. Sieh auf der Seite Förderung noch einmal nach."/>
         <text name="hw_pg_msg_abbruch_limit_kultur" text="Du nimmst schon an der Kultur des Jahres teil. Pro Jahr geht nur eine."/>
@@ -125,10 +125,10 @@
         <text name="hw_pg_msg_abgeholt" text="%s wurde vom Händler abgeholt."/>
         <text name="hw_pg_msg_leihe_weg" text="Die Leihmaschine %s ist nicht mehr da – dafür zahlst du keine Gebühr."/>
         <text name="hw_pg_msg_kauf_keine_maschine" text="Die Leihmaschine ist noch nicht geliefert. Warte mit dem Kaufen, bis sie am Shop steht."/>
-        <text name="hw_pg_msg_kauf_nicht_moeglich" text="Der Kauf ist zur Zeit nicht möglich. Es wurde nichts gebucht. Sag dem Admin Bescheid."/>
-        <text name="hw_pg_msg_kauf_abgelehnt" text="Der Kauf ging nicht durch (Preis %s). Es wurde nichts gebucht. Probier es noch einmal oder sag dem Admin Bescheid."/>
+        <text name="hw_pg_msg_kauf_nicht_moeglich" text="Der Kauf ist zur Zeit nicht möglich. Es wurde nichts gebucht. Probier es später noch einmal."/>
+        <text name="hw_pg_msg_kauf_abgelehnt" text="Der Kauf ging nicht durch (Preis %s). Es wurde nichts gebucht. Probier es noch einmal."/>
         <text name="hw_pg_msg_kauf_geld" text="Auf dem Konto fehlt Geld für den Kauf (%s). Verkaufe Ware oder nimm einen Kredit auf und kaufe dann noch einmal – die Maschine bleibt bis zum Ende der Testzeit da."/>
-        <text name="hw_pg_msg_kauf_sperre" text="Dieser Kauf ist gesperrt (%s). Frag den Admin, ob die Maschine freigegeben werden kann."/>
+        <text name="hw_pg_msg_kauf_sperre" text="Dieser Kauf ist gesperrt (%s). Die Maschine ist in den Serverregeln nicht freigegeben."/>
         <text name="hw_pg_msg_gekauft" text="%s gehört jetzt dir. Gekauft für %s."/>
         <text name="hw_pg_msg_geschenkt" text="%s ist ein Geschenk des Händlers – danke für die Mühe in der Ernte!"/>
         <text name="hw_pg_msg_kultur_des_jahres" text="Kultur des Jahres: %s. Mitmachen auf der Seite Förderung, Leihmaschine wählen im Hofmanagement."/>
@@ -200,7 +200,7 @@
         <text name="hw_pg_msg_abbruch_kultur_kurz" text="Angebot veraltet, sieh die Programme neu an."/>
         <text name="hw_pg_msg_kauf_abgelehnt_kurz" text="Kauf fehlgeschlagen (%s), nichts gebucht."/>
         <text name="hw_pg_msg_kauf_geld_kurz" text="Zu wenig Geld für den Kauf (%s)."/>
-        <text name="hw_pg_msg_kauf_sperre_kurz" text="Kauf gesperrt (%s). Frag den Admin."/>
+        <text name="hw_pg_msg_kauf_sperre_kurz" text="Kauf gesperrt (%s)."/>
         <text name="hw_pg_msg_kultur_des_jahres_kurz" text="Kultur des Jahres: %s. Jetzt mitmachen."/>
         <text name="hw_pg_msg_kultur_angenommen_kurz" text="Kultur des Jahres angenommen: %s."/>
         <text name="hw_pg_msg_kultur_flaeche_kurz" text="Kultur %s: nötig %s ha angebaut, bisher %s ha."/>

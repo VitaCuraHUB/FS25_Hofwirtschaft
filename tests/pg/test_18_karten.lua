@@ -27,7 +27,7 @@ neu()
 PG.angebote = function()
     return {
         { scheme = scheme("A1", P1, { titel = "FENDT Kleiner", namen = "FENDT Kleiner", monate = "2", listenpreis = "40000", rabatt = "15", regel = "2" }), prog = prog(P1) },
-        { scheme = scheme("A2", P2, { titel = "Drescher", namen = "Drescher", monate = "2", listenpreis = "100000", rabatt = "15", regel = "2", ziel = "2.5", einheit = "ha", praemie = "1250" }), prog = prog(P2) },
+        { scheme = scheme("A2", P2, { titel = "Drescher", namen = "Drescher", monate = "2", listenpreis = "100000", rabatt = "15", regel = "2", ziel = "2.5", einheit = "ha", praemieHa = "500" }), prog = prog(P2) },
         { scheme = scheme("A3", P9, {}), prog = prog(P9), grundKey = "hw_pg_passt_tiere" },
         { scheme = scheme("A4", 7, {}) },          -- RedTapes eigenes Programm (Zwischenfrucht)
     }
@@ -75,7 +75,7 @@ T.ok(string.find(text(l1.knoepfe[1].frage), "24 Monaten", 1, true) ~= nil, "neue
 local l2 = nach(k, "L2")
 T.ok(string.find(text(l2.knoepfe[1].frage), "24 Monaten", 1, true) == nil, "alte Regel: ohne den Satz")
 local l3 = nach(k, "L3")
-T.eq(l3.sorte, "geld", "Tierwohl ist Geld"); T.eq(l3.knoepfe[1].aktion, "zurueckgeben", "beenden"); T.eq(l3.knoepfe[1].recht, nil, "ohne Kaufrecht")
+T.eq(l3.sorte, "geld", "Tierwohl ist Geld"); T.eq(l3.knoepfe[1].aktion, "beenden", "beenden"); T.eq(l3.knoepfe[1].recht, nil, "ohne Kaufrecht")
 local w = nach(k, "waise:veh9")
 T.eq(w.reiter, "laeuft", "Waise unter Laeuft"); T.eq(w.knoepfe[1].aktion, "zurueckgeben", "Waise zurueckgeben")
 

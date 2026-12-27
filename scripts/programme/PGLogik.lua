@@ -1143,6 +1143,7 @@ function PG.schemeHaken()
         HW.hooks.wrap(klasse, "onSpawnedVehicle", "pg", function(orig, self, ...)
             local r = orig(self, ...)
             if HW.isServer() then PG.leihSyncScheme(self) end      -- auch RedTapes Leihen
+            local fertig = self.failedToLoadVehicles or #(self.pendingVehicleLoadingData or {}) == 0
             local prog = HW.isServer() and PG.progFuerIndex(self.schemeIndex) or nil
             if prog ~= nil and istTest(prog) then
                 if self.failedToLoadVehicles then
@@ -1151,6 +1152,8 @@ function PG.schemeHaken()
                     HW.log("pg", string.format("Leihmaschine steht am Shop: Hof %s, %s", tostring(self.farmId), tostring(self.props.titel)))
                 end
             end
+            -- die Karten gingen vor dem Laden raus: jetzt mit Kaufen und Preis
+            if HW.isServer() and fertig then PG.senden(self.farmId) end
             return r
         end, { label = "RTScheme.onSpawnedVehicle" })
     end
@@ -1573,15 +1576,21 @@ function PG.p8Karten(farmId)
     end
     for _, kauf in ipairs(p8.kaeufe) do
         if PGR.p8AntragOffen(kauf.monat, monat, PG.p8Frist(kauf)) and not PG.p8Weg(farmId, kauf.uid) then
-            local betrag, ende, halt = PG.p8Betrag(kauf), kauf.monat + PG.p8Frist(kauf) - 1, PG.p8Halt(kauf)
+            local voll, ende, halt = PG.p8Betrag(kauf), kauf.monat + PG.p8Frist(kauf) - 1, PG.p8Halt(kauf)
+            -- Jahresdeckel der Praemien: vorher sagen, was wirklich noch gezahlt wird
+            local betrag = math.min(voll, PG.praemieRest(farmId))
+            local offen = frei and betrag > 0
+            local frage = { key = "hw_amtf_p8_frage", kauf.name, { geld = betrag }, PG.monate(halt) }
+            if betrag < voll then
+                frage = { key = "hw_amtf_p8_frage_rest", kauf.name, { geld = betrag }, { geld = voll }, PG.monate(halt) }
+            end
             karte(kauf.uid, kauf.name, PG.p8Bild(kauf.xml), {
                 bekommst = { key = "hw_amtf_k_geld", { geld = betrag } }, tust = "hw_amtf_p8_tust",
                 bis = { key = "hw_amtf_p8_bis", { monat = ende } },
                 ende = { key = "hw_amtf_p8_info_ende", PG.monate(halt) },
-                status = not frei and "gesperrt" or (ende <= monat and "endet" or "neu"),
-                grund = not frei and "hw_pg_msg_p8_jahr" or nil,
-                knoepfe = frei and { { aktion = "p8_beantragen", titel = "hw_pg_btn_zuschuss",
-                    frage = { key = "hw_amtf_p8_frage", kauf.name, { geld = betrag }, PG.monate(halt) } } } or {} })
+                status = not offen and "gesperrt" or (ende <= monat and "endet" or "neu"),
+                grund = not frei and "hw_pg_msg_p8_jahr" or (not offen and "hw_pg_msg_p8_deckel" or nil),
+                knoepfe = offen and { { aktion = "p8_beantragen", titel = "hw_pg_btn_zuschuss", frage = frage } } or {} })
         end
     end
     for _, h in ipairs(p8.halt) do

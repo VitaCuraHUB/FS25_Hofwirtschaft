@@ -17,7 +17,7 @@
         <text name="hw_pgl_test_auflage" text="No conditions: use the machine as you like."/>
         <text name="hw_pgl_test_folge" text="You can buy it with %s percent off. Otherwise the dealer collects it again. That costs nothing."/>
         <text name="hw_pgl_aufgabe_auflage" text="Task: work %s ha with the loaned machine within two full months. Helpers and contracts count."/>
-        <text name="hw_pgl_schlepper_auflage" text="Task: work %s ha with an implement on this tractor within two full months. Helpers count."/>
+        <text name="hw_pgl_schlepper_auflage" text="Task: work %s ha with an implement on this tractor within two full months. Helpers count, tedding and raking do not."/>
         <text name="hw_pgl_gruenland_auflage" text="Task: mow or bale %s ha with the loaned machine within two full months. Helpers count."/>
         <text name="hw_pgl_aufgabe_folge" text="Done: %s bonus and %s percent off the purchase. Not done: %s percent off, no fee."/>
         <text name="hw_pgl_kultur_folge" text="Without a machine: %s per hectare. With a loaned machine: %s percent of that. Grew enough: buy the machine with %s percent off, otherwise %s percent. Nothing is given away."/>

@@ -105,7 +105,7 @@ T.eq(mitRueckgabe, ohneKauf, "Praemie bleibt")
 neu()
 local frueh = Stub.pgAnnehmen(kultur("mit"), 1)
 T.eq(#frueh.vehicles, 0, "noch nicht geliefert")
-T.ok(PG.zurueckgeben(1, frueh.id), "beenden"); Stub.pgFlush()
+T.ok(PG.beendenPerKnopf(1, frueh.id), "beenden"); Stub.pgFlush()
 T.eq(#Stub.pgAktive(1), 0, "Programm beendet")
 
 -- ------------------------------------------------------------------ 2: angenommen heisst nur fuer diesen Hof weg

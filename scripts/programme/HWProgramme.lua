@@ -142,8 +142,9 @@ function PG.faelligkeiten(farmId)
     for _, k in ipairs(p8.kaeufe) do
         local bis = k.monat + PG.p8Frist(k) - 1
         local offen = nil
-        if frei and PGR.p8AntragOffen(k.monat, HW.month(), PG.p8Frist(k)) and not PG.p8Weg(farmId, k.uid) then
-            local z = PG.p8Betrag(k)
+        if frei and PGR.p8AntragOffen(k.monat, HW.month(), PG.p8Frist(k)) and not PG.p8Weg(farmId, k.uid)
+            and PG.praemieRest(farmId) > 0 then
+            local z = math.min(PG.p8Betrag(k), PG.praemieRest(farmId))
             offen = { bis = bis, art = "zuschuss", betrag = z, text = { key = "hw_pg_offen_zuschuss", k.name, { geld = z } },
                 folge = "hw_pg_offen_zuschuss_folge", ort = "hw_pgs_ort_zuschuss" }
         end
@@ -295,6 +296,11 @@ local function onMonth(ctx, monat)
     end
 end
 
+-- Amt und Bank rechnen nach uns (Zusagen verfallen, Konto aendert sich): die Karten danach noch einmal
+local function onMonthEnd()
+    for _, farmId in ipairs(hofIds()) do HW.net.setState("pg", farmId) end     -- nur bei Aenderung wird gesendet
+end
+
 local function onHour(ctx)
     if HW.state() ~= "normal" then return end
     for _, a in ipairs(PG.alleAktiven()) do
@@ -405,7 +411,7 @@ local function onAction(farmId, name, args, isAdmin, connection)
     if name == "oeffnen" then           -- die Seite "Foerderung" ist offen: Stand frisch rechnen
         PG.senden(farmId)
         return true
-    elseif name == "annehmen" or name == "kaufen" or name == "zurueckgeben" then
+    elseif name == "annehmen" or name == "kaufen" or name == "zurueckgeben" or name == "beenden" then
         local ok = PG.seitenAktion(farmId, name, args.id, connection)
         PG.senden(farmId)
         HW.menu.push(farmId)
@@ -486,6 +492,7 @@ HW.registerModule({
     onRegister = onRegister,
     onStart = onStart,
     onMonth = onMonth,
+    onMonthEnd = onMonthEnd,
     onHour = onHour,
     onSave = onSave,
     onFarmDeleted = function(farmId) PG.hofGeloescht(farmId) end,

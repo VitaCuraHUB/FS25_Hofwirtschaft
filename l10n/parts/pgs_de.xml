@@ -142,5 +142,28 @@
         <text name="hw_pgs_rt10_tust" text="Das Feld neun Monate ohne Frucht lassen"/>
         <text name="hw_pgs_rt10_bis" text="Januar"/>
         <text name="hw_pgs_rt10_ende" text="Auszahlung im Dezember"/>
+        <text name="hw_pgs_titel_kultur" text="Kultur des Jahres: %s"/>
+        <text name="hw_pgs_balken_monate" text="%s von %s Monaten gut"/>
+        <text name="hw_pgs_bek_kultur_ohne_wahl" text="Geld je Hektar, ohne Maschine (im Hofmanagement so gewählt)"/>
+        <text name="hw_pgs_bek_kultur_da" text="Leihgerät %s und im Dezember %s je ha"/>
+        <text name="hw_pgs_ende_laedt" text="Das Gerät wird gerade geliefert"/>
+        <text name="hw_pgs_ende_geschafft_praemie" text="Geschafft! %s Prämie zum Schluss. Kaufen für %s"/>
+        <text name="hw_pgs_ende_offen_praemie" text="Jetzt %s. Geschafft: %s Prämie, Kauf dann %s. Sonst kostenlos zurück"/>
+        <text name="hw_pgs_ende_kultur_offen_masch" text="Jetzt %s. Geschafft: Prämie und Kauf für %s. Sonst kostet es nichts"/>
+        <text name="hw_pgs_ende_kultur_offen_alt" text="Kaufen für %s. Wer vor Dezember kauft, verliert die Prämie"/>
+        <text name="hw_pgs_ende_kultur_geschafft_masch" text="Prämie im Dezember: %s. Maschine kaufen für %s"/>
+        <text name="hw_pgs_ende_kultur_bezahlt_masch" text="Prämie gezahlt: %s. Maschine kaufen für %s oder abholen lassen"/>
+        <text name="hw_pgs_ende_kultur_nichts_masch" text="Keine Prämie dieses Jahr. Kaufen für %s oder abholen lassen"/>
+        <text name="hw_pgs_ende_kultur_stand" text="Prämie im Dezember, Stand jetzt: %s"/>
+        <text name="hw_pgs_ende_kultur_gezahlt" text="Ausgezahlt: %s"/>
+        <text name="hw_pgs_ende_kultur_verfehlt" text="Nicht geschafft, es kostet nichts"/>
+        <text name="hw_pgs_ende_kultur_deckel" text="Geschafft, aber der Prämien-Deckel dieses Jahres war erreicht"/>
+        <text name="hw_pgs_ende_diesel" text="Zurück im Dezember, bisher getankt %s, davon %s"/>
+        <text name="hw_pgs_frage_kaufen_offen" text="%s schon jetzt für %s kaufen? Nach geschaffter Aufgabe kostet es %s und ihr bekommt %s Prämie. Wer jetzt kauft, verzichtet auf beides. Wer in den ersten 24 Monaten verkauft, zahlt den Nachlass aus dem Gewinn zurück."/>
+        <text name="hw_pgs_frage_kaufen_kultur" text="%s für %s kaufen? Die Teilnahme läuft weiter, die Prämie bleibt. Wer in den ersten 24 Monaten verkauft, zahlt den Nachlass aus dem Gewinn zurück."/>
+        <text name="hw_pgs_frage_kaufen_kultur_offen" text="%s schon jetzt für %s kaufen? Ab %s ha Anbau kostet es nur %s. Die Teilnahme läuft weiter, die Prämie bleibt. Wer in den ersten 24 Monaten verkauft, zahlt den Nachlass aus dem Gewinn zurück."/>
+        <text name="hw_pgs_frage_kaufen_kultur_alt" text="%s für %s kaufen? Damit endet das Programm, die Prämie im Dezember entfällt."/>
+        <text name="hw_pgs_frage_zurueck_kultur" text="%s zurückgeben? Die Teilnahme läuft weiter, die Prämie bleibt."/>
+        <text name="hw_pgs_frage_zurueck_rt" text="%s zurückgeben? Damit endet auch das Programm „%s“."/>
     </texts>
 </l10n>

@@ -53,12 +53,13 @@
         <text name="hw_amtf_p8_titel" text="Machine grant"/>
         <text name="hw_amtf_p8_info_bekommst" text="%s percent of the price, at most %s"/>
         <text name="hw_amtf_p8_info_tust" text="Buy a machine from %s and apply here"/>
-        <text name="hw_amtf_p8_info_bis" text="Apply within %s, once a year"/>
+        <text name="hw_amtf_p8_info_bis" text="Apply within %s of buying, once a year"/>
         <text name="hw_amtf_p8_info_ende" text="Holding period %s: sold earlier, paid back pro rata"/>
         <text name="hw_amtf_p8_tust" text="Apply for the grant"/>
         <text name="hw_amtf_p8_bis" text="Apply by the end of %s"/>
         <text name="hw_amtf_p8_ende_jetzt" text="Selling today: %s paid back"/>
         <text name="hw_amtf_p8_frage" text="Apply for the grant for %s: %s. Holding period %s, selling earlier means paying back pro rata."/>
         <text name="hw_amtf_p8_seite" text="Bought a machine? The office adds %s percent of the price, at most %s, once a year. Apply here while the deadline runs."/>
+        <text name="hw_amtf_p8_frage_rest" text="Apply for the grant for %s? Only %s instead of %s, because this year's bonus limit is nearly reached. This uses up this year's application. Holding period %s, selling earlier means paying back pro rata."/>
     </texts>
 </l10n>
