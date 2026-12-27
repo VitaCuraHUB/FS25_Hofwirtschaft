@@ -51,3 +51,14 @@ e.einnahmen = { [HW.month() - 1] = 480000 }
 T.eq(HW.facts.get("umsatz12", 1, 0), 480000, "Umsatz der letzten zwoelf Monate")
 T.near(HW.brett.faktor(HW.facts.get("umsatz12", 1, 0)), 1.6, 0.001, "Hoffaktor")
 T.eq(HW.brett.deckel(HW.facts.get("umsatz12", 1, 0)), 100000, "Deckel")
+
+-- besonderer Zettel: immer 5.000 bis 10.000, auch bei einem grossen Hof (abgemacht, E-075)
+do
+    local BR = HW.brett
+    local lo, hi = math.huge, 0
+    for monat = 1, 400 do
+        local x = BR.besWert(1, monat, 1.6)
+        lo, hi = math.min(lo, x), math.max(hi, x)
+    end
+    T.ok(lo >= 5000 and hi <= 10000 and hi > 8000, "besonderer Zettel im Rahmen: " .. lo .. " bis " .. hi)
+end

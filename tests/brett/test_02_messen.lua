@@ -144,7 +144,7 @@ for m = 1, 400 do
     if wert <= 7000 then klein = klein + 1 else gross = gross + 1 end
 end
 T.ok(klein > gross, "kleine Betraege haeufiger")
-T.eq(BR.besWert(1, 7, 1.6), BR.besWert(1, 7, 1.2), "Hoffaktor hoechstens 1,2")
+T.eq(BR.besWert(1, 7, 1.6), BR.besWert(1, 7, 1.2), "Hoffaktor zaehlt beim besonderen Zettel nicht")
 local je = {}
 for _, k in ipairs(BR.KATALOG) do if k.bes then je[k.revier] = (je[k.revier] or 0) + 1 end end
 T.ok(je.feld >= 2 and je.tiere >= 2 and je.beide >= 2, "je Revier zwei Fassungen und zwei gemeinsame")

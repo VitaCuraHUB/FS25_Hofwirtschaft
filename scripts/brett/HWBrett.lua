@@ -63,7 +63,7 @@ BR.WERTE = {
     besonders = true,           -- Schalter
     besChance = 0.25,           -- je Monat, ab zwei Monaten Abstand
     besAbstandMin = 2, besAbstandMax = 6,
-    besVon = 5000, besBis = 10000, besSchritt = 500, besFaktorMax = 1.2, besJeMinute = 165, besMinutenMin = 30, besMinutenMax = 60,
+    besVon = 5000, besBis = 10000, besSchritt = 500, besFaktorMax = 1.0, besJeMinute = 165, besMinutenMin = 30, besMinutenMax = 60,
     -- Dorfprojekt: Material je geschafftem Zettel, in Bauzustaenden
     dorfNormal = 0.5, dorfBesonders = 1.0,
     -- Takt (ms)
