@@ -182,5 +182,10 @@
         <text name="hw_bankv_s_teil" text="The bank has collected %s against the arrears"/>
         <text name="hw_bankv_post_uebernahme_hart" text="%s are still open from your earlier farm. You remain liable: you pay %s a month for %s months. Your start package continues alongside."/>
         <text name="hw_bankv_gr_altschuld" text="Something is still open from an earlier farm. That is why there is no start package for you."/>
+        <text name="hw_bankv_titel_schaut" text="What your bank looks at"/>
+        <text name="hw_bankv_row_schaut_umsatz" text="Revenue, last twelve months"/>
+        <text name="hw_bankv_row_schaut_ergebnis" text="Operating result, last twelve months"/>
+        <text name="hw_bankv_row_schaut_info" text="Your bank does not count land, buildings, machines and animals bought to build up your farm as a loss. The current month is not included yet."/>
+        <text name="hw_bankv_row_schaut_leer" text="No figures yet. They appear here after the next month change."/>
     </texts>
 </l10n>

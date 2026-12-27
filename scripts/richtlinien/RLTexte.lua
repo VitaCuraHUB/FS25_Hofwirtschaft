@@ -99,6 +99,11 @@ function RL.zeileText(z, jetzt)
     return t
 end
 
+-- So geht es: Schritte zu einer Richtlinie (Wunsch von Alex, 27.12.2026: Wie pflanze ich Baeume nach?). Liefert Textschluessel.
+RL.HILFE = { rt_policy_sustainable_forestry = { "hw_rl_hilfe_wald_1", "hw_rl_hilfe_wald_2", "hw_rl_hilfe_wald_3", "hw_rl_hilfe_wald_4", "hw_rl_hilfe_wald_5" } }
+RL.HILFE_TITEL = "hw_rl_hilfe_titel"
+function RL.hilfe(z) return RL.HILFE[z.name] or {} end
+
 -- Textblock mit allen Spalten (fuer RedTapes Detailfeld und fuer hwTest)
 function RL.zeileBlock(z, jetzt)
     local t = RL.zeileText(z, jetzt)
@@ -111,5 +116,6 @@ function RL.zeileBlock(z, jetzt)
         RL.t("hw_rl_col_droht") .. ": " .. t.droht,
     }
     if t.schonfrist ~= nil then zeilen[#zeilen + 1] = t.schonfrist end
+    if #RL.hilfe(z) > 0 then zeilen[#zeilen + 1] = RL.t("hw_rl_hilfe_verweis") end
     return table.concat(zeilen, "\n")
 end

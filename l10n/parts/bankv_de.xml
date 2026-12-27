@@ -182,5 +182,10 @@
         <text name="hw_bankv_s_teil" text="Die Bank hat %s auf den Rückstand eingezogen"/>
         <text name="hw_bankv_post_uebernahme_hart" text="Aus Ihrem früheren Hof sind noch %s offen. Das bleibt bei Ihnen: Sie zahlen %s im Monat, %s Monate lang. Ihr Startpaket läuft daneben weiter."/>
         <text name="hw_bankv_gr_altschuld" text="Aus einem früheren Hof ist noch etwas offen. Darum gibt es für euch kein Startpaket."/>
+        <text name="hw_bankv_titel_schaut" text="Darauf schaut deine Bank"/>
+        <text name="hw_bankv_row_schaut_umsatz" text="Umsatz, letzte zwölf Monate"/>
+        <text name="hw_bankv_row_schaut_ergebnis" text="Betriebsergebnis, letzte zwölf Monate"/>
+        <text name="hw_bankv_row_schaut_info" text="Land, Gebäude, Maschinen und Tiere für den Aufbau zählen bei deiner Bank nicht als Verlust. Der laufende Monat ist noch nicht dabei."/>
+        <text name="hw_bankv_row_schaut_leer" text="Noch keine Zahlen. Sie stehen hier nach dem nächsten Monatswechsel."/>
     </texts>
 </l10n>

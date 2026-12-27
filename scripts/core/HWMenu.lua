@@ -445,6 +445,10 @@ local function ruleEntry(list, r, monat, gruppeKey)
     end
     wert("hw_core_rl_naechste", t.naechste)
     wert("hw_core_rl_schonfrist", t.schonfrist)
+    -- Anleitung (z. B. Baeume nachpflanzen): eine Zeile je Schritt
+    local schritte = HW.rl.hilfe ~= nil and HW.rl.hilfe(r) or {}
+    if #schritte > 0 then e.rows[#e.rows + 1] = { head = true, c1 = T(HW.rl.HILFE_TITEL), c2 = "", c3 = "" } end
+    for _, key in ipairs(schritte) do e.rows[#e.rows + 1] = { c1 = T(key), c2 = "", c3 = "" } end
     list[#list + 1] = e
     return true
 end
