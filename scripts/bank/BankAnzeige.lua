@@ -451,6 +451,19 @@ function B.zeilenEinstufung(farmId)
     return zeilen
 end
 
+-- "Darauf schaut deine Bank": Umsatz und Betriebsergebnis der letzten zwoelf Monate, ohne Investitionen. Die Zahlen
+-- kommen vom Amt (dieselbe Rechnung wie im Jahresabschluss); ohne Amt oder RedTape gibt es den Eintrag nicht.
+function B.zeilenSchaut(farmId)
+    local z = HW.facts.get("betriebszahlen", farmId, nil)
+    if type(z) ~= "table" or B.farms[farmId] == nil then return {} end
+    if (z.monate or 0) <= 0 then return { { text = "hw_bankv_row_schaut_leer" } } end
+    return {
+        { text = "hw_bankv_row_schaut_umsatz", w = { geld = z.umsatz } },
+        { text = "hw_bankv_row_schaut_ergebnis", w = { geld = z.ergebnis } },
+        { text = "hw_bankv_row_schaut_info" },
+    }
+end
+
 function B.registerAnzeige()
     HW.due.add(B.ID, B.faellig)
     HW.menu.registerSection(B.ID, { key = "bank:liquiditaet", reiter = "uebersicht", titel = "hw_bank_titel_liquiditaet",
@@ -477,6 +490,8 @@ function B.registerAnzeige()
         rows = function(farmId) return B.darlehen.zeilenHinweis(farmId) end, actions = {} })
     HW.menu.registerSection(B.ID, { key = "bank:post", reiter = "bank", titel = "hw_bank_titel_post", beschreibung = "hw_bank_text_post",
         reihenfolge = 35, rows = function(farmId) return B.post.zeilen(farmId) end, actions = {} })
+    HW.menu.registerSection(B.ID, { key = "bank:schaut", reiter = "bank", titel = "hw_bankv_titel_schaut",
+        reihenfolge = 25, rows = B.zeilenSchaut, actions = {} })
     HW.menu.registerSection(B.ID, { key = "bank:historie", reiter = "bank", titel = "hw_bank_titel_historie",
         beschreibung = "hw_bank_text_historie", reihenfolge = 30,
         rows = B.zeilenEinstufung, actions = {} })

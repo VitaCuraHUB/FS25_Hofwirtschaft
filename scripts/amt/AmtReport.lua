@@ -40,15 +40,26 @@ local function ohneAnlagen(items)
     return out
 end
 
--- Zahlen aus RT-Steuerposten fuer ein Kalenderjahr (jahr = HW.yearOf); fuerBank = ohne Anlagen
-function P.zahlen(farmId, jahr, fuerBank)
+-- Zahlen aus RT-Steuerposten fuer die Monate von..bis; fuerBank = ohne Anlagen, Tierkaeufe nur bis zur Hoehe der
+-- Tierverkaeufe desselben Zeitraums. Die Steuerposten selbst bleiben unveraendert (RedTape rechnet wie bisher).
+function P.zeitraum(farmId, von, bis, fuerBank)
     local rt = HW.access.rt()
     if rt == nil or rt.TaxSystem == nil then return nil end
     local items = (rt.TaxSystem.lineItems or {})[farmId] or {}
     if fuerBank then items = ohneAnlagen(items) end
     local eigene = {}
     for stat, def in pairs((HW.money ~= nil and HW.money.ownStats) or {}) do eigene[stat] = def.tax end
-    return R.abschluss(items, jahr * 12 + 1, jahr * 12 + 12, eigene)
+    local z = R.abschluss(items, von, bis, eigene)
+    if fuerBank then
+        local drueber = math.max(0, z.invTiere)
+        z.kosten, z.ergebnis, z.gewinn = z.kosten - drueber, z.ergebnis + drueber, z.gewinn + drueber
+    end
+    return z
+end
+
+-- dasselbe fuer ein Kalenderjahr (jahr = HW.yearOf)
+function P.zahlen(farmId, jahr, fuerBank)
+    return P.zeitraum(farmId, jahr * 12 + 1, jahr * 12 + 12, fuerBank)
 end
 
 -- Summen "durch Hofwirtschaft": nur angemeldete Geld-Arten (keine Reste aus Testversionen, ab-14), ohne
@@ -104,8 +115,9 @@ function P.bank(farmId)
     return info
 end
 
--- Zeilen des Abschlusses fuer ein Jahr
-function P.block(farmId, jahr, laufend)
+-- Zeilen des Abschlusses fuer ein Jahr: erst das Betriebsergebnis, getrennt davon das Investierte.
+-- merk.erklaert: der Hinweis auf RedTapes Steuer-Reiter steht nur einmal auf der Seite.
+function P.block(farmId, jahr, laufend, merk)
     local rows = {}
     local z = P.zahlen(farmId, jahr)
     rows[#rows + 1] = row(laufend and "hw_amt_r_ab_kopf_laufend" or "hw_amt_r_ab_kopf", { P.label(jahr) })
@@ -114,24 +126,44 @@ function P.block(farmId, jahr, laufend)
         rows[#rows + 1] = row("hw_amt_r_ab_leer")
         return rows
     end
-    rows[#rows + 1] = row("hw_amt_r_ab_umsatz", {}, { geld = z.umsatz })
-    rows[#rows + 1] = row("hw_amt_r_ab_kosten", {}, { geld = -z.kosten })
+    rows[#rows + 1] = row("hw_amt_r_ab_umsatz", {}, { geld = z.betriebUmsatz })
+    rows[#rows + 1] = row("hw_amt_r_ab_kosten", {}, { geld = -z.betriebKosten })
+    rows[#rows + 1] = row("hw_amt_r_ab_betrieb", {}, { geld = z.betriebsergebnis })
+
+    -- Investiert: eigener Block; ein Ueberschuss aus Tierhandel steht schon im Umsatz
+    local investiert = {}
+    for _, art in ipairs({ { "hw_amt_r_ab_inv_land", z.invLand }, { "hw_amt_r_ab_inv_gebaeude", z.invGebaeude },
+        { "hw_amt_r_ab_inv_maschinen", z.invMaschinen }, { "hw_amt_r_ab_inv_tiere", math.max(0, z.invTiere) } }) do
+        if art[2] ~= 0 then investiert[#investiert + 1] = row(art[1], {}, { geld = art[2] }) end
+    end
+    if #investiert > 0 then
+        rows[#rows + 1] = row("hw_amt_r_ab_inv")
+        rows[#rows].kopf = true
+        for _, r in ipairs(investiert) do rows[#rows + 1] = r end
+        if z.tierKauf > 0 and z.tierVerkauf > 0 then rows[#rows + 1] = row("hw_amt_r_ab_inv_tierinfo") end
+        if (z.anlagenKauf > 0 or z.invTiere > 0) and not (merk or {}).erklaert then
+            rows[#rows + 1] = row("hw_amt_r_ab_inv_steuer")
+            if merk ~= nil then merk.erklaert = true end
+        end
+    end
+
+    rows[#rows + 1] = row("hw_amt_r_ab_danach")
+    rows[#rows].kopf = true
     if z.praemien ~= 0 then rows[#rows + 1] = row("hw_amt_r_ab_praemien", {}, { geld = z.praemien }) end
     if z.bussgeld ~= 0 then rows[#rows + 1] = row("hw_amt_r_ab_bussgeld", {}, { geld = -z.bussgeld }) end
-    rows[#rows + 1] = row("hw_amt_r_ab_ergebnis", {}, { geld = z.ergebnis })
+    rows[#rows + 1] = row("hw_amt_r_ab_zinsen", {}, { geld = -z.zinsen })
     rows[#rows + 1] = row("hw_amt_r_ab_steuern", {}, { geld = -z.steuern })
-    rows[#rows + 1] = row("hw_amt_r_ab_gewinn", {}, { geld = z.gewinn })
+    rows[#rows + 1] = row("hw_amt_r_ab_gewinn", {}, { geld = z.betriebsergebnis + z.praemien - z.bussgeld - z.zinsen - z.steuern })
 
     -- Bankkennzahlen (Stand heute, nicht je Jahr: BankCredit fuehrt keine Jahresstaende)
     if laufend then
         local b = P.bank(farmId)
         rows[#rows + 1] = row("hw_amt_r_ab_bank")
         rows[#rows].kopf = true
-        rows[#rows + 1] = row("hw_amt_r_ab_zinsen", {}, { geld = -z.zinsen })
         if b.schulden ~= nil then
             rows[#rows + 1] = row("hw_amt_r_ab_schulden", {}, { geld = -b.schulden })
-            if z.umsatz > 0 then
-                rows[#rows + 1] = row("hw_amt_r_ab_quote", { string.format("%.0f", b.schulden * 100 / z.umsatz) })
+            if z.betriebUmsatz > 0 then
+                rows[#rows + 1] = row("hw_amt_r_ab_quote", { string.format("%.0f", b.schulden * 100 / z.betriebUmsatz) })
             end
         else
             rows[#rows + 1] = row("hw_amt_r_ab_keine_bank")
@@ -165,26 +197,30 @@ function P.rows(farmId)
         return rows
     end
     local jahr = R.yearOf(HW.month())
-    local alt = P.block(farmId, jahr - 1, false)
+    local merk = {}
+    local alt = P.block(farmId, jahr - 1, false, merk)
     if #alt > 2 then
         for _, r in ipairs(alt) do rows[#rows + 1] = r end
+    else
+        merk.erklaert = nil
     end
-    for _, r in ipairs(P.block(farmId, jahr, true)) do rows[#rows + 1] = r end
+    for _, r in ipairs(P.block(farmId, jahr, true, merk)) do rows[#rows + 1] = r end
     return rows
 end
 
--- Gewinn-Prognose des Steuerberaters (Idee Alex 20.12.2026): durchschnittlicher Monatsgewinn laut Jahresabschluss,
+-- Gewinn-Prognose des Steuerberaters (Idee Alex 20.12.2026): durchschnittliches Betriebsergebnis je Monat (ohne
+-- Investitionen) laut Jahresabschluss,
 -- damit der Spieler abschaetzen kann, welche Raten sein Hof traegt. Nur lesen, dieselben Zahlen wie der Abschluss.
 function P.gewinnRows(farmId, rows)
     local jahr = R.yearOf(HW.month())
     local n = 0
     local alt, neu = P.zahlen(farmId, jahr - 1), P.zahlen(farmId, jahr)
     if alt ~= nil and (alt.monate or 0) > 0 then
-        rows[#rows + 1] = row("hw_amt_r_prognose_gewinn_alt", { P.label(jahr - 1) }, { geld = math.floor(alt.gewinn / alt.monate + 0.5) })
+        rows[#rows + 1] = row("hw_amt_r_prognose_gewinn_alt", { P.label(jahr - 1) }, { geld = math.floor(alt.betriebsergebnis / alt.monate + 0.5) })
         n = n + 1
     end
     if neu ~= nil and (neu.monate or 0) > 0 then
-        rows[#rows + 1] = row("hw_amt_r_prognose_gewinn", { HW.anzahl(neu.monate, "hw_amt_n_monat_1", "hw_amt_n_monate") }, { geld = math.floor(neu.gewinn / neu.monate + 0.5) })
+        rows[#rows + 1] = row("hw_amt_r_prognose_gewinn", { HW.anzahl(neu.monate, "hw_amt_n_monat_1", "hw_amt_n_monate") }, { geld = math.floor(neu.betriebsergebnis / neu.monate + 0.5) })
         n = n + 1
     end
     rows[#rows + 1] = row(n > 0 and "hw_amt_r_prognose_gewinn_info" or "hw_amt_r_prognose_gewinn_keine")
@@ -229,5 +265,12 @@ if HW.facts ~= nil then
         if type(z) ~= "table" or (z.monate or 0) <= 0 then return nil end
         local stufe = A.beraterStufe(farmId) or "ja"
         return { art = stufe == "kanzlei" and "kanzlei" or "amt", gewinn = z.ergebnis or 0, umsatz = z.umsatz or 0 }
+    end)
+    -- "Darauf schaut deine Bank": die letzten zwoelf abgeschlossenen Monate, gerechnet wie im Jahresabschluss
+    HW.facts.register("amt", "betriebszahlen", function(farmId)
+        local monat = HW.month()
+        local z = P.zeitraum(farmId, monat - 12, monat - 1)
+        if z == nil then return nil end
+        return { umsatz = z.betriebUmsatz, ergebnis = z.betriebsergebnis, monate = z.monate }
     end)
 end

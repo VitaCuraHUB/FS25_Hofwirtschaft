@@ -99,27 +99,36 @@
         <text name="hw_amt_r_prognose_jahr" text="Due, projected for the tax year"/>
         <text name="hw_amt_r_prognose_rest" text="Still due after advance payments (in %s)"/>
         <text name="hw_amt_r_prognose_info" text="Rough estimate: the harvest is not spread evenly over the year."/>
-        <text name="hw_amt_r_prognose_gewinn_alt" text="Average monthly profit, year %s (from the annual statement)"/>
-        <text name="hw_amt_r_prognose_gewinn" text="Average monthly profit this year (%s)"/>
-        <text name="hw_amt_r_prognose_gewinn_info" text="Machines, buildings and land you bought count as costs here. That is why there can be a big minus at the start, which is normal. For instalments and other fixed costs plan clearly less per month than your farm earns on average."/>
-        <text name="hw_amt_r_prognose_gewinn_keine" text="Monthly profit: no figures yet. The first estimate appears here after the next month change, once your farm has had income or expenses."/>
+        <text name="hw_amt_r_prognose_gewinn_alt" text="Average operating result per month, year %s"/>
+        <text name="hw_amt_r_prognose_gewinn" text="Average operating result per month this year (%s)"/>
+        <text name="hw_amt_r_prognose_gewinn_info" text="Machines, buildings and land you bought do not count here, nor do interest and premiums. For instalments and other fixed costs plan clearly less per month than your farm makes on average."/>
+        <text name="hw_amt_r_prognose_gewinn_keine" text="Operating result: no figures yet. The first estimate appears here after the next month change, once your farm has had income or expenses."/>
         <text name="hw_amt_r_ab_kopf" text="Annual statement %s"/>
         <text name="hw_amt_r_ab_kopf_laufend" text="Annual statement %s (so far)"/>
         <text name="hw_amt_r_ab_leer" text="No bookings yet this year."/>
         <text name="hw_amt_r_ab_umsatz" text="Revenue"/>
-        <text name="hw_amt_r_ab_kosten" text="Costs"/>
+        <text name="hw_amt_r_ab_kosten" text="Running costs"/>
+        <text name="hw_amt_r_ab_betrieb" text="Operating result"/>
+        <text name="hw_amt_r_ab_inv" text="Invested (purchases minus sales)"/>
+        <text name="hw_amt_r_ab_inv_land" text="Land"/>
+        <text name="hw_amt_r_ab_inv_gebaeude" text="Buildings"/>
+        <text name="hw_amt_r_ab_inv_maschinen" text="Machines and tools"/>
+        <text name="hw_amt_r_ab_inv_tiere" text="Animals"/>
+        <text name="hw_amt_r_ab_inv_tierinfo" text="Animal purchases count as running costs up to the amount of your animal sales, only the rest is invested."/>
+        <text name="hw_amt_r_ab_inv_steuer" text="The “Taxes” tab of Red Tape shows much higher expenses because your purchases count there: that lowers your tax."/>
+        <text name="hw_amt_r_ab_danach" text="In addition"/>
         <text name="hw_amt_r_ab_praemien" text="Premiums and grants"/>
         <text name="hw_amt_r_ab_bussgeld" text="Fines"/>
         <text name="hw_amt_r_ab_ergebnis" text="Result before tax"/>
         <text name="hw_amt_r_ab_steuern" text="Taxes (paid)"/>
-        <text name="hw_amt_r_ab_gewinn" text="Profit after tax"/>
+        <text name="hw_amt_r_ab_gewinn" text="Left after premiums, interest and taxes"/>
         <text name="hw_amt_r_ab_bank" text="Bank and debts"/>
         <text name="hw_amt_r_ab_zinsen" text="Loan interest"/>
         <text name="hw_amt_r_ab_schulden" text="Debts to the bank"/>
         <text name="hw_amt_r_ab_quote" text="Debts relative to revenue: %s %%"/>
         <text name="hw_amt_r_ab_keine_bank" text="No bank data available."/>
         <text name="hw_amt_r_ab_konto" text="Account balance today"/>
-        <text name="hw_amt_r_ab_verlust" text="Loss carried forward"/>
+        <text name="hw_amt_r_ab_verlust" text="Set off against later taxes"/>
         <text name="hw_amt_r_ab_hw" text="Caused by Farm Economy"/>
         <text name="hw_amt_r_ab_hw_kosten" text="Costs caused by Farm Economy"/>
         <text name="hw_amt_r_ab_hw_einnahmen" text="Income caused by Farm Economy"/>

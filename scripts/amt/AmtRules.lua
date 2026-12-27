@@ -289,13 +289,22 @@ for _, n in ipairs({ "soldVehicles", "soldBuildings", "soldHandtools", "soldMilk
     "missionIncome", "fieldSelling", "propertyIncome", "soldProducts", "incomeBga", "soldWood", "soldBales",
     "expenses", "invoiceIncome" }) do R.INCOME[n] = true end
 R.INTEREST = { bankLoanInterest = true, loanInterest = true }
+-- Investitionen (Kaeufe und Verkaeufe): sind weder Umsatz noch laufende Kosten. Feld = Summe Kaeufe minus Verkaeufe.
+-- Tiere stehen gesondert: Kaeufe zaehlen bis zur Hoehe der Verkaeufe als laufende Kosten, erst darueber als investiert.
+R.ANLAGE = { fieldPurchase = "invLand", fieldSelling = "invLand", constructionCost = "invGebaeude",
+    soldBuildings = "invGebaeude", newVehiclesCost = "invMaschinen", soldVehicles = "invMaschinen",
+    newHandtoolsCost = "invMaschinen", soldHandtools = "invMaschinen" }
 
 -- lineItems = { [monat] = { {statistic=, amount=}, ... } } eines Hofs, von/bis = fortlaufende Monate (einschliesslich)
 -- eigene = { statistik = "einnahme"|"ausgabe"|"neutral" }: die eigenen Statistiken der Hofwirtschaft (Versicherung,
 -- Schaeden, Guthabenzins, Pacht), die RedTape nicht kennt
 -- Ergebnis: { umsatz, kosten, praemien, bussgeld, steuern (gezahlt, netto), zinsen, monate = Anzahl Monate mit Daten }
+-- (ergebnis und gewinn zaehlen alle Kaeufe und Verkaeufe mit, wie RedTape)
+-- dazu ohne Investitionen: betriebUmsatz, betriebKosten (ohne Zinsen), betriebsergebnis; die Investitionen als
+-- invLand, invGebaeude, invMaschinen, invTiere (je Kaeufe minus Verkaeufe), tierKauf, tierVerkauf
 function R.abschluss(lineItems, von, bis, eigene)
-    local s = { umsatz = 0, kosten = 0, praemien = 0, bussgeld = 0, steuern = 0, zinsen = 0, monate = 0 }
+    local s = { umsatz = 0, kosten = 0, praemien = 0, bussgeld = 0, steuern = 0, zinsen = 0, monate = 0,
+        invLand = 0, invGebaeude = 0, invMaschinen = 0, tierKauf = 0, tierVerkauf = 0, anlagenKauf = 0, anlagenErloes = 0 }
     for month, items in pairs(lineItems or {}) do
         if type(month) == "number" and month >= von and month <= bis and type(items) == "table" then
             local any = false
@@ -314,8 +323,18 @@ function R.abschluss(lineItems, von, bis, eigene)
                 elseif R.EXPENSE[stat] then
                     s.kosten = s.kosten - amount
                     if R.INTEREST[stat] then s.zinsen = s.zinsen - amount end
+                    if stat == "newAnimalsCost" then s.tierKauf = s.tierKauf - amount end
+                    if R.ANLAGE[stat] then
+                        s[R.ANLAGE[stat]] = s[R.ANLAGE[stat]] - amount
+                        s.anlagenKauf = s.anlagenKauf - amount
+                    end
                 elseif R.INCOME[stat] then
                     s.umsatz = s.umsatz + amount
+                    if stat == "soldAnimals" then s.tierVerkauf = s.tierVerkauf + amount end
+                    if R.ANLAGE[stat] then
+                        s[R.ANLAGE[stat]] = s[R.ANLAGE[stat]] - amount
+                        s.anlagenErloes = s.anlagenErloes + amount
+                    end
                 elseif R.IGNORE[stat] == "bussgeld" then
                     s.bussgeld = s.bussgeld - amount
                 elseif R.IGNORE[stat] == "praemie" then
@@ -330,6 +349,10 @@ function R.abschluss(lineItems, von, bis, eigene)
     for k, v in pairs(s) do s[k] = floor(v + 0.5) end
     s.ergebnis = s.umsatz - s.kosten + s.praemien - s.bussgeld      -- vor Steuern
     s.gewinn = s.ergebnis - s.steuern                                -- nach Steuern
+    s.invTiere = s.tierKauf - s.tierVerkauf
+    s.betriebUmsatz = s.umsatz - s.anlagenErloes
+    s.betriebKosten = s.kosten - s.anlagenKauf - s.zinsen - math.max(0, s.invTiere)
+    s.betriebsergebnis = s.betriebUmsatz - s.betriebKosten
     return s
 end
 
