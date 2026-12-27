@@ -687,8 +687,11 @@ function PG.angebote(farmId)
         for _, scheme in ipairs(offene) do
             local prog = PG.progFuerIndex(scheme.schemeIndex)
             local info = schemes ~= nil and schemes[scheme.schemeIndex] or nil
-            -- unsere Programme zeigen sich auch bei belegter Art (mit Grund), fremde wie in RedTapes Liste
-            if not PG.genommen(farmId, scheme.id) and (prog ~= nil or not (info ~= nil and belegt[info.duplicationKey])) then
+            -- Geraetetests und die Kultur zeigen sich auch bei belegter Art (mit Grund), alles andere wie in RedTapes Liste
+            -- Praemien und Erstattungen laufen je Hof nur einmal: laeuft sie schon, steht sie unter "Laeuft" und nicht nochmal hier
+            local doppelt = info ~= nil and belegt[info.duplicationKey] == true
+            if prog ~= nil and (prog.art == "test" or prog.art == "auflage" or prog.art == "kultur") then doppelt = false end
+            if not PG.genommen(farmId, scheme.id) and not doppelt then
                 local e = { scheme = scheme, prog = prog }
                 if prog ~= nil then e.grundKey, e.grundWert = PG.angebotGrund(farmId, prog, scheme) end
                 liste[#liste + 1] = e
@@ -783,7 +786,10 @@ function PG.annehmen(farmId, id, connection)
     if not ok then return false, grund end
     if gefunden.grundKey ~= nil then return false, gefunden.grundKey, gefunden.grundWert end
     if prog ~= nil and PG.schonAktiv(farmId, prog) then return false, "hw_pg_msg_schon_aktiv" end
-    if not rtSenden("RTSchemeSelectedEvent", scheme, farmId) then return false, "hw_pgl_msg_weg" end
+    PG.eigeneAnnahme = PG.annahmeSchluessel(farmId, scheme)      -- sonst haelt PG.klickHaken den Server fuer einen Spieler ohne Hof
+    local gesendet = rtSenden("RTSchemeSelectedEvent", scheme, farmId)
+    PG.eigeneAnnahme = nil                  -- laeuft sofort durch: danach darf keine Freigabe liegen bleiben
+    if not gesendet then return false, "hw_pgl_msg_weg" end
     return true
 end
 

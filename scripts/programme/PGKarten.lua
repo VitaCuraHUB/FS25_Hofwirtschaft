@@ -631,6 +631,16 @@ local function sortiert(list)
     return list
 end
 
+-- Bilder reisen als "/mods/<Mod>/<Datei>": der Mod-Ordner heisst auf jedem PC anders (PG.shopEintrag loest das dort auf)
+local function ohneServerOrdner(k)
+    if k.bild ~= nil then k.bild = PG.p8Bild(k.bild) end
+    if k.bilder ~= nil then
+        local neu = {}
+        for i, b in ipairs(k.bilder) do neu[i] = { pfad = PG.p8Bild(b.pfad), name = b.name } end
+        k.bilder = neu
+    end
+end
+
 -- S: alle Karten eines Hofs, Reiter nacheinander
 function PG.karten(farmId)
     if not HW.isServer() or farmId == nil or farmId == 0 then return {} end
@@ -659,6 +669,7 @@ function PG.karten(farmId)
     for _, k in ipairs(sortiert(laeuft)) do out[#out + 1] = k end
     fertigeKarten(out, liste("AMT.bauKarten", AMT ~= nil and AMT.bauKarten or nil, farmId))
     fertigeKarten(out, liste("PG.p8Karten", PG.p8Karten, farmId))
+    for _, k in ipairs(out) do ohneServerOrdner(k) end
     return out
 end
 

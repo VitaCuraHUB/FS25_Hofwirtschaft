@@ -734,6 +734,8 @@ function PG.vorzeitig(prog, scheme)
         PG.standZelle(stunden, PG.p2Soll(scheme, monate)))
 end
 
+function PG.annahmeSchluessel(farmId, scheme) return tostring(farmId) .. "|" .. tostring(scheme ~= nil and scheme.id or nil) end
+
 function PG.klickHaken()
     local function haken(name, fn)
         local ev = HW.access.env(HW.access.RT, name)
@@ -748,6 +750,12 @@ function PG.klickHaken()
     haken("RTSchemeSelectedEvent", function(self, connection, von)
         local prog = self.scheme ~= nil and PG.progFuerIndex(self.scheme.schemeIndex) or nil
         if prog == nil then return true end
+        -- vom Knopf unserer Seite: PG.annehmen hat Hof, Recht und Angebot schon geprueft. Der Dedicated Server reicht die
+        -- Annahme ueber seine eigene Verbindung weiter, und die gehoert zu Hof 0 (Test im Spiel 27.12.2026).
+        if PG.eigeneAnnahme ~= nil and PG.eigeneAnnahme == PG.annahmeSchluessel(self.farmId, self.scheme) then
+            PG.eigeneAnnahme = nil
+            return true
+        end
         local maschine = prog.art == "test" or prog.art == "auflage"
             or (prog.art == "kultur" and HW.plan.get(self.farmId, "p3_maschine") == "mit")
         if not PG.darf(connection, von, self.farmId, maschine) then return false end
