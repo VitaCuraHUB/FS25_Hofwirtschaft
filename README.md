@@ -19,13 +19,18 @@ Bild) und auf dem Dedicated Server getestet; noch nicht mit zwei Spielern zuglei
 - **Menü:** eine Seite „Büro" im Spielmenü. Wenige Meldungen: je Monat eine Sammelmeldung, Fenster nur
   für Antworten auf eigene Anfragen und die letzte Warnung der Bank.
 
-## Office page (1.9, not yet tested in the game)
+## Office page, more village notes, village project (1.9.0)
 
 - The menu page is now called **Office** and has the tabs Money, Start package, Funding, Authority, Year and,
   for admins, Administration. The separate Funding page is gone; its cards are a tab of the Office page.
   If the cards cannot be built, the old separate page stays.
 - Yearly choices sit next to the entry they belong to.
 - With a ServerRules version that collects them, the bookings of the new month are part of its single message.
+- Village board: many more notes for field, animals and forest, matched to the season and to what the farm has.
+  Field work counts on your own land only, and filler notes no longer repeat all the time.
+- Village project: finished notes help to build a site on the map, for all farms together (maps with that building
+  site).
+- Not tested in the game.
 
 ## Village board and clear rules (1.8.0)
 
@@ -34,7 +39,6 @@ Bild) und auf dem Dedicated Server getestet; noch nicht mit zwei Spielern zuglei
 - Counts on its own, independent of FS25_RedTape, and can be switched off in the administration.
 - With ServerRules the notes are on the "Today" page, the goals of the month run out while the board runs, and the
   month change is told in one ServerRules message. With Contract Chains the neighbours of the map sign the notes.
-- Village project: finished notes help to build a site on the map, for all farms together (maps with that building site).
 - Rules of the office: six clear groups, a warning before the first fine, mail and field history. Prices and
   strictness are unchanged.
 - Not tested in the game.
