@@ -110,6 +110,9 @@
         <text name="hw_pg_msg_abbruch_ruht" text="The programmes are paused. Please try again later."/>
         <text name="hw_pg_msg_abbruch_liste" text="This offer is no longer valid, the dealer no longer has the machine. Please choose another offer."/>
         <text name="hw_pg_msg_abbruch_limit_test" text="You already have a loan machine in test (%s). Return it or buy it, then you can take the next one."/>
+        <text name="hw_pg_msg_abbruch_gruppe" text="You are already testing a machine of this kind (%s). Return it or buy it, then you can take the next one."/>
+        <text name="hw_pg_msg_abbruch_zahl" text="You are already testing %s machines, that is the limit. Return one or buy it, then you can take the next one."/>
+        <text name="hw_pg_msg_abbruch_platz" text="There is no space for the machine at the shop. Move vehicles away and sign up again. Nothing was booked."/>
         <text name="hw_pg_msg_abbruch_fahrzeug" text="The machine cannot be delivered right now. Nothing was booked and nothing parked. Choose another offer or tell the admin."/>
         <text name="hw_pg_msg_abbruch_laden" text="The machine did not arrive and the programme was ended. Nothing was booked. Choose another offer."/>
         <text name="hw_pg_msg_abbruch_kultur" text="The crop of the year has changed, the offer is outdated. Have another look at the programmes."/>
@@ -189,6 +192,9 @@
         <text name="hw_pg_msg_geschenkt_kurz" text="%s is a gift from the dealer!"/>
         <text name="hw_pg_msg_gekauft_kurz" text="%s bought for %s."/>
         <text name="hw_pg_msg_abbruch_limit_test_kurz" text="You are already testing a machine: %s."/>
+        <text name="hw_pg_msg_abbruch_gruppe_kurz" text="You are already testing a machine of this kind: %s."/>
+        <text name="hw_pg_msg_abbruch_zahl_kurz" text="You are already testing %s machines, that is the limit."/>
+        <text name="hw_pg_msg_abbruch_platz_kurz" text="No space at the shop, nothing booked."/>
         <text name="hw_pg_msg_abbruch_liste_kurz" text="Offer no longer valid. Choose another one."/>
         <text name="hw_pg_msg_abbruch_fahrzeug_kurz" text="Machine cannot be delivered, nothing charged."/>
         <text name="hw_pg_msg_abbruch_laden_kurz" text="Machine did not arrive, nothing charged."/>
@@ -238,6 +244,8 @@
         <text name="hw_pg_passt_ja" text="Fits your farm: yes"/>
         <text name="hw_pg_passt_nein" text="Fits your farm: not yet: %s"/>
         <text name="hw_pg_passt_test" text="an equipment test is already running"/>
+        <text name="hw_pg_passt_gruppe" text="you are already testing a machine of this kind"/>
+        <text name="hw_pg_passt_zahl" text="you are already testing %s machines"/>
         <text name="hw_pg_passt_kultur" text="you already take part in the crop of the year"/>
         <text name="hw_pg_passt_rolle" text="your farm role may not use this machine"/>
         <text name="hw_pg_passt_flaeche" text="less than %s ha of own fields"/>

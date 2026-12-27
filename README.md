@@ -19,6 +19,12 @@ Bild) und auf dem Dedicated Server getestet; noch nicht mit zwei Spielern zuglei
 - **Menü:** eine Seite „Hofwirtschaft" im Spielmenü. Wenige Meldungen: je Monat eine Sammelmeldung, Fenster nur
   für Antworten auf eigene Anfragen und die letzte Warnung der Bank.
 
+## Neu in 1.5.4
+
+- **Mehrere Leihgeräte gleichzeitig:** Bei den Förderprogrammen könnt ihr bis zu drei verschiedene Geräte zugleich testen, zum Beispiel Schlepper und Sämaschine. Bisher ging nur eines.
+- **Absage vor der Anmeldung:** Geht ein Gerätetest gerade nicht, sagt ein Fenster sofort warum und was hilft. Vorher hieß es „steht am Shop“, und das Programm blieb unter „Aktiv“ stehen.
+- **Lieferung:** Ist am Shop kein Platz oder lässt sich die Maschine nicht laden, kommt die Meldung sofort statt erst zum Monatswechsel.
+
 ## Neu in 1.5.3
 
 - **Fehler beim Beitritt behoben:** Nach dem Laden stand man in der Karte und kam nicht mehr heraus (seit 1.5.2).

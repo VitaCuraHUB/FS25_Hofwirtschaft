@@ -31,6 +31,7 @@ PG.P8 = { prog = "p8_zuschuss", baustein = "P8" }
 
 -- Einstellungen (Bauplan 3 Modul 2, Startwerte). {baustein, name, vorgabe, min, max}
 PG.EINSTELLUNGEN = {
+    { "P1", "maxTests", 3, 1, 8 },
     { "P2", "rabattErfuellt", 35, 0, 80 }, { "P2", "stundenJeMonat", 0.5, 0.5, 20 }, { "P2", "gebuehrProzent", 1, 0, 10 }, { "P2", "gebuehrMax", 5000, 0, 50000 },
     { "P3", "praemieHa", 1000, 0, 10000 }, { "P3", "mitMaschineProzent", 60, 10, 100 }, { "P3", "minHa", 2.5, 0, 100 }, { "P3", "maxHa", 30, 1, 500 },
     { "P3", "kaufProzent", 30, 0, 100 }, { "P3", "schenkungUnter", 50000, 0, 500000 }, { "P3", "maschineBeiAnnahme", 0, 0, 1 },
@@ -191,6 +192,29 @@ function PG.meldungHaken()
         if w ~= nil and istRtMeldung(text) then text = PG.anmeldeText(w.scheme, w.farmId) or text end
         return orig(text, ...)
     end, { label = "InfoDialog.show" })
+end
+
+-- Vor der Anmeldung (Spieler-PC): geht sie sicher nicht, sagt ein Fenster warum, und es wird nichts abgeschickt
+local function menueSperre(menu)
+    local arten = HW.access.env(HW.access.RT, "MenuRedTape").SCHEME_LIST_TYPE
+    if menu.schemeDisplaySwitcher:getState() ~= arten.AVAILABLE then return nil end
+    local scheme = menu.schemesRenderer.data[arten.AVAILABLE][menu.schemesRenderer.selectedRow]
+    local prog = scheme ~= nil and PG.progFuerIndex(scheme.schemeIndex) or nil
+    if prog == nil then return nil end
+    return PG.anmeldeSperre(g_currentMission:getFarmId(), prog, scheme)
+end
+
+function PG.anmeldeHaken()
+    local menu = HW.access.env(HW.access.RT, "MenuRedTape")
+    if type(menu) ~= "table" or type(menu.onSelectOrEndScheme) ~= "function" then return false end
+    return HW.hooks.wrap(menu, "onSelectOrEndScheme", "pg", function(orig, self, ...)
+        local ok, text = pcall(menueSperre, self)
+        if ok and text ~= nil then
+            InfoDialog.show(text)
+            return
+        end
+        return orig(self, ...)
+    end, { label = "MenuRedTape.onSelectOrEndScheme" })
 end
 
 -- ------------------------------------------------------------------ RedTape-Eintrag bauen

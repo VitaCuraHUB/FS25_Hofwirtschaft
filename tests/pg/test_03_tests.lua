@@ -118,9 +118,8 @@ T.ok(menuText ~= nil, "Menue-Zeilen werden gebaut")
 neu()
 local a1 = Stub.pgAnnehmen(Stub.pgAngebot(1101, 3), 1)
 local geld = farm1().money
-local a2 = Stub.pgAnnehmen(Stub.pgAngebot(1104, 3), 1)       -- zweiter Test gleichzeitig (Drescher)
-T.eq(#Stub.pgAktive(1), 1, "nur ein Test gleichzeitig"); T.eq(lebende(), 1, "kein zweites Fahrzeug")
-T.ok(string.find(meldungen(), "hinweis:hw_pg_msg_abbruch_limit_test", 1, true) ~= nil, "Meldung nennt das Limit und die Loesung")
+local a2 = Stub.pgAnnehmen(Stub.pgAngebot(1104, 3), 1)       -- anderes Geraet dazu (Drescher)
+T.eq(#Stub.pgAktive(1), 2, "zwei verschiedene Geraete gleichzeitig"); T.ok(lebende() >= 2, "beide Maschinen stehen da")
 T.eq(farm1().money, geld, "nichts gebucht")
 -- anderer Hof darf
 local b1 = Stub.pgAnnehmen(Stub.pgAngebot(1101, 3), 2)

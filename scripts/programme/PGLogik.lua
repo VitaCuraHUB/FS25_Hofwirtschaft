@@ -148,7 +148,13 @@ function PG.fahrzeugeNachladen(scheme)
 end
 
 -- Programm sauber beenden (RedTape entfernt die Leihfahrzeuge in endScheme)
+-- Waehrend der Anmeldung erst danach (PG.schemeHaken): RedTape schickt das neue Programm NACH unserer Pruefung an die Spieler.
+-- Kaeme das Ende vorher, stuende das Programm bei ihnen fuer immer unter "Aktiv" (Spielabend 27.12.2026).
 function PG.beende(scheme)
+    if PG.inAnnahme == scheme then
+        scheme.hwEnde = true
+        return true
+    end
     PG.fahrzeugeNachladen(scheme)
     PG.s.run[scheme.id] = nil
     PG.eigenesEnde[scheme.id] = true      -- unser eigenes Ende: keine Gebuehr, keine Rechtepruefung
@@ -162,6 +168,8 @@ end
 
 -- Abbruch mit Meldung (Loesung steht im Text). Beim Annehmen sofort, im Monatslauf in der Monatsmeldung.
 function PG.abbruch(scheme, grundKey, stufe, ...)
+    if scheme.hwAbbruch then return end      -- zwei Teile einer Maschine: nur eine Meldung
+    scheme.hwAbbruch = true
     HW.log("pg", string.format("Programm %s von Hof %s abgebrochen: %s", tostring(scheme.schemeIndex), tostring(scheme.farmId), grundKey))
     PG.melde(scheme.farmId, stufe or "hinweis", grundKey, ...)
     PG.beende(scheme)
@@ -295,14 +303,58 @@ end
 
 -- ------------------------------------------------------------------ Bedingungen (Anmeldung und Anzeige)
 
--- hoechstens 1 Test (P1/P2) und 1 Kulturpraemie je Hof. Liefert das Programm, das im Weg ist, oder nil.
+local function istTest(prog) return prog.art == "test" or prog.art == "auflage" end
+
+-- Geraetetests (P1 und P2 zusammen): je Art einer und hoechstens P1.maxTests gleichzeitig, sonst fehlt zur Saemaschine der
+-- Schlepper. Kulturpraemie: eine je Hof. Liefert das Programm, das im Weg ist, und warum ("gruppe", "zahl" mit Anzahl) - oder nil.
 function PG.belegtDurch(farmId, prog, scheme)
-    local test = prog.art == "test" or prog.art == "auflage"
-    if not test and prog.art ~= "kultur" then return nil end
+    if not istTest(prog) and prog.art ~= "kultur" then return nil end
+    local n, erster = 0, nil
     for _, a in ipairs(PG.aktive(farmId)) do
-        local gleich = a.prog.art == prog.art or (test and (a.prog.art == "test" or a.prog.art == "auflage"))
-        if a.scheme ~= scheme and gleich then return a end
+        if a.scheme ~= scheme and (a.prog.art == prog.art or (istTest(prog) and istTest(a.prog))) then
+            if PG.gruppenSchluessel(a.prog) == PG.gruppenSchluessel(prog) then return a, "gruppe" end
+            n, erster = n + 1, erster or a
+        end
     end
+    if istTest(prog) and n >= PG.cfg("P1", "maxTests") then return erster, "zahl", n end
+    return nil
+end
+
+-- Absage in Worten: Textschluessel und Wert
+function PG.belegtGrund(prog, belegt, warum, n)
+    if prog.art == "kultur" then return "hw_pg_msg_abbruch_limit_kultur" end
+    if warum == "zahl" then return "hw_pg_msg_abbruch_zahl", tostring(n) end
+    return "hw_pg_msg_abbruch_gruppe", belegt.scheme.props.titel or ""
+end
+
+-- Haendler-Eintrag zu einem Pfad vom Server. Der Mod-Ordner liegt auf jedem PC woanders.
+function PG.shopEintrag(pfad)
+    if type(pfad) ~= "string" then return nil end
+    local item = nil
+    pcall(function()
+        item = g_storeManager:getItemByXMLFilename(pfad)
+        if item == nil then
+            local mod, rest = string.match(pfad, "/mods/([^/]+)/(.+)$")
+            local ordner = mod ~= nil and g_modNameToDirectory ~= nil and g_modNameToDirectory[mod] or nil
+            if ordner ~= nil then item = g_storeManager:getItemByXMLFilename(ordner .. rest) end
+        end
+    end)
+    return item
+end
+
+-- Spieler-PC, vor der Anmeldung: Was verhindert sie sicher? Liefert den fertigen Text mit der Loesung oder nil.
+function PG.anmeldeSperre(farmId, prog, scheme)
+    if scheme.props.leer == "1" then return PG.T("hw_pg_zeile_leer") end
+    local belegt, warum, n = PG.belegtDurch(farmId, prog, scheme)
+    if belegt ~= nil then
+        local key, wert = PG.belegtGrund(prog, belegt, warum, n)
+        return wert ~= nil and PG.T(key, wert) or PG.T(key)
+    end
+    if not istTest(prog) then return nil end
+    local item = PG.shopEintrag(scheme.props.leihPfad)
+    if item == nil then return nil end          -- der Server prueft noch einmal
+    if not PG.rolleErlaubt(farmId, { pfad = item.xmlFilename }) then return PG.T("hw_pg_msg_abbruch_rolle") end
+    if not PG.platzFuer({ item }) then return PG.T("hw_pg_msg_abbruch_platz") end
     return nil
 end
 
@@ -325,12 +377,16 @@ end
 
 -- Was fehlt dem Hof noch fuer dieses Programm? Liefert textSchluessel, wert - oder nil (passt).
 function PG.passtNicht(farmId, prog, scheme)
-    if PG.belegtDurch(farmId, prog, scheme) ~= nil then
-        return prog.art == "kultur" and "hw_pg_passt_kultur" or "hw_pg_passt_test"
+    local belegt, warum, n = PG.belegtDurch(farmId, prog, scheme)
+    if belegt ~= nil then
+        if prog.art == "kultur" then return "hw_pg_passt_kultur" end
+        if warum == "zahl" then return "hw_pg_passt_zahl", tostring(n) end
+        return "hw_pg_passt_gruppe"
     end
     if prog.art == "test" or prog.art == "auflage" then
         local pfad = scheme.props.leihPfad
-        if pfad ~= nil and not PG.rolleErlaubt(farmId, { pfad = pfad }) then return "hw_pg_passt_rolle" end
+        local item = PG.shopEintrag(pfad)
+        if pfad ~= nil and not PG.rolleErlaubt(farmId, { pfad = item ~= nil and item.xmlFilename or pfad }) then return "hw_pg_passt_rolle" end
     elseif prog.art == "kultur" then
         local min = PG.cfg("P3", "minHa")
         if PG.eigeneHa(farmId) + 1e-9 < min then return "hw_pg_passt_flaeche", PGR.zahl(min) end
@@ -385,9 +441,11 @@ function PG.annehmenTest(prog, scheme)
     if e == nil or not PGL.istGueltig(e) then
         return PG.abbruch(scheme, "hw_pg_msg_abbruch_liste")
     end
-    -- hoechstens 1 Test (P1/P2) je Hof
-    local belegt = PG.belegtDurch(farmId, prog, scheme)
-    if belegt ~= nil then return PG.abbruch(scheme, "hw_pg_msg_abbruch_limit_test", nil, belegt.scheme.props.titel or "") end
+    local belegt, warum, n = PG.belegtDurch(farmId, prog, scheme)
+    if belegt ~= nil then
+        local key, wert = PG.belegtGrund(prog, belegt, warum, n)
+        return PG.abbruch(scheme, key, nil, wert)
+    end
     -- die Props kamen vom Client: Kategorie, Stufe, Dauer, Rabatt und Stunden werden hier vom Server neu bestimmt
     local stufe = PG.stufe(scheme.tier)
     local kategorieOk = false
@@ -405,6 +463,7 @@ function PG.annehmenTest(prog, scheme)
     end
     if not PG.rolleErlaubt(farmId, e) then return PG.abbruch(scheme, "hw_pg_msg_abbruch_rolle") end
     setzeFahrzeugProps(scheme, pfade)
+    if not PG.platzAmShop(scheme) then return PG.abbruch(scheme, "hw_pg_msg_abbruch_platz") end
     local monate = tonumber(scheme.props.monate) or 1
     if not PGR.dauerErlaubt(stufe, prog.minMonate, monate) then monate = math.max(prog.minMonate, 1) end
     scheme:setProp("monate", monate)
@@ -416,6 +475,7 @@ function PG.annehmenTest(prog, scheme)
     local run = PG.lauf(scheme, prog.art)
     run.monate = monate
     scheme:spawnVehicles()
+    if scheme.hwAbbruch then return end      -- schon beim Laden gescheitert und gemeldet
     HW.log("pg", string.format("Programm %s angenommen: Hof %s, %s, %d Monate", prog.prog, tostring(farmId), tostring(scheme.props.titel), monate))
     PG.melde(farmId, "hinweis", "hw_pg_msg_angenommen", scheme.props.titel or "", PG.monate(monate))
     return true
@@ -921,10 +981,51 @@ end
 
 -- Passt die Maschine an den Shop? Ohne Antwort von RedTape gilt ja (dann meldet es das Laden selbst)
 function PG.platzAmShop(scheme)
+    local ok, items = pcall(function() return scheme:getVehiclesToSpawn() end)
+    return not ok or PG.platzFuer(items)
+end
+
+function PG.platzFuer(items)
     local ss = HW.access.env(HW.access.RT, "RTSchemeSystem")
     if type(ss) ~= "table" or type(ss.isSpawnSpaceAvailable) ~= "function" then return true end
-    local ok, frei = pcall(function() return ss.isSpawnSpaceAvailable(scheme:getVehiclesToSpawn()) end)
+    local ok, frei = pcall(ss.isSpawnSpaceAvailable, items)
     return not ok or frei ~= false
+end
+
+-- Server: RedTapes Programm-Klasse. "selected" = Anmeldung, "onSpawnedVehicle" = ein Fahrzeug ist geladen oder gescheitert.
+function PG.schemeHaken()
+    local klasse = HW.access.env(HW.access.RT, "RTScheme")
+    if type(klasse) ~= "table" then return false end
+    local gesetzt = type(klasse.selected) == "function" and HW.hooks.wrap(klasse, "selected", "guard", function(orig, self, ...)
+        -- "guard": auch wenn die Mod ruht, lehnt sie Anmeldungen ab und muss sie bei den Spielern beenden
+        PG.inAnnahme = self
+        local ok, r = pcall(orig, self, ...)
+        if HW.isServer() and HW.state() ~= "normal" and PG.progFuerIndex(self.schemeIndex) ~= nil then
+            PG.abbruch(self, "hw_pg_msg_abbruch_ruht")      -- die Schutzschicht hat unsere Annahme uebersprungen
+        end
+        PG.inAnnahme = nil                    -- auch nach einem Fehler, sonst liesse sich das Programm nie beenden
+        if self.hwEnde then
+            self.hwEnde = nil
+            PG.beende(self)
+        end
+        if not ok then error(r, 0) end
+        return r
+    end, { label = "RTScheme.selected" })
+    if type(klasse.onSpawnedVehicle) == "function" then
+        HW.hooks.wrap(klasse, "onSpawnedVehicle", "pg", function(orig, self, ...)
+            local r = orig(self, ...)
+            local prog = HW.isServer() and PG.progFuerIndex(self.schemeIndex) or nil
+            if prog ~= nil and istTest(prog) then
+                if self.failedToLoadVehicles then
+                    PG.abbruch(self, "hw_pg_msg_abbruch_laden")        -- sofort sagen, nicht erst zum Monatswechsel
+                elseif #(self.pendingVehicleLoadingData or {}) == 0 then
+                    HW.log("pg", string.format("Leihmaschine steht am Shop: Hof %s, %s", tostring(self.farmId), tostring(self.props.titel)))
+                end
+            end
+            return r
+        end, { label = "RTScheme.onSpawnedVehicle" })
+    end
+    return gesetzt
 end
 
 -- Laden gescheitert (RedTape merkt sich das am Programm): aufraeumen, damit es spaeter noch einmal geht

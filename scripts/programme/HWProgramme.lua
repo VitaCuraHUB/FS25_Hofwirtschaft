@@ -232,6 +232,8 @@ local function onRegister(ctx)
         beschreibung = PG.planWann,
         folge = function() return { key = "hw_pg_plan_p3_folge", PG.cfg("P3", "mitMaschineProzent") } end })
     PG.meldungHaken()
+    PG.anmeldeHaken()
+    PG.schemeHaken()
     local n = PG.registriereAlle()
     HW.log("pg", string.format("%d Programme registriert (%s)", n, HW.isServer() and "Server" or "Client"))
     if not PG.angemeldet then

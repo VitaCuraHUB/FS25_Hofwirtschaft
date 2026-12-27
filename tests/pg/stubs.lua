@@ -11,7 +11,7 @@ PG, PGR, PGL = nil, nil, nil          -- jede reloadMod-Runde beginnt frisch
 
 local origLoadRT = Stub.loadRT
 
-Stub.pg = { vehicles = {}, nextVehicle = 0, endQueue = {}, nextScheme = 0, bekannt = {} }
+Stub.pg = { vehicles = {}, nextVehicle = 0, endQueue = {}, nextScheme = 0, bekannt = {}, gesendet = {} }
 
 local function neuesFahrzeug(pfad, farmId)
     Stub.pg.nextVehicle = Stub.pg.nextVehicle + 1
@@ -40,6 +40,7 @@ function Stub.loadRT()
     E.RTSchemeEndedEvent = {}
     function E.RTSchemeEndedEvent.new(id, farmId)
         Stub.pg.endQueue[#Stub.pg.endQueue + 1] = { id = id, farmId = farmId }
+        Stub.pg.gesendet[#Stub.pg.gesendet + 1] = "ende:" .. id
         return { writeStream = function() end }
     end
 
@@ -97,12 +98,21 @@ function Stub.loadRT()
         end
         if fehlt or Stub.pg.spawnScheitert then
             self.failedToLoadVehicles = true
+            self:onSpawnedVehicle({})
             return
         end
         for j = 1, i - 1 do
             table.insert(self.vehicles, neuesFahrzeug(self.props["vehicleToSpawn" .. j], self.farmId))
         end
         self.spawnedVehicles = i > 1
+        self:onSpawnedVehicle(self.vehicles)
+    end
+    -- instances/Scheme.lua: das Spiel ruft das nach dem Laden (hier sofort); Anmeldung, danach geht das Programm an die Spieler
+    function E.RTScheme:onSpawnedVehicle(vehicles) end
+    function E.RTScheme:selected()
+        local info = E.RTSchemes[self.schemeIndex]
+        info.selected(info, self, self.tier)
+        Stub.pg.gesendet[#Stub.pg.gesendet + 1] = "aktiv:" .. self.id
     end
     function E.RTScheme:removeVehicles()
         for _, v in ipairs(self.vehicles) do v:delete() end
@@ -316,7 +326,7 @@ function Stub.pgAnnehmen(offer, farmId)
     local sch = offer:createFarmScheme(farmId)
     rt.SchemeSystem.activeSchemesByFarm[farmId] = rt.SchemeSystem.activeSchemesByFarm[farmId] or {}
     table.insert(rt.SchemeSystem.activeSchemesByFarm[farmId], sch)
-    info.selected(info, sch, sch.tier)
+    sch:selected()
     Stub.pgFlush()
     return sch
 end

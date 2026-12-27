@@ -110,6 +110,9 @@
         <text name="hw_pg_msg_abbruch_ruht" text="Die Programme ruhen gerade. Probier es später noch einmal."/>
         <text name="hw_pg_msg_abbruch_liste" text="Dieses Angebot ist nicht mehr gültig, der Händler hat die Maschine nicht mehr. Wähle ein anderes Angebot."/>
         <text name="hw_pg_msg_abbruch_limit_test" text="Du hast schon eine Leihmaschine im Test (%s). Gib sie zurück oder kaufe sie, dann kannst du die nächste nehmen."/>
+        <text name="hw_pg_msg_abbruch_gruppe" text="Ihr testet schon ein Gerät dieser Art (%s). Gebt es zurück oder kauft es, dann könnt ihr das nächste nehmen."/>
+        <text name="hw_pg_msg_abbruch_zahl" text="Ihr testet schon %s Geräte, mehr geht nicht gleichzeitig. Gebt eines zurück oder kauft es, dann könnt ihr das nächste nehmen."/>
+        <text name="hw_pg_msg_abbruch_platz" text="Am Shop ist kein Platz für die Maschine. Fahrt dort Fahrzeuge weg und meldet euch dann noch einmal an. Es wurde nichts gebucht."/>
         <text name="hw_pg_msg_abbruch_fahrzeug" text="Die Maschine lässt sich gerade nicht liefern. Es wurde nichts gebucht und nichts abgestellt. Wähle ein anderes Angebot oder sag dem Admin Bescheid."/>
         <text name="hw_pg_msg_abbruch_laden" text="Die Maschine ist nicht angekommen, das Programm wurde beendet. Es wurde nichts gebucht. Wähle ein anderes Angebot."/>
         <text name="hw_pg_msg_abbruch_kultur" text="Die Kultur des Jahres hat sich geändert, das Angebot ist veraltet. Sieh dir die Förderprogramme noch einmal an."/>
@@ -189,6 +192,9 @@
         <text name="hw_pg_msg_geschenkt_kurz" text="%s ist ein Geschenk des Händlers!"/>
         <text name="hw_pg_msg_gekauft_kurz" text="%s gekauft für %s."/>
         <text name="hw_pg_msg_abbruch_limit_test_kurz" text="Du testest schon eine Maschine: %s."/>
+        <text name="hw_pg_msg_abbruch_gruppe_kurz" text="Ihr testet schon ein Gerät dieser Art: %s."/>
+        <text name="hw_pg_msg_abbruch_zahl_kurz" text="Ihr testet schon %s Geräte, mehr geht nicht."/>
+        <text name="hw_pg_msg_abbruch_platz_kurz" text="Kein Platz am Shop, nichts gebucht."/>
         <text name="hw_pg_msg_abbruch_liste_kurz" text="Angebot nicht mehr gültig. Wähle ein anderes."/>
         <text name="hw_pg_msg_abbruch_fahrzeug_kurz" text="Maschine nicht lieferbar, nichts gebucht."/>
         <text name="hw_pg_msg_abbruch_laden_kurz" text="Maschine nicht angekommen, nichts gebucht."/>
@@ -238,6 +244,8 @@
         <text name="hw_pg_passt_ja" text="Passt zu eurem Hof: ja"/>
         <text name="hw_pg_passt_nein" text="Passt zu eurem Hof: noch nicht: %s"/>
         <text name="hw_pg_passt_test" text="es läuft schon ein Gerätetest"/>
+        <text name="hw_pg_passt_gruppe" text="ihr testet schon ein Gerät dieser Art"/>
+        <text name="hw_pg_passt_zahl" text="ihr testet schon %s Geräte"/>
         <text name="hw_pg_passt_kultur" text="ihr macht schon bei der Kultur des Jahres mit"/>
         <text name="hw_pg_passt_rolle" text="eure Hofrolle darf dieses Gerät nicht nutzen"/>
         <text name="hw_pg_passt_flaeche" text="weniger als %s ha eigene Felder"/>

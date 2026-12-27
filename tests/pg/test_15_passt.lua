@@ -35,8 +35,9 @@ HW.rl.daten.tiere = tiere
 local aktive = PG.aktive
 local laeuft = { prog = prog("p2_boden"), scheme = { props = {} } }
 PG.aktive = function() return { laeuft } end
-T.eq(passt("p1_schlepper"), "hw_pg_passt_test", "ein Test laeuft: kein zweiter")
-T.eq(PG.belegtDurch(1, prog("p1_schlepper"), offen), laeuft, "dieselbe Pruefung wie bei der Anmeldung")
+T.eq(passt("p1_schlepper"), nil, "ein Bodengeraet im Test: der Schlepper dazu geht")
+T.eq(passt("p1_boden"), "hw_pg_passt_gruppe", "zweites Bodengeraet geht nicht")
+T.eq(PG.belegtDurch(1, prog("p1_boden"), offen), laeuft, "dieselbe Pruefung wie bei der Anmeldung")
 PG.aktive = aktive
 
 local rolle = PG.rolleErlaubt
