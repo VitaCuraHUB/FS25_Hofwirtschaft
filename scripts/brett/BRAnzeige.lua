@@ -29,7 +29,8 @@ function BR.sicht(farmId)
             ohneGeld = z.an and z.ohneGeld or (not z.an and BR.kasseLeer(farmId)) or nil,
             genug = not z.an and not BR.kasseLeer(farmId) and BR.genug(farmId, z) or nil }
     end
-    return { monat = monat, lauf = st.monat, zettel = zettel, frei = BR.nochFrei(farmId), chronik = st.chronik, leer = st.leer == true }
+    return { monat = monat, lauf = st.monat, zettel = zettel, frei = BR.nochFrei(farmId), chronik = st.chronik, leer = st.leer == true,
+        dorf = BR.dorfSicht() }
 end
 
 function BR.encode(farmId)
@@ -159,7 +160,7 @@ local function zaehlt(z)
     return land and "hw_brett_zaehlt_land" or ort and "hw_brett_zaehlt_ort" or "hw_brett_zaehlt"
 end
 
-local function zeile(z, frei)
+local function zeile(z, frei, dorf)
     local block = BR.laeuftAb(z) and "muss" or "dorf"
     -- im Dorfbrett-Block setzt ServerRules selbst "Besonders:" davor (Feld besonders)
     local r = { key = "hof:hwBrett:" .. z.id, block = block, revier = z.revier, besonders = z.bes == true,
@@ -200,6 +201,7 @@ local function zeile(z, frei)
         { T("hw_brett_l_zaehlt"), T(zaehlt(z)) },
         { T("hw_brett_l_wo"), r.ort },
     }
+    if dorf ~= nil then r.blatt[#r.blatt + 1] = BR.dorfSatz(dorf) end
     return r
 end
 
@@ -217,7 +219,9 @@ function BR.zeilen(farmId)
     local data = BR.daten(farmId)
     if data == nil then return nil end
     if data.leer and #data.zettel == 0 then
-        return { { key = "hof:hwBrett:leer", block = "dorf", revier = "beide", text = T("hw_brett_leer"), rechts = "" } }
+        local leer = { { key = "hof:hwBrett:leer", block = "dorf", revier = "beide", text = T("hw_brett_leer"), rechts = "" } }
+        if data.dorf ~= nil then leer[2] = BR.dorfZeile(data.dorf) end
+        return leer
     end
     local liste = {}
     for i, z in ipairs(data.zettel) do liste[i] = { z = z, i = i } end
@@ -226,11 +230,12 @@ function BR.zeilen(farmId)
         return a.i < b.i
     end)
     local out = {}
-    for _, e in ipairs(liste) do out[#out + 1] = zeile(e.z, data.frei) end
+    for _, e in ipairs(liste) do out[#out + 1] = zeile(e.z, data.frei, data.dorf) end
     if #out > 0 then
         -- fuer ServerRules: Ueberschrift "ihr koennt noch n annehmen" und die Zeile "Im Dorf"
         out.frei, out.kopf = data.frei, BR.kopf()
     end
+    if data.dorf ~= nil then out[#out + 1] = BR.dorfZeile(data.dorf) end
     return out
 end
 
@@ -244,7 +249,7 @@ function BR.monatsSaetze(farmId)
     if data == nil or data.lauf ~= monat then return nil end
     local out, dank, summe, neu = {}, {}, 0, 0
     for _, e in ipairs(data.chronik or {}) do
-        if e.monat == monat then
+        if e.monat == monat and e.dorf == nil then
             dank[#dank + 1] = e
             summe = summe + (e.wert or 0)
         end
@@ -292,11 +297,17 @@ function BR.uebersichtZeilen(farmId)
     local rows = {}
     if not HW.settings.isOn("Z1") then return rows end
     local data = BR.sicht(farmId)
+    local d = data.dorf
+    if d ~= nil then
+        rows[1] = { c1 = { key = "hw_brett_dorf_titel", "hw_brett_dorf_" .. d.id },
+            c2 = { key = "hw_brett_dorf_phase", d.phase, d.phasen } }
+    end
     if #data.zettel == 0 then
-        if data.leer then rows[1] = { c1 = "hw_brett_leer" } end
+        if data.leer then rows[#rows + 1] = { c1 = "hw_brett_leer" } end
         return rows
     end
-    rows[1] = { c1 = "hw_brett_erklaerung" }
+    rows[#rows + 1] = { c1 = "hw_brett_erklaerung" }
+    if d ~= nil then rows[#rows + 1] = { c1 = { key = "hw_brett_dorf_zettel", "hw_brett_dorf_" .. d.id } } end
     for _, z in ipairs(data.zettel) do
         local c2 = z.fertig and "hw_brett_f_fertig" or BR.standZelle(z, z.teile[1])
         local r = { c1 = BR.titel(z), c2 = c2, c3 = z.ohneGeld and "hw_brett_ehre"
@@ -316,8 +327,15 @@ function BR.chronikZeilen(farmId)
     local rows = {}
     for i, e in ipairs(BR.hof(farmId).chronik) do
         if i > 12 then break end
-        rows[#rows + 1] = { c1 = { monat = e.monat }, c2 = "hw_brett_" .. e.kid .. "_t",
-            c3 = e.wert > 0 and { geld = e.wert } or "hw_brett_ehre" }
+        if e.dorf ~= nil then
+            local ort = "hw_brett_dorf_" .. e.dorf
+            rows[#rows + 1] = { c1 = { monat = e.monat }, c3 = "",
+                c2 = e.fertig and { key = "hw_brett_dorf_chr_fertig", ort }
+                    or { key = "hw_brett_dorf_chr_phase", ort, e.phase, e.phasen } }
+        else
+            rows[#rows + 1] = { c1 = { monat = e.monat }, c2 = "hw_brett_" .. e.kid .. "_t",
+                c3 = e.wert > 0 and { geld = e.wert } or "hw_brett_ehre" }
+        end
     end
     return rows
 end

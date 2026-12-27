@@ -26,6 +26,7 @@ Bild) und auf dem Dedicated Server getestet; noch nicht mit zwei Spielern zuglei
 - Counts on its own, independent of FS25_RedTape, and can be switched off in the administration.
 - With ServerRules the notes are on the "Today" page, the goals of the month run out while the board runs, and the
   month change is told in one ServerRules message. With Contract Chains the neighbours of the map sign the notes.
+- Village project: finished notes help to build a site on the map, for all farms together (maps with that building site).
 - Rules of the office: six clear groups, a warning before the first fine, mail and field history. Prices and
   strictness are unchanged.
 - Not tested in the game.

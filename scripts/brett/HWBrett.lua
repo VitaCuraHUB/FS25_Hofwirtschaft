@@ -4,6 +4,7 @@
 --   BRKatalog.lua  Werte je Zettel, Voraussetzungen, Auswahl (nur Server)
 --   BRHof.lua      was der Hof hat (nur Server, liest das Spiel)
 --   BRMotor.lua    Monatslauf, Annehmen, Zaehlen, Zahlen, Speichern (nur Server)
+--   BRDorf.lua     Dorfprojekt: Material auf die Baustelle (nur Server), Zeile in Heute
 --   BRAnzeige.lua  Liste "Heute", Hofchronik, Abgleich zum Spieler-PC
 -- Nur ASCII. Alles im Spiel UNGETESTET.
 
@@ -62,6 +63,8 @@ BR.WERTE = {
     besChance = 0.25,           -- je Monat, ab zwei Monaten Abstand
     besAbstandMin = 2, besAbstandMax = 6,
     besVon = 5000, besBis = 10000, besSchritt = 500, besFaktorMax = 1.2, besJeMinute = 165, besMinutenMin = 30, besMinutenMax = 60,
+    -- Dorfprojekt: Material je geschafftem Zettel, in Bauzustaenden
+    dorfNormal = 0.5, dorfBesonders = 1.0,
     -- Takt (ms)
     takt = 5000,
     anwesendMonate = 2,         -- Brett nur, wenn in den letzten Monaten jemand da war
@@ -72,6 +75,7 @@ HW.include("brett", "BRKatalog.lua")
 HW.include("brett", "BRHof.lua")
 HW.include("brett", "BRArbeit.lua")
 HW.include("brett", "BRMotor.lua")
+HW.include("brett", "BRDorf.lua")
 HW.include("brett", "BRAnzeige.lua")
 
 HW.money.registerKind("brett_dank", { eigen = true, stat = "hwDorfbrett", tax = "einnahme", bonitaet = false,
