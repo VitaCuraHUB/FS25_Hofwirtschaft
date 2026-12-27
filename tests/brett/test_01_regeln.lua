@@ -11,7 +11,8 @@ local function setup(o)
         Stub.silo(1, { WHEAT = 90000, BOARDS = 90000, WOOL = 90000, GOATMILK = 90000, EGG = 90000 })
         Stub.stall(1, { tiere = 40, ware = "GOATMILK", futter = 8000 })
         Stub.stall(1, { tiere = 20, ware = "WOOL", futter = 8000 })
-        Stub.vehicle(1, "a.xml", 1000)     -- ohne Fahrzeug bleibt bei nur drei Waren der gemeinsame Platz leer
+        Stub.vehicle(1, "a.xml", 1000)
+        Stub.betrieb(1, { { rein = { "EGG" }, raus = { "CHEESE" } } })   -- ein neues Rezept fuer den gemeinsamen Platz
         Stub.station("Markt A", { WHEAT = 0.5, BOARDS = 1, WOOL = 1, GOATMILK = 1, EGG = 1 })
         Stub.station("Markt B", { WHEAT = 0.9, BOARDS = 2, WOOL = 2, GOATMILK = 2, EGG = 2 })
     end
@@ -71,7 +72,8 @@ T.eq(BR.wert(20, 1), 2400, "120 Euro je Minute")
 T.near(BR.faktor(0), 1, 0.001, "Faktor unten")
 T.near(BR.faktor(270000), 1.5, 0.001, "Wurzel")
 T.near(BR.faktor(9e9), 1.6, 0.001, "Faktor oben")
-T.eq(BR.deckel(0), 20000, "Deckel mindestens")
+T.eq(BR.deckel(30000), 15000, "Deckel mindestens")
+T.eq(BR.deckel(29999), 5000, "kleiner Hof")
 T.eq(BR.deckel(100000), 30000, "Deckel 30 Prozent")
 T.eq(BR.deckel(9e9), 100000, "Deckel hoechstens")
 

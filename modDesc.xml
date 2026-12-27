@@ -40,6 +40,7 @@ Zu finden im Spielmenü auf der Seite Hofwirtschaft. Einzelspieler, Mehrspieler 
         <sourceFile filename="scripts/core/HWMoney.lua"/>
         <sourceFile filename="scripts/core/HWDispo.lua"/>
         <sourceFile filename="scripts/core/HWShared.lua"/>
+        <sourceFile filename="scripts/core/HWFlaeche.lua"/>
         <sourceFile filename="scripts/core/HWMonth.lua"/>
         <sourceFile filename="scripts/core/HWGuard.lua"/>
         <sourceFile filename="scripts/core/HWNet.lua"/>

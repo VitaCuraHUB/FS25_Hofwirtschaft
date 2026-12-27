@@ -32,7 +32,7 @@ local werk = { felder = 1, staelle = {}, betriebe = {}, bestand = {}, erzeugt = 
     fahrzeuge = { { schaden = 0.2, lack = 0.2 }, { schaden = 0.2, lack = 0 }, { schaden = 0.2, lack = 0 } } }
 T.eq(BR.waehle(ctx{ hb = werk, kal = 11 }, "feld").kid, "F03", "November")
 T.eq(BR.waehle(ctx{ hb = werk, kal = 1 }, "feld").kid, "F04", "Januar")
-T.eq(BR.waehle(ctx{ hb = werk, kal = 6 }, "feld").kid, "F07", "im Juni nur eine Maschine")
+T.ok(BR.waehle(ctx{ hb = werk, kal = 6 }, "feld") == nil, "kein Lueckenfueller: lieber ein leerer Platz")
 -- jede Kennung hat Titel und Satz in beiden Sprachen
 for _, lang in ipairs({ "de" }) do
     for _, e in ipairs(BR.KATALOG) do

@@ -14,14 +14,20 @@ function BR.sicht(farmId)
     for i, z in ipairs(st.zettel) do
         local teile = {}
         for k, t in ipairs(z.teile) do
-            teile[k] = { art = t.art, ware = t.ware, ziel = math.floor(t.ziel + 0.5), stand = math.floor((t.stand or 0) + 0.001),
+            -- Hektar mit Nachkommastellen, alles andere in ganzen Zahlen
+            local ha = t.art == "flaeche"
+            teile[k] = { art = t.art, ware = t.ware,
+                ziel = ha and math.floor(t.ziel * 10 + 0.5) / 10 or math.floor(t.ziel + 0.5),
+                stand = ha and math.floor((t.stand or 0) * 100 + 0.001) / 100 or math.floor((t.stand or 0) + 0.001),
                 sname = t.sname, nid = t.station ~= nil and BR.netzId(t.station) or nil, x = t.x, z = t.z,
-                darfLeer = t.darfLeer }
+                darfLeer = t.darfLeer, arbeit = t.arbeit, land = t.land, was = t.was,
+                waren = t.waren ~= nil and table.concat(t.waren, " ") or nil }
         end
-        zettel[i] = { id = z.id, kid = z.kid, revier = z.revier, wer = z.wer, name = z.name, teile = teile, wert = z.wert,
+        zettel[i] = { id = z.id, kid = z.kid, satz = z.satz, revier = z.revier, wer = z.wer, name = z.name, teile = teile, wert = z.wert,
             bes = z.bes, zuschuss = z.zuschuss, an = z.an, fertig = z.fertig, gescheitert = z.gescheitert,
             monat = z.monat, bis = z.bis, macher = z.macher, ende = BR.amMonatsende(z) or nil,
-            ohneGeld = z.an and z.ohneGeld or (not z.an and BR.kasseLeer(farmId)) or nil }
+            ohneGeld = z.an and z.ohneGeld or (not z.an and BR.kasseLeer(farmId)) or nil,
+            genug = not z.an and not BR.kasseLeer(farmId) and BR.genug(farmId, z) or nil }
     end
     return { monat = monat, lauf = st.monat, zettel = zettel, frei = BR.nochFrei(farmId), chronik = st.chronik, leer = st.leer == true }
 end
@@ -60,29 +66,41 @@ local function ware(w) return HW.menu.cell("fillType_" .. tostring(w)) end
 function BR.wer(z) return z.name or T("hw_brett_wer_" .. z.wer) end
 
 function BR.titelText(z)
-    local t = T("hw_brett_" .. z.kid .. "_t")
+    local t = T(BR.titel(z))
     if z.bes then return T("hw_brett_besonders", t) end
     return t
 end
 
+-- ein Teil eines Zettels als Zelle (Schluessel und Zahlen, uebersetzt wird am Spieler-PC)
+function BR.standZelle(z, t)
+    local stand = z.fertig and t.ziel or t.stand or 0
+    if t.art == "liefer" then
+        return { key = "hw_brett_s_liefer", stand, t.ziel, "fillType_" .. t.ware, BR.stellenName(t) or "?" }
+    elseif t.art == "herstellen" then
+        return { key = "hw_brett_s_herstellen", stand, t.ziel, "fillType_" .. t.ware }
+    elseif t.art == "kauf" then
+        return { key = "hw_brett_s_kauf", { geld = stand }, { geld = t.ziel } }
+    elseif t.art == "gesund" then
+        return { key = "hw_brett_s_gesund", W.gesundZiel }
+    elseif t.art == "flaeche" then
+        local was = { key = "hw_brett_s_flaeche", stand, t.ziel, "hw_brett_a_" .. t.arbeit }
+        if t.land ~= nil then return { key = "hw_brett_s_aufFeld", was, t.land } end
+        return was
+    elseif t.art == "stehen" then
+        return { key = "hw_brett_s_stehen", t.ziel }
+    elseif t.art == "ort" then
+        local name = BR.stellenName(t) or "?"
+        if t.was == "stamm" then
+            return { key = z.fertig and "hw_brett_s_stammDa" or "hw_brett_s_stamm", name }
+        end
+        return { key = "hw_brett_s_ladung", stand, t.ziel, name }
+    end
+    return { key = "hw_brett_s_" .. t.art, stand, t.ziel }
+end
+
 function BR.standText(z)
     local out = {}
-    for _, t in ipairs(z.teile) do
-        local stand = z.fertig and t.ziel or t.stand
-        local s
-        if t.art == "liefer" then
-            s = T("hw_brett_s_liefer", zahl(stand), zahl(t.ziel), ware(t.ware), BR.stellenName(t) or "?")
-        elseif t.art == "herstellen" then
-            s = T("hw_brett_s_herstellen", zahl(stand), zahl(t.ziel), ware(t.ware))
-        elseif t.art == "kauf" then
-            s = T("hw_brett_s_kauf", geld(stand), geld(t.ziel))
-        elseif t.art == "gesund" then
-            s = T("hw_brett_s_gesund", zahl(W.gesundZiel))
-        else
-            s = T("hw_brett_s_" .. t.art, zahl(stand), zahl(t.ziel))
-        end
-        out[#out + 1] = s
-    end
+    for _, t in ipairs(z.teile) do out[#out + 1] = HW.menu.cell(BR.standZelle(z, t)) end
     return table.concat(out, ", ")
 end
 
@@ -129,11 +147,23 @@ local function sende(name, id)
     return function() HW.net.sendAction("brett", name, { id }) end
 end
 
+-- was fuer diesen Zettel zaehlt
+local function zaehlt(z)
+    if z.zuschuss then return "hw_brett_zaehlt_zuschuss" end
+    local land, ort = false, false
+    for _, t in ipairs(z.teile) do
+        if t.art == "flaeche" or t.art == "ballen" or t.art == "pflanz" or t.art == "faellen" then land = true end
+        if t.art == "ort" then ort = true end
+    end
+    if land and ort then return "hw_brett_zaehlt_beides" end
+    return land and "hw_brett_zaehlt_land" or ort and "hw_brett_zaehlt_ort" or "hw_brett_zaehlt"
+end
+
 local function zeile(z, frei)
     local block = BR.laeuftAb(z) and "muss" or "dorf"
     -- im Dorfbrett-Block setzt ServerRules selbst "Besonders:" davor (Feld besonders)
     local r = { key = "hof:hwBrett:" .. z.id, block = block, revier = z.revier, besonders = z.bes == true,
-        text = block == "dorf" and T("hw_brett_" .. z.kid .. "_t") or BR.titelText(z), rechts = rechts(z), ort = wo(z),
+        text = block == "dorf" and T(BR.titel(z)) or BR.titelText(z), rechts = rechts(z), ort = wo(z),
         farbe = z.bes and "blau" or nil }
     -- "wer" heisst: wer es macht. Der Absender steht im Blatt
     if z.an then r.wer = (z.macher ~= nil and z.macher ~= "") and z.macher or T("hw_brett_wer_hof") end
@@ -146,8 +176,10 @@ local function zeile(z, frei)
         if z.macher ~= nil and z.macher ~= "" then r.folge = T("hw_brett_f_macht", z.macher, r.folge) end
         r.aktion = { text = T("hw_brett_btn_nicht"), disabled = false, run = sende("abgeben", z.id) }
     else
-        local voll = not z.bes and frei <= 0
-        if voll then
+        local voll = (not z.bes and frei <= 0) or z.genug == true
+        if z.genug then
+            r.folge = T("hw_brett_f_genug")
+        elseif voll then
             r.folge = T("hw_brett_f_voll")
         elseif z.bes then
             r.folge = T("hw_brett_f_bes")
@@ -160,12 +192,12 @@ local function zeile(z, frei)
         if t.x ~= nil then r.x, r.z = t.x, t.z break end
     end
     r.blatt = {
-        { T("hw_brett_l_was"), T("hw_brett_was", BR.wer(z), T("hw_brett_" .. z.kid .. "_s")) },
+        { T("hw_brett_l_was"), T("hw_brett_was", BR.wer(z), T("hw_brett_" .. BR.textKid(z) .. "_s")) },
         { T("hw_brett_l_stand"), BR.standText(z) },
         { T("hw_brett_l_bis"), T("hw_brett_bis", HW.menu.monthText(BR.bisMonat(z))) },
         { T("hw_brett_l_dank"), dank(z) },
         { T("hw_brett_l_sonst"), T("hw_brett_sonst") },
-        { T("hw_brett_l_zaehlt"), T(z.zuschuss and "hw_brett_zaehlt_zuschuss" or "hw_brett_zaehlt") },
+        { T("hw_brett_l_zaehlt"), T(zaehlt(z)) },
         { T("hw_brett_l_wo"), r.ort },
     }
     return r
@@ -266,28 +298,14 @@ function BR.uebersichtZeilen(farmId)
     end
     rows[1] = { c1 = "hw_brett_erklaerung" }
     for _, z in ipairs(data.zettel) do
-        local t = z.teile[1]
-        local c2
-        if z.fertig then
-            c2 = "hw_brett_f_fertig"
-        elseif t.art == "liefer" then
-            c2 = { key = "hw_brett_s_liefer", t.stand, t.ziel, "fillType_" .. t.ware, t.sname or "?" }
-        elseif t.art == "herstellen" then
-            c2 = { key = "hw_brett_s_herstellen", t.stand, t.ziel, "fillType_" .. t.ware }
-        elseif t.art == "kauf" then
-            c2 = { key = "hw_brett_s_kauf", { geld = t.stand }, { geld = t.ziel } }
-        elseif t.art == "gesund" then
-            c2 = { key = "hw_brett_s_gesund", W.gesundZiel }
-        else
-            c2 = { key = "hw_brett_s_" .. t.art, t.stand, t.ziel }
-        end
-        local r = { c1 = "hw_brett_" .. z.kid .. "_t", c2 = c2, c3 = z.ohneGeld and "hw_brett_ehre"
+        local c2 = z.fertig and "hw_brett_f_fertig" or BR.standZelle(z, z.teile[1])
+        local r = { c1 = BR.titel(z), c2 = c2, c3 = z.ohneGeld and "hw_brett_ehre"
             or z.zuschuss and { key = "hw_brett_bis_geld", { geld = z.wert } } or { geld = z.wert } }
         if not z.fertig and not z.gescheitert then
             r.aktion = z.an and "abgeben" or "annehmen"
             r.aktionTitel = z.an and "hw_brett_btn_nicht" or "hw_brett_btn_mach"
             r.args = { z.id }
-            if not z.an and not z.bes and data.frei <= 0 then r.aktion, r.args, r.aktionTitel = nil, nil, nil end
+            if not z.an and ((not z.bes and data.frei <= 0) or z.genug) then r.aktion, r.args, r.aktionTitel = nil, nil, nil end
         end
         rows[#rows + 1] = r
     end

@@ -134,5 +134,94 @@
         <text name="hw_brett_F07_s" text="Eine Maschine reparieren, dann noch tanken."/>
         <text name="hw_brett_Z04_t" text="Alles bereit"/>
         <text name="hw_brett_Z04_s" text="Ein voller Tank und volle Tröge. Dann kann kommen, was will."/>
+        <text name="hw_brett_F10_t" text="Steine lesen"/>
+        <text name="hw_brett_F10_s" text="Bevor die Saat kommt, müssen die Brocken runter."/>
+        <text name="hw_brett_F11_t" text="Glatter Acker"/>
+        <text name="hw_brett_F11_s" text="Einmal mit der Walze drüber, bitte."/>
+        <text name="hw_brett_F12_t" text="Die zweite Gabe"/>
+        <text name="hw_brett_F12_s" text="Jetzt düngen, dann steht alles gut da."/>
+        <text name="hw_brett_F13_t" text="Striegeln statt spritzen"/>
+        <text name="hw_brett_F13_s" text="Meine Bienen fliegen. Nehmt lieber den Striegel."/>
+        <text name="hw_brett_F14_t" text="Stoppeln brechen"/>
+        <text name="hw_brett_F14_s" text="Nicht liegen lassen. Einmal flach durch."/>
+        <text name="hw_brett_F15_t" text="Der Boden ist sauer"/>
+        <text name="hw_brett_F15_s" text="Kalkt jetzt, dann dankt es euch die nächste Saat."/>
+        <text name="hw_brett_F16_t" text="Die Herbstfurche"/>
+        <text name="hw_brett_F16_s" text="Ein Feld im Jahr gehört gepflügt."/>
+        <text name="hw_brett_F17_t" text="Sauber gemulcht"/>
+        <text name="hw_brett_F17_s" text="Mulcht mir das ab, dann sehen wir das Wild."/>
+        <text name="hw_brett_F18_t" text="Grün über den Winter"/>
+        <text name="hw_brett_F18_s" text="Lasst den Acker nicht nackt."/>
+        <text name="hw_brett_F19_t" text="Ballen für den Nachbarn"/>
+        <text name="hw_brett_F19_s" text="Mir fehlt Futter. Presst mir ein paar Ballen mit."/>
+        <text name="hw_brett_F20_t" text="Unter Folie"/>
+        <text name="hw_brett_F20_s" text="Wickelt mir die Ballen, sonst schimmeln sie."/>
+        <text name="hw_brett_F21_t" text="Der Patenwald"/>
+        <text name="hw_brett_F21_s" text="Pflanzt junge Bäume, und ich schau im Sommer nach ihnen."/>
+        <text name="hw_brett_F21b_t" text="Der Patenwald im Sommer"/>
+        <text name="hw_brett_F21b_s" text="Stehen noch alle? Dann pflanzt noch ein paar dazu."/>
+        <text name="hw_brett_F21c_t" text="Der Patenwald im Herbst"/>
+        <text name="hw_brett_F21c_s" text="Für jeden Baum, den man fällt, gehört ein neuer gepflanzt."/>
+        <text name="hw_brett_F22_t" text="Brennholz für den Nachbarn"/>
+        <text name="hw_brett_F22_s" text="Mein Rücken macht nicht mehr mit. Holt ihr mir Holz?"/>
+        <text name="hw_brett_T10_t" text="Erste Mahd"/>
+        <text name="hw_brett_T10_s" text="Das Gras steht hoch. Runter damit."/>
+        <text name="hw_brett_T11_t" text="Zweimal Heu"/>
+        <text name="hw_brett_T11_s" text="Wer früh mäht, mäht zweimal. Beweist es."/>
+        <text name="hw_brett_T12_t" text="Weideaustrieb"/>
+        <text name="hw_brett_T12_s" text="Die Weide ist zu klein für eure Herde."/>
+        <text name="hw_brett_T13_t" text="Heu für den Winter"/>
+        <text name="hw_brett_T13_s" text="Zählt nach: Reicht euer Futter bis zum Frühling?"/>
+        <text name="hw_brett_Z10_t" text="Hand in Hand"/>
+        <text name="hw_brett_Z10_s" text="Einer sät, einer walzt hinterher."/>
+        <text name="hw_brett_Z11_t" text="Der Maibaum"/>
+        <text name="hw_brett_Z11_s" text="Der Baum kommt dieses Jahr von euch."/>
+        <text name="hw_brett_Z11b_t" text="Der Christbaum"/>
+        <text name="hw_brett_Z11b_s" text="Der Christbaum kommt dieses Jahr von euch."/>
+        <text name="hw_brett_Z12_t" text="Holz fürs Johannifeuer"/>
+        <text name="hw_brett_Z12_s" text="Bringt eine Fuhre Holz zum Festplatz."/>
+        <text name="hw_brett_BF4_t" text="Ein Wald fürs Dorf"/>
+        <text name="hw_brett_BF4_s" text="Pflanzt richtig viele junge Bäume. Davon haben alle etwas."/>
+        <text name="hw_brett_BF5_t" text="Der ganze Schlag"/>
+        <text name="hw_brett_BF5_s" text="Einmal grubbern und walzen, alles in einem Zug."/>
+        <text name="hw_brett_BT4_t" text="Ein großer Auslauf"/>
+        <text name="hw_brett_BT4_s" text="Eure Tiere brauchen mehr Platz. Baut den Zaun weiter."/>
+        <text name="hw_brett_BT5_t" text="Vom Stall zum Fest"/>
+        <text name="hw_brett_BT5_s" text="Bringt mir eine große Fuhre aus eurem Stall."/>
+        <text name="hw_brett_BZ3_t" text="Alles zum Johannifest"/>
+        <text name="hw_brett_BZ3_s" text="Holz und etwas aus dem Stall, beides an einen Platz."/>
+        <text name="hw_brett_BZ4_t" text="Fällen und pflanzen"/>
+        <text name="hw_brett_BZ4_s" text="Holt die alten Bäume raus und setzt doppelt so viele neue."/>
+        <text name="hw_brett_wer_imker" text="Der Imker"/>
+        <text name="hw_brett_wer_landhandel" text="Der Landhandel"/>
+        <text name="hw_brett_wer_jaeger" text="Der Jäger"/>
+        <text name="hw_brett_wer_foerster" text="Der Förster"/>
+        <text name="hw_brett_wer_feuerwehr" text="Die Feuerwehr"/>
+        <text name="hw_brett_a_steine" text="Steine gesammelt"/>
+        <text name="hw_brett_a_walze" text="gewalzt"/>
+        <text name="hw_brett_a_duengen" text="gedüngt"/>
+        <text name="hw_brett_a_striegel" text="gestriegelt"/>
+        <text name="hw_brett_a_grubber" text="gegrubbert"/>
+        <text name="hw_brett_a_kalk" text="gekalkt"/>
+        <text name="hw_brett_a_pflug" text="gepflügt"/>
+        <text name="hw_brett_a_mulch" text="gemulcht"/>
+        <text name="hw_brett_a_saat" text="gesät"/>
+        <text name="hw_brett_a_mahd" text="gemäht"/>
+        <text name="hw_brett_s_flaeche" text="%s von %s ha %s"/>
+        <text name="hw_brett_s_aufFeld" text="%s (Feld %s)"/>
+        <text name="hw_brett_s_ballen" text="%s von %s Ballen gepresst"/>
+        <text name="hw_brett_s_wickel" text="%s von %s Ballen gewickelt"/>
+        <text name="hw_brett_s_pflanz" text="%s von %s Setzlingen gepflanzt"/>
+        <text name="hw_brett_s_faellen" text="%s von %s Bäumen gefällt"/>
+        <text name="hw_brett_s_stehen" text="Alle %s Patenbäume stehen am Monatsende noch"/>
+        <text name="hw_brett_s_zaun" text="%s von %s m neuer Zaun"/>
+        <text name="hw_brett_s_bestand" text="%s von %s l Winterfutter dazu"/>
+        <text name="hw_brett_s_ladung" text="%s von %s l gebracht: %s"/>
+        <text name="hw_brett_s_stamm" text="Den Stamm bringen: %s"/>
+        <text name="hw_brett_s_stammDa" text="Der Stamm ist angekommen: %s"/>
+        <text name="hw_brett_zaehlt_land" text="Ab „Mach ich“. Nur auf eurem eigenen Land. Zählt nicht für euer Startpaket."/>
+        <text name="hw_brett_zaehlt_ort" text="Ab „Mach ich“. Mit dem Fahrzeug selbst hinfahren und nicht abkippen. Zählt nicht für euer Startpaket."/>
+        <text name="hw_brett_f_genug" text="Ihr habt euch schon genug vorgenommen."/>
+        <text name="hw_brett_zaehlt_beides" text="Ab „Mach ich“. Nur auf eurem eigenen Land. Die Ladung selbst hinfahren und nicht abkippen. Zählt nicht für euer Startpaket."/>
     </texts>
 </l10n>

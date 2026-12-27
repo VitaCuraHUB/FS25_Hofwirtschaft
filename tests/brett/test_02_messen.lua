@@ -6,6 +6,7 @@ local function setup(o)
     reloadMod{ dedicated = o.dedicated ~= false }
     BR = HW.brett
     BR.WERTE.besonders = false
+    BR.WERTE.kleinUmsatz = 0
     Stub.feld(1, "WHEAT", "Katie")
     Stub.silo(1, { WHEAT = 90000, BOARDS = 90000, WOOL = 90000, GOATMILK = 90000, EGG = 90000 })
     W1 = Stub.stall(1, { tiere = 40, ware = "GOATMILK", futter = 8000 })

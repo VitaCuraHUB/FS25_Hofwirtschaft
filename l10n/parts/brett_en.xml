@@ -134,5 +134,94 @@
         <text name="hw_brett_F07_s" text="Repair one machine, then fill up."/>
         <text name="hw_brett_Z04_t" text="All set"/>
         <text name="hw_brett_Z04_s" text="A full tank and full troughs. Then anything may come."/>
+        <text name="hw_brett_F10_t" text="Clearing stones"/>
+        <text name="hw_brett_F10_s" text="The rocks have to go before sowing."/>
+        <text name="hw_brett_F11_t" text="A smooth field"/>
+        <text name="hw_brett_F11_s" text="One pass with the roller, please."/>
+        <text name="hw_brett_F12_t" text="The second dose"/>
+        <text name="hw_brett_F12_s" text="Fertilise now and everything will stand well."/>
+        <text name="hw_brett_F13_t" text="Harrow, do not spray"/>
+        <text name="hw_brett_F13_s" text="My bees are flying. Better use the harrow."/>
+        <text name="hw_brett_F14_t" text="Breaking the stubble"/>
+        <text name="hw_brett_F14_s" text="Do not leave it lying. One shallow pass."/>
+        <text name="hw_brett_F15_t" text="The soil is sour"/>
+        <text name="hw_brett_F15_s" text="Lime now and the next sowing will thank you."/>
+        <text name="hw_brett_F16_t" text="The autumn furrow"/>
+        <text name="hw_brett_F16_s" text="One field a year wants ploughing."/>
+        <text name="hw_brett_F17_t" text="Neatly mulched"/>
+        <text name="hw_brett_F17_s" text="Mulch it down for me so we can see the game."/>
+        <text name="hw_brett_F18_t" text="Green over winter"/>
+        <text name="hw_brett_F18_s" text="Do not leave the field bare."/>
+        <text name="hw_brett_F19_t" text="Bales for the neighbour"/>
+        <text name="hw_brett_F19_s" text="I am short of feed. Press a few bales for me."/>
+        <text name="hw_brett_F20_t" text="Under wrap"/>
+        <text name="hw_brett_F20_s" text="Wrap my bales or they will rot."/>
+        <text name="hw_brett_F21_t" text="The godparent wood"/>
+        <text name="hw_brett_F21_s" text="Plant some young trees and I will check on them in summer."/>
+        <text name="hw_brett_F21b_t" text="The godparent wood in summer"/>
+        <text name="hw_brett_F21b_s" text="Are they all still standing? Then plant a few more."/>
+        <text name="hw_brett_F21c_t" text="The godparent wood in autumn"/>
+        <text name="hw_brett_F21c_s" text="Every tree that falls wants a new one planted."/>
+        <text name="hw_brett_F22_t" text="Firewood for the neighbour"/>
+        <text name="hw_brett_F22_s" text="My back is done. Will you get me some wood?"/>
+        <text name="hw_brett_T10_t" text="First cut"/>
+        <text name="hw_brett_T10_s" text="The grass is high. Cut it down."/>
+        <text name="hw_brett_T11_t" text="Hay twice"/>
+        <text name="hw_brett_T11_s" text="Mow early and you mow twice. Prove it."/>
+        <text name="hw_brett_T12_t" text="Out to pasture"/>
+        <text name="hw_brett_T12_s" text="The pasture is too small for your herd."/>
+        <text name="hw_brett_T13_t" text="Hay for winter"/>
+        <text name="hw_brett_T13_s" text="Count it: will your feed last until spring?"/>
+        <text name="hw_brett_Z10_t" text="Hand in hand"/>
+        <text name="hw_brett_Z10_s" text="One sows, one rolls right behind."/>
+        <text name="hw_brett_Z11_t" text="The maypole"/>
+        <text name="hw_brett_Z11_s" text="This year the tree comes from you."/>
+        <text name="hw_brett_Z11b_t" text="The Christmas tree"/>
+        <text name="hw_brett_Z11b_s" text="This year the Christmas tree comes from you."/>
+        <text name="hw_brett_Z12_t" text="Wood for the midsummer fire"/>
+        <text name="hw_brett_Z12_s" text="Bring a load of wood to the fairground."/>
+        <text name="hw_brett_BF4_t" text="A wood for the village"/>
+        <text name="hw_brett_BF4_s" text="Plant plenty of young trees. Everyone gains from that."/>
+        <text name="hw_brett_BF5_t" text="The whole field"/>
+        <text name="hw_brett_BF5_s" text="Cultivate and roll it, all in one go."/>
+        <text name="hw_brett_BT4_t" text="A big run"/>
+        <text name="hw_brett_BT4_s" text="Your animals need more room. Extend the fence."/>
+        <text name="hw_brett_BT5_t" text="From barn to feast"/>
+        <text name="hw_brett_BT5_s" text="Bring me a big load from your barn."/>
+        <text name="hw_brett_BZ3_t" text="All for midsummer"/>
+        <text name="hw_brett_BZ3_s" text="Wood and something from the barn, both to one place."/>
+        <text name="hw_brett_BZ4_t" text="Fell and plant"/>
+        <text name="hw_brett_BZ4_s" text="Take out old trees and plant twice as many new ones."/>
+        <text name="hw_brett_wer_imker" text="The beekeeper"/>
+        <text name="hw_brett_wer_landhandel" text="The farm supplier"/>
+        <text name="hw_brett_wer_jaeger" text="The hunter"/>
+        <text name="hw_brett_wer_foerster" text="The forester"/>
+        <text name="hw_brett_wer_feuerwehr" text="The fire brigade"/>
+        <text name="hw_brett_a_steine" text="cleared of stones"/>
+        <text name="hw_brett_a_walze" text="rolled"/>
+        <text name="hw_brett_a_duengen" text="fertilised"/>
+        <text name="hw_brett_a_striegel" text="harrowed"/>
+        <text name="hw_brett_a_grubber" text="cultivated"/>
+        <text name="hw_brett_a_kalk" text="limed"/>
+        <text name="hw_brett_a_pflug" text="ploughed"/>
+        <text name="hw_brett_a_mulch" text="mulched"/>
+        <text name="hw_brett_a_saat" text="sown"/>
+        <text name="hw_brett_a_mahd" text="mown"/>
+        <text name="hw_brett_s_flaeche" text="%s of %s ha %s"/>
+        <text name="hw_brett_s_aufFeld" text="%s (field %s)"/>
+        <text name="hw_brett_s_ballen" text="%s of %s bales pressed"/>
+        <text name="hw_brett_s_wickel" text="%s of %s bales wrapped"/>
+        <text name="hw_brett_s_pflanz" text="%s of %s saplings planted"/>
+        <text name="hw_brett_s_faellen" text="%s of %s trees felled"/>
+        <text name="hw_brett_s_stehen" text="All %s godparent trees still standing at month end"/>
+        <text name="hw_brett_s_zaun" text="%s of %s m of new fence"/>
+        <text name="hw_brett_s_bestand" text="%s of %s l more winter feed"/>
+        <text name="hw_brett_s_ladung" text="%s of %s l delivered: %s"/>
+        <text name="hw_brett_s_stamm" text="Bring the trunk: %s"/>
+        <text name="hw_brett_s_stammDa" text="The trunk has arrived: %s"/>
+        <text name="hw_brett_zaehlt_land" text="From &quot;I will do it&quot;. Only on your own land. Does not count for your start package."/>
+        <text name="hw_brett_zaehlt_ort" text="From &quot;I will do it&quot;. Drive there yourselves and do not tip it. Does not count for your start package."/>
+        <text name="hw_brett_f_genug" text="You have taken on enough already."/>
+        <text name="hw_brett_zaehlt_beides" text="From &quot;I will do it&quot;. Only on your own land. Drive the load there yourselves and do not tip it. Does not count for your start package."/>
     </texts>
 </l10n>

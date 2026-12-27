@@ -235,7 +235,9 @@ function BR.stationen(waren)
         lies("station", function()
             if not (s.isSellingPoint and not s.hideFromPricesMenu and s.getEffectiveFillTypePrice ~= nil) then return end
             local p = s.owningPlaceable
-            if p == nil or p.spec_constructible ~= nil then return end   -- Baustellen: im Spiel noch ungeprueft
+            if p == nil or p.spec_constructible ~= nil then return end   -- nie eine Baustelle
+            -- ohne Abladestelle kommt man dort nicht hin
+            if s.unloadTriggers ~= nil and next(s.unloadTriggers) == nil then return end
             local owner = p.getOwnerFarmId ~= nil and p:getOwnerFarmId() or 0
             if HW.vehicles.isRealFarm(owner) then return end
             local id = BR.uid(p)
@@ -318,6 +320,11 @@ function BR.nachbarn()
     return out
 end
 
+-- Lager, Staelle, Betriebe und Paletten eines Hofs (Ware -> Liter)
+function BR.lagerBestand(farmId)
+    return lies("bestand", bestand, farmId, lies("gebaeude", BR.placeables, farmId) or {}) or {}
+end
+
 -- S: das Hofbild fuer die Auswahl. erz = was der Hof zuletzt erzeugt hat (ware -> true)
 function BR.hofbild(farmId, erz, gemacht)
     local places = lies("gebaeude", BR.placeables, farmId) or {}
@@ -356,6 +363,28 @@ function BR.hofbild(farmId, erz, gemacht)
         for _, line in ipairs(b.linien) do for _, o in ipairs(line.outputs) do waren[o] = true end end
     end
     hb.stationen = lies("stationen", BR.stationen, waren) or {}
+    -- Feld, Wald und Dorf (Stufe 2)
+    hb.land = lies("land", function()
+        for _, fl in pairs(g_farmlandManager:getFarmlands() or {}) do
+            if g_farmlandManager:getFarmlandOwner(fl.id) == farmId then return true end
+        end
+        return false
+    end) == true
+    hb.felderInfo = lies("felderinfo", BR.felder, farmId) or {}
+    hb.acker, hb.wiese = 0, 0
+    for _, f in ipairs(hb.felderInfo) do
+        if f.gras then hb.wiese = hb.wiese + f.ha else hb.acker = hb.acker + f.ha end
+    end
+    hb.geraete = lies("geraete", BR.geraete, farmId) or {}
+    hb.zaun = lies("zaun", BR.zaunHof, farmId) ~= nil
+    -- Winterfutter: wie viele Monate reicht Heu und Silage?
+    local monatlich = 0
+    for _, s in ipairs(hb.staelle) do monatlich = monatlich + (s.verbrauch or 0) end
+    hb.verbrauchFutter = monatlich
+    hb.reichweite = monatlich > 0 and (lies("vorrat", BR.vorrat, farmId, W.heuWaren) or 0) / monatlich or nil
+    -- Baeume sucht erst, wer sie braucht (Suche im Gelaende)
+    hb.baeume = nil
+    hb.baeumeZaehlen = function() return lies("baeume", BR.baeume, farmId) or 0 end
     return hb
 end
 

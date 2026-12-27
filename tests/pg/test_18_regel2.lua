@@ -130,6 +130,28 @@ v.spec_baler = { fillEffectType = 7 }
 PG.messBuchen(v, { functionName = "processBalerArea" }, 80000)
 T.ok(math.abs(PG.aufgabeStand(auf) - 2) < 1e-6, "Presse: Liter in Hektar: " .. PG.aufgabeStand(auf))
 
+-- Lohnauftrag: auf fremdem Land zaehlt nichts, der schon erreichte Stand bleibt
+neu()
+auf = annehmen(P2_SCHLEPPER)
+v = Stub.pg.vehicles[#Stub.pg.vehicles]
+local g2 = { uniqueId = "egge2", getAttacherVehicle = function() return v end, spec_workArea = { workAreas = {} } }
+local wa2 = { functionName = "processPlowArea", processingFunction = function() return 10000, 10000 end, width = {}, height = {} }
+g2.spec_workArea.workAreas[1] = wa2
+function v:getAttachedImplements() return { { object = g2 } } end
+PG.messScan()
+local altOrt, altBesitz, altPunkt = g_farmlandManager.getFarmlandIdAtWorldPosition, g_farmlandManager.getFarmlandOwner, getWorldTranslation
+local land = 1
+g_farmlandManager.getFarmlandIdAtWorldPosition = function() return land end
+g_farmlandManager.getFarmlandOwner = function(_, id) return id == 1 and 1 or 0 end
+getWorldTranslation = function() return 0, 0, 0 end
+wa2.processingFunction(g2, wa2, 16)
+local eigen = PG.aufgabeStand(auf)
+T.ok(eigen > 0, "eigenes Land zaehlt")
+land = 2
+T.eq(wa2.processingFunction(g2, wa2, 16), 10000, "das Spiel bekommt seine Werte")
+T.eq(PG.aufgabeStand(auf), eigen, "Lohnauftrag auf fremdem Land zaehlt nicht")
+g_farmlandManager.getFarmlandIdAtWorldPosition, g_farmlandManager.getFarmlandOwner, getWorldTranslation = altOrt, altBesitz, altPunkt
+
 -- ------------------------------------------------------------------ RedTape
 neu()
 for _, id in ipairs({ 1, 2, 3, 6, 9 }) do

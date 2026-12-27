@@ -80,27 +80,12 @@ end
 -- ------------------------------------------------------------------ Messung
 
 PG.messUids = {}      -- uniqueId der Leihmaschine -> scheme.id (nur laufende Aufgaben)
+PG.messHof = {}       -- scheme.id -> Hof der Aufgabe
+PG.messFahrzeuge = {}
 
-local BALLEN_STANDARD = 3     -- Liter je qm Schwad, wenn das Spiel keinen Wert nennt
-
-local function pixelZuHa(pixel)
-    local ha = 0
-    pcall(function() ha = MathUtil.areaToHa(pixel, g_currentMission:getFruitPixelsToSqm()) end)
-    return ha
-end
-
--- Die Presse meldet Liter statt Flaeche: ueber den Schwadertrag der Frucht zurueckrechnen
-local function literZuHa(fill, liter)
-    local jeQm = BALLEN_STANDARD
-    pcall(function()
-        for _, ft in pairs(g_fruitTypeManager.fruitTypes) do
-            local w = ft.windrowFillType
-            local idx = type(w) == "table" and w.index or w
-            if idx == fill and (tonumber(ft.windrowLiterPerSqm) or 0) > 0 then jeQm = ft.windrowLiterPerSqm end
-        end
-    end)
-    return liter / (jeQm * 10000)
-end
+-- Gemessen wird in scripts/core/HWFlaeche.lua (dieselbe Messung wie am Dorfbrett). Die Aufgabe nimmt davon nur,
+-- was die Leihmaschine auf EIGENEM Land des Hofs geschafft hat: Lohnauftraege auf fremden Feldern zaehlen nicht.
+-- Schon gezaehlte Flaeche bleibt (laufende Zusagen behalten ihren Stand).
 
 -- Zu welchen Aufgaben gehoert die Arbeit dieses Geraets? Selbst Leihmaschine oder an einer haengend - haengt ein
 -- Leihgeraet am Leih-Schlepper, zaehlt die Flaeche fuer beide (je Aufgabe einmal).
@@ -120,82 +105,39 @@ function PG.messZu(vehicle)
     return ids
 end
 
-function PG.messBuchen(vehicle, workArea, wert)
-    local ids = PG.messZu(vehicle)
-    if #ids == 0 then return end
+function PG.messZuordnen(vehicle, workArea, ha, ort)
     local fn = workArea.functionName or "arbeit"
-    local ha
-    if fn == "processBalerArea" then
-        ha = literZuHa(vehicle.spec_baler ~= nil and vehicle.spec_baler.fillEffectType or nil, wert)
-    elseif fn == "processPickupCutterArea" then
-        -- Aufnahme-Vorsatz (Haecksler, Drescher im Schwad): keine Flaeche, nur die Liter dieses Augenblicks
-        local spec = vehicle.spec_cutter
-        local liter = spec ~= nil and spec.workAreaParameters ~= nil and tonumber(spec.workAreaParameters.lastLiters) or 0
-        ha = literZuHa(spec ~= nil and spec.currentInputFillType or nil, liter)
-    elseif fn == "processCutterArea" then
-        -- Schneidwerk meldet die Summe aller seiner Arbeitsflaechen dieses Augenblicks: nur den Zuwachs nehmen
-        local jetzt = g_currentMission.time or 0
-        local alt = vehicle.hwCutter
-        local neu = wert
-        if alt ~= nil and alt.t == jetzt and wert >= alt.a then neu = wert - alt.a end
-        vehicle.hwCutter = { t = jetzt, a = wert }
-        ha = pixelZuHa(neu)
-    else
-        ha = pixelZuHa(wert)
-    end
-    if ha <= 0 then return end
-    for _, id in ipairs(ids) do
+    for _, id in ipairs(PG.messZu(vehicle)) do
         local run = PG.s.run[id]
-        if run ~= nil then
+        local hof = PG.messHof[id]
+        -- besitzer nil: das Spiel kann nicht sagen, wessen Land das ist - dann zaehlt es wie bisher
+        if run ~= nil and (ort == nil or ort.besitzer == nil or hof == nil or ort.besitzer == hof) then
             run.ha = run.ha or {}
             run.ha[fn] = (run.ha[fn] or 0) + ha
         end
     end
 end
 
--- Wender und Schwader melden Breite mal Fahrweg (Quadratmeter, auch ohne Heu) - das waere Flaeche fuers Spazierenfahren
-local OHNE_ERTRAG = { processTedderArea = true, processWindrowerArea = true }
-
-local function zaehltNicht(fn)
-    return type(fn) ~= "string" or OHNE_ERTRAG[fn] == true or string.find(fn, "RidgeMarker", 1, true) ~= nil or string.find(fn, "Drop", 1, true) ~= nil
+function PG.messBuchen(vehicle, workArea, wert)
+    if #PG.messZu(vehicle) == 0 then return end
+    local ha = HW.flaeche.ha(vehicle, workArea, wert)
+    if ha > 0 then PG.messZuordnen(vehicle, workArea, ha, HW.flaeche.ort(vehicle, workArea)) end
 end
 
-local function huellen(vehicle)
-    local spec = vehicle.spec_workArea
-    if spec == nil or type(spec.workAreas) ~= "table" then return end
-    for _, wa in pairs(spec.workAreas) do
-        if not wa.hwMess and type(wa.processingFunction) == "function" and not zaehltNicht(wa.functionName) then
-            wa.hwMess = true
-            local orig = wa.processingFunction
-            wa.processingFunction = function(veh, workArea, dt)
-                local a, b = orig(veh, workArea, dt)
-                if type(a) == "number" and a > 0 and next(PG.messUids) ~= nil and HW.isServer() then
-                    local ok, err = pcall(PG.messBuchen, veh, workArea, a)
-                    if not ok then HW.warnOnce("pg:mess", "Flaechenmessung: " .. tostring(err)) end
-                end
-                return a, b
-            end
-        end
-    end
-end
-
-local function baum(vehicle, gesehen, tiefe)
-    if vehicle == nil or gesehen[vehicle] or tiefe > 6 then return end
-    gesehen[vehicle] = true
-    huellen(vehicle)
-    local dran = nil
-    pcall(function() dran = vehicle.getAttachedImplements ~= nil and vehicle:getAttachedImplements() or nil end)
-    for _, impl in pairs(dran or {}) do
-        if type(impl) == "table" then baum(impl.object, gesehen, tiefe + 1) end
-    end
-end
+HW.flaeche.anmelden("pg", {
+    fahrzeuge = function() return PG.messFahrzeuge end,
+    buchen = function(vehicle, workArea, _, ha, ort)
+        if next(PG.messUids) ~= nil then PG.messZuordnen(vehicle, workArea, ha, ort) end
+    end,
+})
 
 -- Leihmaschinen der laufenden Aufgaben und alles daran umhuellen (Anhaengen geht jederzeit)
 function PG.messScan()
     if not HW.isServer() then return end
-    local uids, fahrzeuge = {}, {}
+    local uids, hoefe, fahrzeuge = {}, {}, {}
     for _, a in ipairs(PG.alleAktiven()) do
         if a.prog.art == "auflage" and PG.istNeu(a.scheme) then
+            hoefe[a.scheme.id] = a.scheme.farmId
             for _, v in ipairs(a.scheme.vehicles or {}) do
                 if v.uniqueId ~= nil then
                     uids[v.uniqueId] = a.scheme.id
@@ -204,9 +146,8 @@ function PG.messScan()
             end
         end
     end
-    PG.messUids = uids
-    local gesehen = {}
-    for _, v in ipairs(fahrzeuge) do baum(v, gesehen, 0) end
+    PG.messUids, PG.messHof, PG.messFahrzeuge = uids, hoefe, fahrzeuge
+    HW.flaeche.scan()
 end
 
 -- einmal melden, sobald das Ziel erreicht ist

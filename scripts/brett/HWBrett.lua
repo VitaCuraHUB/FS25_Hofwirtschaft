@@ -26,7 +26,10 @@ BR.WERTE = {
     jeMinute = 120, wertMin = 1500, wertMax = 3000, rundung = 100,
     faktorBasis = 120000, faktorMin = 1.0, faktorMax = 1.6,
     -- Jahresdeckel (gleitend 12 Monate)
-    deckelAnteil = 0.30, deckelMin = 20000, deckelMax = 100000, bremse = 0.70,
+    deckelAnteil = 0.30, deckelMin = 15000, deckelMax = 100000, bremse = 0.70,
+    offenEuro = 16000,          -- zugesagt und noch nicht bezahlt, hoechstens (mal Hoffaktor)
+    kleinUmsatz = 30000, kleinDeckel = 5000,   -- kleiner Hof: enger Deckel, kein besonderer Zettel
+    oftHoechstens = 3,          -- dieselbe Zettelart in zwoelf Monaten hoechstens so oft
     -- Liefermengen: Warenwert in Euro je 10 bis 15 Minuten
     warenwert = 4000, warenwertKorb = 1000, warenMin = 100,
     -- Zuschuss (Tiere)
@@ -45,6 +48,15 @@ BR.WERTE = {
     -- Trog
     trogMin = 2000, trogAnteil = 0.5, gesundUnter = 60, gesundZiel = 80, jungtiere = 3,
     herstellenNeu = 500,
+    -- Feldarbeit: A = Anteil der eigenen Flaeche, gedeckelt
+    flaecheAnteil = 0.4, flaecheMin = 0.5, flaecheMax = 6,
+    -- Ballen: gepresst zaehlt nur so lange nach Pressarbeit auf eigenem Land (ms)
+    ballenNach = 60000,
+    -- Dorf: Umkreis um die Stelle (m), Liter einer Fuhre, Mindestgewicht eines Stamms (t)
+    ortRadius = 30, fuhreLiter = 3000, stammAb = 0.15,
+    zaunMeter = 40,
+    -- Winterfutter (T13): Reichweite unter so vielen Monaten; Liter je ha Mahd hoechstens
+    reichweiteHeu = 8, heuJeHa = 40000, heuWaren = { "DRYGRASS_WINDROW", "SILAGE" },
     -- besonderer Zettel
     besonders = true,           -- Schalter
     besChance = 0.25,           -- je Monat, ab zwei Monaten Abstand
@@ -58,6 +70,7 @@ BR.WERTE = {
 
 HW.include("brett", "BRKatalog.lua")
 HW.include("brett", "BRHof.lua")
+HW.include("brett", "BRArbeit.lua")
 HW.include("brett", "BRMotor.lua")
 HW.include("brett", "BRAnzeige.lua")
 
@@ -84,6 +97,7 @@ HW.registerModule({
     end,
     teardown = function()
         BR.abmelden()
+        HW.flaeche.abmelden("brett")
         if g_currentMission ~= nil then g_currentMission.hofBrettAktiv = nil end
         BR.gestartet = false
         BR.s = { farms = {}, lauf = nil }

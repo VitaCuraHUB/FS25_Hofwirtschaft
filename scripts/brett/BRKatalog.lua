@@ -51,7 +51,13 @@ function BR.faktor(umsatz)
     return math.min(W.faktorMax, math.max(W.faktorMin, f))
 end
 
+-- kleiner Hof (wenig Umsatz in zwoelf Monaten): enger Deckel, kein besonderer Zettel
+function BR.klein(umsatz)
+    return (tonumber(umsatz) or 0) < W.kleinUmsatz
+end
+
 function BR.deckel(umsatz)
+    if BR.klein(umsatz) then return W.kleinDeckel end
     return math.min(W.deckelMax, math.max(W.deckelMin, W.deckelAnteil * (tonumber(umsatz) or 0)))
 end
 
@@ -263,6 +269,85 @@ local function werkstubenWare(hb)
     return out
 end
 
+-- ------------------------------------------------------------------ Bausteine Stufe 2: Feld, Wald, Dorf
+
+local function zehntel(x) return math.floor(x * 10 + 0.5) / 10 end
+
+-- A: 40 % der eigenen Flaeche, mindestens ein halber Hektar (nie mehr als da ist), hoechstens 6
+local function aZiel(basis)
+    return zehntel(math.min(basis, W.flaecheMax, math.max(W.flaecheMin, W.flaecheAnteil * basis)))
+end
+
+local function felderHa(hb, pruef)
+    local ha, liste = 0, {}
+    for _, f in ipairs(hb.felderInfo or {}) do
+        if pruef(f) then ha, liste[#liste + 1] = ha + f.ha, f end
+    end
+    return ha, liste
+end
+
+local function hat(hb, art) return (hb.geraete or {})[art] == true end
+
+-- eine Feldarbeit: Geraet da, passende Felder da, Ziel A (vom Acker oder von der Wiese)
+local function feldArbeit(hb, geraet, arbeit, pruef, basis)
+    if not hat(hb, geraet) then return nil end
+    local ha, liste = felderHa(hb, pruef)
+    if ha <= 0 then return nil end
+    local ziel = math.min(aZiel(basis or hb.acker or 0), zehntel(ha))
+    if ziel < 0.2 then return nil end
+    local f = liste[1]
+    return { { art = "flaeche", arbeit = arbeit, ziel = ziel, x = f.x, z = f.z } }
+end
+
+local function baeume(hb)
+    if hb.baeume == nil then hb.baeume = hb.baeumeZaehlen ~= nil and hb.baeumeZaehlen() or 0 end
+    return hb.baeume
+end
+
+-- eine Stelle im Dorf: eine Abladestelle (nie eine Baustelle, immer mit Zufahrt)
+local function platz(hb, c)
+    local out = {}
+    for _, s in ipairs(hb.stationen or {}) do
+        if (s.x or 0) ~= 0 or (s.z or 0) ~= 0 then out[#out + 1] = s end
+    end
+    if #out == 0 then return nil end
+    table.sort(out, function(a, b) return a.id < b.id end)
+    return out[BR.streu("platz", c.farmId, c.monat, c.kid) % #out + 1]
+end
+
+local function ortTeil(s, was, waren, ziel)
+    return { art = "ort", was = was, waren = waren, ziel = ziel, station = s.id, sname = s.name, x = s.x, z = s.z }
+end
+
+local HOLZFUHRE = { "BOARDS", "PLANKS", "WOODBEAM", "PREFABWALL", "WOODCHIPS" }
+
+-- eigene Waren aus der Liste, die vorraetig sind
+local function vorraetig(hb, liste, mind)
+    local out, summe = {}, 0
+    for _, ware in ipairs(liste) do
+        local l = hb.bestand[ware] or 0
+        if l > 0 and hb.erzeugt[ware] then out[#out + 1], summe = ware, summe + l end
+    end
+    if summe < (mind or 1) then return nil end
+    return out
+end
+
+-- Fuhre ins Dorf nach Warenwert: Menge aus dem hoechsten Preis, gedeckelt auf den Vorrat
+local function fuhreNachWert(hb, c, waren, euro, s)
+    for _, ware in ipairs(BR.mischen(waren, c.farmId, c.monat, c.kid)) do
+        local preis = 0
+        for _, x in ipairs(hb.stationen) do preis = math.max(preis, x.preise[ware] or 0) end
+        local da = hb.bestand[ware] or 0
+        if preis > 0 and da > 0 and hb.erzeugt[ware] and not (hb.belegt ~= nil and hb.belegt[ware]) then
+            local ziel = math.max(W.warenMin, runde(euro / preis, 100))
+            if da >= ziel * W.lieferAnteil then
+                return ortTeil(s, "ladung", { ware }, math.min(ziel, math.floor(da / 100) * 100))
+            end
+        end
+    end
+    return nil
+end
+
 -- ------------------------------------------------------------------ Katalog
 
 local function alle() return { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 } end
@@ -294,19 +379,6 @@ BR.KATALOG = {
       teile = function(hb, c)
           return einLiefern(hb, c, { "WOODBEAM", "PLANKS", "PREFABWALL" }, W.warenwert * c.f, function(w) return erzeugt(hb, w) end)
       end },
-    { kid = "F06", revier = "feld", wer = "schreiner", klasse = "saegen", min = 15, monate = alle(),
-      teile = function(hb, c)
-          local waren = {}
-          for _, ware in ipairs(HOLZWARE) do if erzeugt(hb, ware) then waren[#waren + 1] = ware end end
-          if #waren == 0 then return nil end
-          return { { art = "herstellen", ware = BR.mischen(waren, c.farmId, c.monat, c.kid)[1], ziel = W.saegeLiter } }
-      end },
-    { kid = "F07", revier = "feld", wer = "werkstatt", klasse = "werkstatt", min = 15, monate = { 3, 4, 5, 6, 7, 8, 9, 10, 12 },
-      teile = function(hb)
-          if fahrzeuge(hb) < 1 then return nil end
-          return { { art = "rep", ziel = 1 }, { art = "tank", ziel = W.tankLiter } }
-      end },
-
     { kid = "T01", revier = "tiere", wer = "spinnerin", klasse = "wolle", min = 15, monate = { 4, 5, 6, 7, 8, 9 },
       teile = function(hb, c) return einLiefern(hb, c, { "WOOL" }, W.warenwert * c.f, function(w) return erzeugt(hb, w) end) end },
     { kid = "T02", revier = "tiere", wer = "baeckerin", klasse = "milch", min = 15, monate = alle(),
@@ -317,7 +389,7 @@ BR.KATALOG = {
           end
           return nil
       end },
-    { kid = "T03", revier = "tiere", wer = "nachbar", klasse = "trog", min = 15, monate = { 12, 1, 2, 7, 8 },
+    { kid = "T03", revier = "tiere", wer = "nachbar", klasse = "trog", min = 15, monate = { 12, 1, 2, 7, 8, 9 },
       teile = function(hb)
           local st = tierStaelle(hb)
           if #st == 0 then return nil end
@@ -382,11 +454,111 @@ BR.KATALOG = {
           return { { art = "herstellen", ware = BR.mischen(neu, c.farmId, c.monat, c.kid)[1], ziel = W.herstellenNeu } }
       end },
 
-    { kid = "Z04", revier = "beide", wer = "nachbar", klasse = "bereit", min = 15, monate = alle(),
+    -- ------------------------------ Stufe 2: Feld, Heu, Wald, Dorf
+    { kid = "F10", revier = "feld", wer = "nachbar", klasse = "boden", min = 15, monate = { 3, 4 },
+      teile = function(hb) return feldArbeit(hb, "steine", "steine", function(f) return f.steine end) end },
+    { kid = "F11", revier = "feld", wer = "nachbar", klasse = "boden", min = 15, monate = { 3, 4 },
+      teile = function(hb) return feldArbeit(hb, "walze", "walze", function(f) return f.gesaet and not f.gras end) end },
+    { kid = "F12", revier = "feld", wer = "nachbar", klasse = "pflege", min = 15, monate = { 5 },
+      teile = function(hb) return feldArbeit(hb, "duengen", "duengen", function(f) return f.duengen and not f.gras end) end },
+    { kid = "F13", revier = "feld", wer = "imker", klasse = "pflege", min = 15, monate = { 4, 5, 6 },
+      teile = function(hb) return feldArbeit(hb, "striegel", "striegel", function(f) return f.unkraut and f.bewuchs and not f.gras end) end },
+    { kid = "F14", revier = "feld", wer = "nachbar", klasse = "boden", min = 15, monate = { 7, 8, 9 },
+      teile = function(hb) return feldArbeit(hb, "grubber", "grubber", function(f) return f.stoppel end) end },
+    { kid = "F15", revier = "feld", wer = "landhandel", klasse = "pflege", min = 15, monate = { 8, 9, 10 },
+      teile = function(hb, c)
+          if not hat(hb, "kalk") then return nil end
+          local _, liste = felderHa(hb, function(f) return f.kalk and not f.gras end)
+          if #liste == 0 then return nil end
+          local f = liste[BR.streu("kalk", c.farmId, c.monat) % #liste + 1]
+          return { { art = "flaeche", arbeit = "kalk", land = f.land, ziel = zehntel(math.min(W.flaecheMax, f.ha * 0.8)), x = f.x, z = f.z } }
+      end },
+    { kid = "F16", revier = "feld", wer = "nachbar", klasse = "boden", min = 20, monate = { 9, 10, 11 },
+      teile = function(hb) return feldArbeit(hb, "pflug", "pflug", function(f) return not f.gras and f.frei end) end },
+    { kid = "F17", revier = "feld", wer = "jaeger", klasse = "boden", min = 15, monate = { 8, 9, 10 },
+      teile = function(hb) return feldArbeit(hb, "mulch", "mulch", function(f) return f.bewuchs and not f.gras end) end },
+    { kid = "F18", revier = "feld", wer = "imker", klasse = "pflege", min = 15, monate = { 8, 9, 10 },
       teile = function(hb)
-          local st = tierStaelle(hb)
-          if #st == 0 or #hb.fahrzeuge == 0 then return nil end
-          return { { art = "tank", ziel = W.tankLiter }, { art = "trog", ziel = trogZiel(st, W.trogAnteil), darfLeer = true } }
+          local t = feldArbeit(hb, "saat", "saat", function(f) return f.frei and not f.gras end)
+          if t == nil then return nil end
+          t[1].zwischen, t[1].steht = true, true
+          return t
+      end },
+    { kid = "F19", revier = "feld", wer = "nachbar", klasse = "ballen", min = 20, monate = { 5, 6, 7, 8, 9 },
+      teile = function(hb)
+          if not hat(hb, "presse") then return nil end
+          local ha = felderHa(hb, function(f) return f.gras or f.stoppel end)
+          if ha <= 0 then return nil end
+          return { { art = "ballen", ziel = 8 } }
+      end },
+    { kid = "F20", revier = "feld", wer = "nachbar", klasse = "ballen", min = 15, monate = { 6, 7, 8 },
+      teile = function(hb)
+          if not hat(hb, "wickler") then return nil end
+          return { { art = "wickel", ziel = 6 } }
+      end },
+    { kid = "F21", revier = "feld", wer = "foerster", klasse = "wald", min = 15, monate = { 4, 7, 11 },
+      teile = function(hb, c)
+          if not hb.land then return nil end
+          local kal = HW.monthOfYear(c.monat)
+          if kal == 7 then
+              if (c.patenwald or 0) <= 0 then return nil end
+              return { { art = "stehen", ziel = c.patenwald }, { art = "pflanz", ziel = 5 }, satz = "F21b" }
+          end
+          return { { art = "pflanz", ziel = 10 }, satz = kal == 11 and "F21c" or nil }
+      end },
+    { kid = "F22", revier = "feld", wer = "nachbar", klasse = "wald", min = 20, monate = { 11, 12, 1, 2 },
+      teile = function(hb)
+          if not hb.land or baeume(hb) < 5 then return nil end
+          return { { art = "faellen", ziel = 5 } }
+      end },
+
+    { kid = "T10", revier = "tiere", wer = "nachbar", klasse = "mahd", min = 15, monate = { 5, 6 },
+      teile = function(hb) return feldArbeit(hb, "mahd", "mahd", function(f) return f.gras end, hb.wiese) end },
+    { kid = "T11", revier = "tiere", wer = "nachbar", klasse = "mahd", min = 15, monate = { 7, 8 },
+      teile = function(hb, c)
+          local function frueh(f)
+              local m = (c.gemaeht or {})[tostring(f.land)]
+              if not f.gras or m == nil or c.monat - m > 3 then return false end
+              local kal = HW.monthOfYear(m)
+              return kal == 5 or kal == 6
+          end
+          return feldArbeit(hb, "mahd", "mahd", frueh, hb.wiese)
+      end },
+    { kid = "T12", revier = "tiere", wer = "nachbar", klasse = "zaun", min = 20, monate = { 4 },
+      teile = function(hb)
+          if not hb.zaun or #tierStaelle(hb) == 0 then return nil end
+          return { { art = "zaun", ziel = W.zaunMeter } }
+      end },
+    { kid = "T13", revier = "tiere", wer = "nachbar", klasse = "mahd", min = 30, monate = { 8, 9, 10, 11 },
+      teile = function(hb)
+          if not hat(hb, "mahd") or (hb.wiese or 0) <= 0 then return nil end
+          if hb.reichweite == nil or hb.reichweite >= W.reichweiteHeu then return nil end
+          local ziel = runde(2 * (hb.verbrauchFutter or 0), 100)
+          if ziel < W.trogMin or ziel > hb.wiese * W.heuJeHa then return nil end
+          return { { art = "bestand", waren = W.heuWaren, ziel = ziel } }
+      end },
+
+    { kid = "Z10", revier = "beide", wer = "nachbar", klasse = "saat", min = 25, monate = { 4, 9, 10 },
+      teile = function(hb, c)
+          if not hat(hb, "walze") or not hat(hb, "saat") then return nil end
+          local _, liste = felderHa(hb, function(f) return f.frei and not f.gras and f.ha >= 0.25 end)
+          if #liste == 0 then return nil end
+          local f = liste[BR.streu("hand", c.farmId, c.monat) % #liste + 1]
+          local ziel = zehntel(math.min(W.flaecheMax, f.ha * 0.8))
+          return { { art = "flaeche", arbeit = "saat", land = f.land, ziel = ziel, x = f.x, z = f.z },
+              { art = "flaeche", arbeit = "walze", land = f.land, ziel = ziel, x = f.x, z = f.z } }
+      end },
+    { kid = "Z11", revier = "beide", wer = "gemeinde", klasse = "ort", min = 30, monate = { 5, 12 },
+      teile = function(hb, c)
+          local s = platz(hb, c)
+          if s == nil or not hb.land or #hb.fahrzeuge == 0 or baeume(hb) < 1 then return nil end
+          return { { art = "faellen", ziel = 1 }, ortTeil(s, "stamm", nil, 1), satz = HW.monthOfYear(c.monat) == 12 and "Z11b" or nil }
+      end },
+    { kid = "Z12", revier = "beide", wer = "feuerwehr", klasse = "ort", min = 20, monate = { 6 },
+      teile = function(hb, c)
+          local s, waren = platz(hb, c), vorraetig(hb, HOLZFUHRE, W.fuhreLiter)
+          if s == nil or waren == nil or #hb.fahrzeuge == 0 then return nil end
+          return { ortTeil(s, "ladung", waren, W.fuhreLiter) }
       end },
 
     -- ------------------------------ besondere Zettel (c.euro = Warenwert insgesamt)
@@ -460,12 +632,75 @@ BR.KATALOG = {
       end },
     { kid = "BZ2", revier = "beide", wer = "wirt", klasse = "tisch", monate = alle(), bes = true,
       teile = function(hb, c) return feldUndStall(hb, c, c.euro / 2) end },
+    { kid = "BF4", revier = "feld", wer = "foerster", klasse = "wald", monate = alle(), bes = true,
+      teile = function(hb, c)
+          if not hb.land then return nil end
+          return { { art = "pflanz", ziel = math.floor((c.min or 40) * 0.8 + 0.5) } }
+      end },
+    { kid = "BF5", revier = "feld", wer = "lagerhaus", klasse = "boden", monate = alle(), bes = true,
+      teile = function(hb, c)
+          if not hat(hb, "grubber") or not hat(hb, "walze") or (hb.acker or 0) < 1 then return nil end
+          local ziel = zehntel(math.min(hb.acker, W.flaecheMax, (c.min or 40) / 12))
+          return { { art = "flaeche", arbeit = "grubber", ziel = ziel }, { art = "flaeche", arbeit = "walze", ziel = ziel } }
+      end },
+    { kid = "BT4", revier = "tiere", wer = "tieraerztin", klasse = "zaun", monate = alle(), bes = true,
+      teile = function(hb, c)
+          if not hb.zaun or #tierStaelle(hb) == 0 then return nil end
+          return { { art = "zaun", ziel = runde((c.min or 40) * 2, 10) } }
+      end },
+    { kid = "BT5", revier = "tiere", wer = "wirt", klasse = "ort", monate = alle(), bes = true,
+      teile = function(hb, c)
+          local s = platz(hb, c)
+          if s == nil or #hb.fahrzeuge == 0 then return nil end
+          local t = fuhreNachWert(hb, c, STALLWARE, c.euro, s)
+          if t == nil then return nil end
+          return { t }
+      end },
+    { kid = "BZ3", revier = "beide", wer = "gemeinde", klasse = "ort", monate = alle(), bes = true,
+      teile = function(hb, c)
+          local s = platz(hb, c)
+          if s == nil or #hb.fahrzeuge == 0 then return nil end
+          local a = fuhreNachWert(hb, c, HOLZFUHRE, c.euro / 2, s)
+          local b = fuhreNachWert(hb, c, STALLWARE, c.euro / 2, s)
+          if a == nil or b == nil then return nil end
+          return { a, b }
+      end },
+    { kid = "BZ4", revier = "beide", wer = "foerster", klasse = "wald", monate = alle(), bes = true,
+      teile = function(hb, c)
+          local n = math.floor((c.min or 40) / 10 + 0.5)
+          if not hb.land or baeume(hb) < n then return nil end
+          return { { art = "faellen", ziel = n }, { art = "pflanz", ziel = 2 * n } }
+      end },
 }
 
 BR.byKid = {}
 for _, k in ipairs(BR.KATALOG) do BR.byKid[k.kid] = k end
 
 local function enthaelt(t, v) for _, x in ipairs(t or {}) do if x == v then return true end end; return false end
+
+-- passt der Zettel zu diesem Kalendermonat (nicht nur "geht das ganze Jahr")?
+function BR.saison(k, kal)
+    if enthaelt(k.mag, kal) then return true end
+    return #k.monate < 12 and enthaelt(k.monate, kal)
+end
+
+-- wie oft hing die Zettelart in den elf Monaten davor?
+function BR.oft(oft, kid, monat)
+    local n = 0
+    for _, m in ipairs((oft or {})[kid] or {}) do
+        if m > monat - 12 and m < monat then n = n + 1 end
+    end
+    return n
+end
+
+function BR.merkeAushang(st, kid, monat)
+    st.verlauf[kid] = monat
+    local neu = { monat }
+    for _, m in ipairs(st.oft[kid] or {}) do
+        if m > monat - 12 and m ~= monat then neu[#neu + 1] = m end
+    end
+    st.oft[kid] = neu
+end
 
 -- Kandidaten eines Reviers bauen: fest sortiert, erster gewinnt
 -- ctx = { farmId, monat, kal (1..12), f, hb, verlauf = { kid -> Monat }, klasse = { revier -> Klasse }, besonders = bool }
@@ -477,6 +712,11 @@ function BR.waehle(ctx, revier)
         for _, k in ipairs(BR.KATALOG) do
             local passt = (k.bes == true) == bes and (revier == nil or k.revier == revier)
             passt = passt and (enthaelt(k.monate, ctx.kal) or (ersatz and k.ersatz == true))
+            if passt and ctx.nurSaison and not BR.saison(k, ctx.kal) then passt = false end
+            -- feste Grenze, auch wenn der Platz dann leer bleibt
+            if passt and BR.oft(ctx.oft, k.kid, ctx.monat) >= W.oftHoechstens then passt = false end
+            -- das letzte Mal eines Saisonzettels bleibt fuer einen Monat, in dem sonst nichts zur Jahreszeit passt
+            if passt and ctx.sparen and #k.monate < 12 and BR.oft(ctx.oft, k.kid, ctx.monat) >= W.oftHoechstens - 1 then passt = false end
             if passt and not bes and not gleich and ctx.klasse[k.revier] == k.klasse then passt = false end
             if passt and not nochmal and ctx.verlauf[k.kid] == ctx.monat - 1 then passt = false end
             if passt and pause and ctx.verlauf[k.kid] ~= nil and ctx.monat - ctx.verlauf[k.kid] < W.pauseMonate then passt = false end
@@ -491,9 +731,15 @@ function BR.waehle(ctx, revier)
             if enthaelt(k.mag, ctx.kal) then v = math.min(v, BR.streu("mag", ctx.farmId, ctx.monat, k.kid)) end
             wert[k.kid] = v
         end
-        table.sort(cands, function(a, b) return wert[a.kid] < wert[b.kid] end)
+        -- erst die seltener gehaengten, dann der feste Streuwert
+        table.sort(cands, function(a, b)
+            local na, nb = BR.oft(ctx.oft, a.kid, ctx.monat), BR.oft(ctx.oft, b.kid, ctx.monat)
+            if na ~= nb then return na < nb end
+            return wert[a.kid] < wert[b.kid]
+        end)
         for _, k in ipairs(cands) do
-            local c = { farmId = ctx.farmId, monat = ctx.monat, f = ctx.f, kid = k.kid, euro = ctx.euro, bes = k.bes }
+            local c = { farmId = ctx.farmId, monat = ctx.monat, f = ctx.f, kid = k.kid, euro = ctx.euro, bes = k.bes,
+                min = ctx.min, patenwald = ctx.patenwald, gemaeht = ctx.gemaeht }
             local ok, teile = pcall(k.teile, ctx.hb, c)
             if ok and teile ~= nil and #teile > 0 then return k, teile end
             if not ok then HW.warnOnce("brett:kid:" .. k.kid, "Zettel " .. k.kid .. ": " .. tostring(teile)) end

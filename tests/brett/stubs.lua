@@ -1,5 +1,5 @@
 -- Attrappen fuer das Dorfbrett: Waren, Verkaufsstellen, Staelle, Betriebe, Felder, Silo
-local WAREN = { "WHEAT", "BARLEY", "BOARDS", "PLANKS", "WOOL", "GOATMILK", "MILK", "EGG", "HONEY", "FABRIC", "CHEESE", "DIESEL" }
+local WAREN = { "OILSEEDRADISH", "GRASS", "LIME", "FERTILIZER", "HERBICIDE", "DRYGRASS_WINDROW", "SILAGE", "WHEAT", "BARLEY", "BOARDS", "PLANKS", "WOOL", "GOATMILK", "MILK", "EGG", "HONEY", "FABRIC", "CHEESE", "DIESEL" }
 g_fillTypeManager = { byName = {}, names = {} }
 for i, n in ipairs(WAREN) do
     g_fillTypeManager.byName[n], g_fillTypeManager.names[i] = i, n
@@ -119,10 +119,82 @@ function Stub.betrieb(farmId, linien)
     return pp
 end
 
-function Stub.feld(farmId, frucht, npc)
+-- Land: je 1000 m in x ein Grundstueck (Nummer = floor(x / 1000)). z = Zustand: { ha, wachs, steine, unkraut, kalk, duenger }
+function Stub.feld(farmId, frucht, npc, z)
+    z = z or {}
     local nr = #W.felder + 1
-    local land = { id = nr }
+    local ha = z.ha or 1
+    local land = { id = nr, areaHa = ha + 1, xWorldPos = nr * 1000 + 500, zWorldPos = 500 }
     if npc ~= nil then land.getNPC = function() return { title = npc } end end
     g_farmlandManager.lands[nr], g_farmlandManager.owner[nr] = land, farmId
-    W.felder[nr] = { farmland = land, fieldState = { fruitTypeIndex = frucht ~= nil and idx(frucht) or nil } }
+    W.felder[nr] = { farmland = land, areaHa = ha, posX = nr * 1000 + 500, posZ = 500, fieldState = {
+        fruitTypeIndex = frucht ~= nil and idx(frucht) or nil, growthState = z.wachs or 3, stoneLevel = z.steine or 0,
+        weedState = z.unkraut or 0, limeLevel = z.kalk or 2, sprayLevel = z.duenger or 2 } }
+    return W.felder[nr]
+end
+function g_farmlandManager:getFarmlandIdAtWorldPosition(x, z) return math.floor(x / 1000) end
+function g_farmlandManager:getFarmlandById(id) return self.lands[id] end
+
+-- Baeume: Knoten sind Tabellen { x, z, stehend }
+ClassIds = { MESH_SPLIT_SHAPE = 1 }
+RigidBodyType = { STATIC = 1, DYNAMIC = 2 }
+CollisionFlag = { TREE = 1 }
+Stub.baeume, Stub.geloescht = {}, {}
+function getHasClassId(n) return type(n) == "table" and n.baum == true end
+function getSplitType() return 1 end
+function getRigidBodyType(n) return n.stehend and RigidBodyType.STATIC or RigidBodyType.DYNAMIC end
+function getIsSplitShapeSplit(n) return not n.stehend end
+function getMass(n) return n.masse or 0.5 end
+function entityExists(n) return type(n) ~= "table" or n.weg ~= true end
+local altDelete = delete
+function delete(n)
+    if type(n) == "table" and n.baum then n.weg = true Stub.geloescht[#Stub.geloescht + 1] = n return end
+    if altDelete ~= nil then return altDelete(n) end
+end
+function Stub.baum(x, z, stehend)
+    local b = { baum = true, x = x, z = z, stehend = stehend ~= false }
+    Stub.baeume[#Stub.baeume + 1] = b
+    return b
+end
+function overlapSphere(x, y, z, radius, fn, ziel, maske, dynamik, statik)
+    for _, b in ipairs(Stub.baeume) do
+        if not b.weg and ((b.stehend and statik) or (not b.stehend and dynamik)) and (b.x - x) ^ 2 + (b.z - z) ^ 2 <= radius * radius then
+            if ziel[fn](ziel, b) == false then return end
+        end
+    end
+end
+TreePlantManager = {}
+function TreePlantManager:plantTree(art, x, y, z, rx, ry, rz, stufe, var, waechst, zielStunde, datei)
+    local t = { x = x, z = z, node = { x = x, z = z } }
+    table.insert(self.treesData.growingTrees, t)
+    return t.node
+end
+g_treePlantManager = setmetatable({ treesData = { growingTrees = {}, splitTrees = {} } }, { __index = TreePlantManager })
+FSBaseMission.removeKnownSplitShape = function(mission, shape) Stub.entfernt = (Stub.entfernt or 0) + 1 end
+ChainsawUtil = { cutSplitShape = function(shape) if type(shape) == "table" then shape.stehend = false end end }
+MathUtil = { areaToHa = function(px, sqm) return px * sqm / 10000 end }
+g_currentMission.getFruitPixelsToSqm = function() return 1 end
+
+-- Saatgut: WHEAT normal, OILSEEDRADISH Zwischenfrucht
+function g_fruitTypeManager:getFruitTypeByIndex(i)
+    local n = g_fillTypeManager.names[i]
+    if n == nil then return nil end
+    return { name = n, isCatchCrop = n == "OILSEEDRADISH", cutState = 9 }
+end
+function g_fruitTypeManager:getFruitTypeByName(n) return { name = n, isCatchCrop = n == "OILSEEDRADISH" } end
+
+-- ein Fahrzeug mit einer Arbeitsflaeche auf dem Grundstueck <land>; o = { spec, pixel, fuellung }
+function Stub.geraet(farmId, fn, o)
+    o = o or {}
+    local v = Stub.vehicle(farmId, "g.xml", 1000)
+    local spec = o.spec
+    if spec ~= nil then v[spec] = v[spec] or {} end
+    local wa = { functionName = fn, processingFunction = function() return o.pixel or 1000, o.pixel or 1000 end }
+    v.spec_workArea = { workAreas = { wa } }
+    v.wa = wa
+    v.fahr = function(land)
+        wa.width, wa.height = { x = land * 1000 + 490, z = 500 }, { x = land * 1000 + 510, z = 500 }
+        return wa.processingFunction(v, wa, 16)
+    end
+    return v
 end
