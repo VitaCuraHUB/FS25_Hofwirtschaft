@@ -465,7 +465,7 @@ function B.zeilenSchaut(farmId)
 end
 
 -- Zeilen fuer die Liste "Heute": Rueckstand (Muss), Startpaket, Jahresziel
-B.HEUTE_ENDSPURT = 6      -- in den letzten Monaten ist das Startpaket immer ein Muss
+B.HEUTE_ENDSPURT = 6      -- im Rueckstand UND in den letzten Monaten: Muss (fragt vor dem Schlafen nach)
 
 local function heuteStartpaket(farmId, st, rows)
     local D = B.darlehen
@@ -478,7 +478,7 @@ local function heuteStartpaket(farmId, st, rows)
         return
     end
     if d.stand ~= "offen" then return end
-    local rest, rueck = nil, false
+    local rest, rueck, blatt = nil, false, {}
     for _, e in ipairs(d.et or {}) do
         if e.s == "offen" or e.s == "nachfrist" then
             local r = math.max(0, D.frist(e) - d.aktiv)
@@ -488,14 +488,16 @@ local function heuteStartpaket(farmId, st, rows)
                 local ist, soll = D.kritStand(farmId, st, d, e, k)
                 local wort = D.wortSeite(d, e, k, ist, soll)
                 if wort == "hw_bank_gr_w_knapp" or wort == "hw_bank_gr_w_gefahr" then rueck = true end
+                -- jedes offene Ziel mit seinen Zahlen: die Zeile sagt, was fehlt
+                blatt[#blatt + 1] = { "hw_bank_gr_k_" .. D.kritName(k), { key = "hw_bank_gr_von", D.zahl(k, ist), D.zahl(k, soll), wort } }
             end
         end
     end
     if rest == nil then return end
-    local muss = rueck or rest <= B.HEUTE_ENDSPURT
+    local muss = rueck and rest <= B.HEUTE_ENDSPURT
     rows[#rows + 1] = { block = muss and "muss" or "lang", key = "bank:startpaket",
         text = rueck and "hw_bank_heute_sp_rueck" or "hw_bank_heute_sp", rechts = { key = "hw_core_heute_noch_monate", rest },
-        folge = muss and "hw_bank_heute_sp_folge" or nil, ort = "hw_core_heute_ort_start", ziel = "hwStart" }
+        folge = rueck and "hw_bank_heute_sp_folge" or nil, zeilen = blatt, ort = "hw_core_heute_ort_start", ziel = "hwStart" }
 end
 
 function B.heuteZeilen(farmId)

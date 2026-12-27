@@ -168,7 +168,12 @@ local function zeile(z, frei, dorf)
         text = block == "dorf" and T(BR.titel(z)) or BR.titelText(z), rechts = rechts(z), ort = wo(z),
         farbe = z.bes and "blau" or nil }
     -- "wer" heisst: wer es macht. Der Absender steht im Blatt
-    if z.an then r.wer = (z.macher ~= nil and z.macher ~= "") and z.macher or T("hw_brett_wer_hof") end
+    if z.an then
+        r.wer = (z.macher ~= nil and z.macher ~= "") and z.macher or T("hw_brett_wer_hof")
+        -- in der Liste ist neben dem Betrag nur Platz fuer ein paar Worte
+        r.kurz = z.fertig and T("hw_brett_k_fertig") or z.gescheitert and T("hw_brett_k_leer")
+            or T("hw_brett_k_stand", r.wer, zahl(math.floor(BR.fortschritt(z) * 100)))
+    end
     if z.fertig then
         r.folge = T(z.zuschuss and "hw_brett_f_wartet" or "hw_brett_f_fertig")
     elseif z.gescheitert then

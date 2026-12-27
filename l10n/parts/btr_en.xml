@@ -65,7 +65,7 @@
         <text name="hw_btr_folge_zahlweise" text="Applies from the next contract year. Yearly in advance: the whole premium is debited at the start, with %s %% discount."/>
         <text name="hw_btr_n_monat_1" text="1 month"/>
         <text name="hw_btr_n_monate" text="%s months"/>
-        <text name="hw_btr_titel_versicherung" text="Insurance"/>
+        <text name="hw_btr_titel_versicherung" text="Your insurance contract"/>
         <text name="hw_btr_wert_jahr" text="per year"/>
         <text name="hw_btr_l_paket" text="Package"/>
         <text name="hw_btr_l_beitrag" text="Premium for the contract year"/>

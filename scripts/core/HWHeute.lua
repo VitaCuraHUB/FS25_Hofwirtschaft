@@ -179,6 +179,11 @@ local function uebersetzt(r)
     local e = { key = "hof:hw:" .. r.key, block = r.block, revier = r.revier or "beide", text = zelle(r.text),
         rechts = zelle(r.rechts) or "", folge = zelle(r.folge), ort = zelle(r.ort), ziel = r.ziel }
     local blatt = { { T("hw_core_heute_was"), zelle(r.was) or e.text } }
+    -- eigene Zeilen des Anbieters { Beschriftung, Wert } stehen anstelle von "Was" (das steht schon oben)
+    if type(r.zeilen) == "table" and #r.zeilen > 0 then
+        blatt = {}
+        for _, z in ipairs(r.zeilen) do blatt[#blatt + 1] = { zelle(z[1]), zelle(z[2]) } end
+    end
     local function dazu(label, wert)
         if wert ~= nil and wert ~= "" then blatt[#blatt + 1] = { T(label), wert } end
     end

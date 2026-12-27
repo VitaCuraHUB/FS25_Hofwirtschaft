@@ -106,3 +106,12 @@ texte = table.concat(texte, "|")
 T.ok(string.find(texte, "Melden beim Hof", 1, true), "Muss anderer Anbieter: " .. texte)
 T.ok(not string.find(texte, "Lohnt sich nur", 1, true), "nichts anderes")
 g_currentMission.hofMenu, g_currentMission.hofPost = nil, nil
+
+-- eigene Zeilen eines Anbieters stehen anstelle von "Was"
+setup()
+HW.heute.add("probeZeilen", function() return { { block = "lang", key = "probe:zeilen", text = "hw_core_heute_post", folge = "hw_core_heute_gelesen",
+    zeilen = { { "hw_core_heute_bis", { key = "hw_core_heute_noch_monate", 3 } } }, ort = "hw_core_heute_ort_bank" } } end)
+local pz = zeile(g_currentMission.hofMenu.heute.hw(1), "hof:hw:probe:zeilen")
+T.ok(pz ~= nil and pz.blatt[1][1] == HW.menu.text("hw_core_heute_bis") and pz.blatt[1][2] == HW.menu.text("hw_core_heute_noch_monate", 3), "eigene Zeile zuerst")
+T.eq(pz.blatt[2][2], HW.menu.text("hw_core_heute_gelesen"), "dann die Folge")
+T.eq(#pz.blatt, 3, "und wo")

@@ -17,6 +17,8 @@ local function zahl(k, x)
     return round((tonumber(x) or 0) * 100) / 100      -- als Zahl: die Seite setzt das Komma der Sprache (2,50 ha)
 end
 
+D.zahl = zahl
+
 -- "70 Kuehe", "Maschinen fuer 150.000"; allein = die Zahl fuer einen Spieler
 local function zielText(k, allein)
     local x = allein and k.allein or k.wert

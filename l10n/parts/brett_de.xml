@@ -124,6 +124,9 @@
         <text name="hw_brett_mon_ehre" text="%s sagt Danke"/>
         <text name="hw_brett_mon_neu1" text="Ein neuer Zettel am Dorfbrett"/>
         <text name="hw_brett_mon_neu" text="%s neue Zettel am Dorfbrett"/>
+        <text name="hw_brett_k_stand" text="%s: %s %%"/>
+        <text name="hw_brett_k_fertig" text="geschafft"/>
+        <text name="hw_brett_k_leer" text="nicht geschafft"/>
         <text name="hw_brett_wer_hof" text="euer Hof"/>
         <text name="hw_brett_bis_geld" text="bis %s"/>
         <text name="hw_brett_zaehlt_zuschuss" text="Käufe ab „Mach ich“. Tierverkäufe der letzten drei Monate werden abgezogen. Zählt nicht für euer Startpaket."/>
@@ -218,7 +221,7 @@
         <text name="hw_brett_s_zaun" text="%s von %s m neuer Zaun"/>
         <text name="hw_brett_s_bestand" text="%s von %s l Winterfutter dazu"/>
         <text name="hw_brett_s_ladung" text="%s von %s l gebracht: %s"/>
-        <text name="hw_brett_s_stamm" text="Den Stamm zum Dorfplatz bringen: %s"/>
+        <text name="hw_brett_s_stamm" text="Den Stamm abliefern bei: %s"/>
         <text name="hw_brett_s_stammDa" text="Der Stamm ist angekommen: %s"/>
         <text name="hw_brett_zaehlt_land" text="Ab „Mach ich“. Nur auf eurem eigenen Land. Zählt nicht für euer Startpaket."/>
         <text name="hw_brett_zaehlt_ort" text="Ab „Mach ich“. Mit dem Fahrzeug selbst hinfahren und nicht abkippen. Zählt nicht für euer Startpaket."/>

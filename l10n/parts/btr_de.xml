@@ -65,7 +65,7 @@
         <text name="hw_btr_folge_zahlweise" text="Gilt ab dem nächsten Vertragsjahr. Jährlich im Voraus wird der ganze Jahresbeitrag zum Beginn auf einmal abgebucht, dafür mit %s %% Nachlass."/>
         <text name="hw_btr_n_monat_1" text="1 Monat"/>
         <text name="hw_btr_n_monate" text="%s Monate"/>
-        <text name="hw_btr_titel_versicherung" text="Versicherung"/>
+        <text name="hw_btr_titel_versicherung" text="Euer Versicherungsvertrag"/>
         <text name="hw_btr_wert_jahr" text="im Jahr"/>
         <text name="hw_btr_l_paket" text="Paket"/>
         <text name="hw_btr_l_beitrag" text="Beitrag im Vertragsjahr"/>

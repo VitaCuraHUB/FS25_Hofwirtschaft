@@ -137,6 +137,10 @@ rows = BR.zeilen(1)
 T.eq(rows[1].wer, "euer Hof", "angenommen ohne Namen")
 st().zettel[1].macher = "Testperson"
 T.eq(BR.zeilen(1)[1].wer, "Testperson", "angenommen: der Name")
+T.eq(rows[1].kurz, "euer Hof: 0 %", "Liste: kurzer Stand neben dem Betrag")
+st().zettel[1].teile[1].stand = st().zettel[1].teile[1].ziel / 2
+T.eq(BR.zeilen(1)[1].kurz, "Testperson: 50 %", "Liste: halb fertig")
+st().zettel[1].teile[1].stand = 0
 
 -- 11: kein doppeltes Prozentzeichen
 local x = { teile = { { art = "gesund", ziel = 1, stand = 0 } } }

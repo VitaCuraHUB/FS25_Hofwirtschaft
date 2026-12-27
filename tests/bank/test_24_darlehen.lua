@@ -280,3 +280,23 @@ for _, def in ipairs(B.PAKETE) do
         T.ok(w.hektarEigen == nil or w.hektarEigen <= 2.6 or w.hektarEigen >= 3.4, "keine Landzahl knapp ueber dem Starthof")
     end
 end
+
+-- ------------------------------------------------------------------ Liste "Heute": das Startpaket nennt seine Zahlen und mahnt nicht zu frueh
+do
+    local function zeile() for _, r in ipairs(B.heuteZeilen(1)) do if r.key == "bank:startpaket" then return r end end end
+    local altStand, altWort, altFrist, altRest = D.kritStand, D.wortSeite, D.frist, B.HEUTE_ENDSPURT
+    setup(); T.ok(waehle("klein"), "Paket fuer die Heute-Zeile")
+    D.kritStand = function() return 30, 220 end
+    D.wortSeite = function() return "hw_bank_gr_w_gefahr" end
+    D.frist = function() return darl().aktiv + 15 end
+    local r = zeile()
+    T.eq(r.block, "lang", "Rueckstand, aber noch 15 Monate: keine Nachfrage vor jedem Schlafen")
+    T.eq(r.text, "hw_bank_heute_sp_rueck", "trotzdem: ihr liegt zurueck"); T.eq(r.folge, "hw_bank_heute_sp_folge", "mit Folge")
+    T.ok(#r.zeilen >= 1 and r.zeilen[1][1]:find("^hw_bank_gr_k_") ~= nil and r.zeilen[1][2].key == "hw_bank_gr_von", "Ziel mit Zahlen im Blatt")
+    D.frist = function() return darl().aktiv + B.HEUTE_ENDSPURT end
+    T.eq(zeile().block, "muss", "im Rueckstand und Endspurt: Muss sein")
+    D.wortSeite = function() return "hw_bank_gr_w_gut" end
+    r = zeile()
+    T.eq(r.block, "lang", "im Plan: nie Muss"); T.eq(r.folge, nil, "keine Drohung"); T.eq(r.text, "hw_bank_heute_sp", "naechster Stichtag")
+    D.kritStand, D.wortSeite, D.frist = altStand, altWort, altFrist
+end
