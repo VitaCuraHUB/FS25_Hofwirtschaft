@@ -103,14 +103,15 @@ T.eq(#due, 1, "eine Faelligkeit")
 T.eq(due[1].text.key, "hw_pg_due_abholung", "Faelligkeit ist ein Textschluessel (Sprache des Clients)")
 T.eq(due[1].text[2].geld, 32800, "Faelligkeit nennt den Kaufpreis")
 T.eq(due[1].monat, tonumber(sch.props.endMonth), "Faelligkeit im Endmonat")
-local zeilen = HW.menu.collect(1)
+-- seit 1.6.0: die Leihmaschine ist eine Karte der Seite "Foerderung", "Mein Hof" verweist nur noch darauf
 local gefunden = false
-for _, sec in ipairs(zeilen) do
-    if sec.key == "pg:laufend" then
-        gefunden = sec.rows[1][1] == "hw_pg_p1_schlepper_name" and sec.rows[1][2] == "FENDT Kleiner" and sec.rows[1][3].key == "hw_pg_menu_bis"
-    end
+for _, k in ipairs(PG.karten(1)) do
+    if k.reiter == "laeuft" then gefunden = k.titel == "FENDT Kleiner" and k.bis.key == "hw_pgs_bis_abholung" end
 end
-T.ok(gefunden, "Menue-Abschnitt Programme zeigt die Leihmaschine (Schluessel und Daten, keine fertigen Saetze)")
+T.ok(gefunden, "Karte zeigt die Leihmaschine (Schluessel und Daten, keine fertigen Saetze)")
+local verweis = nil
+for _, sec in ipairs(HW.menu.collect(1)) do if sec.key == "pg:foerderung" then verweis = sec end end
+T.ok(verweis ~= nil and verweis.rows[1][1] == "hw_pgs_verweis" and verweis.seite == "hwFoerderFrame", "Mein Hof: Verweis auf die neue Seite")
 local menuText = HW.menu.rows(1, "hof", false)
 T.ok(menuText ~= nil, "Menue-Zeilen werden gebaut")
 

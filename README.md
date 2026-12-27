@@ -19,6 +19,23 @@ Bild) und auf dem Dedicated Server getestet; noch nicht mit zwei Spielern zuglei
 - **Menü:** eine Seite „Hofwirtschaft" im Spielmenü. Wenige Meldungen: je Monat eine Sammelmeldung, Fenster nur
   für Antworten auf eigene Anfragen und die letzte Warnung der Bank.
 
+## Funding page (1.6.0)
+
+A new page in the in-game menu, **Funding**, brings all support into one place.
+
+- Three tabs: **Offers**, **Running** and **Grants**.
+- One column of large cards with a picture, a coloured stripe and word, the sender, a title and four lines:
+  what you get, what you do, until when, and what happens at the end. Tasks show a progress bar.
+- Offers you cannot take are greyed out and say why.
+- The buttons at the bottom belong to the selected card and always ask before they act. Mouse, keyboard and
+  controller work as on the Hofwirtschaft page.
+- "My farm" only keeps a short pointer to the new page.
+- Red Tape's own subpages for schemes and grants are hidden because the new page shows the same things. The
+  setting `rtSeitenAus` (0 = show them again) switches this off. Red Tape itself is not changed, and if the page
+  cannot be installed the subpages stay visible.
+
+The page has not been tested inside the game yet.
+
 ## Neu in 1.5.4
 
 - **Mehrere Leihgeräte gleichzeitig:** Bei den Förderprogrammen könnt ihr bis zu drei verschiedene Geräte zugleich testen, zum Beispiel Schlepper und Sämaschine. Bisher ging nur eines.

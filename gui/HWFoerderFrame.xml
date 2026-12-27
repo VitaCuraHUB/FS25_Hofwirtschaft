@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<!-- Seite "Foerderung" im Spielmenue: Kopf und Reiter wie die Seite Hofwirtschaft, darunter eine Spalte mit grossen
+     Karten (drei je Bildschirm bei 1920 x 1080). Inhalt und Farben setzt scripts/programme/PGSeite.lua.
+     Reihenfolge in der Karte zaehlt: der Grauschleier liegt ueber allem, der Grund darueber bleibt hell. -->
+<GUI name="hwFoerderFrame">
+    <GuiElement profile="baseReference">
+        <GuiElement profile="fs25_menuContainer">
+            <GuiElement profile="fs25_menuHeaderPanel">
+                <Text profile="fs25_menuHeaderTitle" id="hwfHeaderText" text="$l10n_hw_pgs_titel"/>
+                <RoundCorner profile="fs25_shopMoneyBoxBg" id="shopMoneyBoxBg"/>
+                <BoxLayout profile="fs25_shopMoneyBox" id="shopMoneyBox">
+                    <Text profile="fs25_shopBalance" text="$l10n_ui_balance:"/>
+                    <Text profile="fs25_shopMoney" id="currentBalanceText"/>
+                </BoxLayout>
+            </GuiElement>
+
+            <BoxLayout profile="fs25_subCategorySelectorTabbedBox" id="subCategoryBox">
+                <Button profile="fs25_subCategorySelectorTabbedTab" id="subCategoryTabs[1]" text="$l10n_hw_pgs_tab_angebot" onClick="onClickTab1">
+                    <ThreePartBitmap profile="fs25_subCategorySelectorTabbedTabBg" name="background"/>
+                </Button>
+                <Button profile="fs25_subCategorySelectorTabbedTab" id="subCategoryTabs[2]" text="$l10n_hw_pgs_tab_laeuft" onClick="onClickTab2">
+                    <ThreePartBitmap profile="fs25_subCategorySelectorTabbedTabBg" name="background"/>
+                </Button>
+                <Button profile="fs25_subCategorySelectorTabbedTab" id="subCategoryTabs[3]" text="$l10n_hw_pgs_tab_zuschuss" onClick="onClickTab3">
+                    <ThreePartBitmap profile="fs25_subCategorySelectorTabbedTabBg" name="background"/>
+                </Button>
+            </BoxLayout>
+            <ThreePartBitmap profile="fs25_lineSeparatorTopHighlighted" position="0px -57px"/>
+            <MultiTextOption profile="fs25_subCategorySelectorTabbed" id="subCategoryPaging" position="0px -10px" onClick="updateSubCategoryPages"/>
+
+            <GuiElement profile="fs25_subCategorySelectorTabbedContainer" id="hwfPage">
+                <SmoothList id="hwfList" profile="hwfTable" position="20px -12px" size="1460px 726px" selectedWithoutFocus="true" onDoubleClick="onDoppelklick">
+                    <ListItem profile="hwfCardItem" name="karte">
+                        <RoundCorner profile="hwfCardBg" position="0px -2px"/>
+                        <RoundCorner profile="hwfFrameTop" position="0px -2px"/>
+                        <RoundCorner profile="hwfFrameBottom" position="0px -236px"/>
+                        <RoundCorner profile="hwfStripe" position="0px -2px" name="streifen"/>
+                        <Bitmap profile="hwfBild" position="24px -20px" name="bild"/>
+                        <Text profile="hwfWort" position="250px -12px" size="260px 24px" name="wort"/>
+                        <Text profile="hwfVon" position="520px -12px" size="915px 24px" name="von"/>
+                        <Text profile="hwfTitel" position="250px -38px" size="1185px 30px" name="titel"/>
+                        <Text profile="hwfLabel" position="250px -74px" size="150px 24px" text="$l10n_hw_pgs_l_bekommst" name="l1"/>
+                        <Text profile="hwfWert" position="410px -74px" size="1025px 24px" name="w1"/>
+                        <Text profile="hwfLabel" position="250px -100px" size="150px 24px" text="$l10n_hw_pgs_l_tust" name="l2"/>
+                        <Text profile="hwfWert" position="410px -100px" size="1025px 24px" name="w2"/>
+                        <Text profile="hwfLabel" position="250px -126px" size="150px 24px" text="$l10n_hw_pgs_l_bis" name="l3"/>
+                        <Text profile="hwfWert" position="410px -126px" size="1025px 24px" name="w3"/>
+                        <Text profile="hwfLabel" position="250px -152px" size="150px 24px" text="$l10n_hw_pgs_l_ende" name="l4"/>
+                        <Text profile="hwfWert" position="410px -152px" size="1025px 24px" name="w4"/>
+                        <RoundCorner profile="hwfBalkenBg" position="250px -200px" name="balkenBg"/>
+                        <RoundCorner profile="hwfBalken" position="250px -200px" name="balken"/>
+                        <Text profile="hwfBalkenText" position="630px -193px" size="800px 24px" name="balkenText"/>
+                        <Bitmap profile="hwfHaken" position="178px -22px" name="haken"/>
+                        <RoundCorner profile="hwfSchleier" position="0px -2px" name="schleier"/>
+                        <Text profile="hwfGrund" position="250px -194px" size="1185px 24px" name="grund"/>
+                    </ListItem>
+                </SmoothList>
+                <ThreePartBitmap profile="hwfSliderBox" position="1490px -12px" size="6px 726px">
+                    <Slider profile="fs25_listSlider" dataElementId="hwfList" />
+                </ThreePartBitmap>
+                <Text profile="hwfLeer" id="hwfLeer" position="40px -220px" size="1420px 40px" text=""/>
+            </GuiElement>
+        </GuiElement>
+    </GuiElement>
+</GUI>

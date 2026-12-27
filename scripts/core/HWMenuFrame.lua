@@ -503,6 +503,8 @@ local function moveBefore(menu, frame, anchor)
     return true
 end
 
+F.moveBefore = moveBefore     -- auch die Seite "Foerderung" (PGSeite.lua) sortiert sich so ein
+
 -- Phase 3, nur Client. Jeder Schritt wird geloggt, wenn er scheitert; das Spiel laeuft dann ohne Seite weiter.
 function F.install()
     if F.installed or g_dedicatedServer ~= nil then return false end
