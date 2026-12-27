@@ -42,6 +42,24 @@ function D.tiere(farmId)
     return n, staelle
 end
 
+-- Was koennen die Staelle des Hofs? nil, wenn kein Stall da ist oder seine Teile nicht zu erkennen sind
+function D.stall(farmId)
+    local st, gesehen = { stroh = false, futter = false, guelle = false }, false
+    local sys = g_currentMission ~= nil and g_currentMission.husbandrySystem or nil
+    for _, h in pairs((sys and sys.placeables) or {}) do
+        if not h.isDeleted and not h.isDeleting and try(h.getOwnerFarmId, h) == farmId then
+            if h.spec_husbandryStraw ~= nil or h.spec_husbandryFood ~= nil or h.spec_husbandryLiquidManure ~= nil then
+                gesehen = true
+                st.stroh = st.stroh or h.spec_husbandryStraw ~= nil
+                st.futter = st.futter or h.spec_husbandryFood ~= nil
+                st.guelle = st.guelle or h.spec_husbandryLiquidManure ~= nil
+            end
+        end
+    end
+    if gesehen then return st end
+    return nil
+end
+
 -- Namen der Fruechte, die RedTape beim Fruchtwechsel ueberspringt (Wein, Oliven, Gras ...)
 function D.fruchtwechselAusnahmen()
     local skip = {}
@@ -106,6 +124,9 @@ function D.felder(farmId, rt, winter)
             local h = data.harvestedCropsHistory or {}
             if h[1] ~= nil then f.ernten[1] = h[1].name end
             if h[2] ~= nil then f.ernten[2] = h[2].name end
+            if h[3] ~= nil then f.ernten[3] = h[3].name end
+            local n = field.getName ~= nil and try(field.getName, field) or nil
+            f.name = n ~= nil and tostring(n) or nil
             if winter then
                 local name, state, maxErnte, verdorrt = feldFrucht(farmland.field)
                 f.aktuell = name
@@ -174,6 +195,7 @@ function D.messung(farmId, opts)
         rt = {}, fahrzeuge = {}, fahrzeugeGemessen = opts.fahrzeuge ~= false, warnungen = {}, naechste = {}, rtSkip = D.fruchtwechselAusnahmen(),
     }
     m.tiere, m.staelle = D.tiere(farmId)
+    m.stall = D.stall(farmId)
 
     local fg = gatherer(rt, "farms")
     local fd = fg ~= nil and try(fg.getFarmData, fg, farmId) or nil

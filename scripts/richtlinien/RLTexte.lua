@@ -37,6 +37,7 @@ function RL.t(key, ...)
     for i = 1, n do
         local a = args[i]
         if type(a) == "table" and a.geld ~= nil then args[i] = HW.money.text(a.geld)
+        elseif type(a) == "table" and a.kal ~= nil then args[i] = RL.monatsName(a.kal)
         elseif type(a) == "table" and a.key ~= nil then args[i] = RL.t(a.key, unpackFn(a))
         else args[i] = zahlText(a) end
     end

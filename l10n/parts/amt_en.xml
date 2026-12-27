@@ -18,7 +18,7 @@
 
         <!-- Sections and buttons -->
         <text name="hw_amt_sec_antraege" text="Building grants"/>
-        <text name="hw_amt_sec_steuer" text="Taxes"/>
+        <text name="hw_amt_sec_steuer" text="Tax"/>
         <text name="hw_amt_sec_prognose" text="Tax forecast"/>
         <text name="hw_amt_sec_abschluss" text="Annual statement"/>
 
@@ -107,7 +107,7 @@
         <text name="hw_amt_r_ab_inv_maschinen" text="Machines and tools"/>
         <text name="hw_amt_r_ab_inv_tiere" text="Animals"/>
         <text name="hw_amt_r_ab_inv_tierinfo" text="Animal purchases count as running costs up to the amount of your animal sales, only the rest is invested."/>
-        <text name="hw_amt_r_ab_inv_steuer" text="The “Taxes” tab of Red Tape shows much higher expenses because your purchases count there: that lowers your tax."/>
+        <text name="hw_amt_r_ab_inv_steuer" text="For tax, your purchases count as expenses. That lowers your tax."/>
         <text name="hw_amt_r_ab_danach" text="In addition"/>
         <text name="hw_amt_r_ab_praemien" text="Premiums and grants"/>
         <text name="hw_amt_r_ab_bussgeld" text="Fines"/>
@@ -214,5 +214,12 @@
         <text name="hw_amt_dlg_laeuft" text="An application is already running (%s). A new one is possible once it has been rejected, has expired or has been built."/>
         <text name="hw_amt_r_mindest" text="Halls, silos, stables, factories, houses and selling points are funded from"/>
         <text name="hw_amt_r_wo" text="Apply: in the construction menu, choose the building and press the grant button. Only one grant after another."/>
+        <text name="hw_amt_r_st_null_verlust" text="Tax this year: probably nothing, because you still offset losses"/>
+        <text name="hw_amt_r_st_bisher" text="Tax this year, as of today"/>
+        <text name="hw_amt_r_st_verlust" text="Losses you can still offset"/>
+        <text name="hw_amt_r_st_satz" text="Tax rate on profit: %s percent"/>
+        <text name="hw_amt_r_st_bescheid_bezahlt" text="Last assessment, settled"/>
+        <text name="hw_amt_r_st_bescheid_offen" text="Last assessment, collected in September"/>
+        <text name="hw_amt_r_st_termine" text="Assessment in %s, collected in %s."/>
     </texts>
 </l10n>

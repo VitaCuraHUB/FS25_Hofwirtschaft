@@ -157,5 +157,75 @@
         <text name="hw_rl_offen_r4_folge" text="checked at the month change"/>
         <text name="hw_rl_offen_r6" text="Machine inspection: repair damaged machines"/>
         <text name="hw_rl_offen_r6_folge" text="checked at the month change"/>
+        <text name="hw_rl_amt_titel" text="Your standing with the office"/>
+        <text name="hw_rl_stand_amt_gut" text="The office is happy with you, you get the better funding."/>
+        <text name="hw_rl_stand_amt_mittel" text="Your standing with the office is decent, clean months bring better funding."/>
+        <text name="hw_rl_stand_amt_start" text="The office is still watching you closely, clean months bring better funding."/>
+        <text name="hw_rl_g_stall" text="Barn"/>
+        <text name="hw_rl_g_guelle" text="Slurry and manure"/>
+        <text name="hw_rl_g_wechsel" text="Crop rotation"/>
+        <text name="hw_rl_g_winter" text="Soil in winter"/>
+        <text name="hw_rl_g_tuev" text="Machine inspection"/>
+        <text name="hw_rl_g_wald" text="Forest"/>
+        <text name="hw_rl_t_1" text="Crop rotation"/>
+        <text name="hw_rl_t_2" text="Distance to water"/>
+        <text name="hw_rl_t_3" text="Bedding"/>
+        <text name="hw_rl_t_4" text="Slurry store"/>
+        <text name="hw_rl_t_5" text="Feed"/>
+        <text name="hw_rl_t_6" text="Room in the barn"/>
+        <text name="hw_rl_t_7" text="State of the animals"/>
+        <text name="hw_rl_t_8" text="Manure on the farm"/>
+        <text name="hw_rl_t_9" text="No slurry in winter"/>
+        <text name="hw_rl_t_10" text="Replanting trees"/>
+        <text name="hw_rl_t_11" text="Fertiliser limit"/>
+        <text name="hw_rl_t_12" text="Several crops"/>
+        <text name="hw_rl_t_13" text="Soil cover"/>
+        <text name="hw_rl_t_14" text="Machine inspection"/>
+        <text name="hw_rl_u_stand" text="Now"/>
+        <text name="hw_rl_u_passt" text="fine"/>
+        <text name="hw_rl_u_pruefen" text="please check"/>
+        <text name="hw_rl_u_nicht" text="does not concern you"/>
+        <text name="hw_rl_u_beim_ausbringen" text="only once you spread slurry"/>
+        <text name="hw_rl_u_gezaehlt" text="Counted"/>
+        <text name="hw_rl_u_verlangt" text="You must"/>
+        <text name="hw_rl_u_droht" text="At risk"/>
+        <text name="hw_rl_u_gerade" text="Right now"/>
+        <text name="hw_rl_u_erst_verwarnung" text="The first time only a warning. After that: %s"/>
+        <text name="hw_rl_v_1" text="Do not harvest the same crop twice in a row on one field. Grass, grapes and olives do not count."/>
+        <text name="hw_rl_v_2" text="Spread nothing close to water: keep about 15 metres from ponds, streams and rivers. This goes for fertiliser, manure, slurry, lime and spray."/>
+        <text name="hw_rl_v_3" text="The barn must never be without bedding."/>
+        <text name="hw_rl_v_4" text="The slurry store of the barn must never be completely full."/>
+        <text name="hw_rl_v_5" text="The feed trough must never be empty."/>
+        <text name="hw_rl_v_6" text="Every animal needs enough room in the barn or on the pasture."/>
+        <text name="hw_rl_v_7" text="Every barn should reach at least 40 percent productivity."/>
+        <text name="hw_rl_v_8" text="In May and November there must not be too much manure: at most half of what six months produce. %s litres are always allowed."/>
+        <text name="hw_rl_v_9" text="Spread no slurry from September to December, not even bought slurry."/>
+        <text name="hw_rl_v_10" text="Plant a new tree for every tree you fell. Checked in June and December."/>
+        <text name="hw_rl_v_r2" text="Mineral fertiliser per hectare and year at most: %s litres per pass, %s passes."/>
+        <text name="hw_rl_v_r3" text="From %s ha of fields at least %s crops, none above %s percent of the area. Checked in %s."/>
+        <text name="hw_rl_v_r4" text="At most %s percent of your fields may be bare. Checked in %s."/>
+        <text name="hw_rl_v_r6" text="Once a year, in %s: machines from %s new price with less than %s percent damage."/>
+        <text name="hw_rl_s_verstoss" text="A fine of %s per breach."/>
+        <text name="hw_rl_s_3" text="A fine of %s per hour without straw."/>
+        <text name="hw_rl_s_4" text="A fine of %s per hour with a full store."/>
+        <text name="hw_rl_s_5" text="A fine of %s per hour without feed."/>
+        <text name="hw_rl_s_6" text="A fine of %s per hour with too little room."/>
+        <text name="hw_rl_s_7" text="A fine of %s per hour below that."/>
+        <text name="hw_rl_s_8" text="A fine of %s if there is too much at the check."/>
+        <text name="hw_rl_s_10" text="A fine of %s per missing tree."/>
+        <text name="hw_rl_s_keinGeld" text="No fine, but your standing with the office suffers."/>
+        <text name="hw_rl_s_zweit" text="First only a note, from the next time a fine of %s."/>
+        <text name="hw_rl_s_r4" text="First a warning, then a fine of %s per bare hectare."/>
+        <text name="hw_rl_s_r6" text="First a warning, then %s percent of the new price per machine (%s to %s, at most %s a year)."/>
+        <text name="hw_rl_post_verwarnung" text="Warning from the office: %s. Next time it costs money."/>
+        <text name="hw_rl_post_bussgeld" text="Fine from the office, %s: %s."/>
+        <text name="hw_rl_post_geld" text="Money from the office, %s: %s."/>
+        <text name="hw_rl_feld_ernten" text="Last harvests"/>
+        <text name="hw_rl_seite_titel" text="Red Tape page"/>
+        <text name="hw_rl_seite_an" text="shown"/>
+        <text name="hw_rl_seite_aus" text="hidden"/>
+        <text name="hw_rl_seite_text" text="Rules and tax are shown here in our menu. That is why the page of the mod Red Tape is hidden. You can bring it back at any time."/>
+        <text name="hw_rl_seite_zeigen" text="Show page"/>
+        <text name="hw_rl_seite_verstecken" text="Hide page"/>
     </texts>
 </l10n>

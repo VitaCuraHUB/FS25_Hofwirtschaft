@@ -279,6 +279,28 @@ function T.rows(farmId)
     local monat = HW.month()
     local jahr = R.taxYear(monat)
 
+    -- die Steuer auf einen Blick (ersetzt RedTapes Steuerseite)
+    local ts = T.system()
+    local bisher = T.steuerBisher(farmId)
+    if bisher ~= nil then
+        local verlust = ts ~= nil and (ts.lossRollover or {})[farmId] or 0
+        if bisher <= 0 and verlust > 0 then
+            rows[#rows + 1] = row("hw_amt_r_st_null_verlust", {}, { geld = 0 })
+        else
+            rows[#rows + 1] = row("hw_amt_r_st_bisher", {}, { geld = bisher })
+        end
+        if verlust > 0 then rows[#rows + 1] = row("hw_amt_r_st_verlust", {}, { geld = verlust }) end
+        local rt = HW.access.rt()
+        local satz = rt ~= nil and rt.settings ~= nil and tonumber(rt.settings.baseTaxRate) or nil
+        if satz ~= nil then rows[#rows + 1] = row("hw_amt_r_st_satz", { satz }) end
+        local letzter = T.statementOf(farmId)
+        if letzter ~= nil then
+            rows[#rows + 1] = row(letzter.paid and "hw_amt_r_st_bescheid_bezahlt" or "hw_amt_r_st_bescheid_offen", {},
+                { geld = letzter.totalTax or 0 })
+        end
+        rows[#rows + 1] = row("hw_amt_r_st_termine", { A.monthCell(4), A.monthCell(9) })
+    end
+
     -- Berater: hier nur der Stand, gewaehlt wird allein im Hofmanagement
     if HW.settings.isOn("S9") then
         local b = S.berater[farmId]

@@ -20,6 +20,7 @@ end
 RL.SETTINGS = {
     { "R1", "achtungProzent", 80, 50, 100 },
     { "R1", "schonMonate", 3, 0, 12 },
+    { "R1", "rtSeiteZeigen", 0, 0, 1 },     -- 1: RedTapes eigene Seite wieder zeigen
     { "R2", "gabenProHa", 1.5, 0.5, 5 },
     { "R2", "literProGabe", 160, 10, 2000 },
     { "R2", "pruefmonat", 10, 1, 12 },
@@ -66,7 +67,7 @@ end
 -- ------------------------------------------------------------------ Zustand (Server)
 
 local function neuerZustand()
-    return { bekannt = {}, zweig = {}, verstoss = {}, hu = {}, bussgeld = {}, notiz = {}, pushZaehler = 0, online = {}, minuten = 0 }
+    return { bekannt = {}, zweig = {}, verstoss = {}, hu = {}, bussgeld = {}, gewarnt = {}, notiz = {}, pushZaehler = 0, online = {}, minuten = 0 }
 end
 
 RL.state = neuerZustand()
@@ -291,7 +292,7 @@ function RL.kontext(farmId, m, s)
     local st = RL.state
     local ctx = {
         zweig = tab(st.zweig, farmId), aus = {}, intro = {}, introEnd = {}, index = HW.index(),
-        verstoss = tab(st.verstoss, farmId), info = D.rtInfos(), naechsteRT = m.naechste, warnungen = m.warnungen,
+        gewarnt = st.gewarnt[farmId], verstoss = tab(st.verstoss, farmId), info = D.rtInfos(), naechsteRT = m.naechste, warnungen = m.warnungen,
         hu = RL.huZustand(farmId), schonMonate = s.R1.schonMonate, r6DeckelRest = RL.r6Rest(farmId, s),
         aufzeichnung = RL.aufzeichnung(),
     }
@@ -310,7 +311,9 @@ function RL.zeilenFuer(farmId)
     local kal = C.kal(HW.month())
     local winter = kal >= (s.R4.vorwarnMonat or 9) and kal <= (s.R4.pruefmonat or 12)
     local m = D.messung(farmId, { winter = winter })
-    return C.zeilen(m, s, RL.kontext(farmId, m, s)), m
+    local rows = C.zeilen(m, s, RL.kontext(farmId, m, s))
+    if rows[1] ~= nil then rows[1].amtStand = RL.amtStandKey(m.stufe) end
+    return rows, m
 end
 
 function RL.pushHof(farmId)
@@ -673,16 +676,46 @@ end
 
 -- ------------------------------------------------------------------ Haken: Schonung, ruhige Meldungen, Kauf, neuer Hof
 
--- RedTapes eigene Richtlinien buessen ueber dieselbe Funktion: abwesende Hoefe bekommen nur die Verwarnung
+-- RedTapes eigene Richtlinien buessen ueber dieselbe Funktion:
+--  * abwesende Hoefe bekommen nur die Verwarnung
+--  * vor dem ersten Bussgeld kommt immer eine Verwarnung (auch bei Mist, Wald und "zu viele Verstoesse"),
+--    gemerkt je Hof und Regel im Spielstand (RL.state.gewarnt). Danach gilt das Bussgeld unveraendert.
+-- Unsere eigenen Regeln (ab 1000) warnen selbst zuerst und bleiben unberuehrt.
+local function ersteRtRegel(farmId, policy)
+    local idx = type(policy) == "table" and policy.policyIndex or nil
+    if type(idx) ~= "number" or idx < 1 or idx > 10 then return nil end
+    if not HW.vehicles.isRealFarm(farmId) then return nil end
+    return idx
+end
+
+local function gewarntMerken(farmId, idx)
+    if idx ~= nil then tab(RL.state.gewarnt, farmId)[idx] = true end
+end
+
 function RL.bussgeldHaken()
     if RL.haken.bussgeld then return true end
     local cls = HW.access.env(HW.access.RT, "RTPolicySystem")
     if type(cls) ~= "table" then return false end
     RL.haken.bussgeld = HW.hooks.wrap(cls, "WarnAndFine", "rl", function(orig, self, policyInfo, policy, farmId, fineIfDue, skipWarning)
-        if HW.isServer() and HW.state() == "normal" and HW.vehicles.isRealFarm(farmId) and math.abs(fineIfDue or 0) > 0
-            and not RL.anwesend(farmId) then
+        if not (HW.isServer() and HW.state() == "normal" and HW.vehicles.isRealFarm(farmId)) then
+            return orig(self, policyInfo, policy, farmId, fineIfDue, skipWarning)
+        end
+        local betrag = math.abs(fineIfDue or 0)
+        local idx = ersteRtRegel(farmId, policy)
+        if betrag > 0 and not RL.anwesend(farmId) then
             melden(farmId, "sammel", "hw_rl_n_geschont", policyName(policy))
+            gewarntMerken(farmId, idx)
             return orig(self, policyInfo, policy, farmId, 0, false)
+        end
+        if idx ~= nil then
+            local ok, erstes = pcall(function()
+                local zahl = policy:getWarningCount(farmId) or 0
+                return betrag > 0 and zahl == 0 and not tab(RL.state.gewarnt, farmId)[idx]
+                    and (skipWarning == true or zahl + 1 > (policyInfo.maxWarnings or 1))
+            end)
+            if not ok then erstes = false end
+            if erstes or not skipWarning then gewarntMerken(farmId, idx) end
+            if erstes then return orig(self, policyInfo, policy, farmId, 0, false) end
         end
         return orig(self, policyInfo, policy, farmId, fineIfDue, skipWarning)
     end, { label = "RTPolicySystem.WarnAndFine" }) == true
@@ -864,13 +897,14 @@ function RL.encodeState(farmId)
     local rows = {}
     local list, m = RL.zeilenFuer(farmId)
     for _, z in ipairs(list) do rows[z.id] = z end
-    return HW.codec.encode({ rows = rows, monat = HW.month() })
+    return HW.codec.encode({ rows = rows, monat = HW.month(), felder = RL.felderStand(m) })
 end
 
 function RL.applyState(farmId, text)
     local data = HW.codec.decode(text)
     if type(data) ~= "table" then return end
     data.rows = data.rows or {}
+    data.felder = data.felder or {}
     RL.client[farmId] = data
 end
 
@@ -884,6 +918,7 @@ function RL.onRegister(ctx)
     RL.menueAnmelden()
     if ctx.isClient then RL.clientHakenSetzen() end
     RL.ruheHaken()
+    RL.postHaken()
     if ctx.isServer then
         RL.bussgeldHaken()
         RL.kaufHaken()
@@ -897,6 +932,11 @@ function RL.onStart(ctx)
         HW.log("rl", "Marken in RedTapes Liste nicht gesetzt (RTActivePoliciesRenderer/MenuRedTape nicht erreichbar)")
     end
     if not RL.ruheHaken() then HW.log("rl", "RedTapes Ereignisprotokoll nicht erreichbar: seine Einblendungen bleiben") end
+    RL.postHaken()
+    if ctx.isClient then
+        RL.bruecke()
+        RL.seiteAusblenden()
+    end
     if ctx.isServer then
         if not RL.bussgeldHaken() then HW.log("rl", "WARNUNG: Bussgeld-Schonung fuer RedTapes Richtlinien fehlt") end
         RL.anwesenheitMerken()
@@ -977,7 +1017,7 @@ function RL.onSave(xml, key)
             if not seen[fid] then seen[fid] = true; ids[#ids + 1] = fid end
         end
     end
-    for _, t in ipairs({ st.bekannt, st.online }) do
+    for _, t in ipairs({ st.bekannt, st.online, st.gewarnt }) do
         for fid in pairs(t) do
             if not seen[fid] then seen[fid] = true; ids[#ids + 1] = fid end
         end
@@ -988,6 +1028,10 @@ function RL.onSave(xml, key)
         local fk = string.format("%s.hof(%d)", key, i - 1)
         setXMLInt(xml, fk .. "#id", fid)
         setXMLBool(xml, fk .. "#bekannt", st.bekannt[fid] == true)
+        local gew = {}
+        for idx in pairs(st.gewarnt[fid] or {}) do gew[#gew + 1] = idx end
+        table.sort(gew)
+        if #gew > 0 then setXMLString(xml, fk .. "#gewarnt", table.concat(gew, ",")) end
         local da = st.online[fid]
         if da ~= nil then
             if da.tag ~= nil then setXMLInt(xml, fk .. "#onlineTag", da.tag) end
@@ -1057,6 +1101,7 @@ function RL.onLoad(xml, key, version)
         local fid = getXMLInt(xml, fk .. "#id")
         if fid ~= nil then
             st.bekannt[fid] = getXMLBool(xml, fk .. "#bekannt") == true
+            for idx in string.gmatch(getXMLString(xml, fk .. "#gewarnt") or "", "%d+") do tab(st.gewarnt, fid)[tonumber(idx)] = true end
             local minute = getXMLInt(xml, fk .. "#onlineMinute")
             if minute ~= nil then st.online[fid] = { tag = getXMLInt(xml, fk .. "#onlineTag"), minute = minute } end
             st.verstoss[fid] = { R2 = getXMLInt(xml, fk .. "#verstossR2") or 0, R3 = getXMLInt(xml, fk .. "#verstossR3") or 0,
@@ -1114,7 +1159,7 @@ function RL.reconcile(ctx)
     for _, farmId in ipairs(D.hoefe()) do vorhanden[farmId] = true end
     local nF = 0
     if next(vorhanden) ~= nil then
-        for _, t in ipairs({ st.zweig, st.verstoss, st.hu, st.bussgeld, st.bekannt, st.online }) do
+        for _, t in ipairs({ st.zweig, st.verstoss, st.hu, st.bussgeld, st.bekannt, st.online, st.gewarnt }) do
             for fid in pairs(t) do
                 if not vorhanden[fid] then
                     t[fid] = nil
@@ -1129,7 +1174,7 @@ end
 -- Hof geloescht: alles zu seiner Nummer weg (sie wird neu vergeben)
 function RL.onFarmDeleted(farmId)
     local st = RL.state
-    for _, t in ipairs({ st.zweig, st.verstoss, st.hu, st.bussgeld, st.bekannt, st.online }) do t[farmId] = nil end
+    for _, t in ipairs({ st.zweig, st.verstoss, st.hu, st.bussgeld, st.bekannt, st.online, st.gewarnt }) do t[farmId] = nil end
     RL.client[farmId] = nil
 end
 

@@ -501,7 +501,18 @@ local function sectionEntries(list, data, tab, isAdmin)
             if sec.beschreibung ~= nil then e.text = U.cell(sec.beschreibung) end
             e.bild = sec.bild
             local einzeln = {}
-            for _, r in ipairs(sec.rows or {}) do
+            local zeilen = sec.rows or {}
+            -- Richtlinien: nicht 14 einzelne, sondern der Stand beim Amt und sechs Gruppen
+            if sec.modul == "rl" and HW.rl ~= nil and type(HW.rl.gruppenEintraege) == "function" then
+                local ok, gruppen = pcall(HW.rl.gruppenEintraege, zeilen, data.monat, gruppeKey)
+                if ok and #gruppen > 0 then
+                    for _, g in ipairs(gruppen) do einzeln[#einzeln + 1] = g end
+                    zeilen = {}
+                elseif not ok then
+                    HW.warnOnce("menu:gruppen", "Gruppen der Regeln: " .. tostring(gruppen))
+                end
+            end
+            for _, r in ipairs(zeilen) do
                 if type(r.name) == "string" and r.status ~= nil and HW.rl ~= nil and type(HW.rl.zeileText) == "function" then
                     ruleEntry(einzeln, r, data.monat, gruppeKey)
                 else
@@ -1055,6 +1066,7 @@ local function adminEntries(list, isAdmin)
     list[#list + 1] = statusEintrag()
     testEintraege(list)
     modulEintraege(list)
+    if HW.rl ~= nil and type(HW.rl.seiteEintrag) == "function" then list[#list + 1] = HW.rl.seiteEintrag(addAction, entry) end
     local a = entry(T("hw_core_admin_abbau_titel"), "", "hw_core_g_server")
     a.reihenfolge = 900
     a.text = T("hw_core_e_abbau_text")

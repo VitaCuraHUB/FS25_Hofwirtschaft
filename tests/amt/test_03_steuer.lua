@@ -264,3 +264,25 @@ Stub.save()
 reloadMod{ keepFiles = true }
 Stub.start()
 T.eq(HW.amt.beraterStufe(1), "kanzlei", "Stufe nach dem Laden")
+
+-- ------------------------------------------------------------------ Steuer auf einen Blick (ersetzt RedTapes Steuerseite)
+local function karte()
+    local r = {}
+    for _, z in ipairs(HW.amt.tax.rows(1)) do r[z[1].key] = z end
+    return r
+end
+setup()
+goto(40)
+local k = karte()
+T.ok(k.hw_amt_r_st_bisher ~= nil or k.hw_amt_r_st_null_verlust ~= nil, "Steuer dieses Jahr steht da")
+T.ok(k.hw_amt_r_st_bescheid_offen ~= nil, "offener Bescheid steht da")
+T.ok(k.hw_amt_r_st_termine ~= nil, "Termine stehen da")
+T.ok(k.hw_amt_r_st_verlust == nil, "ohne Verlust keine Verlustzeile")
+ts.lossRollover[1] = 571679
+local echt = HW.amt.tax.steuerBisher
+HW.amt.tax.steuerBisher = function() return 0 end
+k = karte()
+T.ok(k.hw_amt_r_st_null_verlust ~= nil, "Null wegen Verlusten wird gesagt")
+T.ok(k.hw_amt_r_st_verlust ~= nil and k.hw_amt_r_st_bisher == nil, "mit dem Verlustbetrag")
+HW.amt.tax.steuerBisher = echt
+for key in pairs(k) do T.ok(HW.menu.text(key) ~= key, "Text da: " .. key) end

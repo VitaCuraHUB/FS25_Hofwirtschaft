@@ -18,7 +18,7 @@
 
         <!-- Abschnitte und Knöpfe -->
         <text name="hw_amt_sec_antraege" text="Bau-Zuschüsse"/>
-        <text name="hw_amt_sec_steuer" text="Steuern"/>
+        <text name="hw_amt_sec_steuer" text="Steuer"/>
         <text name="hw_amt_sec_prognose" text="Steuerprognose"/>
         <text name="hw_amt_sec_abschluss" text="Jahresabschluss"/>
 
@@ -107,7 +107,7 @@
         <text name="hw_amt_r_ab_inv_maschinen" text="Maschinen und Geräte"/>
         <text name="hw_amt_r_ab_inv_tiere" text="Tiere"/>
         <text name="hw_amt_r_ab_inv_tierinfo" text="Tierkäufe zählen bis zur Höhe deiner Tierverkäufe zu den laufenden Kosten, nur der Rest ist investiert."/>
-        <text name="hw_amt_r_ab_inv_steuer" text="In Red Tapes Reiter „Steuern“ stehen viel höhere Ausgaben, weil dort deine Käufe mitzählen: Das senkt deine Steuer."/>
+        <text name="hw_amt_r_ab_inv_steuer" text="Bei der Steuer zählen deine Käufe als Ausgaben mit. Das senkt deine Steuer."/>
         <text name="hw_amt_r_ab_danach" text="Dazu kommen"/>
         <text name="hw_amt_r_ab_praemien" text="Prämien und Zuschüsse"/>
         <text name="hw_amt_r_ab_bussgeld" text="Bußgelder"/>
@@ -214,5 +214,12 @@
         <text name="hw_amt_dlg_laeuft" text="Es läuft schon ein Antrag (%s). Ein neuer geht erst, wenn dieser abgelehnt, verfallen oder gebaut ist."/>
         <text name="hw_amt_r_mindest" text="Gefördert werden Hallen, Silos, Ställe, Fabriken, Wohnhäuser und Verkaufsstellen ab"/>
         <text name="hw_amt_r_wo" text="Beantragen: im Baumenü beim Gebäude auf „Zuschuss beantragen“. Es geht immer nur ein Zuschuss nach dem anderen."/>
+        <text name="hw_amt_r_st_null_verlust" text="Steuer dieses Jahr: voraussichtlich nichts, weil ihr noch Verluste verrechnet"/>
+        <text name="hw_amt_r_st_bisher" text="Steuer dieses Jahr, Stand heute"/>
+        <text name="hw_amt_r_st_verlust" text="Verlust, den ihr noch verrechnen könnt"/>
+        <text name="hw_amt_r_st_satz" text="Steuersatz auf den Gewinn: %s Prozent"/>
+        <text name="hw_amt_r_st_bescheid_bezahlt" text="Letzter Bescheid, erledigt"/>
+        <text name="hw_amt_r_st_bescheid_offen" text="Letzter Bescheid, wird im September abgebucht"/>
+        <text name="hw_amt_r_st_termine" text="Bescheid im %s, abgebucht im %s."/>
     </texts>
 </l10n>

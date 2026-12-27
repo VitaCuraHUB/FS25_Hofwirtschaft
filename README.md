@@ -60,6 +60,17 @@ A new page in the in-game menu, **Funding**, brings all support into one place.
 
 The page has not been tested inside the game yet.
 
+## My farm: rules and tax
+
+- Rules are shown in six groups (barn, slurry and manure, crop rotation, soil in winter, machine inspection, forest):
+  what is required, how you stand, when the next check is and what is at risk.
+- Nothing got easier. Checks, deadlines and fines are the same. The only change: before the first fine of a Red Tape
+  rule there is always one warning.
+- Warnings, fines and payments appear in the post. The fields show the last harvests.
+- Red Tape's own menu page is hidden. A switch in the administration tab brings it back.
+
+These changes have not been tested inside the game yet.
+
 ## Neu in 1.5.4
 
 - **Mehrere Leihgeräte gleichzeitig:** Bei den Förderprogrammen könnt ihr bis zu drei verschiedene Geräte zugleich testen, zum Beispiel Schlepper und Sämaschine. Bisher ging nur eines.
