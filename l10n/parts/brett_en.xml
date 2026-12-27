@@ -243,5 +243,20 @@
         <text name="hw_brett_dorf_msg_fertig" text="Opening day in the village: %s is finished. Thanks to everyone who helped."/>
         <text name="hw_brett_dorf_chr_phase" text="Village project, %s: building stage %s of %s has started."/>
         <text name="hw_brett_dorf_chr_fertig" text="Opening day: %s is finished."/>
+        <text name="hw_brett_wer_pfarrer" text="The parson"/>
+        <text name="hw_brett_Z20_t" text="Benches and milk for the fête"/>
+        <text name="hw_brett_Z20_s" text="Wood to sit on and something good from the barn. Nobody wants to stand there thirsty."/>
+        <text name="hw_brett_Z21_t" text="The village nativity"/>
+        <text name="hw_brett_Z21_s" text="The crib wobbles and the baby is cold. Got any wood and wool?"/>
+        <text name="hw_brett_Z22_t" text="Wood first, then the barn"/>
+        <text name="hw_brett_Z22_s" text="Three trees down, then fill the troughs. After that you may sit by the stove."/>
+        <text name="hw_brett_Z23_t" text="Mow and feed"/>
+        <text name="hw_brett_Z23_s" text="One mows, one feeds. Who does what is between the two of you."/>
+        <text name="hw_brett_Z24_t" text="The spring clean"/>
+        <text name="hw_brett_Z24_s" text="Machines mended, a lick of paint, troughs full. Then spring may come in."/>
+        <text name="hw_brett_Z25_t" text="For harvest thanks"/>
+        <text name="hw_brett_Z25_s" text="Three small gifts. The good Lord does not count them, but I do."/>
+        <text name="hw_brett_Z26_t" text="The carnival float"/>
+        <text name="hw_brett_Z26_s" text="Wood for the float and something soft for the costumes. Do not ask what we are going as."/>
     </texts>
 </l10n>
