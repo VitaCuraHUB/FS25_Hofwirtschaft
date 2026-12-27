@@ -56,6 +56,7 @@ Zu finden im Spielmenü auf der Seite Hofwirtschaft. Einzelspieler, Mehrspieler 
         <sourceFile filename="scripts/amt/HWAmt.lua"/>
         <sourceFile filename="scripts/bank/HWBank.lua"/>
         <sourceFile filename="scripts/betrieb/HWBetrieb.lua"/>
+        <sourceFile filename="scripts/brett/HWBrett.lua"/>
         <!-- KERN: Probe-Modul (meldet sich nur in Testversionen 0.x.9y an), dann der Ablauf, immer zuletzt -->
         <sourceFile filename="scripts/core/HWProbeModul.lua"/>
         <sourceFile filename="scripts/core/HWMain.lua"/>

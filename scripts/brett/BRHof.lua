@@ -1,0 +1,279 @@
+-- FS25_Hofwirtschaft - Dorfbrett: was der Hof hat (nur Server, liest das Spiel, aendert nichts).
+-- Jeder Zugriff geschuetzt: fehlt etwas, fehlt nur die Zeile dafuer. UNGETESTET im Spiel.
+
+local BR = HW.brett
+local W = BR.WERTE
+
+local function lies(was, fn, ...)
+    local ok, a = pcall(fn, ...)
+    if not ok then
+        HW.warnOnce("brett:hof:" .. was, "Dorfbrett, Hofbild " .. was .. ": " .. tostring(a))
+        return nil
+    end
+    return a
+end
+
+function BR.warenName(index)
+    local ok, name = pcall(function() return g_fillTypeManager:getFillTypeNameByIndex(index) end)
+    if ok and type(name) == "string" and name ~= "UNKNOWN" then return name end
+    return nil
+end
+
+local function addiere(t, ware, l)
+    if ware ~= nil and (l or 0) > 0 then t[ware] = (t[ware] or 0) + l end
+end
+
+function BR.placeables(farmId)
+    local out = {}
+    local sys = g_currentMission ~= nil and g_currentMission.placeableSystem or nil
+    for _, p in pairs(sys ~= nil and sys.placeables or {}) do
+        local owner = p.getOwnerFarmId ~= nil and p:getOwnerFarmId() or p.ownerFarmId
+        if owner == farmId then out[#out + 1] = p end
+    end
+    table.sort(out, function(a, b) return tostring(BR.uid(a)) < tostring(BR.uid(b)) end)
+    return out
+end
+
+function BR.uid(o)
+    if type(o) ~= "table" then return "?" end
+    if o.getUniqueId ~= nil then
+        local ok, id = pcall(o.getUniqueId, o)
+        if ok and id ~= nil and id ~= "" then return tostring(id) end
+    end
+    return tostring(o.uniqueId or o.id or "?")
+end
+
+function BR.betriebe(farmId)
+    local out = {}
+    local pcm = g_currentMission ~= nil and g_currentMission.productionChainManager or nil
+    if pcm == nil or pcm.getProductionPointsForFarmId == nil then return out end
+    for _, pp in ipairs(pcm:getProductionPointsForFarmId(farmId) or {}) do
+        local b = { obj = pp, linien = {} }
+        local aktiv = {}
+        for _, line in pairs(pp.activeProductions or {}) do aktiv[line] = true end
+        for _, line in ipairs(pp.productions or {}) do
+            if not line.serverRulesDisabled then
+                local l = { inputs = {}, outputs = {}, aktiv = aktiv[line] == true }
+                for _, i in ipairs(line.inputs or {}) do l.inputs[#l.inputs + 1] = BR.warenName(i.type) end
+                for _, o in ipairs(line.outputs or {}) do l.outputs[#l.outputs + 1] = BR.warenName(o.type) end
+                b.linien[#b.linien + 1] = l
+            end
+        end
+        out[#out + 1] = b
+    end
+    return out
+end
+
+local function gesundheit(p)
+    local spec = p.spec_husbandryAnimals
+    local h, n = 0, 0
+    for _, c in ipairs(spec.clusterSystem:getClusters()) do
+        h, n = h + (c.health or 0) * (c.numAnimals or 0), n + (c.numAnimals or 0)
+    end
+    if n == 0 then return 100 end
+    return h / n
+end
+
+-- Futter je Spielmonat
+local function verbrauch(p)
+    local spec = p.spec_husbandryFood
+    if spec == nil then return 0 end
+    local env = g_currentMission.environment
+    local tage = math.max(1, tonumber(env.daysPerPeriod) or 1)
+    local adj = tonumber(env.timeAdjustment) or (1 / tage)
+    return (spec.litersPerHour or 0) * 24 * tage * adj
+end
+
+function BR.stall(p)
+    if p.spec_husbandryAnimals == nil or p.getNumOfAnimals == nil then return nil end
+    local s = { id = BR.uid(p), obj = p, tiere = p:getNumOfAnimals() or 0, frei = 0, gesund = 100, verbrauch = 0 }
+    s.frei = math.max(0, (p.getMaxNumOfAnimals ~= nil and p:getMaxNumOfAnimals() or s.tiere) - s.tiere)
+    s.gesund = lies("gesundheit", gesundheit, p) or 100
+    s.verbrauch = lies("verbrauch", verbrauch, p) or 0
+    return s
+end
+
+local function fahrzeug(v)
+    local schaden = v.getDamageAmount ~= nil and v:getDamageAmount() or 0
+    local lack = v.getWearTotalAmount ~= nil and v:getWearTotalAmount() or 0
+    return { uid = BR.uid(v), obj = v, schaden = schaden, lack = lack }
+end
+
+local function fahrzeugListe(farmId)
+    local out = {}
+    local sys = g_currentMission ~= nil and g_currentMission.vehicleSystem or nil
+    for _, v in pairs(sys ~= nil and sys.vehicles or {}) do
+        if v.ownerFarmId == farmId and v.propertyState ~= (VehiclePropertyState or {}).MISSION then out[#out + 1] = v end
+    end
+    return out
+end
+
+local function lager(t, storage, gesehen)
+    if storage == nil or storage.getFillLevels == nil or gesehen[storage] then return end
+    gesehen[storage] = true
+    for index, l in pairs(storage:getFillLevels() or {}) do addiere(t, BR.warenName(index), l) end
+end
+
+local function bestand(farmId, places)
+    local t, gesehen = {}, {}
+    for _, p in ipairs(places) do
+        lies("lager", function()
+            if p.spec_silo ~= nil then for _, s in ipairs(p.spec_silo.storages or {}) do lager(t, s, gesehen) end end
+            if p.spec_siloExtension ~= nil then lager(t, p.spec_siloExtension.storage, gesehen) end
+            if p.spec_husbandry ~= nil then lager(t, p.spec_husbandry.storage, gesehen) end
+            local pp = p.spec_productionPoint ~= nil and p.spec_productionPoint.productionPoint or nil
+            if pp ~= nil then lager(t, pp.storage, gesehen) end
+        end)
+    end
+    for _, v in ipairs(fahrzeugListe(farmId)) do
+        if HW.vehicles.istPalette(v) and v.spec_fillUnit ~= nil then
+            for _, u in pairs(v.spec_fillUnit.fillUnits or {}) do addiere(t, BR.warenName(u.fillType), u.fillLevel) end
+        end
+    end
+    return t
+end
+
+-- Erzeugnisse der Staelle und Bienen
+local function stallWare(out, p)
+    local n = p.getNumOfAnimals ~= nil and p:getNumOfAnimals() or 0
+    if n > 0 then
+        for _, spec in ipairs({ p.spec_husbandryMilk or false, p.spec_husbandryPallets or false }) do
+            if spec then
+                for _, i in ipairs(spec.activeFillTypes or spec.fillTypes or {}) do
+                    local ware = BR.warenName(i)
+                    if ware ~= nil then out[ware] = true end
+                end
+            end
+        end
+    end
+    if p.spec_beehive ~= nil then out.HONEY = true end
+end
+
+local function feldFrucht(out, farmId)
+    local n = 0
+    for _, field in pairs((g_fieldManager or {}).fields or {}) do
+        local land = field.farmland
+        if land ~= nil and g_farmlandManager:getFarmlandOwner(land.id) == farmId then
+            n = n + 1
+            lies("frucht", function()
+                local st = field.fieldState
+                local ft = st ~= nil and st.fruitTypeIndex or nil
+                local fill = ft ~= nil and g_fruitTypeManager:getFillTypeByFruitTypeIndex(ft) or nil
+                if fill ~= nil and fill.name ~= nil then out[fill.name] = true end
+            end)
+        end
+    end
+    return n
+end
+
+local function stationName(s)
+    if s.getName ~= nil then
+        local ok, n = pcall(s.getName, s)
+        if ok and type(n) == "string" and n ~= "" then return n end
+    end
+    local p = s.owningPlaceable
+    if p ~= nil and p.getName ~= nil then return tostring(p:getName()) end
+    return "?"
+end
+
+-- alle Verkaufsstellen der Karte (nicht die eines Hofs), mit Preis je Ware
+function BR.stationen(waren)
+    local out = {}
+    local sys = g_currentMission ~= nil and g_currentMission.storageSystem or nil
+    if sys == nil or sys.getUnloadingStations == nil then return out end
+    for _, s in pairs(sys:getUnloadingStations()) do
+        lies("station", function()
+            if not (s.isSellingPoint and not s.hideFromPricesMenu and s.getEffectiveFillTypePrice ~= nil) then return end
+            local p = s.owningPlaceable
+            if p == nil then return end
+            local owner = p.getOwnerFarmId ~= nil and p:getOwnerFarmId() or 0
+            if HW.vehicles.isRealFarm(owner) then return end
+            local id = BR.uid(p)
+            if id == "?" then return end
+            local x, z = 0, 0
+            if p.rootNode ~= nil then x, _, z = getWorldTranslation(p.rootNode) end
+            local preise = {}
+            for ware in pairs(waren) do
+                local index = g_fillTypeManager:getFillTypeIndexByName(ware)
+                if index ~= nil and s.acceptedFillTypes ~= nil and s.acceptedFillTypes[index] then
+                    preise[ware] = s:getEffectiveFillTypePrice(index) or 0
+                end
+            end
+            out[#out + 1] = { id = id, name = stationName(s), x = x, z = z, preise = preise, station = s }
+        end)
+    end
+    return out
+end
+
+-- Kennung einer Verkaufsstelle
+function BR.stationId(s)
+    local p = type(s) == "table" and s.owningPlaceable or nil
+    if p == nil then return nil end
+    local id = BR.uid(p)
+    return id ~= "?" and id or nil
+end
+
+-- Namen der Nachbarn (Bauern der Karte), M9. Leer = Dorfrollen.
+function BR.nachbarn()
+    local out, gesehen = {}, {}
+    lies("nachbarn", function()
+        local lands = g_farmlandManager ~= nil and (g_farmlandManager.getFarmlands ~= nil and g_farmlandManager:getFarmlands()
+            or g_farmlandManager.farmlands) or {}
+        local ids = {}
+        for id in pairs(lands) do ids[#ids + 1] = id end
+        table.sort(ids)
+        for _, id in ipairs(ids) do
+            local land = lands[id]
+            local npc = land.getNPC ~= nil and land:getNPC() or nil
+            if npc == nil and land.npcIndex ~= nil and g_npcManager ~= nil and g_npcManager.getNPCByIndex ~= nil then
+                npc = g_npcManager:getNPCByIndex(land.npcIndex)
+            end
+            local name = npc ~= nil and (npc.title or npc.name) or nil
+            if type(name) == "string" and name ~= "" and not gesehen[name] then
+                gesehen[name] = true
+                out[#out + 1] = name
+            end
+        end
+    end)
+    return out
+end
+
+-- S: das Hofbild fuer die Auswahl. erz = was der Hof zuletzt erzeugt hat (ware -> true)
+function BR.hofbild(farmId, erz, gemacht)
+    local places = lies("gebaeude", BR.placeables, farmId) or {}
+    local hb = { felder = 0, staelle = {}, betriebe = lies("betriebe", BR.betriebe, farmId) or {}, fahrzeuge = {},
+        bestand = lies("bestand", bestand, farmId, places) or {}, erzeugbar = {}, erzeugt = {}, gemacht = {} }
+    for _, p in ipairs(places) do
+        local s = lies("stall", BR.stall, p)
+        if s ~= nil then hb.staelle[#hb.staelle + 1] = s end
+        lies("stallware", stallWare, hb.erzeugbar, p)
+    end
+    hb.felder = lies("felder", feldFrucht, hb.erzeugbar, farmId) or 0
+    for _, b in ipairs(hb.betriebe) do
+        for _, line in ipairs(b.linien) do
+            if line.aktiv then for _, o in ipairs(line.outputs) do hb.erzeugbar[o] = true end end
+        end
+    end
+    for _, v in ipairs(fahrzeugListe(farmId)) do
+        local f = lies("fahrzeug", fahrzeug, v)
+        if f ~= nil and not HW.vehicles.istPalette(v) then hb.fahrzeuge[#hb.fahrzeuge + 1] = f end
+    end
+    for ware in pairs(hb.erzeugbar) do hb.erzeugt[ware] = true end
+    for ware in pairs(erz or {}) do hb.erzeugt[ware] = true end
+    -- "schon einmal hergestellt": gemessen, gerade aktiv oder auf Lager
+    for ware in pairs(gemacht or {}) do hb.gemacht[ware] = true end
+    for ware in pairs(hb.erzeugbar) do hb.gemacht[ware] = true end
+    local waren = {}
+    for _, l in ipairs({ BR.FELDWARE, BR.HOLZWARE, BR.STALLWARE }) do for _, w in ipairs(l) do waren[w] = true end end
+    for ware in pairs(hb.bestand) do waren[ware] = true end
+    for _, b in ipairs(hb.betriebe) do
+        for _, line in ipairs(b.linien) do for _, o in ipairs(line.outputs) do waren[o] = true end end
+    end
+    hb.stationen = lies("stationen", BR.stationen, waren) or {}
+    return hb
+end
+
+-- Brett nur fuer einen Hof mit Feld, Stall oder Betrieb
+function BR.hatBetrieb(hb)
+    return hb.felder > 0 or #hb.staelle > 0 or #hb.betriebe > 0
+end

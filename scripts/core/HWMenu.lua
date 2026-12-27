@@ -44,11 +44,11 @@ local unpackFn = unpack or table.unpack
 
 -- Themen je Modul (linke Liste) und je Wahl der Planung
 U.GRUPPE = { rl = "hw_core_g_richtlinien", pg = "hw_core_g_programme", amt = "hw_core_g_amt", bank = "hw_core_g_konto",
-    btr = "hw_core_g_vertraege", probe = "hw_core_g_test" }
+    btr = "hw_core_g_vertraege", brett = "hw_brett_g", probe = "hw_core_g_test" }
 U.GRUPPE_PLAN = { btr = "hw_core_g_vertraege", amt = "hw_core_g_amt", bank = "hw_core_g_bank", pg = "hw_core_g_programme" }
 -- feste Reihenfolge der Gruppen; jede Gruppe steht genau einmal in der Liste
 U.RANG = {
-    hw_core_g_testhilfen = 5, hw_core_g_ueberblick = 10, hw_core_g_programme = 30, hw_core_g_richtlinien = 45,
+    hw_core_g_testhilfen = 5, hw_core_g_ueberblick = 10, hw_core_g_programme = 30, hw_core_g_richtlinien = 45, hw_brett_g = 46,
     hw_bank_gr_g_euer = 6, hw_bank_gr_g_info = 7, hw_bank_gr_g_ohne = 11, hw_bank_gr_g_mit = 12, hw_bank_gr_g_lesen = 13,
     hw_core_g_amt = 40, hw_core_g_bank = 50, hw_core_g_konto = 51, hw_core_g_leihen = 52, hw_core_g_sparen = 54, hw_core_g_vertraege = 60, hw_core_g_planung = 65,
     hw_core_g_test = 68, hw_core_g_sonst = 70, hw_core_g_server = 80, hw_core_g_module = 90,
@@ -542,7 +542,7 @@ end
 -- ------------------------------------------------------------------ Module, die nicht laufen
 
 local MODUL_NAME = { rl = "hw_core_mod_rl", pg = "hw_core_mod_pg", amt = "hw_core_mod_amt", bank = "hw_core_mod_bank",
-    btr = "hw_core_mod_btr", probe = "hw_core_mod_probe" }
+    btr = "hw_core_mod_btr", brett = "hw_core_mod_brett", probe = "hw_core_mod_probe" }
 U.MODUL_NAME = MODUL_NAME
 local function modulName(id) return T(MODUL_NAME[id] or "hw_core_mod_probe") end
 

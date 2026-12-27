@@ -19,6 +19,13 @@ Bild) und auf dem Dedicated Server getestet; noch nicht mit zwei Spielern zuglei
 - **Menü:** eine Seite „Hofwirtschaft" im Spielmenü. Wenige Meldungen: je Monat eine Sammelmeldung, Fenster nur
   für Antworten auf eigene Anfragen und die letzte Warnung der Bank.
 
+## Village board (in work)
+
+- Small optional tasks from the village. Nobody has to take one; missing one costs nothing.
+- Only what you do after accepting counts. Own produce only. The thank-you is paid at the next month change.
+- Counts on its own, independent of FS25_RedTape, and can be switched off in the administration.
+- Not tested in the game.
+
 ## Fixes (1.7.1)
 
 - With the "Today" page the join sentence that pointed to the hidden Overview tab is no longer listed.
@@ -237,7 +244,7 @@ powershell -ExecutionPolicy Bypass -File tools\build.ps1
 ```
 
 Nur prüfen, ohne Zip: zusätzlich `-NurPruefen`. Nur die Offline-Tests (Lua 5.1 über lupa, Umgebung
-`C:\GameServer\tools\venv-lua`), auf Wunsch je Ordner (`core`, `bank`, `amt`, `btr`, `rl`, `pg`):
+`C:\GameServer\tools\venv-lua`), auf Wunsch je Ordner (`core`, `bank`, `amt`, `btr`, `rl`, `pg`, `brett`):
 
 ```powershell
 C:\GameServer\tools\venv-lua\Scripts\python.exe -I tests\run.py

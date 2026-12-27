@@ -1,0 +1,828 @@
+-- FS25_Hofwirtschaft - Dorfbrett: Motor (nur Server). Monatslauf, Annehmen, Zaehlen, Zahlen, Speichern.
+-- Gezaehlt wird erst ab "Mach ich", und ein Stand faellt nie. Gezahlt wird am Monatswechsel genau einmal.
+-- UNGETESTET im Spiel.
+
+local BR = HW.brett
+local W = BR.WERTE
+
+local REVIERE = { "feld", "tiere", "beide" }
+
+-- ------------------------------------------------------------------ Zustand
+
+function BR.hof(farmId)
+    local st = BR.s.farms[farmId]
+    if st == nil then
+        st = {}
+        BR.s.farms[farmId] = st
+    end
+    st.zettel = st.zettel or {}
+    st.chronik = st.chronik or {}
+    st.zahlungen = st.zahlungen or {}
+    st.verlauf = st.verlauf or {}
+    st.klasse = st.klasse or {}
+    st.erzeugt = st.erzeugt or {}
+    st.gemacht = st.gemacht or {}
+    st.gekauft = st.gekauft or {}
+    st.tiere = st.tiere or {}
+    return st
+end
+
+function BR.hoefe()
+    local out = {}
+    for _, farm in pairs((g_farmManager or {}).farms or {}) do
+        local id = farm.farmId
+        if HW.vehicles.isRealFarm(id) then out[#out + 1] = id end
+    end
+    table.sort(out)
+    return out
+end
+
+function BR.laeuft()
+    return HW.isServer() and HW.state() == "normal" and HW.isModuleOn("brett") and HW.settings.isOn("Z1")
+end
+
+local function umsatz(farmId)
+    return tonumber(HW.facts.get("umsatz12", farmId, 0)) or 0
+end
+
+-- Summe der Dankeschoen der letzten 12 Spielmonate
+function BR.jahresSumme(st, monat)
+    local n = 0
+    for m, euro in pairs(st.zahlungen) do
+        if m > monat - 12 and m <= monat then n = n + euro end
+    end
+    return n
+end
+
+local function summeBei(farmId)
+    local st = BR.hof(farmId)
+    return BR.jahresSumme(st, HW.month()), BR.deckel(umsatz(farmId))
+end
+
+-- wie viele normale Zettel der Hof in diesem Monat annehmen darf
+function BR.plaetze(farmId)
+    local summe, deckel = summeBei(farmId)
+    if summe >= W.bremse * deckel then return W.plaetzeBremse end
+    return W.plaetze
+end
+
+function BR.kasseLeer(farmId)
+    local summe, deckel = summeBei(farmId)
+    return summe >= deckel
+end
+
+local function angenommenImMonat(st, monat)
+    local n = 0
+    for _, a in ipairs(st.angenommen or {}) do if a == monat then n = n + 1 end end
+    return n
+end
+
+local function offen(st)
+    local n = 0
+    for _, z in ipairs(st.zettel) do if z.an and not z.bes and not z.fertig then n = n + 1 end end
+    return n
+end
+
+function BR.nochFrei(farmId)
+    local st = BR.hof(farmId)
+    local frei = math.min(BR.plaetze(farmId) - angenommenImMonat(st, HW.month()), W.offenHoechstens - offen(st))
+    return math.max(0, frei)
+end
+
+function BR.zettel(farmId, id)
+    for i, z in ipairs(BR.hof(farmId).zettel) do
+        if z.id == id then return z, i end
+    end
+    return nil
+end
+
+-- ------------------------------------------------------------------ Meldungen
+
+local function post(farmId, art, key, ...)
+    if HW.heute ~= nil and HW.heute.post ~= nil then
+        HW.heute.post(farmId, { text = key, args = { ... }, art = art })
+    end
+end
+
+-- Absender als Zelle: Name eines Nachbarn oder Dorfrolle (uebersetzt am Spieler-PC)
+function BR.absender(z)
+    if z.name ~= nil then return z.name end
+    return "hw_brett_wer_" .. z.wer
+end
+
+function BR.titel(z) return "hw_brett_" .. z.kid .. "_t" end
+
+-- ------------------------------------------------------------------ Aufhaengen
+
+local function bild(farmId)
+    local st = BR.hof(farmId)
+    local monat = HW.month()
+    local zuletzt = {}
+    for ware, m in pairs(st.erzeugt) do
+        if monat - m <= 3 then zuletzt[ware] = true end
+    end
+    local hb = BR.hofbild(farmId, zuletzt, st.gemacht)
+    for ware in pairs(hb.erzeugbar) do st.erzeugt[ware] = monat end
+    return hb
+end
+
+local function neuerZettel(farmId, k, teile, monat, f, namen)
+    local z = { id = k.kid .. "-" .. monat, kid = k.kid, revier = k.revier, wer = k.wer, monat = monat,
+        teile = teile, bes = k.bes == true or nil, zuschuss = k.zuschuss == true or nil }
+    if k.zuschuss then
+        z.wert, z.min = math.floor(W.zuschussMax * f + 0.5), k.min
+    elseif k.bes then
+        z.wert, z.min = BR.besWert(farmId, monat, f)
+    else
+        z.wert, z.min = BR.wert(k.min, f), k.min
+    end
+    if k.wer == "nachbar" and #namen > 0 then z.name = namen[BR.streu("nachbar", farmId, monat) % #namen + 1] end
+    for _, t in ipairs(teile) do t.stand = 0 end
+    return z
+end
+
+local function offenerBesonderer(st)
+    for _, z in ipairs(st.zettel) do if z.bes then return true end end
+    return false
+end
+
+-- neue Zettel fuer den laufenden Monat (genau einmal je Hof und Monat)
+function BR.haengen(farmId)
+    local st = BR.hof(farmId)
+    local monat = HW.month()
+    if st.gehaengt == monat then return false end
+    if st.anwesend == nil or monat - st.anwesend > W.anwesendMonate then return false end
+    local hb = bild(farmId)
+    st.leer = not BR.hatBetrieb(hb)
+    if st.leer then return false end
+    st.gehaengt = monat
+    local f = BR.faktor(umsatz(farmId))
+    local namen = BR.nachbarn()
+    local ctx = { farmId = farmId, monat = monat, kal = HW.monthOfYear(monat), f = f, hb = hb,
+        verlauf = st.verlauf, klasse = st.klasse }
+    local klassen = {}
+    for _, revier in ipairs(REVIERE) do
+        local k, teile = BR.waehle(ctx, revier)
+        if k ~= nil then
+            st.zettel[#st.zettel + 1] = neuerZettel(farmId, k, teile, monat, f, namen)
+            st.verlauf[k.kid] = monat
+            klassen[revier] = k.klasse
+        end
+    end
+    st.klasse = klassen
+    if st.letzterBes == nil then st.letzterBes = monat - 1 end
+    if not offenerBesonderer(st) and BR.besonderesJetzt(farmId, monat, st.letzterBes) then
+        ctx.besonders = true
+        local wert = BR.besWert(farmId, monat, f)
+        ctx.euro = wert * 1.2      -- Warenwert: etwas mehr als das Dankeschoen
+        local k, teile = BR.waehle(ctx, nil)
+        if k ~= nil then
+            st.zettel[#st.zettel + 1] = neuerZettel(farmId, k, teile, monat, f, namen)
+            st.verlauf[k.kid], st.letzterBes = monat, monat
+        end
+    end
+    post(farmId, "info", "hw_brett_msg_neu", "hw_brett_thema_" .. HW.monthOfYear(monat))
+    BR.melde(farmId)
+    return true
+end
+
+-- ------------------------------------------------------------------ Stand
+
+function BR.fortschritt(z)
+    local n = 0
+    for _, t in ipairs(z.teile) do n = n + math.min(1, (t.stand or 0) / math.max(1, t.ziel)) end
+    return n / math.max(1, #z.teile)
+end
+
+-- erfuellt? (Bedingungen zum Monatsende prueft der Monatslauf)
+local function alleDa(z)
+    for _, t in ipairs(z.teile) do
+        if (t.stand or 0) < t.ziel then return false end
+    end
+    return true
+end
+
+-- Zettel, deren Ergebnis erst am Monatswechsel feststeht
+function BR.amMonatsende(z)
+    for _, t in ipairs(z.teile) do
+        if t.art == "trog" and not t.darfLeer and z.kid ~= "T07" and not z.bes then return true end
+        if t.art == "gesund" then return true end
+    end
+    return false
+end
+
+-- nach jeder Aenderung eines Stands
+local function geprueft(farmId, z)
+    if not z.an or z.fertig or z.gescheitert then return end
+    BR.schmutzig[farmId] = true
+    if not BR.amMonatsende(z) and alleDa(z) then
+        z.fertig = true
+        if z.zuschuss then
+            z.zahltAb = HW.month() + W.haltenMonate
+            post(farmId, "quittung", "hw_brett_msg_gekauft", BR.titel(z))
+        else
+            post(farmId, "quittung", "hw_brett_msg_fertig", BR.titel(z))
+        end
+        BR.melde(farmId)
+    elseif not z.halb and BR.fortschritt(z) >= 0.5 and not alleDa(z) then
+        z.halb = true
+        post(farmId, "quittung", "hw_brett_msg_halb", BR.titel(z))
+    end
+end
+BR.geprueft = geprueft
+
+local function plus(t, menge)
+    if menge <= 0 then return end
+    t.stand = math.min(t.ziel, (t.stand or 0) + menge)
+end
+
+-- laufende (angenommene, nicht fertige) Zettel eines Hofs
+local function laufende(farmId)
+    local st = BR.s.farms[farmId]
+    local out = {}
+    for _, z in ipairs(st ~= nil and st.zettel or {}) do
+        if z.an and not z.fertig and not z.gescheitert then out[#out + 1] = z end
+    end
+    return out
+end
+BR.laufende = laufende
+
+-- ------------------------------------------------------------------ Liefern
+
+-- selbst zugekaufte Ware zaehlt nicht: liefert die eigene Menge
+local function eigenerAnteil(st, ware, liter)
+    local k = st.gekauft[ware]
+    if k == nil then return liter end
+    if HW.month() - k.monat > 3 then
+        st.gekauft[ware] = nil
+        return liter
+    end
+    local weg = math.min(k.l, liter)
+    k.l = k.l - weg
+    if k.l <= 0 then st.gekauft[ware] = nil end
+    return liter - weg
+end
+
+-- S: Ware an einer Verkaufsstelle. istAuftrag = gehoert zu einer Bestellung (zaehlt dann nicht)
+function BR.verkauft(farmId, stationId, ware, liter, istAuftrag)
+    if not BR.laeuft() or not HW.vehicles.isRealFarm(farmId) or ware == nil or (liter or 0) <= 0 then return 0 end
+    local st = BR.hof(farmId)
+    local rest = eigenerAnteil(st, ware, liter)
+    if istAuftrag then return 0 end
+    local gezaehlt = 0
+    for _, z in ipairs(laufende(farmId)) do
+        for _, t in ipairs(z.teile) do
+            if rest > 0 and t.art == "liefer" and t.ware == ware and t.station == stationId then
+                local n = math.min(rest, t.ziel - (t.stand or 0))
+                if n > 0 then
+                    plus(t, n)
+                    rest, gezaehlt = rest - n, gezaehlt + n
+                    geprueft(farmId, z)
+                end
+            end
+        end
+    end
+    return gezaehlt
+end
+
+-- S: Paletten und Bigbags aus dem Laden
+function BR.zugekauft(farmId, ware, liter)
+    if ware == nil or (liter or 0) <= 0 or not HW.vehicles.isRealFarm(farmId) then return end
+    local st = BR.hof(farmId)
+    local k = st.gekauft[ware] or { l = 0 }
+    k.l, k.monat = k.l + liter, HW.month()
+    st.gekauft[ware] = k
+end
+
+-- S: Tierkauf (betrag > 0) oder -verkauf (< 0)
+function BR.tierGeld(farmId, betrag)
+    if not HW.isServer() or not HW.vehicles.isRealFarm(farmId) or betrag == 0 then return end
+    local st = BR.hof(farmId)
+    local monat = HW.month()
+    st.tiere[monat] = (st.tiere[monat] or 0) + betrag
+    for _, z in ipairs(st.zettel) do
+        if z.an and not z.gescheitert then
+            for _, t in ipairs(z.teile) do
+                if t.art == "kauf" and not z.fertig then
+                    local netto = BR.tierNetto(st, z)
+                    if netto > (t.stand or 0) then t.stand = math.min(t.ziel, netto) end
+                    geprueft(farmId, z)
+                end
+            end
+        end
+    end
+end
+
+-- Kaeufe minus Verkaeufe seit drei Monaten vor dem Annehmen
+function BR.tierNetto(st, z)
+    local n = 0
+    for m, euro in pairs(st.tiere) do
+        if m >= z.seit - W.verkaufZurueck then n = n + euro end
+    end
+    return math.max(0, n)
+end
+
+-- S: Jungtiere im Stall geboren
+function BR.geboren(farmId, zahl)
+    for _, z in ipairs(laufende(farmId)) do
+        for _, t in ipairs(z.teile) do
+            if t.art == "jung" then
+                plus(t, zahl)
+                geprueft(farmId, z)
+            end
+        end
+    end
+end
+
+-- S: ein eigener Betrieb hat liter einer Ware hergestellt
+function BR.hergestellt(farmId, ware, liter)
+    if ware == nil or (liter or 0) <= 0 or not HW.vehicles.isRealFarm(farmId) then return end
+    local st = BR.hof(farmId)
+    st.erzeugt[ware], st.gemacht[ware] = HW.month(), true
+    for _, z in ipairs(laufende(farmId)) do
+        for _, t in ipairs(z.teile) do
+            if t.art == "herstellen" and t.ware == ware then
+                t.gemessen = (t.gemessen or 0) + liter
+                if t.gemessen > (t.stand or 0) then t.stand = math.min(t.ziel, t.gemessen) end
+                geprueft(farmId, z)
+            end
+        end
+    end
+end
+
+-- ------------------------------------------------------------------ Messen im Takt (nur bei laufenden Zetteln)
+
+local function fahrzeuge(farmId)
+    local out = {}
+    local sys = g_currentMission.vehicleSystem
+    for _, v in pairs(sys ~= nil and sys.vehicles or {}) do
+        if v.ownerFarmId == farmId and not HW.vehicles.istPalette(v) then out[#out + 1] = v end
+    end
+    return out
+end
+
+local function tankStand(v)
+    if v.getConsumerFillUnitIndex == nil or v.getFillUnitFillLevel == nil or FillType == nil then return nil end
+    for _, art in ipairs({ FillType.DIESEL or false, FillType.METHANE or false }) do
+        if art then
+            local i = v:getConsumerFillUnitIndex(art)
+            if i ~= nil then return v:getFillUnitFillLevel(i) end
+        end
+    end
+    return nil
+end
+
+local function werkstatt(farmId, z)
+    BR.letzte[farmId] = BR.letzte[farmId] or {}
+    local alt = BR.letzte[farmId]
+    local tank, rep, lack = 0, 0, 0
+    local gesehen = {}
+    for _, v in ipairs(fahrzeuge(farmId)) do
+        local uid = BR.uid(v)
+        local jetzt = { s = v.getDamageAmount ~= nil and v:getDamageAmount() or 0,
+            l = v.getWearTotalAmount ~= nil and v:getWearTotalAmount() or 0, t = tankStand(v) }
+        local war = alt[uid]
+        if war ~= nil then
+            if war.s >= W.schadenAb and jetzt.s < 0.02 then rep = rep + 1 end
+            if war.l >= W.schadenAb and jetzt.l < 0.02 then lack = lack + 1 end
+            if war.t ~= nil and jetzt.t ~= nil and jetzt.t > war.t + 0.5 then tank = tank + jetzt.t - war.t end
+        end
+        gesehen[uid] = jetzt
+    end
+    BR.letzte[farmId] = gesehen
+    return tank, rep, lack
+end
+
+local function staelle(farmId)
+    local out = {}
+    for _, p in ipairs(BR.placeables(farmId)) do
+        local s = BR.stall(p)
+        if s ~= nil then out[#out + 1] = s end
+    end
+    return out
+end
+
+local function futter(s)
+    local p = s.obj
+    if p.getTotalFood ~= nil then return p:getTotalFood() or 0 end
+    return 0
+end
+
+function BR.messenHof(farmId)
+    local zettel = laufende(farmId)
+    if #zettel == 0 then
+        BR.letzte[farmId], BR.troege[farmId] = nil, nil
+        return
+    end
+    local brauchtW, brauchtT, brauchtH = false, false, false
+    for _, z in ipairs(zettel) do
+        for _, t in ipairs(z.teile) do
+            if t.art == "tank" or t.art == "rep" or t.art == "lack" then brauchtW = true end
+            if t.art == "trog" then brauchtT = true end
+            if t.art == "herstellen" then brauchtH = true end
+        end
+    end
+    local tank, rep, lack = 0, 0, 0
+    if brauchtW then tank, rep, lack = werkstatt(farmId, zettel) end
+    local dazu, leer = 0, false
+    if brauchtT then
+        local alt = BR.troege[farmId] or {}
+        local neu = {}
+        for _, s in ipairs(staelle(farmId)) do
+            local l = futter(s)
+            if alt[s.id] ~= nil then
+                if l > alt[s.id] + 0.5 then dazu = dazu + l - alt[s.id] end
+                if alt[s.id] > 0 and l <= 0 and s.tiere > 0 then leer = true end
+            end
+            neu[s.id] = l
+        end
+        BR.troege[farmId] = neu
+    end
+    local bestand = nil
+    if brauchtH then bestand = BR.hofbild(farmId, nil, nil).bestand end
+    for _, z in ipairs(zettel) do
+        for _, t in ipairs(z.teile) do
+            if t.art == "tank" then plus(t, tank)
+            elseif t.art == "rep" then plus(t, rep)
+            elseif t.art == "lack" then plus(t, lack)
+            elseif t.art == "trog" then
+                plus(t, dazu)
+                if leer and not t.darfLeer then
+                    z.gescheitert = true
+                    BR.schmutzig[farmId] = true
+                    post(farmId, "info", "hw_brett_msg_leer", BR.titel(z))
+                end
+            elseif t.art == "herstellen" and bestand ~= nil then
+                -- Rueckfall ohne Messung am Betrieb: mehr auf Lager als beim Annehmen
+                local mehr = (bestand[t.ware] or 0) - (t.start or 0)
+                if mehr > (t.stand or 0) then t.stand = math.min(t.ziel, mehr) end
+            end
+        end
+        geprueft(farmId, z)
+    end
+end
+
+-- ------------------------------------------------------------------ Annehmen und Abgeben
+
+local function startwerte(farmId, z)
+    z.seit = HW.month()
+    for _, t in ipairs(z.teile) do
+        t.stand, t.gemessen = 0, nil
+        if t.art == "herstellen" then t.start = BR.hofbild(farmId, nil, nil).bestand[t.ware] or 0 end
+    end
+    -- Ausgangsstand fuer Tank, Schaeden und Troege sofort festhalten
+    for _, t in ipairs(z.teile) do
+        if (t.art == "tank" or t.art == "rep" or t.art == "lack") and BR.letzte[farmId] == nil then werkstatt(farmId) end
+        if t.art == "trog" then
+            BR.troege[farmId] = BR.troege[farmId] or {}
+            for _, s in ipairs(staelle(farmId)) do
+                if BR.troege[farmId][s.id] == nil then BR.troege[farmId][s.id] = futter(s) end
+            end
+        end
+    end
+end
+
+-- Liefert true oder false und den Grund
+function BR.annehmen(farmId, id)
+    if not BR.laeuft() then return false, "aus" end
+    local z = BR.zettel(farmId, id)
+    if z == nil or z.an then return false, "weg" end
+    local st = BR.hof(farmId)
+    local monat = HW.month()
+    if not z.bes then
+        if BR.nochFrei(farmId) <= 0 then return false, "voll" end
+        st.angenommen = st.angenommen or {}
+        local neu = { monat }
+        for _, m in ipairs(st.angenommen) do if m == monat then neu[#neu + 1] = m end end
+        st.angenommen = neu
+    end
+    BR.messenHof(farmId)      -- erst zaehlen, was bis jetzt lief
+    z.an, z.angenommenIm = true, monat
+    z.ohneGeld = BR.kasseLeer(farmId) or nil
+    -- Monatsbedingungen enden am naechsten Wechsel, alles andere am Ende des Folgemonats des Aushangs
+    z.bis = BR.amMonatsende(z) and monat or (z.monat + 1)
+    startwerte(farmId, z)
+    BR.melde(farmId)
+    return true
+end
+
+function BR.abgeben(farmId, id)
+    if not BR.laeuft() then return false, "aus" end
+    local z, i = BR.zettel(farmId, id)
+    if z == nil or not z.an or z.fertig then return false, "weg" end
+    local st = BR.hof(farmId)
+    local monat = HW.month()
+    local nichts = BR.fortschritt(z) <= 0 and not z.gescheitert
+    if nichts then
+        if not z.bes and z.angenommenIm == monat then
+            for k, m in ipairs(st.angenommen or {}) do
+                if m == monat then table.remove(st.angenommen, k) break end
+            end
+        end
+        if z.monat == monat then
+            z.an, z.angenommenIm, z.bis, z.seit, z.ohneGeld = nil, nil, nil, nil, nil
+        else
+            table.remove(st.zettel, i)
+        end
+    else
+        table.remove(st.zettel, i)      -- schon etwas geschafft: der Platz bleibt belegt
+    end
+    BR.melde(farmId)
+    return true
+end
+
+-- S: Klick eines Spielers. Der Hof kommt aus der Verbindung (HW.net), hier nur noch die Mitgliedschaft.
+function BR.aktion(farmId, name, args, connection)
+    if not HW.vehicles.isRealFarm(farmId) then return false end
+    if connection ~= nil and not (type(connection.getIsServer) == "function" and connection:getIsServer()) then
+        local von = nil
+        local map = g_currentMission.connectionsToPlayer
+        local spieler = map ~= nil and map[connection] or nil
+        if spieler ~= nil then von = spieler.farmId end
+        if von ~= farmId then
+            HW.log("brett", "Klick abgelehnt: Spieler von Hof " .. tostring(von) .. " fuer Hof " .. tostring(farmId))
+            return false
+        end
+    end
+    local id = type(args) == "table" and args[1] or nil
+    if type(id) ~= "string" then return false end
+    if name == "annehmen" then
+        local ok = BR.annehmen(farmId, id)
+        local z = ok and BR.zettel(farmId, id) or nil
+        if z ~= nil then
+            local wer = HW.net.userOf(connection)
+            z.macher = wer ~= "" and wer or nil
+            BR.melde(farmId)
+        end
+        return ok
+    end
+    if name == "abgeben" then return (BR.abgeben(farmId, id)) end
+    return false
+end
+
+-- ------------------------------------------------------------------ Monatswechsel
+
+local function pruefeEnde(farmId, z)
+    if z.kid == "T04" or BR.amMonatsende(z) then
+        local ok = true
+        for _, t in ipairs(z.teile) do
+            if t.art == "gesund" then
+                for _, s in ipairs(staelle(farmId)) do
+                    if s.tiere > 0 and s.gesund < W.gesundZiel then ok = false end
+                end
+                t.stand = ok and 1 or 0
+            elseif t.art == "trog" then
+                if (t.stand or 0) < t.ziel then ok = false end
+                if not t.darfLeer then
+                    for _, s in ipairs(staelle(farmId)) do
+                        if s.tiere > 0 and futter(s) <= 0 then ok = false end
+                    end
+                end
+            elseif (t.stand or 0) < t.ziel then ok = false end
+        end
+        if ok then z.fertig = true end
+    end
+end
+
+-- Geld oder Chronik fuer einen erfuellten Zettel. true = abgeschlossen
+local function abschliessen(farmId, st, z, monat)
+    if z.bezahlt then return true end
+    local euro = z.ohneGeld and 0 or z.wert
+    if z.zuschuss and not z.ohneGeld then
+        local netto = BR.tierNetto(st, z)
+        if netto < z.teile[1].ziel then
+            post(farmId, "info", "hw_brett_msg_tiereweg", BR.titel(z))
+            return true
+        end
+        euro = math.floor(math.min(z.wert, W.zuschussAnteil * netto) + 0.5)
+    end
+    z.bezahlt = true      -- erst merken, dann buchen: auch bei einem Absturz dazwischen nie doppelt
+    if euro > 0 then
+        local gebucht = HW.money.book(farmId, euro, "brett_dank")
+        if gebucht == nil or gebucht == 0 then
+            z.bezahlt = nil
+            return false
+        end
+        st.zahlungen[monat] = (st.zahlungen[monat] or 0) + euro
+        post(farmId, "quittung", "hw_brett_msg_danke", BR.absender(z), { geld = euro })
+    else
+        post(farmId, "quittung", "hw_brett_msg_chronik", BR.absender(z))
+    end
+    table.insert(st.chronik, 1, { monat = monat, kid = z.kid, wert = euro, wer = z.wer, name = z.name })
+    while #st.chronik > W.chronikHoechstens do table.remove(st.chronik) end
+    return true
+end
+
+function BR.monatHof(farmId)
+    local st = BR.hof(farmId)
+    local monat = HW.month()
+    local bleibt = {}
+    BR.messenHof(farmId)
+    for _, z in ipairs(st.zettel) do
+        local behalten = true
+        if z.an and not z.gescheitert then
+            if not z.fertig and monat > z.angenommenIm then pruefeEnde(farmId, z) end
+            if z.fertig then
+                if not (z.zuschuss and z.zahltAb ~= nil and monat < z.zahltAb) then
+                    behalten = not abschliessen(farmId, st, z, monat)
+                end
+            elseif monat > (z.bis or z.monat) then
+                behalten = false
+                post(farmId, "info", "hw_brett_msg_abgehaengt", BR.absender(z))
+            end
+        elseif z.gescheitert then
+            if monat > z.angenommenIm then
+                behalten = false
+                post(farmId, "info", "hw_brett_msg_abgehaengt", BR.absender(z))
+            end
+        elseif monat > z.monat then
+            behalten = false      -- nicht angenommen: verschwindet still
+        end
+        if behalten then bleibt[#bleibt + 1] = z end
+    end
+    st.zettel = bleibt
+    for m in pairs(st.zahlungen) do if m <= monat - 12 then st.zahlungen[m] = nil end end
+    for m in pairs(st.tiere) do if m < monat - 12 then st.tiere[m] = nil end end
+end
+
+-- S: Monatslauf und Aufhaengen nachholen. Darf beliebig oft aufgerufen werden.
+function BR.pruefen()
+    if not BR.laeuft() then return end
+    local monat = HW.month()
+    if monat <= 0 then return end
+    for _, farmId in ipairs(BR.hoefe()) do
+        local st = BR.hof(farmId)
+        if st.monat ~= nil and monat > st.monat then
+            st.monat = monat
+            BR.monatHof(farmId)
+            BR.haengen(farmId)
+            BR.melde(farmId)
+        else
+            st.monat = monat
+            BR.haengen(farmId)
+        end
+    end
+end
+
+-- wer ist gerade da?
+function BR.anwesende()
+    local out = {}
+    for _, p in pairs(g_currentMission.connectionsToPlayer or {}) do
+        if p.farmId ~= nil then out[p.farmId] = true end
+    end
+    if g_dedicatedServer == nil and g_currentMission.getFarmId ~= nil then
+        local id = g_currentMission:getFarmId()
+        if id ~= nil then out[id] = true end
+    end
+    return out
+end
+
+local function anwesenheit()
+    for farmId in pairs(BR.anwesende()) do
+        if HW.vehicles.isRealFarm(farmId) then BR.hof(farmId).anwesend = HW.month() end
+    end
+end
+
+function BR.tick()
+    if not BR.laeuft() then return end
+    anwesenheit()
+    BR.pruefen()
+    for _, farmId in ipairs(BR.hoefe()) do
+        BR.messenHof(farmId)
+        if BR.schmutzig[farmId] then BR.melde(farmId) end
+    end
+end
+
+function BR.update(dt)
+    if not BR.gestartet or not HW.isServer() then return end
+    BR.uhr = (BR.uhr or 0) + dt
+    if BR.sofort or BR.uhr >= W.takt then
+        BR.uhr, BR.sofort = 0, false
+        local ok, err = pcall(BR.tick)
+        if not ok then HW.warnOnce("brett:tick", "Dorfbrett: " .. tostring(err)) end
+    end
+end
+
+-- Abgleich: einmal je Minute, dazu sofort nach Klicks und Meilensteinen
+function BR.minute()
+    if not BR.gestartet then return end
+    for _, farmId in ipairs(BR.hoefe()) do BR.melde(farmId) end
+end
+
+-- eigenes Abo: der Lauf selbst passiert im naechsten Takt, nachdem alle anderen ihren Wechsel hatten
+function BR.onPeriodChanged()
+    BR.sofort = true
+end
+
+-- ------------------------------------------------------------------ Haken
+
+
+function BR.haken()
+    if BR.gehakt or HW.hooks == nil then return end
+    BR.gehakt = true
+    if SellingStation ~= nil and SellingStation.sellFillType ~= nil then
+        HW.hooks.wrap(SellingStation, "sellFillType", "brett", function(orig, station, farmId, liters, fillTypeIndex, ...)
+            local auftrag = false
+            pcall(function()
+                local fn = g_currentMission.hofBuchLiefert
+                if fn ~= nil then auftrag = fn(farmId, fillTypeIndex, station) == true end
+            end)
+            local r1, r2, r3 = orig(station, farmId, liters, fillTypeIndex, ...)
+            pcall(function()
+                BR.verkauft(farmId, BR.stationId(station), BR.warenName(fillTypeIndex), liters, auftrag)
+            end)
+            return r1, r2, r3
+        end, { label = "SellingStation.sellFillType (Dorfbrett)", lean = true })
+    end
+    if Farm ~= nil and Farm.changeBalance ~= nil and MoneyType ~= nil then
+        HW.hooks.wrap(Farm, "changeBalance", "brett", function(orig, farm, amount, moneyType, ...)
+            local r1, r2 = orig(farm, amount, moneyType, ...)
+            pcall(function()
+                if moneyType ~= nil and (moneyType == MoneyType.NEW_ANIMALS_COST or moneyType == MoneyType.SOLD_ANIMALS) then
+                    BR.tierGeld(farm.farmId, -amount)
+                end
+            end)
+            return r1, r2
+        end, { label = "Farm.changeBalance (Dorfbrett)", lean = true })
+    end
+    if FarmManager ~= nil and FarmManager.updateFarmStats ~= nil then
+        HW.hooks.wrap(FarmManager, "updateFarmStats", "brett", function(orig, self, farmId, name, value, ...)
+            local r1 = orig(self, farmId, name, value, ...)
+            pcall(function()
+                if type(name) == "string" and string.sub(name, 1, 5) == "breed" and (value or 0) > 0 then
+                    BR.geboren(farmId, value)
+                end
+            end)
+            return r1
+        end, { label = "FarmManager.updateFarmStats (Dorfbrett)", lean = true })
+    end
+    -- M5 (vermutet): Ausstoss = Zuwachs im Lager des Betriebs waehrend updateProduction. Der Rumpf der
+    -- Spielfunktion liegt nicht im Quelltext vor. Rueckfall: Lagerbestand (siehe messenHof).
+    if ProductionPoint ~= nil and ProductionPoint.updateProduction ~= nil then
+        HW.hooks.wrap(ProductionPoint, "updateProduction", "brett", function(orig, pp, ...)
+            local vorher = nil
+            pcall(function()
+                if pp.storage == nil then return end
+                vorher = {}
+                for _, line in ipairs(pp.activeProductions or {}) do
+                    for _, o in ipairs(line.outputs or {}) do vorher[o.type] = pp.storage:getFillLevel(o.type) or 0 end
+                end
+            end)
+            local r1 = orig(pp, ...)
+            if vorher ~= nil then
+                pcall(function()
+                    local farmId = pp.getOwnerFarmId ~= nil and pp:getOwnerFarmId() or pp.ownerFarmId
+                    for index, l in pairs(vorher) do
+                        local mehr = (pp.storage:getFillLevel(index) or 0) - l
+                        if mehr > 0 then BR.hergestellt(farmId, BR.warenName(index), mehr) end
+                    end
+                end)
+            end
+            return r1
+        end, { label = "ProductionPoint.updateProduction (Dorfbrett)", lean = true })
+    end
+    if HW.vehicles.onZukauf ~= nil then
+        HW.vehicles.onZukauf(function(farmId, preis, liste)
+            pcall(function()
+                for _, v in ipairs(liste or {}) do
+                    if v.spec_fillUnit ~= nil then
+                        for _, u in pairs(v.spec_fillUnit.fillUnits or {}) do
+                            BR.zugekauft(farmId, BR.warenName(u.fillType), u.fillLevel)
+                        end
+                    end
+                end
+            end)
+        end)
+    end
+end
+
+function BR.onStart()
+    BR.letzte, BR.troege, BR.schmutzig = {}, {}, {}
+    BR.gestartet = true
+    BR.anbieten()
+    if not HW.isServer() then return end
+    BR.haken()
+    if g_messageCenter ~= nil and MessageType ~= nil and MessageType.PERIOD_CHANGED ~= nil then
+        g_messageCenter:subscribe(MessageType.PERIOD_CHANGED, BR.onPeriodChanged, BR)
+    end
+    BR.sofort = true
+end
+
+BR.letzte, BR.troege, BR.schmutzig = {}, {}, {}
+
+-- ------------------------------------------------------------------ Speichern
+
+function BR.save(xml, key)
+    setXMLString(xml, key .. "#daten", HW.codec.encode(BR.s))
+end
+
+-- ein kaputter Abschnitt darf den Spielstand nicht sperren: dann faengt das Brett neu an
+function BR.load(xml, key)
+    local ok, data = pcall(function() return HW.codec.decode(getXMLString(xml, key .. "#daten")) end)
+    if ok and type(data) == "table" and type(data.farms) == "table" then
+        BR.s = data
+    else
+        HW.log("brett", "Abschnitt brett nicht lesbar, das Dorfbrett faengt neu an")
+        BR.s = { farms = {} }
+    end
+end

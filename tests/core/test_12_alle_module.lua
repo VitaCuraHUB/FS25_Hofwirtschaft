@@ -10,7 +10,7 @@ end
 
 if run({}) then
     local ids = table.concat(HW.moduleOrder, ",")
-    T.eq(ids, "rl,pg,amt,bank,btr,probe", "alle fuenf Module und das Probe-Modul angemeldet: " .. ids)
+    T.eq(ids, "rl,pg,amt,bank,btr,brett,probe", "alle sechs Module und das Probe-Modul angemeldet: " .. ids)
     for _, id in ipairs(HW.moduleOrder) do T.eq(HW.moduleStatus[id], "an", "Modul an: " .. id) end
     local conn = Stub.newConnection(1, true)
     Stub.join(conn)

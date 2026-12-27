@@ -63,7 +63,7 @@ sources = re.findall(r'<sourceFile filename="([^"]+)"', mod_desc)
 MOD_PARTS = re.search(r"<version>([0-9.]+)</version>", mod_desc).group(1).split(".")
 g.MOD_VERSION = re.search(r"<version>([0-9.]+)</version>", mod_desc).group(1)
 
-MODUL_ORDNER = {"richtlinien": "rl", "programme": "pg", "amt": "amt", "bank": "bank", "betrieb": "btr"}
+MODUL_ORDNER = {"richtlinien": "rl", "programme": "pg", "amt": "amt", "bank": "bank", "betrieb": "btr", "brett": "brett"}
 current_dir = ["core"]
 
 def reload_mod(opts=None):

@@ -204,6 +204,7 @@ function B.onRegister(ctx)
     B.wunsch.register()     -- nach B.finanz.register: haengt seinen Knopf an den Anbieter des Ladens
     B.ziel.register()
     HW.facts.register(B.ID, "mahnstufe", function(farmId) return math.min(3, B.hof(farmId).mahn.stufe or 0) end)
+    HW.facts.register(B.ID, "umsatz12", function(farmId) return HWBankBonitaet.umsatz(B.hof(farmId).einnahmen or {}, HW.month()) end)
     HW.facts.register(B.ID, "kreditsperre", function(farmId) return B.akte.sperre(B.hof(farmId)) end)
     -- Kreditrahmen fuer den Eigenanteil der Bau-Zuschuesse (Amt): was der Hof bei unserer Bank noch als Hofkredit
     -- bekaeme (aus der tragbaren Monatsrate). nil = es zaehlt BankCredits Rahmen. Bleibt auf dem Server.

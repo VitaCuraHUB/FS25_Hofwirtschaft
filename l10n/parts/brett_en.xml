@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<l10n>
+    <texts>
+        <text name="hw_brett_fin" text="Village board"/>
+        <text name="hw_brett_g" text="Village board"/>
+        <text name="hw_brett_titel" text="Village board – if you feel like it"/>
+        <text name="hw_brett_titel_chronik" text="Farm chronicle from the village board"/>
+        <text name="hw_brett_erklaerung" text="Every month there are three notes on the village board. You can take two of them. If you help, you get a thank-you. If you do not, you lose nothing."/>
+        <text name="hw_brett_leer" text="There will be something on the village board once you have a field, a barn or a workshop."/>
+        <text name="hw_brett_kopf" text="In the village: %s · Next month: %s"/>
+        <text name="hw_brett_thema_1" text="Workshop and woods"/>
+        <text name="hw_brett_thema_2" text="Candlemas"/>
+        <text name="hw_brett_thema_3" text="Out into the fields"/>
+        <text name="hw_brett_thema_4" text="Out to pasture"/>
+        <text name="hw_brett_thema_5" text="Maypole and first cut"/>
+        <text name="hw_brett_thema_6" text="Hay and midsummer fire"/>
+        <text name="hw_brett_thema_7" text="Harvest begins"/>
+        <text name="hw_brett_thema_8" text="Stubble and stores"/>
+        <text name="hw_brett_thema_9" text="Autumn show"/>
+        <text name="hw_brett_thema_10" text="Harvest festival"/>
+        <text name="hw_brett_thema_11" text="Ready for winter"/>
+        <text name="hw_brett_thema_12" text="Advent"/>
+        <text name="hw_brett_besonders" text="Special: %s"/>
+        <text name="hw_brett_wer_schreiner" text="The joiner"/>
+        <text name="hw_brett_wer_lagerhaus" text="The grain store"/>
+        <text name="hw_brett_wer_werkstatt" text="The workshop"/>
+        <text name="hw_brett_wer_spinnerin" text="The spinner"/>
+        <text name="hw_brett_wer_baeckerin" text="The baker"/>
+        <text name="hw_brett_wer_nachbar" text="The neighbour"/>
+        <text name="hw_brett_wer_tieraerztin" text="The vet"/>
+        <text name="hw_brett_wer_amt" text="The office"/>
+        <text name="hw_brett_wer_dorfladen" text="The village shop"/>
+        <text name="hw_brett_wer_wirt" text="The innkeeper"/>
+        <text name="hw_brett_wer_gemeinde" text="The parish"/>
+        <text name="hw_brett_F01_t" text="Boards for the village"/>
+        <text name="hw_brett_F01_s" text="I am running out of wood. Do you have some from your sawmill?"/>
+        <text name="hw_brett_F02_t" text="A load for the grain store"/>
+        <text name="hw_brett_F02_s" text="The miller is waiting. One load from your field would do."/>
+        <text name="hw_brett_F03_t" text="Machines ready for winter"/>
+        <text name="hw_brett_F03_s" text="Full tank and in good repair into the shed."/>
+        <text name="hw_brett_F04_t" text="Workshop month"/>
+        <text name="hw_brett_F04_s" text="What you fix now will not break down in May."/>
+        <text name="hw_brett_T01_t" text="Wool for the spinner"/>
+        <text name="hw_brett_T01_s" text="I would love to have the first wool of the year from you."/>
+        <text name="hw_brett_T02_t" text="Fresh from the barn for the baker"/>
+        <text name="hw_brett_T02_s" text="For my cake I only take yours."/>
+        <text name="hw_brett_T03_t" text="No empty trough"/>
+        <text name="hw_brett_T03_s" text="Not empty a single time all month. Can you do that?"/>
+        <text name="hw_brett_T04_t" text="Back on their feet"/>
+        <text name="hw_brett_T04_s" text="I do not like the look of the herd. Feed them up."/>
+        <text name="hw_brett_T05_t" text="The herd grows"/>
+        <text name="hw_brett_T05_s" text="Whoever adds animals now gets a grant."/>
+        <text name="hw_brett_T06_t" text="From your workshop"/>
+        <text name="hw_brett_T06_s" text="Things you made yourselves sell best."/>
+        <text name="hw_brett_T07_t" text="Helping the young ones"/>
+        <text name="hw_brett_T07_s" text="Young animals need full troughs now."/>
+        <text name="hw_brett_Z01_t" text="The farm basket"/>
+        <text name="hw_brett_Z01_s" text="Three things from your farm for the shelf."/>
+        <text name="hw_brett_Z02_t" text="The big table"/>
+        <text name="hw_brett_Z02_s" text="Something from the field and the barn makes a meal."/>
+        <text name="hw_brett_Z03_t" text="Something new from the farm"/>
+        <text name="hw_brett_Z03_s" text="Do you not have something different for once?"/>
+        <text name="hw_brett_BF1_t" text="Timber for the new building"/>
+        <text name="hw_brett_BF1_s" text="We are building. We need a lot of wood from you."/>
+        <text name="hw_brett_BF2_t" text="The big load"/>
+        <text name="hw_brett_BF2_s" text="The store is empty. This time it can be really a lot."/>
+        <text name="hw_brett_BF3_t" text="Everything through the workshop"/>
+        <text name="hw_brett_BF3_s" text="Get the whole farm in shape: repair, paint, refuel."/>
+        <text name="hw_brett_BT1_t" text="Wool for the costume shop"/>
+        <text name="hw_brett_BT1_s" text="Wool and something woven, both from you."/>
+        <text name="hw_brett_BT2_t" text="Emergency stores"/>
+        <text name="hw_brett_BT2_s" text="Winter may be long. Fill up all the troughs well."/>
+        <text name="hw_brett_BT3_t" text="The big feast"/>
+        <text name="hw_brett_BT3_s" text="For the feast I need a lot from your barn."/>
+        <text name="hw_brett_BZ1_t" text="Big shopping for the village fair"/>
+        <text name="hw_brett_BZ1_s" text="Four things from your farm, at two places."/>
+        <text name="hw_brett_BZ2_t" text="The festival dinner"/>
+        <text name="hw_brett_BZ2_s" text="From field and barn, and this time for everyone."/>
+        <text name="hw_brett_s_liefer" text="%s of %s l %s to %s"/>
+        <text name="hw_brett_s_herstellen" text="%s of %s l %s made"/>
+        <text name="hw_brett_s_kauf" text="Animals bought for %s of %s"/>
+        <text name="hw_brett_s_gesund" text="All herds healthy enough at month end (80 %%)"/>
+        <text name="hw_brett_s_tank" text="%s of %s l refuelled"/>
+        <text name="hw_brett_s_rep" text="%s of %s machines repaired (from 10 %% damage)"/>
+        <text name="hw_brett_s_lack" text="%s of %s machines repainted"/>
+        <text name="hw_brett_s_trog" text="%s of %s l feed topped up"/>
+        <text name="hw_brett_s_jung" text="%s of %s young animals"/>
+        <text name="hw_brett_dank_chronik" text="An entry in your farm chronicle. The village fund is empty for this year."/>
+        <text name="hw_brett_dank_zuschuss" text="Up to %s back. The office pays a quarter if the animals are still there in two months."/>
+        <text name="hw_brett_wo_hof" text="On your farm"/>
+        <text name="hw_brett_ehre" text="For honour"/>
+        <text name="hw_brett_f_wartet" text="Bought. The office pays if the animals are still there."/>
+        <text name="hw_brett_f_fertig" text="Done. The thank-you comes tomorrow morning."/>
+        <text name="hw_brett_f_leer" text="A trough was empty. That was it this time. It costs nothing."/>
+        <text name="hw_brett_f_macht" text="%s is on it: %s"/>
+        <text name="hw_brett_f_voll" text="You have taken enough notes for this month."/>
+        <text name="hw_brett_f_bes" text="Comes on top of the others."/>
+        <text name="hw_brett_f_frei" text="You can still take %s."/>
+        <text name="hw_brett_btn_mach" text="I will do it"/>
+        <text name="hw_brett_btn_nicht" text="Rather not"/>
+        <text name="hw_brett_l_was" text="What"/>
+        <text name="hw_brett_l_stand" text="Progress"/>
+        <text name="hw_brett_l_bis" text="Until"/>
+        <text name="hw_brett_l_dank" text="Thank-you"/>
+        <text name="hw_brett_l_sonst" text="If not"/>
+        <text name="hw_brett_l_zaehlt" text="Counts"/>
+        <text name="hw_brett_l_wo" text="Where"/>
+        <text name="hw_brett_was" text="%s: “%s”"/>
+        <text name="hw_brett_bis" text="End of %s"/>
+        <text name="hw_brett_sonst" text="Then not. Nothing happens."/>
+        <text name="hw_brett_zaehlt" text="From “I will do it”. What you did before does not count. Does not count for your starter package."/>
+        <text name="hw_brett_schlaf" text="The note “%s” is only up until tomorrow: %s"/>
+        <text name="hw_brett_msg_neu" text="New notes on the village board. In the village: %s."/>
+        <text name="hw_brett_msg_halb" text="Note “%s”: halfway there."/>
+        <text name="hw_brett_msg_fertig" text="“%s” done. The thank-you comes tomorrow morning."/>
+        <text name="hw_brett_msg_gekauft" text="“%s”: bought. The office pays if the animals are still there."/>
+        <text name="hw_brett_msg_tiereweg" text="“%s”: the animals are gone. No grant this time."/>
+        <text name="hw_brett_msg_danke" text="%s says thank you: %s."/>
+        <text name="hw_brett_msg_chronik" text="%s says thank you. It is now in your farm chronicle."/>
+        <text name="hw_brett_msg_abgehaengt" text="%s took the note down. No problem."/>
+        <text name="hw_brett_msg_leer" text="“%s”: a trough was empty. It costs nothing."/>
+    </texts>
+</l10n>

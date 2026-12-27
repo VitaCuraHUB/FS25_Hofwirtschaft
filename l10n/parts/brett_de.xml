@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<l10n>
+    <texts>
+        <text name="hw_brett_fin" text="Dorfbrett"/>
+        <text name="hw_brett_g" text="Dorfbrett"/>
+        <text name="hw_brett_titel" text="Dorfbrett – wenn ihr Lust habt"/>
+        <text name="hw_brett_titel_chronik" text="Hofchronik vom Dorfbrett"/>
+        <text name="hw_brett_erklaerung" text="Am Dorfbrett hängen jeden Monat drei Zettel. Zwei davon könnt ihr annehmen. Wer hilft, bekommt ein Dankeschön. Wer nicht hilft, verliert nichts."/>
+        <text name="hw_brett_leer" text="Am Dorfbrett hängt etwas für euch, sobald ihr ein Feld, einen Stall oder einen Betrieb habt."/>
+        <text name="hw_brett_kopf" text="Im Dorf: %s · Nächsten Monat: %s"/>
+        <text name="hw_brett_thema_1" text="Werkstatt und Wald"/>
+        <text name="hw_brett_thema_2" text="Lichtmess"/>
+        <text name="hw_brett_thema_3" text="Raus aufs Feld"/>
+        <text name="hw_brett_thema_4" text="Auf die Weide"/>
+        <text name="hw_brett_thema_5" text="Maibaum und erste Mahd"/>
+        <text name="hw_brett_thema_6" text="Heu und Johannifeuer"/>
+        <text name="hw_brett_thema_7" text="Die Ernte beginnt"/>
+        <text name="hw_brett_thema_8" text="Stoppel und Vorrat"/>
+        <text name="hw_brett_thema_9" text="Herbstschau"/>
+        <text name="hw_brett_thema_10" text="Erntedank"/>
+        <text name="hw_brett_thema_11" text="Winterfest"/>
+        <text name="hw_brett_thema_12" text="Advent"/>
+        <text name="hw_brett_besonders" text="Besonders: %s"/>
+        <text name="hw_brett_wer_schreiner" text="Der Schreiner"/>
+        <text name="hw_brett_wer_lagerhaus" text="Das Lagerhaus"/>
+        <text name="hw_brett_wer_werkstatt" text="Die Werkstatt"/>
+        <text name="hw_brett_wer_spinnerin" text="Die Spinnerin"/>
+        <text name="hw_brett_wer_baeckerin" text="Die Bäckerin"/>
+        <text name="hw_brett_wer_nachbar" text="Die Nachbarin"/>
+        <text name="hw_brett_wer_tieraerztin" text="Die Tierärztin"/>
+        <text name="hw_brett_wer_amt" text="Das Amt"/>
+        <text name="hw_brett_wer_dorfladen" text="Der Dorfladen"/>
+        <text name="hw_brett_wer_wirt" text="Der Wirt"/>
+        <text name="hw_brett_wer_gemeinde" text="Die Gemeinde"/>
+        <text name="hw_brett_F01_t" text="Bretter fürs Dorf"/>
+        <text name="hw_brett_F01_s" text="Mir geht das Holz aus. Habt ihr was aus eurem Sägewerk?"/>
+        <text name="hw_brett_F02_t" text="Eine Fuhre fürs Lagerhaus"/>
+        <text name="hw_brett_F02_s" text="Der Müller wartet. Eine Fuhre von eurem Feld würde reichen."/>
+        <text name="hw_brett_F03_t" text="Maschinen winterfest"/>
+        <text name="hw_brett_F03_s" text="Voll getankt und heil in die Halle."/>
+        <text name="hw_brett_F04_t" text="Werkstattmonat"/>
+        <text name="hw_brett_F04_s" text="Was jetzt heil ist, fällt im Mai nicht aus."/>
+        <text name="hw_brett_T01_t" text="Wolle für die Spinnerin"/>
+        <text name="hw_brett_T01_s" text="Die erste Wolle des Jahres hätte ich gern von euch."/>
+        <text name="hw_brett_T02_t" text="Frisches vom Stall für die Bäckerin"/>
+        <text name="hw_brett_T02_s" text="Für den Kuchen nehme ich nur eure Sachen."/>
+        <text name="hw_brett_T03_t" text="Kein leerer Trog"/>
+        <text name="hw_brett_T03_s" text="Den ganzen Monat nicht einmal leer. Schafft ihr das?"/>
+        <text name="hw_brett_T04_t" text="Wieder auf die Beine"/>
+        <text name="hw_brett_T04_s" text="Die Herde gefällt mir nicht. Füttert sie hoch."/>
+        <text name="hw_brett_T05_t" text="Die Herde wächst"/>
+        <text name="hw_brett_T05_s" text="Wer jetzt aufstockt, bekommt einen Zuschuss."/>
+        <text name="hw_brett_T06_t" text="Aus eurer Werkstube"/>
+        <text name="hw_brett_T06_s" text="Was ihr selbst gemacht habt, verkauft sich am besten."/>
+        <text name="hw_brett_T07_t" text="Die Kleinen kommen durch"/>
+        <text name="hw_brett_T07_s" text="Jungtiere brauchen jetzt volle Tröge."/>
+        <text name="hw_brett_Z01_t" text="Der Hofkorb"/>
+        <text name="hw_brett_Z01_s" text="Drei Sachen von eurem Hof ins Regal."/>
+        <text name="hw_brett_Z02_t" text="Der große Tisch"/>
+        <text name="hw_brett_Z02_s" text="Vom Feld und aus dem Stall, dann wird es ein Essen."/>
+        <text name="hw_brett_Z03_t" text="Etwas Neues vom Hof"/>
+        <text name="hw_brett_Z03_s" text="Habt ihr nicht mal was anderes?"/>
+        <text name="hw_brett_BF1_t" text="Holz für den Neubau"/>
+        <text name="hw_brett_BF1_s" text="Wir bauen. Dafür brauchen wir richtig viel Holz von euch."/>
+        <text name="hw_brett_BF2_t" text="Die große Fuhre"/>
+        <text name="hw_brett_BF2_s" text="Das Lager ist leer. Diesmal darf es richtig viel sein."/>
+        <text name="hw_brett_BF3_t" text="Alles durch die Werkstatt"/>
+        <text name="hw_brett_BF3_s" text="Einmal den ganzen Hof herrichten: reparieren, lackieren, tanken."/>
+        <text name="hw_brett_BT1_t" text="Wolle fürs Trachtenhaus"/>
+        <text name="hw_brett_BT1_s" text="Wolle und etwas Gewebtes, beides von euch."/>
+        <text name="hw_brett_BT2_t" text="Notvorrat"/>
+        <text name="hw_brett_BT2_s" text="Der Winter kann lang werden. Füllt alle Tröge richtig auf."/>
+        <text name="hw_brett_BT3_t" text="Das große Fest"/>
+        <text name="hw_brett_BT3_s" text="Zum Fest brauche ich viel aus eurem Stall."/>
+        <text name="hw_brett_BZ1_t" text="Großeinkauf fürs Dorffest"/>
+        <text name="hw_brett_BZ1_s" text="Vier Sachen von eurem Hof, an zwei Stellen."/>
+        <text name="hw_brett_BZ2_t" text="Das Festessen"/>
+        <text name="hw_brett_BZ2_s" text="Vom Feld und aus dem Stall, und diesmal für alle."/>
+        <text name="hw_brett_s_liefer" text="%s von %s l %s an %s"/>
+        <text name="hw_brett_s_herstellen" text="%s von %s l %s hergestellt"/>
+        <text name="hw_brett_s_kauf" text="Tiere für %s von %s gekauft"/>
+        <text name="hw_brett_s_gesund" text="Alle Herden am Monatsende gesund genug (80 %%)"/>
+        <text name="hw_brett_s_tank" text="%s von %s l getankt"/>
+        <text name="hw_brett_s_rep" text="%s von %s Maschinen repariert (ab 10 %% Schaden)"/>
+        <text name="hw_brett_s_lack" text="%s von %s Maschinen neu lackiert"/>
+        <text name="hw_brett_s_trog" text="%s von %s l Futter nachgefüllt"/>
+        <text name="hw_brett_s_jung" text="%s von %s Jungtieren"/>
+        <text name="hw_brett_dank_chronik" text="Ein Eintrag in eurer Hofchronik. Die Dorfkasse ist für dieses Jahr leer."/>
+        <text name="hw_brett_dank_zuschuss" text="Bis zu %s zurück. Das Amt zahlt ein Viertel, wenn die Tiere in zwei Monaten noch da sind."/>
+        <text name="hw_brett_wo_hof" text="Auf eurem Hof"/>
+        <text name="hw_brett_ehre" text="Ehrensache"/>
+        <text name="hw_brett_f_wartet" text="Gekauft. Das Amt zahlt, wenn die Tiere noch da sind."/>
+        <text name="hw_brett_f_fertig" text="Geschafft. Das Dankeschön kommt morgen früh."/>
+        <text name="hw_brett_f_leer" text="Ein Trog war leer. Das war es diesmal. Es kostet nichts."/>
+        <text name="hw_brett_f_macht" text="%s macht das: %s"/>
+        <text name="hw_brett_f_voll" text="Diesen Monat habt ihr schon genug angenommen."/>
+        <text name="hw_brett_f_bes" text="Geht zusätzlich zu den anderen."/>
+        <text name="hw_brett_f_frei" text="Ihr könnt noch %s annehmen."/>
+        <text name="hw_brett_btn_mach" text="Mach ich"/>
+        <text name="hw_brett_btn_nicht" text="Doch nicht"/>
+        <text name="hw_brett_l_was" text="Was"/>
+        <text name="hw_brett_l_stand" text="Stand"/>
+        <text name="hw_brett_l_bis" text="Bis"/>
+        <text name="hw_brett_l_dank" text="Dankeschön"/>
+        <text name="hw_brett_l_sonst" text="Wenn nicht"/>
+        <text name="hw_brett_l_zaehlt" text="Zählt"/>
+        <text name="hw_brett_l_wo" text="Wo"/>
+        <text name="hw_brett_was" text="%s: „%s“"/>
+        <text name="hw_brett_bis" text="Ende %s"/>
+        <text name="hw_brett_sonst" text="Dann nicht. Es passiert nichts."/>
+        <text name="hw_brett_zaehlt" text="Ab „Mach ich“. Was ihr vorher gemacht habt, zählt nicht. Zählt nicht für euer Startpaket."/>
+        <text name="hw_brett_schlaf" text="Der Zettel „%s“ hängt nur noch bis morgen: %s"/>
+        <text name="hw_brett_msg_neu" text="Am Dorfbrett hängen neue Zettel. Im Dorf: %s."/>
+        <text name="hw_brett_msg_halb" text="Zettel „%s“: Die Hälfte ist geschafft."/>
+        <text name="hw_brett_msg_fertig" text="„%s“ geschafft. Das Dankeschön kommt morgen früh."/>
+        <text name="hw_brett_msg_gekauft" text="„%s“: gekauft. Das Amt zahlt, wenn die Tiere noch da sind."/>
+        <text name="hw_brett_msg_tiereweg" text="„%s“: Die Tiere sind nicht mehr da. Diesmal gibt es keinen Zuschuss."/>
+        <text name="hw_brett_msg_danke" text="%s sagt Danke: %s."/>
+        <text name="hw_brett_msg_chronik" text="%s sagt Danke. Das steht jetzt in eurer Hofchronik."/>
+        <text name="hw_brett_msg_abgehaengt" text="%s hat den Zettel abgehängt. Kein Problem."/>
+        <text name="hw_brett_msg_leer" text="„%s“: Ein Trog war leer. Das kostet nichts."/>
+    </texts>
+</l10n>

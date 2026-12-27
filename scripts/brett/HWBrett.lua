@@ -1,0 +1,82 @@
+-- FS25_Hofwirtschaft - Dorfbrett (Modul 6), Kuerzel "brett".
+-- Drei Zettel im Monat (Feld, Tiere, Beide), in manchen Monaten ein besonderer. Eigener Motor: eigenes Abo auf den
+-- Monatswechsel, eigene Zaehler. Kein Red Tape noetig.
+--   BRKatalog.lua  Werte je Zettel, Voraussetzungen, Auswahl (nur Server)
+--   BRHof.lua      was der Hof hat (nur Server, liest das Spiel)
+--   BRMotor.lua    Monatslauf, Annehmen, Zaehlen, Zahlen, Speichern (nur Server)
+--   BRAnzeige.lua  Liste "Heute", Hofchronik, Abgleich zum Spieler-PC
+-- Nur ASCII. Alles im Spiel UNGETESTET.
+
+HW.brett = {
+    ID = "brett",
+    s = { farms = {}, lauf = nil },     -- S: Spielstand (Abschnitt hofwirtschaft.brett)
+    client = {},                        -- C: farmId -> Sicht vom Server
+}
+
+local BR = HW.brett
+
+-- ALLE Zahlen stehen hier. Wer eine Vorgabe aendert, aendert nur diese Tabelle.
+BR.WERTE = {
+    -- Zettel und Fristen
+    plaetze = 2,                -- normale Zettel je Monat, die der Hof annehmen kann
+    plaetzeBremse = 1,          -- ab dem Bremsanteil des Jahresdeckels
+    offenHoechstens = 3,        -- angenommene normale Zettel gleichzeitig
+    pauseMonate = 6,            -- dieselbe Zettelart fruehestens wieder nach
+    -- Dankeschoen
+    jeMinute = 150, wertMin = 1500, wertMax = 3000, rundung = 100,
+    faktorBasis = 120000, faktorMin = 1.0, faktorMax = 2.5,
+    -- Jahresdeckel (gleitend 12 Monate)
+    deckelAnteil = 0.40, deckelMin = 20000, deckelMax = 100000, bremse = 0.70,
+    -- Liefermengen: Warenwert in Euro je 10 bis 15 Minuten
+    warenwert = 4000, warenwertKorb = 1000, warenMin = 100,
+    -- Zuschuss (Tiere)
+    zuschussAnteil = 0.25, zuschussMax = 3000, zuschussKaufMin = 6000, haltenMonate = 2, verkaufZurueck = 3,
+    tierPreisSchaetzung = 1000,     -- freie Plaetze: Mindestkauf / Schaetzpreis (Annahme)
+    -- Werkstatt
+    schadenAb = 0.10, tankLiter = 300,
+    -- Trog
+    trogMin = 2000, trogAnteil = 0.5, gesundUnter = 60, gesundZiel = 80, jungtiere = 3,
+    herstellenNeu = 500,
+    -- besonderer Zettel
+    besonders = true,           -- Schalter
+    besChance = 0.25,           -- je Monat, ab zwei Monaten Abstand
+    besAbstandMin = 2, besAbstandMax = 6,
+    besVon = 5000, besBis = 10000, besSchritt = 500, besFaktorMax = 1.5, besJeMinute = 165, besMinutenMin = 30, besMinutenMax = 60,
+    -- Takt (ms)
+    takt = 5000,
+    anwesendMonate = 2,         -- Brett nur, wenn in den letzten Monaten jemand da war
+    chronikHoechstens = 60,
+}
+
+HW.include("brett", "BRKatalog.lua")
+HW.include("brett", "BRHof.lua")
+HW.include("brett", "BRMotor.lua")
+HW.include("brett", "BRAnzeige.lua")
+
+HW.money.registerKind("brett_dank", { eigen = true, stat = "hwDorfbrett", tax = "einnahme", bonitaet = false,
+    textKey = "hw_brett_fin" })
+
+HW.registerModule({
+    id = "brett",
+    bausteine = { "Z1" },
+    saveVersion = 1,
+    reconcile = function() return true end,
+    onRegister = function() BR.register() end,
+    onStart = function() BR.onStart() end,
+    onMinute = function() BR.minute() end,
+    onSave = function(xml, key) BR.save(xml, key) end,
+    onLoad = function(xml, key) BR.load(xml, key) end,
+    onAction = function(farmId, name, args, isAdmin, connection) return BR.aktion(farmId, name, args, connection) end,
+    encodeState = function(farmId) return BR.encode(farmId) end,
+    applyState = function(farmId, text) return BR.apply(farmId, text) end,
+    onFarmDeleted = function(farmId)
+        BR.s.farms[farmId], BR.client[farmId] = nil, nil
+    end,
+    teardown = function()
+        BR.abmelden()
+        BR.gestartet = false
+        BR.s = { farms = {}, lauf = nil }
+    end,
+})
+
+addModEventListener({ update = function(_, dt) BR.update(dt) end })
