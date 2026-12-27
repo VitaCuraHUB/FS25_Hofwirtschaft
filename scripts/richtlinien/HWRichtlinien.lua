@@ -11,6 +11,8 @@ HW.include("rl", "RLStatus.lua")
 HW.include("rl", "RLTexte.lua")
 HW.include("rl", "RLDaten.lua")
 HW.include("rl", "RLRichtlinien.lua")
+HW.include("rl", "RLAmt.lua")           -- Post, Felder-Bruecke, RedTapes Seite
+HW.include("rl", "RLGruppen.lua")       -- Anzeige in sechs Gruppen
 
 local RL = HW.rl
 

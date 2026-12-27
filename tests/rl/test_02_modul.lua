@@ -50,7 +50,7 @@ for _, b in ipairs({ "r2", "r3", "r4", "r6" }) do
 end
 local keys = {}
 for _, k in ipairs(dyn) do keys[k] = true end
-for _, datei in ipairs({ "HWRichtlinien", "RLRechnen", "RLStatus", "RLTexte", "RLDaten", "RLRichtlinien" }) do
+for _, datei in ipairs({ "HWRichtlinien", "RLRechnen", "RLStatus", "RLTexte", "RLDaten", "RLRichtlinien", "RLAmt", "RLGruppen" }) do
     local src = lies(MOD_ROOT .. "scripts/richtlinien/" .. datei .. ".lua")
     for k in string.gmatch(src, "\"(hw_rl_[a-z0-9_]+)\"") do
         if k ~= "hw_rl_" and k ~= "hw_rl_a_" then keys[k] = true end

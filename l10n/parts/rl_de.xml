@@ -165,5 +165,75 @@
         <text name="hw_rl_offen_r4_folge" text="Prüfung beim Monatswechsel"/>
         <text name="hw_rl_offen_r6" text="Maschinen-TÜV: beschädigte Maschinen reparieren"/>
         <text name="hw_rl_offen_r6_folge" text="Prüfung beim Monatswechsel"/>
+        <text name="hw_rl_amt_titel" text="Euer Stand beim Amt"/>
+        <text name="hw_rl_stand_amt_gut" text="Das Amt ist mit euch zufrieden, ihr bekommt die besseren Förderungen."/>
+        <text name="hw_rl_stand_amt_mittel" text="Euer Stand beim Amt ist ordentlich, saubere Monate bringen bessere Förderungen."/>
+        <text name="hw_rl_stand_amt_start" text="Das Amt schaut bei euch noch genau hin, saubere Monate bringen bessere Förderungen."/>
+        <text name="hw_rl_g_stall" text="Stall"/>
+        <text name="hw_rl_g_guelle" text="Gülle und Mist"/>
+        <text name="hw_rl_g_wechsel" text="Fruchtwechsel"/>
+        <text name="hw_rl_g_winter" text="Boden im Winter"/>
+        <text name="hw_rl_g_tuev" text="Maschinen-TÜV"/>
+        <text name="hw_rl_g_wald" text="Wald"/>
+        <text name="hw_rl_t_1" text="Fruchtwechsel"/>
+        <text name="hw_rl_t_2" text="Abstand zum Wasser"/>
+        <text name="hw_rl_t_3" text="Einstreu"/>
+        <text name="hw_rl_t_4" text="Güllelager"/>
+        <text name="hw_rl_t_5" text="Futter"/>
+        <text name="hw_rl_t_6" text="Platz im Stall"/>
+        <text name="hw_rl_t_7" text="Zustand der Tiere"/>
+        <text name="hw_rl_t_8" text="Mist auf dem Hof"/>
+        <text name="hw_rl_t_9" text="Gülle-Sperrzeit im Winter"/>
+        <text name="hw_rl_t_10" text="Bäume nachpflanzen"/>
+        <text name="hw_rl_t_11" text="Düngeobergrenze"/>
+        <text name="hw_rl_t_12" text="Mehrere Früchte"/>
+        <text name="hw_rl_t_13" text="Bodenbedeckung"/>
+        <text name="hw_rl_t_14" text="Maschinen-TÜV"/>
+        <text name="hw_rl_u_stand" text="Stand"/>
+        <text name="hw_rl_u_passt" text="passt"/>
+        <text name="hw_rl_u_pruefen" text="bitte prüfen"/>
+        <text name="hw_rl_u_nicht" text="betrifft euch nicht"/>
+        <text name="hw_rl_u_beim_ausbringen" text="erst, wenn ihr Gülle ausbringt"/>
+        <text name="hw_rl_u_gezaehlt" text="Gezählt"/>
+        <text name="hw_rl_u_verlangt" text="Verlangt"/>
+        <text name="hw_rl_u_droht" text="Es droht"/>
+        <text name="hw_rl_u_gerade" text="Im Moment"/>
+        <text name="hw_rl_u_erst_verwarnung" text="Beim ersten Mal nur eine Verwarnung. Danach: %s"/>
+        <text name="hw_rl_v_1" text="Auf einem Feld nicht zweimal hintereinander dieselbe Frucht ernten. Wiese, Gras, Wein und Oliven zählen nicht."/>
+        <text name="hw_rl_v_2" text="Nichts ausbringen, wo Wasser nah ist: etwa 15 Meter Abstand zu Teichen, Bächen und Flüssen. Gilt für Dünger, Mist, Gülle, Kalk und Spritzmittel."/>
+        <text name="hw_rl_v_3" text="Der Stall darf nie ohne Einstreu sein."/>
+        <text name="hw_rl_v_4" text="Das Güllelager am Stall darf nie ganz voll sein."/>
+        <text name="hw_rl_v_5" text="Der Futtertrog darf nie leer sein."/>
+        <text name="hw_rl_v_6" text="Jedes Tier braucht genug Platz im Stall oder auf der Weide."/>
+        <text name="hw_rl_v_7" text="Jeder Stall soll mindestens 40 Prozent Leistung bringen."/>
+        <text name="hw_rl_v_8" text="Im Mai und November darf nicht zu viel Mist liegen: höchstens halb so viel, wie in sechs Monaten anfällt. %s Liter sind immer erlaubt."/>
+        <text name="hw_rl_v_9" text="Von September bis Dezember keine Gülle ausbringen, auch keine gekaufte."/>
+        <text name="hw_rl_v_10" text="Für jeden gefällten Baum einen neuen pflanzen. Geprüft wird im Juni und Dezember."/>
+        <text name="hw_rl_v_r2" text="Mineraldünger je Hektar und Jahr höchstens: %s Liter je Gabe, %s Gaben."/>
+        <text name="hw_rl_v_r3" text="Ab %s ha Acker mindestens %s Früchte, keine über %s Prozent der Fläche. Geprüft im %s."/>
+        <text name="hw_rl_v_r4" text="Höchstens %s Prozent der Äcker dürfen kahl sein. Geprüft im %s."/>
+        <text name="hw_rl_v_r6" text="Einmal im Jahr, im %s: Maschinen ab %s Neupreis mit weniger als %s Prozent Schaden."/>
+        <text name="hw_rl_s_verstoss" text="%s Bußgeld je Verstoß."/>
+        <text name="hw_rl_s_3" text="%s Bußgeld je Stunde ohne Stroh."/>
+        <text name="hw_rl_s_4" text="%s Bußgeld je Stunde mit vollem Lager."/>
+        <text name="hw_rl_s_5" text="%s Bußgeld je Stunde ohne Futter."/>
+        <text name="hw_rl_s_6" text="%s Bußgeld je Stunde mit zu wenig Platz."/>
+        <text name="hw_rl_s_7" text="%s Bußgeld je Stunde darunter."/>
+        <text name="hw_rl_s_8" text="%s Bußgeld, wenn bei der Prüfung zu viel liegt."/>
+        <text name="hw_rl_s_10" text="%s Bußgeld je fehlendem Baum."/>
+        <text name="hw_rl_s_keinGeld" text="Kein Bußgeld, aber euer Stand beim Amt leidet."/>
+        <text name="hw_rl_s_zweit" text="Erst nur ein Hinweis, ab dem nächsten Mal %s Bußgeld."/>
+        <text name="hw_rl_s_r4" text="Erst eine Verwarnung, dann %s Bußgeld je kahlem Hektar."/>
+        <text name="hw_rl_s_r6" text="Erst eine Verwarnung, dann %s Prozent vom Neupreis je Maschine (%s bis %s, im Jahr höchstens %s)."/>
+        <text name="hw_rl_post_verwarnung" text="Verwarnung vom Amt: %s. Beim nächsten Mal kostet es Geld."/>
+        <text name="hw_rl_post_bussgeld" text="Bußgeld vom Amt, %s: %s."/>
+        <text name="hw_rl_post_geld" text="Geld vom Amt, %s: %s."/>
+        <text name="hw_rl_feld_ernten" text="Letzte Ernten"/>
+        <text name="hw_rl_seite_titel" text="Seite von Red Tape"/>
+        <text name="hw_rl_seite_an" text="wird gezeigt"/>
+        <text name="hw_rl_seite_aus" text="ausgeblendet"/>
+        <text name="hw_rl_seite_text" text="Regeln und Steuer stehen hier in unserem Menü. Die Seite der Mod Red Tape ist deshalb ausgeblendet. Ihr könnt sie jederzeit wieder einblenden."/>
+        <text name="hw_rl_seite_zeigen" text="Seite zeigen"/>
+        <text name="hw_rl_seite_verstecken" text="Seite ausblenden"/>
     </texts>
 </l10n>

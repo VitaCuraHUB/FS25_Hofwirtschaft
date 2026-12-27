@@ -129,6 +129,62 @@ local function r2Param(s)
     return p
 end
 
+-- ------------------------------------------------------------------ was verlangt wird und was droht (echte Betraege)
+
+local function satzGeld(key, betrag, ...) return liste(key, { geld = math.floor(betrag + 0.5) }, ...) end
+
+local V_RT = { [2] = "hw_rl_v_2", [3] = "hw_rl_v_3", [4] = "hw_rl_v_4", [5] = "hw_rl_v_5", [6] = "hw_rl_v_6",
+    [7] = "hw_rl_v_7", [9] = "hw_rl_v_9" }
+local S_RT = { [3] = "hw_rl_s_3", [4] = "hw_rl_s_4", [5] = "hw_rl_s_5", [6] = "hw_rl_s_6", [7] = "hw_rl_s_7" }
+
+-- verlangt und satz sind Text-Listen; die Betraege kommen aus RTPolicies (RT-Regeln) und unseren Einstellungen
+function C.vorgaben(def, m, s, ctx)
+    local index = ctx.index or 1
+    local info = infoVon(def, ctx)
+    local tage = math.max(1, m.tageProMonat or 1)
+    if def.art == "monat" then
+        local verlangt = liste(V_RT[def.index])
+        if def.index == 2 or def.index == 9 then return verlangt, satzGeld("hw_rl_s_verstoss", info.finePerViolation or 0) end
+        return verlangt, satzGeld(S_RT[def.index], (info.finePerViolation or 0) / tage)
+    elseif def.art == "fruchtwechsel" then
+        return liste("hw_rl_v_1"), liste("hw_rl_s_keinGeld")
+    elseif def.art == "mist" then
+        return liste("hw_rl_v_8", C.round(m.mistLagerGrenze or 5000)), satzGeld("hw_rl_s_8", info.finePerViolation or 0)
+    elseif def.art == "wald" then
+        return liste("hw_rl_v_10"), satzGeld("hw_rl_s_10", info.excessCutFinePerTree or 0)
+    elseif def.art == "r2" then
+        local p = s.R2 or {}
+        local geld = C.euro(p.bussgeld or 0, index)
+        return liste("hw_rl_v_r2", p.literProGabe or 160, p.gabenProHa or 1.5),
+            geld > 0 and satzGeld("hw_rl_s_zweit", geld) or liste("hw_rl_s_keinGeld")
+    elseif def.art == "r3" then
+        local p = s.R3 or {}
+        local geld = C.euro(p.bussgeld or 0, index)
+        return liste("hw_rl_v_r3", p.minHa or 30, p.minArten or 3, p.maxAnteilProzent or 75, { kal = p.pruefmonat or 7 }),
+            geld > 0 and satzGeld("hw_rl_s_zweit", geld) or liste("hw_rl_s_keinGeld")
+    elseif def.art == "r4" then
+        local p = s.R4 or {}
+        return liste("hw_rl_v_r4", p.maxNacktProzent or 40, { kal = p.pruefmonat or 12 }),
+            satzGeld("hw_rl_s_r4", C.euro(p.bussgeldProHa or 100, index))
+    elseif def.art == "r6" then
+        local p = s.R6 or {}
+        return liste("hw_rl_v_r6", { kal = p.pruefmonat or 2 }, { geld = p.minPreis or 20000 }, p.schadenProzent or 50),
+            liste("hw_rl_s_r6", p.bussgeldProzent or 2, { geld = C.euro(p.bussgeldMin or 250, index) },
+                { geld = C.euro(p.bussgeldMax or 2500, index) }, { geld = C.euro(p.jahresDeckel or 10000, index) })
+    end
+end
+
+-- kennt der Stall des Hofs das Thema? m.stall = { stroh, futter, guelle } oder nil (dann nicht raten)
+function C.stallKennt(def, m)
+    local st = m.stall
+    if st == nil or not def.rt then return true end
+    if def.index == 3 then return st.stroh == true end
+    if def.index == 4 then return st.guelle == true end
+    if def.index == 5 then return st.futter == true end
+    if def.index == 8 then return st.stroh == true or (m.mistLiter or 0) > 0 or (m.mistProduziert6 or 0) > 0 end
+    return true
+end
+
 function C.zeile(def, m, s, ctx)
     s = s or {}
     ctx = ctx or {}
@@ -320,6 +376,13 @@ function C.zeile(def, m, s, ctx)
                 z.droht = C.bussgeldKappen(summe, nil, ctx.r6DeckelRest)
             end
         end
+    end
+
+    z.verlangt, z.satz = C.vorgaben(def, m, s, ctx)
+    z.kennt = C.stallKennt(def, m)
+    -- RedTapes Regeln: vor dem ersten Bussgeld kommt immer einmal nur eine Verwarnung (RL.bussgeldHaken)
+    if def.rt and def.art ~= "fruchtwechsel" and def.index ~= 0 then
+        z.ersteVerwarnung = not ((ctx.gewarnt or {})[def.index]) and (((ctx.warnungen or {})[def.index]) or 0) == 0
     end
 
     if z.gilt then
