@@ -310,3 +310,6 @@ for lang, wort in pairs({ de = { "D\195\188ngen", "m\195\188ssen" }, en = { "Fer
     T.ok(string.find(string.match(s, 'name="hw_rl_g_guelle" text="([^"]*)"'), wort[1], 1, true), "Gruppe " .. lang)
     T.ok(string.find(string.match(s, 'name="hw_rl_v_r6" text="([^"]*)"'), wort[2], 1, true), "TUEV " .. lang)
 end
+
+-- Server-Test 27.12.2026: ein besonderer Zettel nur fuers Fuettern ist zu leicht verdient
+for _, k in ipairs(HW.brett.KATALOG) do if k.bes and k.klasse == "trog" then T.eq(#k.monate, 0, "Fuetter-Zettel haengt nie als besonderer") end end

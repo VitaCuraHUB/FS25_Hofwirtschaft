@@ -430,7 +430,8 @@ BR.KATALOG = {
           end
           return nil
       end },
-    { kid = "BT2", revier = "tiere", wer = "nachbar", klasse = "trog", monate = alle(), bes = true,
+    -- BT2 haengt nicht mehr aus: zwei Fuhren Futter sind zu wenig Muehe fuer einen besonderen Zettel (Server-Test 27.12.2026)
+    { kid = "BT2", revier = "tiere", wer = "nachbar", klasse = "trog", monate = {}, bes = true,
       teile = function(hb)
           local st = tierStaelle(hb)
           if #st < 2 then return nil end
