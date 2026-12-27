@@ -17,7 +17,6 @@ local function neu(opts)
     Stub.rtSavedActive = opts.aktiv
     Stub.start()
     PG.rnd = function(n) return 1 end
-    PG.p8Zufall = function() return 0.5 end      -- auch wenn vorher Bank-Tests liefen
     notices = {}
     local orig = HW.notify
     HW.notify = function(farmId, stufe, key, ...) notices[#notices + 1] = stufe .. ":" .. key; return orig(farmId, stufe, key, ...) end
@@ -116,7 +115,7 @@ T.eq(#HW.due.collect(1), 1, "B12: Antragsfrist steht in den Faelligkeiten")
 local ok = HW.modules.pg.onAction(1, "p8_beantragen", { uid = "unbekannt" }, false)
 T.ok(not ok, "unbekannte Maschine: kein Zuschuss")
 ok = HW.modules.pg.onAction(1, "p8_beantragen", { uid = "vx" }, false)
-T.ok(ok, "Antrag bewilligt"); T.eq(farm1().money, 100000 + 18000, "18 Prozent von 100.000 (15 + 3, Geraet passt nicht)")
+T.ok(ok, "Antrag bewilligt"); T.eq(farm1().money, 100000 + 20000, "20 Prozent von 100.000")
 T.eq(#PG.hof(1).p8.halt, 1, "Haltefrist laeuft"); T.ok(hat("hinweis:hw_pg_msg_p8_bewilligt"), "Meldung nennt Haltefrist")
 HW.vehicles.fireBought(1, fahrzeug("vy"), 100000)
 ok = HW.modules.pg.onAction(1, "p8_beantragen", { uid = "vy" }, false)
@@ -129,10 +128,10 @@ T.ok(halt, "Haltefrist steht dauerhaft in den Faelligkeiten")
 for _ = 1, 12 do Stub.nextMonth() end
 local geld0 = farm1().money
 HW.vehicles.fireSold(1, fahrzeug("vx", "Traktor X"), 50000)
-T.eq(farm1().money, geld0 - 9000, "Verkauf nach 12 von 24 Monaten: die Haelfte zurueck")
+T.eq(farm1().money, geld0 - 10000, "Verkauf nach 12 von 24 Monaten: die Haelfte zurueck")
 T.ok(hat("hinweis:hw_pg_msg_p8_rueckzahlung"), "Rueckzahlung wird im Verkaufsmoment eingeblendet")
 T.eq(#PG.hof(1).p8.halt, 0, "Haltefrist erledigt")
-T.eq(PG.hof(1).jahr[HW.yearOf()].rueck, -9000, "Jahreszeile Rueckzahlung negativ")
+T.eq(PG.hof(1).jahr[HW.yearOf()].rueck, -10000, "Jahreszeile Rueckzahlung negativ")
 -- im neuen Jahr wieder moeglich; Frist: Antrag nach Ablauf zu
 neu()
 HW.vehicles.fireBought(1, fahrzeug("vz"), 100000)

@@ -46,7 +46,7 @@ function PG.menueZeilen(farmId)
         rows[#rows + 1] = { "hw_pg_" .. prog.prog .. "_name", status, info, farbe = farbe }
     end
     for _, h in ipairs(PG.hof(farmId).p8.halt) do
-        local rueck = PGR.p8Rueckzahlung(h.zuschuss, PG.cfg("P8", "haltefrist"), HW.month() - (h.von or HW.month()))
+        local rueck = PGR.p8Rueckzahlung(h.zuschuss, PG.p8Halt(h), HW.month() - (h.von or HW.month()))
         rows[#rows + 1] = { "hw_pg_menu_halt", h.name, { key = "hw_pg_menu_halt_info", PG.monate(math.max(0, h.bis - HW.month())), { geld = rueck } } }
     end
     if #rows == 0 then rows[1] = { "hw_pg_menu_leer" } end
@@ -107,12 +107,12 @@ function PG.menueZuschuss(farmId)
     for _, k in ipairs(PG.hof(farmId).p8.kaeufe) do
       if not PG.p8Weg(farmId, k.uid) then
         local z = PG.p8Betrag(k)
-        local ende = k.monat + PG.cfg("P8", "antragMonate") - 1
+        local ende = k.monat + PG.p8Frist(k) - 1
         local info = { key = "hw_pg_menu_p8_antrag_info", { geld = z }, { monat = ende } }
         if ende <= HW.month() then info = { key = "hw_pg_menu_p8_antrag_letzter", { geld = z } } end
         rows[#rows + 1] = { k.name, { geld = z }, info, eintrag = true,
             aktion = "p8_beantragen", aktionTitel = "hw_pg_btn_zuschuss", args = { k.uid }, confirm = true,
-            folge = { key = "hw_pg_p8_folge_kurz", PG.monate(PG.cfg("P8", "haltefrist")) } }
+            folge = { key = "hw_pg_p8_folge_kurz", PG.monate(PG.p8Halt(k)) } }
       end
     end
     if #rows == 0 then rows[1] = { "hw_pg_menu_p8_leer" } end
@@ -120,7 +120,7 @@ function PG.menueZuschuss(farmId)
 end
 
 local function zuschussText()
-    return { key = "hw_pg_p8_zuschuss_spanne", PGR.p8Prozent(false, 0), PGR.p8Prozent(true, 0.999), { geld = PGR.mal(PG.cfg("P8", "max"), HW.index()) } }
+    return { key = "hw_amtf_p8_seite", PG.cfg("P8", "prozent"), { geld = PGR.mal(PG.cfg("P8", "max"), HW.index()) } }
 end
 
 -- Dauertest mit Auflage, die mit diesem Monat endet und noch nicht erfuellt ist (in der Einfuehrung kostet es nichts)
@@ -156,9 +156,9 @@ function PG.faelligkeiten(farmId)
     end
     local frei = HW.settings.isOn("P8") and PGR.p8JahrFrei(p8.jahr, HW.yearOf())     -- nur ein Zuschuss im Jahr
     for _, k in ipairs(p8.kaeufe) do
-        local bis = k.monat + PG.cfg("P8", "antragMonate") - 1
+        local bis = k.monat + PG.p8Frist(k) - 1
         local offen = nil
-        if frei and PGR.p8AntragOffen(k.monat, HW.month(), PG.cfg("P8", "antragMonate")) and not PG.p8Weg(farmId, k.uid) then
+        if frei and PGR.p8AntragOffen(k.monat, HW.month(), PG.p8Frist(k)) and not PG.p8Weg(farmId, k.uid) then
             local z = PG.p8Betrag(k)
             offen = { bis = bis, art = "zuschuss", betrag = z, text = { key = "hw_pg_offen_zuschuss", k.name, { geld = z } },
                 folge = "hw_pg_offen_zuschuss_folge", ort = "hw_core_offen_ort_hof" }
@@ -388,7 +388,7 @@ end
 local function onAction(farmId, name, args, isAdmin, connection)
     args = args or {}
     if name == "p8_beantragen" then
-        local ok, grund = PG.p8Antrag(farmId, args.uid or args[1], connection)
+        local ok, grund = PG.p8Antrag(farmId, args.uid or (args.id ~= nil and (string.gsub(tostring(args.id), "^p8:", ""))) or args[1], connection)
         if not ok then PG.antwort(connection, farmId, grund or "hw_pg_msg_p8_unbekannt") end
         HW.menu.push(farmId)
         return ok

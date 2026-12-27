@@ -3,6 +3,7 @@
 --   AmtRules.lua   reine Rechenlogik (offline testbar)
 --   AmtState.lua   Zustand, Speichern/Laden, Hilfen
 --   AmtGrants.lua  A1 Zuschuss-Verfahren, A3-light Nachweise mit Nachfrist
+--   AmtFoerder.lua   Regel 2 der Zuschuesse, Meldung beim Bau, Rueckforderung, Karten
 --   AmtBaumenue.lua  Rueckfrage im Baumenue (Spieler-PC)
 --   AmtTax.lua     S7 Vorauszahlungen, S9 Steuerberater
 --   AmtReport.lua  S10 Jahresabschluss, Steuerprognose
@@ -14,6 +15,7 @@ HW.include("btr", "HWPreis.lua")
 HW.include("amt", "AmtRules.lua")
 HW.include("amt", "AmtState.lua")
 HW.include("amt", "AmtGrants.lua")
+HW.include("amt", "AmtFoerder.lua")
 HW.include("amt", "AmtBaumenue.lua")
 HW.include("amt", "AmtTax.lua")
 HW.include("amt", "AmtReport.lua")
@@ -23,9 +25,11 @@ local S = A.S
 
 -- Geldarten zur Skript-Ladezeit anmelden (eigene Statistik gibt es hier nicht: nur vorhandene)
 A.tax.registerKinds()
+A.foerder.registerKinds()
 
 local function onRegister(ctx)
     A.grants.install()
+    A.foerder.install()
     A.grants.installBaumenue()
     A.tax.install()
 
@@ -79,6 +83,9 @@ local function reconcile(ctx)
             if not A.hofExistiert(farmId) then fremd[farmId] = true end
         end
     end
+    for _, e in pairs(S.gebaut) do
+        if not A.hofExistiert(e.farm) then fremd[e.farm] = true end
+    end
     for farmId in pairs(fremd) do
         HW.log("amt", string.format("reconcile: Stand von Hof %s ohne Hof - entfernt", tostring(farmId)))
         A.hofVergessen(farmId)
@@ -87,8 +94,9 @@ local function reconcile(ctx)
 end
 
 local function onMonth(ctx, monat)
+    A.foerder.schalter()
     A.grants.onMonth(monat)
-    A.grants.fensterHinweise(monat)
+    A.foerder.pflege(monat)
     A.tax.onMonth(monat)
     A.hinweisAufraeumen(monat)
     for _, farmId in ipairs(A.farmIds()) do A.push(farmId) end
@@ -142,9 +150,9 @@ HW.registerModule({
         { "S9", "kanzleiRabatt", 10, 0, 30 },
     },
     onRegister = onRegister,
-    onStart = function(ctx) end,
+    onStart = function(ctx) A.foerder.schalter() end,
     onMonth = onMonth,
-    onHour = function(ctx) A.tax.onHour() end,
+    onHour = function(ctx) A.foerder.schalter(); A.tax.onHour() end,
     onSave = A.onSave,
     onLoad = A.onLoad,
     reconcile = reconcile,
@@ -153,6 +161,7 @@ HW.registerModule({
     onAction = onAction,
     selfTest = selfTest,
     teardown = function(ctx)
+        A.foerder.schalter(true)      -- RedTapes Werte zurueck
         -- Der Amt-Teil legt nichts in RedTapes Zustand ab (kein eigener Eintrag, keine eigenen IDs). Die Huellen
         -- reichen durch, sobald der Zustand "abgebaut" ist.
         -- Entscheidung Alex (19.12.2026): Beim Abbau werden offene Vorauszahlungen erstattet - ohne Hofwirtschaft

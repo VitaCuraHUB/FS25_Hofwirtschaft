@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<l10n>
+    <texts>
+        <text name="hw_amtf_antrag_klein" text="Zuschüsse gibt es erst ab %s Kaufpreis. Es wurde kein Antrag gestellt."/>
+        <text name="hw_amtf_antrag_antrag" text="Es läuft schon ein Antrag. Ein neuer geht erst danach."/>
+        <text name="hw_amtf_antrag_zusage" text="Euch ist schon ein Zuschuss zugesagt. Erst bauen, dann neu beantragen."/>
+        <text name="hw_amtf_antrag_pause" text="Nach einem geförderten Bau ist 3 Monate Pause."/>
+        <text name="hw_amtf_antrag" text="Antrag für %s gestellt. Antwort Anfang %s. Bei Zusage gibt es %s."/>
+        <text name="hw_amtf_antrag_kurz" text="%s: Antrag läuft, Antwort Anfang %s."/>
+        <text name="hw_amtf_zusage" text="Zuschuss für %s zugesagt: %s. Ihr habt 12 Monate Zeit: bis Ende %s bauen, sonst verfällt die Zusage."/>
+        <text name="hw_amtf_zusage_kurz" text="Zuschuss für %s zugesagt: %s."/>
+        <text name="hw_amtf_abgelehnt" text="Zuschuss für %s abgelehnt. %s"/>
+        <text name="hw_amtf_abgelehnt_kurz" text="Zuschuss für %s abgelehnt. Grund im Menü."/>
+        <text name="hw_amtf_gezahlt" text="Zuschuss gezahlt: %s, %s sind auf dem Hofkonto."/>
+        <text name="hw_amtf_nicht_gezahlt" text="Kein Zuschuss für %s: Zuschüsse sind gerade abgeschaltet, die Zusage bleibt."/>
+        <text name="hw_amtf_nicht_gezahlt_kurz" text="Kein Zuschuss für %s: Zuschüsse abgeschaltet."/>
+        <text name="hw_amtf_abgelaufen" text="Kein Zuschuss für %s: Die Zusage ist abgelaufen."/>
+        <text name="hw_amtf_anderes" text="Kein Zuschuss: Die Zusage gilt nur für %s, gebaut wurde %s."/>
+        <text name="hw_amtf_anderes_kurz" text="Kein Zuschuss: Die Zusage gilt nur für %s."/>
+        <text name="hw_amtf_zurueck" text="%s abgerissen oder verkauft: %s Zuschuss zurückgezahlt."/>
+        <text name="hw_amtf_zurueck_kurz" text="%s weg: %s Zuschuss zurückgezahlt."/>
+        <text name="hw_amtf_r_hoehe" text="Zuschuss: 35 Prozent der ersten 100.000, 20 Prozent vom Rest, höchstens"/>
+        <text name="hw_amtf_r_mindest" text="Gefördert werden Hallen, Silos, Ställe, Fabriken, Wohnhäuser und Verkaufsstellen ab"/>
+        <text name="hw_amtf_r_frist" text="Antrag jederzeit, Antwort nach 2 Monaten, 12 Monate Zeit zum Bauen, danach 3 Monate Pause."/>
+        <text name="hw_amtf_r_rueck" text="Abriss oder Verkauf in den ersten 24 Monaten: Zuschuss anteilig zurück."/>
+        <text name="hw_amtf_r_wo" text="Beantragen: im Baumenü beim Gebäude auf „Zuschuss beantragen“. Kostet nichts."/>
+        <text name="hw_amtf_r_pruefung" text="%s: Antwort Anfang %s, bei Zusage %s"/>
+        <text name="hw_amtf_k_von" text="Amt"/>
+        <text name="hw_amtf_k_name" text="%s"/>
+        <text name="hw_amtf_k_info_titel" text="Zuschuss für Gebäude"/>
+        <text name="hw_amtf_k_info_bekommst" text="35 Prozent der ersten 100.000, 20 Prozent vom Rest, höchstens %s"/>
+        <text name="hw_amtf_k_info_tust" text="Im Baumenü beim Gebäude (ab %s) auf „Zuschuss beantragen“"/>
+        <text name="hw_amtf_k_info_bis" text="Jederzeit. Antwort nach 2 Monaten, dann 12 Monate zum Bauen"/>
+        <text name="hw_amtf_k_info_ende" text="Abriss oder Verkauf in 24 Monaten: anteilig zurück"/>
+        <text name="hw_amtf_k_geld" text="%s Zuschuss"/>
+        <text name="hw_amtf_k_geld_offen" text="Zuschuss, die Höhe steht bei der Zusage fest"/>
+        <text name="hw_amtf_k_gezahlt" text="%s gezahlt"/>
+        <text name="hw_amtf_k_tust_warten" text="Nichts, das Amt prüft"/>
+        <text name="hw_amtf_k_tust_nachfrist" text="Das Fehlende nachholen"/>
+        <text name="hw_amtf_k_tust_bauen" text="Genau dieses Gebäude bauen"/>
+        <text name="hw_amtf_k_tust_nichts" text="Nichts mehr"/>
+        <text name="hw_amtf_k_bis_antwort" text="Antwort Anfang %s"/>
+        <text name="hw_amtf_k_bis_nachfrist" text="Nachholen bis Ende %s"/>
+        <text name="hw_amtf_k_bis_bauen" text="Bauen bis Ende %s"/>
+        <text name="hw_amtf_k_bis_halten" text="Behalten bis Ende %s"/>
+        <text name="hw_amtf_k_bis_offen" text="Keine Frist"/>
+        <text name="hw_amtf_k_ende_zusage" text="Bei Zusage 12 Monate Zeit zum Bauen"/>
+        <text name="hw_amtf_k_ende_halten" text="Abriss oder Verkauf vorher: anteilig zurück"/>
+        <text name="hw_amtf_k_ende_alt" text="Es gilt die bisherige Regel"/>
+        <text name="hw_amtf_dlg_frage" text="Zuschuss für %s beantragen? Bei Zusage bekommt ihr %s beim Bau. Der Antrag kostet nichts."/>
+        <text name="hw_amtf_dlg_antwort" text="Die Antwort kommt Anfang %s."/>
+        <text name="hw_amtf_dlg_regel" text="Sicher zugesagt, wenn beim Amt nichts offen ist und %s aus Konto und Kredit da sind. Dann 12 Monate Zeit zum Bauen. Abriss oder Verkauf in den ersten 24 Monaten: Zuschuss anteilig zurück."/>
+        <text name="hw_amtf_p8_titel" text="Maschinen-Zuschuss"/>
+        <text name="hw_amtf_p8_info_bekommst" text="%s Prozent vom Kaufpreis, höchstens %s"/>
+        <text name="hw_amtf_p8_info_tust" text="Eine Maschine ab %s kaufen und hier beantragen"/>
+        <text name="hw_amtf_p8_info_bis" text="Antrag in %s, einmal im Jahr"/>
+        <text name="hw_amtf_p8_info_ende" text="Haltefrist %s: früher verkauft, anteilig zurück"/>
+        <text name="hw_amtf_p8_tust" text="Zuschuss beantragen"/>
+        <text name="hw_amtf_p8_bis" text="Antrag bis Ende %s"/>
+        <text name="hw_amtf_p8_ende_jetzt" text="Verkauf heute: %s zurück"/>
+        <text name="hw_amtf_p8_frage" text="Zuschuss für %s beantragen: %s. Haltefrist %s, wer früher verkauft, zahlt anteilig zurück."/>
+        <text name="hw_amtf_p8_seite" text="Du hast eine Maschine gekauft? Das Amt gibt %s Prozent vom Kaufpreis dazu, höchstens %s, einmal im Jahr. Den Antrag stellst du hier, solange die Frist läuft."/>
+    </texts>
+</l10n>

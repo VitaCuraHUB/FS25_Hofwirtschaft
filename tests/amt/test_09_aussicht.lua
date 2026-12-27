@@ -7,6 +7,7 @@ local function setup(o)
     Stub.start()
     Stub.amt.useLoop()
     Stub.amt.endIntro()
+    Stub.amt.alteRegel()
     Stub.amt.setMonth(39)
     Stub.amt.setLand(1, 1)
     Stub.amt.tier = 4
@@ -148,9 +149,7 @@ for _, r in ipairs(HW.amt.grants.rows(1)) do
     keys[r[1].key] = r
     zeilen[#zeilen + 1] = HW.menu.cell(r[1]) .. " | " .. HW.menu.cell(r[2])
 end
-T.ok(keys.hw_amt_r_hebt ~= nil and keys.hw_amt_r_senkt ~= nil, "was hebt und senkt")
 T.ok(keys.hw_amt_r_stand_sicherha == nil and keys.hw_amt_r_sicher == nil, "neuer Antrag: keine Feldflaechen-Zeile")
-T.ok(keys.hw_amt_r_amt_kopf ~= nil and keys.hw_amt_r_thema_tier ~= nil and keys.hw_amt_r_hoehe ~= nil, "Block des Amts")
 T.ok(keys.hw_amt_r_aussicht ~= nil and keys.hw_amt_r_teil_thema ~= nil, "Aussicht zum laufenden Antrag")
 for _, z in ipairs(zeilen) do
     T.ok(string.find(z, "%s", 1, true) == nil and string.find(z, "hw_amt_", 1, true) == nil, "Zeile uebersetzt: " .. z)
@@ -189,7 +188,7 @@ Stub.RT.RTGrantSystem.MIN_PRICE_FOR_GRANT = 80000
 local zeilen = HW.amt.grants.rows(1)
 local nr = {}
 for i, r in ipairs(zeilen) do nr[r[1].key] = i end
-T.ok(nr.hw_amt_r_mindest ~= nil and nr.hw_amt_r_wo ~= nil and nr.hw_amt_r_mindest < nr.hw_amt_r_amt_kopf, "Mindestbausumme oben auf der Seite")
+T.ok(nr.hw_amt_r_mindest ~= nil and nr.hw_amt_r_wo ~= nil and nr.hw_amt_r_mindest < nr.hw_amt_r_wo, "Mindestbausumme oben auf der Seite")
 T.eq(zeilen[nr.hw_amt_r_mindest][2].geld, 80000, "Wert aus RedTape")
 
 -- ------------------------------------------------------------------ Foerderhoehe neuer Antraege: ohne math.random

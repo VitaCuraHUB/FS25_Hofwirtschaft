@@ -28,6 +28,7 @@ local function setup()
     Stub.start()
     Stub.amt.useLoop()
     Stub.amt.endIntro()
+    Stub.amt.alteRegel()
     Stub.amt.setMonth(START)
     Stub.amt.setLand(1, 8)
     Stub.amt.tier = 4
@@ -92,6 +93,7 @@ local function lauf(speichernBei)
             Stub.save()
             reloadMod{ keepFiles = true }
             Stub.start()
+            Stub.amt.alteRegel()
             Stub.amt.useLoop()
             Stub.amt.setLand(1, 8)
             Stub.amt.tier = 4
