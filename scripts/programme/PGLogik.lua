@@ -19,6 +19,7 @@ function PG.neuerZustand()
         leih = {},       -- uniqueId -> { hof, prog = scheme.id, index }: eigene Leihliste (PGLeihbuch)
         rueck = {},      -- uniqueId -> { hof, nachlass, gezahlt, bis, name }: Weiterverkauf nach Leihkauf
         sperre = {},     -- farmId -> Gruppe -> Monat, bis zu dem es dieselbe Art nicht noch einmal gibt
+        genommen = {},   -- farmId -> Angebots-Kennung -> true: angenommen, fuer diesen Hof ausgeblendet
     }
 end
 
@@ -305,8 +306,23 @@ function PG.kaufen(scheme, stufe)
     else
         PG.melde(scheme.farmId, stufe or "hinweis", "hw_pg_msg_gekauft", scheme.props.titel or "", { geld = preis })
     end
-    PG.beende(scheme)
+    -- Regeln 2: die Teilnahme an der Kultur laeuft bis zur Auswertung im Dezember weiter, nur die Maschine ist weg
+    if prog.art == "kultur" and PG.istNeu(scheme) and not run.ausgewertet then
+        PG.kulturBehalten(scheme, run, "gekauft")
+    else
+        PG.beende(scheme)
+    end
     return true
+end
+
+-- Die Kultur-Maschine verlaesst das Programm (gekauft oder zurueckgegeben). run.mit und run.gestellt bleiben: sie
+-- bestimmen die Hoehe der Praemie und verhindern eine zweite Lieferung.
+function PG.kulturBehalten(scheme, run, grund)
+    scheme.props.mit = "0"
+    scheme.spawnedVehicles = false
+    run.gestellt = true
+    run[grund] = true
+    HW.net.setState("pg", scheme.farmId)
 end
 
 -- ------------------------------------------------------------------ P1/P2: Angebot, Annahme, Monatslauf
@@ -332,13 +348,24 @@ function PG.belegtDurch(farmId, prog, scheme)
             n, erster = n + 1, erster or a
         end
     end
-    if istTest(prog) and n >= PG.cfg("P1", "maxTests") then return erster, "zahl", n end
+    local mitMaschine = istTest(prog)
+    if prog.art == "kultur" and n == 0 and PG.istNeu(scheme) and scheme.props.maschine == "1"
+        and HW.plan.get(farmId, "p3_maschine") == "mit" then
+        mitMaschine = true
+        for _, a in ipairs(PG.aktive(farmId)) do
+            if a.scheme ~= scheme and istTest(a.prog) then n, erster = n + 1, erster or a end
+        end
+    end
+    if mitMaschine and n >= PG.cfg("P1", "maxTests") then return erster, "zahl", n end
     return nil
 end
 
 -- Absage in Worten: Textschluessel und Wert
 function PG.belegtGrund(prog, belegt, warum, n)
-    if prog.art == "kultur" then return "hw_pg_msg_abbruch_limit_kultur" end
+    if prog.art == "kultur" then
+        if warum == "zahl" then return "hw_pgl_msg_kultur_zahl", tostring(n) end
+        return "hw_pg_msg_abbruch_limit_kultur"
+    end
     if warum == "zahl" then return "hw_pg_msg_abbruch_zahl", tostring(n) end
     return "hw_pg_msg_abbruch_gruppe", belegt.scheme.props.titel or ""
 end
@@ -397,8 +424,8 @@ function PG.passtNicht(farmId, prog, scheme)
     if gesperrt ~= nil then return "hw_pgl_passt_gesperrt", HW.monthName(HW.monthOfYear(gesperrt)) end
     local belegt, warum, n = PG.belegtDurch(farmId, prog, scheme)
     if belegt ~= nil then
-        if prog.art == "kultur" then return "hw_pg_passt_kultur" end
         if warum == "zahl" then return "hw_pg_passt_zahl", tostring(n) end
+        if prog.art == "kultur" then return "hw_pg_passt_kultur" end
         return "hw_pg_passt_gruppe"
     end
     if prog.art == "test" or prog.art == "auflage" then
@@ -730,7 +757,7 @@ function PG.klickHaken()
             return false
         end
         local angebot = PG.angebotVomServer(self.scheme)
-        if angebot == nil then
+        if angebot == nil or PG.genommen(self.farmId, angebot.id) then
             HW.log("pg", "Annahme ohne offenes Angebot abgelehnt: Hof " .. tostring(self.farmId))
             return false
         end
@@ -802,6 +829,7 @@ function PG.kaufText(prog, scheme)
                 text = PG.T("hw_pgl_kauf_offen", titel, PG.geld(gut), PG.geld(basis))
             end
         end
+        if prog.art == "kultur" then text = text .. " " .. PG.T("hw_pgl_kauf_praemie_bleibt") end
         return text .. " " .. PG.T("hw_pgl_kauf_weiterverkauf")
     end
     if prog.art == "auflage" then
@@ -1012,7 +1040,11 @@ function PG.annehmenKultur(prog, scheme)
     if kultur == nil or scheme.props.fruitType ~= kultur then
         return PG.abbruch(scheme, "hw_pg_msg_abbruch_kultur")
     end
-    if PG.belegtDurch(farmId, prog, scheme) ~= nil then return PG.abbruch(scheme, "hw_pg_msg_abbruch_limit_kultur") end
+    local belegt, warum, n = PG.belegtDurch(farmId, prog, scheme)
+    if belegt ~= nil then
+        local key, wert = PG.belegtGrund(prog, belegt, warum, n)
+        return PG.abbruch(scheme, key, nil, wert)
+    end
     PGL.sicher()
     local wahl = HW.plan.get(farmId, "p3_maschine")
     local mit = (wahl == "mit") and scheme.props.maschine == "1"
@@ -1236,7 +1268,9 @@ function PG.evaluateKultur(prog, scheme)
                 return {}
             end
         end
-        if run.mit then PG.melde(farmId, "still", "hw_pg_msg_abgeholt", scheme.props.titel or "") end
+        if run.mit and not run.gekauft and not run.zurueck then
+            PG.melde(farmId, "still", "hw_pg_msg_abgeholt", scheme.props.titel or "")
+        end
         PG.beende(scheme)
         return {}
     end

@@ -166,6 +166,14 @@ function Stub.loadRT()
         sch:selected()
         return sch
     end
+    -- wie system/SchemeSystem.lua: die Liste des Menues (Stufe des eigenen Hofs)
+    function ss:getAvailableSchemesForCurrentFarm()
+        local out = {}
+        for _, liste in pairs(self.availableSchemes) do
+            for _, s in pairs(liste) do out[#out + 1] = s end
+        end
+        return out
+    end
     function ss:endActiveScheme(id, farmId)
         for i, sch in ipairs(self.activeSchemesByFarm[farmId] or {}) do
             if sch.id == id then

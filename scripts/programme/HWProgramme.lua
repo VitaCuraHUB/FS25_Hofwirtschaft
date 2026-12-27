@@ -387,14 +387,14 @@ local function encodeState(farmId)
             end
         end
     end
-    PG.zustandSchreiben(t)
+    PG.zustandSchreiben(t, farmId)
     return HW.codec.encode(t)
 end
 
 local function applyState(farmId, text)
     PG.client = PG.client or {}
     PG.client[farmId] = HW.codec.decode(text)
-    PG.zustandLesen(PG.client[farmId])
+    PG.zustandLesen(PG.client[farmId], farmId)
 end
 
 local function onAction(farmId, name, args, isAdmin, connection)

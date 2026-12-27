@@ -24,6 +24,9 @@
         <text name="hw_pgl_kauf_test" text="Buy %s for %s (%s percent off)? The machine then stays on your farm."/>
         <text name="hw_pgl_kauf_geschafft" text="Buy %s for %s? Goal reached, the big discount applies."/>
         <text name="hw_pgl_kauf_offen" text="Buy %s? %s if the goal is reached, otherwise %s. The state at the time of purchase counts."/>
+        <text name="hw_pgl_kauf_praemie_bleibt" text="Your bonus is not affected."/>
+        <text name="hw_pgl_msg_kultur_zahl" text="You already have %s machines on loan. Return one or take the crop without a machine."/>
+        <text name="hw_pgl_msg_kultur_zahl_kurz" text="Already %s loans: choose without machine."/>
         <text name="hw_pgl_kauf_weiterverkauf" text="If you sell it at a profit within 24 months, you pay the profit back, at most the discount."/>
         <text name="hw_pgl_bericht_flaeche" text="Area worked"/>
         <text name="hw_pgl_stand_ha" text="%s of %s ha"/>

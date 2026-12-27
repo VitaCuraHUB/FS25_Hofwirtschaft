@@ -71,10 +71,9 @@ local function pixelZuHa(pixel)
 end
 
 -- Die Presse meldet Liter statt Flaeche: ueber den Schwadertrag der Frucht zurueckrechnen
-local function literZuHa(vehicle, liter)
+local function literZuHa(fill, liter)
     local jeQm = BALLEN_STANDARD
     pcall(function()
-        local fill = vehicle.spec_baler.fillEffectType
         for _, ft in pairs(g_fruitTypeManager.fruitTypes) do
             local w = ft.windrowFillType
             local idx = type(w) == "table" and w.index or w
@@ -105,7 +104,12 @@ function PG.messBuchen(vehicle, workArea, wert)
     local fn = workArea.functionName or "arbeit"
     local ha
     if fn == "processBalerArea" then
-        ha = literZuHa(vehicle, wert)
+        ha = literZuHa(vehicle.spec_baler ~= nil and vehicle.spec_baler.fillEffectType or nil, wert)
+    elseif fn == "processPickupCutterArea" then
+        -- Aufnahme-Vorsatz (Haecksler, Drescher im Schwad): keine Flaeche, nur die Liter dieses Augenblicks
+        local spec = vehicle.spec_cutter
+        local liter = spec ~= nil and spec.workAreaParameters ~= nil and tonumber(spec.workAreaParameters.lastLiters) or 0
+        ha = literZuHa(spec ~= nil and spec.currentInputFillType or nil, liter)
     elseif fn == "processCutterArea" then
         -- Schneidwerk meldet die Summe aller seiner Arbeitsflaechen dieses Augenblicks: nur den Zuwachs nehmen
         local jetzt = g_currentMission.time or 0

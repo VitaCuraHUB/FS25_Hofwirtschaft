@@ -51,11 +51,11 @@ T.eq(#PG.geraete(offer), 1, "PG.geraete nennt es"); T.ok(string.find(PG.geraete(
 T.ok(string.find(offer:getDescription(), "15 Prozent Nachlass", 1, true) ~= nil, offer:getDescription())
 local sch = Stub.pgAnnehmen(offer, 1)
 T.eq(tonumber(sch.props.endMonth), HW.month() + tonumber(sch.props.monate) + 1, "der angebrochene Monat zaehlt nicht")
-local weg = false
-for _, liste in pairs(g_currentMission.RedTape.SchemeSystem.availableSchemes) do
-    for _, a in ipairs(liste) do if a.id == offer.id then weg = true end end
+local weg = true
+for _, a in ipairs(PG.angebote(1)) do
+    if a.scheme.id == offer.id then weg = false end
 end
-T.ok(not weg, "angenommenes Angebot ist aus der Liste")
+T.ok(weg, "angenommenes Angebot ist aus der Liste des Hofs")
 StoreItemUtil = { loadSpecsFromXML = function() end }
 T.eq(PG.grundausstattung({ defaultConfigurationIds = { motor = 1 } }).motor, 1, "Grundausstattung aus dem Haendler")
 

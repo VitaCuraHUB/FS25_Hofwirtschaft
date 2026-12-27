@@ -254,10 +254,13 @@ end
 
 -- ------------------------------------------------------------------ Sperre derselben Art
 
+PG.clientSperre = {}     -- Spieler-PC: farmId -> Gruppe -> Monat (kommt mit dem Zustand)
+
 -- Monat, bis zu dem (ausschliesslich) der Hof diese Art nicht noch einmal bekommt, oder nil
 function PG.gesperrtBis(farmId, prog)
     if prog.art ~= "test" and prog.art ~= "auflage" then return nil end
-    local hof = PG.s.sperre[farmId]
+    local hof
+    if HW.isServer() then hof = PG.s.sperre[farmId] else hof = PG.clientSperre[farmId] end
     local bis = hof ~= nil and hof[PG.gruppenSchluessel(prog)] or nil
     if bis ~= nil and bis > HW.month() then return bis end
     return nil
@@ -269,6 +272,7 @@ local function sperreSetzen(scheme)
     if not scheme.hwGeliefert or scheme.failedToLoadVehicles then return end
     PG.s.sperre[scheme.farmId] = PG.s.sperre[scheme.farmId] or {}
     PG.s.sperre[scheme.farmId][PG.gruppenSchluessel(p)] = HW.month() + PGR.NEU.sperreMonate
+    HW.net.setState("pg", scheme.farmId)
 end
 
 -- ------------------------------------------------------------------ Haken an RedTapes Programm (immer aktiv)
@@ -425,24 +429,35 @@ function PG.stilllegungAnpassen()
 end
 
 -- ------------------------------------------------------------------ Angenommenes Angebot verschwindet
+-- RedTapes Angebote gelten fuer alle Hoefe einer Stufe: nichts loeschen, nur fuer den annehmenden Hof ausblenden.
 
-PG.entfernt = {}     -- Kennungen angenommener Angebote dieser Sitzung (gehen mit dem Zustand an die Spieler-PCs)
+PG.clientGenommen = {}     -- Spieler-PC: farmId -> Angebots-Kennung -> true (kommt mit dem Zustand)
 
-function PG.entferneAngebot(id)
-    local ss = PG.schemeSystem()
-    local weg = false
-    for _, offene in pairs(ss ~= nil and ss.availableSchemes or {}) do
-        for i = #offene, 1, -1 do
-            if offene[i].id == id then
-                table.remove(offene, i)
-                weg = true
-            end
+function PG.genommen(farmId, id)
+    local hof
+    if HW.isServer() then hof = PG.s.genommen[farmId] else hof = PG.clientGenommen[farmId] end
+    return hof ~= nil and hof[id] == true
+end
+
+-- RedTapes Liste im Menue (Server mit Bild und Spieler-PC)
+function PG.listenHaken()
+    local klasse = HW.access.env(HW.access.RT, "RTSchemeSystem")
+    if type(klasse) ~= "table" or type(klasse.getAvailableSchemesForCurrentFarm) ~= "function" then return false end
+    return HW.hooks.wrap(klasse, "getAvailableSchemesForCurrentFarm", "pg", function(orig, self, ...)
+        local liste = orig(self, ...)
+        local farmId = nil
+        pcall(function() farmId = g_currentMission:getFarmId() end)
+        if farmId == nil or type(liste) ~= "table" then return liste end
+        local rest = {}
+        for _, s in ipairs(liste) do
+            if not PG.genommen(farmId, s.id) then rest[#rest + 1] = s end
         end
-    end
-    return weg
+        return rest
+    end, { label = "RTSchemeSystem.getAvailableSchemesForCurrentFarm" })
 end
 
 function PG.annahmeHaken()
+    PG.listenHaken()
     local klasse = HW.access.env(HW.access.RT, "RTSchemeSystem")
     if type(klasse) ~= "table" or type(klasse.registerSelectedScheme) ~= "function" then return false end
     return HW.hooks.wrap(klasse, "registerSelectedScheme", "pg", function(orig, self, angebot, farmId, ...)
@@ -450,11 +465,9 @@ function PG.annahmeHaken()
         if not HW.isServer() or angebot == nil then return r end
         for _, s in ipairs(self.activeSchemesByFarm ~= nil and self.activeSchemesByFarm[farmId] or {}) do
             if s.schemeIndex == angebot.schemeIndex and not s.hwAbbruch then
-                if PG.entferneAngebot(angebot.id) then
-                    PG.entfernt[#PG.entfernt + 1] = angebot.id
-                    while #PG.entfernt > 20 do table.remove(PG.entfernt, 1) end
-                    HW.net.setState("pg", 0)
-                end
+                PG.s.genommen[farmId] = PG.s.genommen[farmId] or {}
+                PG.s.genommen[farmId][angebot.id] = true
+                HW.net.setState("pg", farmId)
                 break
             end
         end
@@ -462,18 +475,48 @@ function PG.annahmeHaken()
     end, { label = "RTSchemeSystem.registerSelectedScheme" })
 end
 
-function PG.zustandSchreiben(t)
-    t.weg = PG.entfernt
+-- abgelaufene Angebote muss sich niemand mehr merken
+function PG.genommenPflegen()
+    local ss = PG.schemeSystem()
+    if ss == nil then return end
+    local offen = {}
+    for _, liste in pairs(ss.availableSchemes or {}) do
+        for _, o in pairs(liste) do offen[o.id] = true end
+    end
+    for _, hof in pairs(PG.s.genommen) do
+        local alt = {}
+        for id in pairs(hof) do
+            if not offen[id] then alt[#alt + 1] = id end
+        end
+        for _, id in ipairs(alt) do hof[id] = nil end
+    end
 end
 
--- Spieler-PC: dieselben Angebote still aus RedTapes Liste nehmen
-function PG.zustandLesen(t)
-    if HW.isServer() or type(t) ~= "table" or type(t.weg) ~= "table" then return end
-    local weg = false
-    for _, id in pairs(t.weg) do
-        if PG.entferneAngebot(id) then weg = true end
+-- Zustand je Hof fuer die Spieler-PCs: Sperren, angenommene Angebote, Kultur-Programme ohne Maschine
+function PG.zustandSchreiben(t, farmId)
+    if farmId == nil or farmId == 0 then return end
+    t.sperre = PG.s.sperre[farmId]
+    t.genommen = PG.s.genommen[farmId]
+    for _, a in ipairs(PG.aktive(farmId)) do
+        local run = PG.s.run[a.scheme.id]
+        if a.prog.art == "kultur" and run ~= nil and (run.gekauft or run.zurueck) then
+            t.ohneMaschine = t.ohneMaschine or {}
+            t.ohneMaschine[a.scheme.id] = true
+        end
     end
-    if weg then pcall(function() g_messageCenter:publish(MessageType.RT_DATA_UPDATED) end) end
+end
+
+function PG.zustandLesen(t, farmId)
+    if HW.isServer() or type(t) ~= "table" or farmId == nil or farmId == 0 then return end
+    PG.listenHaken()
+    PG.clientSperre[farmId] = type(t.sperre) == "table" and t.sperre or nil
+    PG.clientGenommen[farmId] = type(t.genommen) == "table" and t.genommen or nil
+    if type(t.ohneMaschine) == "table" then
+        for _, a in ipairs(PG.aktive(farmId)) do
+            if t.ohneMaschine[a.scheme.id] then a.scheme.props.mit = "0" end
+        end
+    end
+    pcall(function() g_messageCenter:publish(MessageType.RT_DATA_UPDATED) end)
 end
 
 -- ------------------------------------------------------------------ Kein Gewinn durch Weiterverkauf
@@ -512,7 +555,8 @@ function PG.weiterverkauft(farmId, vehicle, erloes, meldung)
     return true
 end
 
--- Die Bank verwertet ohne Verkauf (alles ueber HW.vehicles.remove): es gilt der Schaetzwert des Fahrzeugs
+-- Die Bank verwertet ohne Verkauf (alles ueber HW.vehicles.remove): angerechnet wird dem Hof nur der Versteigerungs-
+-- erloes (Schaetzwert minus Abschlag), also zaehlt auch nur der als Erloes
 function PG.rueckBankHaken()
     return HW.hooks.wrap(HW.vehicles, "remove", "pg_rueck", function(orig, vehicle, ...)
         local farmId, uid, wert = nil, nil, nil
@@ -525,7 +569,8 @@ function PG.rueckBankHaken()
         end)
         local ok = orig(vehicle, ...)
         if ok and wert ~= nil and HW.isServer() then
-            PG.weiterverkauft(farmId, { uniqueId = uid }, wert, "hw_pgl_msg_rueck_bank")
+            local verlust = tonumber(HW.settings.get("B9", "fzPfandVerlust")) or 50
+            PG.weiterverkauft(farmId, { uniqueId = uid }, math.floor(wert * (100 - verlust) / 100), "hw_pgl_msg_rueck_bank")
         end
         return ok
     end, { label = "HW.vehicles.remove" })
@@ -566,6 +611,7 @@ function PG.leihbuchMonat(monat)
     for uid, e in pairs(PG.s.rueck) do
         if monat >= e.bis then PG.s.rueck[uid] = nil end
     end
+    PG.genommenPflegen()
 end
 
 function PG.leihbuchSichern()
@@ -580,6 +626,7 @@ function PG.leihbuchHofWeg(farmId)
         if e.hof == farmId then PG.s.rueck[uid] = nil end
     end
     PG.s.sperre[farmId] = nil
+    PG.s.genommen[farmId] = nil
 end
 
 -- ------------------------------------------------------------------ Lieferungen an die Seite "Foerderung"
@@ -641,7 +688,7 @@ function PG.angebote(farmId)
             local prog = PG.progFuerIndex(scheme.schemeIndex)
             local info = schemes ~= nil and schemes[scheme.schemeIndex] or nil
             -- unsere Programme zeigen sich auch bei belegter Art (mit Grund), fremde wie in RedTapes Liste
-            if prog ~= nil or not (info ~= nil and belegt[info.duplicationKey]) then
+            if not PG.genommen(farmId, scheme.id) and (prog ~= nil or not (info ~= nil and belegt[info.duplicationKey])) then
                 local e = { scheme = scheme, prog = prog }
                 if prog ~= nil then e.grundKey, e.grundWert = PG.angebotGrund(farmId, prog, scheme) end
                 liste[#liste + 1] = e
@@ -750,6 +797,22 @@ function PG.kaufenPerKnopf(farmId, id, connection)
     return true
 end
 
+function PG.kulturZurueck(scheme)
+    for _, v in ipairs(scheme.vehicles) do
+        if HW.vehicles.inUse(v) then return false, "hw_pgl_msg_besetzt" end
+    end
+    for i = #scheme.vehicles, 1, -1 do
+        local v = scheme.vehicles[i]
+        local uid, name = v.uniqueId, fahrzeugName(v)
+        if not PG.leihEntfernen(v) then return false, "hw_pgl_msg_weg" end
+        table.remove(scheme.vehicles, i)
+        if uid ~= nil then PG.s.leih[uid] = nil end
+        PG.melde(scheme.farmId, "still", "hw_pg_msg_abgeholt", name)
+    end
+    PG.kulturBehalten(scheme, PG.lauf(scheme, "kultur"), "zurueck")
+    return true
+end
+
 function PG.zurueckgeben(farmId, id, connection)
     local ok, grund = klickOk(farmId, connection, true)
     if not ok then return false, grund end
@@ -770,6 +833,14 @@ function PG.zurueckgeben(farmId, id, connection)
     end
     PG.fahrzeugeNachladen(scheme)
     local prog = PG.progFuerIndex(scheme.schemeIndex)
+    -- Kultur mit Maschine: nur das Geraet geht zurueck, die Teilnahme (und die Praemie) bleibt. Ohne Geraet heisst
+    -- der Knopf "Beenden" und beendet das Programm.
+    if prog ~= nil and prog.art == "kultur" and scheme.props.mit == "1" then
+        if scheme.pendingVehicleUniqueIds ~= nil or #(scheme.pendingVehicleLoadingData or {}) > 0 then
+            return false, "hw_pgl_msg_weg"          -- laedt noch: gleich noch einmal
+        end
+        if #(scheme.vehicles or {}) > 0 then return PG.kulturZurueck(scheme) end
+    end
     if prog ~= nil then PG.vorzeitig(prog, scheme) end
     PG.beende(scheme)
     return true

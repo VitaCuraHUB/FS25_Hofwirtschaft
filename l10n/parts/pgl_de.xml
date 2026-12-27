@@ -24,6 +24,9 @@
         <text name="hw_pgl_kauf_test" text="%s kaufen für %s (%s Prozent Nachlass)? Die Maschine bleibt dann auf deinem Hof."/>
         <text name="hw_pgl_kauf_geschafft" text="%s kaufen für %s? Geschafft, der große Nachlass gilt."/>
         <text name="hw_pgl_kauf_offen" text="%s kaufen? Bei erreichtem Ziel %s, sonst %s. Abgerechnet wird nach dem Stand beim Kauf."/>
+        <text name="hw_pgl_kauf_praemie_bleibt" text="Die Prämie bleibt davon unberührt."/>
+        <text name="hw_pgl_msg_kultur_zahl" text="Ihr habt schon %s Leihgeräte. Gebt eines zurück oder nehmt die Kultur ohne Maschine."/>
+        <text name="hw_pgl_msg_kultur_zahl_kurz" text="Schon %s Leihgeräte: ohne Maschine wählen."/>
         <text name="hw_pgl_kauf_weiterverkauf" text="Verkaufst du sie in den nächsten 24 Monaten mit Gewinn, geht der Gewinn zurück, höchstens der Nachlass."/>
         <text name="hw_pgl_bericht_flaeche" text="Bearbeitete Fläche"/>
         <text name="hw_pgl_stand_ha" text="%s von %s ha"/>
