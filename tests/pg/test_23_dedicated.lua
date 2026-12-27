@@ -50,3 +50,25 @@ local mit = 0
 for _, x in ipairs(k) do if x.bilder ~= nil then mit = mit + 1; T.eq(x.bilder[1].pfad, "/mods/FS25_testmod/g/a.xml", "Bild ohne Server-Ordner"); T.eq(x.bild, x.bilder[1].pfad, "Hauptbild ebenso") end end
 T.ok(mit >= 1, "mindestens eine Karte mit Bild")
 PG.geraete, NetworkUtil = altGeraete, altNetz
+
+-- Bilder: das ganze Bild zeigen, nicht den Farbpunkt des Grundprofils
+do
+    local bild = { visible = true, setVisible = function() end }
+    function bild:setImageFilename(f) self.datei = f end
+    function bild:setImageUVs(zustand, ...) self.uvs = { ... } end
+    local f = HWFoerder.createFrame()
+    f.hwfKarten = { { id = "z", sorte = "geld", revier = "feld", status = "neu", titel = "t" } }
+    f:populateCellForItemInSection(nil, 1, 1, { getAttribute = function(_, n) return n == "bild" and bild or nil end })
+    T.ok(bild.datei ~= nil, "Bild gesetzt"); T.eq(table.concat(bild.uvs or {}, " "), "0 0 0 1 1 0 1 1", "voller Ausschnitt")
+end
+-- Kauf aus einer aelteren Fassung ohne gespeicherten Pfad: Bild vom Fahrzeug
+do
+    local p8 = PG.hof(1).p8
+    local altSys = g_currentMission.vehicleSystem.getVehicleByUniqueId
+    g_currentMission.vehicleSystem.getVehicleByUniqueId = function(_, uid) return uid == "alt1" and { configFileName = "data/v/fliegl.xml" } or nil end
+    p8.halt = { { uid = "alt1", name = "Fliegl", zuschuss = 100, von = HW.month(), bis = HW.month() + 5 } }
+    local gefunden = nil
+    for _, x in ipairs(PG.p8Karten(1)) do if x.id == "p8:alt1" then gefunden = x.bild end end
+    T.eq(gefunden, "data/v/fliegl.xml", "Bild ohne gespeicherten Pfad")
+    g_currentMission.vehicleSystem.getVehicleByUniqueId = altSys
+end

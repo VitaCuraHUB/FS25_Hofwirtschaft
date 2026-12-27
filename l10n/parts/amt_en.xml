@@ -117,7 +117,7 @@
         <text name="hw_amt_r_ab_bank" text="Bank and debts"/>
         <text name="hw_amt_r_ab_zinsen" text="Loan interest"/>
         <text name="hw_amt_r_ab_schulden" text="Debts to the bank"/>
-        <text name="hw_amt_r_ab_quote" text="Debts relative to revenue: %s %%"/>
+        <text name="hw_amt_r_ab_quote" text="Debts relative to the revenue of the last twelve months: %s %%"/>
         <text name="hw_amt_r_ab_keine_bank" text="No bank data available."/>
         <text name="hw_amt_r_ab_konto" text="Account balance today"/>
         <text name="hw_amt_r_ab_verlust" text="Set off against later taxes"/>

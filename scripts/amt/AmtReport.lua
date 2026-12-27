@@ -162,8 +162,11 @@ function P.block(farmId, jahr, laufend, merk)
         rows[#rows].kopf = true
         if b.schulden ~= nil then
             rows[#rows + 1] = row("hw_amt_r_ab_schulden", {}, { geld = -b.schulden })
-            if z.betriebUmsatz > 0 then
-                rows[#rows + 1] = row("hw_amt_r_ab_quote", { string.format("%.0f", b.schulden * 100 / z.betriebUmsatz) })
+            -- wie die Bank: die letzten zwoelf abgeschlossenen Monate (ein angebrochenes Jahr ergaebe unsinnige Prozente)
+            local monat = HW.month()
+            local zwoelf = P.zeitraum(farmId, monat - 12, monat - 1)
+            if zwoelf ~= nil and (zwoelf.monate or 0) >= 3 and zwoelf.betriebUmsatz > 0 then
+                rows[#rows + 1] = row("hw_amt_r_ab_quote", { string.format("%.0f", b.schulden * 100 / zwoelf.betriebUmsatz) })
             end
         else
             rows[#rows + 1] = row("hw_amt_r_ab_keine_bank")

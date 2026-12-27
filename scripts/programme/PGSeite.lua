@@ -183,6 +183,15 @@ local function faerbe(element, farbe)
     element.color = { farbe[1], farbe[2], farbe[3], farbe[4] }
 end
 
+-- Bild samt vollem Ausschnitt setzen: das Profil baseReference zeigt sonst nur einen Farbpunkt des Bildes (Test im Spiel 27.12.2026)
+local function setzeBild(element, datei)
+    if element == nil then return end
+    pcall(function()
+        element:setImageFilename(datei)
+        element:setImageUVs(nil, 0, 0, 0, 1, 1, 0, 1, 1)
+    end)
+end
+
 function S.createFrame()
     local cls = {}
     local mt = Class(cls, TabbedMenuFrameElement)
@@ -233,7 +242,7 @@ function S.createFrame()
         local img = e("bild")
         if img ~= nil then
             show(img, true)
-            pcall(function() img:setImageFilename(bild or (HW.dir .. "images/zeichen" .. i.zeichen .. ".dds")) end)
+            setzeBild(img, bild or (HW.dir .. "images/zeichen" .. i.zeichen .. ".dds"))
         end
         if #i.bilder > 1 then
             local plaetze = S.plaetze(i.bilder)
@@ -244,7 +253,7 @@ function S.createFrame()
                 show(gname, p ~= nil)
                 if p ~= nil then
                     local datei = S.bild(p.pfad) or (HW.dir .. "images/zeichenNeutral.dds")
-                    if gbild ~= nil then pcall(function() gbild:setImageFilename(datei) end) end
+                    setzeBild(gbild, datei)
                     setText(gname, p.name)
                     paint(gname, gesperrt and C.blass or C.weiss)
                 end
@@ -266,7 +275,7 @@ function S.createFrame()
         end
         local haken = e("haken")
         show(haken, i.haken)
-        if i.haken and haken ~= nil then pcall(function() haken:setImageFilename(HW.dir .. "images/haken.dds") end) end
+        if i.haken then setzeBild(haken, HW.dir .. "images/haken.dds") end
     end
 
     function cls:onListSelectionChanged(list, section, index)

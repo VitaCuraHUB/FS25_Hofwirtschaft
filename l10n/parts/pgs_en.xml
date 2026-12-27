@@ -127,8 +127,8 @@
         <text name="hw_pgs_rt6_bis" text="A few months"/>
         <text name="hw_pgs_rt6_ende" text="Buy at a discount or it is collected"/>
         <text name="hw_pgs_rt7_bek" text="Money per hectare of cover crop"/>
-        <text name="hw_pgs_rt7_tust" text="Keep oilseed radish standing over winter"/>
-        <text name="hw_pgs_rt7_bis" text="April"/>
+        <text name="hw_pgs_rt7_tust" text="Keep oilseed radish standing from December to February"/>
+        <text name="hw_pgs_rt7_bis" text="End of February"/>
         <text name="hw_pgs_rt7_ende" text="Paid in March"/>
         <text name="hw_pgs_rt8_bek" text="Money for snow clearing"/>
         <text name="hw_pgs_rt8_tust" text="Salt the roads and drive slowly"/>

@@ -117,7 +117,7 @@
         <text name="hw_amt_r_ab_bank" text="Bank und Schulden"/>
         <text name="hw_amt_r_ab_zinsen" text="Kreditzinsen"/>
         <text name="hw_amt_r_ab_schulden" text="Schulden bei der Bank"/>
-        <text name="hw_amt_r_ab_quote" text="Schulden im Verhältnis zum Umsatz: %s %%"/>
+        <text name="hw_amt_r_ab_quote" text="Schulden im Verhältnis zum Umsatz der letzten zwölf Monate: %s %%"/>
         <text name="hw_amt_r_ab_keine_bank" text="Keine Bankdaten vorhanden."/>
         <text name="hw_amt_r_ab_konto" text="Kontostand heute"/>
         <text name="hw_amt_r_ab_verlust" text="Für spätere Steuern angerechnet"/>

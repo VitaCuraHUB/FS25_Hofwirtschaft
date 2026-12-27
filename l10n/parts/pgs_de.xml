@@ -127,8 +127,8 @@
         <text name="hw_pgs_rt6_bis" text="Ein paar Monate"/>
         <text name="hw_pgs_rt6_ende" text="Kaufen mit Nachlass oder Abholung"/>
         <text name="hw_pgs_rt7_bek" text="Geld je Hektar Zwischenfrucht"/>
-        <text name="hw_pgs_rt7_tust" text="Ölrettich über den Winter stehen lassen"/>
-        <text name="hw_pgs_rt7_bis" text="April"/>
+        <text name="hw_pgs_rt7_tust" text="Ölrettich von Dezember bis Februar stehen lassen"/>
+        <text name="hw_pgs_rt7_bis" text="Ende Februar"/>
         <text name="hw_pgs_rt7_ende" text="Auszahlung im März"/>
         <text name="hw_pgs_rt8_bek" text="Geld für den Winterdienst"/>
         <text name="hw_pgs_rt8_tust" text="Straßen streuen und langsam fahren"/>

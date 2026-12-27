@@ -1570,6 +1570,14 @@ function PG.p8Bild(xml)
     return xml
 end
 
+-- Kaeufe aus Fassungen vor 1.6.0 haben keinen Pfad gespeichert: dann vom Fahrzeug selbst
+local function p8Pfad(eintrag)
+    if eintrag.xml ~= nil then return eintrag.xml end
+    local pfad = nil
+    pcall(function() pfad = g_currentMission.vehicleSystem:getVehicleByUniqueId(eintrag.uid).configFileName end)
+    return pfad
+end
+
 -- PG.p8Karten(farmId): Maschinen-Zuschuss fuer die Seite Foerderung (offene Kaeufe und laufende Haltefristen, Server)
 function PG.p8Karten(farmId)
     local karten = {}
@@ -1592,7 +1600,7 @@ function PG.p8Karten(farmId)
             if betrag < voll then
                 frage = { key = "hw_amtf_p8_frage_rest", kauf.name, { geld = betrag }, { geld = voll }, PG.monate(halt) }
             end
-            karte(kauf.uid, kauf.name, PG.p8Bild(kauf.xml), {
+            karte(kauf.uid, kauf.name, PG.p8Bild(p8Pfad(kauf)), {
                 bekommst = { key = "hw_amtf_k_geld", { geld = betrag } }, tust = "hw_amtf_p8_tust",
                 bis = { key = "hw_amtf_p8_bis", { monat = ende } },
                 ende = { key = "hw_amtf_p8_info_ende", PG.monate(halt) },
@@ -1603,7 +1611,7 @@ function PG.p8Karten(farmId)
     end
     for _, h in ipairs(p8.halt) do
         local rueck = PGR.p8Rueckzahlung(h.zuschuss, PG.p8Halt(h), monat - (h.von or monat))
-        karte(h.uid, h.name, PG.p8Bild(h.xml), {
+        karte(h.uid, h.name, PG.p8Bild(p8Pfad(h)), {
             bekommst = { key = "hw_amtf_k_gezahlt", { geld = h.zuschuss } }, tust = "hw_amtf_k_tust_nichts",
             bis = { key = "hw_amtf_k_bis_halten", { monat = h.bis - 1 } },
             ende = { key = "hw_amtf_p8_ende_jetzt", { geld = rueck } }, status = "gezahlt" })
