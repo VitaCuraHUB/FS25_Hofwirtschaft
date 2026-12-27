@@ -49,6 +49,8 @@ function BR.betriebe(farmId)
     if pcm == nil or pcm.getProductionPointsForFarmId == nil then return out end
     for _, pp in ipairs(pcm:getProductionPointsForFarmId(farmId) or {}) do
         local b = { obj = pp, linien = {} }
+        local ok, name = pcall(function() return pp:getName() end)
+        if ok and type(name) == "string" and name ~= "" then b.name = name end
         local aktiv = {}
         for _, line in pairs(pp.activeProductions or {}) do aktiv[line] = true end
         for _, line in ipairs(pp.productions or {}) do
@@ -242,8 +244,16 @@ function BR.stationen(waren)
             if HW.vehicles.isRealFarm(owner) then return end
             local id = BR.uid(p)
             if id == "?" then return end
+            -- der Punkt ist die Abladestelle, erst ersatzweise die Mitte des Gebaeudes (im Spiel zu pruefen)
+            local node = nil
+            for _, trig in pairs(s.unloadTriggers or {}) do
+                node = node or (type(trig) == "table" and (trig.exactFillRootNode or trig.aiNode)) or nil
+            end
+            node = node or p.rootNode
             local x, z = 0, 0
-            if p.rootNode ~= nil then x, _, z = getWorldTranslation(p.rootNode) end
+            if node ~= nil then x, _, z = getWorldTranslation(node) end
+            local holzIndex = g_fillTypeManager:getFillTypeIndexByName("WOOD")
+            local holz = holzIndex ~= nil and s.acceptedFillTypes ~= nil and s.acceptedFillTypes[holzIndex] == true
             local preise = {}
             for ware in pairs(waren) do
                 local index = g_fillTypeManager:getFillTypeIndexByName(ware)
@@ -251,7 +261,7 @@ function BR.stationen(waren)
                     preise[ware] = s:getEffectiveFillTypePrice(index) or 0
                 end
             end
-            out[#out + 1] = { id = id, name = stationName(s), x = x, z = z, preise = preise, station = s }
+            out[#out + 1] = { id = id, name = stationName(s), x = x, z = z, preise = preise, holz = holz or nil, station = s }
         end)
     end
     return out

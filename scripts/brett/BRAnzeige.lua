@@ -78,6 +78,7 @@ function BR.standZelle(z, t)
     if t.art == "liefer" then
         return { key = "hw_brett_s_liefer", stand, t.ziel, "fillType_" .. t.ware, BR.stellenName(t) or "?" }
     elseif t.art == "herstellen" then
+        if t.sname ~= nil then return { key = "hw_brett_s_herstellenBei", stand, t.ziel, "fillType_" .. t.ware, t.sname } end
         return { key = "hw_brett_s_herstellen", stand, t.ziel, "fillType_" .. t.ware }
     elseif t.art == "kauf" then
         return { key = "hw_brett_s_kauf", { geld = stand }, { geld = t.ziel } }

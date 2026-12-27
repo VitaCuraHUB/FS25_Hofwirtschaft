@@ -243,6 +243,7 @@ Alle Zahlen sind vorläufig. Im Spiel ungetestet, geprüft ist nur offline.
 Fehlt eine Mod oder ist ihre Version nicht freigegeben, ruhen die Teile, die sie brauchen; das Menü nennt den
 Grund. Freigaben, Module und Bausteine stehen in `modSettings\FS25_Hofwirtschaft\hofwirtschaft.xml` auf dem Server;
 Module und Bausteine lassen sich auch im Reiter „Verwaltung" schalten (nur Admins). Server und alle Spieler brauchen
+Soll das Dorfbrett auslaufen, schaltet man dort nur die neuen Zettel ab: angenommene laufen dann zu Ende.
 dieselbe Datei der Mod. Spielstände ab 0.4.93 werden ohne Verlust übernommen. Kann die Mod einmal nicht speichern,
 bleibt der zuletzt gute Stand im Spielstand.
 

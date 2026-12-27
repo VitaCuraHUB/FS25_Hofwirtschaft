@@ -41,7 +41,7 @@
         <text name="hw_brett_F04_t" text="Workshop month"/>
         <text name="hw_brett_F04_s" text="What you fix now will not break down in May."/>
         <text name="hw_brett_T01_t" text="Wool for the spinner"/>
-        <text name="hw_brett_T01_s" text="I would love to have the first wool of the year from you."/>
+        <text name="hw_brett_T01_s" text="I would love some fresh wool from you."/>
         <text name="hw_brett_T02_t" text="Fresh from the barn for the baker"/>
         <text name="hw_brett_T02_s" text="For my cake I only take yours."/>
         <text name="hw_brett_T03_t" text="No empty trough"/>
@@ -78,6 +78,7 @@
         <text name="hw_brett_BZ2_s" text="From field and barn, and this time for everyone."/>
         <text name="hw_brett_s_liefer" text="%s of %s l %s to %s"/>
         <text name="hw_brett_s_herstellen" text="%s of %s l %s made"/>
+        <text name="hw_brett_s_herstellenBei" text="%s of %s l %s made (%s)"/>
         <text name="hw_brett_s_kauf" text="Animals bought for %s of %s"/>
         <text name="hw_brett_s_gesund" text="All herds healthy enough at month end (%s %%)"/>
         <text name="hw_brett_s_tank" text="%s of %s l refuelled"/>
@@ -108,7 +109,7 @@
         <text name="hw_brett_was" text="%s: “%s”"/>
         <text name="hw_brett_bis" text="End of %s"/>
         <text name="hw_brett_sonst" text="Then not. Nothing happens."/>
-        <text name="hw_brett_zaehlt" text="From “I will do it”. What you did before does not count. Does not count for your starter package."/>
+        <text name="hw_brett_zaehlt" text="From “I will do it”. What you did before does not count. Does not count for your start package."/>
         <text name="hw_brett_schlaf" text="The note “%s” is only up until tomorrow: %s"/>
         <text name="hw_brett_msg_neu" text="New notes on the village board. In the village: %s."/>
         <text name="hw_brett_msg_halb" text="Note “%s”: halfway there."/>
@@ -125,7 +126,7 @@
         <text name="hw_brett_mon_neu" text="%s new notes on the village board"/>
         <text name="hw_brett_wer_hof" text="your farm"/>
         <text name="hw_brett_bis_geld" text="up to %s"/>
-        <text name="hw_brett_zaehlt_zuschuss" text="Purchases from “I will do it” on. Animals sold in the last three months are taken off. Does not count for your starter package."/>
+        <text name="hw_brett_zaehlt_zuschuss" text="Purchases from “I will do it” on. Animals sold in the last three months are taken off. Does not count for your start package."/>
         <text name="hw_brett_F05_t" text="Beams for the barn"/>
         <text name="hw_brett_F05_s" text="My roof is sagging. Do you have strong timber?"/>
         <text name="hw_brett_F06_t" text="Freshly sawn"/>
@@ -152,7 +153,7 @@
         <text name="hw_brett_F17_s" text="Mulch it down for me so we can see the game."/>
         <text name="hw_brett_F18_t" text="Green over winter"/>
         <text name="hw_brett_F18_s" text="Do not leave the field bare."/>
-        <text name="hw_brett_F19_t" text="Bales for the neighbour"/>
+        <text name="hw_brett_F19_t" text="Bales for next door"/>
         <text name="hw_brett_F19_s" text="I am short of feed. Press a few bales for me."/>
         <text name="hw_brett_F20_t" text="Under wrap"/>
         <text name="hw_brett_F20_s" text="Wrap my bales or they will rot."/>
@@ -162,7 +163,7 @@
         <text name="hw_brett_F21b_s" text="Are they all still standing? Then plant a few more."/>
         <text name="hw_brett_F21c_t" text="The godparent wood in autumn"/>
         <text name="hw_brett_F21c_s" text="Every tree that falls wants a new one planted."/>
-        <text name="hw_brett_F22_t" text="Firewood for the neighbour"/>
+        <text name="hw_brett_F22_t" text="Firewood for next door"/>
         <text name="hw_brett_F22_s" text="My back is done. Will you get me some wood?"/>
         <text name="hw_brett_T10_t" text="First cut"/>
         <text name="hw_brett_T10_s" text="The grass is high. Cut it down."/>
@@ -179,7 +180,7 @@
         <text name="hw_brett_Z11b_t" text="The Christmas tree"/>
         <text name="hw_brett_Z11b_s" text="This year the Christmas tree comes from you."/>
         <text name="hw_brett_Z12_t" text="Wood for the midsummer fire"/>
-        <text name="hw_brett_Z12_s" text="Bring a load of wood to the fairground."/>
+        <text name="hw_brett_Z12_s" text="Bring a load of wood to the place named here."/>
         <text name="hw_brett_BF4_t" text="A wood for the village"/>
         <text name="hw_brett_BF4_s" text="Plant plenty of young trees. Everyone gains from that."/>
         <text name="hw_brett_BF5_t" text="The whole field"/>
@@ -189,7 +190,7 @@
         <text name="hw_brett_BT5_t" text="From barn to feast"/>
         <text name="hw_brett_BT5_s" text="Bring me a big load from your barn."/>
         <text name="hw_brett_BZ3_t" text="All for midsummer"/>
-        <text name="hw_brett_BZ3_s" text="Wood and something from the barn, both to one place."/>
+        <text name="hw_brett_BZ3_s" text="Wood and something from the barn, both to the place named here."/>
         <text name="hw_brett_BZ4_t" text="Fell and plant"/>
         <text name="hw_brett_BZ4_s" text="Take out old trees and plant twice as many new ones."/>
         <text name="hw_brett_wer_imker" text="The beekeeper"/>

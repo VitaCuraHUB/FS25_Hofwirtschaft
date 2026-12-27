@@ -55,6 +55,7 @@ BR.WERTE = {
     ballenNach = 60000,
     -- Dorf: Umkreis um die Stelle (m), Liter einer Fuhre, Mindestgewicht eines Stamms (t)
     ortRadius = 30, fuhreLiter = 3000, stammAb = 0.15,
+    stammNah = 8,               -- so nah (m) muss der Stamm an einem eigenen Fahrzeug oder Anhaenger liegen
     zaunMeter = 40,
     -- Winterfutter (T13): Reichweite unter so vielen Monaten; Liter je ha Mahd hoechstens
     reichweiteHeu = 8, heuJeHa = 40000, heuWaren = { "DRYGRASS_WINDROW", "SILAGE" },
@@ -83,7 +84,7 @@ HW.money.registerKind("brett_dank", { eigen = true, stat = "hwDorfbrett", tax = 
 
 HW.registerModule({
     id = "brett",
-    bausteine = { "Z1" },
+    bausteine = { "Z1", "Z2" },   -- Z2 aus: keine neuen Zettel, angenommene laufen zu Ende
     saveVersion = 1,
     reconcile = function() return true end,
     onRegister = function() BR.register() end,

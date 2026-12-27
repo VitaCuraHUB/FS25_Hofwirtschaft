@@ -6,6 +6,7 @@ local BR = HW.brett
 local W = BR.WERTE
 
 local REVIERE = { "feld", "tiere", "beide" }
+BR.REVIERE = REVIERE
 
 -- ------------------------------------------------------------------ Zustand
 
@@ -27,6 +28,7 @@ function BR.hof(farmId)
     st.oft = st.oft or {}
     st.gemaeht = st.gemaeht or {}
     st.patenwald = st.patenwald or {}
+    st.zaunMax = st.zaunMax or {}
     return st
 end
 
@@ -190,7 +192,7 @@ end
 function BR.haengen(farmId)
     local st = BR.hof(farmId)
     local monat = HW.month()
-    if st.gehaengt == monat then return false end
+    if st.gehaengt == monat or not HW.settings.isOn("Z2") then return false end
     if st.anwesend == nil or monat - st.anwesend > W.anwesendMonate then return false end
     local hb = bild(farmId)
     st.leer = not BR.hatBetrieb(hb)
@@ -200,14 +202,14 @@ function BR.haengen(farmId)
     local namen = BR.nachbarn()
     local ctx = { farmId = farmId, monat = monat, kal = HW.monthOfYear(monat), f = f, hb = hb,
         verlauf = st.verlauf, klasse = st.klasse, belegt = {} }
-    local function belege(z)
-        for _, t in ipairs(z.teile) do
+    local function belege(teile)
+        for _, t in ipairs(teile) do
             if t.art == "liefer" then ctx.belegt[t.ware] = true end
             if t.art == "ort" then for _, w in ipairs(t.waren or {}) do ctx.belegt[w] = true end end
         end
     end
     for _, z in ipairs(st.zettel) do
-        if not z.fertig and not z.gescheitert then belege(z) end
+        if not z.fertig and not z.gescheitert then belege(z.teile) end
     end
     local klassen = {}
     ctx.oft = st.oft
@@ -217,18 +219,13 @@ function BR.haengen(farmId)
         if not BR.baumSteht(p[1], p[2]) then ctx.patenwald = 0 break end
     end
     ctx.gemaeht = st.gemaeht
-    local saison = false
+    local wahl = BR.dreiZettel(ctx, belege)
     for _, revier in ipairs(REVIERE) do
-        local k, teile = nil, nil
-        -- solange noch kein Zettel zur Jahreszeit haengt, zuerst dort suchen
-        if not saison then ctx.nurSaison = true k, teile = BR.waehle(ctx, revier) ctx.nurSaison = false end
-        if k == nil then ctx.sparen = true k, teile = BR.waehle(ctx, revier) ctx.sparen = false end
-        if k ~= nil then
-            saison = saison or BR.saison(k, ctx.kal)
-            st.zettel[#st.zettel + 1] = neuerZettel(farmId, k, teile, monat, f, namen)
-            belege(st.zettel[#st.zettel])
-            BR.merkeAushang(st, k.kid, monat)
-            klassen[revier] = k.klasse
+        local w = wahl[revier]
+        if w ~= nil then
+            st.zettel[#st.zettel + 1] = neuerZettel(farmId, w.kat, w.teile, monat, f, namen)
+            BR.merkeAushang(st, w.kat.kid, monat)
+            klassen[revier] = w.kat.klasse
         end
     end
     st.klasse = klassen
@@ -531,7 +528,10 @@ function BR.messenHof(farmId)
                 -- Monatsbedingung: hier darf der Stand auch wieder fallen
                 t.stand = math.max(0, math.min(t.ziel, math.floor(zaun - (t.start or 0))))
             elseif t.art == "bestand" then
-                local mehr = BR.vorrat(farmId, t.waren) - (t.start or 0)
+                local jetzt, ballen = BR.vorrat(farmId, t.waren)
+                local mehr = jetzt - (t.start or 0)
+                -- ohne selbst gepresst zu haben, sind neue Ballen gekauft
+                if not t.gepresst then mehr = mehr - math.max(0, ballen - (t.startBallen or 0)) end
                 mehr = math.min(mehr, (t.mahd or 0) * W.heuJeHa)    -- nur aus eigener Mahd
                 if mehr > (t.stand or 0) then t.stand = math.min(t.ziel, math.floor(mehr)) end
             elseif t.art == "herstellen" and bestand ~= nil then
@@ -587,9 +587,10 @@ local function startwerte(farmId, z)
     for _, t in ipairs(z.teile) do
         if t.art == "kauf" then z.vorher = math.max(0, tierSumme(BR.hof(farmId), z.seit)) end
         t.stand, t.gemessen = 0, nil
-        t.je, t.orte, t.mahd = nil, nil, nil
-        if t.art == "zaun" then t.start = BR.zaunHof(farmId) or 0 end
-        if t.art == "bestand" then t.start = BR.vorrat(farmId, t.waren) end
+        t.je, t.orte, t.mahd, t.gepresst, t.lag = nil, nil, nil, nil, nil
+        if t.art == "zaun" then t.start = BR.zaunStart(farmId) end
+        if t.art == "bestand" then t.start, t.startBallen = BR.vorrat(farmId, t.waren) end
+        if t.art == "ort" and t.was == "stamm" then t.lag = BR.liegendeStaemme(t.x, t.z, W.ortRadius) end
         if t.art == "herstellen" then t.start = BR.hofbild(farmId, nil, nil).bestand[t.ware] or 0 end
     end
     -- Ausgangsstand fuer Tank, Schaeden und Troege sofort festhalten
@@ -791,6 +792,7 @@ function BR.monatHof(farmId)
     for m in pairs(st.zahlungen) do if m <= monat - 12 then st.zahlungen[m] = nil end end
     for m in pairs(st.tiere) do if m < monat - 12 then st.tiere[m] = nil end end
     for land, m in pairs(st.gemaeht) do if m < monat - 12 then st.gemaeht[land] = nil end end
+    for m in pairs(st.zaunMax) do if m <= monat - 12 then st.zaunMax[m] = nil end end
 end
 
 -- S: Monatslauf und Aufhaengen nachholen. Darf beliebig oft aufgerufen werden.
@@ -835,6 +837,7 @@ function BR.tick()
     BR.flagge()
     if not BR.laeuft() then return end
     anwesenheit()
+    for _, farmId in ipairs(BR.hoefe()) do BR.zaunMerken(farmId) end
     BR.pruefen()
     local ok, err = pcall(BR.dorfTick)
     if not ok then HW.warnOnce("brett:dorf", "Dorfprojekt: " .. tostring(err)) end

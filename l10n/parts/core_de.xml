@@ -226,6 +226,7 @@
         <text name="hw_core_b_V2" text="Helferlohn"/>
         <text name="hw_core_b_V3" text="Feldpacht"/>
         <text name="hw_core_b_Z1" text="Dorfbrett an"/>
+        <text name="hw_core_b_Z2" text="Neue Zettel (aus: das Brett läuft aus)"/>
         <text name="hw_core_b_V4" text="Inflation und Leitzins"/>
         <text name="hw_core_b_V5" text="Skonto bei Jahreszahlung"/>
         <text name="hw_core_b_P1" text="Probefahrten mit Leihmaschinen"/>

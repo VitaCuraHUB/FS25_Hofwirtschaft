@@ -41,7 +41,7 @@
         <text name="hw_brett_F04_t" text="Werkstattmonat"/>
         <text name="hw_brett_F04_s" text="Was jetzt heil ist, fällt im Mai nicht aus."/>
         <text name="hw_brett_T01_t" text="Wolle für die Spinnerin"/>
-        <text name="hw_brett_T01_s" text="Die erste Wolle des Jahres hätte ich gern von euch."/>
+        <text name="hw_brett_T01_s" text="Frische Wolle hätte ich gern von euch."/>
         <text name="hw_brett_T02_t" text="Frisches vom Stall für die Bäckerin"/>
         <text name="hw_brett_T02_s" text="Für den Kuchen nehme ich nur eure Sachen."/>
         <text name="hw_brett_T03_t" text="Kein leerer Trog"/>
@@ -78,6 +78,7 @@
         <text name="hw_brett_BZ2_s" text="Vom Feld und aus dem Stall, und diesmal für alle."/>
         <text name="hw_brett_s_liefer" text="%s von %s l %s an %s"/>
         <text name="hw_brett_s_herstellen" text="%s von %s l %s hergestellt"/>
+        <text name="hw_brett_s_herstellenBei" text="%s von %s l %s hergestellt (%s)"/>
         <text name="hw_brett_s_kauf" text="Tiere für %s von %s gekauft"/>
         <text name="hw_brett_s_gesund" text="Alle Herden am Monatsende gesund genug (%s %%)"/>
         <text name="hw_brett_s_tank" text="%s von %s l getankt"/>
@@ -152,7 +153,7 @@
         <text name="hw_brett_F17_s" text="Mulcht mir das ab, dann sehen wir das Wild."/>
         <text name="hw_brett_F18_t" text="Grün über den Winter"/>
         <text name="hw_brett_F18_s" text="Lasst den Acker nicht nackt."/>
-        <text name="hw_brett_F19_t" text="Ballen für den Nachbarn"/>
+        <text name="hw_brett_F19_t" text="Ballen für nebenan"/>
         <text name="hw_brett_F19_s" text="Mir fehlt Futter. Presst mir ein paar Ballen mit."/>
         <text name="hw_brett_F20_t" text="Unter Folie"/>
         <text name="hw_brett_F20_s" text="Wickelt mir die Ballen, sonst schimmeln sie."/>
@@ -162,7 +163,7 @@
         <text name="hw_brett_F21b_s" text="Stehen noch alle? Dann pflanzt noch ein paar dazu."/>
         <text name="hw_brett_F21c_t" text="Der Patenwald im Herbst"/>
         <text name="hw_brett_F21c_s" text="Für jeden Baum, den man fällt, gehört ein neuer gepflanzt."/>
-        <text name="hw_brett_F22_t" text="Brennholz für den Nachbarn"/>
+        <text name="hw_brett_F22_t" text="Brennholz für nebenan"/>
         <text name="hw_brett_F22_s" text="Mein Rücken macht nicht mehr mit. Holt ihr mir Holz?"/>
         <text name="hw_brett_T10_t" text="Erste Mahd"/>
         <text name="hw_brett_T10_s" text="Das Gras steht hoch. Runter damit."/>
@@ -179,7 +180,7 @@
         <text name="hw_brett_Z11b_t" text="Der Christbaum"/>
         <text name="hw_brett_Z11b_s" text="Der Christbaum kommt dieses Jahr von euch."/>
         <text name="hw_brett_Z12_t" text="Holz fürs Johannifeuer"/>
-        <text name="hw_brett_Z12_s" text="Bringt eine Fuhre Holz zum Festplatz."/>
+        <text name="hw_brett_Z12_s" text="Bringt eine Fuhre Holz an die genannte Stelle."/>
         <text name="hw_brett_BF4_t" text="Ein Wald fürs Dorf"/>
         <text name="hw_brett_BF4_s" text="Pflanzt richtig viele junge Bäume. Davon haben alle etwas."/>
         <text name="hw_brett_BF5_t" text="Der ganze Schlag"/>
@@ -189,7 +190,7 @@
         <text name="hw_brett_BT5_t" text="Vom Stall zum Fest"/>
         <text name="hw_brett_BT5_s" text="Bringt mir eine große Fuhre aus eurem Stall."/>
         <text name="hw_brett_BZ3_t" text="Alles zum Johannifest"/>
-        <text name="hw_brett_BZ3_s" text="Holz und etwas aus dem Stall, beides an einen Platz."/>
+        <text name="hw_brett_BZ3_s" text="Holz und etwas aus dem Stall, beides an die genannte Stelle."/>
         <text name="hw_brett_BZ4_t" text="Fällen und pflanzen"/>
         <text name="hw_brett_BZ4_s" text="Holt die alten Bäume raus und setzt doppelt so viele neue."/>
         <text name="hw_brett_wer_imker" text="Der Imker"/>

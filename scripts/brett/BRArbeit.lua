@@ -200,6 +200,25 @@ function BR.zaunHof(farmId)
     return da and m or nil
 end
 
+-- Groesste Zaunlaenge je Monat merken, auch ohne Zettel: vorher abreissen und wieder aufbauen zaehlt nicht
+function BR.zaunMerken(farmId)
+    local m = BR.zaunHof(farmId)
+    if m == nil then return nil end
+    local st, monat = BR.hof(farmId), HW.month()
+    if m > (st.zaunMax[monat] or 0) then st.zaunMax[monat] = m end
+    return m
+end
+
+-- Ausgangswert beim Annehmen: jetzige oder laengste Laenge der letzten zwoelf Monate
+function BR.zaunStart(farmId)
+    local m = BR.zaunMerken(farmId) or 0
+    local monat = HW.month()
+    for wann, l in pairs(BR.hof(farmId).zaunMax) do
+        if wann > monat - 12 then m = math.max(m, l) end
+    end
+    return m
+end
+
 -- ------------------------------------------------------------------ Vorrat
 
 -- eigene Ballen der Karte
@@ -214,9 +233,24 @@ local function ballen(farmId, t)
     end
 end
 
--- alles, was der Hof von den Waren hat: Lager, Staelle, Ballen, Paletten, Anhaenger
+-- Fahrsilos: alles darin zaehlt als Silage, auch was noch nicht vergoren ist
+local function fahrsilos(farmId, t)
+    for _, p in ipairs(BR.placeables(farmId)) do
+        local silos = {}
+        if p.spec_bunkerSilo ~= nil then silos[1] = p.spec_bunkerSilo.bunkerSilo end
+        for _, b in ipairs(p.spec_multiBunkerSilo ~= nil and p.spec_multiBunkerSilo.bunkerSilos or {}) do silos[#silos + 1] = b end
+        for _, b in ipairs(silos) do
+            local name = BR.warenName(b.outputFillType)
+            if name ~= nil and (b.fillLevel or 0) > 0 then t[name] = (t[name] or 0) + b.fillLevel end
+        end
+    end
+end
+
+-- alles, was der Hof von den Waren hat: Lager, Fahrsilos, Staelle, Ballen, Paletten, Anhaenger.
+-- Zweiter Wert: wie viel davon in Ballen liegt. Auf den Boden gekippte Haufen sind nicht dabei.
 function BR.vorrat(farmId, waren)
     local t = BR.lagerBestand(farmId)
+    lies("fahrsilo", fahrsilos, farmId, t)
     local sys = g_currentMission ~= nil and g_currentMission.vehicleSystem or nil
     for _, v in pairs(sys ~= nil and sys.vehicles or {}) do
         if v.ownerFarmId == farmId and not HW.vehicles.istPalette(v) and v.spec_fillUnit ~= nil then
@@ -226,10 +260,13 @@ function BR.vorrat(farmId, waren)
             end
         end
     end
-    lies("ballen", ballen, farmId, t)
-    local n = 0
-    for _, ware in ipairs(waren) do n = n + (t[ware] or 0) end
-    return n
+    local inBallen = {}
+    lies("ballen", ballen, farmId, inBallen)
+    local n, b = 0, 0
+    for _, ware in ipairs(waren) do
+        n, b = n + (t[ware] or 0) + (inBallen[ware] or 0), b + (inBallen[ware] or 0)
+    end
+    return n, b
 end
 
 -- ------------------------------------------------------------------ Flaeche
@@ -265,6 +302,8 @@ function BR.gearbeitet(vehicle, workArea, arbeit, ha, ort)
         local t = e.t
         if t.art == "bestand" and arbeit == "mahd" then
             t.mahd = (t.mahd or 0) + ha
+        elseif t.art == "bestand" and arbeit == "ballen" then
+            t.gepresst = true
         elseif t.art == "flaeche" and t.arbeit == arbeit and (t.land == nil or t.land == ort.land) then
             local passt = true
             if t.zwischen then
@@ -288,7 +327,8 @@ end
 -- Haken fuer Monatsbedingungen (F18): nichts zu tun ausser vormerken
 function BR.gemessen(farmId) BR.schmutzig[farmId] = true end
 
--- Fahrzeuge aller Hoefe, die gerade einen Zettel mit Feldarbeit haben
+-- Fahrzeuge aller Hoefe, die gerade einen Zettel mit Feldarbeit haben. Im Mai und Juni dazu jedes Maehwerk,
+-- auch ohne Zettel: die erste Mahd wird fuer den zweiten Schnitt (T11) nur vorgemerkt
 function BR.flaechenFahrzeuge()
     local out = {}
     if not BR.gestartet or not BR.laeuft() then return out end
@@ -296,10 +336,14 @@ function BR.flaechenFahrzeuge()
     for _, farmId in ipairs(BR.hoefe()) do
         if #flaechenTeile(farmId) > 0 then will[farmId] = true end
     end
-    if next(will) == nil then return out end
+    local kal = HW.monthOfYear(HW.month())
+    local frueh = kal == 5 or kal == 6
+    if next(will) == nil and not frueh then return out end
     local sys = g_currentMission.vehicleSystem
     for _, v in pairs(sys ~= nil and sys.vehicles or {}) do
-        if will[v.ownerFarmId] then out[#out + 1] = v end
+        if will[v.ownerFarmId] or (frueh and v.spec_mower ~= nil and HW.vehicles.isRealFarm(v.ownerFarmId)) then
+            out[#out + 1] = v
+        end
     end
     return out
 end
@@ -437,14 +481,44 @@ local function ladung(farmId, t, fahrzeuge)
     return genommen > 0
 end
 
--- ein gefaellter Stamm liegt an der Stelle: er wird angenommen und ist dann weg
-local function stamm(t, x, z, radius)
+-- ein liegender, gefaellter Stamm (schwer genug)
+local function liegt(node)
+    return getHasClassId(node, ClassIds.MESH_SPLIT_SHAPE) and getSplitType(node) ~= 0 and getIsSplitShapeSplit(node)
+        and getRigidBodyType(node) == RigidBodyType.DYNAMIC and (getMass == nil or getMass(node) >= W.stammAb)
+end
+
+-- Stellen der Staemme, die beim Annehmen schon daliegen (Knotennummern ueberleben das Speichern nicht)
+function BR.liegendeStaemme(x, z, radius)
+    local out = {}
+    local ziel = { onFund = function(_, node)
+        if liegt(node) then
+            local sx, _, sz = getWorldTranslation(node)
+            out[#out + 1] = { math.floor(sx * 10 + 0.5) / 10, math.floor(sz * 10 + 0.5) / 10 }
+        end
+        return true
+    end }
+    lies("staemme", kreis, x, z, radius, ziel, false, true)
+    return out
+end
+
+-- mitgebracht: lag beim Annehmen nicht da und liegt jetzt bei einem Fahrzeug oder Anhaenger des Hofs
+local function mitgebracht(node, lag, fahrzeuge)
+    local x, _, z = getWorldTranslation(node)
+    for _, p in ipairs(lag or {}) do
+        if (p[1] - x) ^ 2 + (p[2] - z) ^ 2 <= 1 then return false end
+    end
+    for _, v in ipairs(fahrzeuge) do
+        local vx, _, vz = getWorldTranslation(v.rootNode)
+        if (vx - x) ^ 2 + (vz - z) ^ 2 <= W.stammNah * W.stammNah then return true end
+    end
+    return false
+end
+
+-- der mitgebrachte Stamm wird angenommen und ist dann weg
+local function stamm(t, x, z, radius, fahrzeuge)
     local fund = nil
     local ziel = { onFund = function(_, node)
-        if fund == nil and getHasClassId(node, ClassIds.MESH_SPLIT_SHAPE) and getSplitType(node) ~= 0 and getIsSplitShapeSplit(node)
-            and getRigidBodyType(node) == RigidBodyType.DYNAMIC and (getMass == nil or getMass(node) >= W.stammAb) then
-            fund = node
-        end
+        if fund == nil and liegt(node) and mitgebracht(node, t.lag, fahrzeuge) then fund = node end
         return fund == nil
     end }
     if not kreis(x, z, radius, ziel, false, true) or fund == nil then return false end
@@ -466,7 +540,7 @@ function BR.orte(farmId, zettel)
                 local fahrzeuge, spieler = fahrzeugeBei(farmId, t.x, t.z, W.ortRadius)
                 if spieler and not (t.was == "stamm" and faellenOffen) then
                     local ok, neu = pcall(function()
-                        if t.was == "stamm" then return stamm(t, t.x, t.z, W.ortRadius) end
+                        if t.was == "stamm" then return stamm(t, t.x, t.z, W.ortRadius, fahrzeuge) end
                         return ladung(farmId, t, fahrzeuge)
                     end)
                     if not ok then HW.warnOnce("brett:ort", "Dorfbrett, Ort: " .. tostring(neu))

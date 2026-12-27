@@ -226,6 +226,7 @@
         <text name="hw_core_b_V2" text="Helper wages"/>
         <text name="hw_core_b_V3" text="Field lease"/>
         <text name="hw_core_b_Z1" text="Village board on"/>
+        <text name="hw_core_b_Z2" text="New notes (off: the board winds down)"/>
         <text name="hw_core_b_V4" text="Inflation and base rate"/>
         <text name="hw_core_b_V5" text="Discount for paying yearly"/>
         <text name="hw_core_b_P1" text="Test drives with loan machines"/>

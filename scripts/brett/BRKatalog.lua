@@ -305,11 +305,16 @@ local function baeume(hb)
 end
 
 -- eine Stelle im Dorf: eine Abladestelle (nie eine Baustelle, immer mit Zufahrt)
-local function platz(hb, c)
-    local out = {}
+local function platz(hb, c, fuerStamm)
+    local out, ohneHolz = {}, {}
     for _, s in ipairs(hb.stationen or {}) do
-        if (s.x or 0) ~= 0 or (s.z or 0) ~= 0 then out[#out + 1] = s end
+        if (s.x or 0) ~= 0 or (s.z or 0) ~= 0 then
+            out[#out + 1] = s
+            if not s.holz then ohneHolz[#ohneHolz + 1] = s end
+        end
     end
+    -- ein Stamm nicht dorthin, wo ohnehin Holz zum Verkauf liegt
+    if fuerStamm and #ohneHolz > 0 then out = ohneHolz end
     if #out == 0 then return nil end
     table.sort(out, function(a, b) return a.id < b.id end)
     return out[BR.streu("platz", c.farmId, c.monat, c.kid) % #out + 1]
@@ -436,7 +441,7 @@ BR.KATALOG = {
       end },
     { kid = "Z02", revier = "beide", wer = "wirt", klasse = "tisch", min = 20, monate = { 6, 10, 1 },
       teile = function(hb, c) return feldUndStall(hb, c, W.warenwert * c.f / 2) end },
-    { kid = "Z03", revier = "beide", wer = "dorfladen", klasse = "neu", min = 30, monate = alle(),
+    { kid = "Z03", revier = "beide", wer = "dorfladen", klasse = "neu", min = 30, monate = alle(), oft = 2,
       teile = function(hb, c)
           local neu = {}
           for _, b in ipairs(hb.betriebe) do
@@ -451,7 +456,15 @@ BR.KATALOG = {
               end
           end
           if #neu == 0 then return nil end
-          return { { art = "herstellen", ware = BR.mischen(neu, c.farmId, c.monat, c.kid)[1], ziel = W.herstellenNeu } }
+          local ware = BR.mischen(neu, c.farmId, c.monat, c.kid)[1]
+          local teil = { art = "herstellen", ware = ware, ziel = W.herstellenNeu }
+          -- welcher Betrieb das macht, steht mit im Blatt
+          for _, b in ipairs(hb.betriebe) do
+              for _, line in ipairs(b.linien) do
+                  for _, o in ipairs(line.outputs) do if o == ware then teil.sname = teil.sname or b.name end end
+              end
+          end
+          return { teil }
       end },
 
     -- ------------------------------ Stufe 2: Feld, Heu, Wald, Dorf
@@ -550,7 +563,7 @@ BR.KATALOG = {
       end },
     { kid = "Z11", revier = "beide", wer = "gemeinde", klasse = "ort", min = 30, monate = { 5, 12 },
       teile = function(hb, c)
-          local s = platz(hb, c)
+          local s = platz(hb, c, true)
           if s == nil or not hb.land or #hb.fahrzeuge == 0 or baeume(hb) < 1 then return nil end
           return { { art = "faellen", ziel = 1 }, ortTeil(s, "stamm", nil, 1), satz = HW.monthOfYear(c.monat) == 12 and "Z11b" or nil }
       end },
@@ -710,12 +723,14 @@ function BR.waehle(ctx, revier)
     ctx.hb.belegt = ctx.belegt
     local function liste(pause, ersatz, gleich, nochmal)
         local out = {}
+        -- die Suche zur Jahreszeit nimmt nicht gleich den Zettel vom Vormonat oder dieselbe Taetigkeit
+        if ctx.nurSaison and not ctx.locker and (gleich or nochmal) then return out end
         for _, k in ipairs(BR.KATALOG) do
             local passt = (k.bes == true) == bes and (revier == nil or k.revier == revier)
             passt = passt and (enthaelt(k.monate, ctx.kal) or (ersatz and k.ersatz == true))
             if passt and ctx.nurSaison and not BR.saison(k, ctx.kal) then passt = false end
             -- feste Grenze, auch wenn der Platz dann leer bleibt
-            if passt and BR.oft(ctx.oft, k.kid, ctx.monat) >= W.oftHoechstens then passt = false end
+            if passt and BR.oft(ctx.oft, k.kid, ctx.monat) >= (k.oft or W.oftHoechstens) then passt = false end
             -- das letzte Mal eines Saisonzettels bleibt fuer einen Monat, in dem sonst nichts zur Jahreszeit passt
             if passt and ctx.sparen and #k.monate < 12 and BR.oft(ctx.oft, k.kid, ctx.monat) >= W.oftHoechstens - 1 then passt = false end
             if passt and not bes and not gleich and ctx.klasse[k.revier] == k.klasse then passt = false end
@@ -761,4 +776,36 @@ function BR.waehle(ctx, revier)
         if k == nil then k, teile = nimm(liste(false, true, true, true)) end
     end
     return k, teile
+end
+
+-- Die drei Zettel eines Monats: revier -> { kat, teile }. Zuerst bekommt ein Revier einen Zettel zur Jahreszeit,
+-- ohne Wiederholung aus dem Vormonat; erst wenn es den in keinem Revier gibt, wird gelockert gesucht.
+function BR.dreiZettel(ctx, belege)
+    local wahl = {}
+    local function nimm(revier)
+        local k, teile = BR.waehle(ctx, revier)
+        if k ~= nil then
+            wahl[revier] = { kat = k, teile = teile }
+            belege(teile)
+        end
+        return k ~= nil
+    end
+    local da = false
+    for _, locker in ipairs({ false, true }) do
+        for _, revier in ipairs(BR.REVIERE) do
+            if not da then
+                ctx.nurSaison, ctx.locker = true, locker
+                da = nimm(revier)
+                ctx.nurSaison, ctx.locker = false, false
+            end
+        end
+    end
+    for _, revier in ipairs(BR.REVIERE) do
+        if wahl[revier] == nil then
+            ctx.sparen = true
+            nimm(revier)
+            ctx.sparen = false
+        end
+    end
+    return wahl
 end
