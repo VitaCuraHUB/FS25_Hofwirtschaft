@@ -5,19 +5,19 @@
         <text name="hw_jk_warten2" text="Zwei Leute warten auf euch"/>
         <text name="hw_jk_warten_viele" text="%s Leute warten auf euch"/>
         <text name="hw_jk_leute" text="%s Leute"/>
-        <text name="hw_jk_warten_wo" text="Fahrt hin und redet. Annehmen geht auch im Auftragsbuch, Angebote, Besonderes."/>
-        <text name="hw_jk_warten_buch" text="Annehmen geht im Auftragsbuch, Angebote, Besonderes."/>
+        <text name="hw_jk_warten_wo" text="Fahrt hin und redet. Annehmen geht auch im Menü: Aufträge, Angebote, Besonderes."/>
+        <text name="hw_jk_warten_buch" text="Annehmen geht im Menü: Aufträge, Angebote, Besonderes."/>
         <text name="hw_jk_sprechen1" text="%s möchte euch sprechen."/>
         <text name="hw_jk_sprechen2" text="%s und %s möchten euch sprechen."/>
-        <text name="hw_jk_bei_werkstatt" text="Henning an der Wagnerei"/>
-        <text name="hw_jk_bei_zuchtwartin" text="Dr. Sommer am Viehhandel"/>
-        <text name="hw_jk_bei_gemeinde" text="Opa Hinrichs am Museum"/>
-        <text name="hw_jk_bei_brandt" text="Frau Brandt am Logistiklager"/>
-        <text name="hw_jk_bei_foerster" text="der Förster am Sägewerk"/>
+        <text name="hw_jk_bei_werkstatt" text="Henning beim Wagonbauer"/>
+        <text name="hw_jk_bei_zuchtwartin" text="Dr. Sommer beim Viehhändler"/>
+        <text name="hw_jk_bei_gemeinde" text="Opa Hinrichs am Getreidespeicher-Museum"/>
+        <text name="hw_jk_bei_brandt" text="Frau Brandt am Depot"/>
+        <text name="hw_jk_bei_foerster" text="der Förster an der Sägemühle"/>
         <text name="hw_jk_bei_feuerwehr" text="Kommandantin Okafor an der Feuerwache"/>
         <text name="hw_jk_bei_lehrerin" text="Frau Albers an der Berufsschule"/>
-        <text name="hw_jk_bei_lueders" text="Kapitän Lüders am Bagger"/>
-        <text name="hw_jk_bei_zwillinge" text="der Spielplatzbauer an seiner Halle"/>
+        <text name="hw_jk_bei_lueders" text="Kapitän Lüders am Baggerschiff"/>
+        <text name="hw_jk_bei_zwillinge" text="der Spielplatzbauer an der Spielplatz Handwerkerhalle"/>
         <text name="hw_jk_bei_nachbar" text="euer Nachbar"/>
         <text name="hw_jk_dort" text="Dorthin: %s"/>
         <text name="hw_jk_karte" text="Auf der Karte zeigen"/>
@@ -65,5 +65,6 @@
         <text name="hw_jk_besprechen_nachbar_ohne" text="Am besten redet ihr mit eurem Nachbarn darüber."/>
         <text name="hw_jk_warten1_foerster" text="Der Förster wartet auf euch"/>
         <text name="hw_jk_warten1_zwillinge" text="Der Spielplatzbauer wartet auf euch"/>
+        <text name="hw_jk_frei_waehlen" text="Art und Größe der Maschine sucht ihr selbst aus."/>
     </texts>
 </l10n>

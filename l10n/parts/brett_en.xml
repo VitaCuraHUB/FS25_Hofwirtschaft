@@ -76,16 +76,16 @@
         <text name="hw_brett_BZ1_s" text="Four things from your farm, at two places."/>
         <text name="hw_brett_BZ2_t" text="The festival dinner"/>
         <text name="hw_brett_BZ2_s" text="From field and barn, and this time for everyone."/>
-        <text name="hw_brett_s_liefer" text="%s of %s l %s to %s"/>
-        <text name="hw_brett_s_herstellen" text="%s of %s l %s made"/>
-        <text name="hw_brett_s_herstellenBei" text="%s of %s l %s made (%s)"/>
-        <text name="hw_brett_s_kauf" text="Animals bought for %s of %s"/>
+        <text name="hw_brett_s_liefer" text="Deliver: %s of %s l %s to %s"/>
+        <text name="hw_brett_s_herstellen" text="Make: %s of %s l %s"/>
+        <text name="hw_brett_s_herstellenBei" text="Make: %s of %s l %s (%s)"/>
+        <text name="hw_brett_s_kauf" text="Buy animals: %s of %s"/>
         <text name="hw_brett_s_gesund" text="All herds healthy enough at month end (%s %%)"/>
-        <text name="hw_brett_s_tank" text="%s of %s l refuelled"/>
-        <text name="hw_brett_s_rep" text="%s of %s machines repaired (from 10 %% damage)"/>
-        <text name="hw_brett_s_lack" text="%s of %s machines repainted"/>
-        <text name="hw_brett_s_trog" text="%s of %s l feed topped up"/>
-        <text name="hw_brett_s_jung" text="%s of %s young animals"/>
+        <text name="hw_brett_s_tank" text="Refuel: %s of %s l"/>
+        <text name="hw_brett_s_rep" text="Machines to repair (from 10 %% damage): %s of %s"/>
+        <text name="hw_brett_s_lack" text="Machines to repaint: %s of %s"/>
+        <text name="hw_brett_s_trog" text="Top up feed: %s of %s l"/>
+        <text name="hw_brett_s_jung" text="Young animals: %s of %s"/>
         <text name="hw_brett_dank_chronik" text="An entry in your farm chronicle. The village fund is empty for this year."/>
         <text name="hw_brett_dank_zuschuss" text="Up to %s back. The office pays a quarter if the animals are still there in two months."/>
         <text name="hw_brett_wo_hof" text="On your farm"/>
@@ -201,32 +201,36 @@
         <text name="hw_brett_wer_jaeger" text="The hunter"/>
         <text name="hw_brett_wer_foerster" text="The forester"/>
         <text name="hw_brett_wer_feuerwehr" text="The fire brigade"/>
-        <text name="hw_brett_a_steine" text="cleared of stones"/>
-        <text name="hw_brett_a_walze" text="rolled"/>
-        <text name="hw_brett_a_duengen" text="fertilised"/>
-        <text name="hw_brett_a_striegel" text="harrowed"/>
-        <text name="hw_brett_a_grubber" text="cultivated"/>
-        <text name="hw_brett_a_kalk" text="limed"/>
-        <text name="hw_brett_a_pflug" text="ploughed"/>
-        <text name="hw_brett_a_mulch" text="mulched"/>
-        <text name="hw_brett_a_saat" text="sown"/>
-        <text name="hw_brett_a_mahd" text="mown"/>
-        <text name="hw_brett_a_alles" text="worked"/>
-        <text name="hw_brett_s_flaeche" text="%s of %s ha %s"/>
+        <text name="hw_brett_a_steine" text="Stone picking"/>
+        <text name="hw_brett_a_walze" text="Rolling"/>
+        <text name="hw_brett_a_duengen" text="Fertilising"/>
+        <text name="hw_brett_a_striegel" text="Weeding"/>
+        <text name="hw_brett_a_grubber" text="Cultivating"/>
+        <text name="hw_brett_a_kalk" text="Liming"/>
+        <text name="hw_brett_a_pflug" text="Ploughing"/>
+        <text name="hw_brett_a_mulch" text="Mulching"/>
+        <text name="hw_brett_a_saat" text="Sowing"/>
+        <text name="hw_brett_a_mahd" text="Mowing"/>
+        <text name="hw_brett_a_alles" text="Field work"/>
+        <text name="hw_brett_s_flaeche" text="%s: %s of %s ha"/>
         <text name="hw_brett_s_aufFeld" text="%s (field %s)"/>
-        <text name="hw_brett_s_ballen" text="%s of %s bales pressed"/>
-        <text name="hw_brett_s_wickel" text="%s of %s bales wrapped"/>
-        <text name="hw_brett_s_pflanz" text="%s of %s saplings planted"/>
-        <text name="hw_brett_s_faellen" text="%s of %s trees felled"/>
+        <text name="hw_brett_s_ballen" text="Press bales: %s of %s"/>
+        <text name="hw_brett_s_wickel" text="Wrap bales: %s of %s"/>
+        <text name="hw_brett_s_pflanz" text="Plant saplings: %s of %s"/>
+        <text name="hw_brett_s_faellen" text="Fell trees: %s of %s"/>
         <text name="hw_brett_s_stehen" text="All %s godparent trees still standing at month end"/>
         <text name="hw_brett_s_zaun" text="%s of %s m of new fence"/>
-        <text name="hw_brett_s_bestand" text="%s of %s l more winter feed"/>
-        <text name="hw_brett_s_ladung" text="%s of %s l delivered: %s"/>
-        <text name="hw_brett_s_ladungWare" text="%s of %s l %s delivered: %s"/>
-        <text name="hw_brett_s_stamm" text="Deliver the trunk to: %s"/>
-        <text name="hw_brett_s_stammDa" text="The trunk has arrived: %s"/>
-        <text name="hw_brett_s_staemme" text="%s of %s logs delivered: %s"/>
-        <text name="hw_brett_s_ortBallen" text="%s of %s bales delivered: %s"/>
+        <text name="hw_brett_s_bestand" text="Put by winter feed: %s of %s l"/>
+        <text name="hw_brett_s_ladung" text="Bring goods: %s of %s l (%s)"/>
+        <text name="hw_brett_s_ladungWare" text="Bring: %s of %s l %s (%s)"/>
+        <text name="hw_brett_s_stamm" text="Bring one log (%s): open"/>
+        <text name="hw_brett_s_stammDa" text="Bring one log (%s): done"/>
+        <text name="hw_brett_s_staemme" text="Bring logs: %s of %s (%s)"/>
+        <text name="hw_brett_s_ortBallen" text="Bring bales: %s of %s (%s)"/>
+        <text name="hw_brett_s_ortBallenWare" text="Bring bales: %s of %s, only %s (%s)"/>
+        <text name="hw_brett_liste2" text="%s or %s"/>
+        <text name="hw_brett_liste3" text="%s, %s or %s"/>
+        <text name="hw_brett_listeMehr" text="%s, %s, %s ..."/>
         <text name="hw_brett_zaehlt_land" text="From &quot;I will do it&quot;. Only on your own land. Does not count for your start package."/>
         <text name="hw_brett_zaehlt_ort" text="From &quot;I will do it&quot;. Drive there yourselves and do not tip it. Does not count for your start package."/>
         <text name="hw_brett_f_genug" text="You have taken on enough already."/>
@@ -265,5 +269,72 @@
         <text name="hw_brett_Z25_s" text="Three small gifts. The good Lord does not count them, but I do."/>
         <text name="hw_brett_Z26_t" text="The carnival float"/>
         <text name="hw_brett_Z26_s" text="Wood for the float and something soft for the costumes. Do not ask what we are going as."/>
+        <text name="hw_brett_s_erledigt" text="Done"/>
+        <text name="hw_brett_halt_stamm" text="Still missing here: 1 log. There is none on your trailer."/>
+        <text name="hw_brett_halt_staemme" text="Still missing here: %s logs. There are none on your trailer."/>
+        <text name="hw_brett_halt_leicht" text="The log is too light. It counts from %s kg."/>
+        <text name="hw_brett_halt_stammLag" text="This log was already here when you accepted. Bring another one."/>
+        <text name="hw_brett_halt_ware" text="Still missing here: %s l %s. You have none of it loaded."/>
+        <text name="hw_brett_halt_waren" text="Still missing here: %s l %s. None of that is loaded."/>
+        <text name="hw_brett_halt_gekauft" text="These goods were bought, they have to come from your farm."/>
+        <text name="hw_brett_halt_ballen" text="Bales still missing here: %s. There are no suitable ones here."/>
+        <text name="hw_brett_halt_steckt" text="The bales are still in the baler, wrapper or bale loader. Unload them first, then they count."/>
+        <text name="hw_brett_halt_ballenLag" text="These bales were already here when you accepted. Bring new ones."/>
+        <text name="hw_brett_halt_ballenFremd" text="These bales do not belong to your farm."/>
+        <text name="hw_brett_halt_weit" text="Too far away, drive a bit closer."/>
+        <text name="hw_brett_l_wie" text="How to"/>
+        <text name="hw_brett_ab_titel" text="Drop-off point: %s"/>
+        <text name="hw_brett_ab_zeile" text="Drop-off in %s m: %s"/>
+        <text name="hw_brett_ab_halt" text="Stop and stay seated"/>
+        <text name="hw_brett_ab_fuer" text="%s for %s"/>
+        <text name="hw_brett_ab_stamm" text="1 log"/>
+        <text name="hw_brett_ab_staemme" text="%s logs"/>
+        <text name="hw_brett_ab_ballen" text="%s bales"/>
+        <text name="hw_brett_ab_ware" text="%s l %s"/>
+        <text name="hw_brett_ab_waren" text="%s l of goods"/>
+        <text name="hw_brett_wie_faellen" text="Felling trees&#xA;1. Buy a chainsaw: shop (P), vehicles, at the very bottom tools, chainsaws, €1,000.&#xA;2. Take it in your hand with 1 or 2.&#xA;3. On your own land, saw through a tree low down (left mouse button). A wood harvester works too.&#xA;You do not have to replant."/>
+        <text name="hw_brett_wie_ort_stamm" text="Bringing a log&#xA;1. Put a short piece of trunk (from 50 kg) onto a trailer or pickup by hand and strap it down.&#xA;2. Drive to the drop-off point, it is on the map.&#xA;3. Stop and stay seated until the message appears."/>
+        <text name="hw_brett_wie_ort_ballen" text="Bringing bales: load your own bales, drive to the drop-off point (symbol on the ground and on the map), stop and stay seated. Suitable bales are taken from the trailer or from the ground next to it. Bales inside a baler, wrapper or bale loader only count once you have unloaded them. Bought bales do not count."/>
+        <text name="hw_brett_wie_ort_ladung" text="Bringing goods: load one of the goods named in the task line from your storage onto a trailer or pallets. Drive to the drop-off point, stop and stay seated until the message appears. Do not tip them off. Bought goods do not count."/>
+        <text name="hw_brett_wie_nurHolz" text="Logs do not count here."/>
+        <text name="hw_brett_wie_nurHeuStroh" text="This means hay or straw bales. Grass only becomes hay with a tedder. Grass and silage bales do not count."/>
+        <text name="hw_brett_wie_nurHeu" text="This means hay bales. Grass only becomes hay with a tedder. Grass and silage bales do not count."/>
+        <text name="hw_brett_wie_nurStroh" text="This means straw bales. Grass and silage bales do not count."/>
+        <text name="hw_brett_wie_pflanz" text="Planting saplings: shop (P), vehicles, forestry, saplings, 20 for €1,000. You cannot do it by hand, you need a tree planter (same place in the shop, leasing is enough, tractor of 120 hp or more). Drive up to the pallet and load it, lower the planter, switch it on and drive slowly forwards. Next to a field, switch off the limit to fields first, the key is shown in the help window. Only your own land counts."/>
+        <text name="hw_brett_wie_trog" text="Topping up feed: tip into the feeding trough of one of your barns whatever the animals there eat (sheep and goats hay or grass). Every litre that newly lands in a trough counts at once. Fill levels are in the menu under animals. If one trough is full, use the next barn. If all are full, carry on once the animals have eaten."/>
+        <text name="hw_brett_wie_trogVoll" text="Top up the amount of feed shown before the month changes. No trough in a barn with animals may run empty, otherwise the note is lost. It is settled at the change of month."/>
+        <text name="hw_brett_wie_trogDicht" text="Top up the amount of feed shown. No trough in a barn with animals may run empty, otherwise the note is lost."/>
+        <text name="hw_brett_wie_rep" text="Repairing: put one of your machines on the workshop spot at the vehicle dealer or at your own workshop, open the workshop and choose Repair. It counts if it had at least 10% damage before."/>
+        <text name="hw_brett_wie_lack" text="Repainting: put one of your machines on the workshop spot at the vehicle dealer or at your own workshop, open the workshop and choose Repaint. It counts if it had at least 10% wear before."/>
+        <text name="hw_brett_wie_tank" text="Refuelling: put diesel or methane into your own vehicles. Every litre added after accepting counts."/>
+        <text name="hw_brett_wie_a_alles" text="Any field work on your own land. Each kind of work counts at most once the size of the field. Baling, tedding and windrowing do not count. Leased machines and helpers count, the work has to be done after accepting."/>
+        <text name="hw_brett_wie_a_saat" text="Sow on your own land, with your own or a leased seeder, a helper is fine. Each field counts at most once its size, and only after accepting."/>
+        <text name="hw_brett_wie_a_zwischen" text="Sowing a catch crop: choose a catch crop on the seeder and sow on your own land. It still has to be on the field at the change of month."/>
+        <text name="hw_brett_wie_a_pflug" text="Plough on your own land. Leased machines and helpers count. Each field counts at most once its size, and only after accepting."/>
+        <text name="hw_brett_wie_a_grubber" text="Cultivate on your own land. Leased machines and helpers count. Each field counts at most once its size, and only after accepting."/>
+        <text name="hw_brett_wie_a_walze" text="Roll on your own land. Leased machines and helpers count. Each field counts at most once its size, and only after accepting."/>
+        <text name="hw_brett_wie_a_striegel" text="Drive the weeder or hoe over your own land. Leased machines and helpers count. Each field counts at most once its size, and only after accepting."/>
+        <text name="hw_brett_wie_a_mulch" text="Mulch on your own land. Leased machines and helpers count. Each field counts at most once its size, and only after accepting."/>
+        <text name="hw_brett_wie_a_steine" text="Pick stones on your own land. Leased machines and helpers count. Each field counts at most once its size, and only after accepting."/>
+        <text name="hw_brett_wie_a_duengen" text="Fertilise your own land: mineral fertiliser, liquid fertiliser, manure, slurry or digestate. Leased machines and helpers count. Each field counts at most once its size."/>
+        <text name="hw_brett_wie_a_kalk" text="Lime your own land. Leased machines and helpers count. Each field counts at most once its size, and only after accepting."/>
+        <text name="hw_brett_wie_nurFeld" text="Only the field named in the task line counts here."/>
+        <text name="hw_brett_wie_a_mahd" text="Mow on your own land. Leased machines and helpers count. Each area counts at most once its size, and only after accepting."/>
+        <text name="hw_brett_wie_ballen" text="Baling: bale on your own land. Every new bale counts after accepting, a leased baler or a helper is fine."/>
+        <text name="hw_brett_wie_wickel" text="Wrapping bales: wrap bales with a bale wrapper or a baler with wrapper. Every wrapped bale counts after accepting."/>
+        <text name="hw_brett_wie_liefer" text="Delivering: take the goods to the sell point named next to the progress and sell them there as usual. Contracts and bought goods do not count, other sell points do not either."/>
+        <text name="hw_brett_wie_herstellen" text="Producing: put the ingredients into your own production and switch on the matching recipe. What is newly made after accepting counts."/>
+        <text name="hw_brett_wie_kauf" text="Buying animals: buy animals for your barns. The money you spend after accepting counts. Animal sales, including those of the three months before, are subtracted."/>
+        <text name="hw_brett_wie_jung" text="Young animals: animals born in your own barns after accepting count. That takes at least two animals, free space, feed and time."/>
+        <text name="hw_brett_wie_gesund" text="Healthy herd: at the change of month your animals need at least 80% health. Keep the troughs full and do not sell the herd."/>
+        <text name="hw_brett_wie_monat_trog" text="Feed at month end: at the change of month every barn with animals needs feed in its trough. Check the animals in the menu before you sleep. You need at least 5 animals altogether for this."/>
+        <text name="hw_brett_wie_monat_gesund" text="Healthy animals at month end: at the change of month your animals need at least 80% health. Full troughs help. You need at least 5 animals altogether for this."/>
+        <text name="hw_brett_wie_monat_stall" text="Barns at month end: at the change of month the animals are at least 80% healthy and every trough has feed. You need at least 5 animals altogether for this."/>
+        <text name="hw_brett_wie_monat_vorrat" text="Supplies at month end: at the change of month you have at least as much hay, silage or straw as your animals eat in a month. What is in storage, in the bunker silo, in bales, on pallets or on trailers counts. Feed in the trough and fresh grass do not count."/>
+        <text name="hw_brett_wie_monat_stehen" text="Leaving trees standing: at the change of month at least two thirds of the trees you planted must still stand. Do not fell them before then."/>
+        <text name="hw_brett_wie_stehen" text="Sponsored trees: the planted trees must still be standing at the change of month. Do not fell them."/>
+        <text name="hw_brett_wie_bestand" text="Winter supplies: after accepting, mow your meadow and turn it into hay or silage. Bring it into storage or the bunker silo, load it up or bale it. What lies loose on the meadow or is in the trough does not count. Neither do bought bales."/>
+        <text name="hw_brett_wie_zaun" text="Adjusting the fence: build menu (Shift + P), click the barn, then C for adjusting the fence. You draw the whole fence again. What counts is how much longer it is than the longest length of the last twelve months, and it must still stand at the change of month."/>
+        <text name="hw_brett_wie_erledigt" text="This is done, there is nothing left for you to do here."/>
     </texts>
 </l10n>

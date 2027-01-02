@@ -352,7 +352,8 @@ if sichtBasis ~= nil then
             local z = data ~= nil and data.fertig ~= nil and data.fertig[i] or nil
             if z ~= nil then
                 z.spur, z.antwort = z.spur or f.spur, z.antwort or f.antwort
-                z.ausfahrt, z.ausfahrtOffen = z.ausfahrt or f.ausfahrt, z.ausfahrtOffen or f.ausfahrtOffen
+                -- bewaehrt fehlt: die Maschine ist verkauft, die Ausfahrt kommt nicht mehr, die Spur darf sich zeigen
+                z.ausfahrt, z.ausfahrtOffen = z.ausfahrt or f.ausfahrt, z.ausfahrtOffen or (f.bewaehrt ~= nil and f.ausfahrtOffen) or nil
             end
         end
         return data

@@ -183,8 +183,8 @@ function T.beraterSync(farmId, monat)
             zurueck()
             local fee = T.honorar(wahl)
             local booked = HW.money.book(farmId, -fee, "amt_berater")
-            if booked ~= 0 then
-                S.berater[farmId] = { aktiv = true, jahr = jahr, gezahlt = -booked, stufe = wahl }
+            if booked ~= 0 or fee == 0 then
+                S.berater[farmId] = { aktiv = true, jahr = jahr, gezahlt = math.abs(booked), stufe = wahl }
                 HW.notify(farmId, "still", wahl == "kanzlei" and "hw_amt_kanzlei_an" or "hw_amt_berater_an", { geld = -booked })
                 HW.log("amt", string.format("Steuerberater Hof %s fuer Jahr %d beauftragt (Stufe %s, Honorar %d)", tostring(farmId), jahr, wahl, -booked))
                 A.push(farmId)

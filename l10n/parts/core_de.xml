@@ -59,14 +59,14 @@
         <text name="hw_core_rl_droht" text="Es droht"/>
         <text name="hw_core_rl_schonfrist" text="Schonfrist"/>
         <text name="hw_core_e_stand" text="Heute"/>
-        <text name="hw_core_e_stand_text" text="Hier siehst du, was in den nächsten Monaten gebucht wird. Gebucht wird immer am Monatswechsel."/>
+        <text name="hw_core_e_stand_text" text="Hier seht ihr, was in den nächsten Monaten gebucht wird. Gebucht wird immer am Monatswechsel."/>
         <text name="hw_core_keine_meldungen" text="Noch keine Meldungen."/>
-        <text name="hw_core_plan_text" text="Deine Wahl gilt, bis du sie änderst. Ohne Änderung bleibt alles wie im Vorjahr."/>
+        <text name="hw_core_plan_text" text="Eure Wahl gilt, bis ihr sie ändert. Ohne Änderung bleibt alles wie im Vorjahr."/>
         <text name="hw_core_plan_gewaehlt" text="gewählt"/>
         <text name="hw_core_btn_waehlen" text="Auswahl ändern"/>
         <text name="hw_core_btn_weitere" text="Weitere Aktionen"/>
         <text name="hw_core_admin_nur" text="Nur für Admins"/>
-        <text name="hw_core_admin_nur_text" text="Diese Seite ist für den Admin des Servers. Melde dich in der Hofverwaltung des Spiels als Admin an (Spielmenü, Hofverwaltung, Taste „Als Admin anmelden“), dann das Menü schließen und neu öffnen."/>
+        <text name="hw_core_admin_nur_text" text="Diese Seite ist für den Admin des Servers. Meldet euch in der Hofverwaltung des Spiels als Admin an (Spielmenü, Hofverwaltung, Taste „Als Admin anmelden“), dann das Menü schließen und neu öffnen."/>
         <text name="hw_core_e_zeit" text="Zeitraffer"/>
         <text name="hw_core_e_zeit_text" text="Lässt die Zeit schnell bis zum nächsten Monatswechsel laufen und stellt danach das alte Tempo wieder ein. Nichts wird übersprungen."/>
         <text name="hw_core_e_intro" text="Einführungsphase"/>
@@ -78,7 +78,7 @@
         <text name="hw_core_btn_finanzieren" text="Finanzieren"/>
         <text name="hw_core_fin_titel" text="Fahrzeug finanzieren"/>
         <text name="hw_core_fin_nicht" text="Für dieses Fahrzeug gibt es zurzeit keine Finanzierung."/>
-        <text name="hw_core_fin_anz_frage" text="Kaufpreis %s. Wie viel zahlst du an?"/>
+        <text name="hw_core_fin_anz_frage" text="Kaufpreis %s. Wie viel zahlt ihr an?"/>
         <text name="hw_core_fin_anz_zeile" text="%d %% Anzahlung (%s)"/>
         <text name="hw_core_fin_lz_frage" text="Anzahlung %d %%. Über welche Laufzeit?"/>
         <text name="hw_core_fin_lz_zeile" text="%d Monate: Zins %s %%, Rate %s, gesamt %s"/>
@@ -104,27 +104,27 @@
         <text name="hw_core_due_summe" text="Summe"/>
         <text name="hw_core_due_jetzt" text="Beim nächsten Monatswechsel (Anfang %s)"/>
         <text name="hw_core_fin_d_gebraucht" text="Gebrauchtangebot: Zustand und Ausstattung wie angeboten. Für Gebrauchte nimmt die Bank etwas mehr Zins."/>
-        <text name="hw_core_verkauf_abbruch" text="Verkauf abgebrochen. Das Fahrzeug bleibt bei dir, die Finanzierung läuft weiter."/>
-        <text name="hw_core_verkauf_fehler" text="Der Verkauf konnte nicht abgeschickt werden. Das Fahrzeug bleibt bei dir. Bitte noch einmal versuchen."/>
+        <text name="hw_core_verkauf_abbruch" text="Verkauf abgebrochen. Das Fahrzeug bleibt bei euch, die Finanzierung läuft weiter."/>
+        <text name="hw_core_verkauf_fehler" text="Der Verkauf konnte nicht abgeschickt werden. Das Fahrzeug bleibt bei euch. Bitte noch einmal versuchen."/>
         <text name="hw_core_fin_d_wartet" text="Die Bank rechnet …"/>
         <text name="hw_core_fin_zusammen_kurz" text="%s&#10;Kaufpreis %s&#10;Anzahlung %d %%, Laufzeit %d Monate&#10;&#10;Jetzt verbindlich bei der Bank anfragen? Zins und Rate nennt die Bank in ihrer Antwort."/>
         <text name="hw_core_g_testhilfen" text="Testhilfen Bank (nur zum Testen)"/>
         <text name="hw_core_th_lage" text="Hof besser aussehen lassen"/>
-        <text name="hw_core_th_lage_text" text="Nur zum Testen. Die Knöpfe unten tragen für deinen Hof ein, was sonst Monate oder Jahre dauern würde. Nach jedem Druck kommt ein Fenster, das sagt, was sich geändert hat. Für eine bessere Einstufung brauchst du BEIDES: gute Einnahmen UND „Ein Jahr länger Kunde sein“ – sonst bleibt die Bank bei „vorsichtig“, weil sie dich noch nicht lange kennt. Danach im Eintrag „Einstufung prüfen“ neu rechnen lassen."/>
+        <text name="hw_core_th_lage_text" text="Nur zum Testen. Die Knöpfe unten tragen für euren Hof ein, was sonst Monate oder Jahre dauern würde. Nach jedem Druck kommt ein Fenster, das sagt, was sich geändert hat. Für eine bessere Einstufung braucht ihr BEIDES: gute Einnahmen UND „Ein Jahr länger Kunde sein“ – sonst bleibt die Bank bei „vorsichtig“, weil sie euch noch nicht lange kennt. Danach im Eintrag „Einstufung prüfen“ neu rechnen lassen."/>
         <text name="hw_core_th_einnahmen" text="12 Monate gute Einnahmen eintragen"/>
         <text name="hw_core_th_alter" text="Ein Jahr länger Kunde sein"/>
         <text name="hw_core_th_note" text="Einstufung jetzt neu rechnen"/>
         <text name="hw_core_th_ausfall" text="Zahlungsausfall durchspielen"/>
-        <text name="hw_core_th_ausfall_text" text="Nur zum Testen. Du brauchst eine laufende Fahrzeugfinanzierung. Erst „Eine Rate platzen lassen“, dann „Nächste Mahnstufe auslösen“ – viermal drücken: Erinnerung, Mahnung, letzte Warnung, Kündigung mit Abholung des Fahrzeugs. Die Mahnungen stehen nicht in der Akte, die Kündigung schon."/>
+        <text name="hw_core_th_ausfall_text" text="Nur zum Testen. Ihr braucht eine laufende Fahrzeugfinanzierung. Erst „Eine Rate platzen lassen“, dann „Nächste Mahnstufe auslösen“ – viermal drücken: Erinnerung, Mahnung, letzte Warnung, Kündigung mit Abholung des Fahrzeugs. Die Mahnungen stehen nicht in der Akte, die Kündigung schon."/>
         <text name="hw_core_th_verzug" text="Eine Rate platzen lassen"/>
         <text name="hw_core_th_mahn" text="Nächste Mahnstufe auslösen"/>
         <text name="hw_core_th_aufraeumen" text="Jahresgespräch und Aufräumen"/>
-        <text name="hw_core_th_aufraeumen_text" text="Nur zum Testen. „Jahresgespräch jetzt führen“ spart dir das Warten bis Januar. „Alles zurücksetzen“ nimmt die Testlage zurück (Einnahmen, Akte, Rückstände, Mahnstufe, Dispo, Zähler für das kleine Geschäft). Ein schon abgeholtes oder zurückgegebenes Fahrzeug und seine Restschuld bleiben."/>
+        <text name="hw_core_th_aufraeumen_text" text="Nur zum Testen. „Jahresgespräch jetzt führen“ spart euch das Warten bis Januar. „Alles zurücksetzen“ nimmt die Testlage zurück (Einnahmen, Akte, Rückstände, Mahnstufe, Dispo, Zähler für das kleine Geschäft). Ein schon abgeholtes oder zurückgegebenes Fahrzeug und seine Restschuld bleiben."/>
         <text name="hw_core_th_jahr" text="Jahresgespräch jetzt führen"/>
         <text name="hw_core_th_zurueck" text="Alles zurücksetzen"/>
         <text name="hw_core_th_status" text="Lage anzeigen"/>
         <text name="hw_core_th_pruefen" text="Einstufung prüfen"/>
-        <text name="hw_core_th_pruefen_text" text="Nur zum Testen. „Einstufung jetzt neu rechnen“ lässt die Bank sofort neu rechnen und sagt dir im Fenster, ob und warum sich etwas ändert. „Lage anzeigen“ sagt in Worten, wo dein Hof bei der Bank steht."/>
+        <text name="hw_core_th_pruefen_text" text="Nur zum Testen. „Einstufung jetzt neu rechnen“ lässt die Bank sofort neu rechnen und sagt euch im Fenster, ob und warum sich etwas ändert. „Lage anzeigen“ sagt in Worten, wo euer Hof bei der Bank steht."/>
         <text name="hw_core_sammel_kopf" text="Monatswechsel: %s"/>
         <text name="hw_core_sammel_achtung" text="Achtung, Monatswechsel: %s"/>
         <text name="hw_core_sammel_ab" text="Hofwirtschaft hat %s abgebucht."/>
@@ -137,12 +137,12 @@
         <text name="hw_core_sammel_neu" text="%d neue Post."/>
         <text name="hw_core_fenster_rest1" text="Außerdem 1 weitere Nachricht: siehe Büro, Übersicht."/>
         <text name="hw_core_fenster_rest" text="Außerdem %d weitere Nachrichten: siehe Büro, Übersicht."/>
-        <text name="hw_core_seit_besuch1" text="Seit deinem letzten Besuch: %d neue Post. Du findest sie unter Büro, Übersicht."/>
-        <text name="hw_core_seit_besuch1_kurz" text="Seit deinem letzten Besuch: %d neue Post (Büro, Übersicht)."/>
-        <text name="hw_core_seit_besuch" text="Seit deinem letzten Besuch: %d neue Post. Du findest sie unter Büro, Übersicht."/>
-        <text name="hw_core_seit_besuch_kurz" text="Seit deinem letzten Besuch: %d neue Post (Büro, Übersicht)."/>
-        <text name="hw_core_ohne_hof" text="Du gehörst gerade zu keinem Hof. Wähle erst einen Hof, dann geht das."/>
-        <text name="hw_core_recht_plan" text="Für die Jahresplanung brauchst du das Recht „Geld überweisen“. Der Hofleiter kann es dir in der Hofverwaltung geben."/>
+        <text name="hw_core_seit_besuch1" text="Seit eurem letzten Besuch: %d neue Post. Ihr findet sie unter Büro, Übersicht."/>
+        <text name="hw_core_seit_besuch1_kurz" text="Seit eurem letzten Besuch: %d neue Post (Büro, Übersicht)."/>
+        <text name="hw_core_seit_besuch" text="Seit eurem letzten Besuch: %d neue Post. Ihr findet sie unter Büro, Übersicht."/>
+        <text name="hw_core_seit_besuch_kurz" text="Seit eurem letzten Besuch: %d neue Post (Büro, Übersicht)."/>
+        <text name="hw_core_ohne_hof" text="Ihr gehört gerade zu keinem Hof. Wählt erst einen Hof, dann geht das."/>
+        <text name="hw_core_recht_plan" text="Für die Jahresplanung braucht ihr das Recht „Geld überweisen“. Der Hofleiter kann es euch in der Hofverwaltung geben."/>
         <text name="hw_core_speichern_fehler" text="Hofwirtschaft konnte nicht speichern! Bitte ins Server-Log schauen, bevor das Spiel beendet wird."/>
         <text name="hw_core_grund_fehlt" text="Dafür fehlt die Mod %s auf dem Server."/>
         <text name="hw_core_grund_version" text="Die Mod %s hat eine nicht geprüfte Version (%s). Dieser Teil ruht."/>
@@ -152,30 +152,30 @@
         <text name="hw_core_grund_fehlt_modul" text="Dieser Teil ist nicht aktiv."/>
         <text name="hw_core_knopf_aus" text="Gerade nicht möglich – %s: %s"/>
         <text name="hw_core_knopf_nicht" text="%s (gerade nicht möglich)"/>
-        <text name="hw_core_aus_recht" text="Dafür brauchst du im Hof das Recht „Geld überweisen“ (vergibt der Hofleiter)."/>
-        <text name="hw_core_folge_plan" text="Die Wahl gilt, bis du sie änderst. Kosten dafür werden am Monatswechsel gebucht."/>
+        <text name="hw_core_aus_recht" text="Dafür braucht ihr im Hof das Recht „Geld überweisen“ (vergibt der Hofleiter)."/>
+        <text name="hw_core_folge_plan" text="Die Wahl gilt, bis ihr sie ändert. Kosten dafür werden am Monatswechsel gebucht."/>
         <text name="hw_core_folge_modul_an" text="Das Modul gilt sofort wieder für alle Höfe auf dem Server."/>
-        <text name="hw_core_folge_modul_aus" text="Das Modul ruht dann für alle Höfe, bis du es wieder einschaltest."/>
+        <text name="hw_core_folge_modul_aus" text="Das Modul ruht dann für alle Höfe, bis ihr es wieder einschaltet."/>
         <text name="hw_core_folge_baustein" text="Die Änderung gilt sofort für alle Höfe auf dem Server."/>
         <text name="hw_core_folge_abbau" text="Alle Einträge der Hofwirtschaft in RedTape und BankCredit werden gelöscht. Das lässt sich nicht rückgängig machen."/>
         <text name="hw_core_due_monat" text="Anfang %s"/>
         <text name="hw_core_due_termin" text="Termin"/>
         <text name="hw_core_intro_satz" text="Einführungsphase bis %s: Vom Amt gibt es nur Hinweise, keine Strafen. Fristen bei Aufträgen gelten trotzdem."/>
         <text name="hw_core_e_geld" text="Geldlage"/>
-        <text name="hw_core_e_geld_text" text="Dein Konto und was mit dem nächsten Monatswechsel gebucht wird."/>
+        <text name="hw_core_e_geld_text" text="Euer Konto und was mit dem nächsten Monatswechsel gebucht wird."/>
         <text name="hw_core_geld_konto" text="Kontostand"/>
         <text name="hw_core_geld_ab" text="Geht beim nächsten Monatswechsel ab"/>
         <text name="hw_core_geld_zu" text="Kommt beim nächsten Monatswechsel dazu"/>
         <text name="hw_core_e_hinweise" text="Post"/>
         <text name="hw_core_e_hinweise_text" text="Die neuesten stehen oben."/>
-        <text name="hw_core_hinweise_wichtig" text="Dein Hof"/>
+        <text name="hw_core_hinweise_wichtig" text="Euer Hof"/>
         <text name="hw_core_neu" text="%d neu"/>
         <text name="hw_core_e_keinhof" text="Kein Hof"/>
-        <text name="hw_core_e_keinhof_text" text="Du gehörst noch zu keinem Hof. Tritt einem Hof bei oder gründe einen, dann stehen hier deine Zahlen."/>
+        <text name="hw_core_e_keinhof_text" text="Ihr gehört noch zu keinem Hof. Tretet einem Hof bei oder gründet einen, dann stehen hier eure Zahlen."/>
         <text name="hw_core_e_ruht" text="Nicht aktiv"/>
         <text name="hw_core_ruht_satz" text="Nicht aktiv: %s. %s"/>
-        <text name="hw_core_leer_text" text="Sobald es hier etwas für deinen Hof gibt, steht es hier."/>
-        <text name="hw_core_rl_dein_stand" text="Dein Stand"/>
+        <text name="hw_core_leer_text" text="Sobald es hier etwas für euren Hof gibt, steht es hier."/>
+        <text name="hw_core_rl_dein_stand" text="Euer Stand"/>
         <text name="hw_core_rl_kurz_achtung" text="bitte prüfen"/>
         <text name="hw_core_rl_kurz_gilt" text="gilt"/>
         <text name="hw_core_rl_kurz_nicht" text="noch nicht"/>
@@ -247,8 +247,8 @@
         <text name="hw_core_b_R6" text="Hauptuntersuchung der Maschinen"/>
         <text name="hw_core_b_K0" text="Test-Baustein"/>
         <text name="hw_core_dispo_titel" text="Kauf im Dispo"/>
-        <text name="hw_core_dispo_frage" text="Dein Konto: %s&#10;Dieser Kauf kostet %s.&#10;Danach ist dein Konto %s im Minus. Dafür zahlst du Dispozinsen.&#10;&#10;Trotzdem kaufen?"/>
-        <text name="hw_core_dispo_frage_liefer" text="Dein Konto: %s&#10;Dieser Kauf kostet %s, dazu %s Liefergebühr.&#10;Danach ist dein Konto %s im Minus. Dafür zahlst du Dispozinsen.&#10;&#10;Trotzdem kaufen?"/>
+        <text name="hw_core_dispo_frage" text="Euer Konto: %s&#10;Dieser Kauf kostet %s.&#10;Danach ist euer Konto %s im Minus. Dafür zahlt ihr Dispozinsen.&#10;&#10;Trotzdem kaufen?"/>
+        <text name="hw_core_dispo_frage_liefer" text="Euer Konto: %s&#10;Dieser Kauf kostet %s, dazu %s Liefergebühr.&#10;Danach ist euer Konto %s im Minus. Dafür zahlt ihr Dispozinsen.&#10;&#10;Trotzdem kaufen?"/>
         <text name="hw_core_fin_l_preis" text="Kaufpreis"/>
         <text name="hw_core_fin_l_anzahlung" text="Anzahlung jetzt"/>
         <text name="hw_core_fin_l_bank" text="Die Bank zahlt"/>
@@ -260,17 +260,17 @@
         <text name="hw_core_fin_l_gesamt" text="Gesamtkosten"/>
         <text name="hw_core_fin_w_rate" text="%s, %s Monate"/>
         <text name="hw_core_fin_w_rate_pause" text="%s Monate je %s, dann %s Monate je %s"/>
-        <text name="hw_core_fin_d_pause" text="Gründerjahr: %s Monate lang zahlst du nur die Zinsen. Danach beginnt die volle Rate, der Vertrag läuft um diese Zeit länger."/>
+        <text name="hw_core_fin_d_pause" text="Gründerjahr: %s Monate lang zahlt ihr nur die Zinsen. Danach beginnt die volle Rate, der Vertrag läuft um diese Zeit länger."/>
         <text name="hw_core_fin_w_zins" text="%s %%"/>
         <text name="hw_core_fin_w_gesamt" text="%s (davon Aufpreis %s)"/>
         <text name="hw_core_fin_antwort" text="Antwort der Bank:"/>
-        <text name="hw_core_fin_d_farbe" text="Farbe und Kennzeichen übernehmen wir aus deiner Auswahl im Kauffenster."/>
+        <text name="hw_core_fin_d_farbe" text="Farbe und Kennzeichen übernehmen wir aus eurer Auswahl im Kauffenster."/>
         <text name="hw_core_fin_ok_gruen" text="Finanzierung abschließen"/>
         <text name="hw_core_fin_ok_gelb" text="Vorschlag übernehmen"/>
         <text name="hw_core_fin_ok_rot" text="Nicht möglich"/>
         <text name="hw_core_fin_ok_warten" text="Bank rechnet …"/>
-        <text name="hw_core_fin_abbruch" text="Der Kauf wurde nicht ausgelöst, weil sich das Kauffenster geändert hat oder das Geld nicht ankam. Die Bank hat nichts ausgezahlt. Stelle den Antrag bitte noch einmal."/>
-        <text name="hw_core_geld_reicht_nicht" text="Nach dem nächsten Monatswechsel wäre dein Konto mit %s im Minus."/>
+        <text name="hw_core_fin_abbruch" text="Der Kauf wurde nicht ausgelöst, weil sich das Kauffenster geändert hat oder das Geld nicht ankam. Die Bank hat nichts ausgezahlt. Stellt den Antrag bitte noch einmal."/>
+        <text name="hw_core_geld_reicht_nicht" text="Nach dem nächsten Monatswechsel wäre euer Konto mit %s im Minus."/>
         <!-- WUNSCH 1.2.0: die Wunschmaschine -->
         <text name="hw_core_fin_btn_wunsch" text="Als Wunschmaschine merken"/>
         <text name="hw_core_fin_ist_wunsch" text="Ist eure Wunschmaschine"/>
@@ -283,11 +283,11 @@
         <text name="hw_core_offen_ort_hof" text="Büro, Amt"/>
         <text name="hw_core_offen_titel" text="Vor dem Schlafen"/>
         <text name="hw_core_offen_frage" text="Trotzdem schlafen?"/>
-        <text name="hw_core_offen_meldung" text="Bei dir ist noch etwas offen (%d): Büro, Übersicht."/>
+        <text name="hw_core_offen_meldung" text="Bei euch ist noch etwas offen (%d): Büro, Übersicht."/>
         <text name="hw_core_e_stand_tun_text" text="Oben steht, was diesen Monat noch verfällt, darunter, was sonst zu tun ist und was als Nächstes abgebucht wird. Ein Spieltag ist ein Monat. Schlaft ihr, beginnt der nächste, und zwar für alle auf dem Server."/>
         <text name="hw_core_tun_block" text="Außerdem könnt ihr"/>
         <text name="hw_core_tun_mehr" text="und %d weitere: Hof, Heute"/>
-        <text name="hw_core_btn_auftragsbuch" text="Auftragsbuch öffnen"/>
+        <text name="hw_core_btn_auftragsbuch" text="Aufträge öffnen"/>
         <text name="hw_core_btn_unserhof" text="Unser Hof öffnen"/>
         <text name="hw_core_heute_was" text="Was"/>
         <text name="hw_core_heute_bis" text="Bis"/>
@@ -305,7 +305,7 @@
         <text name="hw_core_heute_noch_monate" text="noch %s Mon."/>
         <text name="hw_core_e_abbuchungen" text="Nächste Abbuchungen"/>
         <text name="hw_core_sammel_ort" text="(Hof, Heute)"/>
-        <text name="hw_core_offen_meldung_wirt" text="Bei dir ist noch etwas offen (%d): Hof, Heute."/>
+        <text name="hw_core_offen_meldung_wirt" text="Bei euch ist noch etwas offen (%d): Hof, Heute."/>
         <text name="hw_core_fenster_rest1_wirt" text="Außerdem 1 weitere Nachricht: siehe Hof, Heute, Post."/>
         <text name="hw_core_fenster_rest_wirt" text="Außerdem %d weitere Nachrichten: siehe Hof, Heute, Post."/>
         <text name="hw_core_buero_titel" text="BÜRO – Geld und Amt"/>

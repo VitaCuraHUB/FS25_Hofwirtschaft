@@ -7,7 +7,7 @@
 --   BRMotor.lua    Monatslauf, Annehmen, Zaehlen, Zahlen, Speichern (nur Server)
 --   BRDorf.lua     Dorfprojekt: Material auf die Baustelle (nur Server), Zeile in Heute
 --   BRAnzeige.lua  Liste "Heute", Hofchronik, Abgleich zum Spieler-PC
--- Nur ASCII. Alles im Spiel UNGETESTET.
+-- Nur ASCII.
 
 HW.brett = {
     ID = "brett",
@@ -55,7 +55,7 @@ BR.WERTE = {
     -- Ballen: gepresst zaehlt nur so lange nach Pressarbeit auf eigenem Land (ms)
     ballenNach = 60000,
     -- Dorf: Umkreis um die Stelle (m), Liter einer Fuhre, Mindestgewicht eines Stamms (t)
-    ortRadius = 30, fuhreLiter = 3000, stammAb = 0.15,
+    ortRadius = 30, fuhreLiter = 3000, stammAb = 0.05,
     stammNah = 8,               -- so nah (m) muss der Stamm an einem eigenen Fahrzeug oder Anhaenger liegen
     zaunMeter = 40,
     -- Winterfutter (T13): Reichweite unter so vielen Monaten; Liter je ha Mahd hoechstens

@@ -47,6 +47,30 @@ local function dazu(teile, t, minuten, bisher)
     return bisher + minuten
 end
 
+-- wie beim Dorfbrett: nur Felder, auf denen die Arbeit jetzt etwas tut (gilt beim Auswaehlen, nie beim Zaehlen)
+local function freierAcker(f) return f.frei and not f.gras end
+local PRUEF = {
+    saat = freierAcker, pflug = freierAcker, grubber = freierAcker,
+    walze = function(f) return f.gesaet or f.gras end,
+    striegel = function(f) return f.unkraut and f.bewuchs and not f.gras end,
+    mulch = function(f) return f.bewuchs and not f.gras end,
+    steine = function(f) return f.steine end,
+    kalk = function(f) return f.kalk and not f.gras end,
+    duengen = function(f) return f.duengen end,
+    mahd = function(f) return f.gras end,
+}
+
+-- Flaeche, von der es Ballen geben kann: Wiese oder Stoppeln
+function JP.ballenHa(hb)
+    return (bau().felderHa(hb, function(f) return f.gras or f.stoppel end))
+end
+
+-- dasselbe nur fuer Heu und Stroh: Gras wird erst mit dem Wender zu Heu, und nicht jede Frucht gibt Stroh
+function JP.heuStrohHa(hb)
+    local wender = bau().hat(hb, "wender")
+    return (bau().felderHa(hb, function(f) return f.gras and wender or f.stroh end))
+end
+
 -- ------------------------------------------------------------------ einzelne Teile: (Teil, Minuten) oder nil
 
 local function flaeche(hb, c, arbeit, geraet, pruef, minuten)
@@ -63,11 +87,17 @@ end
 local function alleArbeit(hb, c, minuten)
     local acker, wiese = hb.acker or 0, hb.wiese or 0
     local na, nw = 0, 0
+    -- Steine, Kalk und Unkraut gibt es nicht immer: diese Geraete zaehlen nur mit, wenn gerade ein Feld sie braucht.
+    -- Alles andere geht spaetestens nach der naechsten Ernte
+    local function geht(a)
+        if not bau().hat(hb, a) then return false end
+        return not (a == "steine" or a == "kalk" or a == "striegel") or (bau().felderHa(hb, PRUEF[a])) > 0
+    end
     for _, a in ipairs({ "saat", "pflug", "grubber", "walze", "striegel", "mulch", "steine", "duengen", "kalk" }) do
-        if bau().hat(hb, a) then na = na + 1 end
+        if geht(a) then na = na + 1 end
     end
     for _, a in ipairs({ "mahd", "walze", "striegel", "mulch", "duengen", "kalk" }) do
-        if bau().hat(hb, a) then nw = nw + 1 end
+        if geht(a) then nw = nw + 1 end
     end
     local cap = 0.6 * (acker * math.min(3, na) + wiese * math.min(2, nw))
     local ziel = math.floor(math.min(minuten * g(c) / S.flaeche, cap) * 10) / 10
@@ -79,8 +109,7 @@ end
 
 local function ballen(hb, c, minuten)
     if not bau().hat(hb, "presse") then return nil end
-    local ha = (hb.acker or 0) + (hb.wiese or 0)
-    local n = math.min(runden(minuten * g(c) / S.ballen), math.floor(ha * 12))
+    local n = math.min(runden(minuten * g(c) / S.ballen), math.floor(JP.ballenHa(hb) * 12))
     if n < 2 then return nil end
     return { art = "ballen", ziel = n }, n * S.ballen / g(c)
 end
@@ -120,8 +149,10 @@ end
 local function jung(hb, c, minuten)
     local zucht, frei, tiere = false, 0, 0
     for _, s in ipairs(bau().tierStaelle(hb)) do
-        if s.tiere >= 2 and s.frei >= 1 then zucht, frei = true, frei + s.frei end
-        tiere = tiere + s.tiere
+        if s.zucht ~= false then      -- z. B. Pferde: kein Nachwuchs
+            if s.tiere >= 2 and s.frei >= 1 then zucht, frei = true, frei + s.frei end
+            tiere = tiere + s.tiere
+        end
     end
     if not zucht then return nil end
     local n = math.min(runden(minuten * g(c) / S.jung), frei, math.ceil(tiere * 0.25))
@@ -152,7 +183,7 @@ local function ballenOrt(hb, c, minuten, anteil)
     if s == nil then return nil end
     local wert = math.max(preis(hb, "DRYGRASS_WINDROW"), preis(hb, "STRAW")) * S.ballenLiter
     local n = math.min(math.floor(S.ortWert * g(c) * (anteil or 1) * teilVon(c) / wert),
-        runden(minuten * g(c) * S.ortBallen / S.ortMin))
+        runden(minuten * g(c) * S.ortBallen / S.ortMin), math.floor(JP.heuStrohHa(hb) * 12))
     if n < 1 then return nil end
     return bau().ortTeil(s, "ballen", { "DRYGRASS_WINDROW", "STRAW" }, n), n * S.ortMin / S.ortBallen / g(c)
 end
@@ -177,7 +208,7 @@ local function fuhreOrt(hb, c, liste, minuten, anteil)
     for _, w in ipairs(waren) do
         local p = preis(hb, w)
         if p <= 0 then p = 0.3 end
-        if (hb.bestand[w] or 0) >= 500 and (wert == nil or p < wert) then ware, wert = w, p end
+        if (hb.bestand[w] or 0) >= 500 and (wert == nil or p < wert) and bau().ladbar(hb, w) then ware, wert = w, p end
     end
     if ware == nil then return nil end
     local l = math.min(minuten * g(c) * S.ortFuhre / S.ortMin, S.ortWert * g(c) * (anteil or 1) * teilVon(c) / wert,
@@ -302,9 +333,23 @@ end
 
 -- ------------------------------------------------------------------ allgemeine Wege (immer moeglich)
 
+-- kleiner Hof: einmal das ganze Feld, sobald ein eigenes Geraet dort gerade etwas tun kann
+local function ganzesFeld(hb, c)
+    local ha, liste = bau().felderHa(hb, function(f)
+        for arbeit, pruef in pairs(PRUEF) do
+            if bau().hat(hb, arbeit) and pruef(f) then return true end
+        end
+        return false
+    end)
+    -- vier Fuenftel reichen: am Rand und in den Ecken bleibt immer etwas liegen
+    local ziel = math.floor(math.min(c.min * g(c) / S.flaeche, 0.8 * ha) * 10) / 10
+    if ziel < 0.2 then return nil end
+    return { { art = "flaeche", arbeit = "*", ziel = ziel, x = liste[1].x, z = liste[1].z } }
+end
+
 zeile("JF_acker", true, function(hb, c)
     local t, m = alleArbeit(hb, c, c.min)
-    return t ~= nil and reicht(c, { t }, m) or nil
+    return t ~= nil and reicht(c, { t }, m) or ganzesFeld(hb, c)
 end)
 
 zeile("JF_pflanz", true, function(hb, c)
@@ -430,7 +475,7 @@ end
 zeile("JF_damm", false, ballenUndOrt(0.5))
 
 zeile("JF_saat", false, function(hb, c)
-    local frei = function(f) return not f.gras end
+    local frei = PRUEF.saat
     local a, am = flaeche(hb, c, "saat", "saat", frei, c.min / 2)
     if a == nil then return nil end
     local teile = { a }
@@ -530,11 +575,9 @@ end)
 zeile("JT_aufnahme", false, function(hb, c)
     local tr = futter(hb)
     if tr == nil then return nil end
-    -- ohne Weidezaun ist das Futter der ganze Weg: dann so viel wie bei "Futter fuer alle"
-    if not hb.zaun then tr.ziel = math.max(tr.ziel, math.ceil((hb.verbrauchFutter or 0) * 1.5 * teilVon(c) / 100) * 100) end
-    local teile = { tr }
-    if hb.zaun then teile[2] = { art = "zaun", ziel = math.floor(c.min * g(c) * 0.8 / 10 + 0.5) * 10 } end
-    return teile
+    -- das Futter ist der ganze Weg: so viel wie bei "Futter fuer alle"
+    tr.ziel = math.max(tr.ziel, math.ceil((hb.verbrauchFutter or 0) * 1.5 * teilVon(c) / 100) * 100)
+    return { tr }
 end)
 
 zeile("JT_leistung", false, function(hb, c)
@@ -570,10 +613,10 @@ zeile("JT_wintervorrat", false, function(hb)
     return { tr, monat("vorrat", 1) }
 end)
 
-zeile("JT_zaun", false, function(hb, c)
-    if not hb.zaun or tierZahl(hb) == 0 then return nil end
-    return { { art = "zaun", ziel = math.floor(c.min * g(c) * 2 / 10 + 0.5) * 10 } }
-end)
+
+-- Zaun: wird nie mehr vergeben (im Spiel laesst sich nur der ganze Zaun neu ziehen); der Titel bleibt fuer alte
+zeile("JT_zaun", false, function() return nil end)
+zeile("JT_lj_zaun", false, function() return nil end)
 
 zeile("JT_regal", false, function(hb, c)
     local t, m = liefer(hb, c, neueWare(hb, c, true), c.min, function() return true end)
@@ -616,9 +659,9 @@ end)
 
 -- ------------------------------------------------------------------ Lehrjahr: kleine Taetigkeiten (c.min = 15)
 
-local function einFlaeche(arbeit, pruef)
+local function einFlaeche(arbeit)
     return function(hb, c)
-        local t, m = flaeche(hb, c, arbeit, arbeit, pruef, c.min)
+        local t, m = flaeche(hb, c, arbeit, arbeit, PRUEF[arbeit], c.min)
         return t ~= nil and reicht(c, { t }, m) or nil
     end
 end
@@ -628,18 +671,17 @@ local function einTeil(fn)
         return t ~= nil and reicht(c, { t }, m) or nil
     end
 end
-local function nichtGras(f) return not f.gras end
 
-zeile("JF_lj_saat", false, einFlaeche("saat", nichtGras))
-zeile("JF_lj_mahd", false, einFlaeche("mahd", function(f) return f.gras end))
-zeile("JF_lj_walze", false, einFlaeche("walze", function() return true end))
-zeile("JF_lj_grubber", false, einFlaeche("grubber", nichtGras))
-zeile("JF_lj_pflug", false, einFlaeche("pflug", nichtGras))
-zeile("JF_lj_kalk", false, einFlaeche("kalk", function() return true end))
-zeile("JF_lj_duengen", false, einFlaeche("duengen", function() return true end))
-zeile("JF_lj_striegel", false, einFlaeche("striegel", nichtGras))
-zeile("JF_lj_mulch", false, einFlaeche("mulch", function() return true end))
-zeile("JF_lj_steine", false, einFlaeche("steine", nichtGras))
+zeile("JF_lj_saat", false, einFlaeche("saat"))
+zeile("JF_lj_mahd", false, einFlaeche("mahd"))
+zeile("JF_lj_walze", false, einFlaeche("walze"))
+zeile("JF_lj_grubber", false, einFlaeche("grubber"))
+zeile("JF_lj_pflug", false, einFlaeche("pflug"))
+zeile("JF_lj_kalk", false, einFlaeche("kalk"))
+zeile("JF_lj_duengen", false, einFlaeche("duengen"))
+zeile("JF_lj_striegel", false, einFlaeche("striegel"))
+zeile("JF_lj_mulch", false, einFlaeche("mulch"))
+zeile("JF_lj_steine", false, einFlaeche("steine"))
 zeile("JF_lj_pressen", false, einTeil(ballen))
 zeile("JF_lj_wickeln", false, einTeil(wickel))
 zeile("JF_lj_faellen", false, einTeil(faellen))
@@ -670,10 +712,6 @@ end)
 zeile("JT_lj_ware", false, function(hb, c)
     local t, m = liefer(hb, c, bau().eigeneWaren(hb), c.min, function() return true end)
     return t ~= nil and reicht(c, { t }, m) or nil
-end)
-zeile("JT_lj_zaun", false, function(hb, c)
-    if not hb.zaun or tierZahl(hb) == 0 then return nil end
-    return { { art = "zaun", ziel = math.floor(c.min * g(c) * 2 / 10 + 0.5) * 10 } }
 end)
 zeile("JT_lj_fuhre", false, function(hb, c)
     local alle = {}

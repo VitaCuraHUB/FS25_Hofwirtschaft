@@ -809,7 +809,7 @@ function PG.kaufenPerKnopf(farmId, id, connection)
     if scheme == nil then return false, "hw_pgl_msg_weg" end
     if PG.progFuerIndex(scheme.schemeIndex) ~= nil then
         if PG.kaufen(scheme, "hinweis") then return true end
-        return false, "hw_pg_msg_kauf_abgelehnt"
+        return false            -- den Grund hat PG.kaufen schon gemeldet
     end
     PG.fahrzeugeNachladen(scheme)
     local preis = PG.rtPreis(scheme)

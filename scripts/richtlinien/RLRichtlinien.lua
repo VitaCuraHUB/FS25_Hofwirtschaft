@@ -1157,6 +1157,12 @@ function RL.reconcile(ctx)
     local st = RL.state
     local vorhanden = {}
     for _, farmId in ipairs(D.hoefe()) do vorhanden[farmId] = true end
+    -- ein Hof, auf dem gerade niemand ist, besteht weiter und behaelt seinen Stand
+    pcall(function()
+        for _, farm in ipairs(g_farmManager:getFarms()) do
+            if farm.isSpectator ~= true and farm.farmId ~= nil and farm.farmId ~= 0 then vorhanden[farm.farmId] = true end
+        end
+    end)
     local nF = 0
     if next(vorhanden) ~= nil then
         for _, t in ipairs({ st.zweig, st.verstoss, st.hu, st.bussgeld, st.bekannt, st.online, st.gewarnt }) do

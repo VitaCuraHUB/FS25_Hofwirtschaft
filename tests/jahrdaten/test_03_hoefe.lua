@@ -48,6 +48,8 @@ local function pruefeZeile(hb, gg, v, e, nr, kid, wo, werte, merk)
     T.ok(#teile > 0, wo .. " leer")
     local m = L.minuten(hb, teile, e.min, gg)
     local lo, hi = grenzen(e.min)
+    -- der kleine Hof darf bei "Raus aufs Feld" auch nur einmal das ganze Feld bekommen
+    if kid == "JF_acker" then lo = 0 end
     T.ok(m >= lo and m <= hi, string.format("%s %s Minuten %.1f (min %d)", wo, kid, m, e.min))
     mengen(hb, gg, teile, wo .. " " .. kid)
     local w = 0

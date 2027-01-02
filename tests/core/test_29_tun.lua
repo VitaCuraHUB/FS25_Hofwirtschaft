@@ -79,7 +79,7 @@ g_inGameMenu = { akbBookFrame = { n = "buch" }, srBoardFrame = { n = "hof" } }
 function g_inGameMenu:goToPage(p) gezeigt[#gezeigt + 1] = p.n end
 local gesendet = #Stub.toServer
 e = stand()
-T.ok(#e.actions == 2 and e.actions[1].titel == "Auftragsbuch öffnen" and e.actions[2].titel == "Unser Hof öffnen", "zwei Knoepfe")
+T.ok(#e.actions == 2 and e.actions[1].titel == "Aufträge öffnen" and e.actions[2].titel == "Unser Hof öffnen", "zwei Knoepfe")
 e.actions[1].lokal(); e.actions[2].lokal()
 T.ok(gezeigt[1] == "buch" and gezeigt[2] == "hof" and #Stub.toServer == gesendet, "Seiten geoeffnet, nichts gesendet")
 g_inGameMenu.goToPage = function() error("Menue kaputt") end

@@ -5,8 +5,8 @@
         <text name="hw_jp_ui_fin" text="Year programme: bill"/>
         <text name="hw_jp_ui_fin_zurueck" text="Year programme: refund"/>
         <text name="hw_jp_ui_besonderes" text="Year programme"/>
-        <text name="hw_jp_ui_msg_angebot" text="A new project for your farm: contract book, Offers, Special."/>
-        <text name="hw_jp_ui_msg_abholen" text="You did it. Pick up the machine in the contract book under Offers, Special. It then goes to the vehicle dealer."/>
+        <text name="hw_jp_ui_msg_angebot" text="A new project for your farm: Contracts, Offers, Special."/>
+        <text name="hw_jp_ui_msg_abholen" text="You did it. Pick up the machine under Contracts, Offers, Special. It then goes to the vehicle dealer."/>
         <text name="hw_jp_ui_msg_etappe" text="%s: stage done (%s)."/>
         <text name="hw_jp_ui_von_person" text="From: %s"/>
         <text name="hw_jp_ui_frage_schild" text="Put the farm sign where you are standing right now?"/>
@@ -15,7 +15,7 @@
         <text name="hw_jp_ui_msg_rabatt" text="Your next bill will be a quarter smaller."/>
         <text name="hw_jp_ui_msg_vorbei" text="The season for this is over. You carry on without a discount."/>
         <text name="hw_jp_ui_msg_uebergeben" text="%s"/>
-        <text name="hw_jp_ui_msg_liefern_nicht" text="The machine did not arrive and your purchase money is back. Pick it up again: contract book, Offers, Special."/>
+        <text name="hw_jp_ui_msg_liefern_nicht" text="The machine did not arrive and your purchase money is back. Pick it up again: Contracts, Offers, Special."/>
         <text name="hw_jp_ui_msg_erstattet" text="A delivery did not arrive. The price is back in your account."/>
         <text name="hw_jp_ui_weg_nicht" text="That is out of date. Close the menu for a moment and look again."/>
         <text name="hw_jp_ui_keine" text="No suitable machine is available right now. Look again next month."/>
@@ -100,8 +100,15 @@
         <text name="hw_jp_ui_frage_offen" text="What do you think?"/>
         <text name="hw_jp_ui_btn_antwort" text="Answer"/>
         <text name="hw_jp_ui_frage_antwort" text="Give “%s” as your answer?"/>
-        <text name="hw_jp_ui_frage_dort" text="You can answer in the contract book under Offers, Special."/>
+        <text name="hw_jp_ui_frage_dort" text="You can answer under Contracts, Offers, Special."/>
         <text name="hw_jp_ui_ok_antwort" text="Thanks. Noted."/>
         <text name="hw_jp_ui_antwort_leer" text="That was still empty. Type a word and save."/>
-    </texts>
+            <text name="hw_jp_ui_neu_waehlen" text="This machine no longer exists. Pick a new one under Contracts." />
+        <text name="hw_jp_ui_andere_seite" text="There is a different machine in that spot now. Please choose again."/>
+        <text name="hw_jp_ui_keine_groesse" text="There is nothing suitable in this size right now."/>
+        <text name="hw_jp_ui_tausch_zu_spaet" text="You have already started on this task, so it stays."/>
+        <text name="hw_jp_ui_tausch_keine" text="No other task fits right now."/>
+        <text name="hw_jp_ui_ok_tausch" text="New task."/>
+        <text name="hw_jp_ui_mehr_ansehen" text="All tasks are listed under View."/>
+</texts>
 </l10n>

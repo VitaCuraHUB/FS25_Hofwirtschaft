@@ -64,7 +64,7 @@ HW.amt.grants.gather = function(f, p) local i = gather(f, p) i.verwarnungen, i.m
 g = HW.amt.grants.rows(1)
 local warn = find(g, "hw_amt_r_nw_verwarnung_offen")
 T.ok(warn ~= nil and warn[1][1] == 3, "B8: nennt, was verlangt ist und was du hast")
-T.ok(string.find(g_i18n:getText("hw_amt_r_nw_verwarnung_offen", HW.modName), "Keine offenen Verwarnungen (du hast %s)", 1, true) ~= nil, "B8-Text")
+T.ok(string.find(g_i18n:getText("hw_amt_r_nw_verwarnung_offen", HW.modName), "Keine offenen Verwarnungen (ihr habt %s)", 1, true) ~= nil, "B8-Text")
 HW.amt.grants.gather = gather
 
 -- C4: Steuerbetraege positiv

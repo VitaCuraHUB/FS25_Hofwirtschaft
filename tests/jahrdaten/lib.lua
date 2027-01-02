@@ -57,7 +57,15 @@ local function geraet(farmId, spec, o)
     return v
 end
 
+-- ein Anhaenger, der jede Ware laden kann
+local function anhaenger(farmId)
+    local v = geraet(farmId, "spec_trailer")
+    v.spec_fillUnit = { fillUnits = { { fillLevel = 0, fillType = 0 } } }
+    function v:getFillUnitSupportsFillType() return true end
+end
+
 local function fuhrpark(farmId, liste, kaputt)
+    anhaenger(farmId)
     for _, spec in ipairs(liste) do geraet(farmId, spec) end
     for i = 1, kaputt do geraet(farmId, "spec_kaputt" .. i, { schaden = 0.3, lack = 0.3 }) end
 end

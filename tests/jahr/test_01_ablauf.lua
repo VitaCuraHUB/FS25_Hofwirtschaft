@@ -23,7 +23,7 @@ T.eq(J.wunsch.n, 180000, "Wunsch an Auftragsketten")
 T.eq(J.wunsch.gespann, false, "gespann")
 T.eq(#v.maschinen, 2, "Kandidaten gespeichert")
 T.eq(st.angebot, nil, "Angebot weg")
-T.eq(st.naechstesAb, HW.month() + 12, "Takt 12")
+T.eq(st.naechstesAb, HW.month() + JP.WERTE.takt, "Takt")
 local w = J.karte("wahl:reihe:1")
 T.ok(w ~= nil and w.image == "xml:m1.xml" and w.title == "Marke 1", "Wahlkarte mit Bild")
 

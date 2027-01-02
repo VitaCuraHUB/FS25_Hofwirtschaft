@@ -1,6 +1,6 @@
 -- FS25_Hofwirtschaft - Dorfbrett: Arbeit auf dem Feld, im Wald und im Dorf (nur Server).
 -- Felder, Geraete, Baeume, Zaun, Vorrat und die Messung von Flaeche, Ballen, Baeumen und Orten.
--- Flaechen kommen aus scripts/core/HWFlaeche.lua. Jeder Zugriff geschuetzt. UNGETESTET im Spiel.
+-- Flaechen kommen aus scripts/core/HWFlaeche.lua. Jeder Zugriff geschuetzt.
 
 local BR = HW.brett
 local W = BR.WERTE
@@ -28,6 +28,13 @@ local function fruchtInfo(index)
     return nil
 end
 
+-- bleibt nach der Ernte dieser Frucht Stroh liegen? (bei Mais und Hackfruechten nicht)
+local function gibtStroh(index)
+    if index == nil or g_fruitTypeManager.getWindrowFillTypeIndexByFruitTypeIndex == nil then return false end
+    local fill = g_fruitTypeManager:getWindrowFillTypeIndexByFruitTypeIndex(index)
+    return fill ~= nil and fill ~= 0 and g_fillTypeManager:getFillTypeNameByIndex(fill) == "STRAW"
+end
+
 -- Zustand eines Felds: was das Dorfbrett daran sehen kann
 function BR.feldInfo(field)
     local st = field.fieldState or {}
@@ -43,6 +50,7 @@ function BR.feldInfo(field)
         gras = name ~= nil and GRAS[name] == true,
         zwischen = desc ~= nil and desc.isCatchCrop == true,
         stoppel = stoppel == true,
+        stroh = stoppel == true and gibtStroh(st.fruitTypeIndex),
         frei = name == nil or stoppel == true,
         gesaet = name ~= nil and not stoppel and wachs >= 1 and wachs <= 2,
         bewuchs = name ~= nil,
@@ -81,7 +89,8 @@ end
 -- ------------------------------------------------------------------ Geraete
 
 local SPEC = { walze = "spec_roller", striegel = "spec_weeder", steine = "spec_stonePicker", grubber = "spec_cultivator",
-    pflug = "spec_plow", mulch = "spec_mulcher", saat = "spec_sowingMachine", mahd = "spec_mower", presse = "spec_baler" }
+    pflug = "spec_plow", mulch = "spec_mulcher", saat = "spec_sowingMachine", mahd = "spec_mower", presse = "spec_baler",
+    wender = "spec_tedder" }
 
 local function kann(v, ware)
     local index = g_fillTypeManager:getFillTypeIndexByName(ware)
@@ -422,7 +431,38 @@ function BR.gepflanzt(x, z)
     end
 end
 
--- S: ein stehender Baum wird gefaellt (vor oder nach dem Schnitt). Je Baum einmal.
+BR.BAUM_MS = 500
+
+-- "Baeume nachpflanzen" (Red Tape) zaehlt jede Faellung ohne Ersatz: ein Baum fuer eine Aufgabe ist angemeldet
+local function amtAngemeldet(farmId)
+    pcall(function()
+        local rt = g_currentMission.RedTape
+        local gatherer = rt ~= nil and rt.InfoGatherer ~= nil and (rt.InfoGatherer.gatherers or {})["farms"] or nil
+        if gatherer == nil then return end
+        local data = gatherer:getFarmData(farmId)
+        if data ~= nil and (data.biAnnualCutTrees or 0) > 0 then data.biAnnualCutTrees = data.biAnnualCutTrees - 1 end
+    end)
+end
+
+-- S: der Haken sieht den Baum vor dem Schnitt; ob er faellt, zeigt sich erst danach
+function BR.merkeBaum(shape)
+    if not BR.gestartet or not BR.laeuft() or not BR.istBaum(shape) or BR.gefallen[shape] or BR.warten[shape] then return end
+    local x, _, z = getWorldTranslation(shape)
+    BR.warten[shape] = { x = x, z = z, ms = BR.BAUM_MS }
+end
+
+function BR.pruefeBaeume(dt)
+    for shape, w in pairs(BR.warten) do
+        w.ms = w.ms - dt
+        if w.ms <= 0 then
+            BR.warten[shape] = nil
+            -- steht er noch, ist der Schnitt misslungen; der naechste Versuch merkt ihn wieder
+            if not BR.istBaum(shape) then BR.gefaellt(shape, w.x, w.z) end
+        end
+    end
+end
+
+-- S: ein Baum ist gefallen. Je Baum einmal.
 function BR.gefaellt(shape, x, z)
     if not BR.gestartet or not BR.laeuft() or shape == nil or BR.gefallen[shape] then return end
     local fm = g_farmlandManager
@@ -438,6 +478,7 @@ function BR.gefaellt(shape, x, z)
                 BR.gefallen[shape] = true
                 if (t.stand or 0) < t.ziel then
                     t.stand = math.min(t.ziel, (t.stand or 0) + 1)
+                    amtAngemeldet(farmId)
                     BR.geprueft(farmId, zettel)
                     return
                 end
@@ -509,10 +550,26 @@ local function ladung(farmId, t, fahrzeuge)
     return genommen > 0
 end
 
--- ein liegender, gefaellter Stamm (schwer genug)
-local function liegt(node)
+-- festgezurrt: das Spiel haengt den Stamm dann starr an den Anhaenger
+local function gezurrt(node)
+    return RigidBodyType.KINEMATIC ~= nil and getRigidBodyType(node) == RigidBodyType.KINEMATIC
+end
+
+-- ein gefaellter Stamm, lose oder festgezurrt (egal wie schwer)
+local function stammholz(node)
     return getHasClassId(node, ClassIds.MESH_SPLIT_SHAPE) and getSplitType(node) ~= 0 and getIsSplitShapeSplit(node)
-        and getRigidBodyType(node) == RigidBodyType.DYNAMIC and (getMass == nil or getMass(node) >= W.stammAb)
+        and (gezurrt(node) or getRigidBodyType(node) == RigidBodyType.DYNAMIC)
+end
+
+-- starre Koerper melden keine Masse, dann zaehlt der Stamm trotzdem
+local function schwerGenug(node)
+    if getMass == nil then return true end
+    local m = getMass(node)
+    return m >= W.stammAb or (m == 0 and gezurrt(node))
+end
+
+local function liegt(node)
+    return stammholz(node) and schwerGenug(node)
 end
 
 -- Stellen der Staemme, die beim Annehmen schon daliegen (Knotennummern ueberleben das Speichern nicht)
@@ -525,7 +582,7 @@ function BR.liegendeStaemme(x, z, radius)
         end
         return true
     end }
-    lies("staemme", kreis, x, z, radius, ziel, false, true)
+    lies("staemme", kreis, x, z, radius, ziel, true, true)
     return out
 end
 
@@ -542,6 +599,50 @@ local function mitgebracht(node, lag, fahrzeuge)
     return false
 end
 
+-- Vor dem Loeschen vom Gurt loesen, sonst haengt der Anhaenger an etwas, das es nicht mehr gibt. Nur dieses eine Stueck:
+-- die uebrige Ladung bleibt festgezurrt. Kennt das Fahrzeug das Stueck nicht, gehen alle seine Gurte auf.
+local function vomGurt(v, node, object)
+    local spec = v.spec_tensionBelts
+    if spec == nil then return end
+    local tab = spec.objectsToJoint
+    if tab ~= nil and tab[node] ~= nil and v.freeTensionBeltObject ~= nil
+        and pcall(v.freeTensionBeltObject, v, node, tab, spec.isDynamic, object) and tab[node] == nil then
+        if object ~= nil then object.tensionMountObject = nil end
+    elseif v.setTensionBeltsActive ~= nil then
+        pcall(v.setTensionBeltsActive, v, false)
+    end
+end
+
+-- nach dem Loeschen: die Gurte liegen um den Rest der Ladung; ist nichts mehr da, gehen sie auf
+local function gurtNeu(v)
+    local spec = v ~= nil and v.spec_tensionBelts or nil
+    if spec == nil or spec.objectsToJoint == nil then return end
+    if next(spec.objectsToJoint) == nil then
+        if v.setTensionBeltsActive ~= nil then pcall(v.setTensionBeltsActive, v, false) end
+    elseif v.refreshTensionBelts ~= nil then
+        pcall(v.refreshTensionBelts, v)
+    end
+end
+
+-- das Fahrzeug, an dem der Stamm haengt. Weiss es keins genau, die in der Naehe
+local function gurteLos(node, fahrzeuge)
+    if not gezurrt(node) then return nil end
+    for _, v in ipairs(fahrzeuge) do
+        local spec = v.spec_tensionBelts
+        if spec ~= nil and spec.objectsToJoint ~= nil and spec.objectsToJoint[node] ~= nil then
+            vomGurt(v, node, nil)
+            return v
+        end
+    end
+    local x, _, z = getWorldTranslation(node)
+    for _, v in ipairs(fahrzeuge) do
+        local vx, _, vz = getWorldTranslation(v.rootNode)
+        if v.spec_tensionBelts ~= nil and v.spec_tensionBelts.objectsToJoint == nil
+            and (vx - x) ^ 2 + (vz - z) ^ 2 <= W.stammNah * W.stammNah then vomGurt(v, node, nil) end
+    end
+    return nil
+end
+
 -- die mitgebrachten Staemme werden angenommen und sind dann weg, je Stamm +1
 local function stamm(t, x, z, radius, fahrzeuge)
     local weg, genommen = {}, false
@@ -551,10 +652,12 @@ local function stamm(t, x, z, radius, fahrzeuge)
             if fund == nil and not weg[node] and liegt(node) and mitgebracht(node, t.lag, fahrzeuge) then fund = node end
             return fund == nil
         end }
-        if not kreis(x, z, radius, ziel, false, true) or fund == nil then break end
+        if not kreis(x, z, radius, ziel, true, true) or fund == nil then break end
         weg[fund] = true
+        local wagen = gurteLos(fund, fahrzeuge)
         if g_currentMission.removeKnownSplitShape ~= nil then g_currentMission:removeKnownSplitShape(fund) end
         delete(fund)
+        gurtNeu(wagen)
         t.stand, genommen = (t.stand or 0) + 1, true
     end
     return genommen
@@ -632,9 +735,7 @@ end
 local function ballenWeg(b)
     local traeger = b.mountObject
     if traeger ~= nil then
-        if traeger.spec_tensionBelts ~= nil and traeger.setTensionBeltsActive ~= nil then
-            pcall(traeger.setTensionBeltsActive, traeger, false)
-        end
+        vomGurt(traeger, b.nodeId, b)
         if b.mountObject ~= nil and b.unmountKinematic ~= nil then pcall(b.unmountKinematic, b) end
         if b.mountObject ~= nil and b.unmount ~= nil then pcall(b.unmount, b) end
     end
@@ -644,6 +745,7 @@ local function ballenWeg(b)
         if b.unmountDynamic ~= nil then pcall(b.unmountDynamic, b) end
     end
     b:delete()
+    gurtNeu(traeger)
 end
 
 -- eigene, mitgebrachte Ballen annehmen und entfernen, je Ballen +1
@@ -692,14 +794,11 @@ end
 
 -- Takt: nur bei laufendem Ort-Zettel
 function BR.orte(farmId, zettel)
+    local offen = nil
     for _, z in ipairs(zettel) do
         local teile = z.teile
         for _, t in ipairs(teile) do
             if t.art == "ort" and (t.stand or 0) < t.ziel and gilt(farmId, z, teile) then
-                local faellenOffen = false
-                for _, o in ipairs(z.teile) do
-                    if o.art == "faellen" and (o.stand or 0) < o.ziel then faellenOffen = true end
-                end
                 local fahrzeuge, spieler = fahrzeugeBei(farmId, t.x, t.z, W.ortRadius)
                 -- fremde Zettel: nur, was bei einem stehenden Fahrzeug mit Spieler ist (nichts verschwindet im Vorbeifahren)
                 if z.fremd ~= nil then
@@ -712,7 +811,7 @@ function BR.orte(farmId, zettel)
                         end
                     end
                 end
-                if spieler and not (t.was == "stamm" and faellenOffen) then
+                if spieler then
                     local ok, neu = pcall(function()
                         if t.was == "stamm" then return stamm(t, t.x, t.z, W.ortRadius, fahrzeuge) end
                         if t.was == "ballen" then return ballenOrt(farmId, t, W.ortRadius) end
@@ -721,8 +820,167 @@ function BR.orte(farmId, zettel)
                     if not ok then HW.warnOnce("brett:ort", "Dorfbrett, Ort: " .. tostring(neu))
                     elseif neu then BR.geprueft(farmId, z) end
                 end
+                if (t.stand or 0) < t.ziel then offen = true end
             end
         end
+    end
+    -- nur fuer diese Hoefe schaut der Server nach, ob jemand an der Stelle haelt
+    BR.stellen[farmId] = offen
+end
+
+-- ------------------------------------------------------------------ Halt an der Stelle: sagen, warum nichts geht
+
+BR.HALT_MS, BR.HALT_M = 4000, 60
+
+-- Fahrzeuge des Hofs im Umkreis; zweiter Wert: eines davon steht und jemand sitzt drin
+local function haltende(farmId, x, z)
+    local nah, halt = fahrzeugeBei(farmId, x, z, BR.HALT_M), false
+    for _, v in ipairs(nah) do
+        if v.getIsControlled ~= nil and v:getIsControlled() and steht(v) then halt = v end
+    end
+    return nah, halt
+end
+
+local function beiStelle(fahrzeuge, x, z, radius)
+    local out = {}
+    for _, v in ipairs(fahrzeuge) do
+        local vx, _, vz = getWorldTranslation(v.rootNode)
+        if (vx - x) ^ 2 + (vz - z) ^ 2 <= radius * radius then out[#out + 1] = v end
+    end
+    return out
+end
+
+local ZU_WEIT = { "hw_brett_halt_weit" }
+
+local function grundStamm(t, nah)
+    local leicht, alt, gut = false, false, false
+    local ziel = { onFund = function(_, node)
+        if stammholz(node) and mitgebracht(node, nil, nah) then
+            if not mitgebracht(node, t.lag, nah) then alt = true
+            elseif not schwerGenug(node) then leicht = true
+            else gut = true end
+        end
+        return true
+    end }
+    kreis(t.x, t.z, BR.HALT_M, ziel, true, true)
+    if gut then return ZU_WEIT end
+    if leicht then return { "hw_brett_halt_leicht", math.floor(W.stammAb * 1000 + 0.5) } end
+    if alt then return { "hw_brett_halt_stammLag" } end
+    local rest = math.ceil(t.ziel - (t.stand or 0))
+    if rest > 1 then return { "hw_brett_halt_staemme", rest } end
+    return { "hw_brett_halt_stamm" }
+end
+
+local function gekauft(farmId, ware)
+    local k = BR.hof(farmId).gekauft[ware]
+    if k ~= nil and HW.month() - k.monat <= 3 then return k.l end
+    return 0
+end
+
+local function grundLadung(farmId, t, dort)
+    local da = {}
+    for _, v in ipairs(dort) do
+        for _, u in pairs(v.spec_fillUnit ~= nil and v.spec_fillUnit.fillUnits or {}) do
+            local name = BR.warenName(u.fillType)
+            if name ~= nil and (u.fillLevel or 0) > 0.5 then da[name] = (da[name] or 0) + u.fillLevel end
+        end
+    end
+    local zugekauft = false
+    for _, w in ipairs(t.waren or {}) do
+        if da[w] ~= nil then
+            if da[w] - gekauft(farmId, w) > 0.5 then return nil end
+            zugekauft = true
+        end
+    end
+    if zugekauft then return { "hw_brett_halt_gekauft" } end
+    local rest = math.ceil(t.ziel - (t.stand or 0))
+    if #(t.waren or {}) == 1 then return { "hw_brett_halt_ware", rest, "fillType_" .. t.waren[1] } end
+    return { "hw_brett_halt_waren", rest, BR.warenZelle ~= nil and BR.warenZelle(t.waren) or "" }
+end
+
+local function grundBallen(farmId, t)
+    local waren = {}
+    for _, w in ipairs(t.waren or {}) do waren[w] = true end
+    local fremd, alt, steckt, gut = false, false, false, nil
+    for _, e in ipairs(ballenBei(t.x, t.z, BR.HALT_M)) do
+        local b = e.ballen
+        local name = BR.warenName(b.fillType)
+        if name ~= nil and waren[name] and not b.isMissionBale then
+            local owner = b.getOwnerFarmId ~= nil and b:getOwnerFarmId() or b.ownerFarmId
+            if owner ~= farmId then fremd = true
+            elseif lagSchon(t.lag, e) then alt = true
+            elseif not ballenFrei(b) then steckt = true
+            else gut = { e = e, ware = name } end
+        end
+    end
+    if gut ~= nil then
+        if (gut.e.x - t.x) ^ 2 + (gut.e.z - t.z) ^ 2 > W.ortRadius ^ 2 then return ZU_WEIT end
+        if gekauft(farmId, gut.ware) > 0 then return { "hw_brett_halt_gekauft" } end
+        return nil
+    end
+    if steckt then return { "hw_brett_halt_steckt" } end
+    if alt then return { "hw_brett_halt_ballenLag" } end
+    if fremd then return { "hw_brett_halt_ballenFremd" } end
+    return { "hw_brett_halt_ballen", math.ceil(t.ziel - (t.stand or 0)) }
+end
+
+-- der Grund aus demselben Pruefweg wie das Annehmen; nil = nichts Sicheres zu sagen
+function BR.haltGrund(farmId, t, nah)
+    local dort = beiStelle(nah, t.x, t.z, W.ortRadius)
+    if #dort == 0 then return ZU_WEIT end
+    if t.was == "stamm" then return grundStamm(t, nah) end
+    if t.was == "ballen" then return grundBallen(farmId, t) end
+    return grundLadung(farmId, t, dort)
+end
+
+local function offeneOrte(farmId)
+    local out = {}
+    for _, z in ipairs(BR.laufende(farmId)) do
+        for _, t in ipairs(z.teile) do
+            if t.art == "ort" and (t.stand or 0) < t.ziel and t.x ~= nil then
+                local key = math.floor(t.x) .. ":" .. math.floor(t.z)
+                local s = out[key]
+                if s == nil then
+                    s = { x = t.x, z = t.z, stand = 0, key = key }
+                    out[key], out[#out + 1] = s, s
+                end
+                s.t = s.t or t
+                s.stand = s.stand + (t.stand or 0)
+            end
+        end
+    end
+    return out
+end
+
+-- einmal je Sekunde, nur fuer Hoefe mit offener Abladestelle
+function BR.haltPruefen(ms)
+    for farmId in pairs(BR.stellen) do
+        local war, jetzt = BR.halt[farmId] or {}, {}
+        for _, s in ipairs(offeneOrte(farmId)) do
+            local nah, halter = haltende(farmId, s.x, s.z)
+            if halter then
+                local h = war[s.key] or { ms = 0 }
+                jetzt[s.key] = h
+                h.ms = h.ms + ms
+                if h.ms >= BR.HALT_MS and not h.gesagt then
+                    h.gesagt = true
+                    -- erst annehmen, was geht, dann erklaeren, was fehlt
+                    BR.orte(farmId, BR.laufende(farmId))
+                    local noch = nil
+                    for _, n in ipairs(offeneOrte(farmId)) do
+                        if n.key == s.key then noch = n end
+                    end
+                    if noch ~= nil and noch.stand <= s.stand then
+                        local g = BR.haltGrund(farmId, noch.t, nah)
+                        if g ~= nil then
+                            local conn = halter.getOwnerConnection ~= nil and halter:getOwnerConnection() or nil
+                            HW.notifyTo(conn, farmId, "quittung", (unpack or table.unpack)(g))
+                        end
+                    end
+                end
+            end
+        end
+        BR.halt[farmId] = next(jetzt) ~= nil and jetzt or nil
     end
 end
 
@@ -742,26 +1000,14 @@ function BR.arbeitHaken()
     end
     if FSBaseMission ~= nil and FSBaseMission.removeKnownSplitShape ~= nil then
         HW.hooks.wrap(FSBaseMission, "removeKnownSplitShape", "brett", function(orig, mission, shape, ...)
-            pcall(function()
-                if BR.istBaum(shape) then
-                    local x, _, z = getWorldTranslation(shape)
-                    BR.gefaellt(shape, x, z)
-                end
-            end)
+            pcall(BR.merkeBaum, shape)
             return orig(mission, shape, ...)
         end, { label = "FSBaseMission.removeKnownSplitShape (Dorfbrett)", lean = true })
     end
     if ChainsawUtil ~= nil and ChainsawUtil.cutSplitShape ~= nil then
         HW.hooks.wrap(ChainsawUtil, "cutSplitShape", "brett", function(orig, shape, ...)
-            local stand, x, z = false, nil, nil
-            pcall(function()
-                stand = BR.istBaum(shape)
-                if stand then x, _, z = getWorldTranslation(shape) end
-            end)
-            local r1, r2 = orig(shape, ...)
-            -- erst wenn er nach dem Schnitt nicht mehr steht
-            if stand then pcall(function() if not BR.istBaum(shape) then BR.gefaellt(shape, x, z) end end) end
-            return r1, r2
+            pcall(BR.merkeBaum, shape)
+            return orig(shape, ...)
         end, { label = "ChainsawUtil.cutSplitShape (Dorfbrett)", lean = true })
     end
 end

@@ -5,6 +5,8 @@
 --   JPOrte.lua      Orte und Leute der gemessenen Karte
 --   JPVorhaben.lua  was es gibt (Daten)
 --   JPZeilen.lua    die Wege je Etappe (Daten)
+--   JPAbwechslung.lua  mehr Aufgaben je Etappe, Reihenfolge, Jahreszeit
+--   JPAuswahl.lua   Maschinenwahl mit Groesse, Art und Seiten (nur Server)
 --   JPMotor.lua     Zustaende, Angebot, Rechnung, Geld, Lieferung, Speichern (nur Server)
 --   JPAnzeige.lua   Karten in "Besonderes", Liste "Heute", Abgleich zum Spieler-PC
 --   JPUebergabe.lua die Uebergabe als Moment (Schleife, Taufe)
@@ -37,7 +39,8 @@ JP.WERTE = {
     sperre = 24,                  -- Monate Verkaufsgrenze
     zurueck = 0.5,                -- Anteil zurueck bei "Doch nicht"
     kaufMin = 0.25,               -- Kaufpreis mindestens so viel vom Gebrauchtwert
-    takt = 12, taktNach = 2, festSchiebt = 6,
+    takt = 10, taktNach = 2, festSchiebt = 6,      -- 10 statt 12: sonst faellt jedes Angebot in denselben Monat und manche Geschichte nie
+    warteNeu = 9,                 -- so viele Monate wartet der Hof auf jemanden, der noch nie da war
     liegen = 3, paareMax = 2, paarFenster = 12,
     wieder = 48,
     hofAlter = 6, uMin = 120000,
@@ -92,7 +95,9 @@ lade("JPVorhaben.lua")
 lade("JPZeilen.lua")
 lade("JPVorhaben2.lua")
 lade("JPZeilen2.lua")
+lade("JPAbwechslung.lua")  -- weitere Aufgaben je Etappe und ihre Reihenfolge
 lade("JPMotor.lua")
+lade("JPAuswahl.lua")      -- Maschinenwahl: Groesse, Art, Seiten
 lade("JPAnzeige.lua")
 lade("JPUebergabe.lua")    -- rote Schleife, Namensfrage, Name beim Einsteigen
 lade("JPJahrbuch.lua")     -- der Brief im Januar
@@ -116,7 +121,10 @@ HW.registerModule({
     encodeState = function(farmId) return JP.encode(farmId) end,
     applyState = function(farmId, text) return JP.apply(farmId, text) end,
     onFarmDeleted = function(farmId) JP.hofWeg(farmId) end,
-    teardown = function() JP.abbau() end,
+    teardown = function() JP.abbau() JP.ortsNamenNeu() end,
 })
 
-addModEventListener({ update = function(_, dt) JP.update(dt) end })
+addModEventListener({ update = function(_, dt)
+    JP.update(dt)
+    JP.ortsNamenTakt(dt)
+end })

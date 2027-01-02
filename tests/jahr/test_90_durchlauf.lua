@@ -798,6 +798,12 @@ abschnitt = "Trog echt gemessen"
 welt("heute")
 JP.ZEILEN.JT_aufnahme = JP.ZEILEN.JT_trog
 JP.ZEILEN.JT_trogmonat = JP.ZEILEN.JT_trog
+-- auch die spaeter dazugekommenen Aufgaben dieser Etappe, sonst wuerfelt es eine davon
+for _, d in ipairs(JP.VORHABEN) do
+    if d.id == "herdbuch" and d.kapitel == 1 then
+        for _, kid in ipairs(d.etappen[1].tiere) do JP.ZEILEN[kid] = JP.ZEILEN.JT_trog end
+    end
+end
 klick("s:jahr:angebot:herdbuch:1", "ja")
 klick("s:jahr:wahl:reihe:1", "wahl")
 klick("s:jahr:etappe:reihe", "zahlen")

@@ -170,7 +170,10 @@ function TreePlantManager:plantTree(art, x, y, z, rx, ry, rz, stufe, var, waechs
     return t.node
 end
 g_treePlantManager = setmetatable({ treesData = { growingTrees = {}, splitTrees = {} } }, { __index = TreePlantManager })
-FSBaseMission.removeKnownSplitShape = function(mission, shape) Stub.entfernt = (Stub.entfernt or 0) + 1 end
+FSBaseMission.removeKnownSplitShape = function(mission, shape)
+    Stub.entfernt = (Stub.entfernt or 0) + 1
+    if type(shape) == "table" and shape.baum then shape.stehend = false end     -- wie im Spiel: danach steht er nicht mehr
+end
 ChainsawUtil = { cutSplitShape = function(shape) if type(shape) == "table" then shape.stehend = false end end }
 MathUtil = { areaToHa = function(px, sqm) return px * sqm / 10000 end }
 g_currentMission.getFruitPixelsToSqm = function() return 1 end

@@ -515,9 +515,12 @@ local function zwischenstand(karte, farmId, scheme, prog)
     local art = prog.art
     if art == "tierwohl" then
         local mit, gut = 0, 0
+        local start = tonumber((PG.s.run[scheme.id] or {}).start) or 0
         for _, m in ipairs(PG.hof(farmId).p9.monate) do
-            if m.tiere then mit = mit + 1 end
-            if m.gut then gut = gut + 1 end
+            if (m.monat or 0) >= start then         -- Monate einer frueheren, beendeten Teilnahme zaehlen nicht mit
+                if m.tiere then mit = mit + 1 end
+                if m.gut then gut = gut + 1 end
+            end
         end
         if mit > 0 then
             karte.balken = { ist = math.min(gut, mit), soll = mit, text = { key = "hw_pgs_balken_monate", gut, mit } }

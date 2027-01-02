@@ -341,13 +341,23 @@ local function vorraetig(hb, liste, mind)
     return out
 end
 
+-- kann der Hof die Ware ueberhaupt fahren? (BRHof; ohne Angabe ja)
+local function ladbar(hb, ware) return BR.ladbar == nil or BR.ladbar(hb, ware) end
+
+local function eineLadbar(hb, waren)
+    for _, ware in ipairs(waren) do
+        if ladbar(hb, ware) then return true end
+    end
+    return false
+end
+
 -- Fuhre ins Dorf nach Warenwert: Menge aus dem hoechsten Preis, gedeckelt auf den Vorrat
 local function fuhreNachWert(hb, c, waren, euro, s, anteil)
     for _, ware in ipairs(BR.mischen(waren, c.farmId, c.monat, c.kid)) do
         local preis = 0
         for _, x in ipairs(hb.stationen) do preis = math.max(preis, x.preise[ware] or 0) end
         local da = hb.bestand[ware] or 0
-        if preis > 0 and da > 0 and hb.erzeugt[ware] and not (hb.belegt ~= nil and hb.belegt[ware]) then
+        if preis > 0 and da > 0 and hb.erzeugt[ware] and not (hb.belegt ~= nil and hb.belegt[ware]) and ladbar(hb, ware) then
             local ziel = math.max(W.warenMin, runde(euro / preis, 100))
             if da >= ziel * (anteil or W.lieferAnteil) then
                 return ortTeil(s, "ladung", { ware }, math.min(ziel, math.floor(da / 100) * 100))
@@ -498,7 +508,7 @@ BR.KATALOG = {
     { kid = "T07", revier = "tiere", wer = "tieraerztin", klasse = "jung", min = 15, monate = { 2, 3 },
       teile = function(hb)
           local st, zucht = tierStaelle(hb), false
-          for _, s in ipairs(st) do if s.tiere >= 2 and s.frei >= 1 then zucht = true end end
+          for _, s in ipairs(st) do if s.zucht ~= false and s.tiere >= 2 and s.frei >= 1 then zucht = true end end
           if not zucht then return nil end
           return { { art = "jung", ziel = W.jungtiere }, { art = "trog", ziel = trogZiel(st, W.trogAnteil) } }
       end },
@@ -607,11 +617,9 @@ BR.KATALOG = {
           end
           return feldArbeit(hb, "mahd", "mahd", frueh, hb.wiese)
       end },
+    -- Zaun: wird nicht mehr ausgehaengt (im Spiel laesst sich nur der ganze Zaun neu ziehen); Texte fuer alte Zettel
     { kid = "T12", revier = "tiere", wer = "nachbar", klasse = "zaun", min = 20, monate = { 4 },
-      teile = function(hb)
-          if not hb.zaun or #tierStaelle(hb) == 0 then return nil end
-          return { { art = "zaun", ziel = W.zaunMeter } }
-      end },
+      teile = function() return nil end },
     { kid = "T13", revier = "tiere", wer = "nachbar", klasse = "mahd", min = 30, monate = { 8, 9, 10, 11 },
       teile = function(hb)
           if not hat(hb, "mahd") or (hb.wiese or 0) <= 0 then return nil end
@@ -640,7 +648,7 @@ BR.KATALOG = {
     { kid = "Z12", revier = "beide", wer = "feuerwehr", klasse = "ort", min = 20, monate = { 6 },
       teile = function(hb, c)
           local s, waren = platz(hb, c), vorraetig(hb, HOLZFUHRE, W.fuhreLiter)
-          if s == nil or waren == nil or #hb.fahrzeuge == 0 then return nil end
+          if s == nil or waren == nil or #hb.fahrzeuge == 0 or not eineLadbar(hb, waren) then return nil end
           return { ortTeil(s, "ladung", waren, W.fuhreLiter) }
       end },
 
@@ -768,10 +776,7 @@ BR.KATALOG = {
           return { { art = "flaeche", arbeit = "grubber", ziel = ziel }, { art = "flaeche", arbeit = "walze", ziel = ziel } }
       end },
     { kid = "BT4", revier = "tiere", wer = "tieraerztin", klasse = "zaun", monate = alle(), bes = true,
-      teile = function(hb, c)
-          if not hb.zaun or #tierStaelle(hb) == 0 then return nil end
-          return { { art = "zaun", ziel = runde((c.min or 40) * 2, 10) } }
-      end },
+      teile = function() return nil end },
     { kid = "BT5", revier = "tiere", wer = "wirt", klasse = "ort", monate = alle(), bes = true,
       teile = function(hb, c)
           local s = platz(hb, c)
@@ -802,7 +807,7 @@ BR.bau = { liefer = lieferTeil, einLiefern = einLiefern, korb = korb, platz = pl
     fuhreNachWert = fuhreNachWert, feldArbeit = feldArbeit, felderHa = felderHa, futterTeil = futterTeil,
     tierStaelle = tierStaelle, eigeneWaren = eigeneWaren, vorraetig = vorraetig, werkstubenWare = werkstubenWare,
     hergestellteWare = hergestellteWare, fahrzeuge = fahrzeuge, baeume = baeume, hat = hat, erzeugt = erzeugt,
-    runde = runde, trogZiel = trogZiel, menge = menge }
+    runde = runde, trogZiel = trogZiel, menge = menge, ladbar = ladbar }
 
 BR.byKid = {}
 for _, k in ipairs(BR.KATALOG) do BR.byKid[k.kid] = k end

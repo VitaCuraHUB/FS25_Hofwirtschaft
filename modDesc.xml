@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <modDesc descVersion="114">
     <author>FS25_Hofwirtschaft contributors</author>
-    <version>1.12.0.0</version>
+    <version>1.13.0.0</version>
     <title>
         <en>Farm Economy Pack</en>
         <de>Hofwirtschaft</de>
@@ -64,6 +64,8 @@ Zu finden im Spielmenü auf der Seite Büro. Einzelspieler, Mehrspieler und Dedi
         <sourceFile filename="scripts/jahr/JPSpuren.lua"/>
         <sourceFile filename="scripts/jahr/JPBesuch.lua"/>
         <sourceFile filename="scripts/jahr/JPMarken.lua"/>
+        <sourceFile filename="scripts/jahr/JPRueck.lua"/>
+        <sourceFile filename="scripts/jahr/JPAblade.lua"/>
         <sourceFile filename="scripts/jahr/JPRequisiten.lua"/>
         <!-- KERN: Probe-Modul (meldet sich nur in Testversionen 0.x.9y an), dann der Ablauf, immer zuletzt -->
         <sourceFile filename="scripts/core/HWProbeModul.lua"/>

@@ -122,6 +122,8 @@ function D.pfaende(farmId, st)
         if not HW.vehicles.remove(k.v) then return false end
         name, erloes = tostring(n), k.erloes
     else
+        -- eine Maschine waere da, sie ist nur gerade in Benutzung: das Land bleibt, naechsten Monat wieder
+        if #V.kandidaten(farmId, st) > 0 then return false end
         local l = passende(D.pfandLand(farmId), luecke)
         if l == nil or not nimmLand(farmId, l) then return false end
         name, erloes = { key = "hw_bank_gr_flaeche", tostring(l.id) }, l.erloes

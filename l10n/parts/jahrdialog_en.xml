@@ -48,7 +48,7 @@
         <text name="hw_jd_alle_auswahl" text="Pick one. I won't meddle."/>
         <text name="hw_jd_alle_ansehen" text="Show us."/>
         <text name="hw_jd_alle_keine" text="Nothing picked yet. Take your time."/>
-        <text name="hw_jd_alle_buch" text="The selection is in the order book. Look under Offers, Special."/>
+        <text name="hw_jd_alle_buch" text="The selection is in the menu: Contracts, Offers, Special."/>
         <text name="hw_jd_alle_gewaehlt" text="{m}, good choice. Then let's get going."/>
         <text name="hw_jd_alle_gewaehlt_ohne" text="Good choice. Then let's get going."/>
         <text name="hw_jd_alle_los" text="Here we go. The first bill is already waiting."/>
@@ -63,7 +63,7 @@
         <text name="hw_jd_alle_uebergabe" text="Everything is ready. Want to collect it now?"/>
         <text name="hw_jd_alle_geliefert" text="It's at the vehicle dealer now. Enjoy."/>
         <text name="hw_jd_alle_name" text="Give it a name. You'll be asked when you first get in."/>
-        <text name="hw_jd_alle_kauf" text="All set. You'll find the price and pickup in the order book under Offers, Special."/>
+        <text name="hw_jd_alle_kauf" text="All set. You'll find the price and pickup in the menu: Contracts, Offers, Special."/>
         <text name="hw_jd_alle_wart" text="One moment."/>
         <text name="hw_jd_alle_lieferwart" text="Hang on, I'm calling the driver."/>
         <text name="hw_jd_alle_fehler" text="That didn't work. Try again in a moment."/>
@@ -72,7 +72,7 @@
         <text name="hw_jd_werkstatt_angebot" text="Something has sat under a tarp in that barn for years. If you like, we'll get her running again."/>
         <text name="hw_jd_werkstatt_angebot_kurz" text="Well? Tarp off, or more time to think?"/>
         <text name="hw_jd_werkstatt_brauchst" text="What do you need from us?"/>
-        <text name="hw_jd_werkstatt_plan" text="I wrench, you pay the parts: {a}, in small bites. And at every step one of you helps outside, one with the animals."/>
+        <text name="hw_jd_werkstatt_plan" text="I wrench, you pay the parts: about {a}, depending on size, in small bites. And at every step one of you helps outside, one with the animals."/>
         <text name="hw_jd_werkstatt_plan_ohne" text="I wrench, you pay the parts, in small bites. And at every step one of you helps outside, one with the animals."/>
         <text name="hw_jd_werkstatt_unsre" text="And in the end she's ours?"/>
         <text name="hw_jd_werkstatt_papiere" text="Papers and all. Just no selling at a profit for two years, I don't wrench for dealers."/>
@@ -99,11 +99,11 @@
         <text name="hw_jd_werkstatt_fertig1_ohne" text="Done outside, done in the barn. I was never that quick myself."/>
         <text name="hw_jd_werkstatt_fertig2" text="You're done and I'm not. That's new for me."/>
         <text name="hw_jd_werkstatt_fertig3" text="We carry on tomorrow. Today I’m celebrating with a coffee. One."/>
-        <text name="hw_jd_werkstatt_warten1" text="There's paint under the dirt. I'll tell you which colour once I'm through."/>
-        <text name="hw_jd_werkstatt_warten2" text="The engine's on the bench. I know where nearly all the pieces go."/>
-        <text name="hw_jd_werkstatt_warten3" text="There was a mouse nest in the gearbox. The mice moved out, the gearbox stays."/>
-        <text name="hw_jd_werkstatt_warten4" text="The brakes brake. I tried them at the workshop door, the door's still standing."/>
-        <text name="hw_jd_werkstatt_warten5" text="The paint is drying. No touching, and that includes you."/>
+        <text name="hw_jd_werkstatt_warten1" text="First I listen, then I turn screws. So far it only says one thing: rust."/>
+        <text name="hw_jd_werkstatt_warten2" text="Three screws were left over. I call those spare parts."/>
+        <text name="hw_jd_werkstatt_warten3" text="All the gears are there. One more than in the manual. I'm leaving that one alone."/>
+        <text name="hw_jd_werkstatt_warten4" text="New tyres smell like a holiday. I've never been on one, but that's how I picture it."/>
+        <text name="hw_jd_werkstatt_warten5" text="The paint needs rest now. So do I. We're doing that together."/>
         <text name="hw_jd_werkstatt_schrauben" text="Tomorrow. Today I'm sorting screws, by feel."/>
         <text name="hw_jd_werkstatt_wart" text="Hang on, writing it on a beer mat."/>
         <text name="hw_jd_werkstatt_uebergabe" text="She's done. I'll have her taken to the vehicle dealer for you."/>
@@ -162,7 +162,7 @@
         <text name="hw_jd_zuchtwartin_angebot_kurz" text="I still have the form. It would look nicer filled in."/>
         <text name="hw_jd_zuchtwartin_was" text="What's a herd book?"/>
         <text name="hw_jd_zuchtwartin_bekommen" text="What's in it for us?"/>
-        <text name="hw_jd_zuchtwartin_herdbuch" text="Five checks over the year: I look in troughs, count young, weigh wool. Plus fees, {a} in five parts."/>
+        <text name="hw_jd_zuchtwartin_herdbuch" text="Five checks over the year: I look in troughs, count young, weigh wool. Plus fees, about {a} in five parts, depending on size."/>
         <text name="hw_jd_zuchtwartin_herdbuch_ohne" text="Five checks over the year: I look in troughs, count young, weigh wool. There are fees, too."/>
         <text name="hw_jd_zuchtwartin_siegel" text="The seal, an enamel sign and a piece of barn equipment from the association. You choose it."/>
         <text name="hw_jd_zuchtwartin_zeigen" text="Show us the equipment."/>
@@ -188,11 +188,11 @@
         <text name="hw_jd_zuchtwartin_fertig1_ohne" text="Done outside, done in the barn. I've noted it."/>
         <text name="hw_jd_zuchtwartin_fertig2" text="Complete and on time. I'm almost moved."/>
         <text name="hw_jd_zuchtwartin_fertig3" text="Very tidy. That earns a tick with a flourish in my book."/>
-        <text name="hw_jd_zuchtwartin_warten1" text="I've made three pages of notes, all friendly."/>
-        <text name="hw_jd_zuchtwartin_warten2" text="Young stock is like bread dough. Keep peeking and you only get in the way."/>
-        <text name="hw_jd_zuchtwartin_warten3" text="The figures are in the book. They're good, which is as far as I ever go."/>
-        <text name="hw_jd_zuchtwartin_warten4" text="I was there and you didn't see me. Just as it should be."/>
-        <text name="hw_jd_zuchtwartin_warten5" text="The association is drinking coffee over my notes. A good sign."/>
+        <text name="hw_jd_zuchtwartin_warten1" text="I compared the ear tags three times. They match. You wouldn't believe how rare that is."/>
+        <text name="hw_jd_zuchtwartin_warten2" text="The young ones grow faster than I can write. That's praise, for both sides."/>
+        <text name="hw_jd_zuchtwartin_warten3" text="The scales and I did not agree. The scales were right."/>
+        <text name="hw_jd_zuchtwartin_warten4" text="I had a quick look into the barn. Not one animal raised its head. The best sign I know."/>
+        <text name="hw_jd_zuchtwartin_warten5" text="The association is still checking. They check the coffee too before they drink it."/>
         <text name="hw_jd_zuchtwartin_schrauben" text="See you next month. Animals keep no diary, I do."/>
         <text name="hw_jd_zuchtwartin_wart" text="One moment, I'm entering that."/>
         <text name="hw_jd_zuchtwartin_uebergabe" text="All passed. I'll have the equipment sent to the vehicle dealer."/>

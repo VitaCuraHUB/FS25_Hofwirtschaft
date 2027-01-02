@@ -222,6 +222,13 @@ local function istSchluessel(a)
 end
 
 -- Zelle zu Text (siehe Kopf)
+-- ganze Zahl mit Tausenderzeichen (deutsch Punkt, englisch Komma: macht das Spiel)
+function U.tausender(v)
+    local t = nil
+    pcall(function() t = g_i18n:formatNumber(math.floor(v + 0.5), 0) end)
+    return t or string.format("%.0f", v)
+end
+
 function U.cell(v)
     local t = type(v)
     if v == nil then return "" end
@@ -252,13 +259,38 @@ function U.cell(v)
             return U.monthText(v.monat)
         elseif v.key ~= nil then
             local args = {}
+            -- Standtexte ("%s von %s l"): grosse Zahlen mit Tausenderzeichen der Sprache
+            local stand = string.match(v.key, "^hw_brett_s_") ~= nil or string.match(v.key, "^hw_jp_ui_s_") ~= nil
             for i, a in ipairs(v) do
-                if type(a) == "table" or istSchluessel(a) then args[i] = U.cell(a) else args[i] = a end
+                if type(a) == "table" or istSchluessel(a) then args[i] = U.cell(a)
+                elseif stand and type(a) == "number" and math.abs(a) >= 1000 then args[i] = U.tausender(a)
+                else args[i] = a end
             end
             return T(v.key, unpackFn(args))
         end
     end
     return tostring(v)
+end
+
+-- Gibt es den Text, und sind fuer jeden Platzhalter Werte da? Alte Spielstaende haben Meldungen und Briefe, deren
+-- Text es nicht mehr gibt oder der heute mehr Werte braucht: die zeigen sonst den Schluessel oder "%s".
+function U.vollstaendig(v)
+    if type(v) == "string" then
+        if string.sub(v, 1, 3) ~= "hw_" then return true end
+        v = { key = v }
+    end
+    if type(v) ~= "table" or v.key == nil then return true end
+    local ok, text = pcall(function() return g_i18n:getText(v.key, HW.modName) end)
+    if not ok or type(text) ~= "string" or text == v.key or string.sub(text, 1, 7) == "Missing" then return false end
+    local ohne = string.gsub(text, "%%%%", "")
+    local _, n = string.gsub(ohne, "%%[%-%+ #0]*%d*%.?%d*[sdif]", "")
+    for i = 1, n do
+        if v[i] == nil then return false end
+    end
+    for i, a in pairs(v) do
+        if type(i) == "number" and (type(a) == "table" or type(a) == "string") and not U.vollstaendig(a) then return false end
+    end
+    return true
 end
 
 -- Text einer Faelligkeit: Textschluessel, Zelle oder Schluessel mit Platzhaltern a, b, c (Zahl = Geld)

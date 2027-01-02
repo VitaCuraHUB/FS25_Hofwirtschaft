@@ -260,7 +260,9 @@ function B.zeilenKonto(farmId)
     -- statt eines Briefs jeden Monat: was zuletzt eingezogen wurde
     local e = st.einzug
     if type(e) == "table" and (e.raten or 0) > 0 and jetzt - (e.monat or 0) <= 1 then
-        zeilen[#zeilen + 1] = { text = "hw_bank_row_einzug", w = { key = "hw_bank_w_einzug", tostring(e.raten), { geld = e.summe or 0 } } }
+        local w = { key = "hw_bank_w_einzug", tostring(e.raten), { geld = e.summe or 0 } }
+        if tonumber(e.raten) == 1 then w = { key = "hw_bank_w_einzug_1", { geld = e.summe or 0 } } end
+        zeilen[#zeilen + 1] = { text = "hw_bank_row_einzug", w = w }
     end
     if B.an("B3") then zeilen[#zeilen + 1] = { text = "hw_bank_text_dispo" } end
     return zeilen

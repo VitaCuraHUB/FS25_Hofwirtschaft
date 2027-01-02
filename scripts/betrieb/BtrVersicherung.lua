@@ -144,7 +144,7 @@ local function vertragslauf(farmId, f, monat)
             beginn(farmId, f, monat, f.wunsch, false)
         else
             if f.wunsch ~= nil then
-                HW.sammel(farmId, "hw_btr_vertrag_verlaengert_frist", "hw_btr_opt_" .. f.paket, { monat = monat + 12 })
+                HW.sammel(farmId, "hw_btr_vertrag_verlaengert_frist", "hw_btr_opt_" .. f.paket, { monat = monat + 11 })
             end
             beginn(farmId, f, monat, f.paket, true)
         end

@@ -13,26 +13,26 @@
         <text name="hw_jp_wer_lueders" text="Kapitän Lüders"/>
         <text name="hw_jp_wer_zwillinge" text="Spielplatzbauer und Zwillinge"/>
         <text name="hw_jp_ort_baeckerei" text="Bäckerei"/>
-        <text name="hw_jp_ort_viehhaendler" text="Viehhandel"/>
-        <text name="hw_jp_ort_museum" text="Speichermuseum"/>
-        <text name="hw_jp_ort_bagger" text="Schwimmbagger"/>
-        <text name="hw_jp_ort_spielschiff" text="Spielschiff"/>
-        <text name="hw_jp_ort_spielhalle" text="Halle der Spielplatzbauer"/>
+        <text name="hw_jp_ort_viehhaendler" text="Viehhändler"/>
+        <text name="hw_jp_ort_museum" text="Getreidespeicher-Museum"/>
+        <text name="hw_jp_ort_bagger" text="Baggerschiff"/>
+        <text name="hw_jp_ort_spielschiff" text="Spielplatz"/>
+        <text name="hw_jp_ort_spielhalle" text="Spielplatz Handwerkerhalle"/>
         <text name="hw_jp_ort_bauernmarkt" text="Bauernmarkt"/>
-        <text name="hw_jp_ort_saegewerk" text="Sägewerk"/>
-        <text name="hw_jp_ort_wagner" text="Wagnerei"/>
-        <text name="hw_jp_ort_depot" text="Logistiklager"/>
+        <text name="hw_jp_ort_saegewerk" text="Sägemühle"/>
+        <text name="hw_jp_ort_wagner" text="Wagonbauer"/>
+        <text name="hw_jp_ort_depot" text="Depot"/>
         <text name="hw_jp_ort_bahnhof" text="Bahnhof"/>
         <text name="hw_jp_ort_schule" text="Schule"/>
         <text name="hw_jp_ort_feuerwache" text="Feuerwache"/>
         <text name="hw_jp_ort_wasserturm" text="Wasserturm"/>
         <text name="hw_jp_ort_reiterhof" text="Reiterhof"/>
-        <text name="hw_jp_ort_muehle" text="Mühle"/>
+        <text name="hw_jp_ort_muehle" text="Getreidemühle"/>
         <text name="hw_jp_ort_spinnerei" text="Spinnerei"/>
         <text name="hw_jp_ort_fahrzeughaendler" text="Fahrzeughändler"/>
         <text name="hw_jp_ort_feld" text="Beim Nachbarn"/>
         <text name="hw_jp_scheune1_t" text="Die Scheunenmaschine"/>
-        <text name="hw_jp_scheune1_a" text="Jahrelang stand unter einer Plane eine alte Maschine, älter als mancher Schlepper im Dorf. Henning will sie in seinem Werkstatthof hinter der Wagnerei wieder herrichten. Ihr zahlt die Teile, packt mit an und seht zu, wie sie Schritt für Schritt wird."/>
+        <text name="hw_jp_scheune1_a" text="Jahrelang stand unter einer Plane eine alte Maschine, älter als mancher Schlepper im Dorf. Henning will sie in seinem Werkstatthof hinter dem Wagonbauer wieder herrichten. Ihr zahlt die Teile, packt mit an und seht zu, wie sie Schritt für Schritt wird."/>
         <text name="hw_jp_scheune1_f" text="Sie läuft. Fragt Henning nicht, wie. Eure Maschine steht beim Fahrzeughändler."/>
         <text name="hw_jp_scheune1_e1_t" text="Raus aus der Scheune"/>
         <text name="hw_jp_scheune1_e1_s" text="Die Maschine schenke ich euch. Den Abschleppwagen nicht. Und mit anpacken müsst ihr trotzdem."/>
@@ -66,7 +66,7 @@
         <text name="hw_jp_scheune1_e4_wt_t" text="Alles rund ums Vieh"/>
         <text name="hw_jp_scheune1_e4_wt_s" text="Bald rollt sie wieder. Bis dahin rollt bei euch der Alltag weiter, und Henning zählt Radmuttern."/>
         <text name="hw_jp_scheune1_g4" text="In der Kiste Teile lag ein Brotzettel von früher: zwei Brote, eine Wurst. Henning sagt, die Wurst war gut."/>
-        <text name="hw_jp_scheune1_p4a" text="Die Bremsen bremsen. Ich habe es probiert, am Tor der Wagnerei. Das Tor steht noch. Henning"/>
+        <text name="hw_jp_scheune1_p4a" text="Die Bremsen bremsen. Ich habe es probiert, am Tor vom Wagonbauer. Das Tor steht noch. Henning"/>
         <text name="hw_jp_scheune1_p4b" text="Reifen sind drauf. Sie steht jetzt auf eigenen Füßen und ich auf meinen. Beides knackt. Henning"/>
         <text name="hw_jp_scheune1_e5_t" text="Lack und Papiere"/>
         <text name="hw_jp_scheune1_e5_s" text="Zur Abnahme gebe ich einen aus. Einen. Nicht mehr, sonst lackiere ich schief."/>
@@ -98,7 +98,7 @@
         <text name="hw_jp_herdbuch1_e2_wf_s" text="Was aus eurer Erde kommt, steckt nächstes Jahr in den Jungtieren. Arbeitet gut, ich rechne mit."/>
         <text name="hw_jp_herdbuch1_e2_wt_t" text="Kleine Neuankömmlinge"/>
         <text name="hw_jp_herdbuch1_e2_wt_s" text="Jetzt ist Geduld gefragt. Ruhe im Stall, volle Tröge, und niemand zählt nachts nach. Außer mir."/>
-        <text name="hw_jp_herdbuch1_g2" text="Ich habe die Gebühr falsch ausgefüllt, zu euren Gunsten. Die nächste Rechnung wird ein Zehntel kleiner."/>
+        <text name="hw_jp_herdbuch1_g2" text="Der Verband feiert Jubiläum und erlässt einen Teil. Die nächste Rechnung wird ein Zehntel kleiner."/>
         <text name="hw_jp_herdbuch1_p2a" text="Ich habe die Jungen gezählt. Zweimal, weil sie nicht stillstehen. Es sieht gut aus. Dr. Sommer"/>
         <text name="hw_jp_herdbuch1_p2b" text="Nachwuchs ist wie Brotteig. Wenn man ständig nachschaut, wird es nichts. Also warte ich. Dr. Sommer"/>
         <text name="hw_jp_herdbuch1_e3_t" text="Die Leistung"/>
@@ -164,7 +164,7 @@
         <text name="hw_jp_sturm1_e4_wf_t" text="Wer fällt, pflanzt"/>
         <text name="hw_jp_sturm1_e4_wf_s" text="In dreißig Jahren sitzt hier jemand im Schatten und weiß nicht, wem er ihn verdankt. Das ist das Schöne daran."/>
         <text name="hw_jp_sturm1_e4_wt_t" text="Wald und Weide"/>
-        <text name="hw_jp_sturm1_e4_wt_s" text="Ein Wald braucht Ruhe und eine Weide einen ordentlichen Zaun. Sorgt für beides, jeder auf seine Art."/>
+        <text name="hw_jp_sturm1_e4_wt_s" text="Ein Wald braucht Ruhe und ein Stall volle Tröge. Sorgt für beides, jeder auf seine Art."/>
         <text name="hw_jp_sturm1_g4" text="Zwischen den Ästen saß ein Igel und sah uns lange an. Ich habe ihm nichts versprochen."/>
         <text name="hw_jp_sturm1_p4a" text="Von hundert Setzlingen wachsen siebzig an. Die anderen dreißig geben wenigstens den Rehen was. Der Förster"/>
         <text name="hw_jp_sturm1_p4b" text="Es hat geregnet. Nicht zu viel, nicht zu wenig. Ich habe es den Bäumen nicht erzählt. Der Förster"/>
@@ -359,21 +359,21 @@
         <text name="hw_jp_fest1_qd_hof" text="Kurz, sagt ihr. Opa Hinrichs nickt und hält trotzdem eine halbe Rede dazu."/>
         <text name="hw_jp_fest1_j1" text="Ein Jahr ist der Speicher nun offen. Ich erzähle noch heute davon. Und %s läuft hoffentlich auch noch. Opa Hinrichs"/>
         <text name="hw_jp_z_JF_acker_t" text="Raus aufs Feld"/>
-        <text name="hw_jp_z_JF_acker_s" text="Irgendeine Feldarbeit auf eurem Land. Jede Arbeit zählt je Feld einmal, Pressen zählt hier nicht."/>
+        <text name="hw_jp_z_JF_acker_s" text="Pflügen, säen, düngen, ernten: Jede Feldarbeit auf eurem Land zählt, je Feld einmal. Pressen zählt nicht."/>
         <text name="hw_jp_z_JF_pflanz_t" text="Bäume setzen"/>
         <text name="hw_jp_z_JF_pflanz_s" text="Pflanzt junge Bäume auf eurem Land."/>
         <text name="hw_jp_z_JF_holzofen_t" text="Holz für den Ofen"/>
-        <text name="hw_jp_z_JF_holzofen_s" text="Fällt Bäume auf eurem Land und fahrt ein paar Stämme zur Abladestelle. Dort anhalten und sitzen bleiben."/>
+        <text name="hw_jp_z_JF_holzofen_s" text="Fällt Bäume auf eurem Land und bringt Stammholz zur Abladestelle. Dort anhalten und sitzen bleiben."/>
         <text name="hw_jp_z_JF_sturmweg_t" text="Stämme vom Weg"/>
-        <text name="hw_jp_z_JF_sturmweg_s" text="Fällt Bäume auf eurem Land und fahrt ein paar Stämme zum Sägewerk. Dort anhalten und sitzen bleiben."/>
+        <text name="hw_jp_z_JF_sturmweg_s" text="Fällt Bäume auf eurem Land und bringt Stammholz zur Sägemühle. Dort anhalten und sitzen bleiben."/>
         <text name="hw_jp_z_JF_mahdpresse_t" text="Mähen und pressen"/>
         <text name="hw_jp_z_JF_mahdpresse_s" text="Mäht eure Wiese und presst Ballen."/>
         <text name="hw_jp_z_JF_bretter_t" text="Bretter aus eigener Säge"/>
-        <text name="hw_jp_z_JF_bretter_s" text="Liefert Bretter oder Balken. Wohin, steht beim Zählerstand."/>
+        <text name="hw_jp_z_JF_bretter_s" text="Liefert Bretter oder Balken. Wohin, steht darunter."/>
         <text name="hw_jp_z_JF_rep_t" text="Maschinen in Ordnung"/>
-        <text name="hw_jp_z_JF_rep_s" text="Bringt eure beschädigten Maschinen in die Werkstatt."/>
+        <text name="hw_jp_z_JF_rep_s" text="Repariert oder lackiert eigene Maschinen beim Fahrzeughändler oder in eurer Werkstatt. Wie viele, steht darunter."/>
         <text name="hw_jp_z_JF_wald_t" text="Im Wald aufräumen"/>
-        <text name="hw_jp_z_JF_wald_s" text="Fällt Bäume auf eurem Land. Fehlen welche, pflanzt neue."/>
+        <text name="hw_jp_z_JF_wald_s" text="Fällt Bäume auf eurem Land. Steht darunter auch „Setzlinge pflanzen“, dann pflanzt so viele neue Bäume, wie dort steht."/>
         <text name="hw_jp_z_JF_presse_t" text="Ballen pressen"/>
         <text name="hw_jp_z_JF_presse_s" text="Presst Ballen auf eurem Land."/>
         <text name="hw_jp_z_JF_vorrat_t" text="Futter für den Winter"/>
@@ -383,21 +383,21 @@
         <text name="hw_jp_z_JF_regal_t" text="Neue Ware ins Regal"/>
         <text name="hw_jp_z_JF_regal_s" text="Liefert eine verarbeitete Ware aus Feld oder Holz, die noch nicht dran war."/>
         <text name="hw_jp_z_JF_regalkorb_t" text="Das volle Regal"/>
-        <text name="hw_jp_z_JF_regalkorb_s" text="Liefert von euren Waren je einen kleinen Posten."/>
+        <text name="hw_jp_z_JF_regalkorb_s" text="Liefert ein paar Waren aus eurem Regal, von jeder ein bisschen. Welche, wie viel und wohin, steht darunter."/>
         <text name="hw_jp_z_JF_damm_t" text="Ballen ins Dorf"/>
         <text name="hw_jp_z_JF_damm_s" text="Presst Ballen und fahrt Heu oder Stroh davon zur Abladestelle. Dort anhalten und sitzen bleiben."/>
         <text name="hw_jp_z_JF_saat_t" text="Aussäen und walzen"/>
         <text name="hw_jp_z_JF_saat_s" text="Sät auf eurem Acker und walzt, wenn ihr eine Walze habt."/>
         <text name="hw_jp_z_JF_ernte_t" text="Ernte ans Lager"/>
-        <text name="hw_jp_z_JF_ernte_s" text="Liefert von eurer Ernte. Wohin, steht beim Zählerstand."/>
+        <text name="hw_jp_z_JF_ernte_s" text="Liefert von eurer Ernte. Wohin, steht darunter."/>
         <text name="hw_jp_z_JF_setzlinge_t" text="Setzlinge pflanzen"/>
         <text name="hw_jp_z_JF_setzlinge_s" text="Pflanzt neue Bäume auf eurem Land."/>
         <text name="hw_jp_z_JF_stehen_t" text="Angewachsen?"/>
         <text name="hw_jp_z_JF_stehen_s" text="Lasst eure Setzlinge stehen. An zwei Monatsenden wird nachgesehen."/>
         <text name="hw_jp_z_JF_festwagen_t" text="Festwagen schmücken"/>
-        <text name="hw_jp_z_JF_festwagen_s" text="Heu oder Stroh in Ballen und Holz für den Festwagen. Fahrt alles zur Abladestelle. Dort anhalten und sitzen bleiben."/>
+        <text name="hw_jp_z_JF_festwagen_s" text="Presst Ballen und fahrt Heu oder Stroh zur Abladestelle. Holz nur, wenn es darunter steht. Dort anhalten und sitzen bleiben."/>
         <text name="hw_jp_z_JT_trog_t" text="Futter für alle"/>
-        <text name="hw_jp_z_JT_trog_s" text="Füllt kräftig Futter nach, mehr als einen Monatsvorrat. Das zählt sofort."/>
+        <text name="hw_jp_z_JT_trog_s" text="Füllt Futter in eure Tröge. Jeder Liter zählt sofort."/>
         <text name="hw_jp_z_JT_trogmonat_t" text="Kein leerer Trog"/>
         <text name="hw_jp_z_JT_trogmonat_s" text="An zwei Monatsenden hat jeder Stall Futter."/>
         <text name="hw_jp_z_JT_weide_t" text="Schatten für die Weide"/>
@@ -411,9 +411,9 @@
         <text name="hw_jp_z_JT_jung_t" text="Nachwuchs aufziehen"/>
         <text name="hw_jp_z_JT_jung_s" text="Wartet auf Jungtiere in euren Ställen."/>
         <text name="hw_jp_z_JT_korb_t" text="Ein Korb fürs Dorf"/>
-        <text name="hw_jp_z_JT_korb_s" text="Liefert von euren eigenen Waren je einen kleinen Posten."/>
+        <text name="hw_jp_z_JT_korb_s" text="Liefert ein paar eurer Waren, von jeder ein bisschen. Welche, wie viel und wohin, steht darunter."/>
         <text name="hw_jp_z_JT_aufnahme_t" text="Ställe in Ordnung"/>
-        <text name="hw_jp_z_JT_aufnahme_s" text="Füllt die Tröge nach. Habt ihr Weidezaun, zieht ein Stück dazu."/>
+        <text name="hw_jp_z_JT_aufnahme_s" text="Füllt die Tröge in euren Ställen nach."/>
         <text name="hw_jp_z_JT_leistung_t" text="Ware aus dem Stall"/>
         <text name="hw_jp_z_JT_leistung_s" text="Liefert Wolle, Milch oder Eier aus eurem Stall."/>
         <text name="hw_jp_z_JT_gesund_t" text="Gesunde Herde"/>
@@ -423,21 +423,21 @@
         <text name="hw_jp_z_JT_probe_t" text="Die Kiste aus dem Stall"/>
         <text name="hw_jp_z_JT_probe_s" text="Stellt eine Ware aus Tierware her und liefert etwas davon."/>
         <text name="hw_jp_z_JT_werkstatt_t" text="Werkstatt nach dem Einsatz"/>
-        <text name="hw_jp_z_JT_werkstatt_s" text="Bringt eure beschädigten Maschinen in die Werkstatt."/>
+        <text name="hw_jp_z_JT_werkstatt_s" text="Repariert oder lackiert eigene Maschinen beim Fahrzeughändler oder in eurer Werkstatt. Wie viele, steht darunter."/>
         <text name="hw_jp_z_JT_wintervorrat_t" text="Futter gesichert"/>
-        <text name="hw_jp_z_JT_wintervorrat_s" text="Füllt die Tröge nach. Am Monatsende muss noch Futter für einen Monat da sein."/>
-        <text name="hw_jp_z_JT_zaun_t" text="Weidezaun aufstellen"/>
-        <text name="hw_jp_z_JT_zaun_s" text="Zieht neuen Weidezaun um eure Weide."/>
+        <text name="hw_jp_z_JT_wintervorrat_s" text="Füllt die Tröge nach. Am Monatsende braucht ihr Heu, Silage oder Stroh für einen Monat auf Lager."/>
+        <text name="hw_jp_z_JT_zaun_t" text="Weidezaun (erledigt)"/>
+        <text name="hw_jp_z_JT_zaun_s" text="Diese Aufgabe gilt als geschafft. Ihr müsst nichts tun."/>
         <text name="hw_jp_z_JT_regal_t" text="Aus dem Stall ins Regal"/>
         <text name="hw_jp_z_JT_regal_s" text="Liefert eine Ware aus Tierware, die noch nicht dran war."/>
         <text name="hw_jp_z_JT_regalkorb_t" text="Das Regal aus dem Stall"/>
-        <text name="hw_jp_z_JT_regalkorb_s" text="Liefert von euren Waren aus dem Stall je einen kleinen Posten."/>
+        <text name="hw_jp_z_JT_regalkorb_s" text="Liefert ein paar Waren aus dem Stall, von jeder ein bisschen. Welche, wie viel und wohin, steht darunter."/>
         <text name="hw_jp_z_JT_zukauf_t" text="Tiere aufnehmen"/>
-        <text name="hw_jp_z_JT_zukauf_s" text="Kauft ein paar Tiere dazu. Gezählt wird, was ihr dafür ausgebt."/>
+        <text name="hw_jp_z_JT_zukauf_s" text="Kauft ein paar Tiere dazu. Gezählt wird, was ihr ausgebt, minus eure Tierverkäufe (auch aus den drei Monaten davor)."/>
         <text name="hw_jp_z_JT_futterfuhre_t" text="Futter nach nebenan"/>
-        <text name="hw_jp_z_JT_futterfuhre_s" text="Fahrt eine Fuhre Futter zur Abladestelle. Dort anhalten, sitzen bleiben, und füllt auch eure Tröge."/>
+        <text name="hw_jp_z_JT_futterfuhre_s" text="Fahrt eine Fuhre Futter zur Abladestelle, haltet dort an und bleibt sitzen. Füllt außerdem eure Tröge."/>
         <text name="hw_jp_z_JT_buffet_t" text="Das Buffet"/>
-        <text name="hw_jp_z_JT_buffet_s" text="Liefert von euren eigenen Waren je einen kleinen Posten."/>
+        <text name="hw_jp_z_JT_buffet_s" text="Liefert ein paar eurer Waren, von jeder ein bisschen. Welche, wie viel und wohin, steht darunter."/>
         <text name="hw_jp_z_JF_lj_saat_t" text="Säen"/>
         <text name="hw_jp_z_JF_lj_saat_s" text="Sät auf eurem Acker. Jonas fährt mit und fragt, ob das schon Weizen ist."/>
         <text name="hw_jp_z_JF_lj_mahd_t" text="Mähen"/>
@@ -467,7 +467,7 @@
         <text name="hw_jp_z_JF_lj_pflanz_t" text="Bäume pflanzen"/>
         <text name="hw_jp_z_JF_lj_pflanz_s" text="Pflanzt ein paar junge Bäume. Jonas gibt jedem einen Namen."/>
         <text name="hw_jp_z_JF_lj_rep_t" text="Reparieren"/>
-        <text name="hw_jp_z_JF_lj_rep_s" text="Bringt eine beschädigte Maschine in die Werkstatt. Jonas schaut unter die Haube."/>
+        <text name="hw_jp_z_JF_lj_rep_s" text="Repariert eine beschädigte Maschine in der Werkstatt. Jonas schaut unter die Haube."/>
         <text name="hw_jp_z_JF_lj_lack_t" text="Lackieren"/>
         <text name="hw_jp_z_JF_lj_lack_s" text="Lasst eine abgenutzte Maschine neu lackieren. Jonas findet Blau."/>
         <text name="hw_jp_z_JT_lj_trog_t" text="Trog füllen"/>
@@ -478,15 +478,15 @@
         <text name="hw_jp_z_JT_lj_herstellen_s" text="Stellt in eurem Betrieb eine Ware her. Jonas liest die Anleitung laut vor."/>
         <text name="hw_jp_z_JT_lj_ware_t" text="Ware ins Dorf"/>
         <text name="hw_jp_z_JT_lj_ware_s" text="Liefert eine eigene Ware. Jonas erklärt dem Kunden, dass er sie gemacht hat."/>
-        <text name="hw_jp_z_JT_lj_zaun_t" text="Zaun ziehen"/>
-        <text name="hw_jp_z_JT_lj_zaun_s" text="Zieht ein Stück Weidezaun. Jonas hält den Pfosten und die Luft an."/>
+        <text name="hw_jp_z_JT_lj_zaun_t" text="Zaun (erledigt)"/>
+        <text name="hw_jp_z_JT_lj_zaun_s" text="Diese Aufgabe gilt als geschafft. Ihr müsst nichts tun."/>
         <text name="hw_jp_z_JT_lj_fuhre_t" text="Eine Fuhre fahren"/>
         <text name="hw_jp_z_JT_lj_fuhre_s" text="Fahrt eine kleine Fuhre zur Schule. Dort anhalten und sitzen bleiben. Jonas winkt."/>
         <text name="hw_jp_z_JT_lj_gesund_t" text="Gesunde Tiere"/>
         <text name="hw_jp_z_JT_lj_gesund_s" text="Am Monatsende sind die Tiere gesund. Jonas führt eine Liste mit Smileys."/>
         <text name="hw_jp_z_JT_lj_vorrat_t" text="Futtervorrat"/>
-        <text name="hw_jp_z_JT_lj_vorrat_s" text="Am Monatsende liegt Futter für einen Monat bereit. Jonas rechnet es zweimal."/>
+        <text name="hw_jp_z_JT_lj_vorrat_s" text="Am Monatsende liegt Heu, Silage oder Stroh für einen Monat auf Lager. Futter im Trog zählt nicht. Jonas rechnet es zweimal."/>
         <text name="hw_jp_z_JT_lj_zukauf_t" text="Tiere kaufen"/>
-        <text name="hw_jp_z_JT_lj_zukauf_s" text="Kauft ein paar Tiere dazu. Jonas will ihnen gleich die Hand geben."/>
+        <text name="hw_jp_z_JT_lj_zukauf_s" text="Kauft ein paar Tiere dazu. Verkaufte Tiere werden abgezogen. Jonas will den neuen gleich die Hand geben."/>
     </texts>
 </l10n>

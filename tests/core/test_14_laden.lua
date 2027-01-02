@@ -162,7 +162,7 @@ T.eq(#Stub.sellAnswers, 1, "Nein: das Spiel bekommt die Absage, die sonst der Se
 T.eq(Stub.waitOpen, false, "Nein: das Warte-Fenster des Spiels ist zu")
 local absage = Stub.sellAnswers[1]
 T.ok(absage.state == SellVehicleEvent.SELL_NO_PERMISSION and absage.sellPrice == 0 and absage.isOwned ~= nil and absage.ownerFarmId == 1, "Absage vollstaendig (fuenf Werte)")
-T.eq(Stub.info, "Verkauf abgebrochen. Das Fahrzeug bleibt bei dir, die Finanzierung läuft weiter.", "die Meldung des Spiels traegt unseren Text")
+T.eq(Stub.info, "Verkauf abgebrochen. Das Fahrzeug bleibt bei euch, die Finanzierung läuft weiter.", "die Meldung des Spiels traegt unseren Text")
 T.eq(Stub.infos, 1, "und es gibt nur EIN Fenster")
 HW.vehicles.update(2000)
 T.ok(T.logHas("Absage an das Spiel angenommen, Meldung vom Spiel mit unserem Text (Hinweisfenster)"), "steht im Log")
@@ -176,7 +176,7 @@ T.eq(Stub.infos, 0, "zeigt das Spiel nicht sofort etwas, warten wir kurz statt g
 HW.vehicles.update(100)
 InfoDialog.show(g_i18n:getText("shop_messageNoPermissionToSellVehicleText"))      -- so kaeme die Meldung des Spiels spaeter
 T.eq(Stub.infos, 1, "die spaete Meldung des Spiels kommt")
-T.eq(Stub.info, "Verkauf abgebrochen. Das Fahrzeug bleibt bei dir, die Finanzierung läuft weiter.", "mit unserem Text statt 'keine Berechtigung'")
+T.eq(Stub.info, "Verkauf abgebrochen. Das Fahrzeug bleibt bei euch, die Finanzierung läuft weiter.", "mit unserem Text statt 'keine Berechtigung'")
 HW.vehicles.update(2000)
 T.eq(Stub.infos, 1, "und es bleibt bei EINEM Fenster")
 InfoDialog.show("etwas anderes")
@@ -187,7 +187,7 @@ verkaufe(fz)
 Stub.answerSilent, Stub.infos = true, 0
 Stub.dialog.cb(false)
 Stub.answerSilent = nil
-T.eq(g_i18n:getText("ui_noPermission"), "Verkauf abgebrochen. Das Fahrzeug bleibt bei dir, die Finanzierung läuft weiter.", "Text 'keine Berechtigung' des Spiels wird in der Wartezeit ersetzt")
+T.eq(g_i18n:getText("ui_noPermission"), "Verkauf abgebrochen. Das Fahrzeug bleibt bei euch, die Finanzierung läuft weiter.", "Text 'keine Berechtigung' des Spiels wird in der Wartezeit ersetzt")
 HW.vehicles.update(2000)
 T.eq(Stub.infos, 0, "das Spiel hat unseren Text bekommen: kein eigenes Fenster zusaetzlich")
 T.ok(T.logHas("Text ui_noPermission"), "der Weg steht im Log")

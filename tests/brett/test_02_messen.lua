@@ -180,7 +180,7 @@ for _, r in ipairs(rows) do
         labels[#labels + 1] = b[1]
         T.ok(type(b[2]) == "string" and b[2] ~= "" and not string.find(b[2], "hw_brett", 1, true), "Text uebersetzt: " .. tostring(b[2]))
     end
-    T.eq(table.concat(labels, ","), "Was,Stand,Bis,Dankeschön,Wenn nicht,Zählt,Wo", "Blatt")
+    T.eq(table.concat(labels, ","), "Was,Stand,Bis,Dankeschön,Wenn nicht,Zählt,Wo,So geht's", "Blatt")
     T.ok(not string.find(r.text, "hw_brett", 1, true), "Titel uebersetzt")
 end
 T.ok(string.find(m.kopf.hwBrett(), "Im Dorf:", 1, true), "Kopfzeile")

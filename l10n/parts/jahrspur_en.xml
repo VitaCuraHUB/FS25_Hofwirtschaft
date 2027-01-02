@@ -5,7 +5,7 @@
     <texts>
         <text name="hw_jp_spur_ansehen" text="Take a look"/>
         <text name="hw_jp_spur_schild" text="Put up their old farm sign here"/>
-        <text name="hw_jp_spur_schild_ok" text="The sign is up. You can move it any time: contract book, Offers, Special."/>
+        <text name="hw_jp_spur_schild_ok" text="The sign is up. You can move it any time: Contracts, Offers, Special."/>
         <text name="hw_jp_spur_allg" text="Something here remembers %s. Year %s, and the village has not forgotten."/>
         <text name="hw_jp_spur_scheune1" text="A brass plate: %s. Rebuilt in year %s, in this workshop."/>
         <text name="hw_jp_spur_scheune1_a" text="Brass plate: %s. Rebuilt in year %s. Dedicated to: %s."/>

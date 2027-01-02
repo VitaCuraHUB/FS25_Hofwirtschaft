@@ -1390,12 +1390,15 @@ function PG.evaluateTierwohl(prog, scheme)
     local farmId = scheme.farmId
     PG.p9Erfassen(farmId, jetzt - 1)         -- der gerade beendete Monat (RedTape setzt die Zaehler erst danach zurueck)
     local z = PG.hof(farmId).p9
+    local run = PG.lauf(scheme, "tierwohl")
+    for i = #z.monate, 1, -1 do         -- Monate einer frueheren, beendeten Teilnahme zaehlen nicht mit
+        if (z.monate[i].monat or 0) < (tonumber(run.start) or 0) then table.remove(z.monate, i) end
+    end
     local mitTieren, gut = 0, 0
     for _, m in ipairs(z.monate) do
         if m.tiere then mitTieren = mitTieren + 1 end
         if m.gut then gut = gut + 1 end
     end
-    local run = PG.lauf(scheme, "tierwohl")
     if HW.monthOfYear() == 12 and run.bezahltJahr ~= HW.yearOf() then
         run.bezahltJahr = HW.yearOf()           -- je Jahr genau einmal, auch wenn evaluate zweimal laeuft
         local betrag, guteMonate = PGR.p9Praemie(z.monate, PG.cfg("P9", "proTierMonat"), PG.cfg("P9", "max"), HW.index())

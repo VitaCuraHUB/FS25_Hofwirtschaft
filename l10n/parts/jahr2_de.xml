@@ -39,7 +39,7 @@
         <text name="hw_jp_spielschiff1_g4" text="Die Zwillinge haben euch zu Ehrenmatrosen ernannt. Es gibt keine Urkunde, nur einen Kuss vom Schiffshund."/>
         <text name="hw_jp_spielschiff1_j1" text="Ein Jahr auf See, ohne Wasser. Wie geht es %s? Die Zwillinge fragen, ob sie mal mitfahren dürfen. Euer Spielplatzbauer"/>
         <!-- Der Schwimmbagger -->
-        <text name="hw_jp_bagger1_t" text="Der Schwimmbagger"/>
+        <text name="hw_jp_bagger1_t" text="Das Baggerschiff"/>
         <text name="hw_jp_bagger1_a" text="Der Fluss versandet, und Kapitän Lüders soll baggern. Ihm fehlen Leute, Dampf und Ruhe am Ufer. Wer mit anpackt, bekommt, was die Wasserbehörde nicht mehr braucht."/>
         <text name="hw_jp_bagger1_f" text="Die Fahrrinne ist frei. Lüders hat einmal gehupt, das ist bei ihm ein Gefühlsausbruch. Euer Gerät steht beim Fahrzeughändler."/>
         <text name="hw_jp_bagger1_e1_t" text="Kohle und Holz an Bord"/>
@@ -59,7 +59,7 @@
         <text name="hw_jp_bagger1_e2_wf_t" text="Heu vom Ufer"/>
         <text name="hw_jp_bagger1_e2_wf_s" text="Mähen, pressen, ordentlich sein. Am Ufer ist Ordnung die halbe Seefahrt."/>
         <text name="hw_jp_bagger1_e2_wt_t" text="Nasse Füße vermeiden"/>
-        <text name="hw_jp_bagger1_e2_wt_s" text="Tiere am Wasser sind neugierig. Macht den Zaun dicht und die Maschinen fit, ich rette ungern Schafe aus dem Schlamm."/>
+        <text name="hw_jp_bagger1_e2_wt_s" text="Tiere am Wasser sind neugierig. Füllt die Tröge und macht die Maschinen fit, ich rette ungern Schafe aus dem Schlamm."/>
         <text name="hw_jp_bagger1_e3_wf_t" text="Saat und Wurzeln"/>
         <text name="hw_jp_bagger1_e3_wf_s" text="Was wächst, hält. Bringt etwas Grünes in die Erde, und der Fluss muss erst dran vorbei."/>
         <text name="hw_jp_bagger1_e3_wt_t" text="Vorsorge für nasse Tage"/>
@@ -80,7 +80,7 @@
         <text name="hw_jp_bagger1_q" text="Welchen Namen bekommt das Beiboot?"/>
         <text name="hw_jp_bagger1_qa_ente" text="Ente"/>
         <text name="hw_jp_bagger1_qa_dickschiff" text="Dickschiff"/>
-        <text name="hw_jp_bagger1_g3" text="Lüders hat sich im Rechnen verirrt, zu euren Gunsten. Die nächste Rechnung wird ein Zehntel kleiner."/>
+        <text name="hw_jp_bagger1_g3" text="Lüders hat im Schlick einen alten Anker gefunden und verkauft. Die nächste Rechnung wird ein Zehntel kleiner."/>
         <text name="hw_jp_bagger1_g5" text="Lüders hat euch eine Flaschenpost geschickt. Darin steht nur: Danke."/>
         <text name="hw_jp_bagger1_j1" text="Ein Jahr freie Fahrrinne. Läuft %s noch? Klopft es irgendwo, ist das nicht der Fluss. Lüders"/>
         <!-- Die alte Muehle -->
@@ -104,7 +104,7 @@
         <text name="hw_jp_muehle1_e3_wf_t" text="Schweres Gerät"/>
         <text name="hw_jp_muehle1_e3_wf_s" text="Ein Mühlstein wiegt so viel wie ein kleines Auto. Macht eure Maschinen fit, bevor ihr mir beim Heben helft."/>
         <text name="hw_jp_muehle1_e3_wt_t" text="Ordnung wie früher"/>
-        <text name="hw_jp_muehle1_e3_wt_s" text="Wer mahlt, hält Hof und Zaun in Ordnung. Sonst mahlen die Mäuse mit."/>
+        <text name="hw_jp_muehle1_e3_wt_s" text="Wer mahlt, hält Hof und Stall in Ordnung. Sonst mahlen die Mäuse mit."/>
         <text name="hw_jp_muehle1_e4_wf_t" text="Körner in den Trichter"/>
         <text name="hw_jp_muehle1_e4_wf_s" text="Zum Probelauf brauche ich Korn oder Arbeit auf dem Feld. Das Mehl von heute bekommt keiner, es schmeckt nach Mühle."/>
         <text name="hw_jp_muehle1_e4_wt_t" text="Die Helfer versorgen"/>
@@ -143,7 +143,7 @@
         <text name="hw_jp_dorffest1_e2_wf_t" text="Stangen und Boden"/>
         <text name="hw_jp_dorffest1_e2_wf_s" text="Holz für Stangen und Tanzboden. Alles andere am Hof zählt auch, solange es erledigt ist."/>
         <text name="hw_jp_dorffest1_e2_wt_t" text="Planen und Seile"/>
-        <text name="hw_jp_dorffest1_e2_wt_s" text="Stoff für die Planen, Zaun gegen neugierige Tiere. Ein Schaf im Zelt gab es schon. Einmal reicht."/>
+        <text name="hw_jp_dorffest1_e2_wt_s" text="Stoff für die Planen, volle Tröge gegen neugierige Tiere. Ein Schaf im Zelt gab es schon. Einmal reicht."/>
         <text name="hw_jp_dorffest1_e3_wf_t" text="Preise vom Feld"/>
         <text name="hw_jp_dorffest1_e3_wf_s" text="Selbstgemachtes kommt am besten an. Ein Sprungturm aus Strohballen auch, ich habe die Kinder gefragt."/>
         <text name="hw_jp_dorffest1_e3_wt_t" text="Preise aus dem Stall"/>
@@ -240,7 +240,7 @@
         <text name="hw_jp_herdbuch2_p2b" text="Die Jungtiere sehen gut aus. Ich habe sie gewogen. Eines hat gebissen, das zählt nicht mit. Dr. Sommer"/>
         <text name="hw_jp_herdbuch2_p3" text="Alles gestriegelt. Nur der Älteste schaut beleidigt. Das gibt ihm Charakter. Dr. Sommer"/>
         <text name="hw_jp_herdbuch2_q" text="Wie heißt die Herde auf der Schau?"/>
-        <text name="hw_jp_herdbuch2_g2" text="Der Verband hat die Standgebühr falsch gerechnet. Die nächste Rechnung wird ein Zehntel kleiner."/>
+        <text name="hw_jp_herdbuch2_g2" text="Ein Aussteller hat abgesagt, euer Stand wird billiger. Die nächste Rechnung wird ein Zehntel kleiner."/>
         <text name="hw_jp_herdbuch2_g4" text="Dr. Sommer hat euch ein Foto geschickt. Alle Tiere schauen in die Kamera, nur eines nicht. Wie immer."/>
         <text name="hw_jp_herdbuch2_j1" text="Ein Jahr seit der Schau. Zieht %s noch zuverlässig? Die Preisschleife solltet ihr abstauben. Dr. Sommer"/>
         <!-- Sturm, zweites Kapitel -->
@@ -259,7 +259,7 @@
         <text name="hw_jp_sturm2_e1_wf_s" text="Fällt, was voll ist, und setzt nach, was fehlt. Oder schafft daheim Platz für die Saison."/>
         <text name="hw_jp_sturm2_e1_wt_t" text="Futter im Rücken"/>
         <text name="hw_jp_sturm2_e1_wt_s" text="Während ihr mir im Wald helft, soll euch im Stall niemand vermissen. Macht vor dem Anzeichnen alles satt."/>
-        <text name="hw_jp_sturm2_e2_wf_t" text="Stämme zum Sägewerk"/>
+        <text name="hw_jp_sturm2_e2_wf_t" text="Stämme zur Sägemühle"/>
         <text name="hw_jp_sturm2_e2_wf_s" text="Bringt ein paar Stämme herunter, die liegen sonst und werden Pilzhotel. Oder arbeitet sonst gut vor."/>
         <text name="hw_jp_sturm2_e2_wt_t" text="Werkzeug nach dem Hang"/>
         <text name="hw_jp_sturm2_e2_wt_s" text="Steile Hänge fressen Bremsen und Nerven. Bringt eure Maschinen in Ordnung und sorgt für volle Tröge."/>
@@ -283,21 +283,21 @@
         <text name="hw_jp_sturm2_j1" text="Der Wald wächst. Und %s? Falls das Ding zu Hause bleibt: Die Bäume nehmen es nicht übel. Der Förster"/>
         <!-- Wege -->
         <text name="hw_jp_z_JF_ss_mast_t" text="Stämme für den Mast"/>
-        <text name="hw_jp_z_JF_ss_mast_s" text="Fällt Bäume auf eurem Land und fahrt ein paar Stämme zur Halle der Spielplatzbauer. Dort anhalten und sitzen bleiben."/>
+        <text name="hw_jp_z_JF_ss_mast_s" text="Fällt Bäume auf eurem Land und bringt Stammholz zur Spielplatz Handwerkerhalle. Dort anhalten und sitzen bleiben."/>
         <text name="hw_jp_z_JF_ss_polster_t" text="Polster aus Ballen"/>
-        <text name="hw_jp_z_JF_ss_polster_s" text="Presst Ballen und fahrt Heu oder Stroh davon zur Halle der Spielplatzbauer. Dort anhalten und sitzen bleiben."/>
+        <text name="hw_jp_z_JF_ss_polster_s" text="Presst Ballen und fahrt Heu oder Stroh davon zur Spielplatz Handwerkerhalle. Dort anhalten und sitzen bleiben."/>
         <text name="hw_jp_z_JT_ss_segel_t" text="Wolle für die Segel"/>
-        <text name="hw_jp_z_JT_ss_segel_s" text="Fahrt eine Fuhre Wolle oder Stoff zur Halle der Spielplatzbauer. Dort anhalten, sitzen bleiben, und füllt auch eure Tröge."/>
+        <text name="hw_jp_z_JT_ss_segel_s" text="Fahrt Wolle oder Stoff zur Spielplatz Handwerkerhalle und bleibt dort sitzen. Füllt außerdem eure Tröge."/>
         <text name="hw_jp_z_JF_sb_dampf_t" text="Holz für den Kessel"/>
-        <text name="hw_jp_z_JF_sb_dampf_s" text="Fällt Bäume auf eurem Land und fahrt ein paar Stämme zum Schwimmbagger. Dort anhalten und sitzen bleiben."/>
+        <text name="hw_jp_z_JF_sb_dampf_s" text="Fällt Bäume auf eurem Land und bringt Stammholz zum Baggerschiff. Dort anhalten und sitzen bleiben."/>
         <text name="hw_jp_z_JF_sb_deich_t" text="Ballen an den Anleger"/>
-        <text name="hw_jp_z_JF_sb_deich_s" text="Presst Ballen und fahrt Heu oder Stroh davon zum Schwimmbagger. Dort anhalten und sitzen bleiben."/>
+        <text name="hw_jp_z_JF_sb_deich_s" text="Presst Ballen und fahrt Heu oder Stroh davon zum Baggerschiff. Dort anhalten und sitzen bleiben."/>
         <text name="hw_jp_z_JT_sb_proviant_t" text="Proviant an Bord"/>
-        <text name="hw_jp_z_JT_sb_proviant_s" text="Fahrt eine Fuhre Essbares vom Hof zum Schwimmbagger. Dort anhalten, sitzen bleiben, und füllt auch eure Tröge."/>
+        <text name="hw_jp_z_JT_sb_proviant_s" text="Fahrt eine Fuhre Essbares vom Hof zum Baggerschiff, haltet dort an und bleibt sitzen. Füllt außerdem eure Tröge."/>
         <text name="hw_jp_z_JF_mu_balken_t" text="Balken freilegen"/>
         <text name="hw_jp_z_JF_mu_balken_s" text="Fällt ein paar Bäume auf eurem Land."/>
         <text name="hw_jp_z_JF_mu_werk_t" text="Werkzeug richten"/>
-        <text name="hw_jp_z_JF_mu_werk_s" text="Bringt eine beschädigte Maschine in die Werkstatt."/>
+        <text name="hw_jp_z_JF_mu_werk_s" text="Repariert eine beschädigte Maschine in der Werkstatt."/>
         <text name="hw_jp_z_JF_mu_wiese_t" text="Eine Wiese für Hinrichs"/>
         <text name="hw_jp_z_JF_mu_wiese_s" text="Mäht ein Stück eurer Wiese."/>
         <text name="hw_jp_z_JF_mu_baum_t" text="Bäume für Hinrichs"/>
@@ -309,23 +309,23 @@
         <text name="hw_jp_z_JT_mu_back_t" text="Etwas Selbstgemachtes"/>
         <text name="hw_jp_z_JT_mu_back_s" text="Stellt in eurem Betrieb eine Ware her."/>
         <text name="hw_jp_z_JF_mu_gebaelk_t" text="Holz für das Rad"/>
-        <text name="hw_jp_z_JF_mu_gebaelk_s" text="Fällt Bäume auf eurem Land und fahrt ein paar Stämme zur Mühle. Dort anhalten und sitzen bleiben."/>
+        <text name="hw_jp_z_JF_mu_gebaelk_s" text="Fällt Bäume auf eurem Land und bringt Stammholz zur Mühle. Dort anhalten und sitzen bleiben."/>
         <text name="hw_jp_z_JF_mu_korn_t" text="Korn in die Mühle"/>
-        <text name="hw_jp_z_JF_mu_korn_s" text="Fahrt eine Fuhre Getreide zur Mühle. Dort anhalten, sitzen bleiben. Dazu eine Arbeit auf dem Feld."/>
+        <text name="hw_jp_z_JF_mu_korn_s" text="Fahrt eine Fuhre Getreide zur Mühle, haltet dort an und bleibt sitzen. Dazu kommt eine Feldarbeit."/>
         <text name="hw_jp_z_JT_mu_saecke_t" text="Stoff für Säcke"/>
-        <text name="hw_jp_z_JT_mu_saecke_s" text="Fahrt eine Fuhre Stoff oder Wolle zur Mühle. Dort anhalten, sitzen bleiben, und füllt auch eure Tröge."/>
+        <text name="hw_jp_z_JT_mu_saecke_s" text="Fahrt eine Fuhre Stoff oder Wolle zur Mühle, haltet dort an und bleibt sitzen. Füllt außerdem eure Tröge."/>
         <text name="hw_jp_z_JF_df_baenke_t" text="Stämme für die Bänke"/>
-        <text name="hw_jp_z_JF_df_baenke_s" text="Fällt Bäume auf eurem Land und fahrt ein paar Stämme zur Feuerwache. Dort anhalten und sitzen bleiben."/>
+        <text name="hw_jp_z_JF_df_baenke_s" text="Fällt Bäume auf eurem Land und bringt Stammholz zur Feuerwache. Dort anhalten und sitzen bleiben."/>
         <text name="hw_jp_z_JF_df_strohburg_t" text="Die Strohburg"/>
         <text name="hw_jp_z_JF_df_strohburg_s" text="Presst Ballen und fahrt Heu oder Stroh davon zur Feuerwache. Dort anhalten und sitzen bleiben."/>
         <text name="hw_jp_z_JF_s2_werkholz_t" text="Holz für die Werkstatt"/>
-        <text name="hw_jp_z_JF_s2_werkholz_s" text="Fällt Bäume auf eurem Land und fahrt ein paar Stämme zur Wagnerei. Dort anhalten und sitzen bleiben."/>
+        <text name="hw_jp_z_JF_s2_werkholz_s" text="Fällt Bäume auf eurem Land und bringt Stammholz zum Wagonbauer. Dort anhalten und sitzen bleiben."/>
         <text name="hw_jp_z_JT_s2_polster_t" text="Stoff für den Sitz"/>
-        <text name="hw_jp_z_JT_s2_polster_s" text="Fahrt eine Fuhre Stoff oder Wolle zur Wagnerei. Dort anhalten, sitzen bleiben, und füllt auch eure Tröge."/>
+        <text name="hw_jp_z_JT_s2_polster_s" text="Fahrt eine Fuhre Stoff oder Wolle zum Wagonbauer, haltet dort an und bleibt sitzen. Füllt außerdem eure Tröge."/>
         <text name="hw_jp_z_JT_h2_einstreu_t" text="Stroh für Dr. Sommer"/>
-        <text name="hw_jp_z_JT_h2_einstreu_s" text="Presst Ballen und fahrt Heu oder Stroh zum Viehhandel. Dort anhalten, sitzen bleiben, und füllt auch eure Tröge."/>
+        <text name="hw_jp_z_JT_h2_einstreu_s" text="Presst Ballen und fahrt Heu oder Stroh zum Viehhändler, haltet dort an und bleibt sitzen. Füllt außerdem eure Tröge."/>
         <text name="hw_jp_z_JF_n2_hang_t" text="Holz vom Hang"/>
-        <text name="hw_jp_z_JF_n2_hang_s" text="Fällt Bäume auf eurem Land und fahrt ein paar Stämme zum Sägewerk. Dort anhalten und sitzen bleiben."/>
+        <text name="hw_jp_z_JF_n2_hang_s" text="Fällt Bäume auf eurem Land und bringt Stammholz zur Sägemühle. Dort anhalten und sitzen bleiben."/>
         <!-- Antworten auf die Fragen -->
         <text name="hw_jp_spielschiff1_qk" text="Schiff taufen"/>
         <text name="hw_jp_spielschiff1_qv" text="Fliegende Ente"/>

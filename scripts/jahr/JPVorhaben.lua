@@ -27,7 +27,7 @@ local TEIL1 = { "JF_lj_saat", "JF_lj_mahd", "JF_lj_faellen", "JF_lj_rep",
 local TEIL2 = { "JF_lj_walze", "JF_lj_grubber", "JF_lj_pressen", "JF_lj_pflanz",
     "JF_lj_wickeln", "JF_lj_lack", "JT_lj_herstellen", "JT_lj_fuhre" }
 -- im dritten Teil darf es auch etwas sein, das vorher schon dran war: was geschafft ist, faellt ueber merk.getan weg
-local TEIL3 = { "JF_lj_pflug", "JF_lj_kalk", "JF_lj_striegel", "JF_lj_mulch", "JT_lj_zaun", "JT_lj_gesund",
+local TEIL3 = { "JF_lj_pflug", "JF_lj_kalk", "JF_lj_striegel", "JF_lj_mulch", "JF_lj_lack", "JT_lj_gesund",
     "JT_lj_vorrat", "JT_lj_zukauf", "JT_lj_trog", "JT_lj_jung", "JT_lj_ware", "JF_lj_faellen", "JF_lj_pflanz",
     "JF_lj_rep", "JT_lj_herstellen", "JT_lj_fuhre", "JF_lj_steine" }
 
@@ -97,7 +97,7 @@ JP.VORHABEN = {
             feld = { "JF_bretter", "JF_acker", "JF_pflanz" }, tiere = { "JT_wintervorrat", "JT_trog", "JT_weide" } },
           { id = "wald", rechnung = 0.25, regel = "eine", warten = 2, min = 50,
             ab = { 3, 4, 5, 6, 9, 10, 11 },
-            feld = { "JF_setzlinge", "JF_acker" }, tiere = { "JT_zaun", "JT_trog", "JT_weide" } },
+            feld = { "JF_setzlinge", "JF_acker" }, tiere = { "JT_aufnahme", "JT_trog", "JT_weide" } },
           { id = "angewachsen", rechnung = 0.15, regel = "eine", warten = 1, min = 50,
             feld = { "JF_stehen", "JF_acker", "JF_pflanz" }, tiere = { "JT_aufnahme", "JT_ballen", "JT_trog", "JT_weide" } },
       } },

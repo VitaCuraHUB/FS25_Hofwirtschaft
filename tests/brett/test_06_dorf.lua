@@ -182,6 +182,7 @@ if r ~= nil then
     T.ok(r.x == 840 and r.z == 415, "Kartenziel")
     T.eq(#r.blatt, 4, "Blatt: was, wie weiter, was fehlt, selbst liefern")
     T.ok(r.blatt[3] ~= nil and string.find(r.blatt[3][2], "6000 l", 1, true) ~= nil, "was fehlt: " .. tostring(r.blatt[3] and r.blatt[3][2]))
+    T.ok(string.find(r.blatt[3][2], HW.menu.tausender(6000) .. " l", 1, true) ~= nil, "was fehlt mit Tausenderzeichen")
     T.ok(r.blatt[4] ~= nil and string.find(r.blatt[4][2], "bezahlt", 1, true) ~= nil, "eigene Lieferung wird bezahlt")
     T.ok(r.aktion == nil and r.folge == nil, "nichts zu druecken, nichts faellig")
 end

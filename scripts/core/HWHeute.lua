@@ -142,6 +142,57 @@ function H.art(key)
     return "quittung"
 end
 
+-- alte Spielstaende: eine Meldung, deren Text es nicht mehr gibt, zeigt nur noch ihren Schluessel (hw_amt_fenster_zu)
+local function ohneText(text) return string.find(tostring(text), "^%l+_[%w_]+$") ~= nil end
+
+-- Text weg oder Werte fehlen (alter Spielstand): nicht zeigen. Nur eigene Meldungen, andere Mods liefern fertige Texte.
+local function unvollstaendig(n)
+    if n.mod ~= nil or string.sub(tostring(n.key), 1, 3) ~= "hw_" then return false end
+    local zelle = { key = n.key }
+    for i, a in pairs(n.args or {}) do
+        if type(i) == "number" then zelle[i] = a end
+    end
+    if n.quelle == "brief" and HW.briefAktuell ~= nil then zelle = HW.briefAktuell(zelle) end
+    return not HW.menu.vollstaendig(zelle)
+end
+
+-- Meldungen der Bank, die dasselbe sagen wie ein Brief: { Anfang der Meldung, Anfang des Briefs }
+local DOPPELT = { { "^hw_bank_msg_sprosse_", "^hw_bank_post_sprosse_" }, { "^hw_bank_msg_note_", "^hw_bank_post_note_" },
+    { "^hw_bank_msg_vorwarnung$", "^hw_bank_post_vorwarnung$" }, { "^hw_bank_msg_jahr$", "^hw_bank_post_jahr_" },
+    { "^hw_bank_msg_hk_fertig$", "^hw_bankv_hk_abbezahlt$" }, { "^hw_bank_msg_gehoert$", "^hw_bank_post_ende$" } }
+
+-- steht zu dieser Meldung im selben Monat der Brief in der Post? Dann zaehlt nur der Brief (die Einblendung bleibt)
+local function doppelt(key, args, monat, kept, quelle)
+    key = tostring(key)
+    -- die Dispo-Kuerzung steht wortgleich im Brief und in der Sammelmeldung
+    if key == "hw_bank_msg_dispo_weniger" and quelle ~= "brief" then
+        for _, b in ipairs(kept) do
+            if b.monat == monat and b.key == key and b.quelle == "brief" then return true end
+        end
+        return false
+    end
+    local brief = nil
+    for _, d in ipairs(DOPPELT) do
+        if string.find(key, d[1]) ~= nil then brief = d[2] end
+    end
+    -- Meilenstein: die stille Meldung traegt den ganzen Brief als Wert
+    local innen = key == "hw_bank_bon_eins" and type(args) == "table" and args[1] or nil
+    if type(innen) == "table" and string.find(tostring(innen.key), "^hw_bank_post_") ~= nil then
+        brief = "^" .. innen.key .. "$"
+    end
+    if brief == nil then return false end
+    for _, b in ipairs(kept) do
+        if b.monat == monat and string.find(tostring(b.key), brief) ~= nil then return true end
+    end
+    return false
+end
+
+-- S und C: steht diese gespeicherte Meldung wirklich in der Post? kept = alle Meldungen des Hofs. Wer zaehlt, fragt hier,
+-- damit "2 neue" auch zwei Zeilen sind
+function H.inPost(n, kept)
+    return not doppelt(n.key, n.args, n.monat, kept, n.quelle) and not unvollstaendig(n)
+end
+
 -- C: alle Meldungen, neueste zuerst: { wann, text }, dazu die Zahl der ungelesenen
 function H.postListe(farmId)
     local out, gesehen, neu = {}, {}, 0
@@ -149,17 +200,22 @@ function H.postListe(farmId)
     for i = #kept, 1, -1 do
         local n = kept[i]
         local text = HW.net.noteText(n)
-        local wann = n.monat ~= nil and HW.menu.monthText(n.monat) or ""
-        if not n.gelesen then neu = neu + 1 end
-        if not gesehen[text .. "|" .. wann] then
-            gesehen[text .. "|" .. wann], gesehen[text] = true, true
-            out[#out + 1] = { wann, text }
+        if doppelt(n.key, n.args, n.monat, kept, n.quelle) then
+            gesehen[text] = true
+        elseif not ohneText(text) and not unvollstaendig(n) then
+            local wann = n.monat ~= nil and HW.menu.monthText(n.monat) or ""
+            if not n.gelesen then neu = neu + 1 end
+            if not gesehen[text .. "|" .. wann] then
+                gesehen[text .. "|" .. wann], gesehen[text] = true, true
+                out[#out + 1] = { wann, text }
+            end
         end
     end
     local zahl = 0      -- seit dem Spielstart Gemeldetes, das nicht gespeichert ist (Antworten auf eigene Klicks)
     for i = #HW.net.notices, 1, -1 do
         local n = HW.net.notices[i]
-        if n.stufe ~= "konsole" and (n.farmId == nil or n.farmId == 0 or n.farmId == farmId) and not gesehen[n.text] then
+        if n.stufe ~= "konsole" and (n.farmId == nil or n.farmId == 0 or n.farmId == farmId) and not gesehen[n.text] and not ohneText(n.text)
+            and not doppelt(n.textKey, nil, n.monat, kept) then
             out[#out + 1] = { n.monat ~= nil and HW.menu.monthText(n.monat) or "", tostring(n.text) }
             zahl = zahl + 1
             if zahl >= 20 then break end
@@ -173,6 +229,25 @@ end
 local function zelle(v)
     if v == nil then return nil end
     return HW.menu.cell(v)
+end
+
+-- Saetze ohne Beschriftung stehen beim Wirt sonst rechtsbuendig in der Wertspalte. Ab dem ersten Satz geht das Blatt
+-- deshalb in "mehr": dort gibt es die Zeilenart "text" (linksbuendig, ganze Breite, mit Umbruch). Die Reihenfolge
+-- bleibt; der Wirt setzt eine Leerzeile davor.
+function H.saetze(r)
+    local blatt = type(r) == "table" and r.blatt or nil
+    if type(blatt) ~= "table" then return r end
+    local function ohne(p) return p[1] == nil or p[1] == "" end
+    local kopf, mehr = {}, {}
+    for _, p in ipairs(blatt) do
+        if #mehr == 0 and not (ohne(p) and (p[2] or "") ~= "") then kopf[#kopf + 1] = p
+        elseif ohne(p) then mehr[#mehr + 1] = { "text", p[2] or "" }
+        else mehr[#mehr + 1] = { "row", p[1], p[2] } end
+    end
+    if #mehr == 0 then return r end
+    for _, m in ipairs(r.mehr or {}) do mehr[#mehr + 1] = m end
+    r.blatt, r.mehr = kopf, mehr
+    return r
 end
 
 local function uebersetzt(r)
@@ -192,7 +267,7 @@ local function uebersetzt(r)
     dazu("hw_core_heute_amende", zelle(r.ende))
     dazu("hw_core_heute_wo", e.ort)
     e.blatt = blatt
-    return e
+    return H.saetze(e)
 end
 
 function H.zeilen(farmId)

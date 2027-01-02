@@ -213,3 +213,14 @@ T.ok(mit("winterfest"), "Winterfest")
 darl().et[1].nach = 24
 for i = 1, 24 do buche(100, "soldMilk"); buche(999, "harvestIncome"); monate(1) end
 T.eq(darl().mut.winter, 300, "nur Dezember bis Februar des letzten Jahrs, ohne Ernte")
+-- welche drei Monate: je Kalendermonat ein anderer Betrag
+T.ok(mit("winterfest"), "Winterfest noch einmal")
+darl().et[1].nach = 24
+local erwartet, ab = 0, HW.month() + 12
+for i = 1, 24 do
+    local kal = HW.monthOfYear()
+    if HW.month() >= ab and (kal == 12 or kal <= 2) then erwartet = erwartet + kal * 1000 end
+    buche(kal * 1000, "soldMilk"); monate(1)
+end
+T.eq(erwartet, 15000, "Aufbau: Dezember, Januar, Februar")
+T.eq(darl().mut.winter, erwartet, "Dezember bis Februar, nicht Oktober bis Dezember")

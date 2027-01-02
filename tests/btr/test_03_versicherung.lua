@@ -60,6 +60,11 @@ for _, r in ipairs(rows) do
     if r[1] == "hw_btr_l_bis" then laufzeit = true end
 end
 T.ok(gefunden, "Menue zeigt den vorgemerkten Wechsel"); T.ok(laufzeit, "Menue zeigt Laufzeit und Kuendigungstermin")
+do
+    local da = false
+    for _, r in ipairs(rows) do if r.textKey == "hw_btr_row_vers_preis" then da = true end end
+    T.ok(da, "Satz: der laufende Vertrag bleibt beim alten Beitrag")
+end
 Stub.nextMonth(8)    -- Monat 15: noch im alten Vertragsjahr
 T.eq(HWBtr.Z.farms[1].paket, "basis", "bis zum Laufzeitende gilt Basis")
 Stub.nextMonth(1)    -- Monat 16: Laufzeitende

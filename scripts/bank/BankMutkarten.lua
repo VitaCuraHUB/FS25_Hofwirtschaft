@@ -101,8 +101,8 @@ function D.mutBuchen(d, monat)
     for _, e in ipairs(d.et) do
         if e.id == "stichtag" then nach = e.nach end
     end
-    local periode = HW.monthOfYear(monat - 1)          -- der abgelaufene Monat; 1 = Maerz
-    if periode < 10 or d.aktiv <= nach - 12 then return end
+    local kal = HW.monthOfYear(monat - 1)              -- der abgelaufene Kalendermonat; 1 = Januar
+    if not (kal == 12 or kal <= 2) or d.aktiv <= nach - 12 then return end
     local ohneErnte = {}
     for quelle, wert in pairs(d.pm) do
         if quelle ~= "ernte" then ohneErnte[quelle] = { wert } end

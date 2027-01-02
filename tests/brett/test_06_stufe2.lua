@@ -175,17 +175,19 @@ local b1, b2, b3 = Stub.baum(1500, 500), Stub.baum(1520, 500), Stub.baum(2500, 5
 local stumpf = Stub.baum(1530, 500, false)
 z = neu({ { art = "faellen", ziel = 2 } }, { kid = "F22" })
 g_currentMission.removeKnownSplitShape = function(self, s) FSBaseMission.removeKnownSplitShape(self, s) end
-g_currentMission:removeKnownSplitShape(b1)
+local function faell(b) g_currentMission:removeKnownSplitShape(b); HW.brett.update(600) end
+faell(Stub.baum(1540, 500))
 T.eq(z.teile[1].stand, 0, "ohne Mach ich nichts")
 nimm(z)
 Stub.entfernt = 0
-g_currentMission:removeKnownSplitShape(b1)
-g_currentMission:removeKnownSplitShape(b1)
+faell(b1)
+faell(b1)
 T.eq(z.teile[1].stand, 1, "je Baum einmal")
 T.eq(Stub.entfernt, 2, "das Original laeuft immer")
-g_currentMission:removeKnownSplitShape(b3); g_currentMission:removeKnownSplitShape(stumpf)
+faell(b3); faell(stumpf)
 T.eq(z.teile[1].stand, 1, "fremdes Land und Stuempfe zaehlen nicht")
 ChainsawUtil.cutSplitShape(b2)
+HW.brett.update(600)
 T.ok(z.fertig, "Motorsaege zaehlt")
 
 -- Baeume auf eigenem Land finden
@@ -238,12 +240,12 @@ z = neu({ { art = "faellen", ziel = 1 }, { art = "ort", was = "stamm", ziel = 1,
 nimm(z)
 local log = Stub.baum(5000, 500, false)
 takt()
-T.ok(z.teile[2].stand == 0 and not log.weg, "erst faellen")
+T.ok(z.teile[2].stand == 1 and log.weg and not z.fertig, "Stamm zuerst: die Reihenfolge ist egal")
 local mein = Stub.baum(1500, 500)
 g_currentMission.removeKnownSplitShape = function(self, s) FSBaseMission.removeKnownSplitShape(self, s) end
 g_currentMission:removeKnownSplitShape(mein)
 takt()
-T.ok(z.fertig and log.weg, "Stamm angenommen und weg")
+T.ok(z.fertig, "dann noch der Baum")
 Stub.baeume = {}
 
 -- ------------------------------------------------------------------ Zaun
@@ -293,7 +295,7 @@ local r = BR.zeilen(1)[1]
 local alles = {}
 for _, p in ipairs(r.blatt) do alles[#alles + 1] = p[2] end
 alles = table.concat(alles, " | ")
-T.ok(string.find(alles, "0 von 0,80 ha gewalzt (Feld 1)", 1, true), "Stand: " .. alles)
+T.ok(string.find(alles, "Walzen: 0 von 0,80 ha (Feld 1)", 1, true), "Stand: " .. alles)
 T.ok(string.find(alles, "eigenen Land", 1, true), "nur eigenes Land")
 T.ok(not string.find(alles, "hw_brett", 1, true), "alles uebersetzt")
 for _, art in ipairs({ { art = "ballen", ziel = 8 }, { art = "wickel", ziel = 6 }, { art = "pflanz", ziel = 10 },

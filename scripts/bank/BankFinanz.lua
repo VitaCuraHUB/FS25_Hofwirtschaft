@@ -575,7 +575,7 @@ function F.sonder(farmId, id, betrag, connection)
     end
     -- die Zahlung tilgt zuerst den Rueckstand (samt Zinsanteil), dann die Restsumme
     local gebucht = B.verzug.bezahle(farmId, f, betrag)
-    if (f.gr or 0) == 1 and gebucht > 0 then B.darlehen.mutSonder(farmId, math.min(gebucht, f.rest)) end
+    if (f.gr or 0) == 1 and gebucht > 0 then B.darlehen.mutSonder(farmId, gebucht) end
     if gebucht <= 0 then
         HW.log(B.ID, string.format("Hof %d: Sondertilgung %d auf Finanzierung %d nicht buchbar - Restsumme bleibt", farmId, betrag, f.id))
         HW.notifyTo(connection, farmId, "hinweis", "hw_bank_fin_fehler")

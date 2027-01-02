@@ -69,7 +69,7 @@ T.eq(M.zeige("wagner"), false, "nicht auf dem Dedicated Server")
 g_dedicatedServer = nil
 
 -- nirgends ein eigenes Symbol
-for _, f in ipairs({ "JPMarken.lua", "JPRequisiten.lua" }) do
+for _, f in ipairs({ "JPRequisiten.lua" }) do   -- die Personen-Symbole: test_98b_symbole.lua
     local h = loadfile(MOD_ROOT .. "scripts/jahr/" .. f)
     T.ok(h ~= nil, f .. " ist gueltiges Lua")
     local code = string.dump(h)
@@ -319,8 +319,10 @@ JP.def = defVorher
 -- der Server markiert, was ab jetzt uebergeben wird, und die Marke reist mit
 local st = JP.hof(1)
 st.fertig = { { id = "scheune", kapitel = 1, name = "A" } }
-st.fertig[2] = { id = "herdbuch", kapitel = 1, name = "B" }
+st.fertig[2] = { id = "herdbuch", kapitel = 1, name = "B", bewaehrt = false }          -- so legt der Motor ihn an
 JP.leben("jp_fertig", 1, { id = "herdbuch" })
 T.ok(st.fertig[2].ausfahrtOffen == true and st.fertig[1].ausfahrtOffen == nil, "nur der neue Eintrag")
 local sicht = JP.sicht(1)
 T.eq(sicht.fertig[2].ausfahrtOffen, true, "Marke in der Sicht")
+st.fertig[2].bewaehrt = nil
+T.eq(JP.sicht(1).fertig[2].ausfahrtOffen, nil, "Maschine verkauft: keine Ausfahrt mehr, die Spur darf sich zeigen")

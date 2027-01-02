@@ -76,16 +76,16 @@
         <text name="hw_brett_BZ1_s" text="Vier Sachen von eurem Hof, an zwei Stellen."/>
         <text name="hw_brett_BZ2_t" text="Das Festessen"/>
         <text name="hw_brett_BZ2_s" text="Vom Feld und aus dem Stall, und diesmal für alle."/>
-        <text name="hw_brett_s_liefer" text="%s von %s l %s an %s"/>
-        <text name="hw_brett_s_herstellen" text="%s von %s l %s hergestellt"/>
-        <text name="hw_brett_s_herstellenBei" text="%s von %s l %s hergestellt (%s)"/>
-        <text name="hw_brett_s_kauf" text="Tiere für %s von %s gekauft"/>
+        <text name="hw_brett_s_liefer" text="Liefern: %s von %s l %s an %s"/>
+        <text name="hw_brett_s_herstellen" text="Herstellen: %s von %s l %s"/>
+        <text name="hw_brett_s_herstellenBei" text="Herstellen: %s von %s l %s (%s)"/>
+        <text name="hw_brett_s_kauf" text="Tiere kaufen: %s von %s"/>
         <text name="hw_brett_s_gesund" text="Alle Herden am Monatsende gesund genug (%s %%)"/>
-        <text name="hw_brett_s_tank" text="%s von %s l getankt"/>
-        <text name="hw_brett_s_rep" text="%s von %s Maschinen repariert (ab 10 %% Schaden)"/>
-        <text name="hw_brett_s_lack" text="%s von %s Maschinen neu lackiert"/>
-        <text name="hw_brett_s_trog" text="%s von %s l Futter nachgefüllt"/>
-        <text name="hw_brett_s_jung" text="%s von %s Jungtieren"/>
+        <text name="hw_brett_s_tank" text="Tanken: %s von %s l"/>
+        <text name="hw_brett_s_rep" text="Maschinen reparieren (ab 10 %% Schaden): %s von %s"/>
+        <text name="hw_brett_s_lack" text="Maschinen neu lackieren: %s von %s"/>
+        <text name="hw_brett_s_trog" text="Futter nachfüllen: %s von %s l"/>
+        <text name="hw_brett_s_jung" text="Jungtiere: %s von %s"/>
         <text name="hw_brett_dank_chronik" text="Ein Eintrag in eurer Hofchronik. Die Dorfkasse ist für dieses Jahr leer."/>
         <text name="hw_brett_dank_zuschuss" text="Bis zu %s zurück. Das Amt zahlt ein Viertel, wenn die Tiere in zwei Monaten noch da sind."/>
         <text name="hw_brett_wo_hof" text="Auf eurem Hof"/>
@@ -201,32 +201,36 @@
         <text name="hw_brett_wer_jaeger" text="Der Jäger"/>
         <text name="hw_brett_wer_foerster" text="Der Förster"/>
         <text name="hw_brett_wer_feuerwehr" text="Die Feuerwehr"/>
-        <text name="hw_brett_a_steine" text="Steine gesammelt"/>
-        <text name="hw_brett_a_walze" text="gewalzt"/>
-        <text name="hw_brett_a_duengen" text="gedüngt"/>
-        <text name="hw_brett_a_striegel" text="gestriegelt"/>
-        <text name="hw_brett_a_grubber" text="gegrubbert"/>
-        <text name="hw_brett_a_kalk" text="gekalkt"/>
-        <text name="hw_brett_a_pflug" text="gepflügt"/>
-        <text name="hw_brett_a_mulch" text="gemulcht"/>
-        <text name="hw_brett_a_saat" text="gesät"/>
-        <text name="hw_brett_a_mahd" text="gemäht"/>
-        <text name="hw_brett_a_alles" text="bearbeitet"/>
-        <text name="hw_brett_s_flaeche" text="%s von %s ha %s"/>
+        <text name="hw_brett_a_steine" text="Steine sammeln"/>
+        <text name="hw_brett_a_walze" text="Walzen"/>
+        <text name="hw_brett_a_duengen" text="Düngen"/>
+        <text name="hw_brett_a_striegel" text="Striegeln"/>
+        <text name="hw_brett_a_grubber" text="Grubbern"/>
+        <text name="hw_brett_a_kalk" text="Kalken"/>
+        <text name="hw_brett_a_pflug" text="Pflügen"/>
+        <text name="hw_brett_a_mulch" text="Mulchen"/>
+        <text name="hw_brett_a_saat" text="Säen"/>
+        <text name="hw_brett_a_mahd" text="Mähen"/>
+        <text name="hw_brett_a_alles" text="Feldarbeit"/>
+        <text name="hw_brett_s_flaeche" text="%s: %s von %s ha"/>
         <text name="hw_brett_s_aufFeld" text="%s (Feld %s)"/>
-        <text name="hw_brett_s_ballen" text="%s von %s Ballen gepresst"/>
-        <text name="hw_brett_s_wickel" text="%s von %s Ballen gewickelt"/>
-        <text name="hw_brett_s_pflanz" text="%s von %s Setzlingen gepflanzt"/>
-        <text name="hw_brett_s_faellen" text="%s von %s Bäumen gefällt"/>
+        <text name="hw_brett_s_ballen" text="Ballen pressen: %s von %s"/>
+        <text name="hw_brett_s_wickel" text="Ballen wickeln: %s von %s"/>
+        <text name="hw_brett_s_pflanz" text="Setzlinge pflanzen: %s von %s"/>
+        <text name="hw_brett_s_faellen" text="Bäume fällen: %s von %s"/>
         <text name="hw_brett_s_stehen" text="Alle %s Patenbäume stehen am Monatsende noch"/>
         <text name="hw_brett_s_zaun" text="%s von %s m neuer Zaun"/>
-        <text name="hw_brett_s_bestand" text="%s von %s l Winterfutter dazu"/>
-        <text name="hw_brett_s_ladung" text="%s von %s l gebracht: %s"/>
-        <text name="hw_brett_s_ladungWare" text="%s von %s l %s gebracht: %s"/>
-        <text name="hw_brett_s_stamm" text="Den Stamm abliefern bei: %s"/>
-        <text name="hw_brett_s_stammDa" text="Der Stamm ist angekommen: %s"/>
-        <text name="hw_brett_s_staemme" text="%s von %s Stämme gebracht: %s"/>
-        <text name="hw_brett_s_ortBallen" text="%s von %s Ballen gebracht: %s"/>
+        <text name="hw_brett_s_bestand" text="Winterfutter anlegen: %s von %s l"/>
+        <text name="hw_brett_s_ladung" text="Ware bringen: %s von %s l (%s)"/>
+        <text name="hw_brett_s_ladungWare" text="Bringen: %s von %s l %s (%s)"/>
+        <text name="hw_brett_s_stamm" text="Einen Stamm bringen (%s): offen"/>
+        <text name="hw_brett_s_stammDa" text="Einen Stamm bringen (%s): fertig"/>
+        <text name="hw_brett_s_staemme" text="Stämme bringen: %s von %s (%s)"/>
+        <text name="hw_brett_s_ortBallen" text="Ballen bringen: %s von %s (%s)"/>
+        <text name="hw_brett_s_ortBallenWare" text="Ballen bringen: %s von %s, nur %s (%s)"/>
+        <text name="hw_brett_liste2" text="%s oder %s"/>
+        <text name="hw_brett_liste3" text="%s, %s oder %s"/>
+        <text name="hw_brett_listeMehr" text="%s, %s, %s ..."/>
         <text name="hw_brett_zaehlt_land" text="Ab „Mach ich“. Nur auf eurem eigenen Land. Zählt nicht für euer Startpaket."/>
         <text name="hw_brett_zaehlt_ort" text="Ab „Mach ich“. Mit dem Fahrzeug selbst hinfahren und nicht abkippen. Zählt nicht für euer Startpaket."/>
         <text name="hw_brett_f_genug" text="Ihr habt euch schon genug vorgenommen."/>
@@ -265,5 +269,72 @@
         <text name="hw_brett_Z25_s" text="Drei kleine Gaben. Der liebe Gott zählt nicht nach, ich schon."/>
         <text name="hw_brett_Z26_t" text="Der Faschingswagen"/>
         <text name="hw_brett_Z26_s" text="Holz für den Wagen und etwas Weiches für die Kostüme. Fragt nicht, als was wir gehen."/>
+        <text name="hw_brett_s_erledigt" text="Erledigt"/>
+        <text name="hw_brett_halt_stamm" text="Hier fehlt noch: 1 Stamm. Auf eurem Anhänger liegt keiner."/>
+        <text name="hw_brett_halt_staemme" text="Hier fehlen noch: %s Stämme. Auf eurem Anhänger liegt keiner."/>
+        <text name="hw_brett_halt_leicht" text="Der Stamm ist zu leicht. Ab %s kg zählt er."/>
+        <text name="hw_brett_halt_stammLag" text="Dieser Stamm lag schon hier, als ihr angenommen habt. Bringt einen anderen."/>
+        <text name="hw_brett_halt_ware" text="Hier fehlt noch: %s l %s. Davon ist nichts geladen."/>
+        <text name="hw_brett_halt_waren" text="Hier fehlen noch: %s l %s. Davon ist nichts geladen."/>
+        <text name="hw_brett_halt_gekauft" text="Diese Ware ist gekauft, sie muss von eurem Hof sein."/>
+        <text name="hw_brett_halt_ballen" text="Hier fehlen noch Ballen: %s. Passende liegen hier keine."/>
+        <text name="hw_brett_halt_steckt" text="Die Ballen stecken noch in Presse, Wickler oder Ballenladewagen. Erst ablegen, dann zählen sie."/>
+        <text name="hw_brett_halt_ballenLag" text="Diese Ballen lagen schon hier, als ihr angenommen habt. Bringt neue."/>
+        <text name="hw_brett_halt_ballenFremd" text="Diese Ballen gehören nicht eurem Hof."/>
+        <text name="hw_brett_halt_weit" text="Zu weit weg, fahrt noch ein Stück näher."/>
+        <text name="hw_brett_l_wie" text="So geht's"/>
+        <text name="hw_brett_ab_titel" text="Abladestelle: %s"/>
+        <text name="hw_brett_ab_zeile" text="Abladestelle in %s m: %s"/>
+        <text name="hw_brett_ab_halt" text="Anhalten und sitzen bleiben"/>
+        <text name="hw_brett_ab_fuer" text="%s für %s"/>
+        <text name="hw_brett_ab_stamm" text="1 Stamm"/>
+        <text name="hw_brett_ab_staemme" text="%s Stämme"/>
+        <text name="hw_brett_ab_ballen" text="%s Ballen"/>
+        <text name="hw_brett_ab_ware" text="%s l %s"/>
+        <text name="hw_brett_ab_waren" text="%s l Ware"/>
+        <text name="hw_brett_wie_faellen" text="Bäume fällen&#xA;1. Kettensäge kaufen: Shop (P), Fahrzeuge, ganz unten Werkzeuge, Kettensägen, 1.000 €.&#xA;2. Mit Taste 1 oder 2 in die Hand nehmen.&#xA;3. Auf eurem eigenen Land einen Baum unten durchsägen (linke Maustaste). Ein Holzvollernter geht auch.&#xA;Nachpflanzen müsst ihr nicht."/>
+        <text name="hw_brett_wie_ort_stamm" text="Stamm bringen&#xA;1. Ein kurzes Stück Stamm (ab 50 kg) von Hand auf einen Anhänger oder Pickup legen und festzurren.&#xA;2. Zur Abladestelle fahren, sie steht auf der Karte.&#xA;3. Anhalten und sitzen bleiben, bis die Meldung kommt."/>
+        <text name="hw_brett_wie_ort_ballen" text="Ballen bringen: Ladet eigene Ballen auf, fahrt zur Abladestelle (Symbol am Boden und auf der Karte), haltet an und bleibt sitzen. Die passenden Ballen werden vom Anhänger oder vom Boden daneben genommen. Aus Presse, Wickler oder Ballenladewagen zählen sie erst, wenn ihr sie abgelegt habt. Gekaufte Ballen zählen nicht."/>
+        <text name="hw_brett_wie_ort_ladung" text="Ware bringen: Ladet eine der Waren aus der Aufgabenzeile aus eurem Lager auf einen Anhänger oder auf Paletten. Fahrt zur Abladestelle, haltet an und bleibt sitzen, bis die Meldung kommt. Nicht abkippen. Gekaufte Ware zählt nicht."/>
+        <text name="hw_brett_wie_nurHolz" text="Baumstämme zählen hier nicht."/>
+        <text name="hw_brett_wie_nurHeuStroh" text="Gemeint sind Heu- oder Strohballen. Gras wird erst mit dem Wender zu Heu. Gras- und Silageballen zählen nicht."/>
+        <text name="hw_brett_wie_nurHeu" text="Gemeint sind Heuballen. Gras wird erst mit dem Wender zu Heu. Gras- und Silageballen zählen nicht."/>
+        <text name="hw_brett_wie_nurStroh" text="Gemeint sind Strohballen. Gras- und Silageballen zählen nicht."/>
+        <text name="hw_brett_wie_pflanz" text="Setzlinge pflanzen: Shop (P), Fahrzeuge, Forstwirtschaft, Setzlinge, 20 Stück für 1.000 €. Von Hand geht es nicht, ihr braucht eine Baumpflanzmaschine (an derselben Stelle im Shop, mieten reicht, Traktor ab 120 PS). Fahrt an die Palette und ladet auf, senkt die Maschine ab, schaltet sie ein und fahrt langsam vorwärts. Neben einem Feld vorher die Begrenzung auf Felder ausschalten, die Taste steht im Hilfefenster. Es zählt nur auf eurem eigenen Land."/>
+        <text name="hw_brett_wie_trog" text="Futter nachfüllen: Kippt in den Futtertrog eines eurer Ställe, was die Tiere dort fressen (Schafe und Ziegen Heu oder Gras). Jeder Liter, der neu im Trog landet, zählt sofort. Die Füllstände stehen im Menü bei den Tieren. Ist ein Trog voll, nehmt den nächsten Stall. Sind alle voll, geht es weiter, sobald die Tiere gefressen haben."/>
+        <text name="hw_brett_wie_trogVoll" text="Füllt bis zum Monatswechsel die angezeigte Menge Futter nach. Kein Trog in einem Stall mit Tieren darf leer werden, sonst ist der Zettel verloren. Abgerechnet wird am Monatswechsel."/>
+        <text name="hw_brett_wie_trogDicht" text="Füllt die angezeigte Menge Futter nach. Kein Trog in einem Stall mit Tieren darf leer werden, sonst ist der Zettel verloren."/>
+        <text name="hw_brett_wie_rep" text="Reparieren: Stellt eine eigene Maschine beim Fahrzeughändler oder in eurer eigenen Werkstatt auf den Werkstattplatz, öffnet die Werkstatt und wählt Reparieren. Sie zählt, wenn sie vorher mindestens 10 % Schaden hatte."/>
+        <text name="hw_brett_wie_lack" text="Lackieren: Stellt eine eigene Maschine beim Fahrzeughändler oder in eurer eigenen Werkstatt auf den Werkstattplatz, öffnet die Werkstatt und wählt Neu lackieren. Sie zählt, wenn sie vorher mindestens 10 % Abnutzung hatte."/>
+        <text name="hw_brett_wie_tank" text="Tanken: Füllt Diesel oder Methan in eure eigenen Fahrzeuge. Gezählt wird jeder Liter, der nach dem Annehmen dazukommt."/>
+        <text name="hw_brett_wie_a_alles" text="Irgendeine Feldarbeit auf eurem eigenen Land. Jede Arbeit zählt je Feld höchstens einmal so viel, wie das Feld groß ist. Pressen, Wenden und Schwaden zählen nicht. Geliehene Geräte und Helfer zählen mit, gearbeitet werden muss nach dem Annehmen."/>
+        <text name="hw_brett_wie_a_saat" text="Säen auf eurem eigenen Land, mit eigener oder geliehener Sämaschine, auch mit Helfer. Jedes Feld zählt höchstens einmal so viel, wie es groß ist, und erst ab dem Annehmen."/>
+        <text name="hw_brett_wie_a_zwischen" text="Zwischenfrucht säen: Wählt an der Sämaschine eine Zwischenfrucht und sät auf eurem eigenen Land. Sie muss beim Monatswechsel noch auf dem Feld stehen."/>
+        <text name="hw_brett_wie_a_pflug" text="Pflügen auf eurem eigenen Land. Geliehene Geräte und Helfer zählen mit. Jedes Feld zählt höchstens einmal so viel, wie es groß ist, und erst ab dem Annehmen."/>
+        <text name="hw_brett_wie_a_grubber" text="Grubbern auf eurem eigenen Land. Geliehene Geräte und Helfer zählen mit. Jedes Feld zählt höchstens einmal so viel, wie es groß ist, und erst ab dem Annehmen."/>
+        <text name="hw_brett_wie_a_walze" text="Walzen auf eurem eigenen Land. Geliehene Geräte und Helfer zählen mit. Jedes Feld zählt höchstens einmal so viel, wie es groß ist, und erst ab dem Annehmen."/>
+        <text name="hw_brett_wie_a_striegel" text="Mit dem Striegel oder der Hacke über euer eigenes Land fahren. Geliehene Geräte und Helfer zählen mit. Jedes Feld zählt höchstens einmal so viel, wie es groß ist, und erst ab dem Annehmen."/>
+        <text name="hw_brett_wie_a_mulch" text="Mulchen auf eurem eigenen Land. Geliehene Geräte und Helfer zählen mit. Jedes Feld zählt höchstens einmal so viel, wie es groß ist, und erst ab dem Annehmen."/>
+        <text name="hw_brett_wie_a_steine" text="Steine sammeln auf eurem eigenen Land. Geliehene Geräte und Helfer zählen mit. Jedes Feld zählt höchstens einmal so viel, wie es groß ist, und erst ab dem Annehmen."/>
+        <text name="hw_brett_wie_a_duengen" text="Düngen auf eurem eigenen Land: Mineraldünger, Flüssigdünger, Mist, Gülle oder Gärrest. Geliehene Geräte und Helfer zählen mit. Jedes Feld zählt höchstens einmal so viel, wie es groß ist."/>
+        <text name="hw_brett_wie_a_kalk" text="Kalken auf eurem eigenen Land. Geliehene Geräte und Helfer zählen mit. Jedes Feld zählt höchstens einmal so viel, wie es groß ist, und erst ab dem Annehmen."/>
+        <text name="hw_brett_wie_nurFeld" text="Hier zählt nur das Feld, das in der Aufgabenzeile steht."/>
+        <text name="hw_brett_wie_a_mahd" text="Mähen auf eurem eigenen Land. Geliehene Geräte und Helfer zählen mit. Jede Fläche zählt höchstens einmal so viel, wie sie groß ist, und erst ab dem Annehmen."/>
+        <text name="hw_brett_wie_ballen" text="Ballen pressen: Presst auf eurem eigenen Land. Gezählt wird jeder neue Ballen ab dem Annehmen, auch mit geliehener Presse oder Helfer."/>
+        <text name="hw_brett_wie_wickel" text="Ballen wickeln: Wickelt Ballen mit einem Ballenwickler oder einer Presse mit Wickler. Gezählt wird jeder gewickelte Ballen ab dem Annehmen."/>
+        <text name="hw_brett_wie_liefer" text="Liefern: Bringt die Ware selbst zu der Verkaufsstelle, die in der Aufgabenzeile steht, und verkauft sie dort ganz normal. Aufträge und gekaufte Ware zählen nicht, andere Verkaufsstellen auch nicht."/>
+        <text name="hw_brett_wie_herstellen" text="Herstellen: Gebt die Zutaten in euren eigenen Betrieb und schaltet die passende Herstellung ein. Gezählt wird, was nach dem Annehmen neu entsteht."/>
+        <text name="hw_brett_wie_kauf" text="Tiere kaufen: Kauft Tiere für eure Ställe. Gezählt wird das Geld, das ihr ab dem Annehmen dafür ausgebt. Tierverkäufe, auch die der drei Monate davor, werden abgezogen."/>
+        <text name="hw_brett_wie_jung" text="Nachwuchs: Gezählt werden Jungtiere, die nach dem Annehmen in euren eigenen Ställen geboren werden. Dafür braucht es mindestens zwei Tiere, freien Platz, Futter und Zeit."/>
+        <text name="hw_brett_wie_gesund" text="Gesunde Herde: Beim Monatswechsel müssen eure Tiere mindestens 80 % Gesundheit haben. Haltet die Tröge voll und verkauft die Herde nicht."/>
+        <text name="hw_brett_wie_monat_trog" text="Futter am Monatsende: Beim Monatswechsel muss in jedem eurer Ställe mit Tieren Futter im Trog sein. Schaut vor dem Schlafen ins Menü bei den Tieren. Dafür braucht ihr zusammen mindestens 5 Tiere."/>
+        <text name="hw_brett_wie_monat_gesund" text="Gesunde Tiere am Monatsende: Beim Monatswechsel müssen eure Tiere mindestens 80 % Gesundheit haben. Volle Tröge helfen. Dafür braucht ihr zusammen mindestens 5 Tiere."/>
+        <text name="hw_brett_wie_monat_stall" text="Stall am Monatsende: Beim Monatswechsel sind die Tiere zu mindestens 80 % gesund und jeder Trog hat Futter. Dafür braucht ihr zusammen mindestens 5 Tiere."/>
+        <text name="hw_brett_wie_monat_vorrat" text="Vorrat am Monatsende: Beim Monatswechsel habt ihr an Heu, Silage oder Stroh mindestens so viel, wie eure Tiere in einem Monat fressen. Es zählt, was im Lager, im Fahrsilo, in Ballen, auf Paletten oder auf Anhängern liegt. Futter im Trog und Gras zählen nicht."/>
+        <text name="hw_brett_wie_monat_stehen" text="Bäume stehen lassen: Beim Monatswechsel müssen von euren gepflanzten Bäumen noch mindestens zwei Drittel stehen. Fällt sie bis dahin nicht."/>
+        <text name="hw_brett_wie_stehen" text="Patenbäume: Die gepflanzten Bäume müssen beim Monatswechsel noch stehen. Sägt sie nicht um."/>
+        <text name="hw_brett_wie_bestand" text="Wintervorrat: Mäht nach dem Annehmen eure Wiese und macht daraus Heu oder Silage. Bringt es ins Lager oder ins Fahrsilo, ladet es auf oder presst Ballen. Was lose auf der Wiese liegt oder im Trog ist, zählt nicht. Gekaufte Ballen auch nicht."/>
+        <text name="hw_brett_wie_zaun" text="Zaun anpassen: Baumenü (Umschalt + P), den Stall anklicken, dann C für Zaun anpassen. Ihr zieht den ganzen Zaun neu. Gezählt wird, was er länger ist als der längste Stand der letzten zwölf Monate, und er muss beim Monatswechsel noch stehen."/>
+        <text name="hw_brett_wie_erledigt" text="Das ist erledigt, hier müsst ihr nichts mehr tun."/>
     </texts>
 </l10n>

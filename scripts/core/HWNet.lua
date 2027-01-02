@@ -240,7 +240,9 @@ function N.joinSummary(connection, farmId, bis)
     local last = S.seen[key] or 0
     local n = 0
     for _, note in ipairs(S.farms[farmId] or {}) do
-        if note.nr > last and note.nr <= bis then n = n + 1 end
+        if note.nr > last and note.nr <= bis and (HW.heute == nil or HW.heute.inPost == nil or HW.heute.inPost(note, S.farms[farmId])) then
+            n = n + 1
+        end
     end
     S.seen[key] = S.nr
     if n > 0 then
@@ -637,6 +639,7 @@ function N.noteText(n)
     if n.quelle == "brief" then      -- Bankpost: Zellen wie im Reiter Bankpost
         local zelle = { key = n.key }
         for i, a in pairs(n.args or {}) do zelle[i] = a end
+        if HW.briefAktuell ~= nil then zelle = HW.briefAktuell(zelle) end
         return HW.menu.cell(zelle)
     end
     local ok, text = pcall(N.formatNotice, n.key, n.args)

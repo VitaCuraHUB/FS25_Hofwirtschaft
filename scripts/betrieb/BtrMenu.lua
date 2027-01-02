@@ -42,6 +42,7 @@ function M.bankRows(farmId)
         else
             wert("hw_btr_l_paket", "hw_btr_opt_" .. paket)
             wert("hw_btr_l_beitrag", geld(f.jahrespraemie))
+            rows[#rows + 1] = { textKey = "hw_btr_row_vers_preis", args = {} }
             wert("hw_btr_l_zahlweise", "hw_btr_opt_" .. f.zahlweise)
             -- Laufzeit und letzter Termin fuer Kuendigung oder Wechsel (Vertrag laeuft immer ein Jahr)
             wert("hw_btr_l_bis", { monat = math.max((f.vertragBis or 0) - 1, 0) })

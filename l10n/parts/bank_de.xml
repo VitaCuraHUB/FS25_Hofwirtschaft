@@ -240,7 +240,8 @@
         <text name="hw_bank_post_zeile" text="%s"/>
         <text name="hw_bank_post_leer" text="Noch keine Post."/>
         <text name="hw_bank_post_monat" text="Eingezogen: %d Raten, zusammen %s."/>
-        <text name="hw_bank_post_monat_geplatzt" text="Wir konnten nicht alles einziehen: %s Zahlungen sind jetzt Rückstand. Eingezogen wurden %s Raten, zusammen %s."/>
+        <text name="hw_bank_post_monat_1" text="Eingezogen: 1 Rate über %s."/>
+        <text name="hw_bank_post_monat_geplatzt" text="Wir konnten nicht alles einziehen. Zahlungen, die jetzt Rückstand sind: %s. Eingezogene Raten: %s, zusammen %s."/>
         <text name="hw_bank_post_note_auf" text="Wir stufen Sie jetzt besser ein: %s (vorher %s).%s%s"/>
         <text name="hw_bank_post_note_auf_kurz" text="Einstufung besser: %s"/>
         <text name="hw_bank_post_note_ab" text="Wir stufen Sie jetzt schlechter ein: %s (vorher %s).%s%s"/>
@@ -270,7 +271,7 @@
         <text name="hw_bank_sb_schwach" text="Am meisten Luft nach oben habt ihr bei: %s."/>
         <text name="hw_bank_sb_p_eintraege" text="ein Eintrag in der Akte"/>
         <text name="hw_bank_sb_p_serie" text="pünktliche Raten über längere Zeit"/>
-        <text name="hw_bank_sb_p_beendet" text="sauber zu Ende gebrachte Finanzierungen"/>
+        <text name="hw_bank_sb_p_beendet" text="noch mehr sauber abbezahlte Finanzierungen"/>
         <text name="hw_bank_sb_p_alter" text="Dauer der Kundenbeziehung"/>
         <text name="hw_bank_sb_p_umsatz" text="Entwicklung des Umsatzes"/>
         <text name="hw_bank_sb_p_konto" text="Kontoführung"/>
@@ -320,6 +321,7 @@
         <text name="hw_bank_row_einkaufen" text="Zum Einkaufen verfügbar"/>
         <text name="hw_bank_row_einzug" text="Zuletzt eingezogene Raten"/>
         <text name="hw_bank_w_einzug" text="%s Raten, zusammen %s"/>
+        <text name="hw_bank_w_einzug_1" text="1 Rate, %s"/>
         <text name="hw_bank_text_dispo" text="Mit Dispo könnt ihr auch einkaufen, wenn das Konto leer ist. Die Raten der nächsten Buchung und eine kleine Reserve bleiben dabei frei. Gebäude, Land, Tiere und Überweisungen gehen nicht auf Dispo. Zinsen zahlt ihr nur auf das Minus."/>
         <text name="hw_bank_k_festgeld" text="Euer Festgeld"/>
         <text name="hw_bank_row_festgeld_keins" text="Ihr habt kein Festgeld."/>

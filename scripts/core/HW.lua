@@ -6,7 +6,7 @@
 -- S = nur Server, C = nur Client, SC = beide. Jeder Aufruf eines Moduls durch den Kern laeuft in pcall.
 
 HW = {
-    VERSION = "1.12.0",
+    VERSION = "1.13.0",
     API = 3,
     modules = {},       -- id -> Definition
     moduleOrder = {},   -- Reihenfolge der Anmeldung
@@ -547,6 +547,7 @@ function HW.notify(farmId, stufe, textKey, ...)
     if not DIREKT[stufe] then return HW.sammel(farmId, textKey, ...) end
     local args = { ... }
     local neu = addNote(farmId, textKey, args, stufe == "fenster" or stufe == "wichtig", "notify")
+    -- ein Brief zaehlt sich nicht selbst: die stille Meldung dazu zaehlt fuer beide
     if stufe == "still" and neu and HW.monthRun ~= nil and (HW.monthRun.running or 0) > 0 then
         HW.noteStore.monatNeu[farmId] = (HW.noteStore.monatNeu[farmId] or 0) + 1
     end

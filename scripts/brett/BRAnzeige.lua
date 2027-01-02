@@ -1,6 +1,6 @@
 -- FS25_Hofwirtschaft - Dorfbrett: Anzeige. Der Server schickt Schluessel und Zahlen, uebersetzt wird am Spieler-PC.
 -- Liste "Heute" (hofMenu.heute.hwBrett), Kopfzeile (hofMenu.kopf.hwBrett), Schlaf-Rueckfrage, Hofchronik und ohne
--- ServerRules eine einfache Liste in der Uebersicht. UNGETESTET im Spiel.
+-- ServerRules eine einfache Liste in der Uebersicht.
 
 local BR = HW.brett
 local W = BR.WERTE
@@ -16,6 +16,7 @@ function BR.teilSicht(t)
         stand = ha and math.floor((t.stand or 0) * 100 + 0.001) / 100 or math.floor((t.stand or 0) + 0.001),
         sname = t.sname, nid = t.station ~= nil and BR.netzId(t.station) or nil, x = t.x, z = t.z,
         darfLeer = t.darfLeer, arbeit = t.arbeit, land = t.land, was = t.was,
+        zwischen = t.zwischen, pruef = t.pruef,
         waren = t.waren ~= nil and table.concat(t.waren, " ") or nil }
 end
 
@@ -80,10 +81,31 @@ function BR.titelText(z)
     return t
 end
 
+-- erlaubte Waren eines Teils (am Spieler-PC ist t.waren ein Text mit Leerzeichen)
+local function warenListe(waren)
+    if type(waren) ~= "string" then return waren or {} end
+    local liste = {}
+    for w in string.gmatch(waren, "%S+") do liste[#liste + 1] = w end
+    return liste
+end
+
+-- die Warennamen in einer Zeile: "A", "A oder B", "A, B oder C", sonst "A, B, C ..."
+function BR.warenZelle(waren)
+    local l = warenListe(waren)
+    if #l == 0 then return nil end
+    if #l == 1 then return "fillType_" .. l[1] end
+    local key = #l == 2 and "hw_brett_liste2" or #l == 3 and "hw_brett_liste3" or "hw_brett_listeMehr"
+    local zelle = { key = key }
+    for i = 1, math.min(3, #l) do zelle[i] = "fillType_" .. l[i] end
+    return zelle
+end
+
 -- ein Teil eines Zettels als Zelle (Schluessel und Zahlen, uebersetzt wird am Spieler-PC)
 function BR.standZelle(z, t)
     local stand = z.fertig and t.ziel or t.stand or 0
-    if t.art == "liefer" then
+    if t.art == "erledigt" then
+        return { key = "hw_brett_s_erledigt" }
+    elseif t.art == "liefer" then
         return { key = "hw_brett_s_liefer", stand, t.ziel, "fillType_" .. t.ware, BR.stellenName(t) or "?" }
     elseif t.art == "herstellen" then
         if t.sname ~= nil then return { key = "hw_brett_s_herstellenBei", stand, t.ziel, "fillType_" .. t.ware, t.sname } end
@@ -93,7 +115,7 @@ function BR.standZelle(z, t)
     elseif t.art == "gesund" then
         return { key = "hw_brett_s_gesund", W.gesundZiel }
     elseif t.art == "flaeche" then
-        local was = { key = "hw_brett_s_flaeche", stand, t.ziel, "hw_brett_a_" .. (t.arbeit == "*" and "alles" or t.arbeit) }
+        local was = { key = "hw_brett_s_flaeche", "hw_brett_a_" .. (t.arbeit == "*" and "alles" or t.arbeit), stand, t.ziel }
         if t.land ~= nil then return { key = "hw_brett_s_aufFeld", was, t.land } end
         return was
     elseif t.art == "stehen" then
@@ -101,27 +123,78 @@ function BR.standZelle(z, t)
     elseif t.art == "ort" then
         local name = BR.stellenName(t) or "?"
         if t.was == "ballen" then
+            local sorten = BR.warenZelle(t.waren)
+            if sorten ~= nil then return { key = "hw_brett_s_ortBallenWare", stand, t.ziel, sorten, name } end
             return { key = "hw_brett_s_ortBallen", stand, t.ziel, name }
         end
         if t.was == "stamm" and t.ziel > 1 then
             return { key = "hw_brett_s_staemme", stand, t.ziel, name }
         end
         if t.was == "stamm" then
-            return { key = z.fertig and "hw_brett_s_stammDa" or "hw_brett_s_stamm", name }
+            return { key = stand >= t.ziel and "hw_brett_s_stammDa" or "hw_brett_s_stamm", name }
         end
-        -- genau eine Ware zaehlt: sie steht in der Zeile (am Spieler-PC ist t.waren ein Text mit Leerzeichen)
-        local waren = t.waren
-        if type(waren) == "string" then
-            local liste = {}
-            for w in string.gmatch(waren, "%S+") do liste[#liste + 1] = w end
-            waren = liste
-        end
-        if waren ~= nil and #waren == 1 then
-            return { key = "hw_brett_s_ladungWare", stand, t.ziel, "fillType_" .. waren[1], name }
-        end
+        local waren = BR.warenZelle(t.waren)
+        if waren ~= nil then return { key = "hw_brett_s_ladungWare", stand, t.ziel, waren, name } end
         return { key = "hw_brett_s_ladung", stand, t.ziel, name }
     end
     return { key = "hw_brett_s_" .. t.art, stand, t.ziel }
+end
+
+-- "So geht's": je Art von Ziel ein Textschluessel, jeder nur einmal. z = der Zettel (fuer den Trog, der nie leer sein darf)
+function BR.wieKey(t, z)
+    if t.art == "flaeche" then
+        if t.zwischen then return "hw_brett_wie_a_zwischen" end
+        return "hw_brett_wie_a_" .. (t.arbeit == "*" and "alles" or tostring(t.arbeit))
+    elseif t.art == "ort" then
+        return "hw_brett_wie_ort_" .. tostring(t.was)
+    elseif t.art == "monat" then
+        return "hw_brett_wie_monat_" .. tostring(t.pruef)
+    elseif t.art == "trog" and not t.darfLeer and z ~= nil and z.fremd == nil then
+        -- BRMotor.messenHof: dieser Zettel scheitert, sobald ein Trog leer ist
+        return BR.amMonatsende(z) and "hw_brett_wie_trogVoll" or "hw_brett_wie_trogDicht"
+    end
+    return "hw_brett_wie_" .. tostring(t.art)
+end
+
+local HOLZ = { BOARDS = true, PLANKS = true, WOODBEAM = true, PREFABWALL = true, WOODCHIPS = true }
+
+-- Zusatzsatz zu einer Abladestelle, aus den erlaubten Waren des Teils
+local function wieZusatz(t)
+    if t.art ~= "ort" then return nil end
+    local da, n = {}, 0
+    for _, w in ipairs(warenListe(t.waren)) do
+        da[w], n = true, n + 1
+        if t.was == "ladung" and HOLZ[w] then return "hw_brett_wie_nurHolz" end
+    end
+    if t.was ~= "ballen" then return nil end
+    local heu, stroh = da.DRYGRASS_WINDROW, da.STRAW
+    if heu and stroh and n == 2 then return "hw_brett_wie_nurHeuStroh" end
+    if heu and n == 1 then return "hw_brett_wie_nurHeu" end
+    if stroh and n == 1 then return "hw_brett_wie_nurStroh" end
+    return nil
+end
+
+function BR.wieKeys(teile, z)
+    local out, da, feld = {}, {}, false
+    local function dazu(k)
+        if k ~= nil and not da[k] then
+            da[k] = true
+            out[#out + 1] = k
+        end
+    end
+    for _, t in ipairs(teile or {}) do
+        dazu(BR.wieKey(t, z))
+        dazu(wieZusatz(t))
+        if t.art == "flaeche" and t.land ~= nil then feld = true end
+    end
+    if feld then dazu("hw_brett_wie_nurFeld") end
+    return out
+end
+
+function BR.wieText(keys)
+    local out = {}
+    for _, k in ipairs(keys or {}) do out[#out + 1] = T(k) end
+    return table.concat(out, "\n")
 end
 
 function BR.standText(z)
@@ -230,9 +303,10 @@ local function zeile(z, frei, dorf)
         { T("hw_brett_l_sonst"), T("hw_brett_sonst") },
         { T("hw_brett_l_zaehlt"), T(zaehlt(z)) },
         { T("hw_brett_l_wo"), r.ort },
+        { T("hw_brett_l_wie"), BR.wieText(BR.wieKeys(z.teile, z)) },
     }
     if dorf ~= nil then r.blatt[#r.blatt + 1] = BR.dorfSatz(dorf) end
-    return r
+    return HW.heute.saetze(r)
 end
 
 -- besondere zuerst, dann offene Angebote (brauchen den Knopf), dann die angenommenen

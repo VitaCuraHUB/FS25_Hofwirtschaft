@@ -1120,7 +1120,7 @@ function A.testAlter(farmId, st)
         if e.t ~= nil then e.t = e.t + 12 end
     end
     HW.log(B.ID, string.format("TEST: Hof %d: Kundenalter +12 (jetzt %d), Serie +12, eine beendete Finanzierung eingetragen", farmId, b.alter))
-    return "TESTHILFE: Die Bank kennt dich jetzt ein Jahr laenger, mit einer sauber beendeten Finanzierung."
+    return "TESTHILFE: Die Bank kennt euch jetzt ein Jahr laenger, mit einer sauber beendeten Finanzierung."
 end
 
 -- "monat": Einstufung so rechnen, als waere ein Monatswechsel gewesen (die Note steigt sonst erst nach zwei Monatswechseln)
@@ -1143,7 +1143,7 @@ function A.warumNicht(b, p)
     end
     if pot > b.stufe then
         if b.alter < p.alter[b.stufe + 2] then
-            return " Die Punkte reichen schon fuer eine bessere Einstufung, aber die Bank kennt dich erst kurz: Druecke im Eintrag 'Hof besser aussehen lassen' auch 'Ein Jahr laenger Kunde sein', dann hier noch einmal 'Einstufung pruefen'."
+            return " Die Punkte reichen schon fuer eine bessere Einstufung, aber die Bank kennt euch erst kurz: Drueckt im Eintrag 'Hof besser aussehen lassen' auch 'Ein Jahr laenger Kunde sein', dann hier noch einmal 'Einstufung pruefen'."
         end
         if pot >= 4 and #b.beendet == 0 then
             return " Fuer die beste Einstufung fehlt noch ein sauber beendeter Kredit: 'Ein Jahr laenger Kunde sein' traegt einen ein."

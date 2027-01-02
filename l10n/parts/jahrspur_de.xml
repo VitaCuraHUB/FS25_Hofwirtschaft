@@ -5,7 +5,7 @@
     <texts>
         <text name="hw_jp_spur_ansehen" text="Ansehen"/>
         <text name="hw_jp_spur_schild" text="Sein Hofschild hier aufstellen"/>
-        <text name="hw_jp_spur_schild_ok" text="Das Schild steht. Umstellen geht jederzeit: Auftragsbuch, Angebote, Besonderes."/>
+        <text name="hw_jp_spur_schild_ok" text="Das Schild steht. Umstellen geht jederzeit: Aufträge, Angebote, Besonderes."/>
         <text name="hw_jp_spur_allg" text="Hier erinnert etwas an %s. Jahr %s, und das Dorf weiß es noch."/>
         <text name="hw_jp_spur_scheune1" text="Ein Messingschild: %s. Überholt im Jahr %s, in dieser Werkstatt."/>
         <text name="hw_jp_spur_scheune1_a" text="Messingschild: %s. Überholt im Jahr %s. Gewidmet: %s."/>
@@ -204,6 +204,6 @@
         <text name="hw_jp_gespraech_weiter" text="Weiter"/>
         <text name="hw_jp_gespraech_dank" text="Gut. Dann kann ich weitermachen."/>
         <text name="hw_jp_gespraech_geld" text="Dafür reicht das Konto noch nicht."/>
-        <text name="hw_jp_gespraech_recht" text="Dafür fehlt dir die Freigabe zum Überweisen."/>
+        <text name="hw_jp_gespraech_recht" text="Dafür fehlt euch die Freigabe zum Überweisen."/>
     </texts>
 </l10n>

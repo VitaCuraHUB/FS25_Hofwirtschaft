@@ -2,7 +2,7 @@
 <GUIProfiles>
     <!-- ERZEUGT von tools/make-vorhaben-gui.py. Masse fuer 1920 x 1080, Vorsilbe hwv. -->
     <Profile name="hwvFenster" extends="baseReference">
-        <size value="1280px 768px" />
+        <size value="1280px 896px" />
         <anchors value="0.5 0.5 0.5 0.5" />
         <pivot value="0.5 0.5" />
     </Profile>
@@ -17,6 +17,10 @@
         <imageSelectedColor value="0 0 0 0" />
         <imagePressedColor value="0 0 0 0" />
         <imageDisabledColor value="0 0 0 0" />
+    </Profile>
+    <Profile name="hwv_b_144x144" extends="hwvUnten">
+        <size value="144px 144px" />
+        <imageColor value="1 1 1 1" />
     </Profile>
     <Profile name="hwv_b_240x240" extends="hwvUnten">
         <size value="240px 240px" />
@@ -46,10 +50,10 @@
         <color value="0.030 0.030 0.032 1" />
         <cornerSize value="0.5" />
     </Profile>
-    <Profile name="hwv_f_grau_0_2" extends="hwvUnten">
+    <Profile name="hwv_f_grau_0_1" extends="hwvUnten">
         <size value="8px 8px" />
         <color value="0.065 0.065 0.070 1" />
-        <cornerSize value="0.2" />
+        <cornerSize value="0.1" />
     </Profile>
     <Profile name="hwv_f_grau_0_5" extends="hwvUnten">
         <size value="8px 8px" />
@@ -66,6 +70,11 @@
         <color value="0.22323 0.40724 0.00368 1" />
         <cornerSize value="0" />
     </Profile>
+    <Profile name="hwv_f_gruen_0_1" extends="hwvUnten">
+        <size value="8px 8px" />
+        <color value="0.22323 0.40724 0.00368 1" />
+        <cornerSize value="0.1" />
+    </Profile>
     <Profile name="hwv_f_gruen_0_2" extends="hwvUnten">
         <size value="8px 8px" />
         <color value="0.22323 0.40724 0.00368 1" />
@@ -80,6 +89,11 @@
         <size value="8px 8px" />
         <color value="0.22323 0.40724 0.00368 1" />
         <cornerSize value="0.8" />
+    </Profile>
+    <Profile name="hwv_f_hell_0_5" extends="hwvUnten">
+        <size value="8px 8px" />
+        <color value="0.86 0.86 0.84 1" />
+        <cornerSize value="0.5" />
     </Profile>
     <Profile name="hwv_f_hell_0_65" extends="hwvUnten">
         <size value="8px 8px" />
@@ -96,32 +110,64 @@
         <color value="0.065 0.065 0.070 1" />
         <cornerSize value="0" />
     </Profile>
+    <Profile name="hwv_f_linie_0_5" extends="hwvUnten">
+        <size value="8px 8px" />
+        <color value="0.065 0.065 0.070 1" />
+        <cornerSize value="0.5" />
+    </Profile>
     <Profile name="hwv_g_1216x48" extends="hwvUnten">
         <size value="1216px 48px" />
     </Profile>
     <Profile name="hwv_g_1216x56" extends="hwvUnten">
         <size value="1216px 56px" />
     </Profile>
+    <Profile name="hwv_g_1216x688" extends="hwvUnten">
+        <size value="1216px 688px" />
+    </Profile>
     <Profile name="hwv_g_1216x88" extends="hwvUnten">
         <size value="1216px 88px" />
     </Profile>
-    <Profile name="hwv_g_1280x768" extends="hwvUnten">
-        <size value="1280px 768px" />
+    <Profile name="hwv_g_1280x40" extends="hwvUnten">
+        <size value="1280px 40px" />
+    </Profile>
+    <Profile name="hwv_g_1280x848" extends="hwvUnten">
+        <size value="1280px 848px" />
+    </Profile>
+    <Profile name="hwv_g_128x40" extends="hwvUnten">
+        <size value="128px 40px" />
+    </Profile>
+    <Profile name="hwv_g_128x48" extends="hwvUnten">
+        <size value="128px 48px" />
+    </Profile>
+    <Profile name="hwv_g_148x100" extends="hwvUnten">
+        <size value="148px 100px" />
     </Profile>
     <Profile name="hwv_g_384x56" extends="hwvUnten">
         <size value="384px 56px" />
     </Profile>
-    <Profile name="hwv_g_390x574" extends="hwvUnten">
-        <size value="390px 574px" />
+    <Profile name="hwv_g_390x550" extends="hwvUnten">
+        <size value="390px 550px" />
     </Profile>
-    <Profile name="hwv_g_432x160" extends="hwvUnten">
-        <size value="432px 160px" />
+    <Profile name="hwv_g_432x240" extends="hwvUnten">
+        <size value="432px 240px" />
     </Profile>
-    <Profile name="hwv_g_880x224" extends="hwvUnten">
-        <size value="880px 224px" />
+    <Profile name="hwv_g_880x240" extends="hwvUnten">
+        <size value="880px 240px" />
+    </Profile>
+    <Profile name="hwv_k_104x32" extends="hwvKnopf">
+        <size value="104px 32px" />
+    </Profile>
+    <Profile name="hwv_k_128x40" extends="hwvKnopf">
+        <size value="128px 40px" />
+    </Profile>
+    <Profile name="hwv_k_128x48" extends="hwvKnopf">
+        <size value="128px 48px" />
     </Profile>
     <Profile name="hwv_k_128x56" extends="hwvKnopf">
         <size value="128px 56px" />
+    </Profile>
+    <Profile name="hwv_k_152x32" extends="hwvKnopf">
+        <size value="152px 32px" />
     </Profile>
     <Profile name="hwv_k_160x40" extends="hwvKnopf">
         <size value="160px 40px" />
@@ -134,6 +180,16 @@
     </Profile>
     <Profile name="hwv_k_384x56" extends="hwvKnopf">
         <size value="384px 56px" />
+    </Profile>
+    <Profile name="hwv_t_anleitung_400x64" extends="hwvUnten">
+        <size value="400px 64px" />
+        <textMaxWidth value="400px" />
+        <textSize value="17px" />
+        <textBold value="false" />
+        <textColor value="0.40 0.40 0.41 1" />
+        <textAlignment value="left" />
+        <textVerticalAlignment value="top" />
+        <textMaxNumLines value="3" />
     </Profile>
     <Profile name="hwv_t_art_160x24" extends="hwvUnten">
         <size value="160px 24px" />
@@ -186,6 +242,78 @@
         <textLayoutMode value="resize" />
         <textMinSize value="17px" />
         <textUpperCase value="true" />
+    </Profile>
+    <Profile name="hwv_t_chipAus_160x40" extends="hwvUnten">
+        <size value="160px 40px" />
+        <textMaxWidth value="160px" />
+        <textSize value="18px" />
+        <textBold value="true" />
+        <textColor value="0.17 0.17 0.18 1" />
+        <textAlignment value="center" />
+        <textVerticalAlignment value="middle" />
+        <textMaxNumLines value="1" />
+        <textLayoutMode value="resize" />
+        <textMinSize value="17px" />
+    </Profile>
+    <Profile name="hwv_t_chipWahl_120x40" extends="hwvUnten">
+        <size value="120px 40px" />
+        <textMaxWidth value="120px" />
+        <textSize value="18px" />
+        <textBold value="true" />
+        <textColor value="0.005 0.005 0.005 1" />
+        <textAlignment value="center" />
+        <textVerticalAlignment value="middle" />
+        <textMaxNumLines value="1" />
+        <textLayoutMode value="resize" />
+        <textMinSize value="17px" />
+    </Profile>
+    <Profile name="hwv_t_chipWahl_120x48" extends="hwvUnten">
+        <size value="120px 48px" />
+        <textMaxWidth value="120px" />
+        <textSize value="18px" />
+        <textBold value="true" />
+        <textColor value="0.005 0.005 0.005 1" />
+        <textAlignment value="center" />
+        <textVerticalAlignment value="middle" />
+        <textMaxNumLines value="1" />
+        <textLayoutMode value="resize" />
+        <textMinSize value="17px" />
+    </Profile>
+    <Profile name="hwv_t_chip_120x40" extends="hwvUnten">
+        <size value="120px 40px" />
+        <textMaxWidth value="120px" />
+        <textSize value="18px" />
+        <textBold value="true" />
+        <textColor value="0.86 0.86 0.84 1" />
+        <textAlignment value="center" />
+        <textVerticalAlignment value="middle" />
+        <textMaxNumLines value="1" />
+        <textLayoutMode value="resize" />
+        <textMinSize value="17px" />
+    </Profile>
+    <Profile name="hwv_t_chip_120x48" extends="hwvUnten">
+        <size value="120px 48px" />
+        <textMaxWidth value="120px" />
+        <textSize value="18px" />
+        <textBold value="true" />
+        <textColor value="0.86 0.86 0.84 1" />
+        <textAlignment value="center" />
+        <textVerticalAlignment value="middle" />
+        <textMaxNumLines value="1" />
+        <textLayoutMode value="resize" />
+        <textMinSize value="17px" />
+    </Profile>
+    <Profile name="hwv_t_chip_160x40" extends="hwvUnten">
+        <size value="160px 40px" />
+        <textMaxWidth value="160px" />
+        <textSize value="18px" />
+        <textBold value="true" />
+        <textColor value="0.86 0.86 0.84 1" />
+        <textAlignment value="center" />
+        <textVerticalAlignment value="middle" />
+        <textMaxNumLines value="1" />
+        <textLayoutMode value="resize" />
+        <textMinSize value="17px" />
     </Profile>
     <Profile name="hwv_t_fuss_1216x48" extends="hwvUnten">
         <size value="1216px 48px" />
@@ -363,6 +491,42 @@
         <textVerticalAlignment value="top" />
         <textMaxNumLines value="8" />
     </Profile>
+    <Profile name="hwv_t_mitte_104x32" extends="hwvUnten">
+        <size value="104px 32px" />
+        <textMaxWidth value="104px" />
+        <textSize value="17px" />
+        <textBold value="false" />
+        <textColor value="0.40 0.40 0.41 1" />
+        <textAlignment value="center" />
+        <textVerticalAlignment value="middle" />
+        <textMaxNumLines value="1" />
+        <textLayoutMode value="resize" />
+        <textMinSize value="17px" />
+    </Profile>
+    <Profile name="hwv_t_mitte_152x32" extends="hwvUnten">
+        <size value="152px 32px" />
+        <textMaxWidth value="152px" />
+        <textSize value="17px" />
+        <textBold value="false" />
+        <textColor value="0.40 0.40 0.41 1" />
+        <textAlignment value="center" />
+        <textVerticalAlignment value="middle" />
+        <textMaxNumLines value="1" />
+        <textLayoutMode value="resize" />
+        <textMinSize value="17px" />
+    </Profile>
+    <Profile name="hwv_t_mitte_192x24" extends="hwvUnten">
+        <size value="192px 24px" />
+        <textMaxWidth value="192px" />
+        <textSize value="17px" />
+        <textBold value="false" />
+        <textColor value="0.40 0.40 0.41 1" />
+        <textAlignment value="center" />
+        <textVerticalAlignment value="middle" />
+        <textMaxNumLines value="1" />
+        <textLayoutMode value="resize" />
+        <textMinSize value="17px" />
+    </Profile>
     <Profile name="hwv_t_mitte_280x24" extends="hwvUnten">
         <size value="280px 24px" />
         <textMaxWidth value="280px" />
@@ -520,7 +684,7 @@
         <textMaxWidth value="400px" />
         <textSize value="18px" />
         <textBold value="false" />
-        <textColor value="0.40 0.40 0.41 1" />
+        <textColor value="0.86 0.86 0.84 1" />
         <textAlignment value="left" />
         <textVerticalAlignment value="top" />
         <textMaxNumLines value="3" />
@@ -528,6 +692,18 @@
     <Profile name="hwv_t_still_144x40" extends="hwvUnten">
         <size value="144px 40px" />
         <textMaxWidth value="144px" />
+        <textSize value="18px" />
+        <textBold value="false" />
+        <textColor value="0.40 0.40 0.41 1" />
+        <textAlignment value="right" />
+        <textVerticalAlignment value="middle" />
+        <textMaxNumLines value="1" />
+        <textLayoutMode value="resize" />
+        <textMinSize value="17px" />
+    </Profile>
+    <Profile name="hwv_t_still_792x40" extends="hwvUnten">
+        <size value="792px 40px" />
+        <textMaxWidth value="792px" />
         <textSize value="18px" />
         <textBold value="false" />
         <textColor value="0.40 0.40 0.41 1" />
@@ -553,6 +729,18 @@
         <size value="1024px 40px" />
         <textMaxWidth value="1024px" />
         <textSize value="32px" />
+        <textBold value="true" />
+        <textColor value="0.86 0.86 0.84 1" />
+        <textAlignment value="left" />
+        <textVerticalAlignment value="middle" />
+        <textMaxNumLines value="1" />
+        <textLayoutMode value="resize" />
+        <textMinSize value="17px" />
+    </Profile>
+    <Profile name="hwv_t_was_1168x32" extends="hwvUnten">
+        <size value="1168px 32px" />
+        <textMaxWidth value="1168px" />
+        <textSize value="21px" />
         <textBold value="true" />
         <textColor value="0.86 0.86 0.84 1" />
         <textAlignment value="left" />
@@ -596,6 +784,16 @@
         <textMaxNumLines value="1" />
         <textLayoutMode value="resize" />
         <textMinSize value="17px" />
+    </Profile>
+    <Profile name="hwv_t_wie_1168x536" extends="hwvUnten">
+        <size value="1168px 536px" />
+        <textMaxWidth value="1168px" />
+        <textSize value="20px" />
+        <textBold value="false" />
+        <textColor value="0.86 0.86 0.84 1" />
+        <textAlignment value="left" />
+        <textVerticalAlignment value="top" />
+        <textMaxNumLines value="20" />
     </Profile>
     <Profile name="hwv_t_zeile_600x32" extends="hwvUnten">
         <size value="600px 32px" />

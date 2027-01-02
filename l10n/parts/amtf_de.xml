@@ -59,7 +59,7 @@
         <text name="hw_amtf_p8_bis" text="Antrag bis Ende %s"/>
         <text name="hw_amtf_p8_ende_jetzt" text="Verkauf heute: %s zurück"/>
         <text name="hw_amtf_p8_frage" text="Zuschuss für %s beantragen: %s. Haltefrist %s, wer früher verkauft, zahlt anteilig zurück."/>
-        <text name="hw_amtf_p8_seite" text="Du hast eine Maschine gekauft? Das Amt gibt %s Prozent vom Kaufpreis dazu, höchstens %s, einmal im Jahr. Den Antrag stellst du hier, solange die Frist läuft."/>
+        <text name="hw_amtf_p8_seite" text="Ihr habt eine Maschine gekauft? Das Amt gibt %s Prozent vom Kaufpreis dazu, höchstens %s, einmal im Jahr. Den Antrag stellt ihr hier, solange die Frist läuft."/>
         <text name="hw_amtf_p8_frage_rest" text="Zuschuss für %s beantragen? Es gibt nur %s statt %s, weil der Prämien-Deckel dieses Jahres fast erreicht ist. Der Antrag für dieses Jahr ist damit verbraucht. Haltefrist %s, wer früher verkauft, zahlt anteilig zurück."/>
     </texts>
 </l10n>

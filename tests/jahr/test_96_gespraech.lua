@@ -238,7 +238,7 @@ local gem = { art = "suche", ort = "museum", orte = { "museum", "bahnhof" } }
 s = stand(scheune, { etappe = 2, betrag = 100, extra = { gem = gem } })
 DATEN = { fertig = {}, reihe = s }
 texte = lauf("werkstatt", mitStand(ctxFuer("werkstatt", { slot = "reihe" }), s), "Vergaser bei Henning")
-T.ok(texte.suche ~= nil and string.find(texte.suche, "Speichermuseum", 1, true) ~= nil, "Suche erreichbar")
+T.ok(texte.suche ~= nil and string.find(texte.suche, "Getreidespeicher-Museum", 1, true) ~= nil, "Suche erreichbar")
 local personen = JP.besuch.personen(DATEN)
 T.ok(personen.werkstatt ~= nil and personen.gemeinde ~= nil and personen.gemeinde.suche.hier, "Opa Hinrichs steht da")
 local h = lauf("gemeinde", ctxFuer("gemeinde", { suche = personen.gemeinde.suche }), "Vergaser im Museum")

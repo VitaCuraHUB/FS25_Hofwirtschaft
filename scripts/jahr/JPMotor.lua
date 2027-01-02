@@ -309,8 +309,10 @@ end
 
 -- eigener Titel und Satz der Etappe fuer diese Seite (<key>_t, <key>_s); nil = Text der Zeile.
 -- Die Saetze nennen Orte und Leute der gemessenen Karte: woanders gilt der Text der Zeile.
-function JP.eigenText(et, seite)
+function JP.eigenText(et, seite, w)
     if et == nil or et.text == nil or et.regel == "anzahl" or not JP.karteStimmt() then return nil end
+    -- getauscht oder eine spaeter dazugekommene Aufgabe: sie heisst, wie sie ist
+    if w ~= nil and (w.getauscht or (et.eigen ~= nil and not (et.eigen[seite] or {})[w.kid])) then return nil end
     local key = et.text[seite]
     if key ~= nil and textDa(key .. "_t") and textDa(key .. "_s") then return key end
     return nil
@@ -707,6 +709,16 @@ function JP.ersatz(farmId, st, schwer, hb, genommen)
     return nil
 end
 
+-- gibt es noch eine Geschichte, die dieser Hof nie hatte und die nur gerade nicht in den Kalender passt?
+function JP.nochNeue(st, hb, war)
+    for _, d in ipairs(JP.VORHABEN) do
+        local key = d.id .. ":" .. (d.kapitel or 1)
+        if d.art ~= "fest" and not war[key] and JP.programmJahr(st) >= (d.abJahr or 1)
+            and (d.vor == nil or war[d.vor]) and nurWenn(d, hb) then return true end
+    end
+    return false
+end
+
 -- { "id:kapitel", "id:kapitel" } oder nil
 function JP.waehlePaar(farmId, st, hb)
     local function key(d) return d.id .. ":" .. (d.kapitel or 1) end
@@ -732,6 +744,14 @@ function JP.waehlePaar(farmId, st, hb)
     end
     if #keys == 0 then return nil end
     keys = mischen(keys, "jp_paar", farmId, st.nr, st.paare, st.paareAb or 0)
+    -- Niemand kommt ein zweites Mal, solange andere noch gar nicht da waren: passt von denen gerade keiner in den
+    -- Kalender, wartet der Hof lieber ein paar Monate auf ihn (hoechstens W.warteNeu)
+    local war, neu = fertigSchluessel(st), {}
+    for _, k in ipairs(keys) do
+        if not war[k] then neu[#neu + 1] = k end
+    end
+    if #neu > 0 then keys = neu
+    elseif JP.nochNeue(st, hb, war) and HW.month() - (st.naechstesAb or 0) < W.warteNeu then return nil end
     local feld, tiere = {}, {}
     for _, k in ipairs(keys) do
         local s = defs[k].schwer
@@ -892,6 +912,7 @@ end
 local function neuerPlatz(farmId, d, v)
     local n, e, g = JP.zahlen(farmId, d)
     v.n, v.e, v.g = n, e, g
+    v.n0, v.e0, v.groesse = n, e, "mittel"      -- n0/e0: der Rahmen in Groesse "Mittel"
     v.etappe, v.bezahlt, v.geschafft, v.freuden = 0, 0, 0, 0
     v.merk = { waren = {}, baeume = {}, getan = {} }
 end
@@ -915,7 +936,7 @@ function JP.annehmen(farmId, slot, id, kapitel)
         if not imPaar or st.reihe ~= nil or not neueErlaubt() then return false, "!hw_jp_ui_weg_nicht" end
         local v = { id = d.id, kapitel = d.kapitel or 1, nr = st.nr + 1, seit = monat, zustand = "wahl" }
         neuerPlatz(farmId, d, v)
-        v.maschinen = JP.kandidaten(farmId, v, d)
+        JP.fuellen(farmId, v, d)
         if #v.maschinen < 1 then return false, "!hw_jp_ui_keine" end
         if istStartpaar(st) then
             for _, k in ipairs(st.angebot.paar) do
@@ -935,16 +956,26 @@ function JP.annehmen(farmId, slot, id, kapitel)
     return true, "!hw_jp_ui_ok_ja"
 end
 
-function JP.waehlen(farmId, slot, i)
+-- datei (freiwillig): die Maschine, die der Spieler gesehen hat - steht dort inzwischen eine andere, gilt nichts
+-- woran man eine Maschine der Auswahl wiedererkennt: alle Teile (Gespann) und die Groesse, denn die bestimmt den Anteil
+function JP.wahlKennung(v, m)
+    return JP.streu("jp_wahl", table.concat(m.files or {}, "|") .. "#" .. tostring(v.groesse or "mittel"))
+end
+
+-- kenn: Kennung der Maschine, die der Spieler vor sich hatte (JP.wahlKennung), leer = nicht pruefen
+function JP.waehlen(farmId, slot, i, kenn)
     local st = JP.hof(farmId)
     local v = st[slot]
     local d = JP.defVon(v)
     if v == nil or d == nil or v.zustand ~= "wahl" or v.maschinen == nil or v.maschinen[i] == nil or not JP.laeuft() then
         return false, "!hw_jp_ui_weg_nicht"
     end
+    if kenn ~= nil and kenn ~= "" and tostring(kenn) ~= tostring(JP.wahlKennung(v, v.maschinen[i])) then
+        return false, "!hw_jp_ui_andere_seite"
+    end
     v.wahl = i
-    if d.art == "fest" then
-        v.zustand = "uebergabe"
+    if d.art == "fest" or v.neuWahl then      -- nach neuem Aussuchen nicht die Etappen von vorn
+        v.zustand, v.neuWahl = "uebergabe", nil
         v.uebergabeMonat = HW.month()
     else
         v.zustand, v.etappe, v.weiterAb = "warten", 0, HW.month()
@@ -956,19 +987,19 @@ end
 
 -- ------------------------------------------------------------------ Etappen
 
-local function wege(farmId, v, d, et, hb)
+-- baut einen Weg aus einer Zeile, oder nil, wenn der Hof das nicht kann. umfang: Groesse der Maschine
+local function bauer(farmId, v, d, et, hb, umfang)
     local monat = HW.month()
     -- bei "eine" macht jede Seite ihren Teil, halb so gross
     local teil = et.regel == "eine" and W.teilFaktor or 1
-    local min = math.floor((et.min or 50) * teil + 0.5)
     local werName = d.wer == "nachbar" and JP.werText(farmId, v, d) or nil
-    local c = { farmId = farmId, monat = monat, min = min, teil = teil, euro = JP.SATZ.lieferJeMin * min * v.g,
-        g = v.g, f = v.g, bes = true, merk = v.merk, nr = v.nr, wer = d.wer }
 
-    local function baue(kid, seite)
+    return function(kid, seite)
         local zeile = JP.ZEILEN[kid]
         if zeile == nil or type(zeile.teile) ~= "function" then return nil end
-        c.kid = kid
+        local min = math.floor((et.min or 50) * teil * umfang + 0.5)
+        local c = { farmId = farmId, monat = monat, min = min, teil = teil, euro = JP.SATZ.lieferJeMin * min * v.g,
+            g = v.g, f = v.g, bes = true, merk = v.merk, nr = v.nr, wer = d.wer, kid = kid }
         local ok, teile = pcall(zeile.teile, hb, c)
         if not ok then
             warne("zeile:" .. kid, "Zeile " .. kid, teile)
@@ -990,44 +1021,111 @@ local function wege(farmId, v, d, et, hb)
             an = true, sofort = true, bes = true, wert = 0, revier = seite, wer = d.wer, monat = monat,
             angenommenIm = monat, teile = kopie } }
     end
+end
 
-    local function reihe(liste, seite)
-        -- erst die eigentlichen Wege, dann die "spaeteren" (Ballen und Werkstatt auf der Tierseite), dann der Notnagel
-        local vorn, spaeter, hinten = {}, {}, {}
-        for _, kid in ipairs(liste or {}) do
-            local zeile = JP.ZEILEN[kid]
-            if zeile ~= nil and zeile.notnagel then hinten[#hinten + 1] = kid
-            elseif zeile ~= nil and zeile.spaeter then spaeter[#spaeter + 1] = kid
-            else vorn[#vorn + 1] = kid end
-        end
-        vorn = mischen(vorn, "jp_weg", farmId, v.id, v.kapitel, v.nr, v.etappe, seite)
-        hinten = mischen(hinten, "jp_weg", farmId, v.id, v.kapitel, v.nr, v.etappe, seite)
-        spaeter = mischen(spaeter, "jp_weg", farmId, v.id, v.kapitel, v.nr, v.etappe, seite)
-        for _, kid in ipairs(spaeter) do vorn[#vorn + 1] = kid end
-        for _, kid in ipairs(hinten) do vorn[#vorn + 1] = kid end
-        return vorn
-    end
-
+-- vorher: die Aufgaben der letzten Etappe (keine zweimal hintereinander, solange es eine andere gibt)
+local function wege(farmId, v, d, et, hb, vorher)
+    local umfang = JP.umfang(v)
+    local baue = bauer(farmId, v, d, et, hb, umfang)
+    -- passt in der gewaehlten Groesse gar nichts, geht es in der gewohnten
+    local sonst = umfang > 1 and bauer(farmId, v, d, et, hb, 1) or nil
     local out = {}
     if et.regel == "anzahl" then
         for _, kid in ipairs(et.aus or {}) do
             if not (v.merk.getan or {})[kid] then
-                local w = baue(kid)
+                local w = baue(kid) or (sonst ~= nil and sonst(kid) or nil)
                 if w ~= nil then out[#out + 1] = w end
             end
         end
     else
         for _, seite in ipairs({ "feld", "tiere" }) do
-            for _, kid in ipairs(reihe(et[seite], seite)) do
-                local w = baue(kid, seite)
-                if w ~= nil then
-                    out[#out + 1] = w
-                    break
+            local reihe = JP.reihenfolge(et[seite], seite, farmId, v)
+            local w = nil
+            for _, b in ipairs({ baue, sonst }) do
+                local doppelt = nil
+                for _, kid in ipairs(reihe) do
+                    local neu = b(kid, seite)
+                    if neu ~= nil and vorher ~= nil and vorher[kid] then
+                        doppelt = doppelt or neu
+                    elseif neu ~= nil then
+                        w = neu
+                        break
+                    end
                 end
+                w = w or doppelt
+                if w ~= nil then break end
             end
+            if w ~= nil then out[#out + 1] = w end
         end
     end
     return out
+end
+
+local function kidsVon(liste)
+    local out = {}
+    for _, w in ipairs(liste or {}) do out[w.kid] = true end
+    return out
+end
+
+-- noch nichts daran getan?
+local function unberuehrt(w)
+    if w == nil or w.ok then return false end
+    for _, t in ipairs((w.z or {}).teile or {}) do
+        if t.art ~= "erledigt" and (t.stand or 0) > 0.001 then return false end
+    end
+    return true
+end
+
+-- gibt es fuer diese Aufgabe einen Knopf "Andere Aufgabe"?
+function JP.tauschbar(v, d, i)
+    local et = d ~= nil and v.zustand == "etappe" and d.etappen[v.etappe] or nil
+    if et == nil or et.regel == "anzahl" then return false end
+    local w = (v.wege or {})[i]
+    return w ~= nil and unberuehrt(w) and #(et[w.seite] or {}) > 1
+end
+
+-- die naechste moegliche Aufgabe aus der Liste der Etappe, reihum. kid: die Aufgabe, die der Spieler gesehen hat
+function JP.tauschen(farmId, slot, i, kid)
+    local v = JP.hof(farmId)[slot]
+    local d = JP.defVon(v)
+    if d == nil or not JP.laeuft() or not JP.brettDa() or v.zustand ~= "etappe" then
+        return false, "!hw_jp_ui_weg_nicht"
+    end
+    local br = brett()
+    if br ~= nil and br.messenHof ~= nil then pcall(br.messenHof, farmId) end      -- erst zaehlen, was bis jetzt lief
+    if v.zustand ~= "etappe" then return false, "!hw_jp_ui_weg_nicht" end
+    local et = d.etappen[v.etappe]
+    local w = i ~= nil and (v.wege or {})[i] or nil
+    if et == nil or w == nil or (kid ~= nil and kid ~= "" and w.kid ~= kid) then return false, "!hw_jp_ui_weg_nicht" end
+    if not JP.tauschbar(v, d, i) then return false, "!hw_jp_ui_tausch_zu_spaet" end
+    local liste = et[w.seite]
+    local jetzt = 0
+    for n, k in ipairs(liste) do
+        if k == w.kid then jetzt = n end
+    end
+    local hb = JP.hofbild(farmId)
+    local baue = bauer(farmId, v, d, et, hb, JP.umfang(v))
+    local sonst = JP.umfang(v) > 1 and bauer(farmId, v, d, et, hb, 1) or nil
+    local neu = nil
+    -- erst was zur Jahreszeit passt
+    for _, auch in ipairs({ false, true }) do
+        for schritt = 1, #liste do
+            local k = liste[(jetzt + schritt - 1) % #liste + 1]
+            if neu == nil and k ~= w.kid and (auch or JP.zurZeit(k)) then
+                neu = baue(k, w.seite) or (sonst ~= nil and sonst(k, w.seite) or nil)
+            end
+        end
+        if neu ~= nil then break end
+    end
+    if neu == nil then return false, "!hw_jp_ui_tausch_keine" end
+    neu.getauscht = true
+    neu.z.an = false
+    v.wege[i] = neu
+    v.zuletzt = kidsVon(v.wege)
+    JP.startWege(farmId, v)
+    dirty(farmId)
+    JP.melde(farmId)
+    return true, "!hw_jp_ui_ok_tausch"
 end
 
 -- wie viele Wege muessen geschafft sein, wie viele sind es
@@ -1072,7 +1170,8 @@ function JP.startEtappe(farmId, slot, nr)
         local i = JP.streu("jp_gem", farmId, v.id, v.kapitel, v.nr, nr) % #et.gem.orte + 1
         v.gem = { art = et.gem.art, orte = et.gem.orte, ort = et.gem.orte[i], wer = et.gem.wer, ok = false }
     end
-    v.wege = wege(farmId, v, d, et, JP.hofbild(farmId))
+    v.wege = wege(farmId, v, d, et, JP.hofbild(farmId), v.zuletzt)
+    v.zuletzt = kidsVon(v.wege)
     if #v.wege == 0 then
         HW.log("jahr", "keine passende Zeile, nur die Rechnung: Hof " .. farmId .. " " .. v.id .. " Etappe " .. nr)
     end
@@ -1119,7 +1218,8 @@ function JP.weiter(farmId, slot)
         return JP.startEtappe(farmId, slot, nr)
     end
     if d.art == "fest" and v.wahl == nil then
-        v.zustand, v.maschinen = "wahl", JP.kandidaten(farmId, v, d)
+        v.zustand = "wahl"
+        JP.fuellen(farmId, v, d)
     else
         v.zustand, v.uebergabeMonat = "uebergabe", monat
         post(farmId, "quittung", "hw_jp_ui_msg_abholen")
@@ -1446,7 +1546,7 @@ function JP.monatHof(farmId)
             end
         end
         if v ~= nil and v.zustand == "wahl" and (v.maschinen == nil or #v.maschinen == 0) and d ~= nil then
-            v.maschinen = JP.kandidaten(farmId, v, d)
+            JP.fuellen(farmId, v, d)
             dirty(farmId)
         end
     end
@@ -1542,6 +1642,8 @@ function JP.tick()
                 JP.pruefeEtappe(farmId, slot)
             elseif v ~= nil and v.zustand == "warten" then
                 JP.weiter(farmId, slot)
+            elseif v ~= nil and v.zustand == "wahl" then
+                JP.artenNachholen(farmId, slot)
             end
         end
         JP.angebotPruefen(farmId)
@@ -1656,6 +1758,8 @@ local function betriebszeiten(uids)
     return out
 end
 
+local vermisst = setmetatable({}, { __mode = "k" })     -- nur im Speicher
+
 -- nach der Uebergabe 30 Minuten mit der Maschine arbeiten: dann meldet sich die Person
 function JP.bewaehrungPruefen(farmId)
     if not JP.laeuft() then return end
@@ -1663,6 +1767,19 @@ function JP.bewaehrungPruefen(farmId)
     for _, f in ipairs(st ~= nil and st.fertig or {}) do
         if f.bewaehrt == false then
             f.stunden0 = f.stunden0 or {}
+            -- verkauft: nach 10 Pruefungen ohne die Maschine nicht weiter darauf warten
+            local da, gesucht = f.uids == nil or #f.uids == 0, {}
+            for _, uid in ipairs(f.uids or {}) do gesucht[tostring(uid)] = true end
+            local sys = g_currentMission ~= nil and g_currentMission.vehicleSystem or nil
+            for _, fz in pairs(sys ~= nil and sys.vehicles or {}) do
+                local uid = fahrzeugUid(fz)
+                if uid ~= nil and gesucht[tostring(uid)] then da = true end
+            end
+            vermisst[f] = not da and (vermisst[f] or 0) + 1 or nil
+            if (vermisst[f] or 0) >= 10 then
+                f.bewaehrt, f.ausfahrtOffen, vermisst[f] = nil, nil, nil        -- verkauft: auch die Ausfahrt findet nicht mehr statt
+                dirty(farmId)
+            end
             for uid, t in pairs(betriebszeiten(f.uids)) do
                 if f.stunden0[uid] == nil then
                     f.stunden0[uid] = t
@@ -1758,7 +1875,19 @@ function JP.abholen(farmId, slot, userId)
     if not ok or res ~= true then
         if not ok then warne("liefern", "Liefern", res) end
         if v.liefert then zurueck() end
+        -- die Mod der Maschine gibt es nicht mehr: neu aussuchen, statt fuer immer zu warten
+        local fehlt = false
+        if grund == "missing" and g_storeManager ~= nil and g_storeManager.getItemByXMLFilename ~= nil then
+            for _, datei in ipairs(m.files or {}) do
+                if g_storeManager:getItemByXMLFilename(datei) == nil then fehlt = true end
+            end
+        end
+        if fehlt then
+            v.zustand, v.wahl, v.neuWahl = "wahl", nil, true
+            JP.fuellen(farmId, v, d)
+        end
         JP.melde(farmId)
+        if fehlt then return false, "!hw_jp_ui_neu_waehlen" end
         return false, LIEFER_GRUND[grund] or "!hw_jp_ui_missing"
     end
     if gescheitert then return false, "!hw_jp_ui_missing" end
@@ -1829,6 +1958,12 @@ function JP.load(xml, key)
     for _, st in pairs(JP.s.farms) do
         for _, slot in ipairs(JP.SLOTS) do
             local v = st[slot]
+            -- alter Spielstand: ein Zaun-Ziel gilt als erledigt, der Rest der Aufgabe bleibt
+            for _, w in ipairs(v ~= nil and v.wege or {}) do
+                for _, t in ipairs((w.z or {}).teile or {}) do
+                    if t.art == "zaun" then t.art, t.stand, t.start = "erledigt", t.ziel, nil end
+                end
+            end
             -- eine halbe Lieferung entfernt Auftragsketten selbst; bezahltes Kaufgeld kommt zurueck
             if v ~= nil and v.liefert then
                 if (v.kaufBezahlt or 0) > 0 then st.erstatten = (st.erstatten or 0) + v.kaufBezahlt end

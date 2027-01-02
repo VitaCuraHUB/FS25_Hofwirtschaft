@@ -73,6 +73,48 @@ function JP.karteStimmt()
     return info ~= nil and info.mapId == JP.KARTE
 end
 
+-- Die Orte heissen so, wie ihr Gebaeude auf der Karte heisst (jede Sprache, auch wenn eine Mod es umbenennt).
+-- Die Texte hw_jp_ort_* sind nur der Ersatz, und fuer Orte ohne Gebaeude mit Namen (Schule, Bahnhof ...).
+JP.ORT_XML = { baeckerei = "bakeryUS.xml", viehhaendler = "animalTrader.xml", museum = "grainElevatorMuseum.xml",
+    bagger = "dredgingBoat.xml", spielschiff = "playgroundMakerShip.xml", spielhalle = "playgroundMakerHall.xml",
+    bauernmarkt = "farmersMarketUS.xml", saegewerk = "sawmillUS.xml", wagner = "wagonBuilder.xml",
+    depot = "warehouseLogisticUS.xml", muehle = "grainFlourMillUS.xml", spinnerei = "spinneryUS.xml",
+    fahrzeughaendler = "sellingStationVehicles.xml" }
+JP.ORT_NAH_M = 60
+
+-- traegt die Namen in die Texte der Mod ein; liefert, wie viele es waren
+function JP.ortsNamen()
+    if not JP.karteStimmt() or g_i18n == nil or type(g_i18n.texts) ~= "table" then return 0 end
+    local system, zahl = g_currentMission.placeableSystem, 0
+    for _, q in pairs(system ~= nil and system.placeables or {}) do
+        local datei = string.match(tostring(q.configFileName or ""), "([^/\\]+)$")
+        for ort, xml in pairs(JP.ORT_XML) do
+            if datei == xml and q.rootNode ~= nil then
+                pcall(function()
+                    local x, _, z = getWorldTranslation(q.rootNode)
+                    local e, name = JP.ORTE[ort], q:getName()
+                    if (x - e.x) ^ 2 + (z - e.z) ^ 2 <= JP.ORT_NAH_M ^ 2 and type(name) == "string" and name ~= "" and #name <= 60 then
+                        g_i18n.texts["hw_jp_ort_" .. ort] = name
+                        zahl = zahl + 1
+                    end
+                end)
+            end
+        end
+    end
+    return zahl
+end
+
+-- beim Spieler-PC: nach dem Start nachsehen, bis Gebaeude da sind (hoechstens eine Minute lang)
+local such = { rest = 60000, ms = 0 }
+function JP.ortsNamenTakt(dt)
+    if such.rest <= 0 or g_currentMission == nil or g_currentMission.isMissionStarted == false or g_localPlayer == nil then return end
+    such.ms = such.ms - dt
+    if such.ms > 0 then return end
+    such.ms, such.rest = 3000, such.rest - 3000
+    if JP.ortsNamen() > 0 then such.rest = 0 end
+end
+function JP.ortsNamenNeu() such.rest, such.ms = 60000, 0 end
+
 function JP.hoehe(x, z, sonst)
     local y = nil
     if getTerrainHeightAtWorldPos ~= nil and g_terrainNode ~= nil then

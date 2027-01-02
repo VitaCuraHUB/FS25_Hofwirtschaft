@@ -41,7 +41,7 @@ T.eq(dlg.hwfOk.disabled, true, "ohne Antwort ist die Hauptaktion gesperrt")
 T.eq(dlg.hwfAnswer.text, "Die Bank rechnet …", "Warten sichtbar")
 dlg:onClickOk()
 T.eq(#Stub.toServer, 1, "Klick ohne Antwort sendet nichts")
-T.ok(string.find(dlg.hwfHint.text, "Farbe und Kennzeichen übernehmen wir aus deiner Auswahl", 1, true) ~= nil, "Hinweis zu Farbe und Kennzeichen")
+T.ok(string.find(dlg.hwfHint.text, "Farbe und Kennzeichen übernehmen wir aus eurer Auswahl", 1, true) ~= nil, "Hinweis zu Farbe und Kennzeichen")
 
 local function antworte(a) a.nr = dlg.hwFrage; dlg:hwAuskunft(a) end
 antworte({ ampel = "gelb", text = { key = "hw_core_fin_d_wartet" }, anzahlung = 20000, betrag = 80000, zins = 8.5, rate = 1641, gebuehr = 500,

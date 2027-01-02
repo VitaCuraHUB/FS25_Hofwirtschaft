@@ -971,7 +971,10 @@ function G.start(ctx)
     local s = sicht(ctx)
     -- liegt das Teil hier, geht es vor; sonst nur, wenn die Person nichts Eigenes zu besprechen hat
     if ctx.suche ~= nil and not ctx.suche.ok and (ctx.suche.hier or (s == nil and angebot(ctx) == nil)) then return "ziel" end
-    if s ~= nil and s.zustand ~= "angebot" then
+    -- wartet das Vorhaben nur oder ist nichts zu bezahlen, geht ein neues Angebot derselben Person vor
+    local neu = angebot(ctx)
+    local ruhig = s ~= nil and (s.zustand == "warten" or (s.zustand == "etappe" and not offen(s) and not kannRest(s)))
+    if s ~= nil and s.zustand ~= "angebot" and not (neu ~= nil and ruhig) then
         local d = def(s)
         if d ~= nil and d.wer == ctx.wer then
             if s.zustand == "wahl" then return "auswahl" end

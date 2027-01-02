@@ -1,5 +1,5 @@
 -- FS25_Hofwirtschaft - Dorfbrett: was der Hof hat (nur Server, liest das Spiel, aendert nichts).
--- Jeder Zugriff geschuetzt: fehlt etwas, fehlt nur die Zeile dafuer. UNGETESTET im Spiel.
+-- Jeder Zugriff geschuetzt: fehlt etwas, fehlt nur die Zeile dafuer.
 
 local BR = HW.brett
 local W = BR.WERTE
@@ -30,7 +30,9 @@ function BR.placeables(farmId)
         local owner = p.getOwnerFarmId ~= nil and p:getOwnerFarmId() or p.ownerFarmId
         if owner == farmId then out[#out + 1] = p end
     end
-    table.sort(out, function(a, b) return tostring(BR.uid(a)) < tostring(BR.uid(b)) end)
+    local ids = {}          -- die Kennung einmal je Gebaeude holen, nicht bei jedem Vergleich
+    for _, p in ipairs(out) do ids[p] = tostring(BR.uid(p)) end
+    table.sort(out, function(a, b) return ids[a] < ids[b] end)
     return out
 end
 
@@ -95,12 +97,29 @@ local function verbrauch(p)
     return (spec.litersPerHour or 0) * 24 * tage * adj
 end
 
+-- false = keins der Tiere hier bekommt Nachwuchs (z. B. Pferde). nil = doch, oder das Spiel sagt es nicht
+local function zucht(p)
+    local sys = g_currentMission.animalSystem
+    if sys == nil or sys.getSubTypeByIndex == nil then return nil end
+    local nie = false
+    for _, c in ipairs(p.spec_husbandryAnimals.clusterSystem:getClusters()) do
+        if (c.numAnimals or 0) > 0 then
+            local sub = c.subTypeIndex ~= nil and sys:getSubTypeByIndex(c.subTypeIndex) or nil
+            if sub == nil or sub.supportsReproduction ~= false then return nil end
+            nie = true
+        end
+    end
+    if nie then return false end
+    return nil
+end
+
 function BR.stall(p)
     if p.spec_husbandryAnimals == nil or p.getNumOfAnimals == nil then return nil end
     local s = { id = BR.uid(p), obj = p, tiere = p:getNumOfAnimals() or 0, frei = 0, gesund = 100, verbrauch = 0 }
     s.frei = math.max(0, (p.getMaxNumOfAnimals ~= nil and p:getMaxNumOfAnimals() or s.tiere) - s.tiere)
     s.gesund = lies("gesundheit", gesundheit, p) or 100
     s.verbrauch = lies("verbrauch", verbrauch, p) or 0
+    s.zucht = lies("zucht", zucht, p)
     return s
 end
 
@@ -142,6 +161,45 @@ local function bestand(farmId, places)
         end
     end
     return t
+end
+
+local function laedt(v, index)
+    for i in pairs(v.spec_fillUnit.fillUnits or {}) do
+        if v:getFillUnitSupportsFillType(i, index) then return true end
+    end
+    return false
+end
+
+-- gibt es die Ware als Palette? (Eintrag des Spiels; ohne Angabe: nein)
+local function alsPalette(index)
+    local ok, datei = pcall(function() return g_fillTypeManager:getFillTypeByIndex(index).palletFilename end)
+    return ok and datei ~= nil
+end
+
+-- Kann der Hof die Ware fahren? Mit einem Fuellraum, der sie fasst, oder als Palette auf einer Ladeflaeche.
+-- Im Zweifel (das Spiel laesst sich nicht fragen) ja.
+function BR.ladbar(hb, ware)
+    local index = g_fillTypeManager ~= nil and g_fillTypeManager:getFillTypeIndexByName(ware) or nil
+    if index == nil then return true end
+    local zweifel, flaeche = false, false
+    for _, f in ipairs(hb.fahrzeuge or {}) do
+        local v = f.obj
+        if v == nil then
+            zweifel = true
+        else
+            if v.spec_tensionBelts ~= nil or v.spec_dynamicMountAttacher ~= nil then flaeche = true end
+            if v.spec_fillUnit ~= nil then
+                if v.getFillUnitSupportsFillType == nil then
+                    zweifel = true
+                else
+                    local ok, ja = pcall(laedt, v, index)
+                    if not ok then zweifel = true elseif ja then return true end
+                end
+            end
+        end
+    end
+    if flaeche and ((hb.paletten or {})[ware] == true or alsPalette(index)) then return true end
+    return zweifel
 end
 
 -- Erzeugnisse der Staelle und Bienen
@@ -341,7 +399,7 @@ function BR.hofbild(farmId, erz, gemacht)
     local places = lies("gebaeude", BR.placeables, farmId) or {}
     local hb = { felder = 0, staelle = {}, betriebe = lies("betriebe", BR.betriebe, farmId) or {}, fahrzeuge = {},
         bestand = lies("bestand", bestand, farmId, places) or {}, erzeugbar = {}, erzeugt = {}, gemacht = {},
-        zuwachs = {}, verbrauch = {} }
+        zuwachs = {}, verbrauch = {}, paletten = {} }
     for _, p in ipairs(places) do
         local s = lies("stall", BR.stall, p)
         if s ~= nil then hb.staelle[#hb.staelle + 1] = s end
@@ -360,7 +418,14 @@ function BR.hofbild(farmId, erz, gemacht)
     end
     for _, v in ipairs(fahrzeugListe(farmId)) do
         local f = lies("fahrzeug", fahrzeug, v)
-        if f ~= nil and not HW.vehicles.istPalette(v) then hb.fahrzeuge[#hb.fahrzeuge + 1] = f end
+        if f ~= nil and not HW.vehicles.istPalette(v) then
+            hb.fahrzeuge[#hb.fahrzeuge + 1] = f
+        elseif v.spec_fillUnit ~= nil then
+            for _, u in pairs(v.spec_fillUnit.fillUnits or {}) do
+                local ware = (u.fillLevel or 0) > 0 and BR.warenName(u.fillType) or nil
+                if ware ~= nil then hb.paletten[ware] = true end
+            end
+        end
     end
     for ware in pairs(hb.erzeugbar) do hb.erzeugt[ware] = true end
     for ware in pairs(erz or {}) do hb.erzeugt[ware] = true end

@@ -5,11 +5,11 @@
         <text name="hw_jk_warten2" text="Two people are waiting for you"/>
         <text name="hw_jk_warten_viele" text="%s people are waiting for you"/>
         <text name="hw_jk_leute" text="%s people"/>
-        <text name="hw_jk_warten_wo" text="Drive over and talk. You can also accept in the contract book, Offers, Special."/>
-        <text name="hw_jk_warten_buch" text="You can accept in the contract book, Offers, Special."/>
+        <text name="hw_jk_warten_wo" text="Drive over and talk. You can also accept in the menu: Contracts, Offers, Special."/>
+        <text name="hw_jk_warten_buch" text="You can accept in the menu: Contracts, Offers, Special."/>
         <text name="hw_jk_sprechen1" text="%s would like a word with you."/>
         <text name="hw_jk_sprechen2" text="%s and %s would like a word with you."/>
-        <text name="hw_jk_bei_werkstatt" text="Henning at the wheelwright’s"/>
+        <text name="hw_jk_bei_werkstatt" text="Henning at the wagon works"/>
         <text name="hw_jk_bei_zuchtwartin" text="Dr. Sommer at the livestock dealer"/>
         <text name="hw_jk_bei_gemeinde" text="Grandpa Hinrichs at the museum"/>
         <text name="hw_jk_bei_brandt" text="Mrs Brandt at the depot"/>
@@ -65,5 +65,6 @@
         <text name="hw_jk_besprechen_nachbar_ohne" text="Best talk it over with your neighbour."/>
         <text name="hw_jk_warten1_foerster" text="The forester is waiting for you"/>
         <text name="hw_jk_warten1_zwillinge" text="The playground builder is waiting for you"/>
+        <text name="hw_jk_frei_waehlen" text="You choose the kind and size of the machine yourselves."/>
     </texts>
 </l10n>

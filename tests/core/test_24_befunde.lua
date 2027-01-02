@@ -153,9 +153,9 @@ local function frage(kontostand, preis, mitMod)
     return Stub.dialog ~= nil and Stub.dialog.text or "keine Frage"
 end
 local t = frage(10000, 25000)
-T.ok(string.find(t, "Danach ist dein Konto 15000 EUR im Minus", 1, true) ~= nil, "Minus danach: " .. t)
+T.ok(string.find(t, "Danach ist euer Konto 15000 EUR im Minus", 1, true) ~= nil, "Minus danach: " .. t)
 t = frage(-2000, 5000)
-T.ok(string.find(t, "Danach ist dein Konto 7000 EUR im Minus", 1, true) ~= nil, "schon im Minus: gesamtes Minus: " .. t)
+T.ok(string.find(t, "Danach ist euer Konto 7000 EUR im Minus", 1, true) ~= nil, "schon im Minus: gesamtes Minus: " .. t)
 t = frage(10000, 20000, true)
 T.ok(string.find(t, "500 EUR Liefergebühr", 1, true) ~= nil and string.find(t, "Konto 10500 EUR im Minus", 1, true) ~= nil, "mit Liefergebuehr: " .. t)
 FS25_storeDeliveries = nil

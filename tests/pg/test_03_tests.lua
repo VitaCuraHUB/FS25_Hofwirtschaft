@@ -49,7 +49,7 @@ T.eq(offer.props.titel, "FENDT Kleiner", "Titel")
 T.ok(tonumber(offer.props.monate) >= 1 and tonumber(offer.props.monate) <= 2, "Dauer nach Stufe: " .. offer.props.monate)
 local beschr = offer:getDescription()
 T.ok(string.find(beschr, "Kleiner", 1, true) ~= nil and string.find(beschr, "Auflage: keine", 1, true) ~= nil, "Beschreibung nennt Maschine und Auflage")
-T.ok(string.find(beschr, "Kaufst du nicht", 1, true) ~= nil, "Beschreibung nennt die Folge: " .. beschr)
+T.ok(string.find(beschr, "Kauft ihr nicht", 1, true) ~= nil, "Beschreibung nennt die Folge: " .. beschr)
 
 local sch = Stub.pgAnnehmen(offer, 1)
 T.eq(#Stub.pgAktive(1), 1, "Programm laeuft"); T.eq(#sch.vehicles, 1, "Leihmaschine steht auf dem Hof")

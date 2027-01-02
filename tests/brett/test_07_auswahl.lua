@@ -80,7 +80,7 @@ T.ok(teile("T10", welt{ geraete = alles, felder = acker }) == nil and teile("T10
 T.ok(teile("T11", welt{ geraete = alles, felder = wiese }, { monat = 19 }) == nil, "T11 nur nach frueher Mahd")
 T.ok(teile("T11", welt{ geraete = alles, felder = wiese }, { monat = 19, gemaeht = { ["4"] = 17 } }) ~= nil, "T11 nach Mahd im Mai")
 local stall = { { id = "s", tiere = 10, frei = 0, gesund = 100, verbrauch = 500, frisst = {} } }
-T.ok(teile("T12", welt{ staelle = stall }) == nil and teile("T12", welt{ staelle = stall, zaun = true }) ~= nil, "T12 nur mit Zaun")
+T.ok(teile("T12", welt{ staelle = stall, zaun = true }) == nil, "T12 (Zaun) wird nicht mehr ausgehaengt")
 T.ok(teile("T13", welt{ geraete = alles, felder = wiese, reichweite = 9, futter = 1000 }) == nil, "T13 nicht bei vollem Lager")
 T.eq(teile("T13", welt{ geraete = alles, felder = wiese, reichweite = 3, futter = 1000 })[1].ziel, 2000, "T13: zwei Monatsbedarfe")
 T.ok(teile("Z10", welt{ geraete = { saat = true }, felder = acker }) == nil, "Z10 braucht beide Geraete")
@@ -94,7 +94,7 @@ T.eq(teile("Z12", welt{ bestand = { BOARDS = 9000 }, erzeugt = { BOARDS = true }
 -- besondere: Aufwand waechst mit den ausgewuerfelten Minuten
 T.eq(teile("BF4", welt{}, { min = 30 })[1].ziel, 24, "BF4 klein")
 T.eq(teile("BF4", welt{}, { min = 60 })[1].ziel, 48, "BF4 gross")
-T.eq(teile("BT4", welt{ staelle = stall, zaun = true }, { min = 45 })[1].ziel, 90, "BT4")
+T.ok(teile("BT4", welt{ staelle = stall, zaun = true }, { min = 45 }) == nil, "BT4 (Zaun) auch nicht")
 T.eq(teile("BZ4", welt{ baeume = 9 }, { min = 40 })[2].ziel, 8, "BZ4: doppelt so viele pflanzen")
 T.ok(teile("BF5", welt{ geraete = alles, felder = acker }, { min = 24 })[2].arbeit == "walze", "BF5")
 local bz3 = teile("BZ3", welt{ bestand = { BOARDS = 20000, WOOL = 9000 }, erzeugt = { BOARDS = true, WOOL = true } })

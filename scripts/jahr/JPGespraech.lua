@@ -344,6 +344,17 @@ local function erzeuge()
         return false
     end
 
+    -- kein Knopf traegt MENU_BACK, darum kaeme Esc sonst nie an
+    function cls:inputEvent(action, value, eventUsed)
+        local eltern = cls.superClass ~= nil and cls:superClass() or MessageDialog
+        if eltern.inputEvent ~= nil then eventUsed = eltern.inputEvent(self, action, value, eventUsed) end
+        if not eventUsed and InputAction ~= nil and action == InputAction.MENU_BACK then
+            self:onClickBack()
+            eventUsed = true
+        end
+        return eventUsed
+    end
+
     for fach = 1, G.ZAHL do
         cls["onClickJpg" .. fach] = function(self)
             local st = G.st

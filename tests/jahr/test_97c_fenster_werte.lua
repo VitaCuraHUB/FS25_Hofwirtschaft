@@ -17,7 +17,7 @@ local data = { reihe = { id = "scheune", kapitel = 1, zustand = "wahl", art = "g
     anteil = 36000, raten = 5, kandidaten = { { name = "Anhaenger", datei = "a.xml", neu = 188000, alt = 84, std = 0 } } } }
 local b = C.bild(data, { art = "wahl", slot = "reihe" }, { darf = true, konto = 0 })
 T.eq(b.text.k1_1W1, "188000 \226\130\172", "Neupreis: Zeichen hinter der Zahl")
-T.ok(string.find(b.text.fFuss, "36000 \226\130\172", 1, true) ~= nil, "Anteil: " .. b.text.fFuss)
+T.ok(string.find(b.text.wFuss, "36000 \226\130\172", 1, true) ~= nil, "Anteil: " .. b.text.wFuss)
 for i = 1, 4 do
     local w = b.text["k1_1W" .. i]
     T.ok(w ~= "-" and w ~= "0", "kein Platzhalter in Zeile " .. i)

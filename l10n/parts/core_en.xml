@@ -287,7 +287,7 @@
         <text name="hw_core_e_stand_tun_text" text="At the top is what still expires this month, below it what else there is to do and what will be charged next. One game day is one month. When you sleep, the next one begins, for everyone on the server."/>
         <text name="hw_core_tun_block" text="You can also"/>
         <text name="hw_core_tun_mehr" text="and %d more: Farm, Today"/>
-        <text name="hw_core_btn_auftragsbuch" text="Open contract book"/>
+        <text name="hw_core_btn_auftragsbuch" text="Open contracts"/>
         <text name="hw_core_btn_unserhof" text="Open Our Farm"/>
         <text name="hw_core_heute_was" text="What"/>
         <text name="hw_core_heute_bis" text="Until"/>

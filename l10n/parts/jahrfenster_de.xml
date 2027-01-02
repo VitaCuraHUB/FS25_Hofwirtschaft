@@ -6,9 +6,9 @@
         <text name="hw_jf_art_beide" text="Für beide"/>
         <text name="hw_jf_art_gemeinsam" text="Gemeinsam"/>
         <text name="hw_jf_zu" text="Schließen"/>
-        <text name="hw_jf_sub_person" text="%s macht eine davon wieder flott. Sucht euch eine aus."/>
+        <text name="hw_jf_sub_person" text="Sucht euch eine aus. %s hat je Art drei für euch."/>
         <text name="hw_jf_sub_eine" text="%s macht diese hier wieder flott."/>
-        <text name="hw_jf_sub_frei" text="Welche soll es werden? Sucht euch eine aus."/>
+        <text name="hw_jf_sub_frei" text="Sucht euch eine aus. Je Art stehen drei da."/>
         <text name="hw_jf_sub_eine_frei" text="Diese hier könnt ihr haben."/>
         <text name="hw_jf_neupreis" text="Neupreis"/>
         <text name="hw_jf_euer_preis" text="Euer Preis"/>
@@ -58,7 +58,9 @@
         <text name="hw_jf_rest_teil" text="erst wenn ein Teil fertig ist"/>
         <text name="hw_jf_regeln_knopf" text="Regeln lesen"/>
         <text name="hw_jf_regeln" text="Rechnung bezahlen und die Aufgabe schaffen, dann geht es weiter. Es gibt keine Frist, nichts verfällt."/>
-        <text name="hw_jf_regeln_rest" text="Rechnung und beide Teile: weiter am nächsten Monatswechsel. Ein Teil und „Mach du den Rest“: einen Monat später. Keine Frist."/>
+        <text name="hw_jf_regeln_rest" text="Rechnung bezahlt und beide Aufgaben geschafft: Nächsten Monat geht es weiter. Mit einer Aufgabe und „Mach du den Rest“ dauert es einen Monat länger. Nichts verfällt."/>
+        <text name="hw_jf_regeln_rest_eine" text="Rechnung bezahlt und eine der Aufgaben geschafft: Nächsten Monat geht es weiter. Nichts verfällt."/>
+        <text name="hw_jf_regeln_rest_anzahl" text="Rechnung bezahlt und genug Aufgaben geschafft: Nächsten Monat geht es weiter. Wie viele nötig sind, steht oben. Nichts verfällt."/>
         <text name="hw_jf_ende" text="Vorhaben beenden"/>
         <text name="hw_jf_ende_sicher" text="Wirklich beenden?"/>
         <text name="hw_jf_ende_geld" text="Noch einmal drücken beendet das Vorhaben. Ihr bekommt %s von %s zurück."/>
@@ -66,5 +68,44 @@
         <text name="hw_jf_ansehen" text="Ansehen"/>
         <text name="hw_jf_heute_wahl" text="Maschine aussuchen"/>
         <text name="hw_jf_heute_wahl_lang" text="Die Auswahl steht bereit. Seht sie euch zusammen an."/>
-    </texts>
+                <text name="hw_jf_kaufen" text="Kaufen: %s" />
+        <text name="hw_jf_kaufen_sicher" text="Ja, für %s" />
+        <text name="hw_jf_regeln_frist" text="Schafft bis zum genannten Monat mindestens eine Aufgabe, dann wird die Maschine billiger. Sonst geht es ohne diesen Nachlass weiter." />
+        <text name="hw_jf_g_klein" text="Klein"/>
+        <text name="hw_jf_g_mittel" text="Mittel"/>
+        <text name="hw_jf_g_gross" text="Groß"/>
+        <text name="hw_jf_info" text="Euer Anteil %s in %s Rechnungen · %s"/>
+        <text name="hw_jf_rueck_fertig" text="Geschafft: %s."/>
+        <text name="hw_jf_rueck_rest_feld" text="Noch offen beim Feld: %s."/>
+        <text name="hw_jf_rueck_rest_tiere" text="Noch offen bei den Tieren: %s."/>
+        <text name="hw_jf_rueck_rest_beide" text="Noch offen: %s."/>
+        <text name="hw_jf_rueck_oder" text="Oder: Mehr, „Mach du den Rest“."/>
+        <text name="hw_jf_neu_beide" text="%s + %s"/>
+        <text name="hw_jf_aufwand_klein" text="Klein: weniger Arbeit je Etappe"/>
+        <text name="hw_jf_aufwand_gross" text="Groß: mehr Arbeit je Etappe"/>
+        <text name="hw_jf_rueck_rest_zahl" text="Es fehlen noch %s Aufgaben."/>
+        <text name="hw_jf_rueck_rest_eine" text="Es fehlt noch eine Aufgabe."/>
+        <text name="hw_jf_rueck_rechnung" text="Offen ist noch die Rechnung: %s."/>
+        <text name="hw_jf_etwa" text="Neupreis etwa %s"/>
+        <text name="hw_jf_etwa_zwei" text="Zwei Maschinen, dafür beide kleiner"/>
+        <text name="hw_jf_info_eine" text="Euer Anteil %s in %s Rechnung · %s"/>
+        <text name="hw_jf_info_kauf" text="Bezahlt wird beim Abholen · %s"/>
+        <text name="hw_jf_info_fest" text="Kostet kein Geld · %s"/>
+        <text name="hw_jf_m_schlepper" text="Schlepper"/>
+        <text name="hw_jf_m_boden" text="Boden"/>
+        <text name="hw_jf_m_saat" text="Saat"/>
+        <text name="hw_jf_m_ernte" text="Ernte"/>
+        <text name="hw_jf_m_gruenland" text="Futter"/>
+        <text name="hw_jf_m_transport" text="Transport"/>
+        <text name="hw_jf_m_hof" text="Lader"/>
+        <text name="hw_jf_m_forst" text="Forst"/>
+        <text name="hw_jf_m_gespann" text="Gespann"/>
+        <text name="hw_jf_andere" text="Nächste"/>
+        <text name="hw_jf_zurueck" text="Vorige"/>
+        <text name="hw_jf_seite" text="Seite %s von %s"/>
+        <text name="hw_jf_fuss_verkauf" text="Verkauft ihr sie in den ersten 2 Jahren, bekommt ihr höchstens euren Anteil zurück."/>
+        <text name="hw_jf_tausch" text="Andere Aufgabe"/>
+        <text name="hw_jf_so" text="So geht's"/>
+        <text name="hw_jf_so_zurueck" text="Zurück"/>
+</texts>
 </l10n>

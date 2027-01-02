@@ -54,7 +54,12 @@ function B.personen(data)
         local s = data[slot]
         if s ~= nil and s.zustand ~= "angebot" then
             local d = JP.def(s.id, s.kapitel or 1)
-            if d ~= nil and d.wer ~= nil then out[d.wer] = { wer = d.wer, slot = slot, s = s, name = nachbarName(s) } end
+            local alt = d ~= nil and d.wer ~= nil and out[d.wer] or nil
+            local function rang(x) return (x.zustand == "wahl" or x.zustand == "uebergabe") and 3 or x.zustand == "etappe" and 2 or 1 end
+            -- hat dieselbe Person zwei Vorhaben, geht das vor, bei dem etwas zu tun ist (Gleichstand: das erste)
+            if d ~= nil and d.wer ~= nil and (alt == nil or alt.s == nil or rang(s) > rang(alt.s)) then
+                out[d.wer] = { wer = d.wer, slot = slot, s = s, name = nachbarName(s) }
+            end
         end
     end
     -- die Suche: Figuren an den Orten, an denen das Teil liegen koennte
@@ -216,6 +221,8 @@ S.quellen[#S.quellen + 1] = function(data, soll)
         local x, y, z, ry = JP.standplatz(wer, p.name)
         if x ~= nil then
             local o = { key = "platz:" .. wer, ry = ry or 0, radius = B.NAH, tastentext = B.knopf(p), run = reden, daten = p }
+            -- fuer das Kartensymbol zaehlt jede Person, auch die mit Schild oder weit weg
+            B.leute[#B.leute + 1] = { wer = wer, name = B.kurz(p), x = x, y = y, z = z, ry = ry or 0 }
             if F ~= nil and F.kann(wer) then
                 -- die Person selbst steht da, die Stelle hat kein Modell
                 o.x, o.y, o.z = x, y, z
@@ -232,12 +239,13 @@ S.quellen[#S.quellen + 1] = function(data, soll)
 end
 
 -- nach jedem Abgleich der Stellen: die Figuren nachziehen (auch leer, dann gehen sie wieder)
-B.figuren = {}
+B.figuren, B.leute = {}, {}
 local syncBasis = S.sync
 S.sync = function()
-    B.figuren = {}
+    B.figuren, B.leute = {}, {}
     syncBasis()
     if JP.figuren ~= nil then JP.figuren.soll(B.figuren) end
+    if JP.marke ~= nil and JP.marke.leute ~= nil then JP.marke.leute(B.leute) end
 end
 
 -- Server: was die Gespraeche zusaetzlich wissen muessen, geht mit der Sicht zum Spieler-PC:

@@ -225,7 +225,7 @@ end
 local function fehltText(d)
     local out = {}
     for _, f in ipairs(d.fehlt or {}) do
-        out[#out + 1] = T("hw_brett_dorf_teil", HW.menu.cell("fillType_" .. tostring(f.ware)), zahl(f.l))
+        out[#out + 1] = T("hw_brett_dorf_teil", HW.menu.cell("fillType_" .. tostring(f.ware)), HW.menu.tausender(f.l))
     end
     if #out == 0 then return T("hw_brett_dorf_nichts") end
     return table.concat(out, ", ")

@@ -5,8 +5,8 @@
         <text name="hw_jp_ui_fin" text="Jahresprogramm: Rechnung"/>
         <text name="hw_jp_ui_fin_zurueck" text="Jahresprogramm: Rückgabe"/>
         <text name="hw_jp_ui_besonderes" text="Jahresprogramm"/>
-        <text name="hw_jp_ui_msg_angebot" text="Neues Vorhaben für euren Hof: Auftragsbuch, Angebote, Besonderes."/>
-        <text name="hw_jp_ui_msg_abholen" text="Es ist geschafft. Holt die Maschine im Auftragsbuch unter Angebote, Besonderes ab. Sie kommt dann zum Fahrzeughändler."/>
+        <text name="hw_jp_ui_msg_angebot" text="Neues Vorhaben für euren Hof: Aufträge, Angebote, Besonderes."/>
+        <text name="hw_jp_ui_msg_abholen" text="Es ist geschafft. Holt die Maschine unter Aufträge, Angebote, Besonderes ab. Sie kommt dann zum Fahrzeughändler."/>
         <text name="hw_jp_ui_msg_etappe" text="%s: Etappe geschafft (%s)."/>
         <text name="hw_jp_ui_von_person" text="Von: %s"/>
         <text name="hw_jp_ui_frage_schild" text="Das Hofschild dorthin stellen, wo ihr gerade steht?"/>
@@ -15,7 +15,7 @@
         <text name="hw_jp_ui_msg_rabatt" text="Eure nächste Rechnung wird ein Viertel kleiner."/>
         <text name="hw_jp_ui_msg_vorbei" text="Die Jahreszeit dafür ist vorbei. Es geht ohne Nachlass weiter."/>
         <text name="hw_jp_ui_msg_uebergeben" text="%s"/>
-        <text name="hw_jp_ui_msg_liefern_nicht" text="Die Maschine kam nicht an, euer Kaufgeld ist zurück. Holt sie noch einmal ab: Auftragsbuch, Angebote, Besonderes."/>
+        <text name="hw_jp_ui_msg_liefern_nicht" text="Die Maschine kam nicht an, euer Kaufgeld ist zurück. Holt sie noch einmal ab: Aufträge, Angebote, Besonderes."/>
         <text name="hw_jp_ui_msg_erstattet" text="Eine Lieferung kam nicht an. Der Kaufpreis ist wieder auf eurem Konto."/>
         <text name="hw_jp_ui_weg_nicht" text="Das ist nicht mehr aktuell. Schließt das Menü kurz und schaut noch einmal."/>
         <text name="hw_jp_ui_keine" text="Gerade ist keine passende Maschine zu haben. Schaut nächsten Monat wieder."/>
@@ -100,8 +100,15 @@
         <text name="hw_jp_ui_frage_offen" text="Was meint ihr?"/>
         <text name="hw_jp_ui_btn_antwort" text="Antworten"/>
         <text name="hw_jp_ui_frage_antwort" text="„%s“ als Antwort geben?"/>
-        <text name="hw_jp_ui_frage_dort" text="Antworten könnt ihr im Auftragsbuch unter Angebote, Besonderes."/>
+        <text name="hw_jp_ui_frage_dort" text="Antworten könnt ihr unter Aufträge, Angebote, Besonderes."/>
         <text name="hw_jp_ui_ok_antwort" text="Danke. Das ist notiert."/>
         <text name="hw_jp_ui_antwort_leer" text="Da stand noch nichts. Schreibt ein Wort hinein und speichert."/>
-    </texts>
+            <text name="hw_jp_ui_neu_waehlen" text="Diese Maschine gibt es nicht mehr. Sucht unter Aufträge neu aus." />
+        <text name="hw_jp_ui_andere_seite" text="Inzwischen steht dort eine andere Maschine. Bitte noch einmal aussuchen."/>
+        <text name="hw_jp_ui_keine_groesse" text="In dieser Größe gibt es gerade nichts Passendes."/>
+        <text name="hw_jp_ui_tausch_zu_spaet" text="An der Aufgabe habt ihr schon etwas getan, sie bleibt."/>
+        <text name="hw_jp_ui_tausch_keine" text="Gerade passt keine andere Aufgabe."/>
+        <text name="hw_jp_ui_ok_tausch" text="Neue Aufgabe."/>
+        <text name="hw_jp_ui_mehr_ansehen" text="Alle Aufgaben stehen unter Ansehen."/>
+</texts>
 </l10n>

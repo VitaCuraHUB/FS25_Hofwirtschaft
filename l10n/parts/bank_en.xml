@@ -240,7 +240,8 @@
         <text name="hw_bank_post_zeile" text="%s"/>
         <text name="hw_bank_post_leer" text="No mail yet."/>
         <text name="hw_bank_post_monat" text="Collected: %d instalments, %s in total."/>
-        <text name="hw_bank_post_monat_geplatzt" text="We could not collect everything: %s payments are now in arrears. We collected %s instalments, %s in total."/>
+        <text name="hw_bank_post_monat_1" text="Collected: 1 instalment of %s."/>
+        <text name="hw_bank_post_monat_geplatzt" text="We could not collect everything. Payments now in arrears: %s. Instalments collected: %s, %s in total."/>
         <text name="hw_bank_post_note_auf" text="We now rate you better: %s (before %s).%s%s"/>
         <text name="hw_bank_post_note_auf_kurz" text="Rating up: %s"/>
         <text name="hw_bank_post_note_ab" text="We now rate you worse: %s (before %s).%s%s"/>
@@ -270,7 +271,7 @@
         <text name="hw_bank_sb_schwach" text="You have the most room to improve in: %s."/>
         <text name="hw_bank_sb_p_eintraege" text="an entry in the file"/>
         <text name="hw_bank_sb_p_serie" text="punctual instalments over a longer time"/>
-        <text name="hw_bank_sb_p_beendet" text="financings brought to a proper end"/>
+        <text name="hw_bank_sb_p_beendet" text="more finance agreements paid off cleanly"/>
         <text name="hw_bank_sb_p_alter" text="length of the customer relationship"/>
         <text name="hw_bank_sb_p_umsatz" text="revenue development"/>
         <text name="hw_bank_sb_p_konto" text="account management"/>
@@ -320,6 +321,7 @@
         <text name="hw_bank_row_einkaufen" text="Available for shopping"/>
         <text name="hw_bank_row_einzug" text="Last collected instalments"/>
         <text name="hw_bank_w_einzug" text="%s instalments, %s in total"/>
+        <text name="hw_bank_w_einzug_1" text="1 instalment, %s"/>
         <text name="hw_bank_text_dispo" text="With an overdraft you can shop even when the account is empty. The next instalments and a small reserve stay free. Buildings, land, animals and transfers are not covered. You pay interest only on the minus."/>
         <text name="hw_bank_k_festgeld" text="Your term deposits"/>
         <text name="hw_bank_row_festgeld_keins" text="You have no term deposit."/>

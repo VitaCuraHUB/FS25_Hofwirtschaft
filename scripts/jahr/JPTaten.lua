@@ -26,7 +26,8 @@
 -- data.wartet = { id, kapitel, ab } fuer das liegengebliebene Startangebot.
 --
 -- Aktionen (HW.net.sendAction("jahr", name, args), Argumente als Liste):
---   gAnnehmen{slot,id,kapitel}  gWaehlen{slot,i}  gAbholen{slot}  gRest{slot}  gGriff{slot}  gFund{slot,ort}
+--   gAnnehmen{slot,id,kapitel}  gWaehlen{slot,i,kennung}  gAuswahl{slot,groesse,art,seite}  gTausch{slot,i,kid}
+--   gAbholen{slot}  gRest{slot}  gGriff{slot}  gFund{slot,ort}
 --   gMoment{slot,art,zuZweit}   gPruefung{slot}   gLack{slot,wahl}  gAusfahrt{index}
 
 local JP = HW.jahr
@@ -167,14 +168,34 @@ TATEN.gAnnehmen = function(farmId, args, connection)
     return JP.annehmen(farmId, args[1], args[2], tonumber(args[3]))
 end
 
+-- abgelehnt: dem Hof sagen, warum (das Fenster sieht sonst nur, dass nichts passiert)
+local function sagen(farmId, ok, text)
+    local key = not ok and type(text) == "string" and string.match(text, "^!([^|]+)") or nil
+    if key then JP.post(farmId, "quittung", key) end
+    return ok
+end
+
 TATEN.gWaehlen = function(farmId, args, connection)
     if not PLAETZE[args[1]] or not darf(farmId, connection) then return false end
-    return JP.waehlen(farmId, args[1], tonumber(args[2]))
+    return sagen(farmId, JP.waehlen(farmId, args[1], tonumber(args[2]), args[3]))
+end
+
+TATEN.gAuswahl = function(farmId, args, connection)
+    if not PLAETZE[args[1]] or not darf(farmId, connection) then return false end
+    return sagen(farmId, JP.auswaehlen(farmId, args[1], args[2], args[3], args[4]))
+end
+
+TATEN.gTausch = function(farmId, args, connection)
+    if not PLAETZE[args[1]] or not darf(farmId, connection) then return false end
+    return sagen(farmId, JP.tauschen(farmId, args[1], tonumber(args[2]), args[3]))
 end
 
 TATEN.gAbholen = function(farmId, args, connection)
     if not PLAETZE[args[1]] or not darf(farmId, connection) then return false end
-    return JP.abholen(farmId, args[1], userIdVon(connection))
+    local ok, text = JP.abholen(farmId, args[1], userIdVon(connection))
+    local key = not ok and type(text) == "string" and string.match(text, "^!([^|]+)") or nil
+    if key then JP.post(farmId, "quittung", key) end
+    return ok
 end
 
 TATEN.gRest = function(farmId, args, connection)

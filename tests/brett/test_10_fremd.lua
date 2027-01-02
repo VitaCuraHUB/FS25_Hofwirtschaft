@@ -250,7 +250,10 @@ ruhig("Flaeche")
 
 -- ------------------------------------------------------------------ Baeume: Dorf zuerst, voller Dorfteil sperrt nicht
 setup()
-g_currentMission.removeKnownSplitShape = function(self, x) FSBaseMission.removeKnownSplitShape(self, x) end
+g_currentMission.removeKnownSplitShape = function(self, x)
+    FSBaseMission.removeKnownSplitShape(self, x)
+    HW.brett.update(600)
+end
 d = dorfZettel({ { art = "faellen", ziel = 1 }, { art = "pflanz", ziel = 5 } }, "BZ4")
 z = los({ { art = "faellen", ziel = 2 }, { art = "pflanz", ziel = 2 } })
 local b1, b2, b3 = Stub.baum(1500, 500), Stub.baum(1510, 500), Stub.baum(1520, 500)
@@ -463,7 +466,7 @@ T.ok(teil.art == "ort" and teil.was == "ballen" and teil.ziel == 6 and teil.x ==
 -- ------------------------------------------------------------------ Texte
 setup{ dedicated = false }
 local function text(t) return BR.standText({ teile = { t } }) end
-T.ok(string.find(text({ art = "flaeche", arbeit = "*", ziel = 3 }), "bearbeitet", 1, true), "Flaeche *: " .. text({ art = "flaeche", arbeit = "*", ziel = 3 }))
+T.ok(string.find(text({ art = "flaeche", arbeit = "*", ziel = 3 }), "Feldarbeit", 1, true), "Flaeche *: " .. text({ art = "flaeche", arbeit = "*", ziel = 3 }))
 for _, t in ipairs({ { art = "ort", was = "ballen", ziel = 6, sname = "Markt A" }, { art = "ort", was = "stamm", ziel = 3, sname = "Markt A" } }) do
     local x = text(t)
     T.ok(string.find(x, "0 von " .. t.ziel, 1, true) and not string.find(x, "hw_", 1, true), "Stand: " .. x)

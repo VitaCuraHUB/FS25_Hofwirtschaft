@@ -21,6 +21,20 @@ setup()
 HW.net.sendNotice(1, "hinweis", "hw_core_seit_besuch", { 2 })
 T.eq(#HW.net.notices, 1, "ohne Wirt wie bisher")
 
+-- ------------------------------------------------------------------ alte Meldung, deren Text es nicht mehr gibt
+setup()
+HW.postNote(1, "hw_amt_fenster_zu", { 3 }, "achtung", nil, nil, "post")
+HW.postNote(1, "hw_core_seit_besuch1", { 1 }, "info", nil, nil, "post")
+do
+    local liste, neu = HW.heute.postListe(1)
+    local roh, da = 0, 0
+    for _, z in ipairs(liste) do
+        if string.find(z[2], "hw_", 1, true) then roh = roh + 1 else da = da + 1 end
+    end
+    T.eq(roh, 0, "kein roher Schluessel in der Post")
+    T.ok(da >= 1 and neu == 1, "die andere Meldung bleibt, und nur sie zaehlt als neu: " .. da .. "/" .. neu)
+end
+
 -- ------------------------------------------------------------------ Post nur im Normalbetrieb
 for _, zustand in ipairs({ "schutz", "abgebaut" }) do
     setup()
@@ -53,3 +67,53 @@ for _, lang in ipairs({ "de", "en" }) do
     end
 end
 g_currentMission.hofMenu, g_currentMission.hofPost = nil, nil
+
+-- ------------------------------------------------------------------ alte Meldungen mit zu wenigen Werten, doppelte Bank-Meldungen
+do
+    local V = HW.menu.vollstaendig
+    T.ok(V({ key = "hw_core_seit_besuch1", 1 }), "alle Werte da")
+    T.ok(not V({ key = "hw_core_seit_besuch1" }), "Wert fehlt")
+    T.ok(not V("hw_amt_fenster_zu"), "Text gibt es nicht mehr")
+end
+setup()
+HW.postNote(1, "hw_core_seit_besuch1", {}, "info", nil, nil, "post")
+do
+    local liste, neu = HW.heute.postListe(1)
+    for _, z in ipairs(liste) do T.ok(not string.find(z[2], "%d", 1, true), "kein offener Platzhalter: " .. z[2]) end
+    T.eq(neu, 0, "unvollstaendige Meldung zaehlt nicht als neu")
+end
+setup()
+HW.postNote(1, "hw_bank_post_sprosse_auf", { { geld = 51000 } }, "info", nil, nil, "brief")
+HW.notify(1, "hinweis", "hw_bank_msg_sprosse_auf", { geld = 51000 })
+do
+    local liste, neu = HW.heute.postListe(1)
+    T.eq(#liste, 1, "nur der Brief, nicht zweimal dasselbe")
+    T.eq(neu, 1, "und er zaehlt einmal")
+end
+setup()
+HW.notify(1, "hinweis", "hw_bank_msg_sprosse_auf", { geld = 51000 })
+T.eq(#(HW.heute.postListe(1)), 1, "ohne Brief bleibt die Meldung")
+-- Dispo-Kuerzung: Brief und Sammelzeile sagen wortgleich dasselbe, also eine Zeile und "1 neue"
+setup()
+HW.postNote(1, "hw_bank_msg_dispo_weniger", { { geld = 5000 } }, "info", nil, nil, "brief")
+HW.notify(1, "sammel", "hw_bank_msg_dispo_weniger", { geld = 5000 })
+do
+    local liste, neu = HW.heute.postListe(1)
+    T.eq(#liste, 1, "Dispo: eine Zeile"); T.eq(neu, 1, "Dispo: eine neue")
+    T.eq(HW.net.joinSummary({ id = "x" }, 1, 999999), 1, "auch beim Beitritt eine")
+end
+setup()
+HW.notify(1, "sammel", "hw_bank_msg_dispo_weniger", { geld = 5000 })
+T.eq(#(HW.heute.postListe(1)), 1, "ohne Brief bleibt die Sammelzeile")
+
+-- Meilenstein der Bank im Monatslauf: der Brief zaehlt sich nicht selbst, die stille Meldung zaehlt genau einmal fuer beide
+setup()
+do
+    local zelle = { key = "hw_bank_post_ende", "Haus" }
+    HW.monthRun.running = 1
+    HW.postNote(1, zelle.key, { "Haus" }, "info", nil, nil, "brief")
+    HW.notify(1, "still", "hw_bank_bon_eins", zelle)
+    HW.monthRun.running = 0
+    T.eq(HW.noteStore.monatNeu[1], 1, "ein neuer Brief, einmal gezaehlt")
+    T.eq(#(HW.heute.postListe(1)), 1, "und eine Zeile")
+end

@@ -112,6 +112,21 @@ local function wegZellen(w)
     return out
 end
 
+-- was dieser Weg noch irgendwo abliefern soll, fuer Symbole und Hilfezeile am Spieler-PC
+local function abladeZiele(w)
+    local out = nil
+    for _, t in ipairs(w.z.teile) do
+        if t.art == "ort" and t.x ~= nil and (t.stand or 0) < t.ziel then
+            out = out or {}
+            local br = HW.brett
+            out[#out + 1] = { x = t.x, z = t.z, was = t.was, stand = math.floor(t.stand or 0), ziel = math.floor(t.ziel + 0.5),
+                waren = t.waren ~= nil and table.concat(t.waren, " ") or nil, sname = t.sname,
+                nid = t.station ~= nil and br ~= nil and br.netzId ~= nil and br.netzId(t.station) or nil }
+        end
+    end
+    return out
+end
+
 -- ------------------------------------------------------------------ Karten in "Besonderes" (Server)
 
 local function titel(d) return "!" .. JP.textKey(d, "t") end
@@ -194,6 +209,9 @@ local function angebotKarte(farmId, d, key)
     else
         lines[#lines + 1] = "!hw_jp_ui_ohne_rechnung"
     end
+    if d.art ~= "fest" and JP.katalogDienst ~= nil and JP.katalogDienst() ~= nil then
+        lines[#lines + 1] = "!hw_jk_frei_waehlen"
+    end
     if JP.karteStimmt() then
         local werName = JP.werText(farmId, { id = d.id, kapitel = d.kapitel }, d)
         if d.wer == "nachbar" then
@@ -245,6 +263,12 @@ local function frageAnhaengen(e, v)
     return e
 end
 
+-- blaettert jemand, steht an derselben Stelle eine andere Maschine: der Knopf traegt ihre Kennung mit
+local function wahlId(v, m)
+    if v.arten == nil then return "wahl" end
+    return "wahl-" .. tostring(JP.wahlKennung(v, m))
+end
+
 local function wahlKarten(out, d, v, slot)
     for i, m in ipairs(v.maschinen or {}) do
         local lines = { titel(d), "" }
@@ -258,7 +282,7 @@ local function wahlKarten(out, d, v, slot)
         if d.art == "kauf" then lines[#lines + 1] = K("hw_jp_ui_wahl_preis", geldWert(m.wert)) end
         local e = { key = "wahl:" .. slot .. ":" .. i, revier = REVIER[m.seite] or "zusammen", title = rein(m.name or "?"),
             image = m.files ~= nil and m.files[1] ~= nil and ("xml:" .. m.files[1]) or "", lines = lines,
-            buttons = { { id = "wahl", text = "!hw_jp_ui_btn_wahl", confirm = K("hw_jp_ui_frage_wahl", m.name or "?") } } }
+            buttons = { { id = wahlId(v, m), text = "!hw_jp_ui_btn_wahl", confirm = K("hw_jp_ui_frage_wahl", m.name or "?") } } }
         out[#out + 1] = e
     end
     local doch = { key = "doch:" .. slot, revier = "zusammen", title = titel(d), leise = true, tasten = 2,
@@ -284,8 +308,7 @@ local function kurzStand(w)
 end
 
 local function wegTitel(et, w)
-    local tk = JP.eigenText(et, w.seite)
-    return "!" .. (tk ~= nil and tk .. "_t" or "hw_jp_z_" .. w.kid .. "_t"), tk
+    return "!hw_jp_z_" .. w.kid .. "_t", JP.eigenText(et, w.seite, w)       -- was zu tun ist; die Geschichte steht im Fenster
 end
 
 local function seitenName(seite)
@@ -467,9 +490,14 @@ function JP.karteAktion(farmId, key, id, userId)
         if vid == nil then return false, "!hw_jp_ui_weg_nicht" end
         return JP.annehmen(farmId, art == "fest" and "fest" or "reihe", vid, tonumber(kap))
     end
-    if art == "wahl" and id == "wahl" then
+    if art == "wahl" and (id == "wahl" or string.match(id, "^wahl%-%d+$") ~= nil) then
         local slot, i = string.match(rest, "^(%a+):(%d+)$")
-        if slot == "reihe" or slot == "fest" then return JP.waehlen(farmId, slot, tonumber(i)) end
+        if slot == "reihe" or slot == "fest" then
+            local v = (JP.s.farms[farmId] or {})[slot]
+            local m = v ~= nil and (v.maschinen or {})[tonumber(i)] or nil
+            if m ~= nil and id ~= wahlId(v, m) then return false, "!hw_jp_ui_andere_seite" end
+            return JP.waehlen(farmId, slot, tonumber(i))
+        end
     end
     if rest == "reihe" or rest == "fest" then
         if id == "nein" then return JP.abbrechen(farmId, rest) end
@@ -528,7 +556,11 @@ local function slotSicht(farmId, v, slot)
                 zahlen[n] = { math.floor((t.stand or 0) * 10 + 0.001) / 10, math.floor((t.ziel or 0) * 10 + 0.5) / 10 }
             end
             s.wege[i] = { seite = w.seite, kid = w.kid, ok = w.ok == true, teile = wegZellen(w), x = x, z = z,
-                tk = JP.eigenText(et, w.seite), zahlen = zahlen }
+                tk = JP.eigenText(et, w.seite, w), zahlen = zahlen,
+                wie = HW.brett ~= nil and HW.brett.wieKeys ~= nil and HW.brett.wieKeys(w.z.teile, w.z) or nil,
+                -- reichen die geschafften Aufgaben schon, nimmt dort niemand mehr etwas an (JP.anbieter.liste)
+                ab = not w.ok and ((s.soll or 0) == 0 or (s.ok or 0) < s.soll) and abladeZiele(w) or nil,
+                tausch = JP.tauschbar(v, d, i) }
         end
     end
     -- was die Taten sonst noch ueber das Vorhaben wissen (JPTaten.lua), ohne Vorhandenes zu ueberschreiben
@@ -576,15 +608,36 @@ function JP.sicht(farmId)
     return data
 end
 
+-- Maschinen aus Mods liegen auf jedem PC in einem anderen Ordner: uebers Netz geht der Name, den alle Spiele verstehen
+-- (sonst fehlen beim Mitspieler im Fenster Bild und Leistung und bei Henning die Maschine)
+local function netzDateien(data, umwandeln)
+    local function um(t, feld)
+        if type(t[feld]) ~= "string" or NetworkUtil == nil or NetworkUtil[umwandeln] == nil then return end
+        local ok, name = pcall(NetworkUtil[umwandeln], t[feld])
+        if ok and type(name) == "string" and name ~= "" then t[feld] = name end
+    end
+    for _, slot in ipairs(JP.SLOTS) do
+        local s = data[slot]
+        if type(s) == "table" then
+            um(s, "datei")
+            for _, m in ipairs(type(s.kandidaten) == "table" and s.kandidaten or {}) do
+                um(m, "datei")
+                um(m, "datei2")
+            end
+        end
+    end
+    return data
+end
+
 function JP.encode(farmId)
     if not HW.vehicles.isRealFarm(farmId) then return nil end
-    return HW.codec.encode(JP.sicht(farmId))
+    return HW.codec.encode(netzDateien(JP.sicht(farmId), "convertToNetworkFilename"))
 end
 
 function JP.apply(farmId, text)
     local data = HW.codec.decode(text)
     if type(data) ~= "table" then return false end
-    if not HW.isServer() then JP.client[farmId] = data end
+    if not HW.isServer() then JP.client[farmId] = netzDateien(data, "convertFromNetworkFilename") end
     if HW.heute ~= nil and HW.heute.neu ~= nil then HW.heute.neu() end
     return true
 end
@@ -602,13 +655,6 @@ local function geld(n) return HW.menu.cell({ geld = n }) end
 
 local function aktiv()
     return HW.state() == "normal" and HW.isModuleOn("jahr") and HW.settings.isOn("J1")
-end
-
-local function standText(w)
-    if w.ok then return T("hw_jp_ui_geschafft") end
-    local out = {}
-    for _, c in ipairs(w.teile) do out[#out + 1] = C(c) end
-    return table.concat(out, ", ")
 end
 
 local function vorhabenTitel(s) return T("hw_jp_" .. s.id .. (s.kapitel or 1) .. "_t") end
@@ -679,7 +725,21 @@ local function ortVon(s)
 end
 
 -- Kartenziel nur auf Knopfdruck; ohne die Marken nur der Hinweis, wo die Person steht
+-- die erste offene Abladestelle eines Vorhabens, sonst nil
+function JP.offeneAblage(s)
+    for _, w in ipairs(s ~= nil and s.zustand == "etappe" and s.wege or {}) do
+        if not w.ok and w.ab ~= nil and w.ab[1] ~= nil then return w.ab[1] end
+    end
+    return nil
+end
+
 function JP.zeigeKarte(s)
+    -- ist noch etwas abzugeben, geht es zur Abladestelle, sonst zur Person
+    local ab = JP.offeneAblage(s)
+    if ab ~= nil and JP.marke ~= nil and JP.marke.zeigeStelle ~= nil then
+        local ok, gezeigt = pcall(JP.marke.zeigeStelle, ab.x, ab.z)
+        if ok and gezeigt then return true end
+    end
     local ort = ortVon(s)
     if ort ~= nil and JP.marke ~= nil and JP.marke.zeige ~= nil then
         local ok, gezeigt = pcall(JP.marke.zeige, ort)
@@ -692,7 +752,7 @@ function JP.zeigeKarte(s)
 end
 
 local function karteAktion(s)
-    if ortVon(s) == nil or not JP.karteStimmt() then return nil end
+    if JP.offeneAblage(s) == nil and (ortVon(s) == nil or not JP.karteStimmt()) then return nil end
     return { text = T("hw_jk_karte"), disabled = false, run = function() JP.zeigeKarte(s) end }
 end
 
@@ -720,45 +780,84 @@ local function karte(s, slot, rechts, blatt, x, z)
         rechts = kurz(rechts), blatt = zeilen, x = x, z = z, aktion = ansehenAktion(s, slot) }
 end
 
-local function etappenZeilen(out, s, slot)
-    local blatt = { { T("hw_jp_ui_l_etappe"),
-        T("hw_jp_" .. s.id .. (s.kapitel or 1) .. "_e" .. tostring(s.etappe) .. "_t") } }
-    local satz = "hw_jp_" .. s.id .. (s.kapitel or 1) .. "_e" .. tostring(s.etappe) .. "_s"
-    if hatText(satz) then blatt[#blatt + 1] = { "", T(satz) } end
-    local folge, x, z = {}, nil, nil
-    if s.regel == "eine" then blatt[#blatt + 1] = { "", T(s.zwei and "hw_jt_beide" or "hw_jp_ui_eine") } end
-    for _, w in ipairs(s.wege or {}) do
-        local titelKey = w.tk ~= nil and w.tk .. "_t" or "hw_jp_z_" .. w.kid .. "_t"
-        local stand = wegKurz(w)
-        blatt[#blatt + 1] = { seitenName(w.seite), T("hw_jk_mit", T(titelKey), stand) }
-        if not w.ok then
-            -- was genau zu tun ist, mit den vollen Zaehlern
-            if w.tk ~= nil then blatt[#blatt + 1] = { "", T(w.tk .. "_s") } end
-            blatt[#blatt + 1] = { "", T("hw_jp_z_" .. w.kid .. "_s") }
-            blatt[#blatt + 1] = { "", standText(w) }
-            if w.x ~= nil and x == nil then x, z = w.x, w.z end
+-- so viele Zeilen hat das Blatt eines Vorhabens hoechstens (die Leerzeile des Wirts zaehlt nicht)
+JP.BLATT_MAX = 12
+
+-- die Aufgaben der Etappe als Zeilen: je Weg Seite und Titel, darunter je Ziel eine Zeile mit Stand. Wird es zu
+-- viel: die Ziele eines Wegs in eine Zeile, dann ganz weg, zuletzt nur noch der Hinweis auf das Fenster.
+local function wegBlatt(wege, platz)
+    local liste, summe = {}, 0
+    for i, w in ipairs(wege) do
+        local titel = T("hw_jp_z_" .. w.kid .. "_t")
+        local ziele = {}
+        if w.ok then titel = T("hw_jk_mit", titel, T("hw_jp_ui_geschafft"))
+        else
+            for _, c in ipairs(w.teile or {}) do ziele[#ziele + 1] = C(c) end
         end
-        if s.regel ~= "anzahl" then folge[#folge + 1] = seitenName(w.seite) .. " " .. stand end
+        liste[i] = { kopf = { seitenName(w.seite), titel }, ziele = ziele }
+        summe = summe + 1 + #ziele
     end
-    if s.regel == "anzahl" then folge[1] = T("hw_jp_ui_von", tostring(s.ok), tostring(s.soll)) end
+    while summe > platz do        -- zusammenziehen, der laengste zuerst
+        local dick = nil
+        for _, e in ipairs(liste) do
+            if #e.ziele > 1 and (dick == nil or #e.ziele > #dick.ziele) then dick = e end
+        end
+        if dick == nil then break end
+        summe = summe - #dick.ziele + 1
+        dick.ziele = { table.concat(dick.ziele, ", ") }
+    end
+    for i = #liste, 1, -1 do
+        if summe <= platz then break end
+        summe, liste[i].ziele = summe - #liste[i].ziele, {}
+    end
+    local out = {}
+    for _, e in ipairs(liste) do
+        out[#out + 1] = e.kopf
+        for _, z in ipairs(e.ziele) do out[#out + 1] = { "", z } end
+    end
+    if #out > platz then
+        while #out > math.max(0, platz - 1) do table.remove(out) end
+        out[#out + 1] = { "", T("hw_jp_ui_mehr_ansehen") }
+    end
+    return out
+end
+
+-- die Seite "Heute": Etappe, der Satz dazu, Feld und Tiere mit ihren Zielen, Rechnung, Wo. Geschichte und
+-- Anleitung stehen im Fenster "Ansehen".
+local function etappenZeilen(out, s, slot)
+    local basis = "hw_jp_" .. s.id .. (s.kapitel or 1) .. "_e" .. tostring(s.etappe)
+    local name = T(basis .. "_t")
+    if s.bisMonat ~= nil then
+        local m = HW.monthOfYear(s.bisMonat)
+        name = T("hw_jk_mit", name, T("hw_jp_ui_bis", HW.monthName(m) or tostring(m)))
+    end
+    local blatt = { { T("hw_jp_ui_l_etappe"), name } }
+    if hatText(basis .. "_s") then blatt[#blatt + 1] = { "", T(basis .. "_s") } end
+    -- die Zeile auf "Heute" traegt zuerst die offene Abladestelle
+    local ab = JP.offeneAblage(s)
+    local x, z = ab ~= nil and ab.x or nil, ab ~= nil and ab.z or nil
+    for _, w in ipairs(s.wege or {}) do
+        if not w.ok and w.x ~= nil and x == nil then x, z = w.x, w.z end
+    end
+    local unten = {}
     if s.gem ~= nil then
         local orte = s.gem.orte or {}
         local was = orte[2] ~= nil and T("hw_jk_suche2", T("hw_jp_ort_" .. orte[1]), T("hw_jp_ort_" .. orte[2]))
             or T("hw_jk_suche1", T("hw_jp_ort_" .. tostring(orte[1] or s.gem.ort)))
-        blatt[#blatt + 1] = { T("hw_jk_gemeinsam"), T("hw_jk_mit", was, T(s.gem.ok and "hw_jk_fertig" or "hw_jk_offen")) }
+        unten[#unten + 1] = { T("hw_jk_gemeinsam"), T("hw_jk_mit", was, T(s.gem.ok and "hw_jk_fertig" or "hw_jk_offen")) }
     end
     if (s.betrag or 0) > 0 then
-        local stand = T(s.bezahlt and "hw_jk_bezahlt" or "hw_jk_offen")
-        blatt[#blatt + 1] = { T("hw_jk_rechnung"), T("hw_jk_mit", geld(s.betrag), stand) }
-        folge[#folge + 1] = T("hw_jk_rechnung") .. " " .. stand
+        unten[#unten + 1] = { T("hw_jk_rechnung"), T("hw_jk_mit", geld(s.betrag), T(s.bezahlt and "hw_jk_bezahlt" or "hw_jk_offen")) }
     end
-    if s.rest ~= nil then blatt[#blatt + 1] = { "", T("hw_jk_rest") } end
-    local b = bisher(s)
-    if b ~= nil then blatt[#blatt + 1] = { T("hw_jk_bisher"), b } end
-    blatt[#blatt + 1] = { T("hw_jk_wo"), bei(s) }
-    local r = karte(s, slot, T("hw_jk_etappe", tostring(s.etappe), tostring(s.etappen)), blatt, x, z)
-    r.folge = table.concat(folge, "  ")
-    out[#out + 1] = r
+    if s.rest ~= nil then unten[#unten + 1] = { "", T("hw_jk_rest") } end
+    unten[#unten + 1] = { T("hw_jk_wo"), bei(s) }
+    if s.regel == "eine" then blatt[#blatt + 1] = { "", T(s.zwei and "hw_jt_beide" or "hw_jp_ui_eine") } end
+    if s.regel == "anzahl" then
+        blatt[#blatt + 1] = { T("hw_jk_geschafft"), T("hw_jp_ui_von", tostring(s.ok), tostring(s.soll)) }
+    end
+    for _, b in ipairs(wegBlatt(s.wege or {}, JP.BLATT_MAX - #blatt - #unten)) do blatt[#blatt + 1] = b end
+    for _, b in ipairs(unten) do blatt[#blatt + 1] = b end
+    out[#out + 1] = karte(s, slot, T("hw_jk_etappe", tostring(s.etappe), tostring(s.etappen)), blatt, x, z)
 end
 
 -- vor dem Annehmen: wer auf den Hof wartet
@@ -800,7 +899,7 @@ local function frageZeilen(out, s, slot)
         if q.antwort == nil then
             local r = { key = "hof:hwJahr:" .. slot .. ":frage:" .. q.id, block = "lang", revier = s.schwer or "beide",
                 text = vorhabenTitel(s), rechts = T("hw_jp_ui_eine_frage"),
-                blatt = { { T("hw_jp_ui_l_frage"), T(q.text) } } }
+                blatt = { { T("hw_jp_ui_l_frage"), T("hw_jp_ui_eine_frage") }, { "", T(q.text) } } }
             if q.art == "text" then
                 local frage = T(q.text)
                 local vorgabe = q.vorgabe ~= nil and T(q.vorgabe) or ""
@@ -811,7 +910,7 @@ local function frageZeilen(out, s, slot)
                     end, nil, vorgabe, frage, frage, W.nameMax, T("hw_jp_ui_name_ok"))
                 end }
             else
-                r.blatt[#r.blatt + 1] = { T("hw_jp_ui_l_was"), T("hw_jp_ui_frage_dort") }
+                r.blatt[#r.blatt + 1] = { "", T("hw_jp_ui_frage_dort") }
             end
             out[#out + 1] = r
         end
@@ -851,7 +950,7 @@ function JP.zeilen(farmId)
             local blatt = { { T("hw_jp_ui_l_stand"),
                 T("hw_jp_ui_etappen_geschafft", tostring(s.etappe or 0), tostring(s.etappen)) } }
             local b = bisher(s)
-            if b ~= nil then blatt[#blatt + 1] = { T("hw_jk_bisher"), b } end
+            if b ~= nil then blatt[#blatt + 1] = { "", b } end
             blatt[#blatt + 1] = { T("hw_jk_wo"), bei(s) }
             out[#out + 1] = karte(s, slot, kurz(T("hw_jk_weiter", monat), monat), blatt)
         elseif s ~= nil and s.zustand == "uebergabe" then
@@ -892,13 +991,20 @@ function JP.textAnbieten()
     g_currentMission.hofBild.hw = JP.bild
 end
 
+-- was der Wirt bekommt: Saetze ohne Beschriftung als linksbuendige Textzeilen
+function JP.heuteZeilen(farmId)
+    local out = JP.zeilen(farmId)
+    for _, r in ipairs(out or {}) do HW.heute.saetze(r) end
+    return out
+end
+
 -- Spieler-PC: beim Wirt anmelden (nie auf dem Dedicated Server)
 function JP.anbieten()
     if g_dedicatedServer ~= nil or g_currentMission == nil then return false end
     local m = g_currentMission.hofMenu or { api = 1 }
     g_currentMission.hofMenu = m
     m.heute, m.monat = m.heute or {}, m.monat or {}
-    m.heute.hwJahr = JP.zeilen
+    m.heute.hwJahr = JP.heuteZeilen
     m.monat.hwJahr = JP.monatsSaetze
     -- Knoepfe unter "Besonderes", die nur an diesem PC etwas tun (Auftragsketten schickt sie nicht zum Server)
     local lokal = g_currentMission.hofBesonderesLokal or {}

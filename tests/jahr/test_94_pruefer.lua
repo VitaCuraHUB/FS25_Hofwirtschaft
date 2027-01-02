@@ -80,7 +80,8 @@ for _, waren in ipairs({ { "WOOL" }, "WOOL" }) do
 end
 for _, waren in ipairs({ { "BOARDS", "PLANKS" }, "BOARDS PLANKS" }) do
     local c = HW.brett.standZelle({}, { art = "ort", was = "ladung", waren = waren, ziel = 900, stand = 0, sname = "Dorf" })
-    T.eq(c.key, "hw_brett_s_ladung", "mehrere Waren: wie bisher")
+    T.eq(c.key, "hw_brett_s_ladungWare", "mehrere Waren: alle genannt")
+    T.eq(c[3].key, "hw_brett_liste2", "zwei Namen")
 end
 
 -- Nachlass, Meldung nach der Etappe, Etappenkarte, Stall-Spur, wiederholtes Vorhaben

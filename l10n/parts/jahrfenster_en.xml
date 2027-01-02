@@ -6,9 +6,9 @@
         <text name="hw_jf_art_beide" text="For both"/>
         <text name="hw_jf_art_gemeinsam" text="Together"/>
         <text name="hw_jf_zu" text="Close"/>
-        <text name="hw_jf_sub_person" text="%s will get one of these running again. Take your pick."/>
+        <text name="hw_jf_sub_person" text="Take your pick. %s has three of each kind for you."/>
         <text name="hw_jf_sub_eine" text="%s will get this one running again."/>
-        <text name="hw_jf_sub_frei" text="Which one will it be? Take your pick."/>
+        <text name="hw_jf_sub_frei" text="Take your pick. There are three of each kind."/>
         <text name="hw_jf_sub_eine_frei" text="This one can be yours."/>
         <text name="hw_jf_neupreis" text="Price new"/>
         <text name="hw_jf_euer_preis" text="Your price"/>
@@ -58,7 +58,9 @@
         <text name="hw_jf_rest_teil" text="once one part is done"/>
         <text name="hw_jf_regeln_knopf" text="Read the rules"/>
         <text name="hw_jf_regeln" text="Pay the bill and finish the task to move on. There is no deadline, nothing expires."/>
-        <text name="hw_jf_regeln_rest" text="Bill and both parts: on at the next month change. One part plus “You do the rest”: one month later. No deadline."/>
+        <text name="hw_jf_regeln_rest" text="Bill paid and both tasks done: it goes on next month. With one task and “You do the rest” it takes a month longer. Nothing expires."/>
+        <text name="hw_jf_regeln_rest_eine" text="Bill paid and one of the tasks done: it goes on next month. Nothing expires."/>
+        <text name="hw_jf_regeln_rest_anzahl" text="Bill paid and enough tasks done: it goes on next month. The number you need is shown above. Nothing expires."/>
         <text name="hw_jf_ende" text="End this project"/>
         <text name="hw_jf_ende_sicher" text="Really end it?"/>
         <text name="hw_jf_ende_geld" text="Press again to end the project. You get %s of %s back."/>
@@ -66,5 +68,44 @@
         <text name="hw_jf_ansehen" text="View"/>
         <text name="hw_jf_heute_wahl" text="Choose a machine"/>
         <text name="hw_jf_heute_wahl_lang" text="The choice is ready. Have a look together."/>
-    </texts>
+                <text name="hw_jf_kaufen" text="Buy: %s" />
+        <text name="hw_jf_kaufen_sicher" text="Yes, for %s" />
+        <text name="hw_jf_regeln_frist" text="Finish at least one task by the month shown, and the machine gets cheaper. Otherwise it goes on without this discount." />
+        <text name="hw_jf_g_klein" text="Small"/>
+        <text name="hw_jf_g_mittel" text="Medium"/>
+        <text name="hw_jf_g_gross" text="Large"/>
+        <text name="hw_jf_info" text="Your share %s in %s bills · %s"/>
+        <text name="hw_jf_rueck_fertig" text="Done: %s."/>
+        <text name="hw_jf_rueck_rest_feld" text="Still open in the field: %s."/>
+        <text name="hw_jf_rueck_rest_tiere" text="Still open with the animals: %s."/>
+        <text name="hw_jf_rueck_rest_beide" text="Still open: %s."/>
+        <text name="hw_jf_rueck_oder" text="Or: More, “You do the rest”."/>
+        <text name="hw_jf_neu_beide" text="%s + %s"/>
+        <text name="hw_jf_aufwand_klein" text="Small: less work per stage"/>
+        <text name="hw_jf_aufwand_gross" text="Big: more work per stage"/>
+        <text name="hw_jf_rueck_rest_zahl" text="%s tasks still missing."/>
+        <text name="hw_jf_rueck_rest_eine" text="One task still missing."/>
+        <text name="hw_jf_rueck_rechnung" text="The bill is still open: %s."/>
+        <text name="hw_jf_etwa" text="about %s new"/>
+        <text name="hw_jf_etwa_zwei" text="two machines, both smaller in return"/>
+        <text name="hw_jf_info_eine" text="Your share %s in %s bill · %s"/>
+        <text name="hw_jf_info_kauf" text="You pay on collection · %s"/>
+        <text name="hw_jf_info_fest" text="Costs nothing · %s"/>
+        <text name="hw_jf_m_schlepper" text="Tractors"/>
+        <text name="hw_jf_m_boden" text="Soil"/>
+        <text name="hw_jf_m_saat" text="Sowing"/>
+        <text name="hw_jf_m_ernte" text="Harvest"/>
+        <text name="hw_jf_m_gruenland" text="Fodder"/>
+        <text name="hw_jf_m_transport" text="Transport"/>
+        <text name="hw_jf_m_hof" text="Loaders"/>
+        <text name="hw_jf_m_forst" text="Forestry"/>
+        <text name="hw_jf_m_gespann" text="Tractor set"/>
+        <text name="hw_jf_andere" text="Next"/>
+        <text name="hw_jf_zurueck" text="Previous"/>
+        <text name="hw_jf_seite" text="Page %s of %s"/>
+        <text name="hw_jf_fuss_verkauf" text="If you sell it within 2 years, you get back at most your share."/>
+        <text name="hw_jf_tausch" text="Different task"/>
+        <text name="hw_jf_so" text="How to"/>
+        <text name="hw_jf_so_zurueck" text="Back"/>
+</texts>
 </l10n>

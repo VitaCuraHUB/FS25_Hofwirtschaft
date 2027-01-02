@@ -214,8 +214,12 @@ k = karte(die.id)
 T.ok(hat(k.ende, "2000") and hat(k.ende, "300"), "Tankkosten und Erstattung: " .. text(k.ende)); gesund(k)
 local tw = annehmen(P9)
 PG.hof(1).p9.monate = { { monat = 1, gut = true, tiere = true }, { monat = 2, gut = false, tiere = true } }
+PG.lauf(tw, "tierwohl").start = 1
 k = karte(tw.id)
 T.eq(k.balken.ist, 1, "gute Monate"); T.eq(k.balken.soll, 2, "Monate mit Tieren"); T.ok(hat(k.balken.text, "1 von 2"), text(k.balken.text))
+PG.s.run[tw.id].start = 2
+k = karte(tw.id)
+T.eq(k.balken.soll, 1, "Monate einer frueheren Teilnahme zaehlen nicht mit")
 
 -- ------------------------------------------------------------------ Messung: Schlepper- und Saat-Aufgabe zugleich
 neu()

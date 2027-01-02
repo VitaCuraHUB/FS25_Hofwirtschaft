@@ -85,4 +85,20 @@ for _, v in ipairs(JP.VORHABEN) do
         for _, l in ipairs({ e.feld or {}, e.tiere or {}, e.aus or {} }) do for _, k in ipairs(l) do benutzt[k] = true end end
     end
 end
-for kid in pairs(JP.ZEILEN) do T.ok(benutzt[kid], "Zeile " .. kid .. " wird benutzt") end
+local zaun = { JT_zaun = true, JT_lj_zaun = true }     -- nur noch der Titel, fuer laufende Aufgaben
+for kid in pairs(JP.ZEILEN) do T.ok(benutzt[kid] ~= zaun[kid] and (benutzt[kid] or zaun[kid]), "Zeile " .. kid .. " wird benutzt") end
+
+-- Zaun: keine Liste vergibt ihn mehr, und die Zeile liefert nichts
+for _, v in ipairs(JP.VORHABEN) do
+    for _, e in ipairs(v.etappen) do
+        for _, l in ipairs({ e.feld or {}, e.tiere or {}, e.aus or {} }) do
+            local da = {}
+            for _, kid in ipairs(l) do
+                T.ok(kid ~= "JT_zaun" and kid ~= "JT_lj_zaun", v.id .. ": keine Zaunaufgabe")
+                T.ok(not da[kid], v.id .. ": nichts doppelt " .. kid)
+                da[kid] = true
+            end
+        end
+    end
+end
+T.eq(JP.ZEILEN.JT_zaun.teile({ zaun = true, staelle = {} }, { min = 60 }), nil, "wird nicht mehr vergeben")

@@ -38,7 +38,8 @@ for _, name in ipairs(L.NAMEN) do
             schlecht = math.min(schlecht, #frei(v.etappen[3], g2))
         end
     end
-    T.ok(schlecht >= 4 and schlecht < 99, name .. " im dritten Teil bleiben mindestens vier: " .. schlecht)
+    -- Feldarbeit gibt es nur, wenn sie gerade geht: ein reiner Ackerhof hat dann auch mal nur zwei zur Wahl
+    T.ok(schlecht >= 2 and schlecht < 99, name .. " im dritten Teil bleiben mindestens zwei: " .. schlecht)
 end
 
 -- "stehen" nur mit gemerkten Baeumen (gemerkt wird im Motor)

@@ -70,7 +70,9 @@ T.ok(string.sub(k.lines[4], 1, 3) == "\ts\t", "Standzeile (nach der Regel)")
 rows = heuteKurz("etappe")
 T.eq(rows[1].key, "hof:hwJahr:reihe", "eine Karte je Vorhaben")
 T.eq(rows[1].block, "lohnt", "oben")
-T.ok(string.find(rows[1].folge, "Rechnung", 1, true) ~= nil, "Kurzstand: " .. tostring(rows[1].folge))
+local rechnung = false
+for _, b in ipairs(rows[1].blatt) do rechnung = rechnung or string.find(b[1], "Rechnung", 1, true) ~= nil end
+T.ok(rechnung and rows[1].folge == nil, "Rechnung im Blatt, keine zweite Kurzfassung")
 rows[1].aktion.run()
 T.eq(JStub.fensterWar, "stand", "Ansehen aus Heute")
 JP.lokalKarte("etappe:reihe")
@@ -175,7 +177,7 @@ neu()
 T.ok(not table.concat(J.karte("angebot:scheune:1").lines, "\n"):find("!hw_jk_besprechen", 1, true), "kein 'redet dort'")
 for _, r in ipairs(JP.zeilen(1)) do
     for _, b in ipairs(r.blatt or {}) do
-        T.ok(not string.find(tostring(b[1]) .. tostring(b[2]), "Wagnerei", 1, true), "andere Karte: " .. tostring(b[2]))
+        T.ok(not string.find(tostring(b[1]) .. tostring(b[2]), "Wagonbauer", 1, true), "andere Karte: " .. tostring(b[2]))
     end
 end
 JP.karteStimmt = stimmt

@@ -106,6 +106,18 @@ end
 T.eq(routine, 0, "alles bezahlt: kein Monatsbrief")
 T.ok(st.einzug ~= nil and st.einzug.raten == 1 and st.einzug.summe == 1000, "die Raten stehen als Zeile bereit")
 T.ok(zeile(B.zeilenKonto(1), "hw_bank_row_einzug") ~= nil, "Zeile auf Konto und Dispo")
+do
+    local r = zeile(B.zeilenKonto(1), "hw_bank_row_einzug")
+    T.eq(r.w.key, "hw_bank_w_einzug_1", "eine Rate: Einzahl")
+    T.eq(B.post.zelleAktuell({ key = "hw_bank_post_monat", "1", { geld = 5 } }).key, "hw_bank_post_monat_1", "alter Monatsbrief: Einzahl")
+    local vorher = st.post
+    st.post = { { monat = HW.month(), nr = 1, text = { key = "hw_bank_post_dispo", { geld = 5000 } } },
+        { monat = HW.month(), nr = 2, text = { key = "hw_bank_post_gibt_es_nicht" } } }
+    local z = B.post.zeilen(1)
+    T.eq(#z, 1, "Briefe ohne Werte oder Text fehlen")
+    T.eq(z[1].text, "hw_bank_post_leer", "dann steht: keine Post")
+    st.post = vorher
+end
 st.post = {}
 B.post.brief(1, st, { key = "hw_bank_vz_2", { geld = 100 } })
 for _ = 1, 60 do B.post.brief(1, st, { key = "hw_bank_post_akte", "hw_bank_akte_serie" }) end

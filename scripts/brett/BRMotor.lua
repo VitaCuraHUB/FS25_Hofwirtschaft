@@ -1,6 +1,6 @@
 -- FS25_Hofwirtschaft - Dorfbrett: Motor (nur Server). Monatslauf, Annehmen, Zaehlen, Zahlen, Speichern.
 -- Gezaehlt wird erst ab "Mach ich", und ein Stand faellt nie. Gezahlt wird am Monatswechsel genau einmal.
--- UNGETESTET im Spiel.
+-- Im Spiel geprueft (Dedicated Server).
 
 local BR = HW.brett
 local W = BR.WERTE
@@ -268,7 +268,7 @@ end
 
 function BR.fortschritt(z)
     local n = 0
-    for _, t in ipairs(z.teile) do n = n + math.min(1, (t.stand or 0) / math.max(1, t.ziel)) end
+    for _, t in ipairs(z.teile) do n = n + math.min(1, (t.stand or 0) / math.max(0.001, t.ziel)) end
     return n / math.max(1, #z.teile)
 end
 
@@ -551,6 +551,7 @@ function BR.messenHof(farmId)
     local zettel = laufende(farmId)
     if #zettel == 0 then
         BR.letzte[farmId], BR.troege[farmId] = nil, nil
+        BR.stellen[farmId], BR.halt[farmId] = nil, nil
         return
     end
     local brauchtW, brauchtT, brauchtH = false, false, false
@@ -581,7 +582,7 @@ function BR.messenHof(farmId)
         BR.troege[farmId] = neu
     end
     local bestand = nil
-    if brauchtH then bestand = BR.hofbild(farmId, nil, nil).bestand end
+    if brauchtH then bestand = BR.lagerBestand(farmId) end         -- nicht das ganze Hofbild: das laeuft alle 5 s
     local zaun = nil
     for _, z in ipairs(zettel) do
         for _, t in ipairs(z.teile) do
@@ -653,6 +654,20 @@ local function herdeDa(farmId, z)
     return true
 end
 
+-- was die Staelle jetzt noch fassen, plus ein Monatsverbrauch; nil, wenn das Spiel es nicht sagt
+function BR.trogPlatz(farmId)
+    local platz, da = 0, false
+    for _, s in ipairs(staelle(farmId)) do
+        local p, spec = s.obj, s.obj.spec_husbandryFood
+        local fasst = p.getFoodCapacity ~= nil and p:getFoodCapacity() or spec ~= nil and spec.capacity or nil
+        if s.tiere > 0 and type(fasst) == "number" and fasst > 0 then
+            platz, da = platz + math.max(0, fasst - futter(s)) + s.verbrauch, true
+        end
+    end
+    if not da then return nil end
+    return math.max(100, math.floor(platz / 100) * 100)
+end
+
 local function startwerte(farmId, z)
     z.seit = HW.month()
     -- ein neuer Patenwald beginnt mit der ersten Pflanzung im Fruehjahr
@@ -660,13 +675,14 @@ local function startwerte(farmId, z)
     z.vorher, z.herde = nil, BR.herde(farmId, z)
     for _, t in ipairs(z.teile) do
         if t.art == "kauf" then z.vorher = math.max(0, tierSumme(BR.hof(farmId), z.seit)) end
-        t.stand, t.gemessen = 0, nil
+        t.stand, t.gemessen = t.art == "erledigt" and t.ziel or 0, nil
+        if t.art == "trog" then t.ziel = math.min(t.ziel, BR.trogPlatz(farmId) or t.ziel) end
         t.je, t.orte, t.mahd, t.gepresst, t.lag = nil, nil, nil, nil, nil
         if t.art == "zaun" then t.start = BR.zaunStart(farmId) end
         if t.art == "bestand" then t.start, t.startBallen = BR.vorrat(farmId, t.waren) end
         if t.art == "ort" and t.was == "stamm" then t.lag = BR.liegendeStaemme(t.x, t.z, W.ortRadius) end
         if t.art == "ort" and t.was == "ballen" then t.lag = BR.liegendeBallen(t.x, t.z, W.ortRadius) end
-        if t.art == "herstellen" then t.start = BR.hofbild(farmId, nil, nil).bestand[t.ware] or 0 end
+        if t.art == "herstellen" then t.start = BR.lagerBestand(farmId)[t.ware] or 0 end
     end
     -- Ausgangsstand fuer Tank, Schaeden und Troege sofort festhalten
     for _, t in ipairs(z.teile) do
@@ -884,6 +900,8 @@ function BR.monatHof(farmId)
     for m in pairs(st.zaunMax) do if m <= monat - 12 then st.zaunMax[m] = nil end end
 end
 
+BR.leerSeit = {}            -- Hof -> g_time, seit wann dort nichts ist (nicht gespeichert)
+
 -- S: Monatslauf und Aufhaengen nachholen. Darf beliebig oft aufgerufen werden.
 function BR.pruefen()
     if not BR.laeuft() then return end
@@ -898,7 +916,13 @@ function BR.pruefen()
             BR.melde(farmId)
         else
             st.monat = monat
-            BR.haengen(farmId)
+            -- ein Hof ohne Feld, Stall und Betrieb: nicht alle fuenf Sekunden das ganze Hofbild rechnen, einmal je Minute reicht
+            local jetzt = g_time or 0
+            local seit = BR.leerSeit[farmId]
+            if not (st.leer and seit ~= nil and jetzt >= seit and jetzt - seit < 60000) then
+                BR.haengen(farmId)
+                BR.leerSeit[farmId] = st.leer and jetzt or nil
+            end
         end
     end
 end
@@ -939,6 +963,18 @@ end
 
 function BR.update(dt)
     if not BR.gestartet or not HW.isServer() then return end
+    if next(BR.warten) ~= nil then
+        local ok, err = pcall(BR.pruefeBaeume, dt)
+        if not ok then HW.warnOnce("brett:baum", "Dorfbrett, Baeume: " .. tostring(err)) end
+    end
+    BR.haltUhr = BR.haltUhr + dt
+    if BR.haltUhr >= 1000 then
+        if next(BR.stellen) ~= nil then
+            local ok, err = pcall(BR.haltPruefen, BR.haltUhr)
+            if not ok then HW.warnOnce("brett:halt", "Dorfbrett, Halt: " .. tostring(err)) end
+        end
+        BR.haltUhr = 0
+    end
     BR.uhr = (BR.uhr or 0) + dt
     if BR.sofort or BR.uhr >= W.takt then
         BR.uhr, BR.sofort = 0, false
@@ -1047,6 +1083,7 @@ end
 function BR.onStart()
     BR.letzte, BR.troege, BR.schmutzig = {}, {}, {}
     BR.pressZeit, BR.gefallen = {}, {}
+    BR.warten, BR.stellen, BR.halt, BR.haltUhr = {}, {}, {}, 0
     BR.gestartet = true
     BR.anbieten()
     if not HW.isServer() then return end
@@ -1077,5 +1114,12 @@ function BR.load(xml, key)
     else
         HW.log("brett", "Abschnitt brett nicht lesbar, das Dorfbrett faengt neu an")
         BR.s = { farms = {} }
+    end
+    -- Zaun-Zettel gibt es nicht mehr; angenommene bleiben, wie sie sind (sie zahlen Geld)
+    for _, st in pairs(BR.s.farms) do
+        for i = #(st.zettel or {}), 1, -1 do
+            local z = st.zettel[i]
+            if not z.an and (z.kid == "T12" or z.kid == "BT4") then table.remove(st.zettel, i) end
+        end
     end
 end

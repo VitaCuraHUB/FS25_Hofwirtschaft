@@ -108,7 +108,7 @@ T.eq(b.text.k2_1Name, LANG, "langer Name ganz")
 T.ok(string.find(b.text.k2_1W3, "5", 1, true) ~= nil, "56 Monate sind 5 Jahre")
 T.eq(b.bild.k2_1Bild, "bild_m1.xml.dds", "Bild aus dem Laden")
 b = C.bild(wahlSicht(3), { art = "wahl", slot = "reihe", aktiv = 2, scharf = 2 }, env)
-T.ok(string.find(b.text.fFuss, LANG, 1, true) ~= nil, "Nachfrage nennt die Maschine")
+T.ok(string.find(b.text.wFuss, LANG, 1, true) ~= nil, "Nachfrage nennt die Maschine")
 b = C.bild(wahlSicht(3), { art = "wahl", slot = "reihe", aktiv = 1 }, { darf = false, konto = 0 })
 T.eq(gruene(b), 0, "ohne Recht kein gruener Knopf")
 T.ok(b.an.k3_1Grau and b.text.k3_1Aus ~= nil, "gesperrt mit Text")
@@ -165,6 +165,10 @@ b = C.bild(standSicht("etappe", { kannRest = false }), { art = "stand", slot = "
 T.ok(b.an.m1 and b.text.m1Aus ~= nil and b.text.m1Grund ~= nil, "Rest gesperrt mit Grund")
 b = C.bild(standSicht("etappe", { kannRest = true }), { art = "stand", slot = "reihe", mehr = true, ende = true }, env)
 T.ok(b.text.m1TextMitte ~= nil and b.text.m3TextRot ~= nil and b.text.fFuss ~= nil, "Rueckfrage rot mit Betrag")
+b = C.bild(standSicht("etappe", { regel = "anzahl", ok = 1, soll = 2 }), { art = "stand", slot = "reihe", mehr = true, regeln = true }, env)
+T.eq(b.text.fFuss, HW.menu.text("hw_jf_regeln_rest_anzahl"), "mehr als zwei Aufgaben: eigener Regeltext")
+b = C.bild(standSicht("etappe"), { art = "stand", slot = "reihe", mehr = true, regeln = true }, env)
+T.eq(b.text.fFuss, HW.menu.text("hw_jf_regeln_rest"), "zwei Aufgaben: wie bisher")
 JP.restAbgeben = nil
 g_storeManager.getItemByXMLFilename = alterLaden
 

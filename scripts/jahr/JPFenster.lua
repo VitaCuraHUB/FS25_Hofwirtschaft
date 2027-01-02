@@ -1,5 +1,7 @@
 -- FS25_Hofwirtschaft - Jahresprogramm: das Fenster "Vorhaben". Zwei Ansichten:
---   Maschinenwahl  1 bis 3 grosse Karten mit dem Bild aus dem Laden, darunter wenige Werte, ein gruener Knopf
+--   Maschinenwahl  1 bis 3 grosse Karten mit dem Bild aus dem Laden, darunter wenige Werte, ein gruener Knopf;
+--                  darueber Groesse und Art der Maschine, darunter "Vorige" und "Naechste" (nur mit dem Katalog der
+--                  Auftragsketten, sonst wie frueher ohne Umschalter)
 --   Stand          Etappenleiste, Feld, Tiere, Gemeinsam, Rechnung, "Mehr ..."
 -- JP.fenster.wahl(slot, fertig)  fertig(gewaehlt) nach dem Schliessen (gewaehlt = Nummer oder nil)
 -- JP.fenster.stand(slot)
@@ -20,6 +22,8 @@ C.WARTEN_MS = 6000          -- so lange wartet ein Oeffnen auf den Stand vom Ser
 C.DOPPELT_MS = 350          -- schneller als das ist der zweite Druck ein Versehen
 C.TAKT_MS = 500
 C.SEITE = { feld = "hw_jf_art_feld", tiere = "hw_jf_art_stall", beide = "hw_jf_art_beide" }
+C.GROESSEN = { "klein", "mittel", "gross" }
+C.ARTEN = 9
 
 local SLOTS = { reihe = true, fest = true }
 
@@ -72,9 +76,17 @@ local function ergaenze(farmId, s, v)
     if v.zustand == "wahl" then
         s.kandidaten = {}
         for i, m in ipairs(v.maschinen or {}) do
-            s.kandidaten[i] = { name = m.name, datei = (m.files or {})[1], neu = m.neu, alt = m.age, std = m.hours,
-                seite = m.seite, preis = d.art == "kauf" and JP.kaufPreis(d, v, m) or nil }
+            s.kandidaten[i] = { name = m.name, datei = (m.files or {})[1], datei2 = (m.files or {})[2], neu = m.neu, alt = m.age, std = m.hours,
+                seite = m.seite, kenn = JP.wahlKennung(v, m), preis = d.art == "kauf" and JP.kaufPreis(d, v, m) or nil }
         end
+        s.neuEtwa = v.n
+        if v.arten ~= nil and JP.katalogDienst ~= nil and JP.katalogDienst() ~= nil then
+            s.marten, s.mart, s.mseite, s.mseiten = v.arten, v.art, v.seite, v.seiten
+            s.groesse, s.groessen = v.groesse or "mittel", JP.groesseFrei(v, d)
+        end
+    elseif v.zustand == "uebergabe" and d.art == "kauf" then
+        local m = (v.maschinen or {})[v.wahl or 0]
+        if m ~= nil then s.preis = JP.kaufPreis(d, v, m) end
     elseif v.zustand == "etappe" then
         s.anteile = {}
         for i, w in ipairs(v.wege or {}) do s.anteile[i] = anteilVon(w) end
@@ -109,7 +121,7 @@ local function darfDas(farmId, connection)
 end
 
 local EIGENE = {
-    gWaehlen = function(farmId, slot, args) return JP.waehlen(farmId, slot, tonumber(args[2])) end,
+    gWaehlen = function(farmId, slot, args) return JP.waehlen(farmId, slot, tonumber(args[2]), args[3]) end,
     gAbholen = function(farmId, slot, _, connection)
         local userId = nil
         pcall(function() userId = g_currentMission.userManager:getUserByConnection(connection):getId() end)
@@ -126,7 +138,7 @@ local aktionVorher = JP.aktion
 function JP.aktion(farmId, name, args, connection)
     local erg = aktionVorher(farmId, name, args, connection)
     local eigen = EIGENE[name]
-    if erg == true or eigen == nil then return erg end
+    if erg == true or eigen == nil or (JP.TATEN ~= nil and JP.TATEN[name] ~= nil) then return erg end
     local slot = args ~= nil and args[1] or nil
     if not SLOTS[slot or ""] or not JP.laeuft() or not HW.vehicles.isRealFarm(farmId)
         or not darfDas(farmId, connection) then return false end
@@ -197,15 +209,107 @@ local function kurzName(s)
     return name or Z(s.werText or "")
 end
 
--- der Fuss und der Knopf zum Schliessen sind in beiden Ansichten gleich
+-- der Knopf zum Schliessen oben rechts (mit Umschaltern steht er unten)
 local function rahmen(b, ui)
+    zeige(b, "fZuKnopf")
     schreib(b, "fZuText", T("hw_jf_zu"))
     if ui.fokus == "zu" then zeige(b, "fZuHell") end
+end
+
+-- ein Feld zum Umschalten; frei = darf gedrueckt werden
+local function feld(b, ui, p, wo, text, gewaehlt, frei)
+    zeige(b, p)
+    zeige(b, p .. "Flaeche")
+    if gewaehlt then
+        zeige(b, p .. "Wahl")
+        schreib(b, p .. "TextWahl", text)
+    else
+        schreib(b, p .. "Text", text)
+        if frei and ui.fokus == wo then zeige(b, p .. "Hell") end
+    end
+    if frei then zeige(b, p .. "Knopf") end
+end
+
+local function taste(b, ui, p, wo, text)
+    zeige(b, p .. "Flaeche")
+    schreib(b, p .. "Text", text)
+    zeige(b, p .. "Knopf")
+    if ui.fokus == wo then zeige(b, p .. "Hell") end
+end
+
+-- "Vorige" und "Naechste": am Rand grau und ohne Knopf
+local function blaetterTaste(b, ui, p, wo, text, frei)
+    if frei then return taste(b, ui, p, wo, text) end
+    zeige(b, p .. "Flaeche")
+    schreib(b, p .. "Aus", text)
+end
+
+-- Groesse, Arten, Blaettern
+local function umschalter(b, s, ui, env)
+    local arten = s.marten
+    if s.groessen then
+        for i, g in ipairs(C.GROESSEN) do
+            feld(b, ui, "g" .. i, "g" .. i, T("hw_jf_g_" .. g), s.groesse == g, env.darf)
+        end
+    end
+    -- ein Gespann sind zwei Maschinen: dafuer zusammen weniger wert, das steht statt des Neupreises da
+    local etwa = s.mart == "gespann" and T("hw_jf_etwa_zwei") or T("hw_jf_etwa", geld(s.neuEtwa or 0))
+    local info
+    -- gross ist nicht einfach besser: die Aufgaben wachsen mit
+    if s.groesse == "klein" or s.groesse == "gross" then etwa = etwa .. "   \194\183   " .. T("hw_jf_aufwand_" .. s.groesse) end
+    if s.art == "geschenk" then
+        info = T((s.raten or 0) == 1 and "hw_jf_info_eine" or "hw_jf_info", geld(s.anteil or 0), tostring(s.raten or 0), etwa)
+    elseif s.art == "kauf" then info = T("hw_jf_info_kauf", etwa)
+    else info = T("hw_jf_info_fest", etwa) end
+    schreib(b, "gInfo", info)
+    for i = 1, math.min(C.ARTEN, #arten) do
+        feld(b, ui, "a" .. i, "a" .. i, T("hw_jf_m_" .. arten[i]), s.mart == arten[i], env.darf)
+    end
+    zeige(b, "unten")
+    taste(b, ui, "wZu", "zu", T("hw_jf_zu"))
+    -- alter Spielstand: noch keine Seiten, ein Druck zeigt die erste
+    if env.darf and (s.mseiten == nil or s.mseiten > 1) then
+        local seite, seiten = s.mseite or 1, s.mseiten
+        if seiten ~= nil then
+            blaetterTaste(b, ui, "wZurueck", "zurueck", T("hw_jf_zurueck"), seite > 1)
+            schreib(b, "wSeite", T("hw_jf_seite", tostring(seite), tostring(seiten)))
+        end
+        blaetterTaste(b, ui, "wWeiter", "weiter", T("hw_jf_andere"), seiten == nil or seite < seiten)
+    end
+end
+
+-- ein Gespann: jede Maschine in ihrer eigenen Zeile
+function C.namenZeilen(m)
+    -- lange Marken kuerzer, sonst bleibt fuer das Modell kein Platz ("Mercedes-Benz Trucks MB-trac 441")
+    local name = (string.gsub(string.gsub(tostring(m.name or "?"), " Trucks ", " "), " Trailer ", " "))
+    local von, bis = string.find(name, " + ", 1, true)
+    if m.datei2 == nil or von == nil then return name end
+    return string.sub(name, 1, von - 1) .. "\n+ " .. string.sub(name, bis + 1)
+end
+
+-- ein Gespann: was jede der beiden neu kostet, nil = einzelne Maschine oder die Summe passt nicht dazu
+function C.neupreise(m)
+    if m.datei2 == nil or g_storeManager == nil or g_storeManager.getItemByXMLFilename == nil then return nil end
+    local out, summe = {}, 0
+    for i, datei in ipairs({ m.datei, m.datei2 }) do
+        local item = g_storeManager:getItemByXMLFilename(datei)
+        local preis = item ~= nil and tonumber(item.price) or nil
+        if item ~= nil and StoreItemUtil ~= nil and StoreItemUtil.getDefaultPrice ~= nil then
+            local ok, p = pcall(StoreItemUtil.getDefaultPrice, item)
+            if ok and tonumber(p) ~= nil then preis = p end
+        end
+        if preis == nil then return nil end
+        out[i], summe = preis, summe + preis
+    end
+    if math.abs(summe - (m.neu or 0)) > 2 then return nil end
+    return out
 end
 
 local function bildWahl(b, s, ui, env)
     local liste = s.kandidaten or {}
     local n = math.min(3, #liste)
+    local katalog = s.marten ~= nil and #s.marten > 0
+    zeige(b, "fBgWahl")
     schreib(b, "fTitel", titelVon(s))
     if n == 0 then
         schreib(b, "fSub", T("hw_jp_ui_keine"))
@@ -215,18 +319,31 @@ local function bildWahl(b, s, ui, env)
     if s.art == "geschenk" and s.wer == "werkstatt" then sub = T(n == 1 and "hw_jf_sub_eine" or "hw_jf_sub_person", kurzName(s))
     else sub = T(n == 1 and "hw_jf_sub_eine_frei" or "hw_jf_sub_frei") end
     schreib(b, "fSub", sub)
+    if katalog then
+        b.an.fZuKnopf, b.an.fZuHell, b.text.fZuText, b.an.fZuText = nil, nil, nil, nil
+        umschalter(b, s, ui, env)
+    end
     local aktiv = math.max(1, math.min(n, ui.aktiv or 1))
+    -- fuer wen sie ist, steht nur da, wenn sich die Karten darin unterscheiden
+    local verschieden = false
+    for i = 2, n do verschieden = verschieden or liste[i].seite ~= liste[1].seite end
     for i = 1, n do
         local m, p = liste[i], "k" .. n .. "_" .. i
         zeige(b, p)
         if i == aktiv then zeige(b, p .. "Rahmen") end
         local datei = m.datei ~= nil and C.bildDatei(m.datei) or nil
         if datei ~= nil then b.an[p .. "Bild"], b.bild[p .. "Bild"] = true, datei end
-        schreib(b, p .. "Art", T(C.SEITE[m.seite] or C.SEITE.beide))
-        schreib(b, p .. "Name", tostring(m.name or "?"))
+        local zwei = m.datei2 ~= nil and C.bildDatei(m.datei2) or nil
+        if zwei ~= nil then
+            zeige(b, p .. "Zwei")
+            b.an[p .. "Bild2"], b.bild[p .. "Bild2"] = true, zwei
+        end
+        if verschieden then schreib(b, p .. "Art", T(C.SEITE[m.seite] or C.SEITE.beide)) end
+        schreib(b, p .. "Name", C.namenZeilen(m))
         local zeilen = {}
         if m.preis ~= nil then zeilen[#zeilen + 1] = { "hw_jf_euer_preis", geld(m.preis) } end
-        zeilen[#zeilen + 1] = { "hw_jf_neupreis", geld(m.neu or 0) }
+        local je = C.neupreise(m)
+        zeilen[#zeilen + 1] = { "hw_jf_neupreis", je ~= nil and T("hw_jf_neu_beide", zahl(je[1]), geld(je[2])) or geld(m.neu or 0) }
         local label, ps = C.leistung(m.datei)
         if ps ~= nil then zeilen[#zeilen + 1] = { label, ps } end
         local std = runde(m.std)
@@ -259,11 +376,12 @@ local function bildWahl(b, s, ui, env)
     local fuss
     if not env.darf then fuss = T("hw_jf_recht_wahl")
     elseif ui.scharf ~= nil then fuss = T("hw_jf_noch_einmal", tostring((liste[ui.scharf] or {}).name or "?"))
+    elseif s.art == "geschenk" and katalog then fuss = T("hw_jf_fuss_verkauf")      -- der Anteil steht oben
     elseif s.art == "geschenk" then
         fuss = T((s.raten or 0) == 1 and "hw_jf_fuss_eine" or "hw_jf_fuss", geld(s.anteil or 0), tostring(s.raten or 0))
     elseif s.art == "kauf" then fuss = T("hw_jf_fuss_kauf")
     else fuss = T("hw_jf_fuss_fest") end
-    schreib(b, "fFuss", fuss)
+    schreib(b, "wFuss", fuss)
 end
 
 -- wie viele Etappen geschafft sind
@@ -294,6 +412,9 @@ local function leiste(b, s)
     end
 end
 
+local function aufgabe(w) return T("hw_jp_z_" .. tostring(w.kid) .. "_t") end
+
+-- der Titel aus der Geschichte, sonst die Aufgabe
 local function wegTitel(w)
     return T(w.tk ~= nil and w.tk .. "_t" or "hw_jp_z_" .. tostring(w.kid) .. "_t")
 end
@@ -305,6 +426,14 @@ local function wegStand(w)
     return table.concat(out, "\n")         -- je Aufgabe eine Zeile
 end
 
+-- kurz fuer die Liste: Stand nur, wenn schon angefangen
+local function wegKompakt(s, i, w)
+    local t = wegTitel(w)
+    if w.ok then return t .. " (" .. T("hw_jf_fertig_teil") .. ")" end
+    if ((s.anteile or {})[i] or 0) > 0 then t = t .. " (" .. (wegStand(w):gsub("\n", ", ")) .. ")" end
+    return t
+end
+
 local function ortVon(s)
     local l = JP.LEUTE ~= nil and JP.LEUTE[s.wer or ""] or nil
     if l == nil or l.ort == "feld" then return nil end
@@ -312,7 +441,7 @@ local function ortVon(s)
 end
 
 -- der eine Hauptknopf: { art, text, aus, grund } oder nil
-function C.haupt(s, env)
+function C.haupt(s, env, scharf)
     if s.zustand == "etappe" and (s.betrag or 0) > 0 and not s.bezahlt then
         local grund = nil
         if not env.darf then grund = T("hw_jf_recht")
@@ -321,11 +450,15 @@ function C.haupt(s, env)
     end
     if s.zustand == "uebergabe" then
         local grund = nil
-        if not env.darf then grund = T("hw_jf_recht") end
-        return { art = "abholen", text = T("hw_jf_abholen"), aus = grund ~= nil, grund = grund }
+        local text = T("hw_jf_abholen")
+        if s.preis ~= nil then text = T(scharf and "hw_jf_kaufen_sicher" or "hw_jf_kaufen", geld(s.preis)) end
+        if not env.darf then grund = T("hw_jf_recht")
+        elseif s.preis ~= nil and env.konto < s.preis then grund = T("hw_jf_geld") end
+        return { art = "abholen", text = text, aus = grund ~= nil, grund = grund }
     end
-    if JP.marke ~= nil and JP.marke.zeige ~= nil and ortVon(s) ~= nil then
-        return { art = "karte", text = T("hw_jf_karte"), aus = false, ort = ortVon(s) }
+    local ab = JP.offeneAblage ~= nil and JP.offeneAblage(s) or nil
+    if JP.marke ~= nil and JP.marke.zeige ~= nil and (ortVon(s) ~= nil or ab ~= nil) then
+        return { art = "karte", text = T("hw_jf_karte"), aus = false, ort = ortVon(s), ab = ab }
     end
     return nil
 end
@@ -343,12 +476,27 @@ local function gemZeile(b, s)
     schreib(b, "gemStand", T(g.ok and "hw_jf_fertig_teil" or "hw_jf_offen"))
 end
 
-local function teile(b, s)
+-- die Wege in der Reihenfolge der zwei Felder (Feld links, Stall rechts); nr = Stelle beim Server
+local function reihen(s)
+    local reihe = {}
+    for i, w in ipairs(s.wege or {}) do reihe[i] = { w = w, nr = i, anteil = (s.anteile or {})[i] or (w.ok and 1 or 0) } end
+    if #reihe == 2 and reihe[1].w.seite == "tiere" and reihe[2].w.seite ~= "tiere" then reihe[1], reihe[2] = reihe[2], reihe[1] end
+    return reihe
+end
+
+local function teile(b, s, ui, env)
     local wege = s.wege or {}
     if s.regel == "anzahl" or #wege > 2 then
-        local zeilen = { T("hw_jf_anzahl", tostring(s.ok or 0), tostring(s.soll or #wege)), "" }
-        for i = 1, math.min(4, #wege) do
-            zeilen[#zeilen + 1] = wegTitel(wege[i]) .. "  -  " .. wegStand(wege[i])
+        -- alle Aufgaben, kompakt (das Feld fasst 8 Zeilen, Lehrjahr Teil 3 hat bis zu 17)
+        local zeilen = { T("hw_jf_anzahl", tostring(s.ok or 0), tostring(s.soll or #wege)) }
+        if #wege <= 12 then zeilen[#zeilen + 1] = "" end
+        local je, reihe = #wege > 10 and 3 or 2, {}
+        for i, w in ipairs(wege) do
+            reihe[#reihe + 1] = wegKompakt(s, i, w)
+            if #reihe == je or i == #wege then
+                zeilen[#zeilen + 1] = table.concat(reihe, "   \194\183   ")
+                reihe = {}
+            end
         end
         zeige(b, "warte")
         schreib(b, "warteText", table.concat(zeilen, "\n"))
@@ -360,16 +508,29 @@ local function teile(b, s)
         return
     end
     -- Feld links, Stall rechts
-    local reihe = {}
-    for i, w in ipairs(wege) do reihe[i] = { w = w, anteil = (s.anteile or {})[i] or (w.ok and 1 or 0) } end
-    if #reihe == 2 and reihe[1].w.seite == "tiere" and reihe[2].w.seite ~= "tiere" then reihe[1], reihe[2] = reihe[2], reihe[1] end
     b.balken = {}
-    for i, e in ipairs(reihe) do
+    for i, e in ipairs(reihen(s)) do
         local p, w = "t" .. i, e.w
         zeige(b, p)
-        schreib(b, p .. "Art", T(C.SEITE[w.seite] or C.SEITE.beide))
-        schreib(b, p .. "Was", wegTitel(w))
+        -- gross steht, was zu tun ist; die Geschichte dazu klein darueber
+        local art, was, geschichte = T(C.SEITE[w.seite] or C.SEITE.beide), aufgabe(w), wegTitel(w)
+        if geschichte ~= was then art = art .. "   \194\183   " .. geschichte end
+        schreib(b, p .. "Art", art)
+        schreib(b, p .. "Was", was)
+        if not w.ok then schreib(b, p .. "Anleitung", T("hw_jp_z_" .. tostring(w.kid) .. "_s")) end
         schreib(b, p .. "Stand", wegStand(w))
+        if w.wie ~= nil and w.wie[1] ~= nil then
+            zeige(b, p .. "SoFlaeche")
+            schreib(b, p .. "SoText", T("hw_jf_so"))
+            zeige(b, p .. "SoKnopf")
+            if ui.fokus == "s" .. i then zeige(b, p .. "SoHell") end
+        end
+        if w.tausch and env.darf then
+            zeige(b, p .. "TauschFlaeche")
+            schreib(b, p .. "TauschText", T("hw_jf_tausch"))
+            zeige(b, p .. "TauschKnopf")
+            if ui.fokus == "t" .. i then zeige(b, p .. "TauschHell") end
+        end
         zeige(b, p .. "Spur")
         local anteil = w.ok and 1 or math.max(0, math.min(1, e.anteil))
         if anteil > 0 then
@@ -392,11 +553,37 @@ local function mehrKnopf(b, i, text, aus, grund, rot, hell)
     end
 end
 
+-- "So geht's" zu einer der zwei Aufgaben: eigene Ansicht, nur Titel, Text und Zurueck
+local function bildWie(b, s, ui)
+    local e = s.zustand == "etappe" and reihen(s)[ui.wie] or nil
+    if e == nil or e.w.wie == nil then return false end
+    schreib(b, "fTitel", titelVon(s))
+    schreib(b, "fSub", T("hw_jf_so"))
+    zeige(b, "fBgStand")
+    zeige(b, "wie")
+    schreib(b, "wieTitel", aufgabe(e.w))
+    local out = {}
+    for _, k in ipairs(e.w.wie) do out[#out + 1] = T(k) end
+    schreib(b, "wieInhalt", table.concat(out, "\n\n"))
+    zeige(b, "wieZFlaeche")
+    schreib(b, "wieZText", T("hw_jf_so_zurueck"))
+    zeige(b, "wieZKnopf")
+    if ui.fokus == "wieZ" then zeige(b, "wieZHell") end
+    return true
+end
+
 local function bildStand(b, s, ui, env)
+    if ui.wie ~= nil and bildWie(b, s, ui) then return end
+    ui.wie = nil
     schreib(b, "fTitel", titelVon(s))
     local sub = Z(s.werText or "")
     if ortVon(s) ~= nil then sub = sub .. ", " .. T("hw_jp_ort_" .. ortVon(s)) end
+    if s.bisMonat ~= nil then
+        local m = HW.monthOfYear(s.bisMonat)
+        sub = sub .. " - " .. T("hw_jp_ui_bis", HW.monthName(m) or tostring(m))
+    end
     schreib(b, "fSub", sub)
+    zeige(b, "fBgStand")
     zeige(b, "stand")
     leiste(b, s)
     local datei = s.datei ~= nil and C.bildDatei(s.datei) or nil
@@ -411,7 +598,7 @@ local function bildStand(b, s, ui, env)
         local basis = "hw_jp_" .. s.id .. (s.kapitel or 1) .. "_e" .. nr
         schreib(b, "sKopf", T("hw_jf_etappe", nr, n, T(basis .. "_t")))
         schreib(b, "sZitat", T("hw_jf_zitat", T(basis .. "_s")))
-        teile(b, s)
+        teile(b, s, ui, env)
         gemZeile(b, s)
     elseif s.zustand == "warten" then
         schreib(b, "sKopf", T("hw_jf_geschafft_n", nr, n))
@@ -423,10 +610,11 @@ local function bildStand(b, s, ui, env)
     end
 
     zeige(b, "rechnung")
-    if s.zustand == "etappe" and (s.betrag or 0) > 0 then
+    local h = C.haupt(s, env, ui.kauf)
+    -- der Knopf "Bezahlen" nennt den Betrag schon
+    if s.zustand == "etappe" and (s.betrag or 0) > 0 and (h == nil or h.art ~= "zahlen") then
         schreib(b, "rText", T(s.bezahlt and "hw_jf_rechnung_ok" or "hw_jf_rechnung_offen", geld(s.betrag)))
     end
-    local h = C.haupt(s, env)
     if h ~= nil then
         zeige(b, "hKnopf")
         if h.aus then
@@ -460,7 +648,12 @@ local function bildStand(b, s, ui, env)
             schreib(b, "fFuss", zurueck > 0 and T("hw_jf_ende_geld", geld(zurueck), geld(s.gezahlt))
                 or T("hw_jf_ende_leer"))
         elseif ui.regeln then
-            schreib(b, "fFuss", T(JP.restAbgeben ~= nil and "hw_jf_regeln_rest" or "hw_jf_regeln"))
+            local regel = JP.restAbgeben ~= nil and "hw_jf_regeln_rest" or "hw_jf_regeln"
+            -- mehr als zwei Aufgaben oder eine Mindestzahl: "beide Aufgaben" stimmt dann nicht
+            if regel == "hw_jf_regeln_rest" and (s.regel == "anzahl" or #(s.wege or {}) > 2) then regel = "hw_jf_regeln_rest_anzahl"
+            elseif s.regel == "eine" and (s.soll or 0) == 1 then regel = "hw_jf_regeln_rest_eine" end
+            if s.bisMonat ~= nil then regel = "hw_jf_regeln_frist" end
+            schreib(b, "fFuss", T(regel))
         end
     end
 end
@@ -480,10 +673,12 @@ end
 
 -- alle Felder des Fensters, die C.bild an- und ausschaltet
 function C.ids()
-    local out = { "fTitel", "fSub", "fZuHell", "fZuText", "fZuKnopf", "fFuss",
+    local out = { "fTitel", "fSub", "fZuHell", "fZuText", "fZuKnopf", "fFuss", "fBgStand", "fBgWahl", "gInfo", "wFuss",
+        "unten", "wSeite",
         "stand", "sKopf", "sZitat", "sBuehne", "sBild", "sBildName", "gem", "gemArt", "gemText", "gemStand",
         "warte", "warteText", "rechnung", "rText", "rGrund", "hRand", "hGruen", "hGrau", "hDunkel", "hAus", "hKnopf",
-        "mFlaeche", "mHell", "mText", "mKnopf" }
+        "mFlaeche", "mHell", "mText", "mKnopf",
+        "wie", "wieTitel", "wieInhalt", "wieZFlaeche", "wieZHell", "wieZText", "wieZKnopf" }
     local function dazu(p, liste)
         for _, e in ipairs(liste) do out[#out + 1] = p .. e end
     end
@@ -491,7 +686,7 @@ function C.ids()
         for i = 1, anzahl do
             local p = "k" .. anzahl .. "_" .. i
             out[#out + 1] = p
-            dazu(p, { "Rahmen", "Bild", "Art", "Name", "L1", "W1", "L2", "W2", "L3", "W3", "L4", "W4",
+            dazu(p, { "Rahmen", "Bild", "Zwei", "Bild2", "Art", "Name", "L1", "W1", "L2", "W2", "L3", "W3", "L4", "W4",
                 "Grau", "Gruen", "Hell", "Dunkel", "Aus", "Knopf" })
         end
     end
@@ -505,8 +700,20 @@ function C.ids()
     end
     for i = 1, 2 do
         out[#out + 1] = "t" .. i
-        dazu("t" .. i, { "Art", "Was", "Stand", "Spur", "Balken" })
+        dazu("t" .. i, { "Art", "Was", "Anleitung", "Stand", "Spur", "Balken", "TauschFlaeche", "TauschHell", "TauschText", "TauschKnopf",
+            "SoFlaeche", "SoHell", "SoText", "SoKnopf" })
     end
+    local umschalt = { "Flaeche", "Hell", "Wahl", "Text", "TextWahl", "Knopf" }
+    for i = 1, #C.GROESSEN do
+        out[#out + 1] = "g" .. i
+        dazu("g" .. i, umschalt)
+    end
+    for i = 1, C.ARTEN do
+        out[#out + 1] = "a" .. i
+        dazu("a" .. i, umschalt)
+    end
+    for _, p in ipairs({ "wZurueck", "wWeiter", "wZu" }) do dazu(p, { "Flaeche", "Hell", "Text", "Knopf" }) end
+    out[#out + 1], out[#out + 2] = "wZurueckAus", "wWeiterAus"
     for i = 1, 3 do
         out[#out + 1] = "m" .. i
         dazu("m" .. i, { "Hell", "Text", "TextMitte", "TextRot", "Aus", "Grund", "Knopf" })
@@ -547,12 +754,22 @@ local function sende(name, args)
     HW.net.sendAction("jahr", name, args)
 end
 
+-- steht eine andere Seite da (auch weil der andere geblaettert hat), gilt die Nachfrage nicht mehr
+local function seiteGeprueft(ui, s)
+    local dateien = {}
+    for i, m in ipairs(s.kandidaten or {}) do dateien[i] = tostring(m.kenn or m.datei) end
+    local jetzt = table.concat(dateien, "|")
+    if ui.dateien ~= nil and ui.dateien ~= jetzt then ui.scharf, ui.aktiv = nil, 1 end
+    ui.dateien = jetzt
+end
+
 -- ein Druck auf "Diese nehmen": erst scharf, der zweite gilt
 function C.nimm(i)
     local ui = C.ui
     if ui == nil or ui.art ~= "wahl" then return end
     local s = (daten() or {})[ui.slot]
     if s == nil or s.zustand ~= "wahl" or (s.kandidaten or {})[i] == nil or not umgebung().darf then return end
+    seiteGeprueft(ui, s)
     ui.aktiv = i
     if ui.scharf ~= i then
         ui.scharf, ui.scharfMs = i, 0
@@ -560,8 +777,86 @@ function C.nimm(i)
         return
     end
     if ui.scharfMs < C.DOPPELT_MS then return end
-    sende("gWaehlen", { ui.slot, i })
+    sende("gWaehlen", { ui.slot, i, s.kandidaten[i].kenn })
     ui.gewaehlt = i
+    C.schliesse()
+end
+
+-- Groesse, Art, Seite: der Server rechnet, das Fenster bleibt offen
+local function umschalten(groesse, art, seite)
+    local ui = C.ui
+    ui.scharf = nil
+    sende("gAuswahl", { ui.slot, groesse, art, seite })
+    C.male()
+end
+
+local function wahlSicht()
+    local ui = C.ui
+    if ui == nil or ui.art ~= "wahl" then return nil end
+    local s = (daten() or {})[ui.slot]
+    if s == nil or s.zustand ~= "wahl" or s.marten == nil or not umgebung().darf then return nil end
+    return s
+end
+
+function C.groesse(i)
+    local s, g = wahlSicht(), C.GROESSEN[i]
+    if s == nil or not s.groessen or g == nil or g == s.groesse then return end
+    umschalten(g, "", 1)
+end
+
+function C.maschinenArt(i)
+    local s = wahlSicht()
+    if s == nil or s.marten[i] == nil or s.marten[i] == s.mart then return end
+    umschalten("", s.marten[i], 1)
+end
+
+function C.blaettern(dir)
+    local s = wahlSicht()
+    if s == nil then return end
+    local seiten, seite = s.mseiten, s.mseite or 1
+    if seiten == nil then umschalten("", "", 1)
+    elseif seite + dir >= 1 and seite + dir <= seiten then umschalten("", "", seite + dir) end
+end
+
+-- "Andere Aufgabe" im linken (1) oder rechten (2) Feld
+function C.tausch(k)
+    local ui = C.ui
+    if ui == nil or ui.art ~= "stand" then return end
+    local s = (daten() or {})[ui.slot]
+    if s == nil or s.zustand ~= "etappe" or not umgebung().darf then return end
+    local e = reihen(s)[k]
+    if e == nil or not e.w.tausch then return end
+    sende("gTausch", { ui.slot, e.nr, e.w.kid })
+    C.male()
+end
+
+function C.so(k)
+    local ui = C.ui
+    if ui == nil or ui.art ~= "stand" then return end
+    ui.wie, ui.mehr, ui.regeln, ui.ende, ui.kauf, ui.fokus = k, false, false, false, false, "wieZ"
+    C.male()
+end
+
+function C.soZurueck()
+    local ui = C.ui
+    if ui == nil or ui.wie == nil then return end
+    local k = ui.wie
+    ui.wie, ui.fokus = nil, "s" .. k
+    C.male()
+    local dlg = C.dialog
+    if dlg ~= nil and dlg.hwvOffen and dlg.hwvFokus ~= nil then pcall(dlg.hwvFokus, dlg, "t" .. k .. "SoKnopf") end
+end
+
+-- Esc: erst "So geht's" oder "Mehr" zu, dann das Fenster
+function C.zurueckTaste()
+    local ui = C.ui
+    if ui ~= nil and ui.wie ~= nil then return C.soZurueck() end
+    if ui ~= nil and ui.art == "stand" and ui.mehr then
+        C.mehr()
+        local dlg = C.dialog
+        if dlg ~= nil and dlg.hwvFokus ~= nil then pcall(dlg.hwvFokus, dlg, "mKnopf") end
+        return
+    end
     C.schliesse()
 end
 
@@ -575,6 +870,7 @@ function C.setzeFokus(wo)
         ui.aktiv, ui.scharf, neu = i, nil, true
     end
     if ui.ende and wo ~= "m3" then ui.ende, neu = false, true end
+    if ui.kauf and wo ~= "haupt" then ui.kauf, neu = false, true end
     if neu then C.male() end
 end
 
@@ -582,13 +878,24 @@ function C.hauptKnopf()
     local ui = C.ui
     local s = ui ~= nil and (daten() or {})[ui.slot] or nil
     if s == nil or ui.art ~= "stand" then return end
-    local h = C.haupt(s, umgebung())
+    local h = C.haupt(s, umgebung(), ui.kauf)
     if h == nil or h.aus then return end
+    if h.art == "abholen" and s.preis ~= nil then      -- Kauf: erst scharf, der zweite Druck gilt
+        if not ui.kauf then
+            ui.kauf, ui.scharfMs = true, 0
+            C.male()
+            return
+        end
+        if ui.scharfMs < C.DOPPELT_MS then return end
+    end
     if h.art == "zahlen" then sende("besuchZahlen", { ui.slot })
     elseif h.art == "abholen" then sende("gAbholen", { ui.slot }) end
     C.schliesse()
     if h.art == "karte" then
-        local ok, err = pcall(JP.marke.zeige, h.ort)
+        local ok, err = pcall(function()
+            if h.ab ~= nil and JP.marke.zeigeStelle ~= nil and JP.marke.zeigeStelle(h.ab.x, h.ab.z) then return end
+            if h.ort ~= nil then JP.marke.zeige(h.ort) end
+        end)
         if not ok then warne("Karte", err) end
     end
 end
@@ -596,7 +903,7 @@ end
 function C.mehr()
     local ui = C.ui
     if ui == nil then return end
-    ui.mehr, ui.regeln, ui.ende = not ui.mehr, false, false
+    ui.mehr, ui.regeln, ui.ende, ui.kauf = not ui.mehr, false, false, false
     C.male()
 end
 
@@ -626,26 +933,60 @@ end
 
 -- ------------------------------------------------------------------ Fenster
 
+-- reihe: Zeile fuer das Steuerkreuz in der Maschinenwahl
 local function alleKnoepfe()
-    local out = { { id = "fZuKnopf", wo = "zu" }, { id = "hKnopf", wo = "haupt" }, { id = "mKnopf", wo = "mehr" } }
+    local out = { { id = "fZuKnopf", wo = "zu" } }
+    for i = 1, #C.GROESSEN do out[#out + 1] = { id = "g" .. i .. "Knopf", wo = "g" .. i, reihe = 1 } end
+    for i = 1, C.ARTEN do out[#out + 1] = { id = "a" .. i .. "Knopf", wo = "a" .. i, reihe = 2 } end
+    out[#out + 1] = { id = "hKnopf", wo = "haupt" }
+    out[#out + 1] = { id = "mKnopf", wo = "mehr" }
     for i = 1, 3 do out[#out + 1] = { id = "m" .. i .. "Knopf", wo = "m" .. i } end
     for anzahl = 1, 3 do
-        for i = 1, anzahl do out[#out + 1] = { id = "k" .. anzahl .. "_" .. i .. "Knopf", wo = "k" .. i } end
+        for i = 1, anzahl do out[#out + 1] = { id = "k" .. anzahl .. "_" .. i .. "Knopf", wo = "k" .. i, reihe = 3 } end
     end
+    -- nach Hauptknopf und "Mehr", damit die Auswahl beim Oeffnen dort steht
+    out[#out + 1] = { id = "t1SoKnopf", wo = "s1" }
+    out[#out + 1] = { id = "t2SoKnopf", wo = "s2" }
+    out[#out + 1] = { id = "wieZKnopf", wo = "wieZ" }
+    out[#out + 1] = { id = "t1TauschKnopf", wo = "t1" }
+    out[#out + 1] = { id = "t2TauschKnopf", wo = "t2" }
+    out[#out + 1] = { id = "wZurueckKnopf", wo = "zurueck", reihe = 4 }
+    out[#out + 1] = { id = "wWeiterKnopf", wo = "weiter", reihe = 4 }
+    out[#out + 1] = { id = "wZuKnopf", wo = "zu", reihe = 4 }
     return out
 end
+
+local KNOEPFE_ALLE = alleKnoepfe()
 
 local function erzeuge()
     local cls = {}
     local dlg = MessageDialog.new(nil, Class(cls, MessageDialog))
     local IDS, KNOEPFE = C.ids(), alleKnoepfe()
 
+    -- mehrzeilige Namen: jede Zeile fuer sich kuerzen, sonst frisst die erste die zweite
+    local function gekuerzt(el, text)
+        if type(text) ~= "string" or string.find(text, "\n", 1, true) == nil then return text end
+        if Utils == nil or Utils.limitTextToWidth == nil or el.textSize == nil then return text end
+        local breit = el.textMaxWidth or (el.absSize or {})[1]
+        if breit == nil then return text end
+        local out = {}
+        if setTextBold ~= nil then setTextBold(el.textBold == true) end
+        for zeile in string.gmatch(text, "[^\n]+") do
+            out[#out + 1] = Utils.limitTextToWidth(zeile, el.textSize, breit * 0.98, false, "...")
+        end
+        if setTextBold ~= nil then setTextBold(false) end
+        return table.concat(out, "\n")
+    end
+
     function cls:hwvMale(b)
         for _, id in ipairs(IDS) do
             local el = self[id]
             if el ~= nil and el.setVisible ~= nil then
                 el:setVisible(b.an[id] == true)
-                if b.text[id] ~= nil and el.setText ~= nil then el:setText(b.text[id]) end
+                if b.text[id] ~= nil and el.setText ~= nil then
+                    local name = string.match(id, "^k%d_%dName$") ~= nil       -- nur die Maschinennamen, sonst bricht der Text selbst um
+                    el:setText(name and gekuerzt(el, b.text[id]) or b.text[id])
+                end
                 if b.bild[id] ~= nil and el.setImageFilename ~= nil and self.hwvBilder[id] ~= b.bild[id] then
                     self.hwvBilder[id] = b.bild[id]
                     pcall(function()
@@ -663,9 +1004,53 @@ local function erzeuge()
         end
     end
 
+    -- Maschinenwahl mit Umschaltern: links/rechts in der Zeile, oben/unten zwischen Groesse, Art, Karten, Fuss
+    function cls:hwvZeilen(b, wunsch)
+        local zeilen, ziel = {}, nil
+        for r = 1, 4 do
+            local zeile = {}
+            for _, k in ipairs(KNOEPFE) do
+                if k.reihe == r and b.an[k.id] and self[k.id] ~= nil then
+                    zeile[#zeile + 1] = self[k.id]
+                    if k.id == wunsch then ziel = self[k.id] end
+                    if r == 3 and ziel == nil and wunsch == nil then ziel = self[k.id] end
+                end
+            end
+            if #zeile > 0 then zeilen[#zeilen + 1] = zeile end
+        end
+        for r, zeile in ipairs(zeilen) do
+            local oben, unten = zeilen[r - 1] or zeilen[#zeilen], zeilen[r + 1] or zeilen[1]
+            for i, el in ipairs(zeile) do
+                FocusManager:linkElements(el, FocusManager.LEFT, zeile[i - 1] or zeile[#zeile])
+                FocusManager:linkElements(el, FocusManager.RIGHT, zeile[i + 1] or zeile[1])
+                FocusManager:linkElements(el, FocusManager.TOP, oben[math.min(i, #oben)])
+                FocusManager:linkElements(el, FocusManager.BOTTOM, unten[math.min(i, #unten)])
+            end
+        end
+        if ziel == nil then
+            for _, k in ipairs(KNOEPFE) do
+                if k.reihe == 3 and b.an[k.id] then ziel = ziel or self[k.id] end
+            end
+        end
+        ziel = ziel or (zeilen[1] or {})[1]
+        if ziel ~= nil and FocusManager.setFocus ~= nil then FocusManager:setFocus(ziel) end
+    end
+
+    -- der Knopf zu dem, was gerade ausgewaehlt ist (nil: es gibt ihn nicht mehr)
+    function cls:hwvKnopfZu(wo)
+        local b = self.hwvBild
+        for _, k in ipairs(KNOEPFE) do
+            if k.wo == wo and b.an[k.id] and (string.sub(k.id, 1, 1) ~= "k" or b.an[(string.gsub(k.id, "Knopf$", ""))]) then
+                return k.id
+            end
+        end
+        return nil
+    end
+
     -- Steuerkreuz: links/rechts durch die Karten, oben das Schliessen
     function cls:hwvFokus(wunsch)
         if FocusManager == nil or FocusManager.linkElements == nil then return end
+        if self.hwvBild.an.unten then return self:hwvZeilen(self.hwvBild, wunsch) end
         local reihe, zu = {}, self.fZuKnopf
         local b = self.hwvBild
         for _, k in ipairs(KNOEPFE) do
@@ -704,8 +1089,19 @@ local function erzeuge()
     end
 
     function cls:onClickBack()          -- Esc
-        C.schliesse()
+        C.zurueckTaste()
         return false
+    end
+
+    -- kein Knopf traegt MENU_BACK, darum kaeme Esc sonst nie an
+    function cls:inputEvent(action, value, eventUsed)
+        local eltern = cls.superClass ~= nil and cls:superClass() or MessageDialog
+        if eltern.inputEvent ~= nil then eventUsed = eltern.inputEvent(self, action, value, eventUsed) end
+        if not eventUsed and InputAction ~= nil and action == InputAction.MENU_BACK then
+            self:onClickBack()
+            eventUsed = true
+        end
+        return eventUsed
     end
 
     -- was unter Maus oder Auswahl liegt
@@ -730,6 +1126,13 @@ local function erzeuge()
     end
 
     cls.onClickHwvZu = function() C.schliesse() end
+    cls.onClickHwvZurueck = function() C.blaettern(-1) end
+    cls.onClickHwvWeiter = function() C.blaettern(1) end
+    for i = 1, #C.GROESSEN do cls["onClickHwvG" .. i] = function() C.groesse(i) end end
+    for i = 1, C.ARTEN do cls["onClickHwvA" .. i] = function() C.maschinenArt(i) end end
+    for i = 1, 2 do cls["onClickHwvT" .. i] = function() C.tausch(i) end end
+    for i = 1, 2 do cls["onClickHwvS" .. i] = function() C.so(i) end end
+    cls.onClickHwvWieZurueck = function() C.soZurueck() end
     cls.onClickHwvHaupt = function() C.hauptKnopf() end
     cls.onClickHwvMehr = function(self)
         C.mehr()
@@ -749,7 +1152,7 @@ function C.lade()
         local dlg = erzeuge()
         g_gui:loadGui(HW.dir .. "gui/HWVorhabenDialog.xml", "HWVorhabenDialog", dlg)
         -- loadGui wirft bei einem Fehler im XML nicht
-        if dlg.fTitel == nil or dlg.k3_3Knopf == nil or dlg.m3Knopf == nil then error("Felder fehlen nach dem Laden") end
+        if dlg.fTitel == nil or dlg.k3_3Knopf == nil or dlg.m3Knopf == nil or dlg.a9Knopf == nil then error("Felder fehlen nach dem Laden") end
         C.dialog = dlg
     end)
     if not ok then
@@ -763,7 +1166,9 @@ function C.male()
     local dlg, ui = C.dialog, C.ui
     if dlg == nil or ui == nil or not dlg.hwvOffen then return end
     local ok, err = pcall(function()
-        local b = C.bild(daten(), ui, umgebung())
+        local data = daten()
+        if ui.art == "wahl" and data ~= nil and data[ui.slot] ~= nil then seiteGeprueft(ui, data[ui.slot]) end
+        local b = C.bild(data, ui, umgebung())
         if b == nil then
             C.schliesse()
             return
@@ -771,12 +1176,19 @@ function C.male()
         local vorher = dlg.hwvBild
         dlg.hwvBild = b
         dlg:hwvMale(b)
-        if vorher ~= nil and C.ui.art == "stand" and (vorher.an.hKnopf == true) ~= (b.an.hKnopf == true) then
+        local knoepfe = {}
+        for _, k in ipairs(KNOEPFE_ALLE) do
+            if b.an[k.id] then knoepfe[#knoepfe + 1] = k.id end
+        end
+        knoepfe = table.concat(knoepfe, " ")
+        -- andere Knoepfe als eben: das Steuerkreuz neu verbinden, die Auswahl bleibt, wo sie geht
+        if vorher ~= nil and dlg.hwvKnoepfe ~= knoepfe then
             local wo = C.ui.fokus
-            local id = wo == "haupt" and "hKnopf" or wo == "zu" and "fZuKnopf" or "mKnopf"
-            if wo ~= nil and string.find(wo, "^m%d$") ~= nil then id = wo .. "Knopf" end
+            local id = wo ~= nil and dlg:hwvKnopfZu(wo) or nil
+            if id == nil and C.ui.art == "stand" then id = "mKnopf" end
             dlg:hwvFokus(id)
         end
+        dlg.hwvKnoepfe = knoepfe
     end)
     if not ok then warne("zeichnen", err) end
 end
@@ -893,6 +1305,12 @@ function C.probe(art, n, dateien)
         s.anteile = { 0.45, 1 }
     end
     if C.ui ~= nil then C.schliesse() end
+    if art ~= "stand" then
+        s.marten = { "schlepper", "boden", "saat", "ernte", "gruenland", "transport", "hof", "forst", "gespann" }
+        s.mart, s.mseite, s.mseiten, s.groesse, s.groessen, s.neuEtwa = "schlepper", 2, 5, "mittel", true, 180000
+    else
+        for _, w in ipairs(s.wege) do w.tausch = not w.ok end
+    end
     C.probeDaten = { reihe = s }
     local ok = wuensche(art == "stand" and "stand" or "wahl", "reihe", nil)
     if not ok then C.probeDaten = nil end
@@ -936,7 +1354,7 @@ function JP.zeilen(farmId)
             if not da and s.zustand == "wahl" then
                 table.insert(out, 1, { key = schluessel .. ":wahl", block = "lang", revier = s.schwer or "beide",
                     text = titelVon(s), rechts = T("hw_jf_heute_wahl"),
-                    blatt = { { T("hw_jp_ui_l_was"), T("hw_jf_heute_wahl_lang") } },
+                    blatt = { { T("hw_jp_ui_l_stand"), T("hw_jf_heute_wahl") }, { "", T("hw_jf_heute_wahl_lang") } },
                     aktion = { text = T("hw_jf_ansehen"), disabled = false, run = function() C.wahl(slot) end } })
             end
         end

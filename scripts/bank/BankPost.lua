@@ -174,8 +174,12 @@ function P.zelleAktuell(zelle)
     if (key == "hw_bank_post_jahr_gut" or key == "hw_bank_post_jahr_schlecht") and #zelle < 4 then
         return { key = key, zelle[1], "", zelle[2], zelle[3] }
     end
+    if key == "hw_bank_post_monat" and tonumber(zelle[1]) == 1 then
+        return { key = "hw_bank_post_monat_1", zelle[2] }
+    end
     return zelle
 end
+HW.briefAktuell = P.zelleAktuell
 
 -- Zeilen "Bankpost": juengster Brief zuerst
 function P.zeilen(farmId)
@@ -184,9 +188,12 @@ function P.zeilen(farmId)
     if st == nil then return zeilen end
     for i = #(st.post or {}), 1, -1 do
         local brief = st.post[i]
-        -- je Brief eine Ueberschrift mit Betreff und Monat, darunter der Text
-        zeilen[#zeilen + 1] = { text = P.betreff(brief.text), a = { monat = brief.monat }, kopf = true }
-        zeilen[#zeilen + 1] = { text = "hw_bank_post_zeile", a = P.zelleAktuell(brief.text) }
+        local zelle = P.zelleAktuell(brief.text)
+        -- je Brief eine Ueberschrift mit Betreff und Monat, darunter der Text; alte Briefe ohne Text oder Werte fehlen
+        if HW.menu.vollstaendig(zelle) then
+            zeilen[#zeilen + 1] = { text = P.betreff(brief.text), a = { monat = brief.monat }, kopf = true }
+            zeilen[#zeilen + 1] = { text = "hw_bank_post_zeile", a = zelle }
+        end
     end
     if #zeilen == 0 then zeilen[1] = { text = "hw_bank_post_leer" } end
     return zeilen

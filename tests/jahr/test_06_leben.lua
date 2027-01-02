@@ -126,7 +126,7 @@ T.eq(meldung("jp_etappe").d.etappe, 1, "hofLeben Etappe")
 
 local k = J.karte("etappe:reihe")
 local alles = table.concat(k.lines, "\n")
-T.ok(alles:find("!hw_jp_s_e1_wf_t", 1, true), "eigener Titel")
+T.ok(alles:find("!hw_jp_z_JF_a_t", 1, true) and not alles:find("!hw_jp_s_e1_wf_t", 1, true), "die Karte sagt, was zu tun ist, nicht die Geschichte")
 T.ok(not alles:find("!hw_jp_z_JF_a_s", 1, true), "die Karte bleibt knapp: der Regelsatz steht unter Heute")
 T.ok(alles:find("!hw_jp_z_JF_c_t", 1, true), "ohne eigenen Text bleibt die Zeile")
 
@@ -138,7 +138,7 @@ T.eq(sicht.reihe.wege[1].tk, "hw_jp_s_e1_wf", "Text-Schluessel in der Sicht")
 local r = zeile("hwJahr:reihe")
 local imBlatt = ""
 for _, b in ipairs(r ~= nil and r.blatt or {}) do imBlatt = imBlatt .. tostring(b[1]) .. " " .. tostring(b[2]) .. "\n" end
-T.ok(imBlatt:find("hw_jp_s_e1_wf_t", 1, true), "Heute zeigt den eigenen Titel")
+T.ok(imBlatt:find("hw_jp_z_JF_a_t", 1, true) and not imBlatt:find("hw_jp_s_e1_wf_t", 1, true), "Heute sagt, was zu tun ist")
 T.ok(r.x ~= nil and math.abs(r.z - w.ablade.z) < 0.01, "Karte-Knopf zeigt auf den Ort")
 
 -- Rechnung vom Besuch aus

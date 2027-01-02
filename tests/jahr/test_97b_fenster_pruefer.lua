@@ -18,7 +18,7 @@ local function wahl(wer)
 end
 local env = { darf = true, konto = 0 }
 local b = C.bild(wahl("werkstatt"), { art = "wahl", slot = "reihe" }, env)
-T.ok(string.find(b.text.fSub, "flott", 1, true) ~= nil, "Henning: " .. b.text.fSub)
+T.ok(string.find(b.text.fSub, "je Art drei", 1, true) ~= nil, "Henning: " .. b.text.fSub)
 b = C.bild(wahl("zuchtwartin"), { art = "wahl", slot = "reihe" }, env)
 T.ok(not string.find(b.text.fSub, "flott", 1, true), "Herdbuch: " .. b.text.fSub)
 

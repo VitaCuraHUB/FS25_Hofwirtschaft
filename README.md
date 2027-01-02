@@ -19,6 +19,25 @@ Bild) und auf dem Dedicated Server getestet; noch nicht mit zwei Spielern zuglei
 - **Menü:** eine Seite „Büro" im Spielmenü. Wenige Meldungen: je Monat eine Sammelmeldung, Fenster nur
   für Antworten auf eigene Anfragen und die letzte Warnung der Bank.
 
+## Neu in 1.13.0: Vorhaben zum Aussuchen und Anpacken
+
+Braucht FS25_Auftragsketten 0.19.0.
+
+- **Auswahl:** Je Art (Schlepper, Saat, Ernte, Futter, Transport, Lader, Forst, Gespann) stehen drei Maschinen zur Wahl,
+  dazu die Größen Klein, Mittel und Groß. Größer heißt mehr Anteil und mehr Arbeit je Etappe.
+- **Gespann:** zwei Maschinen, dafür beide kleiner. Zusammen sind sie etwa 30 % weniger wert als eine einzelne.
+- **Abwechslung:** Eine Geschichte kommt erst wieder, wenn die anderen dran waren.
+- **So geht's:** Jede Aufgabe sagt Schritt für Schritt, was zu tun ist, mit Menüweg und Preis.
+- **Rückmeldung:** Nach jedem Schritt steht da, wie viel noch fehlt. An der Abladestelle sagt das Spiel, warum etwas
+  nicht angenommen wird (kein Stamm, zu leicht, zu weit weg).
+- **Abladen:** anhalten und sitzen bleiben, Stämme und Ballen auch festgezurrt. Gelöst wird nur, was abgegeben wird.
+- **Karte:** Abladestelle mit Bild der Person, Zeichen am Boden, „Auf Karte zeigen“.
+- Bäume, die ihr für eine Aufgabe fällt, zählen beim Amt nicht als gefällt.
+- Die Aufgabe „Zaun nachziehen“ gibt es nicht mehr; laufende gelten als erledigt.
+
+Neu im Spiel geprüft: Auswahl, Stand und Anleitung, Bäume fällen, Stamm abgeben, Tanken, Reparieren, Lackieren, Pflanzen
+und Futter zählen, Karte und Meldungen. Weiter offen: zwei Spieler gleichzeitig und die englische Oberfläche.
+
 ## Neu in 1.12.0: Die Leute von nebenan
 
 Braucht FS25_Auftragsketten 0.18.0 (mit 0.15.0 läuft der Rest der Mod, die Vorhaben werden aber nicht angeboten).
@@ -59,8 +78,8 @@ gezahlten Raten).
 
 **Stand der Prüfung.** Im Spiel gesehen: Personen, Gespräche, Auswahl und Stand der Vorhaben, Übergabe, die
 Menüstellen; auf dem Dedicated Server ohne Mitspieler Annehmen, Bezahlen, Monatswechsel, Speichern und Neustart.
-Noch nicht getestet: zwei Spieler gleichzeitig, „Mach du den Rest“, große Teile der Vorhaben, die englische
-Oberfläche und kleine Bildschirme (1280 x 720).
+Noch nicht getestet: zwei Spieler gleichzeitig, „Mach du den Rest“, die englische Oberfläche und kleine Bildschirme
+(1280 x 720).
 
 ## Office page, more village notes, village project (1.9.0)
 

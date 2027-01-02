@@ -6,8 +6,8 @@
         <text name="hw_pgs_tab_angebot" text="Angebote"/>
         <text name="hw_pgs_tab_laeuft" text="Läuft"/>
         <text name="hw_pgs_tab_zuschuss" text="Zuschüsse"/>
-        <text name="hw_pgs_l_bekommst" text="Du bekommst"/>
-        <text name="hw_pgs_l_tust" text="Du tust"/>
+        <text name="hw_pgs_l_bekommst" text="Ihr bekommt"/>
+        <text name="hw_pgs_l_tust" text="Ihr tut"/>
         <text name="hw_pgs_l_bis" text="Bis"/>
         <text name="hw_pgs_l_ende" text="Am Ende"/>
         <text name="hw_pgs_revier_feld" text="Feld"/>
@@ -22,7 +22,7 @@
         <text name="hw_pgs_wort_waise" text="Zurückgeben"/>
         <text name="hw_pgs_wort_zugesagt" text="Zugesagt"/>
         <text name="hw_pgs_wort_gezahlt" text="Gezahlt"/>
-        <text name="hw_pgs_leer_hof" text="Ohne Hof gibt es keine Förderung. Tritt erst einem Hof bei."/>
+        <text name="hw_pgs_leer_hof" text="Ohne Hof gibt es keine Förderung. Tretet erst einem Hof bei."/>
         <text name="hw_pgs_leer_laedt" text="Einen Moment, die Förderungen werden geladen."/>
         <text name="hw_pgs_leer_angebot" text="Gerade gibt es kein Angebot. Schaut im nächsten Monat wieder herein."/>
         <text name="hw_pgs_leer_laeuft" text="Bei euch läuft gerade nichts. Unter Angebote findet ihr Neues."/>
@@ -86,7 +86,7 @@
         <text name="hw_pgs_tust_waise" text="Gebt es zurück, es gehört nicht zum Hof"/>
         <text name="hw_pgs_ende_waise" text="Nach dem Zurückgeben wird es abgeholt"/>
         <text name="hw_pgs_frage_testen" text="%s für %s ausleihen? Das Gerät steht sofort am Händler."/>
-        <text name="hw_pgs_frage_aufgabe" text="%s für %s ausleihen? Du tust: %s. Was am Ende passiert, steht auf der Karte."/>
+        <text name="hw_pgs_frage_aufgabe" text="%s für %s ausleihen? Ihr tut: %s. Was am Ende passiert, steht auf der Karte."/>
         <text name="hw_pgs_frage_kultur" text="Beim Anbau von %s mitmachen? Die Leihmaschine wählt ihr auf der Karte."/>
         <text name="hw_pgs_frage_geld" text="Förderung „%s“ annehmen?"/>
         <text name="hw_pgs_frage_beenden" text="„%s“ beenden? Dafür gibt es dann kein Geld mehr."/>
@@ -173,9 +173,9 @@
         <text name="hw_pgs_btn_regeln" text="Regeln und Stand"/>
         <text name="hw_pgs_k_kultur_titel" text="Kultur des Jahres"/>
         <text name="hw_pgs_k_kultur_von" text="Amt"/>
-        <text name="hw_pgs_k_kultur_bekommst" text="Deine Wahl: %s"/>
+        <text name="hw_pgs_k_kultur_bekommst" text="Eure Wahl: %s"/>
         <text name="hw_pgs_k_kultur_tust" text="Mit oder ohne Leihmaschine wählen"/>
-        <text name="hw_pgs_k_kultur_bis" text="Gilt, bis du die Wahl änderst"/>
+        <text name="hw_pgs_k_kultur_bis" text="Gilt, bis ihr die Wahl ändert"/>
         <text name="hw_pgs_k_kultur_ende" text="Die Kultur des Jahres erscheint hier als Angebot"/>
         <text name="hw_pgs_k_bau_von" text="Amt"/>
         <text name="hw_pgs_k_bau_bekommst" text="Zuschuss für Gebäude"/>

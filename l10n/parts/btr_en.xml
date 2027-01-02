@@ -66,7 +66,8 @@
         <text name="hw_btr_n_monat_1" text="1 month"/>
         <text name="hw_btr_n_monate" text="%s months"/>
         <text name="hw_btr_titel_versicherung" text="Your insurance contract"/>
-        <text name="hw_btr_wert_jahr" text="per year"/>
+        <text name="hw_btr_wert_jahr" text="Price today, per year"/>
+        <text name="hw_btr_row_vers_preis" text="Your running contract keeps its old premium. The new price only applies from the next renewal."/>
         <text name="hw_btr_l_paket" text="Package"/>
         <text name="hw_btr_l_beitrag" text="Premium for the contract year"/>
         <text name="hw_btr_l_zahlweise" text="Payment"/>

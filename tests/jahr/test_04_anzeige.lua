@@ -71,7 +71,7 @@ T.eq(k.leise, false, "offene Rechnung ist nicht leise")
 local rows = heute("etappe")
 T.eq(#rows, 1, "eine Karte je Vorhaben")
 T.eq(rows[1].x, 10, "Ort")
-T.eq(g_currentMission.hofMenu.heute.hwJahr, JP.zeilen, "beim Wirt angemeldet")
+T.eq(g_currentMission.hofMenu.heute.hwJahr, JP.heuteZeilen, "beim Wirt angemeldet")
 local satz = g_currentMission.hofMenu.monat.hwJahr(1)
 T.eq(#satz, 1, "ein Satz zum Monat")
 J.knopf("etappe:reihe", "zahlen")
@@ -109,7 +109,10 @@ pruefeKarten("anzahl")
 rows = heute("anzahl")
 T.eq(#rows, 2, "eine Zeile je Vorhaben, dazu die Maschinen")
 T.ok(#rows[1].blatt >= 5, "alle Taetigkeiten im Blatt")
-T.ok(string.find(rows[1].folge, "0", 1, true) ~= nil and string.find(rows[1].folge, "2", 1, true) ~= nil, "0 von 2")
+T.eq(rows[1].folge, nil, "keine zweite Kurzfassung")
+local von = false
+for _, b in ipairs(rows[1].blatt) do von = von or (string.find(b[2], "0", 1, true) ~= nil and string.find(b[2], "2", 1, true) ~= nil) end
+T.ok(von, "0 von 2")
 
 -- J1 aus: nichts zu sehen
 local an = HW.settings.isOn

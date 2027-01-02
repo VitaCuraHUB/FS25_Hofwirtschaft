@@ -66,8 +66,10 @@ end
 
 local function ballen(hb, c, wer)
     if not bau().hat(hb, "presse") or #hb.fahrzeuge == 0 then return nil end
+    local ha = JP.heuStrohHa(hb)
+    if ha <= 0 then return nil end
     local wert = math.max(preis(hb, "DRYGRASS_WINDROW"), preis(hb, "STRAW")) * satz("ballenLiter", 4000)
-    local n = math.floor(hoechstWert(c) / wert)
+    local n = math.min(math.floor(hoechstWert(c) / wert), math.floor(ha * 12))
     local s = n >= 1 and stelle(hb, c, wer, false) or nil
     if s == nil then return nil end
     return fest(bau().ortTeil(s, "ballen", { "DRYGRASS_WINDROW", "STRAW" }, n), wer),
@@ -81,7 +83,7 @@ local function ladung(hb, c, wer, liste)
     local ware, wert = nil, nil
     for _, w in ipairs(waren or {}) do
         local p = preis(hb, w)
-        if (hb.bestand[w] or 0) >= 500 and (wert == nil or p < wert) then ware, wert = w, p end
+        if (hb.bestand[w] or 0) >= 500 and (wert == nil or p < wert) and bau().ladbar(hb, w) then ware, wert = w, p end
     end
     if ware == nil then return nil end
     local fuhre = satz("ortFuhre", 3000)
