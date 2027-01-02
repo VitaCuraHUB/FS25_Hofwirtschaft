@@ -211,6 +211,7 @@
         <text name="hw_brett_a_mulch" text="gemulcht"/>
         <text name="hw_brett_a_saat" text="gesät"/>
         <text name="hw_brett_a_mahd" text="gemäht"/>
+        <text name="hw_brett_a_alles" text="bearbeitet"/>
         <text name="hw_brett_s_flaeche" text="%s von %s ha %s"/>
         <text name="hw_brett_s_aufFeld" text="%s (Feld %s)"/>
         <text name="hw_brett_s_ballen" text="%s von %s Ballen gepresst"/>
@@ -221,8 +222,11 @@
         <text name="hw_brett_s_zaun" text="%s von %s m neuer Zaun"/>
         <text name="hw_brett_s_bestand" text="%s von %s l Winterfutter dazu"/>
         <text name="hw_brett_s_ladung" text="%s von %s l gebracht: %s"/>
+        <text name="hw_brett_s_ladungWare" text="%s von %s l %s gebracht: %s"/>
         <text name="hw_brett_s_stamm" text="Den Stamm abliefern bei: %s"/>
         <text name="hw_brett_s_stammDa" text="Der Stamm ist angekommen: %s"/>
+        <text name="hw_brett_s_staemme" text="%s von %s Stämme gebracht: %s"/>
+        <text name="hw_brett_s_ortBallen" text="%s von %s Ballen gebracht: %s"/>
         <text name="hw_brett_zaehlt_land" text="Ab „Mach ich“. Nur auf eurem eigenen Land. Zählt nicht für euer Startpaket."/>
         <text name="hw_brett_zaehlt_ort" text="Ab „Mach ich“. Mit dem Fahrzeug selbst hinfahren und nicht abkippen. Zählt nicht für euer Startpaket."/>
         <text name="hw_brett_f_genug" text="Ihr habt euch schon genug vorgenommen."/>

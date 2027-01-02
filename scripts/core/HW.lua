@@ -6,7 +6,7 @@
 -- S = nur Server, C = nur Client, SC = beide. Jeder Aufruf eines Moduls durch den Kern laeuft in pcall.
 
 HW = {
-    VERSION = "1.9.0",
+    VERSION = "1.12.0",
     API = 3,
     modules = {},       -- id -> Definition
     moduleOrder = {},   -- Reihenfolge der Anmeldung
@@ -15,7 +15,7 @@ HW = {
     modName = g_currentModName or "FS25_Hofwirtschaft",
 }
 
-HW.MODULE_IDS = { rl = true, pg = true, amt = true, bank = true, btr = true, brett = true, probe = true }
+HW.MODULE_IDS = { rl = true, pg = true, amt = true, bank = true, btr = true, brett = true, jahr = true, probe = true }
 HW.STATES = { normal = true, schutz = true, abgebaut = true }
 
 HW._state = "normal"
@@ -182,7 +182,7 @@ end
 
 -- Weitere Dateien eines Moduls nachladen (modDesc.xml kennt nur die eine Stub-Datei je Modul).
 -- Aufruf im Modul: HW.include("bank", "BankScore.lua")  -> scripts/bank/BankScore.lua
-HW.MODULE_DIRS = { rl = "richtlinien", pg = "programme", amt = "amt", bank = "bank", btr = "betrieb", brett = "brett", probe = "core" }
+HW.MODULE_DIRS = { rl = "richtlinien", pg = "programme", amt = "amt", bank = "bank", btr = "betrieb", brett = "brett", jahr = "jahr", probe = "core" }
 function HW.include(id, fileName)
     local sub = HW.MODULE_DIRS[id]
     if sub == nil then return false end

@@ -19,6 +19,49 @@ Bild) und auf dem Dedicated Server getestet; noch nicht mit zwei Spielern zuglei
 - **Menü:** eine Seite „Büro" im Spielmenü. Wenige Meldungen: je Monat eine Sammelmeldung, Fenster nur
   für Antworten auf eigene Anfragen und die letzte Warnung der Bank.
 
+## Neu in 1.12.0: Die Leute von nebenan
+
+Braucht FS25_Auftragsketten 0.18.0 (mit 0.15.0 läuft der Rest der Mod, die Vorhaben werden aber nicht angeboten).
+
+**Was man tut.** In einem Vorhaben erarbeitet sich der Hof über mehrere Etappen eine große Maschine. Dahinter
+stehen Menschen aus dem Dorf: hinfahren, reden, entscheiden. Wenn euer Hof so weit ist, meldet sich jemand.
+
+**Wohin.** Henning steht im Werkstatthof hinter der Wagnerei, Dr. Sommer am Viehhandel. Vor der Person **R**
+drücken („Mit Henning reden“). Im Gespräch sucht ihr die Maschine aus (Fenster mit Bildern), nehmt an, bezahlt
+die Rechnungen und holt am Ende ab. Die Maschine steht dann beim Fahrzeughändler. Diese Plätze gibt es auf der
+US-Karte des Grundspiels; auf anderen Karten geht alles über die Menüs.
+
+**Menüwege.**
+- **Hof > Heute** (mit FS25_ServerRules): wer wartet, was fehlt, mit „Auf der Karte zeigen“.
+- **Auftragsbuch > Angebote > Besonderes**: annehmen, bezahlen, ansehen.
+
+**Regeln.**
+- Eine Etappe besteht aus einer Rechnung, einem Teil für das Feld und einem Teil für die Tiere.
+- Rechnung bezahlt und beide Teile fertig: Es geht am nächsten Monatswechsel weiter. Manche Etappen brauchen
+  länger oder warten auf ihre Jahreszeit.
+- Rechnung bezahlt und nur ein Teil fertig: **„Mach du den Rest“**. Das dauert einen Monat länger.
+- Eine laufende Etappe verfällt nicht. Auch das erste Angebot eines Hofs bleibt liegen, und was ihr davon nicht
+  nehmt, kommt später wieder. Spätere Angebote warten drei Monate.
+- Einige Vorhaben haben eigene Regeln (zum Beispiel richtet sich eines nach den Jahreszeiten); sie stehen dabei.
+- „Vorhaben beenden“ gibt die Hälfte des bezahlten Teilegelds zurück.
+
+**Kosten.** Bei einer erarbeiteten Maschine zahlt ihr einen eigenen Anteil (20 %, bei sehr großen Höfen in
+späteren Jahren 25 %) in Raten, eine Rechnung je Etappe. Zwei Jahre lang bringt ein Weiterverkauf höchstens das,
+was ihr bezahlt habt: kein Gewinn.
+
+**Mehrspieler.** Das Vorhaben gehört dem Hof, alle sehen denselben Stand. Annehmen, Maschine wählen, bezahlen,
+„Mach du den Rest“ und Abholen darf, wer das Geldrecht des Hofs hat.
+
+Dazu gibt es ein paar Dinge, die ihr selbst herausfindet.
+
+**Außerdem:** Eine vorzeitig abbezahlte Finanzierung zählt bei der Bank wie eine durchgelaufene (ab drei
+gezahlten Raten).
+
+**Stand der Prüfung.** Im Spiel gesehen: Personen, Gespräche, Auswahl und Stand der Vorhaben, Übergabe, die
+Menüstellen; auf dem Dedicated Server ohne Mitspieler Annehmen, Bezahlen, Monatswechsel, Speichern und Neustart.
+Noch nicht getestet: zwei Spieler gleichzeitig, „Mach du den Rest“, große Teile der Vorhaben, die englische
+Oberfläche und kleine Bildschirme (1280 x 720).
+
 ## Office page, more village notes, village project (1.9.0)
 
 - The menu page is now called **Office** and has the tabs Money, Start package, Funding, Authority, Year and,

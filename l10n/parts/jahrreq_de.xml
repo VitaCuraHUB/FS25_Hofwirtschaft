@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!-- Jahresprogramm: Handgriff und Teilekiste bei der Maschine -->
+<l10n>
+    <texts>
+        <text name="hw_jr_griff" text="Mit anpacken"/>
+        <text name="hw_jr_kiste" text="Kiste mitnehmen"/>
+        <text name="hw_jr_ok_plane" text="Plane runter. Gestaubt hat es für drei."/>
+        <text name="hw_jr_ok_haube" text="Die Haube ist offen. Drinnen wohnt niemand mehr."/>
+        <text name="hw_jr_ok_wanne" text="Die Wanne steht drunter. Das Öl darf kommen."/>
+        <text name="hw_jr_ok_rad" text="Das Rad sitzt. Fast von allein."/>
+        <text name="hw_jr_ok_band" text="Klebeband ab. Die Kante ist sauber."/>
+        <text name="hw_jr_ok_allg" text="Mit angepackt."/>
+        <text name="hw_jr_ok_fund" text="Kiste verladen. Henning wird sich freuen und es nicht zeigen."/>
+    </texts>
+</l10n>

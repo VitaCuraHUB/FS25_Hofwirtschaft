@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<l10n>
+    <texts>
+        <text name="hw_jb_anlasser" text="Im %s sprang sie zum ersten Mal an."/>
+        <text name="hw_jb_vergaser_museum" text="Der Vergaser kam aus dem Museum."/>
+        <text name="hw_jb_vergaser_bahnhof" text="Der Vergaser kam vom Bahnhof."/>
+        <text name="hw_jb_lack_alt" text="Lack: wie früher. Jeder Kratzer ist noch da."/>
+        <text name="hw_jb_lack_neu" text="Lack: wie neu. Man kann sich drin spiegeln."/>
+    </texts>
+</l10n>

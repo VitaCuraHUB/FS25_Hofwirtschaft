@@ -1,0 +1,492 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<l10n>
+    <!-- Texte ueberarbeitet am 02.01.2027; Laenge und Umbruch im Spiel UNGETESTET -->
+    <texts>
+        <text name="hw_jp_wer_werkstatt" text="Schrauber Henning"/>
+        <text name="hw_jp_wer_zuchtwartin" text="Dr. Sommer, Zuchtwartin"/>
+        <text name="hw_jp_wer_foerster" text="Der Förster"/>
+        <text name="hw_jp_wer_brandt" text="Frau Brandt, Einkäuferin"/>
+        <text name="hw_jp_wer_feuerwehr" text="Kommandantin Okafor"/>
+        <text name="hw_jp_wer_lehrerin" text="Frau Albers, Berufsschule"/>
+        <text name="hw_jp_wer_nachbar" text="Euer Nachbar"/>
+        <text name="hw_jp_wer_gemeinde" text="Opa Hinrichs, Museum"/>
+        <text name="hw_jp_wer_lueders" text="Kapitän Lüders"/>
+        <text name="hw_jp_wer_zwillinge" text="Spielplatzbauer und Zwillinge"/>
+        <text name="hw_jp_ort_baeckerei" text="Bäckerei"/>
+        <text name="hw_jp_ort_viehhaendler" text="Viehhandel"/>
+        <text name="hw_jp_ort_museum" text="Speichermuseum"/>
+        <text name="hw_jp_ort_bagger" text="Schwimmbagger"/>
+        <text name="hw_jp_ort_spielschiff" text="Spielschiff"/>
+        <text name="hw_jp_ort_spielhalle" text="Halle der Spielplatzbauer"/>
+        <text name="hw_jp_ort_bauernmarkt" text="Bauernmarkt"/>
+        <text name="hw_jp_ort_saegewerk" text="Sägewerk"/>
+        <text name="hw_jp_ort_wagner" text="Wagnerei"/>
+        <text name="hw_jp_ort_depot" text="Logistiklager"/>
+        <text name="hw_jp_ort_bahnhof" text="Bahnhof"/>
+        <text name="hw_jp_ort_schule" text="Schule"/>
+        <text name="hw_jp_ort_feuerwache" text="Feuerwache"/>
+        <text name="hw_jp_ort_wasserturm" text="Wasserturm"/>
+        <text name="hw_jp_ort_reiterhof" text="Reiterhof"/>
+        <text name="hw_jp_ort_muehle" text="Mühle"/>
+        <text name="hw_jp_ort_spinnerei" text="Spinnerei"/>
+        <text name="hw_jp_ort_fahrzeughaendler" text="Fahrzeughändler"/>
+        <text name="hw_jp_ort_feld" text="Beim Nachbarn"/>
+        <text name="hw_jp_scheune1_t" text="Die Scheunenmaschine"/>
+        <text name="hw_jp_scheune1_a" text="Jahrelang stand unter einer Plane eine alte Maschine, älter als mancher Schlepper im Dorf. Henning will sie in seinem Werkstatthof hinter der Wagnerei wieder herrichten. Ihr zahlt die Teile, packt mit an und seht zu, wie sie Schritt für Schritt wird."/>
+        <text name="hw_jp_scheune1_f" text="Sie läuft. Fragt Henning nicht, wie. Eure Maschine steht beim Fahrzeughändler."/>
+        <text name="hw_jp_scheune1_e1_t" text="Raus aus der Scheune"/>
+        <text name="hw_jp_scheune1_e1_s" text="Die Maschine schenke ich euch. Den Abschleppwagen nicht. Und mit anpacken müsst ihr trotzdem."/>
+        <text name="hw_jp_scheune1_e1_wf_t" text="Anpacken für Henning"/>
+        <text name="hw_jp_scheune1_e1_wf_s" text="Geld allein reicht Henning nicht. Er will Schwielen sehen. Oder wenigstens Dreck an den Stiefeln."/>
+        <text name="hw_jp_scheune1_e1_wt_t" text="Im Stall mit anpacken"/>
+        <text name="hw_jp_scheune1_e1_wt_s" text="Auch wer beim Vieh hilft, hat bei Henning was gut. Er sagt, Tiere sind die einzigen Kunden, die nie nach dem Preis fragen."/>
+        <text name="hw_jp_scheune1_p1a" text="Ich bin einmal rundherum gegangen. Unter dem Dreck ist Farbe. Welche, sage ich euch, wenn ich durch bin. Henning"/>
+        <text name="hw_jp_scheune1_p1b" text="Ich habe die Plane abgezogen. Darunter war noch eine Plane. Darunter dann endlich Blech. Henning"/>
+        <text name="hw_jp_scheune1_e2_t" text="Der Motor"/>
+        <text name="hw_jp_scheune1_e2_s" text="Der Motor sitzt fest. Er sitzt da seit Jahren, er kann warten. Ich nicht."/>
+        <text name="hw_jp_scheune1_e2_wf_t" text="Während Henning schraubt"/>
+        <text name="hw_jp_scheune1_e2_wf_s" text="Henning braucht Ruhe in der Werkstatt. Ihr macht solange eure Arbeit und fragt nicht alle fünf Minuten, ob er schon fertig ist."/>
+        <text name="hw_jp_scheune1_e2_wt_t" text="Ein Sitz, ein Motor"/>
+        <text name="hw_jp_scheune1_e2_wt_s" text="Der Sitz ist durch und der Motor stumm. Um den Motor kümmert sich Henning. Um alles, was weicher ist, ihr."/>
+        <text name="hw_jp_scheune1_g2" text="Henning hat sich verrechnet, zu euren Gunsten. Die nächste Rechnung wird ein Zehntel kleiner."/>
+        <text name="hw_jp_scheune1_p2a" text="Der Motor liegt in Einzelteilen auf der Werkbank. Ich weiß bei fast allen, wohin sie gehören. Henning"/>
+        <text name="hw_jp_scheune1_p2b" text="Er hat gehustet. Das ist mehr, als ich diese Woche erwartet habe. Henning"/>
+        <text name="hw_jp_scheune1_e3_t" text="Getriebe und Hydraulik"/>
+        <text name="hw_jp_scheune1_e3_s" text="Im Getriebe ist Öl, das älter ist als ihr. Ich sage das nicht, um euch zu erschrecken."/>
+        <text name="hw_jp_scheune1_e3_wf_t" text="Für die Werkbank"/>
+        <text name="hw_jp_scheune1_e3_wf_s" text="Seine Werkbank ist voller Zahnräder und seine Geduld fast leer. Packt draußen an, dann hat er drinnen Zeit fürs Getriebe."/>
+        <text name="hw_jp_scheune1_e3_wt_t" text="Ohne Eile, mit Futter"/>
+        <text name="hw_jp_scheune1_e3_wt_s" text="Ein Getriebe macht man nicht unter Zeitdruck. Kümmert euch solange gut ums Vieh. Henning mag Dinge, die ruhig laufen."/>
+        <text name="hw_jp_scheune1_p3a" text="Im Getriebe war ein Mäusenest. Die Mäuse sind umgezogen, das Getriebe bleibt. Henning"/>
+        <text name="hw_jp_scheune1_p3b" text="Die Hydraulik hebt wieder. Sie hat als Erstes meine Kaffeetasse gehoben. Die ist jetzt zwei Tassen. Henning"/>
+        <text name="hw_jp_scheune1_e4_t" text="Reifen und Bremsen"/>
+        <text name="hw_jp_scheune1_e4_s" text="Reifen und Bremsen. Die Dinge, die man erst vermisst, wenn es bergab geht."/>
+        <text name="hw_jp_scheune1_e4_wf_t" text="Sichtbare Fortschritte"/>
+        <text name="hw_jp_scheune1_e4_wf_s" text="Fertig sieht sie noch nicht aus, und das ist Absicht. Henning sagt: erst die Bremsen, dann die Schönheit. Macht weiter."/>
+        <text name="hw_jp_scheune1_e4_wt_t" text="Alles rund ums Vieh"/>
+        <text name="hw_jp_scheune1_e4_wt_s" text="Bald rollt sie wieder. Bis dahin rollt bei euch der Alltag weiter, und Henning zählt Radmuttern."/>
+        <text name="hw_jp_scheune1_g4" text="In der Kiste Teile lag ein Brotzettel von früher: zwei Brote, eine Wurst. Henning sagt, die Wurst war gut."/>
+        <text name="hw_jp_scheune1_p4a" text="Die Bremsen bremsen. Ich habe es probiert, am Tor der Wagnerei. Das Tor steht noch. Henning"/>
+        <text name="hw_jp_scheune1_p4b" text="Reifen sind drauf. Sie steht jetzt auf eigenen Füßen und ich auf meinen. Beides knackt. Henning"/>
+        <text name="hw_jp_scheune1_e5_t" text="Lack und Papiere"/>
+        <text name="hw_jp_scheune1_e5_s" text="Zur Abnahme gebe ich einen aus. Einen. Nicht mehr, sonst lackiere ich schief."/>
+        <text name="hw_jp_scheune1_e5_wf_t" text="Letzter Schliff"/>
+        <text name="hw_jp_scheune1_e5_wf_s" text="Bevor sie glänzt, muss alles um sie herum stimmen. Henning sagt, auf schlechtem Boden steht keine schöne Maschine."/>
+        <text name="hw_jp_scheune1_e5_wt_t" text="Abnahme mit Publikum"/>
+        <text name="hw_jp_scheune1_e5_wt_s" text="Zur Abnahme kommt das halbe Dorf. Die andere Hälfte kommt, wenn es Kuchen gibt. Bringt mit, was der Hof hergibt."/>
+        <text name="hw_jp_scheune1_p5a" text="Die Farbe trocknet. Nicht anfassen. Das gilt auch für euch und für die Katze. Henning"/>
+        <text name="hw_jp_scheune1_p5b" text="Ich habe die Papiere gefunden. Sie waren im Handschuhfach eines anderen Fahrzeugs. Egal. Henning"/>
+        <text name="hw_jp_scheune1_q" text="Wem widmet ihr die Maschine? Ein Wort kommt aufs Messingschild."/>
+        <text name="hw_jp_scheune1_qk" text="Widmung eintragen"/>
+        <text name="hw_jp_scheune1_qv" text="Dem Hof"/>
+        <text name="hw_jp_scheune1_qd" text="Gut. Das kommt aufs Schild, in ordentlichen Buchstaben. Henning"/>
+        <text name="hw_jp_scheune1_j1" text="Ein Jahr ist um. Läuft %s noch? Wenn es qualmt: Das tat es schon immer. Henning"/>
+        <text name="hw_jp_herdbuch1_t" text="Das Herdbuch"/>
+        <text name="hw_jp_herdbuch1_a" text="Der Zuchtverband sucht neue Herdbuchbetriebe, und Dr. Sommer hat euren Namen genannt. Ihr zahlt Gebühren und besteht ein paar Prüfungen, dann gibt es das Siegel und vom Verband ein Gerät für den Stall."/>
+        <text name="hw_jp_herdbuch1_f" text="Herdbuchbetrieb. Das Schild hängt gerade, ich habe nachgemessen."/>
+        <text name="hw_jp_herdbuch1_e1_t" text="Die Aufnahme"/>
+        <text name="hw_jp_herdbuch1_e1_s" text="Ich schaue mir zuerst an, wie ihr arbeitet. Die Tiere merken es ohnehin, dann kann ich es auch merken."/>
+        <text name="hw_jp_herdbuch1_e1_wf_t" text="Ordnung vor der Prüfung"/>
+        <text name="hw_jp_herdbuch1_e1_wf_s" text="Bevor ich in den Stall gehe, schaue ich über den Zaun. Ein gepflegter Hof erzählt mir schon die halbe Prüfung."/>
+        <text name="hw_jp_herdbuch1_e1_wt_t" text="Dr. Sommer schaut rein"/>
+        <text name="hw_jp_herdbuch1_e1_wt_s" text="Ich fange immer bei den Trögen an und ende bei den Tieren. Dazwischen stelle ich Fragen. Keine Sorge, nette."/>
+        <text name="hw_jp_herdbuch1_p1a" text="Ich habe mir Notizen gemacht. Drei Seiten, alle freundlich. Die vierte ist leer, noch. Dr. Sommer"/>
+        <text name="hw_jp_herdbuch1_p1b" text="Eure Tiere haben mich begrüßt. Eins hat an meinem Ärmel gekaut. Ich nehme das als Empfehlung. Dr. Sommer"/>
+        <text name="hw_jp_herdbuch1_e2_t" text="Die Nachzucht"/>
+        <text name="hw_jp_herdbuch1_e2_s" text="Ein Herdbuch lebt vom Nachwuchs. Ich zähle ihn gern selbst, er hält nur so selten still."/>
+        <text name="hw_jp_herdbuch1_e2_wf_t" text="Gutes Futter, gute Zucht"/>
+        <text name="hw_jp_herdbuch1_e2_wf_s" text="Was aus eurer Erde kommt, steckt nächstes Jahr in den Jungtieren. Arbeitet gut, ich rechne mit."/>
+        <text name="hw_jp_herdbuch1_e2_wt_t" text="Kleine Neuankömmlinge"/>
+        <text name="hw_jp_herdbuch1_e2_wt_s" text="Jetzt ist Geduld gefragt. Ruhe im Stall, volle Tröge, und niemand zählt nachts nach. Außer mir."/>
+        <text name="hw_jp_herdbuch1_g2" text="Ich habe die Gebühr falsch ausgefüllt, zu euren Gunsten. Die nächste Rechnung wird ein Zehntel kleiner."/>
+        <text name="hw_jp_herdbuch1_p2a" text="Ich habe die Jungen gezählt. Zweimal, weil sie nicht stillstehen. Es sieht gut aus. Dr. Sommer"/>
+        <text name="hw_jp_herdbuch1_p2b" text="Nachwuchs ist wie Brotteig. Wenn man ständig nachschaut, wird es nichts. Also warte ich. Dr. Sommer"/>
+        <text name="hw_jp_herdbuch1_e3_t" text="Die Leistung"/>
+        <text name="hw_jp_herdbuch1_e3_s" text="Jetzt zählt, was hinten rauskommt. Nicht nur das, aber auch. Seid ehrlich, ich bin es auch."/>
+        <text name="hw_jp_herdbuch1_e3_wf_t" text="Die Waage lügt nicht"/>
+        <text name="hw_jp_herdbuch1_e3_wf_s" text="Ich wiege gern. Vorher aber möchte ich sehen, dass draußen alles läuft. Ein hungriger Hof gibt wenig Milch."/>
+        <text name="hw_jp_herdbuch1_e3_wt_t" text="Was der Stall hergibt"/>
+        <text name="hw_jp_herdbuch1_e3_wt_s" text="Wolle, Milch, Eier oder volle Tröge. Alles, was zeigt, dass es den Tieren gut geht, steht in meinem Buch."/>
+        <text name="hw_jp_herdbuch1_p3a" text="Die Zahlen sind im Buch. Sie sind gut. Ich schreibe nie sehr gut, das macht übermütig. Dr. Sommer"/>
+        <text name="hw_jp_herdbuch1_p3b" text="Der Verband hat gefragt, ob ich mich verrechnet habe. Habe ich nicht. Ich habe zweimal gerechnet. Dr. Sommer"/>
+        <text name="hw_jp_herdbuch1_e4_t" text="Die Gesundheit"/>
+        <text name="hw_jp_herdbuch1_e4_s" text="Ich komme zweimal, unangemeldet. Nicht aus Misstrauen. Gesunde Tiere sehen an jedem Tag gleich aus."/>
+        <text name="hw_jp_herdbuch1_e4_wf_t" text="Vorräte im Blick"/>
+        <text name="hw_jp_herdbuch1_e4_wf_s" text="Gesundheit fängt beim Lager an. Ein Hof, der plant, hat selten kranke Tiere. Ich habe dreißig Jahre nachgezählt."/>
+        <text name="hw_jp_herdbuch1_e4_wt_t" text="Unangemeldeter Besuch"/>
+        <text name="hw_jp_herdbuch1_e4_wt_s" text="Ich komme, wenn ihr nicht damit rechnet. Wenn dann alles ruhig ist, gehe ich einfach wieder. Das ist das Ziel."/>
+        <text name="hw_jp_herdbuch1_g4" text="Ich habe Kuchen mitgebracht. Das ist bei Prüfungen üblich. Ist es nicht, ich wollte nur Kuchen."/>
+        <text name="hw_jp_herdbuch1_p4a" text="Ich war da. Ihr habt mich nicht gesehen. So soll es sein. Dr. Sommer"/>
+        <text name="hw_jp_herdbuch1_p4b" text="Kein Husten im Stall, nur meiner. Ich habe mich erkältet, nicht eure Tiere. Dr. Sommer"/>
+        <text name="hw_jp_herdbuch1_e5_t" text="Die Körung"/>
+        <text name="hw_jp_herdbuch1_e5_s" text="Das Siegel gibt es für Betriebe, die mehr können als füttern. Ihr könnt das, sonst wäre ich nicht hier."/>
+        <text name="hw_jp_herdbuch1_e5_wf_t" text="Vor der großen Schau"/>
+        <text name="hw_jp_herdbuch1_e5_wf_s" text="Noch eine Runde auf dem Hof, dann bin ich mit allem durch. Beim letzten Mal schaue ich auch in die Ecken."/>
+        <text name="hw_jp_herdbuch1_e5_wt_t" text="Mehr als füttern"/>
+        <text name="hw_jp_herdbuch1_e5_wt_s" text="Wer aus dem Stall etwas macht, dem glaubt man die Liebe zur Arbeit. Ich jedenfalls. Und ich bin schwer zu überzeugen."/>
+        <text name="hw_jp_herdbuch1_p5a" text="Das Schild ist bestellt. Aus Emaille, mit Schwung. Ich habe den Schwung selbst gewählt. Dr. Sommer"/>
+        <text name="hw_jp_herdbuch1_p5b" text="Der Verband trinkt Kaffee und blättert in meinen Notizen. Das ist ein gutes Zeichen. Dr. Sommer"/>
+        <text name="hw_jp_herdbuch1_q" text="Wie heißt die Herde, die ihr vorstellt?"/>
+        <text name="hw_jp_herdbuch1_qk" text="Herde benennen"/>
+        <text name="hw_jp_herdbuch1_qv" text="Die Hofherde"/>
+        <text name="hw_jp_herdbuch1_qd" text="Schöner Name. Ich schreibe ihn groß ins Buch. Dr. Sommer"/>
+        <text name="hw_jp_herdbuch1_j1" text="Ein Jahr Herdbuch. Grüßt %s von mir, und die Herde auch. Dr. Sommer"/>
+        <text name="hw_jp_sturm1_t" text="Nach dem Sturm"/>
+        <text name="hw_jp_sturm1_a" text="Der Sturm hat den Gemeindewald umgelegt wie Streichhölzer. Die Gemeinde bekommt neues Gerät und gibt das alte dem Hof, der am meisten anpackt. Teile und Überholung zahlt ihr."/>
+        <text name="hw_jp_sturm1_f" text="Der Wald steht wieder, soweit ein Wald in einem Jahr stehen kann. Euer Gerät steht beim Fahrzeughändler."/>
+        <text name="hw_jp_sturm1_e1_t" text="Wege frei"/>
+        <text name="hw_jp_sturm1_e1_s" text="Die Straße ist zu, der Bus kommt nicht, die Kinder sind begeistert. Ich nicht. Packt an."/>
+        <text name="hw_jp_sturm1_e1_wf_t" text="Anpacken nach dem Sturm"/>
+        <text name="hw_jp_sturm1_e1_wf_s" text="Wo der Sturm war, zählt jeder Handgriff. Auch der auf eurem eigenen Land, sonst liegt dort als Nächstes was quer."/>
+        <text name="hw_jp_sturm1_e1_wt_t" text="Auch das Vieh wartet"/>
+        <text name="hw_jp_sturm1_e1_wt_s" text="Manche Weide liegt unter Ästen. Sorgt dafür, dass niemand hungern muss, ob auf zwei Beinen oder vier."/>
+        <text name="hw_jp_sturm1_p1a" text="Die Straße ist frei. Der Schulbus fährt wieder. Die Kinder sind nicht alle begeistert. Der Förster"/>
+        <text name="hw_jp_sturm1_p1b" text="Auf dem Weg lag ein Ast, dick wie eine Kuh. Er ist jetzt Brennholz. Die Kuh war nicht beteiligt. Der Förster"/>
+        <text name="hw_jp_sturm1_e2_t" text="Aufarbeiten"/>
+        <text name="hw_jp_sturm1_e2_s" text="Was schief hängt, muss runter, bevor es jemanden trifft. Was liegt, muss weg, bevor der Käfer kommt."/>
+        <text name="hw_jp_sturm1_e2_wf_t" text="Ordnung ins Chaos"/>
+        <text name="hw_jp_sturm1_e2_wf_s" text="Erst Ordnung, dann Holz. Wer in Ruhe arbeitet, sägt sich nicht ins Bein. Das ist die erste Regel im Wald."/>
+        <text name="hw_jp_sturm1_e2_wt_t" text="Nach dem Einsatz"/>
+        <text name="hw_jp_sturm1_e2_wt_s" text="Auch Maschinen und Tiere haben ihre Nacht hinter sich. Kümmert euch, dann hält alles bis zum Frühjahr."/>
+        <text name="hw_jp_sturm1_g2" text="Ein Teil war noch brauchbar. Die nächste Rechnung wird ein Zehntel kleiner."/>
+        <text name="hw_jp_sturm1_p2a" text="Der Wald sieht aus wie nach einem Kindergeburtstag. Nur ohne Kuchen. Es geht voran. Der Förster"/>
+        <text name="hw_jp_sturm1_p2b" text="Ich habe die Stümpfe gezählt und aufgehört. Zählen hilft nicht, pflanzen hilft. Der Förster"/>
+        <text name="hw_jp_sturm1_e3_t" text="Das Dach vom Nachbarn"/>
+        <text name="hw_jp_sturm1_e3_s" text="Sein Stalldach liegt auf der Wiese. Er steht daneben und schimpft. Das kann er gut, ein Dach bauen nicht."/>
+        <text name="hw_jp_sturm1_e3_wf_t" text="Der Wiederaufbau"/>
+        <text name="hw_jp_sturm1_e3_wf_s" text="Das Dach wird nicht aus Flüchen gebaut. Wer Holz hat, ist König, wer arbeitet, auch."/>
+        <text name="hw_jp_sturm1_e3_wt_t" text="Trockene Ställe"/>
+        <text name="hw_jp_sturm1_e3_wt_s" text="Nachbars Tiere standen die halbe Nacht im Regen. Sorgt dafür, dass bei euch niemand frieren muss."/>
+        <text name="hw_jp_sturm1_p3a" text="Das Dach ist drauf. Er hat beim Richtfest geweint und es auf den Wind geschoben. Der Förster"/>
+        <text name="hw_jp_sturm1_p3b" text="Neue Ziegel, alte Flüche. Das Dach hält, sein Wortschatz leider auch. Der Förster"/>
+        <text name="hw_jp_sturm1_e4_t" text="Neuer Wald"/>
+        <text name="hw_jp_sturm1_e4_s" text="Wer fällt, pflanzt. So hat es mein Großvater gehalten, und der hat gern widersprochen."/>
+        <text name="hw_jp_sturm1_e4_wf_t" text="Wer fällt, pflanzt"/>
+        <text name="hw_jp_sturm1_e4_wf_s" text="In dreißig Jahren sitzt hier jemand im Schatten und weiß nicht, wem er ihn verdankt. Das ist das Schöne daran."/>
+        <text name="hw_jp_sturm1_e4_wt_t" text="Wald und Weide"/>
+        <text name="hw_jp_sturm1_e4_wt_s" text="Ein Wald braucht Ruhe und eine Weide einen ordentlichen Zaun. Sorgt für beides, jeder auf seine Art."/>
+        <text name="hw_jp_sturm1_g4" text="Zwischen den Ästen saß ein Igel und sah uns lange an. Ich habe ihm nichts versprochen."/>
+        <text name="hw_jp_sturm1_p4a" text="Von hundert Setzlingen wachsen siebzig an. Die anderen dreißig geben wenigstens den Rehen was. Der Förster"/>
+        <text name="hw_jp_sturm1_p4b" text="Es hat geregnet. Nicht zu viel, nicht zu wenig. Ich habe es den Bäumen nicht erzählt. Der Förster"/>
+        <text name="hw_jp_sturm1_e5_t" text="Sie stehen"/>
+        <text name="hw_jp_sturm1_e5_s" text="Mal sehen, ob die Kleinen angewachsen sind. Ich rede ihnen zu, wenn keiner hinhört."/>
+        <text name="hw_jp_sturm1_e5_wf_t" text="Angewachsen?"/>
+        <text name="hw_jp_sturm1_e5_wf_s" text="Ein Setzling braucht Zeit und keine Helfer. Lasst ihn in Ruhe. Macht solange etwas Sinnvolles."/>
+        <text name="hw_jp_sturm1_e5_wt_t" text="Wenn alles steht"/>
+        <text name="hw_jp_sturm1_e5_wt_s" text="Wenn die Bäume stehen, stehen auch wir wieder. Bis dahin: Ruhe im Stall und warmes Futter."/>
+        <text name="hw_jp_sturm1_p5a" text="Ich war im Wald und habe nichts gesagt. Das ist bei mir ein großes Lob. Der Förster"/>
+        <text name="hw_jp_sturm1_p5b" text="Die Kleinen stehen. Einer schief. Er erinnert mich an jemanden. Der Förster"/>
+        <text name="hw_jp_sturm1_q" text="Was soll auf dem Gedenkstein für den neuen Wald stehen?"/>
+        <text name="hw_jp_sturm1_qk" text="Spruch wählen"/>
+        <text name="hw_jp_sturm1_qv" text="Wir haben angepackt"/>
+        <text name="hw_jp_sturm1_qd" text="Passt. Kurz genug, dass der Steinmetz nicht weint. Der Förster"/>
+        <text name="hw_jp_sturm1_j1" text="Ein Jahr nach dem Sturm. Die Setzlinge sind kniehoch, und %s ist hoffentlich auch in Ordnung. Der Förster"/>
+        <text name="hw_jp_regal1_t" text="Vier Jahreszeiten im Regal"/>
+        <text name="hw_jp_regal1_a" text="Frau Brandt kauft für eine Ladenkette ein und will ein Regal nur mit eurer Ware, jedes Mal etwas Neues. Kisten, Etiketten und Kühlung zahlt ihr. Wer durchhält, bekommt das Lieferfahrzeug dazu."/>
+        <text name="hw_jp_regal1_f" text="Ihr seid gelistet. Schriftlich, mit Stempel. Das Lieferfahrzeug steht beim Fahrzeughändler."/>
+        <text name="hw_jp_regal1_e1_t" text="Die Probekiste"/>
+        <text name="hw_jp_regal1_e1_s" text="Schickt mir erst eine Kiste. Dann reden wir. Ich bin korrekt, nicht unfreundlich. Das ist ein Unterschied."/>
+        <text name="hw_jp_regal1_e1_wf_t" text="Eine Kiste für die Brandt"/>
+        <text name="hw_jp_regal1_e1_wf_s" text="Frau Brandt probiert persönlich. Vorher will sie hören, dass der Hof läuft. Zuverlässigkeit steht bei ihr ganz oben."/>
+        <text name="hw_jp_regal1_e1_wt_t" text="Gute Ware braucht Ruhe"/>
+        <text name="hw_jp_regal1_e1_wt_s" text="Für gute Ware braucht es zufriedene Tiere. Frau Brandt sagt, man schmeckt schlechte Laune heraus."/>
+        <text name="hw_jp_regal1_p1a" text="Die Kiste war nach einem Vormittag leer. Das habe ich in zwanzig Jahren dreimal erlebt. Brandt"/>
+        <text name="hw_jp_regal1_p1b" text="Ich habe das Regal vermessen. Es ist genau so breit wie meine Hoffnung. Also ausreichend. Brandt"/>
+        <text name="hw_jp_regal1_e2_t" text="Das erste Regal"/>
+        <text name="hw_jp_regal1_e2_s" text="Das Etikett ist schön. Das sage ich selten. Jetzt brauche ich Menge, und zwar schön."/>
+        <text name="hw_jp_regal1_e2_wf_t" text="Nachschub vom Feld"/>
+        <text name="hw_jp_regal1_e2_wf_s" text="Ein Regal füllt sich nicht mit guten Vorsätzen. Alles, was auf eurem Land vorangeht, hilft ihr auch."/>
+        <text name="hw_jp_regal1_e2_wt_t" text="Nachschub aus dem Stall"/>
+        <text name="hw_jp_regal1_e2_wt_s" text="Die Regalmeterzahl hat sich verdoppelt. Das sagt sie, als wäre es gut. Es ist auch gut."/>
+        <text name="hw_jp_regal1_g2" text="Die Etiketten kamen doppelt, einmal gratis. Die nächste Rechnung wird ein Zehntel kleiner."/>
+        <text name="hw_jp_regal1_p2a" text="Das Etikett hängt jetzt in meinem Büro. Neben dem Kalender, der falsch geht. Brandt"/>
+        <text name="hw_jp_regal1_p2b" text="Mein Chef hat gefragt, wer ihr seid. Ich sagte: gute Leute. Er hat es sich notiert. Brandt"/>
+        <text name="hw_jp_regal1_e3_t" text="Das zweite Regal"/>
+        <text name="hw_jp_regal1_e3_s" text="Die Kunden fragen schon, was als Nächstes kommt. Ich habe gesagt, es wird gut. Macht mich nicht zur Lügnerin."/>
+        <text name="hw_jp_regal1_e3_wf_t" text="Was kommt als Nächstes"/>
+        <text name="hw_jp_regal1_e3_wf_s" text="Neues verkauft sich besser als dasselbe noch mal. Frau Brandt nennt es Sortiment. Macht einfach weiter."/>
+        <text name="hw_jp_regal1_e3_wt_t" text="Kunden warten schon"/>
+        <text name="hw_jp_regal1_e3_wt_s" text="Eine Kundin hat nach euch gefragt, mit Vornamen. Haltet den Stall gut, dann gibt es was zu erzählen."/>
+        <text name="hw_jp_regal1_g3" text="Frau Brandt hat eure Ware selbst probiert. Zweimal. Die zweite Portion war nicht dienstlich."/>
+        <text name="hw_jp_regal1_p3a" text="Eine Kundin hat gefragt, ob es euch wirklich gibt. Ich habe ja gesagt. Sonst stehe ich dumm da. Brandt"/>
+        <text name="hw_jp_regal1_p3b" text="Im Lager hat jemand eure Kiste als Sitz benutzt. Ich habe ihn ermahnt. Sehr deutlich. Brandt"/>
+        <text name="hw_jp_regal1_e4_t" text="Das dritte Regal"/>
+        <text name="hw_jp_regal1_e4_s" text="Noch einmal, und ihr seid fest dabei. Ich habe die Mappe schon beschriftet. Mit Bleistift."/>
+        <text name="hw_jp_regal1_e4_wf_t" text="Die Mappe mit Bleistift"/>
+        <text name="hw_jp_regal1_e4_wf_s" text="Noch eine Runde, und aus dem Bleistift wird Tinte. Frau Brandt hat schon den Füller geputzt."/>
+        <text name="hw_jp_regal1_e4_wt_t" text="Das Regal im Blick"/>
+        <text name="hw_jp_regal1_e4_wt_s" text="Ein Laden merkt, wenn ein Hof müde wird. Zeigt ihr, dass ihr noch Schwung habt."/>
+        <text name="hw_jp_regal1_p4a" text="Ich habe die Verträge gedruckt. Vier Seiten, davon drei Kleingedrucktes über Kisten. Brandt"/>
+        <text name="hw_jp_regal1_p4b" text="Bitte nicht wundern, wenn ich öfter anrufe. Ich bin nur gern informiert. Sehr gern. Brandt"/>
+        <text name="hw_jp_regal1_e5_t" text="Die Listung"/>
+        <text name="hw_jp_regal1_e5_s" text="Damit ihr liefern könnt, stellen wir das Fahrzeug. Ich habe nachgerechnet, ob das geht. Es geht."/>
+        <text name="hw_jp_regal1_e5_wf_t" text="Alles auf den Tisch"/>
+        <text name="hw_jp_regal1_e5_wf_s" text="Zur Listung will sie alles sehen, was ihr könnt. Sie sagt, das sei Vorschrift. Es ist Neugier."/>
+        <text name="hw_jp_regal1_e5_wt_t" text="Der große Auftritt"/>
+        <text name="hw_jp_regal1_e5_wt_s" text="Einmal noch zeigen, was der Hof kann. Danach steht ihr in der Liste, und keiner streicht euch wieder."/>
+        <text name="hw_jp_regal1_p5a" text="Der Vertrag ist unterschrieben. Der Füller hat gekleckst. Ihr bekommt die Kopie ohne Klecks. Brandt"/>
+        <text name="hw_jp_regal1_p5b" text="Ich habe das Fahrzeug tanken lassen. Aus eigener Tasche, sagt es keinem in der Buchhaltung. Brandt"/>
+        <text name="hw_jp_regal1_q" text="Was soll auf eurem Etikett stehen?"/>
+        <text name="hw_jp_regal1_qk" text="Etikett beschriften"/>
+        <text name="hw_jp_regal1_qv" text="Vom Hof"/>
+        <text name="hw_jp_regal1_qd" text="Gut lesbar, auch ohne Brille. Ich bestelle die Etiketten. Brandt"/>
+        <text name="hw_jp_regal1_j1" text="Ein Jahr im Regal. Ich habe nie etwas umräumen müssen. Grüße an %s. Brandt"/>
+        <text name="hw_jp_hochwasser1_t" text="Hochwasser am Fluss"/>
+        <text name="hw_jp_hochwasser1_a" text="Der Fluss ist über die Ufer, und Kommandantin Okafor braucht Hände. Wer jetzt hilft, bekommt von der Versicherung die beste alte Maschine des Nachbarn. Die Überholung zahlt ihr."/>
+        <text name="hw_jp_hochwasser1_f" text="Alles wieder trocken. Eure Maschine steht beim Fahrzeughändler. Einsatz beendet."/>
+        <text name="hw_jp_hochwasser1_e1_t" text="Die erste Nacht"/>
+        <text name="hw_jp_hochwasser1_e1_s" text="Wasser steigt. Wer kann, hilft. Wer nicht kann, macht Kaffee. Los."/>
+        <text name="hw_jp_hochwasser1_e1_wf_t" text="Gegen das Wasser"/>
+        <text name="hw_jp_hochwasser1_e1_wf_s" text="Sandsack, Ballen, Spaten. Alles, was Arbeit ist, zählt heute. Nicht reden, machen."/>
+        <text name="hw_jp_hochwasser1_e1_wt_t" text="Nachtwache im Stall"/>
+        <text name="hw_jp_hochwasser1_e1_wt_s" text="Tiere sind nervös, wenn es gluckert. Sorgt dafür, dass bei euch niemand Hunger hat."/>
+        <text name="hw_jp_hochwasser1_g1" text="Einen Teil der Arbeit übernimmt die Gemeinde. Die nächste Rechnung wird ein Zehntel kleiner."/>
+        <text name="hw_jp_hochwasser1_e2_t" text="Unterkommen"/>
+        <text name="hw_jp_hochwasser1_e2_s" text="Die Tiere von drüben brauchen ein Dach. Platz hat, wer nicht lange fragt."/>
+        <text name="hw_jp_hochwasser1_e2_wf_t" text="Platz schaffen"/>
+        <text name="hw_jp_hochwasser1_e2_wf_s" text="Jedes trockene Stück Land ist jetzt Gold. Bringt eure Flächen in Schuss."/>
+        <text name="hw_jp_hochwasser1_e2_wt_t" text="Ein Dach für alle"/>
+        <text name="hw_jp_hochwasser1_e2_wt_s" text="Drüben ist es zu nass. Nehmt auf, was ihr könnt, und sorgt für volle Tröge."/>
+        <text name="hw_jp_hochwasser1_e3_t" text="Aufräumen"/>
+        <text name="hw_jp_hochwasser1_e3_s" text="Wasser ist weg. Schlamm ist da. Aufräumen. Ein Handschuh pro Hand, das reicht."/>
+        <text name="hw_jp_hochwasser1_e3_wf_t" text="Was übrig blieb"/>
+        <text name="hw_jp_hochwasser1_e3_wf_s" text="Bestandsaufnahme: nass, schlammig, brauchbar. Ihr fangt bei brauchbar an."/>
+        <text name="hw_jp_hochwasser1_e3_wt_t" text="Trockene Füße, volle Tröge"/>
+        <text name="hw_jp_hochwasser1_e3_wt_s" text="Nach dem Wasser kommen Husten und nasse Streu. Schaut nach euren Tieren, auch nach den gesunden."/>
+        <text name="hw_jp_hochwasser1_g3" text="Im Schlamm lag eine Flaschenpost. Darin stand: Bitte Brot mitbringen. Keiner weiß, für wen."/>
+        <text name="hw_jp_hochwasser1_p3a" text="Lage: Keller leer, Scheune nass, Laune besser. Okafor"/>
+        <text name="hw_jp_hochwasser1_p3b" text="Drei Gummistiefel gefunden. Nur linke. Bitte melden. Okafor"/>
+        <text name="hw_jp_hochwasser1_e4_t" text="Wiederaufbau"/>
+        <text name="hw_jp_hochwasser1_e4_s" text="Versicherung hat gezahlt. Jetzt sind wir dran. Ich hole die Schaufel."/>
+        <text name="hw_jp_hochwasser1_e4_wf_t" text="Wieder aufbauen"/>
+        <text name="hw_jp_hochwasser1_e4_wf_s" text="Bauen ist die bessere Hälfte. Holz her, Ärmel hoch."/>
+        <text name="hw_jp_hochwasser1_e4_wt_t" text="Neues Leben"/>
+        <text name="hw_jp_hochwasser1_e4_wt_s" text="Nach der Flut kommt Nachwuchs. Bei Tieren. Bei uns kommt Kaffee."/>
+        <text name="hw_jp_hochwasser1_p4a" text="Letzter Pegel: normal. Schläuche gerollt. Alle heil. Danke. Okafor"/>
+        <text name="hw_jp_hochwasser1_p4b" text="Feuerwehr zurück in der Wache. Hund schläft. Gut. Okafor"/>
+        <text name="hw_jp_hochwasser1_q" text="Wie nennt ihr diese Flut? Der Name kommt an die Pegellatte."/>
+        <text name="hw_jp_hochwasser1_qk" text="Flut benennen"/>
+        <text name="hw_jp_hochwasser1_qv" text="Die lange Nacht"/>
+        <text name="hw_jp_hochwasser1_qd" text="Notiert. Wir merken uns den Namen, nicht die nassen Socken. Okafor"/>
+        <text name="hw_jp_hochwasser1_j1" text="Jahrestag. Pegel ruhig. Läuft %s noch? Dann gut. Okafor"/>
+        <text name="hw_jp_lehrjahr1_t" text="Das Lehrjahr"/>
+        <text name="hw_jp_lehrjahr1_a" text="Frau Albers von der Berufsschule sucht einen Hof für das Praxisjahr von Jonas. Er soll von allem etwas gesehen haben. Dafür gibt die Schule ihre Schulmaschine ab."/>
+        <text name="hw_jp_lehrjahr1_f" text="Bestanden. Jonas strahlt, ich auch. Die Schulmaschine gehört euch und steht beim Fahrzeughändler."/>
+        <text name="hw_jp_lehrjahr1_e1_t" text="Erstes Drittel"/>
+        <text name="hw_jp_lehrjahr1_e1_s" text="Er kann noch nichts. Das ist keine Kritik, das ist der Stundenplan. Fangt einfach an."/>
+        <text name="hw_jp_lehrjahr1_g1" text="Ein Förderverein übernimmt einen Teil. Die nächste Rechnung wird ein Zehntel kleiner."/>
+        <text name="hw_jp_lehrjahr1_p1a" text="Jonas hat in der Schule erzählt, er sei jetzt Landwirt. Es waren vier Tage. Lasst ihm den Glauben. Albers"/>
+        <text name="hw_jp_lehrjahr1_p1b" text="Er kam mit Stroh im Haar. Seine Mutter hat gefragt, ob das Lehrplan ist. Ich habe ja gesagt. Albers"/>
+        <text name="hw_jp_lehrjahr1_e2_t" text="Zweites Drittel"/>
+        <text name="hw_jp_lehrjahr1_e2_s" text="Letzte Woche hat er allein den Trog gefüllt. Er erzählt es noch heute. Gebt ihm mehr."/>
+        <text name="hw_jp_lehrjahr1_p2a" text="Er fragt nicht mehr, wozu man das braucht. Er fragt, wie es besser geht. Das ist der Unterschied. Albers"/>
+        <text name="hw_jp_lehrjahr1_p2b" text="Sein Berichtsheft hat jetzt Eselsohren. Für ihn ist das ein Durchbruch. Albers"/>
+        <text name="hw_jp_lehrjahr1_e3_t" text="Drittes Drittel"/>
+        <text name="hw_jp_lehrjahr1_e3_s" text="Bald ist Prüfung. Was fehlt ihm noch? Zeigt ihm das, was er vorher lieber übersehen hat."/>
+        <text name="hw_jp_lehrjahr1_g3" text="Jonas hat euch eine Zeichnung gemacht. Ein Traktor, der aussieht wie ein Hund. Er ist stolz."/>
+        <text name="hw_jp_lehrjahr1_p3a" text="Er schläft im Unterricht ein, aber nur, weil er früh aufsteht. Ich verbuche das als Fortschritt. Albers"/>
+        <text name="hw_jp_lehrjahr1_p3b" text="Gestern hat er einem Mitschüler erklärt, wie man richtig rückwärts fährt. Mit Handzeichen. Albers"/>
+        <text name="hw_jp_lehrjahr1_e4_t" text="Die Prüfung"/>
+        <text name="hw_jp_lehrjahr1_e4_s" text="Eine Sache nach Wahl, und die ordentlich. Ich bin streng, aber ich bringe Kekse mit."/>
+        <text name="hw_jp_lehrjahr1_e4_wf_t" text="Prüfungstag draußen"/>
+        <text name="hw_jp_lehrjahr1_e4_wf_s" text="Jonas ist nervös und tut, als wäre er es nicht. Zeigt ihm, dass ihr ihm vertraut, und lasst ihn einfach mitmachen."/>
+        <text name="hw_jp_lehrjahr1_e4_wt_t" text="Prüfungstag im Stall"/>
+        <text name="hw_jp_lehrjahr1_e4_wt_s" text="Tiere sind die ehrlichsten Prüfer. Sie schauen nicht auf die Note, nur darauf, ob es Futter gibt."/>
+        <text name="hw_jp_lehrjahr1_p4a" text="Die Prüfungsbögen sind kopiert. Er hat seinen Bleistift dreimal gespitzt. Wir warten. Albers"/>
+        <text name="hw_jp_lehrjahr1_p4b" text="Jonas will nicht gehen, sagt er. Ich habe ihm gesagt, das sei ein Kompliment an euch. Albers"/>
+        <text name="hw_jp_lehrjahr1_q" text="Jonas will bleiben. Wem empfehlt ihr ihn?"/>
+        <text name="hw_jp_lehrjahr1_qk" text="Jonas empfehlen"/>
+        <text name="hw_jp_lehrjahr1_qa_henning" text="Henning"/>
+        <text name="hw_jp_lehrjahr1_qa_foerster" text="Dem Förster"/>
+        <text name="hw_jp_lehrjahr1_qd_henning" text="Henning sagt, er kann ihn gebrauchen. Zum Halten von Sachen. Fürs Erste. Albers"/>
+        <text name="hw_jp_lehrjahr1_qd_foerster" text="Der Förster nimmt ihn. Er muss nur lernen, mit Bäumen zu schweigen. Albers"/>
+        <text name="hw_jp_lehrjahr1_j1" text="Ich habe ausgelernt. Grüßt %s, und sagt Bescheid, falls jemand zum Rückwärtsfahren fehlt. Jonas"/>
+        <text name="hw_jp_nachbar1_t" text="Der Nachbar hört auf"/>
+        <text name="hw_jp_nachbar1_a" text="Nebenan ist nächstes Jahr Schluss, und die Maschinen sollen in gute Hände. Helft ein Jahr lang mit, dann kauft ihr am Ende eine. Jeder erfüllte Wunsch macht sie 15 Prozent billiger."/>
+        <text name="hw_jp_nachbar1_f" text="Abgemacht. Passt gut auf sie auf. Sie mag es, wenn man ihr morgens Zeit lässt."/>
+        <text name="hw_jp_nachbar1_e1_t" text="Die Saat"/>
+        <text name="hw_jp_nachbar1_e1_s" text="Dieses Jahr schaffe ich die Saat nicht mehr allein. Mein Rücken hat gekündigt."/>
+        <text name="hw_jp_nachbar1_e1_wf_t" text="Frühjahr für zwei"/>
+        <text name="hw_jp_nachbar1_e1_wf_s" text="Er zeigt euch, wie er das immer gemacht hat. Auch wenn ihr es anders macht, nickt er. Meistens."/>
+        <text name="hw_jp_nachbar1_e1_wt_t" text="Frühjahr im Stall"/>
+        <text name="hw_jp_nachbar1_e1_wt_s" text="Er hat sein Vieh schon verkauft und vermisst das Geräusch am Trog. Bei euch darf er kurz zuhören."/>
+        <text name="hw_jp_nachbar1_p1a" text="Das Frühjahr ist rum. Ich habe vom Küchenfenster zugesehen. Ihr fahrt gerader als ich. Euer Nachbar"/>
+        <text name="hw_jp_nachbar1_p1b" text="Ich habe ausgeschlafen. Das erste Mal seit dreißig Jahren. Es war komisch. Euer Nachbar"/>
+        <text name="hw_jp_nachbar1_e2_t" text="Das Heu"/>
+        <text name="hw_jp_nachbar1_e2_s" text="Das Heu muss rein, bevor es regnet. Es regnet hier immer, wenn man Heu hat."/>
+        <text name="hw_jp_nachbar1_e2_wf_t" text="Sommer mit Wetterblick"/>
+        <text name="hw_jp_nachbar1_e2_wf_s" text="Er tippt auf die Wolken und behauptet, er sehe den Regen. Arbeitet trotzdem schneller. Sicher ist sicher."/>
+        <text name="hw_jp_nachbar1_e2_wt_t" text="Eine Fuhre rüber"/>
+        <text name="hw_jp_nachbar1_e2_wt_s" text="Er bittet nicht gern um etwas. Darum tut er so, als sei es eine Kleinigkeit. Nehmt es als großes Vertrauen."/>
+        <text name="hw_jp_nachbar1_g2" text="Er hat euch Kuchen hingestellt und ist wieder gegangen, bevor ihr danke sagen konntet."/>
+        <text name="hw_jp_nachbar1_p2a" text="Der Sommer war gut. Es hat geregnet, aber erst danach. Das habe ich selten so hinbekommen. Euer Nachbar"/>
+        <text name="hw_jp_nachbar1_p2b" text="Ich habe Marmelade gekocht. Zu viel. Ihr bekommt zwei Gläser, ob ihr wollt oder nicht. Euer Nachbar"/>
+        <text name="hw_jp_nachbar1_e3_t" text="Die letzte Ernte"/>
+        <text name="hw_jp_nachbar1_e3_s" text="Die letzte Ernte. Macht sie ordentlich. Ich schaue nicht zu. Na gut, ich schaue zu."/>
+        <text name="hw_jp_nachbar1_e3_wf_t" text="Noch einmal ernten"/>
+        <text name="hw_jp_nachbar1_e3_wf_s" text="Diesmal steht er am Feldrand und sagt nichts. Das ist bei ihm ungefähr so viel wie eine Rede."/>
+        <text name="hw_jp_nachbar1_e3_wt_t" text="Herbst bei euch"/>
+        <text name="hw_jp_nachbar1_e3_wt_s" text="Er kommt abends vorbei und fragt, wie es den Tieren geht. Er bleibt länger, als er vorhatte."/>
+        <text name="hw_jp_nachbar1_g3" text="Er erzählt, dass er früher den ersten Traktor im Dorf hatte. Er war gebraucht, aber der erste."/>
+        <text name="hw_jp_nachbar1_p3a" text="Vierzig Ernten habe ich hier gemacht. Diese war die erste, bei der ich viel zugeschaut habe. War auch schön. Euer Nachbar"/>
+        <text name="hw_jp_nachbar1_p3b" text="Der Keller ist voll und die Knie sind still. Das ist ein guter Herbst. Euer Nachbar"/>
+        <text name="hw_jp_nachbar1_e4_t" text="Der Wald"/>
+        <text name="hw_jp_nachbar1_e4_s" text="Räumt mir den Wald auf, dann ist alles geregelt. Dann kann ich in Ruhe Kreuzworträtsel lösen."/>
+        <text name="hw_jp_nachbar1_e4_wf_t" text="Winter im Wald"/>
+        <text name="hw_jp_nachbar1_e4_wf_s" text="Die Bäume haben alle seine Jahre gesehen. Geht behutsam mit ihnen um, er merkt es."/>
+        <text name="hw_jp_nachbar1_e4_wt_t" text="Alles geregelt"/>
+        <text name="hw_jp_nachbar1_e4_wt_s" text="Bevor er sich zur Ruhe setzt, will er sehen, dass bei euch alles läuft. Es beruhigt ihn."/>
+        <text name="hw_jp_nachbar1_q" text="Was schreibt ihr ihm auf die Abschiedskarte?"/>
+        <text name="hw_jp_nachbar1_qk" text="Karte schreiben"/>
+        <text name="hw_jp_nachbar1_qv" text="Danke für alles"/>
+        <text name="hw_jp_nachbar1_qd" text="Er hat die Karte gelesen und lange aus dem Fenster geschaut. Euer Nachbar dankt."/>
+        <text name="hw_jp_nachbar1_j1" text="Ich fahre manchmal bei euch vorbei und schaue, ob ihr %s ordentlich abstellt. Bisher ja. Euer Nachbar"/>
+        <text name="hw_jp_fest1_t" text="Die Einweihung"/>
+        <text name="hw_jp_fest1_a" text="Der alte Speicher steht wieder, und Opa Hinrichs erzählt jedem, dass er schon als Junge davor gespielt hat. Am Sonntag wird eingeweiht, das ganze Dorf kommt. Packt ihr mit an?"/>
+        <text name="hw_jp_fest1_f" text="Das Dorf hat gesammelt. Opa Hinrichs sagt: So war das früher. Man half, und einer dankte."/>
+        <text name="hw_jp_fest1_e1_t" text="Das Fest"/>
+        <text name="hw_jp_fest1_e1_s" text="Wisst ihr, früher tanzte man hier bis zum Morgengrauen. Diesmal nur bis Mitternacht, mein Knie sagt so."/>
+        <text name="hw_jp_fest1_e1_wf_t" text="Für den Festzug"/>
+        <text name="hw_jp_fest1_e1_wf_s" text="Ein Fest ohne Arbeit davor ist nur ein Nachmittag, sagt Opa Hinrichs. Und dann erzählt er noch von 1971."/>
+        <text name="hw_jp_fest1_e1_wt_t" text="Für die Tafel"/>
+        <text name="hw_jp_fest1_e1_wt_s" text="Am Speicher soll niemand hungern, weder Gäste noch Vieh. Opa Hinrichs isst vorsorglich schon mal vor."/>
+        <text name="hw_jp_fest1_g1" text="Opa Hinrichs hat ein altes Foto gefunden. Der Speicher, und davor ein Kind mit roten Ohren. Er selbst."/>
+        <text name="hw_jp_fest1_q" text="Wer hält die Rede vor dem Speicher?"/>
+        <text name="hw_jp_fest1_qk" text="Redner wählen"/>
+        <text name="hw_jp_fest1_qa_hinrichs" text="Opa Hinrichs"/>
+        <text name="hw_jp_fest1_qa_hof" text="Einer von euch"/>
+        <text name="hw_jp_fest1_qd_hinrichs" text="Opa Hinrichs räuspert sich seit einer Woche. Er fängt bei 1952 an. Bringt Stühle."/>
+        <text name="hw_jp_fest1_qd_hof" text="Kurz, sagt ihr. Opa Hinrichs nickt und hält trotzdem eine halbe Rede dazu."/>
+        <text name="hw_jp_fest1_j1" text="Ein Jahr ist der Speicher nun offen. Ich erzähle noch heute davon. Und %s läuft hoffentlich auch noch. Opa Hinrichs"/>
+        <text name="hw_jp_z_JF_acker_t" text="Raus aufs Feld"/>
+        <text name="hw_jp_z_JF_acker_s" text="Irgendeine Feldarbeit auf eurem Land. Jede Arbeit zählt je Feld einmal, Pressen zählt hier nicht."/>
+        <text name="hw_jp_z_JF_pflanz_t" text="Bäume setzen"/>
+        <text name="hw_jp_z_JF_pflanz_s" text="Pflanzt junge Bäume auf eurem Land."/>
+        <text name="hw_jp_z_JF_holzofen_t" text="Holz für den Ofen"/>
+        <text name="hw_jp_z_JF_holzofen_s" text="Fällt Bäume auf eurem Land und fahrt ein paar Stämme zur Abladestelle. Dort anhalten und sitzen bleiben."/>
+        <text name="hw_jp_z_JF_sturmweg_t" text="Stämme vom Weg"/>
+        <text name="hw_jp_z_JF_sturmweg_s" text="Fällt Bäume auf eurem Land und fahrt ein paar Stämme zum Sägewerk. Dort anhalten und sitzen bleiben."/>
+        <text name="hw_jp_z_JF_mahdpresse_t" text="Mähen und pressen"/>
+        <text name="hw_jp_z_JF_mahdpresse_s" text="Mäht eure Wiese und presst Ballen."/>
+        <text name="hw_jp_z_JF_bretter_t" text="Bretter aus eigener Säge"/>
+        <text name="hw_jp_z_JF_bretter_s" text="Liefert Bretter oder Balken. Wohin, steht beim Zählerstand."/>
+        <text name="hw_jp_z_JF_rep_t" text="Maschinen in Ordnung"/>
+        <text name="hw_jp_z_JF_rep_s" text="Bringt eure beschädigten Maschinen in die Werkstatt."/>
+        <text name="hw_jp_z_JF_wald_t" text="Im Wald aufräumen"/>
+        <text name="hw_jp_z_JF_wald_s" text="Fällt Bäume auf eurem Land. Fehlen welche, pflanzt neue."/>
+        <text name="hw_jp_z_JF_presse_t" text="Ballen pressen"/>
+        <text name="hw_jp_z_JF_presse_s" text="Presst Ballen auf eurem Land."/>
+        <text name="hw_jp_z_JF_vorrat_t" text="Futter für den Winter"/>
+        <text name="hw_jp_z_JF_vorrat_s" text="An zwei Monatsenden muss Heu, Silage oder Stroh für einen Monat da sein."/>
+        <text name="hw_jp_z_JF_probe_t" text="Die erste Kiste"/>
+        <text name="hw_jp_z_JF_probe_s" text="Stellt eine Ware aus Feld oder Holz her und liefert etwas davon."/>
+        <text name="hw_jp_z_JF_regal_t" text="Neue Ware ins Regal"/>
+        <text name="hw_jp_z_JF_regal_s" text="Liefert eine verarbeitete Ware aus Feld oder Holz, die noch nicht dran war."/>
+        <text name="hw_jp_z_JF_regalkorb_t" text="Das volle Regal"/>
+        <text name="hw_jp_z_JF_regalkorb_s" text="Liefert von euren Waren je einen kleinen Posten."/>
+        <text name="hw_jp_z_JF_damm_t" text="Ballen ins Dorf"/>
+        <text name="hw_jp_z_JF_damm_s" text="Presst Ballen und fahrt Heu oder Stroh davon zur Abladestelle. Dort anhalten und sitzen bleiben."/>
+        <text name="hw_jp_z_JF_saat_t" text="Aussäen und walzen"/>
+        <text name="hw_jp_z_JF_saat_s" text="Sät auf eurem Acker und walzt, wenn ihr eine Walze habt."/>
+        <text name="hw_jp_z_JF_ernte_t" text="Ernte ans Lager"/>
+        <text name="hw_jp_z_JF_ernte_s" text="Liefert von eurer Ernte. Wohin, steht beim Zählerstand."/>
+        <text name="hw_jp_z_JF_setzlinge_t" text="Setzlinge pflanzen"/>
+        <text name="hw_jp_z_JF_setzlinge_s" text="Pflanzt neue Bäume auf eurem Land."/>
+        <text name="hw_jp_z_JF_stehen_t" text="Angewachsen?"/>
+        <text name="hw_jp_z_JF_stehen_s" text="Lasst eure Setzlinge stehen. An zwei Monatsenden wird nachgesehen."/>
+        <text name="hw_jp_z_JF_festwagen_t" text="Festwagen schmücken"/>
+        <text name="hw_jp_z_JF_festwagen_s" text="Heu oder Stroh in Ballen und Holz für den Festwagen. Fahrt alles zur Abladestelle. Dort anhalten und sitzen bleiben."/>
+        <text name="hw_jp_z_JT_trog_t" text="Futter für alle"/>
+        <text name="hw_jp_z_JT_trog_s" text="Füllt kräftig Futter nach, mehr als einen Monatsvorrat. Das zählt sofort."/>
+        <text name="hw_jp_z_JT_trogmonat_t" text="Kein leerer Trog"/>
+        <text name="hw_jp_z_JT_trogmonat_s" text="An zwei Monatsenden hat jeder Stall Futter."/>
+        <text name="hw_jp_z_JT_weide_t" text="Schatten für die Weide"/>
+        <text name="hw_jp_z_JT_weide_s" text="Pflanzt Bäume auf eurem Land. Das Vieh im Dorf freut sich."/>
+        <text name="hw_jp_z_JT_ballen_t" text="Ballen fürs Vieh"/>
+        <text name="hw_jp_z_JT_ballen_s" text="Presst Ballen und fahrt Heu oder Stroh davon zur Abladestelle. Dort anhalten und sitzen bleiben."/>
+        <text name="hw_jp_z_JT_sitz_t" text="Wolle oder Gewebtes"/>
+        <text name="hw_jp_z_JT_sitz_s" text="Liefert eigene Wolle oder was ihr daraus gemacht habt."/>
+        <text name="hw_jp_z_JT_praktikum_t" text="Praktikum im Stall"/>
+        <text name="hw_jp_z_JT_praktikum_s" text="An zwei Monatsenden sind die Tiere gesund und jeder Trog hat Futter."/>
+        <text name="hw_jp_z_JT_jung_t" text="Nachwuchs aufziehen"/>
+        <text name="hw_jp_z_JT_jung_s" text="Wartet auf Jungtiere in euren Ställen."/>
+        <text name="hw_jp_z_JT_korb_t" text="Ein Korb fürs Dorf"/>
+        <text name="hw_jp_z_JT_korb_s" text="Liefert von euren eigenen Waren je einen kleinen Posten."/>
+        <text name="hw_jp_z_JT_aufnahme_t" text="Ställe in Ordnung"/>
+        <text name="hw_jp_z_JT_aufnahme_s" text="Füllt die Tröge nach. Habt ihr Weidezaun, zieht ein Stück dazu."/>
+        <text name="hw_jp_z_JT_leistung_t" text="Ware aus dem Stall"/>
+        <text name="hw_jp_z_JT_leistung_s" text="Liefert Wolle, Milch oder Eier aus eurem Stall."/>
+        <text name="hw_jp_z_JT_gesund_t" text="Gesunde Herde"/>
+        <text name="hw_jp_z_JT_gesund_s" text="An zwei Monatsenden sind die Tiere gesund."/>
+        <text name="hw_jp_z_JT_veredeln_t" text="Selbst veredelt"/>
+        <text name="hw_jp_z_JT_veredeln_s" text="Macht aus eurer Tierware etwas Neues und liefert davon."/>
+        <text name="hw_jp_z_JT_probe_t" text="Die Kiste aus dem Stall"/>
+        <text name="hw_jp_z_JT_probe_s" text="Stellt eine Ware aus Tierware her und liefert etwas davon."/>
+        <text name="hw_jp_z_JT_werkstatt_t" text="Werkstatt nach dem Einsatz"/>
+        <text name="hw_jp_z_JT_werkstatt_s" text="Bringt eure beschädigten Maschinen in die Werkstatt."/>
+        <text name="hw_jp_z_JT_wintervorrat_t" text="Futter gesichert"/>
+        <text name="hw_jp_z_JT_wintervorrat_s" text="Füllt die Tröge nach. Am Monatsende muss noch Futter für einen Monat da sein."/>
+        <text name="hw_jp_z_JT_zaun_t" text="Weidezaun aufstellen"/>
+        <text name="hw_jp_z_JT_zaun_s" text="Zieht neuen Weidezaun um eure Weide."/>
+        <text name="hw_jp_z_JT_regal_t" text="Aus dem Stall ins Regal"/>
+        <text name="hw_jp_z_JT_regal_s" text="Liefert eine Ware aus Tierware, die noch nicht dran war."/>
+        <text name="hw_jp_z_JT_regalkorb_t" text="Das Regal aus dem Stall"/>
+        <text name="hw_jp_z_JT_regalkorb_s" text="Liefert von euren Waren aus dem Stall je einen kleinen Posten."/>
+        <text name="hw_jp_z_JT_zukauf_t" text="Tiere aufnehmen"/>
+        <text name="hw_jp_z_JT_zukauf_s" text="Kauft ein paar Tiere dazu. Gezählt wird, was ihr dafür ausgebt."/>
+        <text name="hw_jp_z_JT_futterfuhre_t" text="Futter nach nebenan"/>
+        <text name="hw_jp_z_JT_futterfuhre_s" text="Fahrt eine Fuhre Futter zur Abladestelle. Dort anhalten, sitzen bleiben, und füllt auch eure Tröge."/>
+        <text name="hw_jp_z_JT_buffet_t" text="Das Buffet"/>
+        <text name="hw_jp_z_JT_buffet_s" text="Liefert von euren eigenen Waren je einen kleinen Posten."/>
+        <text name="hw_jp_z_JF_lj_saat_t" text="Säen"/>
+        <text name="hw_jp_z_JF_lj_saat_s" text="Sät auf eurem Acker. Jonas fährt mit und fragt, ob das schon Weizen ist."/>
+        <text name="hw_jp_z_JF_lj_mahd_t" text="Mähen"/>
+        <text name="hw_jp_z_JF_lj_mahd_s" text="Mäht ein Stück eurer Wiese. Jonas zählt die Grashüpfer, die entkommen."/>
+        <text name="hw_jp_z_JF_lj_walze_t" text="Walzen"/>
+        <text name="hw_jp_z_JF_lj_walze_s" text="Walzt ein Feld. Nicht zu schnell, Jonas lernt gerade Geradeaus."/>
+        <text name="hw_jp_z_JF_lj_grubber_t" text="Grubbern"/>
+        <text name="hw_jp_z_JF_lj_grubber_s" text="Grubbert ein Feld. Jonas soll sehen, was unter der Erde los ist."/>
+        <text name="hw_jp_z_JF_lj_pflug_t" text="Pflügen"/>
+        <text name="hw_jp_z_JF_lj_pflug_s" text="Pflügt ein Feld. Jonas dreht sich öfter um als nötig. Die Furchen sind hübsch."/>
+        <text name="hw_jp_z_JF_lj_kalk_t" text="Kalken"/>
+        <text name="hw_jp_z_JF_lj_kalk_s" text="Kalkt ein Feld. Jonas darf hinterher weiß aussehen."/>
+        <text name="hw_jp_z_JF_lj_duengen_t" text="Düngen"/>
+        <text name="hw_jp_z_JF_lj_duengen_s" text="Düngt ein Feld. Jonas lernt, woher der Wind kommt."/>
+        <text name="hw_jp_z_JF_lj_striegel_t" text="Striegeln"/>
+        <text name="hw_jp_z_JF_lj_striegel_s" text="Fahrt mit dem Striegel über ein Feld. Jonas zupft trotzdem Unkraut."/>
+        <text name="hw_jp_z_JF_lj_mulch_t" text="Mulchen"/>
+        <text name="hw_jp_z_JF_lj_mulch_s" text="Mulcht ein Stück Land. Jonas findet das Geräusch großartig."/>
+        <text name="hw_jp_z_JF_lj_steine_t" text="Steine sammeln"/>
+        <text name="hw_jp_z_JF_lj_steine_s" text="Sammelt Steine von einem Feld. Jonas behält den schönsten."/>
+        <text name="hw_jp_z_JF_lj_pressen_t" text="Ballen pressen"/>
+        <text name="hw_jp_z_JF_lj_pressen_s" text="Presst ein paar Ballen. Jonas zählt mit und kommt auf eine andere Zahl."/>
+        <text name="hw_jp_z_JF_lj_wickeln_t" text="Ballen wickeln"/>
+        <text name="hw_jp_z_JF_lj_wickeln_s" text="Wickelt ein paar Ballen ein. Jonas sagt, wie Geschenke."/>
+        <text name="hw_jp_z_JF_lj_faellen_t" text="Bäume fällen"/>
+        <text name="hw_jp_z_JF_lj_faellen_s" text="Fällt ein paar Bäume auf eurem Land. Jonas steht hinten, wo es sicher ist."/>
+        <text name="hw_jp_z_JF_lj_pflanz_t" text="Bäume pflanzen"/>
+        <text name="hw_jp_z_JF_lj_pflanz_s" text="Pflanzt ein paar junge Bäume. Jonas gibt jedem einen Namen."/>
+        <text name="hw_jp_z_JF_lj_rep_t" text="Reparieren"/>
+        <text name="hw_jp_z_JF_lj_rep_s" text="Bringt eine beschädigte Maschine in die Werkstatt. Jonas schaut unter die Haube."/>
+        <text name="hw_jp_z_JF_lj_lack_t" text="Lackieren"/>
+        <text name="hw_jp_z_JF_lj_lack_s" text="Lasst eine abgenutzte Maschine neu lackieren. Jonas findet Blau."/>
+        <text name="hw_jp_z_JT_lj_trog_t" text="Trog füllen"/>
+        <text name="hw_jp_z_JT_lj_trog_s" text="Füllt die Tröge nach. Jonas schleppt mit, und wenn es daneben geht, freuen sich die Spatzen."/>
+        <text name="hw_jp_z_JT_lj_jung_t" text="Jungtiere"/>
+        <text name="hw_jp_z_JT_lj_jung_s" text="Wartet auf Nachwuchs im Stall. Jonas wartet mit und fragt jede Stunde nach."/>
+        <text name="hw_jp_z_JT_lj_herstellen_t" text="Etwas herstellen"/>
+        <text name="hw_jp_z_JT_lj_herstellen_s" text="Stellt in eurem Betrieb eine Ware her. Jonas liest die Anleitung laut vor."/>
+        <text name="hw_jp_z_JT_lj_ware_t" text="Ware ins Dorf"/>
+        <text name="hw_jp_z_JT_lj_ware_s" text="Liefert eine eigene Ware. Jonas erklärt dem Kunden, dass er sie gemacht hat."/>
+        <text name="hw_jp_z_JT_lj_zaun_t" text="Zaun ziehen"/>
+        <text name="hw_jp_z_JT_lj_zaun_s" text="Zieht ein Stück Weidezaun. Jonas hält den Pfosten und die Luft an."/>
+        <text name="hw_jp_z_JT_lj_fuhre_t" text="Eine Fuhre fahren"/>
+        <text name="hw_jp_z_JT_lj_fuhre_s" text="Fahrt eine kleine Fuhre zur Schule. Dort anhalten und sitzen bleiben. Jonas winkt."/>
+        <text name="hw_jp_z_JT_lj_gesund_t" text="Gesunde Tiere"/>
+        <text name="hw_jp_z_JT_lj_gesund_s" text="Am Monatsende sind die Tiere gesund. Jonas führt eine Liste mit Smileys."/>
+        <text name="hw_jp_z_JT_lj_vorrat_t" text="Futtervorrat"/>
+        <text name="hw_jp_z_JT_lj_vorrat_s" text="Am Monatsende liegt Futter für einen Monat bereit. Jonas rechnet es zweimal."/>
+        <text name="hw_jp_z_JT_lj_zukauf_t" text="Tiere kaufen"/>
+        <text name="hw_jp_z_JT_lj_zukauf_s" text="Kauft ein paar Tiere dazu. Jonas will ihnen gleich die Hand geben."/>
+    </texts>
+</l10n>

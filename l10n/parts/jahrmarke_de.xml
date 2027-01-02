@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!-- Jahresprogramm: Auf der Karte zeigen -->
+<l10n>
+    <texts>
+        <text name="hw_jm_knopf" text="Auf der Karte zeigen"/>
+        <text name="hw_jm_kein" text="Diesen Ort gibt es auf dieser Karte nicht."/>
+    </texts>
+</l10n>

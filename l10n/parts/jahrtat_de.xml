@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<l10n>
+    <texts>
+        <text name="hw_jt_beide" text="Feld und Tiere, jeder seinen Teil:"/>
+        <text name="hw_jt_btn_rest" text="Mach du den Rest"/>
+        <text name="hw_jt_frage_rest" text="Den offenen Teil abgeben? Die Etappe zählt, dafür geht es einen Monat später weiter."/>
+        <text name="hw_jt_ok_rest" text="Abgemacht. Der offene Teil ist abgegeben."/>
+        <text name="hw_jt_rest" text="Den Rest übernehmen die Leute aus dem Dorf. Es dauert einen Monat länger."/>
+        <text name="hw_jt_rest_werkstatt" text="Henning: Den Rest mache ich. Dauert länger, ich habe nur zwei Hände und in einer ist Kaffee."/>
+        <text name="hw_jt_rest_zuchtwartin" text="Dr. Sommer: Den Rest übernehme ich. Gründlich, also nicht schnell."/>
+        <text name="hw_jt_beide_namen" text="Draußen fertig: %s. Beim Vieh fertig: %s."/>
+        <text name="hw_jt_beide_namen_werkstatt" text="Henning: %s draußen, %s im Stall. So schnell war ich selbst nie."/>
+        <text name="hw_jt_beide_namen_zuchtwartin" text="Dr. Sommer: %s draußen, %s im Stall. Ich habe beides notiert."/>
+        <text name="hw_jt_abschied_jemand" text="Aus dem Dorf: „%s“ machen wir dann ein andermal."/>
+        <text name="hw_jt_abschied_werkstatt" text="Henning: „%s“ dann ein andermal. Blech kann warten."/>
+        <text name="hw_jt_abschied_zuchtwartin" text="Dr. Sommer: „%s“ dann ein andermal. Ich laufe nicht weg."/>
+        <text name="hw_jt_bewaehrt" text="Aus dem Dorf: Die %s läuft, habe ich gehört. Kommt mal damit vorbei."/>
+        <text name="hw_jt_bewaehrt_werkstatt" text="Henning: Ich höre, die %s läuft. Kommt damit vorbei. Ich will sie hören."/>
+        <text name="hw_jt_bewaehrt_zuchtwartin" text="Dr. Sommer: Die %s ist im Einsatz, sehr schön. Kommt damit bei mir vorbei."/>
+    </texts>
+</l10n>

@@ -2,6 +2,7 @@
 -- Drei Zettel im Monat (Feld, Tiere, Beide), in manchen Monaten ein besonderer. Eigener Motor: eigenes Abo auf den
 -- Monatswechsel, eigene Zaehler. Kein Red Tape noetig.
 --   BRKatalog.lua  Werte je Zettel, Voraussetzungen, Auswahl (nur Server)
+--   BRLeute.lua    bekannte Gesichter aus dem Jahresprogramm: eigener Name und Satz
 --   BRHof.lua      was der Hof hat (nur Server, liest das Spiel)
 --   BRMotor.lua    Monatslauf, Annehmen, Zaehlen, Zahlen, Speichern (nur Server)
 --   BRDorf.lua     Dorfprojekt: Material auf die Baustelle (nur Server), Zeile in Heute
@@ -73,6 +74,7 @@ BR.WERTE = {
 }
 
 HW.include("brett", "BRKatalog.lua")
+HW.include("brett", "BRLeute.lua")
 HW.include("brett", "BRHof.lua")
 HW.include("brett", "BRArbeit.lua")
 HW.include("brett", "BRMotor.lua")

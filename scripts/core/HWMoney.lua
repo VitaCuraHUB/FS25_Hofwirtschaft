@@ -193,7 +193,7 @@ end
 function M.text(betrag)
     local v = tonumber(betrag) or 0
     local text = tostring(math.abs(v))
-    pcall(function() text = g_i18n:formatMoney(math.abs(v), 0, true, true) end)
+    pcall(function() text = g_i18n:formatMoney(math.abs(v), 0, true, false) end)
     if v <= -0.5 then return "- " .. text end
     return text
 end

@@ -1,0 +1,441 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<!-- ERZEUGT von tools/make-vorhaben-gui.py - nicht von Hand aendern. Inhalt: scripts/jahr/JPFenster.lua. -->
+<GUI onOpen="hwvOnOpen" onClose="hwvOnClose">
+    <GuiElement profile="newLayer"/>
+    <Bitmap profile="dialogFullscreenBg"/>
+
+    <GuiElement profile="hwvFenster" id="dialogElement">
+        <RoundCorner profile="hwv_f_bg_0_8" position="0px 0px" size="1280px 768px"/>
+        <Text profile="hwv_t_titel_1024x40" id="fTitel" position="32px 696px" text=""/>
+        <Text profile="hwv_t_sub_1024x24" id="fSub" position="32px 664px" text=""/>
+        <RoundCorner profile="hwv_f_flaeche_0_5" id="fZuHell" position="1104px 696px" size="160px 40px"/>
+        <Text profile="hwv_t_still_144x40" id="fZuText" position="1104px 696px" text=""/>
+        <Button profile="hwv_k_160x40" id="fZuKnopf" position="1104px 696px" text="" onClick="onClickHwvZu"/>
+        <GuiElement profile="hwv_g_390x574" id="k1_1" position="445px 69px">
+            <RoundCorner profile="hwv_f_hell_0_65" id="k1_1Rahmen" position="0px 0px" size="390px 574px"/>
+            <RoundCorner profile="hwv_f_flaeche_0_5" position="3px 3px" size="384px 568px"/>
+            <RoundCorner profile="hwv_f_buehne_0_5" position="19px 299px" size="352px 256px"/>
+            <Bitmap profile="hwv_b_336x336" id="k1_1Bild" position="27px 299px"/>
+            <Text profile="hwv_t_art_352x24" id="k1_1Art" position="19px 259px" text=""/>
+            <Text profile="hwv_t_name_352x64" id="k1_1Name" position="19px 195px" text=""/>
+            <Text profile="hwv_t_label_168x24" id="k1_1L1" position="19px 163px" text=""/>
+            <Text profile="hwv_t_wert_200x24" id="k1_1W1" position="171px 163px" text=""/>
+            <Text profile="hwv_t_label_168x24" id="k1_1L2" position="19px 139px" text=""/>
+            <Text profile="hwv_t_wert_200x24" id="k1_1W2" position="171px 139px" text=""/>
+            <Text profile="hwv_t_label_168x24" id="k1_1L3" position="19px 115px" text=""/>
+            <Text profile="hwv_t_wert_200x24" id="k1_1W3" position="171px 115px" text=""/>
+            <Text profile="hwv_t_label_168x24" id="k1_1L4" position="19px 91px" text=""/>
+            <Text profile="hwv_t_wert_200x24" id="k1_1W4" position="171px 91px" text=""/>
+            <RoundCorner profile="hwv_f_grau_0_5" id="k1_1Grau" position="19px 19px" size="352px 56px"/>
+            <RoundCorner profile="hwv_f_gruen_0_5" id="k1_1Gruen" position="19px 19px" size="352px 56px"/>
+            <Text profile="hwv_t_knopfHell_352x56" id="k1_1Hell" position="19px 19px" text=""/>
+            <Text profile="hwv_t_knopfDunkel_352x56" id="k1_1Dunkel" position="19px 19px" text=""/>
+            <Text profile="hwv_t_knopfAus_352x56" id="k1_1Aus" position="19px 19px" text=""/>
+            <Button profile="hwv_k_352x56" id="k1_1Knopf" position="19px 19px" text="" onClick="onClickHwvK1"/>
+        </GuiElement>
+        <GuiElement profile="hwv_g_390x574" id="k2_1" position="237px 69px">
+            <RoundCorner profile="hwv_f_hell_0_65" id="k2_1Rahmen" position="0px 0px" size="390px 574px"/>
+            <RoundCorner profile="hwv_f_flaeche_0_5" position="3px 3px" size="384px 568px"/>
+            <RoundCorner profile="hwv_f_buehne_0_5" position="19px 299px" size="352px 256px"/>
+            <Bitmap profile="hwv_b_336x336" id="k2_1Bild" position="27px 299px"/>
+            <Text profile="hwv_t_art_352x24" id="k2_1Art" position="19px 259px" text=""/>
+            <Text profile="hwv_t_name_352x64" id="k2_1Name" position="19px 195px" text=""/>
+            <Text profile="hwv_t_label_168x24" id="k2_1L1" position="19px 163px" text=""/>
+            <Text profile="hwv_t_wert_200x24" id="k2_1W1" position="171px 163px" text=""/>
+            <Text profile="hwv_t_label_168x24" id="k2_1L2" position="19px 139px" text=""/>
+            <Text profile="hwv_t_wert_200x24" id="k2_1W2" position="171px 139px" text=""/>
+            <Text profile="hwv_t_label_168x24" id="k2_1L3" position="19px 115px" text=""/>
+            <Text profile="hwv_t_wert_200x24" id="k2_1W3" position="171px 115px" text=""/>
+            <Text profile="hwv_t_label_168x24" id="k2_1L4" position="19px 91px" text=""/>
+            <Text profile="hwv_t_wert_200x24" id="k2_1W4" position="171px 91px" text=""/>
+            <RoundCorner profile="hwv_f_grau_0_5" id="k2_1Grau" position="19px 19px" size="352px 56px"/>
+            <RoundCorner profile="hwv_f_gruen_0_5" id="k2_1Gruen" position="19px 19px" size="352px 56px"/>
+            <Text profile="hwv_t_knopfHell_352x56" id="k2_1Hell" position="19px 19px" text=""/>
+            <Text profile="hwv_t_knopfDunkel_352x56" id="k2_1Dunkel" position="19px 19px" text=""/>
+            <Text profile="hwv_t_knopfAus_352x56" id="k2_1Aus" position="19px 19px" text=""/>
+            <Button profile="hwv_k_352x56" id="k2_1Knopf" position="19px 19px" text="" onClick="onClickHwvK1"/>
+        </GuiElement>
+        <GuiElement profile="hwv_g_390x574" id="k2_2" position="653px 69px">
+            <RoundCorner profile="hwv_f_hell_0_65" id="k2_2Rahmen" position="0px 0px" size="390px 574px"/>
+            <RoundCorner profile="hwv_f_flaeche_0_5" position="3px 3px" size="384px 568px"/>
+            <RoundCorner profile="hwv_f_buehne_0_5" position="19px 299px" size="352px 256px"/>
+            <Bitmap profile="hwv_b_336x336" id="k2_2Bild" position="27px 299px"/>
+            <Text profile="hwv_t_art_352x24" id="k2_2Art" position="19px 259px" text=""/>
+            <Text profile="hwv_t_name_352x64" id="k2_2Name" position="19px 195px" text=""/>
+            <Text profile="hwv_t_label_168x24" id="k2_2L1" position="19px 163px" text=""/>
+            <Text profile="hwv_t_wert_200x24" id="k2_2W1" position="171px 163px" text=""/>
+            <Text profile="hwv_t_label_168x24" id="k2_2L2" position="19px 139px" text=""/>
+            <Text profile="hwv_t_wert_200x24" id="k2_2W2" position="171px 139px" text=""/>
+            <Text profile="hwv_t_label_168x24" id="k2_2L3" position="19px 115px" text=""/>
+            <Text profile="hwv_t_wert_200x24" id="k2_2W3" position="171px 115px" text=""/>
+            <Text profile="hwv_t_label_168x24" id="k2_2L4" position="19px 91px" text=""/>
+            <Text profile="hwv_t_wert_200x24" id="k2_2W4" position="171px 91px" text=""/>
+            <RoundCorner profile="hwv_f_grau_0_5" id="k2_2Grau" position="19px 19px" size="352px 56px"/>
+            <RoundCorner profile="hwv_f_gruen_0_5" id="k2_2Gruen" position="19px 19px" size="352px 56px"/>
+            <Text profile="hwv_t_knopfHell_352x56" id="k2_2Hell" position="19px 19px" text=""/>
+            <Text profile="hwv_t_knopfDunkel_352x56" id="k2_2Dunkel" position="19px 19px" text=""/>
+            <Text profile="hwv_t_knopfAus_352x56" id="k2_2Aus" position="19px 19px" text=""/>
+            <Button profile="hwv_k_352x56" id="k2_2Knopf" position="19px 19px" text="" onClick="onClickHwvK2"/>
+        </GuiElement>
+        <GuiElement profile="hwv_g_390x574" id="k3_1" position="29px 69px">
+            <RoundCorner profile="hwv_f_hell_0_65" id="k3_1Rahmen" position="0px 0px" size="390px 574px"/>
+            <RoundCorner profile="hwv_f_flaeche_0_5" position="3px 3px" size="384px 568px"/>
+            <RoundCorner profile="hwv_f_buehne_0_5" position="19px 299px" size="352px 256px"/>
+            <Bitmap profile="hwv_b_336x336" id="k3_1Bild" position="27px 299px"/>
+            <Text profile="hwv_t_art_352x24" id="k3_1Art" position="19px 259px" text=""/>
+            <Text profile="hwv_t_name_352x64" id="k3_1Name" position="19px 195px" text=""/>
+            <Text profile="hwv_t_label_168x24" id="k3_1L1" position="19px 163px" text=""/>
+            <Text profile="hwv_t_wert_200x24" id="k3_1W1" position="171px 163px" text=""/>
+            <Text profile="hwv_t_label_168x24" id="k3_1L2" position="19px 139px" text=""/>
+            <Text profile="hwv_t_wert_200x24" id="k3_1W2" position="171px 139px" text=""/>
+            <Text profile="hwv_t_label_168x24" id="k3_1L3" position="19px 115px" text=""/>
+            <Text profile="hwv_t_wert_200x24" id="k3_1W3" position="171px 115px" text=""/>
+            <Text profile="hwv_t_label_168x24" id="k3_1L4" position="19px 91px" text=""/>
+            <Text profile="hwv_t_wert_200x24" id="k3_1W4" position="171px 91px" text=""/>
+            <RoundCorner profile="hwv_f_grau_0_5" id="k3_1Grau" position="19px 19px" size="352px 56px"/>
+            <RoundCorner profile="hwv_f_gruen_0_5" id="k3_1Gruen" position="19px 19px" size="352px 56px"/>
+            <Text profile="hwv_t_knopfHell_352x56" id="k3_1Hell" position="19px 19px" text=""/>
+            <Text profile="hwv_t_knopfDunkel_352x56" id="k3_1Dunkel" position="19px 19px" text=""/>
+            <Text profile="hwv_t_knopfAus_352x56" id="k3_1Aus" position="19px 19px" text=""/>
+            <Button profile="hwv_k_352x56" id="k3_1Knopf" position="19px 19px" text="" onClick="onClickHwvK1"/>
+        </GuiElement>
+        <GuiElement profile="hwv_g_390x574" id="k3_2" position="445px 69px">
+            <RoundCorner profile="hwv_f_hell_0_65" id="k3_2Rahmen" position="0px 0px" size="390px 574px"/>
+            <RoundCorner profile="hwv_f_flaeche_0_5" position="3px 3px" size="384px 568px"/>
+            <RoundCorner profile="hwv_f_buehne_0_5" position="19px 299px" size="352px 256px"/>
+            <Bitmap profile="hwv_b_336x336" id="k3_2Bild" position="27px 299px"/>
+            <Text profile="hwv_t_art_352x24" id="k3_2Art" position="19px 259px" text=""/>
+            <Text profile="hwv_t_name_352x64" id="k3_2Name" position="19px 195px" text=""/>
+            <Text profile="hwv_t_label_168x24" id="k3_2L1" position="19px 163px" text=""/>
+            <Text profile="hwv_t_wert_200x24" id="k3_2W1" position="171px 163px" text=""/>
+            <Text profile="hwv_t_label_168x24" id="k3_2L2" position="19px 139px" text=""/>
+            <Text profile="hwv_t_wert_200x24" id="k3_2W2" position="171px 139px" text=""/>
+            <Text profile="hwv_t_label_168x24" id="k3_2L3" position="19px 115px" text=""/>
+            <Text profile="hwv_t_wert_200x24" id="k3_2W3" position="171px 115px" text=""/>
+            <Text profile="hwv_t_label_168x24" id="k3_2L4" position="19px 91px" text=""/>
+            <Text profile="hwv_t_wert_200x24" id="k3_2W4" position="171px 91px" text=""/>
+            <RoundCorner profile="hwv_f_grau_0_5" id="k3_2Grau" position="19px 19px" size="352px 56px"/>
+            <RoundCorner profile="hwv_f_gruen_0_5" id="k3_2Gruen" position="19px 19px" size="352px 56px"/>
+            <Text profile="hwv_t_knopfHell_352x56" id="k3_2Hell" position="19px 19px" text=""/>
+            <Text profile="hwv_t_knopfDunkel_352x56" id="k3_2Dunkel" position="19px 19px" text=""/>
+            <Text profile="hwv_t_knopfAus_352x56" id="k3_2Aus" position="19px 19px" text=""/>
+            <Button profile="hwv_k_352x56" id="k3_2Knopf" position="19px 19px" text="" onClick="onClickHwvK2"/>
+        </GuiElement>
+        <GuiElement profile="hwv_g_390x574" id="k3_3" position="861px 69px">
+            <RoundCorner profile="hwv_f_hell_0_65" id="k3_3Rahmen" position="0px 0px" size="390px 574px"/>
+            <RoundCorner profile="hwv_f_flaeche_0_5" position="3px 3px" size="384px 568px"/>
+            <RoundCorner profile="hwv_f_buehne_0_5" position="19px 299px" size="352px 256px"/>
+            <Bitmap profile="hwv_b_336x336" id="k3_3Bild" position="27px 299px"/>
+            <Text profile="hwv_t_art_352x24" id="k3_3Art" position="19px 259px" text=""/>
+            <Text profile="hwv_t_name_352x64" id="k3_3Name" position="19px 195px" text=""/>
+            <Text profile="hwv_t_label_168x24" id="k3_3L1" position="19px 163px" text=""/>
+            <Text profile="hwv_t_wert_200x24" id="k3_3W1" position="171px 163px" text=""/>
+            <Text profile="hwv_t_label_168x24" id="k3_3L2" position="19px 139px" text=""/>
+            <Text profile="hwv_t_wert_200x24" id="k3_3W2" position="171px 139px" text=""/>
+            <Text profile="hwv_t_label_168x24" id="k3_3L3" position="19px 115px" text=""/>
+            <Text profile="hwv_t_wert_200x24" id="k3_3W3" position="171px 115px" text=""/>
+            <Text profile="hwv_t_label_168x24" id="k3_3L4" position="19px 91px" text=""/>
+            <Text profile="hwv_t_wert_200x24" id="k3_3W4" position="171px 91px" text=""/>
+            <RoundCorner profile="hwv_f_grau_0_5" id="k3_3Grau" position="19px 19px" size="352px 56px"/>
+            <RoundCorner profile="hwv_f_gruen_0_5" id="k3_3Gruen" position="19px 19px" size="352px 56px"/>
+            <Text profile="hwv_t_knopfHell_352x56" id="k3_3Hell" position="19px 19px" text=""/>
+            <Text profile="hwv_t_knopfDunkel_352x56" id="k3_3Dunkel" position="19px 19px" text=""/>
+            <Text profile="hwv_t_knopfAus_352x56" id="k3_3Aus" position="19px 19px" text=""/>
+            <Button profile="hwv_k_352x56" id="k3_3Knopf" position="19px 19px" text="" onClick="onClickHwvK3"/>
+        </GuiElement>
+        <GuiElement profile="hwv_g_1280x768" id="stand" position="0px 0px">
+            <GuiElement profile="hwv_g_1216x88" id="l2" position="32px 552px">
+                <RoundCorner profile="hwv_f_linie_0" id="l2_1Strich" position="324px 70px" size="568px 4px"/>
+                <RoundCorner profile="hwv_f_gruen_0" id="l2_1StrichG" position="324px 70px" size="568px 4px"/>
+                <RoundCorner profile="hwv_f_grau_0_8" id="l2_1Spaeter" position="288px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_gruen_0_8" id="l2_1Fertig" position="288px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_bg_0_6" id="l2_1Loch" position="292px 60px" size="24px 24px"/>
+                <RoundCorner profile="hwv_f_gruen_0_2" id="l2_1Kern" position="300px 68px" size="8px 8px"/>
+                <Text profile="hwv_t_punkt_600x48" id="l2_1Name" position="4px 0px" text=""/>
+                <Text profile="hwv_t_punktJetzt_600x48" id="l2_1NameJetzt" position="4px 0px" text=""/>
+                <RoundCorner profile="hwv_f_grau_0_8" id="l2_2Spaeter" position="896px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_gruen_0_8" id="l2_2Fertig" position="896px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_bg_0_6" id="l2_2Loch" position="900px 60px" size="24px 24px"/>
+                <RoundCorner profile="hwv_f_gruen_0_2" id="l2_2Kern" position="908px 68px" size="8px 8px"/>
+                <Text profile="hwv_t_punkt_600x48" id="l2_2Name" position="612px 0px" text=""/>
+                <Text profile="hwv_t_punktJetzt_600x48" id="l2_2NameJetzt" position="612px 0px" text=""/>
+            </GuiElement>
+            <GuiElement profile="hwv_g_1216x88" id="l3" position="32px 552px">
+                <RoundCorner profile="hwv_f_linie_0" id="l3_1Strich" position="222px 70px" size="365px 4px"/>
+                <RoundCorner profile="hwv_f_gruen_0" id="l3_1StrichG" position="222px 70px" size="365px 4px"/>
+                <RoundCorner profile="hwv_f_grau_0_8" id="l3_1Spaeter" position="186px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_gruen_0_8" id="l3_1Fertig" position="186px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_bg_0_6" id="l3_1Loch" position="190px 60px" size="24px 24px"/>
+                <RoundCorner profile="hwv_f_gruen_0_2" id="l3_1Kern" position="198px 68px" size="8px 8px"/>
+                <Text profile="hwv_t_punkt_397x48" id="l3_1Name" position="4px 0px" text=""/>
+                <Text profile="hwv_t_punktJetzt_397x48" id="l3_1NameJetzt" position="4px 0px" text=""/>
+                <RoundCorner profile="hwv_f_linie_0" id="l3_2Strich" position="627px 70px" size="365px 4px"/>
+                <RoundCorner profile="hwv_f_gruen_0" id="l3_2StrichG" position="627px 70px" size="365px 4px"/>
+                <RoundCorner profile="hwv_f_grau_0_8" id="l3_2Spaeter" position="591px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_gruen_0_8" id="l3_2Fertig" position="591px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_bg_0_6" id="l3_2Loch" position="595px 60px" size="24px 24px"/>
+                <RoundCorner profile="hwv_f_gruen_0_2" id="l3_2Kern" position="603px 68px" size="8px 8px"/>
+                <Text profile="hwv_t_punkt_397x48" id="l3_2Name" position="409px 0px" text=""/>
+                <Text profile="hwv_t_punktJetzt_397x48" id="l3_2NameJetzt" position="409px 0px" text=""/>
+                <RoundCorner profile="hwv_f_grau_0_8" id="l3_3Spaeter" position="996px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_gruen_0_8" id="l3_3Fertig" position="996px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_bg_0_6" id="l3_3Loch" position="1000px 60px" size="24px 24px"/>
+                <RoundCorner profile="hwv_f_gruen_0_2" id="l3_3Kern" position="1008px 68px" size="8px 8px"/>
+                <Text profile="hwv_t_punkt_397x48" id="l3_3Name" position="814px 0px" text=""/>
+                <Text profile="hwv_t_punktJetzt_397x48" id="l3_3NameJetzt" position="814px 0px" text=""/>
+            </GuiElement>
+            <GuiElement profile="hwv_g_1216x88" id="l4" position="32px 552px">
+                <RoundCorner profile="hwv_f_linie_0" id="l4_1Strich" position="172px 70px" size="264px 4px"/>
+                <RoundCorner profile="hwv_f_gruen_0" id="l4_1StrichG" position="172px 70px" size="264px 4px"/>
+                <RoundCorner profile="hwv_f_grau_0_8" id="l4_1Spaeter" position="136px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_gruen_0_8" id="l4_1Fertig" position="136px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_bg_0_6" id="l4_1Loch" position="140px 60px" size="24px 24px"/>
+                <RoundCorner profile="hwv_f_gruen_0_2" id="l4_1Kern" position="148px 68px" size="8px 8px"/>
+                <Text profile="hwv_t_punkt_296x48" id="l4_1Name" position="4px 0px" text=""/>
+                <Text profile="hwv_t_punktJetzt_296x48" id="l4_1NameJetzt" position="4px 0px" text=""/>
+                <RoundCorner profile="hwv_f_linie_0" id="l4_2Strich" position="476px 70px" size="264px 4px"/>
+                <RoundCorner profile="hwv_f_gruen_0" id="l4_2StrichG" position="476px 70px" size="264px 4px"/>
+                <RoundCorner profile="hwv_f_grau_0_8" id="l4_2Spaeter" position="440px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_gruen_0_8" id="l4_2Fertig" position="440px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_bg_0_6" id="l4_2Loch" position="444px 60px" size="24px 24px"/>
+                <RoundCorner profile="hwv_f_gruen_0_2" id="l4_2Kern" position="452px 68px" size="8px 8px"/>
+                <Text profile="hwv_t_punkt_296x48" id="l4_2Name" position="308px 0px" text=""/>
+                <Text profile="hwv_t_punktJetzt_296x48" id="l4_2NameJetzt" position="308px 0px" text=""/>
+                <RoundCorner profile="hwv_f_linie_0" id="l4_3Strich" position="780px 70px" size="264px 4px"/>
+                <RoundCorner profile="hwv_f_gruen_0" id="l4_3StrichG" position="780px 70px" size="264px 4px"/>
+                <RoundCorner profile="hwv_f_grau_0_8" id="l4_3Spaeter" position="744px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_gruen_0_8" id="l4_3Fertig" position="744px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_bg_0_6" id="l4_3Loch" position="748px 60px" size="24px 24px"/>
+                <RoundCorner profile="hwv_f_gruen_0_2" id="l4_3Kern" position="756px 68px" size="8px 8px"/>
+                <Text profile="hwv_t_punkt_296x48" id="l4_3Name" position="612px 0px" text=""/>
+                <Text profile="hwv_t_punktJetzt_296x48" id="l4_3NameJetzt" position="612px 0px" text=""/>
+                <RoundCorner profile="hwv_f_grau_0_8" id="l4_4Spaeter" position="1048px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_gruen_0_8" id="l4_4Fertig" position="1048px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_bg_0_6" id="l4_4Loch" position="1052px 60px" size="24px 24px"/>
+                <RoundCorner profile="hwv_f_gruen_0_2" id="l4_4Kern" position="1060px 68px" size="8px 8px"/>
+                <Text profile="hwv_t_punkt_296x48" id="l4_4Name" position="916px 0px" text=""/>
+                <Text profile="hwv_t_punktJetzt_296x48" id="l4_4NameJetzt" position="916px 0px" text=""/>
+            </GuiElement>
+            <GuiElement profile="hwv_g_1216x88" id="l5" position="32px 552px">
+                <RoundCorner profile="hwv_f_linie_0" id="l5_1Strich" position="141px 70px" size="203px 4px"/>
+                <RoundCorner profile="hwv_f_gruen_0" id="l5_1StrichG" position="141px 70px" size="203px 4px"/>
+                <RoundCorner profile="hwv_f_grau_0_8" id="l5_1Spaeter" position="105px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_gruen_0_8" id="l5_1Fertig" position="105px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_bg_0_6" id="l5_1Loch" position="109px 60px" size="24px 24px"/>
+                <RoundCorner profile="hwv_f_gruen_0_2" id="l5_1Kern" position="117px 68px" size="8px 8px"/>
+                <Text profile="hwv_t_punkt_235x48" id="l5_1Name" position="4px 0px" text=""/>
+                <Text profile="hwv_t_punktJetzt_235x48" id="l5_1NameJetzt" position="4px 0px" text=""/>
+                <RoundCorner profile="hwv_f_linie_0" id="l5_2Strich" position="384px 70px" size="203px 4px"/>
+                <RoundCorner profile="hwv_f_gruen_0" id="l5_2StrichG" position="384px 70px" size="203px 4px"/>
+                <RoundCorner profile="hwv_f_grau_0_8" id="l5_2Spaeter" position="348px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_gruen_0_8" id="l5_2Fertig" position="348px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_bg_0_6" id="l5_2Loch" position="352px 60px" size="24px 24px"/>
+                <RoundCorner profile="hwv_f_gruen_0_2" id="l5_2Kern" position="360px 68px" size="8px 8px"/>
+                <Text profile="hwv_t_punkt_235x48" id="l5_2Name" position="247px 0px" text=""/>
+                <Text profile="hwv_t_punktJetzt_235x48" id="l5_2NameJetzt" position="247px 0px" text=""/>
+                <RoundCorner profile="hwv_f_linie_0" id="l5_3Strich" position="627px 70px" size="203px 4px"/>
+                <RoundCorner profile="hwv_f_gruen_0" id="l5_3StrichG" position="627px 70px" size="203px 4px"/>
+                <RoundCorner profile="hwv_f_grau_0_8" id="l5_3Spaeter" position="591px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_gruen_0_8" id="l5_3Fertig" position="591px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_bg_0_6" id="l5_3Loch" position="595px 60px" size="24px 24px"/>
+                <RoundCorner profile="hwv_f_gruen_0_2" id="l5_3Kern" position="603px 68px" size="8px 8px"/>
+                <Text profile="hwv_t_punkt_235x48" id="l5_3Name" position="490px 0px" text=""/>
+                <Text profile="hwv_t_punktJetzt_235x48" id="l5_3NameJetzt" position="490px 0px" text=""/>
+                <RoundCorner profile="hwv_f_linie_0" id="l5_4Strich" position="870px 70px" size="203px 4px"/>
+                <RoundCorner profile="hwv_f_gruen_0" id="l5_4StrichG" position="870px 70px" size="203px 4px"/>
+                <RoundCorner profile="hwv_f_grau_0_8" id="l5_4Spaeter" position="834px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_gruen_0_8" id="l5_4Fertig" position="834px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_bg_0_6" id="l5_4Loch" position="838px 60px" size="24px 24px"/>
+                <RoundCorner profile="hwv_f_gruen_0_2" id="l5_4Kern" position="846px 68px" size="8px 8px"/>
+                <Text profile="hwv_t_punkt_235x48" id="l5_4Name" position="733px 0px" text=""/>
+                <Text profile="hwv_t_punktJetzt_235x48" id="l5_4NameJetzt" position="733px 0px" text=""/>
+                <RoundCorner profile="hwv_f_grau_0_8" id="l5_5Spaeter" position="1077px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_gruen_0_8" id="l5_5Fertig" position="1077px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_bg_0_6" id="l5_5Loch" position="1081px 60px" size="24px 24px"/>
+                <RoundCorner profile="hwv_f_gruen_0_2" id="l5_5Kern" position="1089px 68px" size="8px 8px"/>
+                <Text profile="hwv_t_punkt_235x48" id="l5_5Name" position="976px 0px" text=""/>
+                <Text profile="hwv_t_punktJetzt_235x48" id="l5_5NameJetzt" position="976px 0px" text=""/>
+            </GuiElement>
+            <GuiElement profile="hwv_g_1216x88" id="l6" position="32px 552px">
+                <RoundCorner profile="hwv_f_linie_0" id="l6_1Strich" position="121px 70px" size="162px 4px"/>
+                <RoundCorner profile="hwv_f_gruen_0" id="l6_1StrichG" position="121px 70px" size="162px 4px"/>
+                <RoundCorner profile="hwv_f_grau_0_8" id="l6_1Spaeter" position="85px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_gruen_0_8" id="l6_1Fertig" position="85px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_bg_0_6" id="l6_1Loch" position="89px 60px" size="24px 24px"/>
+                <RoundCorner profile="hwv_f_gruen_0_2" id="l6_1Kern" position="97px 68px" size="8px 8px"/>
+                <Text profile="hwv_t_punkt_194x48" id="l6_1Name" position="4px 0px" text=""/>
+                <Text profile="hwv_t_punktJetzt_194x48" id="l6_1NameJetzt" position="4px 0px" text=""/>
+                <RoundCorner profile="hwv_f_linie_0" id="l6_2Strich" position="323px 70px" size="162px 4px"/>
+                <RoundCorner profile="hwv_f_gruen_0" id="l6_2StrichG" position="323px 70px" size="162px 4px"/>
+                <RoundCorner profile="hwv_f_grau_0_8" id="l6_2Spaeter" position="287px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_gruen_0_8" id="l6_2Fertig" position="287px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_bg_0_6" id="l6_2Loch" position="291px 60px" size="24px 24px"/>
+                <RoundCorner profile="hwv_f_gruen_0_2" id="l6_2Kern" position="299px 68px" size="8px 8px"/>
+                <Text profile="hwv_t_punkt_194x48" id="l6_2Name" position="206px 0px" text=""/>
+                <Text profile="hwv_t_punktJetzt_194x48" id="l6_2NameJetzt" position="206px 0px" text=""/>
+                <RoundCorner profile="hwv_f_linie_0" id="l6_3Strich" position="525px 70px" size="162px 4px"/>
+                <RoundCorner profile="hwv_f_gruen_0" id="l6_3StrichG" position="525px 70px" size="162px 4px"/>
+                <RoundCorner profile="hwv_f_grau_0_8" id="l6_3Spaeter" position="489px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_gruen_0_8" id="l6_3Fertig" position="489px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_bg_0_6" id="l6_3Loch" position="493px 60px" size="24px 24px"/>
+                <RoundCorner profile="hwv_f_gruen_0_2" id="l6_3Kern" position="501px 68px" size="8px 8px"/>
+                <Text profile="hwv_t_punkt_194x48" id="l6_3Name" position="408px 0px" text=""/>
+                <Text profile="hwv_t_punktJetzt_194x48" id="l6_3NameJetzt" position="408px 0px" text=""/>
+                <RoundCorner profile="hwv_f_linie_0" id="l6_4Strich" position="727px 70px" size="162px 4px"/>
+                <RoundCorner profile="hwv_f_gruen_0" id="l6_4StrichG" position="727px 70px" size="162px 4px"/>
+                <RoundCorner profile="hwv_f_grau_0_8" id="l6_4Spaeter" position="691px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_gruen_0_8" id="l6_4Fertig" position="691px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_bg_0_6" id="l6_4Loch" position="695px 60px" size="24px 24px"/>
+                <RoundCorner profile="hwv_f_gruen_0_2" id="l6_4Kern" position="703px 68px" size="8px 8px"/>
+                <Text profile="hwv_t_punkt_194x48" id="l6_4Name" position="610px 0px" text=""/>
+                <Text profile="hwv_t_punktJetzt_194x48" id="l6_4NameJetzt" position="610px 0px" text=""/>
+                <RoundCorner profile="hwv_f_linie_0" id="l6_5Strich" position="929px 70px" size="162px 4px"/>
+                <RoundCorner profile="hwv_f_gruen_0" id="l6_5StrichG" position="929px 70px" size="162px 4px"/>
+                <RoundCorner profile="hwv_f_grau_0_8" id="l6_5Spaeter" position="893px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_gruen_0_8" id="l6_5Fertig" position="893px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_bg_0_6" id="l6_5Loch" position="897px 60px" size="24px 24px"/>
+                <RoundCorner profile="hwv_f_gruen_0_2" id="l6_5Kern" position="905px 68px" size="8px 8px"/>
+                <Text profile="hwv_t_punkt_194x48" id="l6_5Name" position="812px 0px" text=""/>
+                <Text profile="hwv_t_punktJetzt_194x48" id="l6_5NameJetzt" position="812px 0px" text=""/>
+                <RoundCorner profile="hwv_f_grau_0_8" id="l6_6Spaeter" position="1095px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_gruen_0_8" id="l6_6Fertig" position="1095px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_bg_0_6" id="l6_6Loch" position="1099px 60px" size="24px 24px"/>
+                <RoundCorner profile="hwv_f_gruen_0_2" id="l6_6Kern" position="1107px 68px" size="8px 8px"/>
+                <Text profile="hwv_t_punkt_194x48" id="l6_6Name" position="1014px 0px" text=""/>
+                <Text profile="hwv_t_punktJetzt_194x48" id="l6_6NameJetzt" position="1014px 0px" text=""/>
+            </GuiElement>
+            <GuiElement profile="hwv_g_1216x88" id="l7" position="32px 552px">
+                <RoundCorner profile="hwv_f_linie_0" id="l7_1Strich" position="106px 70px" size="133px 4px"/>
+                <RoundCorner profile="hwv_f_gruen_0" id="l7_1StrichG" position="106px 70px" size="133px 4px"/>
+                <RoundCorner profile="hwv_f_grau_0_8" id="l7_1Spaeter" position="70px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_gruen_0_8" id="l7_1Fertig" position="70px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_bg_0_6" id="l7_1Loch" position="74px 60px" size="24px 24px"/>
+                <RoundCorner profile="hwv_f_gruen_0_2" id="l7_1Kern" position="82px 68px" size="8px 8px"/>
+                <Text profile="hwv_t_punkt_165x48" id="l7_1Name" position="4px 0px" text=""/>
+                <Text profile="hwv_t_punktJetzt_165x48" id="l7_1NameJetzt" position="4px 0px" text=""/>
+                <RoundCorner profile="hwv_f_linie_0" id="l7_2Strich" position="279px 70px" size="133px 4px"/>
+                <RoundCorner profile="hwv_f_gruen_0" id="l7_2StrichG" position="279px 70px" size="133px 4px"/>
+                <RoundCorner profile="hwv_f_grau_0_8" id="l7_2Spaeter" position="243px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_gruen_0_8" id="l7_2Fertig" position="243px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_bg_0_6" id="l7_2Loch" position="247px 60px" size="24px 24px"/>
+                <RoundCorner profile="hwv_f_gruen_0_2" id="l7_2Kern" position="255px 68px" size="8px 8px"/>
+                <Text profile="hwv_t_punkt_165x48" id="l7_2Name" position="177px 0px" text=""/>
+                <Text profile="hwv_t_punktJetzt_165x48" id="l7_2NameJetzt" position="177px 0px" text=""/>
+                <RoundCorner profile="hwv_f_linie_0" id="l7_3Strich" position="452px 70px" size="133px 4px"/>
+                <RoundCorner profile="hwv_f_gruen_0" id="l7_3StrichG" position="452px 70px" size="133px 4px"/>
+                <RoundCorner profile="hwv_f_grau_0_8" id="l7_3Spaeter" position="416px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_gruen_0_8" id="l7_3Fertig" position="416px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_bg_0_6" id="l7_3Loch" position="420px 60px" size="24px 24px"/>
+                <RoundCorner profile="hwv_f_gruen_0_2" id="l7_3Kern" position="428px 68px" size="8px 8px"/>
+                <Text profile="hwv_t_punkt_165x48" id="l7_3Name" position="350px 0px" text=""/>
+                <Text profile="hwv_t_punktJetzt_165x48" id="l7_3NameJetzt" position="350px 0px" text=""/>
+                <RoundCorner profile="hwv_f_linie_0" id="l7_4Strich" position="625px 70px" size="133px 4px"/>
+                <RoundCorner profile="hwv_f_gruen_0" id="l7_4StrichG" position="625px 70px" size="133px 4px"/>
+                <RoundCorner profile="hwv_f_grau_0_8" id="l7_4Spaeter" position="589px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_gruen_0_8" id="l7_4Fertig" position="589px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_bg_0_6" id="l7_4Loch" position="593px 60px" size="24px 24px"/>
+                <RoundCorner profile="hwv_f_gruen_0_2" id="l7_4Kern" position="601px 68px" size="8px 8px"/>
+                <Text profile="hwv_t_punkt_165x48" id="l7_4Name" position="523px 0px" text=""/>
+                <Text profile="hwv_t_punktJetzt_165x48" id="l7_4NameJetzt" position="523px 0px" text=""/>
+                <RoundCorner profile="hwv_f_linie_0" id="l7_5Strich" position="798px 70px" size="133px 4px"/>
+                <RoundCorner profile="hwv_f_gruen_0" id="l7_5StrichG" position="798px 70px" size="133px 4px"/>
+                <RoundCorner profile="hwv_f_grau_0_8" id="l7_5Spaeter" position="762px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_gruen_0_8" id="l7_5Fertig" position="762px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_bg_0_6" id="l7_5Loch" position="766px 60px" size="24px 24px"/>
+                <RoundCorner profile="hwv_f_gruen_0_2" id="l7_5Kern" position="774px 68px" size="8px 8px"/>
+                <Text profile="hwv_t_punkt_165x48" id="l7_5Name" position="696px 0px" text=""/>
+                <Text profile="hwv_t_punktJetzt_165x48" id="l7_5NameJetzt" position="696px 0px" text=""/>
+                <RoundCorner profile="hwv_f_linie_0" id="l7_6Strich" position="971px 70px" size="133px 4px"/>
+                <RoundCorner profile="hwv_f_gruen_0" id="l7_6StrichG" position="971px 70px" size="133px 4px"/>
+                <RoundCorner profile="hwv_f_grau_0_8" id="l7_6Spaeter" position="935px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_gruen_0_8" id="l7_6Fertig" position="935px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_bg_0_6" id="l7_6Loch" position="939px 60px" size="24px 24px"/>
+                <RoundCorner profile="hwv_f_gruen_0_2" id="l7_6Kern" position="947px 68px" size="8px 8px"/>
+                <Text profile="hwv_t_punkt_165x48" id="l7_6Name" position="869px 0px" text=""/>
+                <Text profile="hwv_t_punktJetzt_165x48" id="l7_6NameJetzt" position="869px 0px" text=""/>
+                <RoundCorner profile="hwv_f_grau_0_8" id="l7_7Spaeter" position="1108px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_gruen_0_8" id="l7_7Fertig" position="1108px 56px" size="32px 32px"/>
+                <RoundCorner profile="hwv_f_bg_0_6" id="l7_7Loch" position="1112px 60px" size="24px 24px"/>
+                <RoundCorner profile="hwv_f_gruen_0_2" id="l7_7Kern" position="1120px 68px" size="8px 8px"/>
+                <Text profile="hwv_t_punkt_165x48" id="l7_7Name" position="1042px 0px" text=""/>
+                <Text profile="hwv_t_punktJetzt_165x48" id="l7_7NameJetzt" position="1042px 0px" text=""/>
+            </GuiElement>
+            <Text profile="hwv_t_art_880x24" id="sKopf" position="32px 512px" text=""/>
+            <Text profile="hwv_t_satz_880x80" id="sZitat" position="32px 424px" text=""/>
+            <RoundCorner profile="hwv_f_buehne_0_5" id="sBuehne" position="952px 264px" size="296px 272px"/>
+            <Bitmap profile="hwv_b_240x240" id="sBild" position="980px 288px"/>
+            <Text profile="hwv_t_mitte_280x24" id="sBildName" position="960px 268px" text=""/>
+            <GuiElement profile="hwv_g_432x160" id="t1" position="32px 264px">
+                <RoundCorner profile="hwv_f_flaeche_0_5" position="0px 0px" size="432px 160px"/>
+                <Text profile="hwv_t_art_400x24" id="t1Art" position="16px 120px" text=""/>
+                <Text profile="hwv_t_was_400x32" id="t1Was" position="16px 88px" text=""/>
+                <Text profile="hwv_t_stand_400x64" id="t1Stand" position="16px 24px" text=""/>
+                <RoundCorner profile="hwv_f_grau_0_2" id="t1Spur" position="16px 8px" size="400px 8px"/>
+                <RoundCorner profile="hwv_f_gruen_0_2" id="t1Balken" position="16px 8px" size="400px 8px"/>
+            </GuiElement>
+            <GuiElement profile="hwv_g_432x160" id="t2" position="480px 264px">
+                <RoundCorner profile="hwv_f_flaeche_0_5" position="0px 0px" size="432px 160px"/>
+                <Text profile="hwv_t_art_400x24" id="t2Art" position="16px 120px" text=""/>
+                <Text profile="hwv_t_was_400x32" id="t2Was" position="16px 88px" text=""/>
+                <Text profile="hwv_t_stand_400x64" id="t2Stand" position="16px 24px" text=""/>
+                <RoundCorner profile="hwv_f_grau_0_2" id="t2Spur" position="16px 8px" size="400px 8px"/>
+                <RoundCorner profile="hwv_f_gruen_0_2" id="t2Balken" position="16px 8px" size="400px 8px"/>
+            </GuiElement>
+            <GuiElement profile="hwv_g_1216x48" id="gem" position="32px 200px">
+                <RoundCorner profile="hwv_f_flaeche_0_5" position="0px 0px" size="1216px 48px"/>
+                <Text profile="hwv_t_art_160x24" id="gemArt" position="16px 12px" text=""/>
+                <Text profile="hwv_t_zeile_824x32" id="gemText" position="184px 8px" text=""/>
+                <Text profile="hwv_t_wert_176x24" id="gemStand" position="1024px 12px" text=""/>
+            </GuiElement>
+            <GuiElement profile="hwv_g_880x224" id="warte" position="32px 200px">
+                <RoundCorner profile="hwv_f_flaeche_0_5" position="0px 0px" size="880px 224px"/>
+                <Text profile="hwv_t_lang_832x176" id="warteText" position="24px 24px" text=""/>
+            </GuiElement>
+            <GuiElement profile="hwv_g_1216x56" id="rechnung" position="32px 120px">
+                <Text profile="hwv_t_zeile_600x32" id="rText" position="0px 24px" text=""/>
+                <Text profile="hwv_t_label_600x24" id="rGrund" position="0px 0px" text=""/>
+                <RoundCorner profile="hwv_f_hell_0_65" id="hRand" position="773px -3px" size="302px 62px"/>
+                <RoundCorner profile="hwv_f_gruen_0_5" id="hGruen" position="776px 0px" size="296px 56px"/>
+                <RoundCorner profile="hwv_f_grau_0_5" id="hGrau" position="776px 0px" size="296px 56px"/>
+                <Text profile="hwv_t_knopfDunkel_296x56" id="hDunkel" position="776px 0px" text=""/>
+                <Text profile="hwv_t_knopfAus_296x56" id="hAus" position="776px 0px" text=""/>
+                <Button profile="hwv_k_296x56" id="hKnopf" position="776px 0px" text="" onClick="onClickHwvHaupt"/>
+                <RoundCorner profile="hwv_f_flaeche_0_5" id="mFlaeche" position="1088px 0px" size="128px 56px"/>
+                <RoundCorner profile="hwv_f_hover_0_5" id="mHell" position="1088px 0px" size="128px 56px"/>
+                <Text profile="hwv_t_knopfHell_128x56" id="mText" position="1088px 0px" text=""/>
+                <Button profile="hwv_k_128x56" id="mKnopf" position="1088px 0px" text="" onClick="onClickHwvMehr"/>
+            </GuiElement>
+            <GuiElement profile="hwv_g_384x56" id="m1" position="32px 56px">
+                <RoundCorner profile="hwv_f_flaeche_0_5" position="0px 0px" size="384px 56px"/>
+                <RoundCorner profile="hwv_f_hover_0_5" id="m1Hell" position="0px 0px" size="384px 56px"/>
+                <Text profile="hwv_t_knopfHell_368x32" id="m1Text" position="8px 20px" text=""/>
+                <Text profile="hwv_t_knopfHell_368x56" id="m1TextMitte" position="8px 0px" text=""/>
+                <Text profile="hwv_t_knopfRot_368x56" id="m1TextRot" position="8px 0px" text=""/>
+                <Text profile="hwv_t_knopfAus_368x32" id="m1Aus" position="8px 20px" text=""/>
+                <Text profile="hwv_t_grund_368x24" id="m1Grund" position="8px 0px" text=""/>
+                <Button profile="hwv_k_384x56" id="m1Knopf" position="0px 0px" text="" onClick="onClickHwvM1"/>
+            </GuiElement>
+            <GuiElement profile="hwv_g_384x56" id="m2" position="448px 56px">
+                <RoundCorner profile="hwv_f_flaeche_0_5" position="0px 0px" size="384px 56px"/>
+                <RoundCorner profile="hwv_f_hover_0_5" id="m2Hell" position="0px 0px" size="384px 56px"/>
+                <Text profile="hwv_t_knopfHell_368x32" id="m2Text" position="8px 20px" text=""/>
+                <Text profile="hwv_t_knopfHell_368x56" id="m2TextMitte" position="8px 0px" text=""/>
+                <Text profile="hwv_t_knopfRot_368x56" id="m2TextRot" position="8px 0px" text=""/>
+                <Text profile="hwv_t_knopfAus_368x32" id="m2Aus" position="8px 20px" text=""/>
+                <Text profile="hwv_t_grund_368x24" id="m2Grund" position="8px 0px" text=""/>
+                <Button profile="hwv_k_384x56" id="m2Knopf" position="0px 0px" text="" onClick="onClickHwvM2"/>
+            </GuiElement>
+            <GuiElement profile="hwv_g_384x56" id="m3" position="864px 56px">
+                <RoundCorner profile="hwv_f_flaeche_0_5" position="0px 0px" size="384px 56px"/>
+                <RoundCorner profile="hwv_f_hover_0_5" id="m3Hell" position="0px 0px" size="384px 56px"/>
+                <Text profile="hwv_t_knopfHell_368x32" id="m3Text" position="8px 20px" text=""/>
+                <Text profile="hwv_t_knopfHell_368x56" id="m3TextMitte" position="8px 0px" text=""/>
+                <Text profile="hwv_t_knopfRot_368x56" id="m3TextRot" position="8px 0px" text=""/>
+                <Text profile="hwv_t_knopfAus_368x32" id="m3Aus" position="8px 20px" text=""/>
+                <Text profile="hwv_t_grund_368x24" id="m3Grund" position="8px 0px" text=""/>
+                <Button profile="hwv_k_384x56" id="m3Knopf" position="0px 0px" text="" onClick="onClickHwvM3"/>
+            </GuiElement>
+        </GuiElement>
+        <Text profile="hwv_t_fuss_1216x48" id="fFuss" position="32px 0px" text=""/>
+    </GuiElement>
+</GUI>

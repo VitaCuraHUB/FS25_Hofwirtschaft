@@ -1,0 +1,352 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<l10n>
+    <!-- Texte ueberarbeitet am 02.01.2027; Laenge und Umbruch im Spiel UNGETESTET -->
+    <texts>
+        <!-- Das Spielschiff -->
+        <text name="hw_jp_spielschiff1_t" text="The playground ship"/>
+        <text name="hw_jp_spielschiff1_a" text="The playground builder is making a pirate ship for the school and has misjudged it, mainly the ship. He needs helpers, you pay for nails and paint. In return he hands over something useful from his shed."/>
+        <text name="hw_jp_spielschiff1_f" text="The ship sits on dry land, full of children. That was the plan. Your thank-you is at the vehicle dealer."/>
+        <text name="hw_jp_spielschiff1_e1_t" text="The hull"/>
+        <text name="hw_jp_spielschiff1_e1_s" text="A ship without a hull is a very wet idea. Let us start at the bottom."/>
+        <text name="hw_jp_spielschiff1_e2_t" text="Rigging and sails"/>
+        <text name="hw_jp_spielschiff1_e2_s" text="The twins want sails. Big ones. And I want nobody climbing up them."/>
+        <text name="hw_jp_spielschiff1_e3_t" text="The paint job"/>
+        <text name="hw_jp_spielschiff1_e3_s" text="The twins picked the colour. We do not talk about it. We paint."/>
+        <text name="hw_jp_spielschiff1_e4_t" text="The launch"/>
+        <text name="hw_jp_spielschiff1_e4_s" text="A ship without water cannot be launched. You can still throw a party."/>
+        <text name="hw_jp_spielschiff1_e1_wf_t" text="Wood for the hull"/>
+        <text name="hw_jp_spielschiff1_e1_wf_s" text="I need straight wood. If you have none to spare, keep my back free with your own work. I will tell everyone you were on the hull."/>
+        <text name="hw_jp_spielschiff1_e1_wt_t" text="Something soft for the sails"/>
+        <text name="hw_jp_spielschiff1_e1_wt_s" text="Wool would be lovely for the sails. I will take any other good deed too. The twins are less strict than I am."/>
+        <text name="hw_jp_spielschiff1_e2_wf_t" text="Padding under the mast"/>
+        <text name="hw_jp_spielschiff1_e2_wf_s" text="Whoever climbs will fall. Something soft belongs under the mast, and until then your farm carries on as usual."/>
+        <text name="hw_jp_spielschiff1_e2_wt_t" text="Sailcloth and sailor yarns"/>
+        <text name="hw_jp_spielschiff1_e2_wt_s" text="Weave, cook, deliver, whatever your farm can do. As long as something ends up flapping."/>
+        <text name="hw_jp_spielschiff1_e3_wf_t" text="The spray gun"/>
+        <text name="hw_jp_spielschiff1_e3_wf_s" text="You look after your own things and I lend you the spray gun. Not for the twins."/>
+        <text name="hw_jp_spielschiff1_e3_wt_t" text="Snacks for the painters"/>
+        <text name="hw_jp_spielschiff1_e3_wt_s" text="Painters work better on a full stomach. And children ask about every lamb, so look after your farm."/>
+        <text name="hw_jp_spielschiff1_e4_wf_t" text="The gangway to the village"/>
+        <text name="hw_jp_spielschiff1_e4_wf_s" text="The party needs wood for the fire bowl and a long table. If you cut none, come anyway and show off your work."/>
+        <text name="hw_jp_spielschiff1_e4_wt_t" text="A party ashore"/>
+        <text name="hw_jp_spielschiff1_e4_wt_s" text="Everyone brings something. I bring the captain's hat and a speech that will run too long."/>
+        <text name="hw_jp_spielschiff1_p1a" text="The hull is up. The twins have already handed out the cabins. I did not get one. Your playground builder"/>
+        <text name="hw_jp_spielschiff1_p1b" text="Today I nailed a board on backwards. The twins now call it the secret door. It stays. Your playground builder"/>
+        <text name="hw_jp_spielschiff1_p2" text="The mast is straight. I measured three times, and on the fourth I started to like it. Your playground builder"/>
+        <text name="hw_jp_spielschiff1_p3" text="The paint is dry. On the twins' fingers it lasts longer than on the ship. Your playground builder"/>
+        <text name="hw_jp_spielschiff1_q" text="What shall the ship be called?"/>
+        <text name="hw_jp_spielschiff1_g2" text="The playground builder found some spare nails. Your next bill is one tenth smaller."/>
+        <text name="hw_jp_spielschiff1_g4" text="The twins made you honorary sailors. There is no certificate, only a kiss from the ship's dog."/>
+        <text name="hw_jp_spielschiff1_j1" text="One year at sea without water. How is %s? The twins ask whether they may come for a ride. Your playground builder"/>
+        <!-- Der Schwimmbagger -->
+        <text name="hw_jp_bagger1_t" text="The river dredger"/>
+        <text name="hw_jp_bagger1_a" text="The river is silting up and Captain Lüders is supposed to dredge it. He is short of hands, steam and quiet banks. Whoever pitches in gets what the water authority no longer needs."/>
+        <text name="hw_jp_bagger1_f" text="The channel is clear. Lüders sounded the horn once, which for him is an outburst of emotion. Your machine is at the vehicle dealer."/>
+        <text name="hw_jp_bagger1_e1_t" text="Coal and wood on board"/>
+        <text name="hw_jp_bagger1_e1_s" text="No fire, no steam. No steam, no dredger. No dredger, and soon there is a field in the riverbed."/>
+        <text name="hw_jp_bagger1_e2_t" text="The riverside meadow"/>
+        <text name="hw_jp_bagger1_e2_s" text="I have to put the anchor down somewhere. In tall grass I will never find it again."/>
+        <text name="hw_jp_bagger1_e3_t" text="Holding the bank"/>
+        <text name="hw_jp_bagger1_e3_s" text="What I dig out here slides back in tomorrow. Roots are the best bricklayers."/>
+        <text name="hw_jp_bagger1_e4_t" text="The emergency store"/>
+        <text name="hw_jp_bagger1_e4_s" text="The autumn rain is coming. The bank needs a store before anyone needs it."/>
+        <text name="hw_jp_bagger1_e5_t" text="The inspection"/>
+        <text name="hw_jp_bagger1_e5_s" text="The authority is coming to measure. Until then everything looks as if it had always been like this."/>
+        <text name="hw_jp_bagger1_e1_wf_t" text="Fuel for the boiler"/>
+        <text name="hw_jp_bagger1_e1_wf_s" text="I like wood better than coal, it complains less. Otherwise keep your fields in shape so I know you are still around."/>
+        <text name="hw_jp_bagger1_e1_wt_t" text="Provisions on deck"/>
+        <text name="hw_jp_bagger1_e1_wt_s" text="The crew is me and my appetite. Bring something good, or keep your stable so that it does not call for help."/>
+        <text name="hw_jp_bagger1_e2_wf_t" text="Hay from the bank"/>
+        <text name="hw_jp_bagger1_e2_wf_s" text="Mow, bale, be tidy. On a riverbank tidiness is half of seafaring."/>
+        <text name="hw_jp_bagger1_e2_wt_t" text="Keeping feet dry"/>
+        <text name="hw_jp_bagger1_e2_wt_s" text="Animals by the water are curious. Keep the fences tight and the machines fit, I hate fishing sheep out of the mud."/>
+        <text name="hw_jp_bagger1_e3_wf_t" text="Seed and roots"/>
+        <text name="hw_jp_bagger1_e3_wf_s" text="What grows, holds. Put something green in the ground and the river has to get past it first."/>
+        <text name="hw_jp_bagger1_e3_wt_t" text="Ready for wet days"/>
+        <text name="hw_jp_bagger1_e3_wt_s" text="When the water rises I do not want to hear hungry animals. Make provision while it is still dry."/>
+        <text name="hw_jp_bagger1_e4_wf_t" text="Bales for the dyke"/>
+        <text name="hw_jp_bagger1_e4_wf_s" text="Sandbags are for beginners. Hay and straw at the landing, or trees that will pretend to be a dyke in ten years."/>
+        <text name="hw_jp_bagger1_e4_wt_t" text="The herd before the rain"/>
+        <text name="hw_jp_bagger1_e4_wt_s" text="The animals first, then everything else. I do the same with my parrot."/>
+        <text name="hw_jp_bagger1_e5_wf_t" text="What the farm yields"/>
+        <text name="hw_jp_bagger1_e5_wf_s" text="The people from the authority like to eat. Show them that people who know their job live along the bank."/>
+        <text name="hw_jp_bagger1_e5_wt_t" text="A basket for the officials"/>
+        <text name="hw_jp_bagger1_e5_wt_s" text="We bribe nobody. We are just very hospitable, all at the same time."/>
+        <text name="hw_jp_bagger1_p1a" text="The boiler has pressure. So do I, but mine comes from the bean soup. Lüders"/>
+        <text name="hw_jp_bagger1_p1b" text="Today I pulled a rubber duck and an old bicycle out of the river. The duck stays on board. Lüders"/>
+        <text name="hw_jp_bagger1_p2" text="The anchor is down. I found it three times, a record. Lüders"/>
+        <text name="hw_jp_bagger1_p3" text="Something green is peeking out on the bank. I greet it in the morning. It does not greet back, like most. Lüders"/>
+        <text name="hw_jp_bagger1_p4" text="The emergency store stands. If nothing happens, it was a complete success. Lüders"/>
+        <text name="hw_jp_bagger1_q" text="What name does the dinghy get?"/>
+        <text name="hw_jp_bagger1_qa_ente" text="Duck"/>
+        <text name="hw_jp_bagger1_qa_dickschiff" text="Big Bertha"/>
+        <text name="hw_jp_bagger1_g3" text="Lüders got lost in his sums, in your favour. Your next bill is one tenth smaller."/>
+        <text name="hw_jp_bagger1_g5" text="Lüders sent you a message in a bottle. It only says: thank you."/>
+        <text name="hw_jp_bagger1_j1" text="One year of a clear channel. Is %s still running? If it knocks, that is not the river. Lüders"/>
+        <!-- Die alte Muehle -->
+        <text name="hw_jp_muehle1_t" text="The old mill"/>
+        <text name="hw_jp_muehle1_a" text="Old Hinrichs carried sacks in the mill as a boy and wants to hear it turn once more. First a clear out, then wheel, stones and a trial run, and finally the first flour. In return the parish hands over a machine from its depot."/>
+        <text name="hw_jp_muehle1_f" text="The mill is grinding. Grandpa Hinrichs cried and blamed the flour dust. Your machine is at the vehicle dealer."/>
+        <text name="hw_jp_muehle1_e1_t" text="Clearing out"/>
+        <text name="hw_jp_muehle1_e1_s" text="Pick any three jobs. Back then we did not manage everything at once either, and I still had knees."/>
+        <text name="hw_jp_muehle1_e2_t" text="The water wheel"/>
+        <text name="hw_jp_muehle1_e2_s" text="The wheel has stood still for years. I know how to get it running, I just no longer know which screw went first."/>
+        <text name="hw_jp_muehle1_e3_t" text="The millstones"/>
+        <text name="hw_jp_muehle1_e3_s" text="The stones need dressing. My father did it with a hammer and patience. I still have the hammer."/>
+        <text name="hw_jp_muehle1_e4_t" text="The trial run"/>
+        <text name="hw_jp_muehle1_e4_s" text="Today both count, field and stable. A mill without grain is just noise, without sacks it is a snowstorm."/>
+        <text name="hw_jp_muehle1_e5_t" text="The first flour"/>
+        <text name="hw_jp_muehle1_e5_s" text="Now the grain goes in. Not just any grain, yours. I want to know how it smells."/>
+        <text name="hw_jp_muehle1_e2_wf_t" text="Wood for the paddles"/>
+        <text name="hw_jp_muehle1_e2_wf_s" text="Oak would be best, straight planks will do. Otherwise keep the fields well, the mill wants feeding later."/>
+        <text name="hw_jp_muehle1_e2_wt_t" text="Sacks and a calm stable"/>
+        <text name="hw_jp_muehle1_e2_wt_s" text="Flour sacks are best sewn from your own cloth. If you have none, keep the animals content. That was the same back then."/>
+        <text name="hw_jp_muehle1_e3_wf_t" text="Heavy kit"/>
+        <text name="hw_jp_muehle1_e3_wf_s" text="A millstone weighs as much as a small car. Get your machines fit before you help me lift it."/>
+        <text name="hw_jp_muehle1_e3_wt_t" text="Order as it used to be"/>
+        <text name="hw_jp_muehle1_e3_wt_s" text="Whoever mills keeps yard and fence in order. Otherwise the mice grind along."/>
+        <text name="hw_jp_muehle1_e4_wf_t" text="Grain into the hopper"/>
+        <text name="hw_jp_muehle1_e4_wf_s" text="For the trial run I need grain or work in the field. Nobody gets today's flour, it tastes of mill."/>
+        <text name="hw_jp_muehle1_e4_wt_t" text="Feeding the helpers"/>
+        <text name="hw_jp_muehle1_e4_wt_s" text="Half the village stands around at the trial run and is hungry. That has always been the hardest part."/>
+        <text name="hw_jp_muehle1_e5_wf_t" text="Harvest for the first sack"/>
+        <text name="hw_jp_muehle1_e5_wf_s" text="Bring some of your harvest or lend a hand in the field. The first sack goes into the museum, next to my old cap."/>
+        <text name="hw_jp_muehle1_e5_wt_t" text="Bread and butter"/>
+        <text name="hw_jp_muehle1_e5_wt_s" text="The first loaf wants something good on top. Your stable knows what."/>
+        <text name="hw_jp_muehle1_p1a" text="There was a sack under the stairs marked 1968. I did not open it. Hinrichs"/>
+        <text name="hw_jp_muehle1_p1b" text="We carried out three buckets of cobwebs. The spiders have lodged an appeal. Hinrichs"/>
+        <text name="hw_jp_muehle1_p2" text="The wheel turned a little, then a duck got off. I am telling everyone. Hinrichs"/>
+        <text name="hw_jp_muehle1_p3" text="The stones are sharp. My thumb knows it too by now. Hinrichs"/>
+        <text name="hw_jp_muehle1_p4" text="The trial run worked. It was loud and everyone laughed. That is how it sounded. Hinrichs"/>
+        <text name="hw_jp_muehle1_q" text="Which flour goes through the stones first?"/>
+        <text name="hw_jp_muehle1_qa_weizen" text="Wheat"/>
+        <text name="hw_jp_muehle1_qa_roggen" text="Rye"/>
+        <text name="hw_jp_muehle1_g2" text="Old Hinrichs found some money in a biscuit tin. Your next bill is one tenth smaller."/>
+        <text name="hw_jp_muehle1_g5" text="Old Hinrichs left a bag of flour at your door. In shaky handwriting it says: thank you."/>
+        <text name="hw_jp_muehle1_j1" text="The mill is still grinding. And %s? If it rattles, give it a drop of oil, works for me too. Hinrichs"/>
+        <!-- Das Dorffest -->
+        <text name="hw_jp_dorffest1_t" text="The village fair"/>
+        <text name="hw_jp_dorffest1_a" text="In late summer the village celebrates and the fire brigade does the planning. That means a list, a ruler and little patience. Whoever lasts until the big day gets a nearly new machine from the raffle fund."/>
+        <text name="hw_jp_dorffest1_f" text="Party over, tent down, nobody drowned. End of report. Your machine is at the vehicle dealer. Okafor"/>
+        <text name="hw_jp_dorffest1_e1_t" text="Benches and cashbox"/>
+        <text name="hw_jp_dorffest1_e1_s" text="Task one: seating. Forty people, zero benches. Do the maths."/>
+        <text name="hw_jp_dorffest1_e2_t" text="The tent"/>
+        <text name="hw_jp_dorffest1_e2_s" text="Task two: a roof over heads. The weather does not read our list."/>
+        <text name="hw_jp_dorffest1_e3_t" text="The raffle"/>
+        <text name="hw_jp_dorffest1_e3_s" text="Task three: prizes. No vouchers, no socks. Something people are glad to win."/>
+        <text name="hw_jp_dorffest1_e4_t" text="The big day"/>
+        <text name="hw_jp_dorffest1_e4_s" text="Today field and stable. Both. Anyone tired can sleep tomorrow."/>
+        <text name="hw_jp_dorffest1_e1_wf_t" text="Wood for the benches"/>
+        <text name="hw_jp_dorffest1_e1_wf_s" text="Deliver wood. Or do your field work, then I can put people somewhere else."/>
+        <text name="hw_jp_dorffest1_e1_wt_t" text="First takings"/>
+        <text name="hw_jp_dorffest1_e1_wt_s" text="The cashbox is empty. Fill it with good things from the farm or keep your animals happy."/>
+        <text name="hw_jp_dorffest1_e2_wf_t" text="Poles and floor"/>
+        <text name="hw_jp_dorffest1_e2_wf_s" text="Wood for poles and dance floor. Anything else on the farm counts too, as long as it gets done."/>
+        <text name="hw_jp_dorffest1_e2_wt_t" text="Canvas and ropes"/>
+        <text name="hw_jp_dorffest1_e2_wt_s" text="Cloth for canvas, fences against curious animals. We have had a sheep in the tent. Once is enough."/>
+        <text name="hw_jp_dorffest1_e3_wf_t" text="Prizes from the field"/>
+        <text name="hw_jp_dorffest1_e3_wf_s" text="Home made goes down best. So does a jumping tower of straw bales, I asked the children."/>
+        <text name="hw_jp_dorffest1_e3_wt_t" text="Prizes from the stable"/>
+        <text name="hw_jp_dorffest1_e3_wt_s" text="Cheese, cloth, whatever your farm can do. Live prizes are expressly forbidden."/>
+        <text name="hw_jp_dorffest1_e4_wf_t" text="The parade float"/>
+        <text name="hw_jp_dorffest1_e4_wf_s" text="The float leaves at ten. Decorate it or make sure everything else runs."/>
+        <text name="hw_jp_dorffest1_e4_wt_t" text="The buffet"/>
+        <text name="hw_jp_dorffest1_e4_wt_s" text="Forty people are hungry, eighty will come. Bring what you have."/>
+        <text name="hw_jp_dorffest1_p1" text="Benches have arrived. One wobbles. It now stands at the mayor's place. Okafor"/>
+        <text name="hw_jp_dorffest1_p2a" text="Tent is up. Test rain done. Watertight except one spot above the cashbox. Okafor"/>
+        <text name="hw_jp_dorffest1_p2b" text="Tent is up. Twice. The first time it was upside down. That stays between us. Okafor"/>
+        <text name="hw_jp_dorffest1_p3" text="Prizes are sorted. I did not nibble. The report does not lie. Hardly ever. Okafor"/>
+        <text name="hw_jp_dorffest1_q" text="What music plays in the tent?"/>
+        <text name="hw_jp_dorffest1_qa_blasmusik" text="Brass band"/>
+        <text name="hw_jp_dorffest1_qa_schlager" text="Pop hits"/>
+        <text name="hw_jp_dorffest1_g2" text="Okafor haggled with the tent hire. Successfully. Your next bill is one tenth smaller."/>
+        <text name="hw_jp_dorffest1_g4" text="Okafor smiled. Two witnesses confirm it. The village is still talking."/>
+        <text name="hw_jp_dorffest1_j1" text="A year since the fair. Is %s tidy in the shed? I will not come to inspect. Perhaps. Okafor"/>
+        <!-- Scheune, zweites Kapitel -->
+        <text name="hw_jp_scheune2_t" text="Mara's first machine"/>
+        <text name="hw_jp_scheune2_a" text="Henning's daughter Mara has taken over the workshop. He sits beside her and knows everything better. She wants to prove she can do it too, and is looking for a farm that trusts her."/>
+        <text name="hw_jp_scheune2_f" text="Starts on the first turn. Henning calls it luck. Mara calls it Mara. Your machine is at the vehicle dealer."/>
+        <text name="hw_jp_scheune2_e1_t" text="Mara's workbench"/>
+        <text name="hw_jp_scheune2_e1_s" text="First she tidies up. After that I will not find a thing, and I fear that is the point."/>
+        <text name="hw_jp_scheune2_e2_t" text="Cables and fuses"/>
+        <text name="hw_jp_scheune2_e2_s" text="Electrics. I say there was none of that back then. She says the lights did not work back then either."/>
+        <text name="hw_jp_scheune2_e3_t" text="The cab"/>
+        <text name="hw_jp_scheune2_e3_s" text="She is redoing the inside. You will be sitting in it, so it should not smell of me, she says."/>
+        <text name="hw_jp_scheune2_e4_t" text="Before the test drive"/>
+        <text name="hw_jp_scheune2_e4_s" text="Wheels and brakes first, then her first drive. I wanted to ride along. The passenger seat is supposedly not bolted yet."/>
+        <text name="hw_jp_scheune2_e5_t" text="Without Henning's advice"/>
+        <text name="hw_jp_scheune2_e5_s" text="Final work. I offered to help. She took the coffee and left the rest."/>
+        <text name="hw_jp_scheune2_e1_wf_t" text="Wood for the shelves"/>
+        <text name="hw_jp_scheune2_e1_wf_s" text="Mara wants wood for new shelves. If you have none, mind your farm, she can saw too. Sadly."/>
+        <text name="hw_jp_scheune2_e1_wt_t" text="Brain food"/>
+        <text name="hw_jp_scheune2_e1_wt_s" text="I talk while we tidy, says Mara. Bring something tasty so I have something to chew on."/>
+        <text name="hw_jp_scheune2_e2_wf_t" text="Everything that needs power"/>
+        <text name="hw_jp_scheune2_e2_wf_s" text="Get your own machines shipshape. If nothing is broken she is glad and you work outside."/>
+        <text name="hw_jp_scheune2_e2_wt_t" text="Calm in the stable"/>
+        <text name="hw_jp_scheune2_e2_wt_s" text="She sorts wires, you sort the animals. I sort nothing, I am not allowed to."/>
+        <text name="hw_jp_scheune2_e3_wf_t" text="All done outside"/>
+        <text name="hw_jp_scheune2_e3_wf_s" text="Get the bales in and keep the field tidy. When she sits in the cab she wants to see something worth it."/>
+        <text name="hw_jp_scheune2_e3_wt_t" text="A soft seat"/>
+        <text name="hw_jp_scheune2_e3_wt_s" text="The seat needs a stuffing that does not smell of 1987. Wool or woven cloth would be her dream."/>
+        <text name="hw_jp_scheune2_e4_wf_t" text="Work for the new one"/>
+        <text name="hw_jp_scheune2_e4_wf_s" text="Show her what the machine is for. The better you do outside, the easier she can tune it."/>
+        <text name="hw_jp_scheune2_e4_wt_t" text="Hay for the test drive"/>
+        <text name="hw_jp_scheune2_e4_wt_s" text="The test drive goes past the village. Make sure your animals miss nothing meanwhile."/>
+        <text name="hw_jp_scheune2_e5_wf_t" text="Final polish"/>
+        <text name="hw_jp_scheune2_e5_wf_s" text="Wood for the stove, the workshop is cold. Or simply a decent day in the field."/>
+        <text name="hw_jp_scheune2_e5_wt_t" text="New blood in the family"/>
+        <text name="hw_jp_scheune2_e5_wt_s" text="I say every generation does it worse. Prove me wrong with the youngsters in your stable."/>
+        <text name="hw_jp_scheune2_p1" text="Dad looked for his size ten spanner today. Four hours. It was in his pocket. Mara"/>
+        <text name="hw_jp_scheune2_p2a" text="I pulled out the old cables. There was a nest underneath. The mice are offended. Mara"/>
+        <text name="hw_jp_scheune2_p2b" text="All the lamps work. All at once. That was not planned, but it is nice. Mara"/>
+        <text name="hw_jp_scheune2_p3" text="The cab is done. Dad sat in it and did not complain. I timed it. Mara"/>
+        <text name="hw_jp_scheune2_p4" text="The test drive went well. I hardly hit the gate. Mara"/>
+        <text name="hw_jp_scheune2_q" text="What do you give Mara for her start?"/>
+        <text name="hw_jp_scheune2_qa_hammer" text="A good hammer"/>
+        <text name="hw_jp_scheune2_qa_handbuch" text="A thick manual"/>
+        <text name="hw_jp_scheune2_g2" text="Mara found a mistake in Dad's old price list. Your next bill is one tenth smaller."/>
+        <text name="hw_jp_scheune2_g5" text="Henning said well done. Mara is writing it on the wall."/>
+        <text name="hw_jp_scheune2_j1" text="One year and %s has not sulked once. Dad claims he saw it coming. Mara"/>
+        <!-- Herdbuch, zweites Kapitel -->
+        <text name="hw_jp_herdbuch2_t" text="The county show"/>
+        <text name="hw_jp_herdbuch2_a" text="Dr. Sommer has entered your herd in the state show, without asking. She says you are ready, so now you and the animals had better be."/>
+        <text name="hw_jp_herdbuch2_f" text="The rosette hangs on the barn, right beside the sign. Your machine is at the vehicle dealer."/>
+        <text name="hw_jp_herdbuch2_e1_t" text="The entry"/>
+        <text name="hw_jp_herdbuch2_e1_s" text="I fill in the forms. You just tell me what the herd is called, and keep it clean meanwhile."/>
+        <text name="hw_jp_herdbuch2_e2_t" text="Young talent"/>
+        <text name="hw_jp_herdbuch2_e2_s" text="Judges love young animals. They also love coffee, which I will handle."/>
+        <text name="hw_jp_herdbuch2_e3_t" text="Grooming day"/>
+        <text name="hw_jp_herdbuch2_e3_s" text="Shiny coats, fresh straw, clean hooves. That goes for you too, I have seen those boots."/>
+        <text name="hw_jp_herdbuch2_e4_t" text="Show day"/>
+        <text name="hw_jp_herdbuch2_e4_s" text="Stay calm. If an animal runs off, we pretend it is part of the show."/>
+        <text name="hw_jp_herdbuch2_e1_wf_t" text="Workshop before paperwork"/>
+        <text name="hw_jp_herdbuch2_e1_wf_s" text="Before we fill in forms, farm and kit have to be in order. I look everywhere."/>
+        <text name="hw_jp_herdbuch2_e1_wt_t" text="Stable first"/>
+        <text name="hw_jp_herdbuch2_e1_wt_s" text="Full troughs, sound fences, good mood. Those are the documents that really count."/>
+        <text name="hw_jp_herdbuch2_e2_wf_t" text="Greens for the young"/>
+        <text name="hw_jp_herdbuch2_e2_wf_s" text="Young animals eat like small machines. Plan ahead, in the meadow and on the field."/>
+        <text name="hw_jp_herdbuch2_e2_wt_t" text="Youngsters for the show"/>
+        <text name="hw_jp_herdbuch2_e2_wt_s" text="The young ones are your advertising. Make sure they grow up fed and content."/>
+        <text name="hw_jp_herdbuch2_e3_wf_t" text="Straw and tidiness"/>
+        <text name="hw_jp_herdbuch2_e3_wf_s" text="Bale or work the land so that nothing is left over on show day."/>
+        <text name="hw_jp_herdbuch2_e3_wt_t" text="Bedding and care"/>
+        <text name="hw_jp_herdbuch2_e3_wt_s" text="Healthy animals shine by themselves. Help them along with straw and good care."/>
+        <text name="hw_jp_herdbuch2_e4_wf_t" text="Wood for the stand"/>
+        <text name="hw_jp_herdbuch2_e4_wf_s" text="Your stand should look like your farm. Wood or a last tidy job, both show who you are."/>
+        <text name="hw_jp_herdbuch2_e4_wt_t" text="The parade"/>
+        <text name="hw_jp_herdbuch2_e4_wt_s" text="Now show what your animals give. I hold the judge, you deliver."/>
+        <text name="hw_jp_herdbuch2_p1" text="The entry has arrived. Your herd name is now on a list with very important people. Dr. Sommer"/>
+        <text name="hw_jp_herdbuch2_p2a" text="I was in the barn. Two of the youngest nibbled my file. Very gifted. Dr. Sommer"/>
+        <text name="hw_jp_herdbuch2_p2b" text="The youngsters look good. I weighed them. One bit me, that does not count. Dr. Sommer"/>
+        <text name="hw_jp_herdbuch2_p3" text="Everyone is groomed. Only the eldest looks offended. It gives them character. Dr. Sommer"/>
+        <text name="hw_jp_herdbuch2_q" text="What is the herd called at the show?"/>
+        <text name="hw_jp_herdbuch2_g2" text="The association got the stand fee wrong. Your next bill is one tenth smaller."/>
+        <text name="hw_jp_herdbuch2_g4" text="Dr. Sommer sent you a photo. Every animal looks at the camera, except one. As usual."/>
+        <text name="hw_jp_herdbuch2_j1" text="A year since the show. Does %s still pull reliably? You might dust that rosette. Dr. Sommer"/>
+        <!-- Sturm, zweites Kapitel -->
+        <text name="hw_jp_sturm2_t" text="The new forest"/>
+        <text name="hw_jp_sturm2_a" text="The saplings from back then are past knee height and now crowd each other. The forester wants to thin and replant. Helpers get kit you no longer have to swear at."/>
+        <text name="hw_jp_sturm2_f" text="The forest can breathe. So can the forester, he almost laughed. Your machine is at the vehicle dealer."/>
+        <text name="hw_jp_sturm2_e1_t" text="Marking up"/>
+        <text name="hw_jp_sturm2_e1_s" text="I mark the trees. Red stays, blue goes. Please do not mix them up, I am colour blind."/>
+        <text name="hw_jp_sturm2_e2_t" text="Timber from the slope"/>
+        <text name="hw_jp_sturm2_e2_s" text="Thin trunks, steep slope. Keep calm and you end the day with both legs."/>
+        <text name="hw_jp_sturm2_e3_t" text="Replanting"/>
+        <text name="hw_jp_sturm2_e3_s" text="Where light gets in, there is room for newcomers. I plant for my grandchildren, and so do you, even if you do not know it."/>
+        <text name="hw_jp_sturm2_e4_t" text="The clearing"/>
+        <text name="hw_jp_sturm2_e4_s" text="Finally I check who is still standing. Trees never lie."/>
+        <text name="hw_jp_sturm2_e1_wf_t" text="Timber with care"/>
+        <text name="hw_jp_sturm2_e1_wf_s" text="Fell what is crowded and plant what is missing. Or clear the decks at home for the season."/>
+        <text name="hw_jp_sturm2_e1_wt_t" text="Feed to fall back on"/>
+        <text name="hw_jp_sturm2_e1_wt_s" text="While you help me in the woods nobody in the stable should miss you. Feed everyone before marking."/>
+        <text name="hw_jp_sturm2_e2_wf_t" text="Logs to the sawmill"/>
+        <text name="hw_jp_sturm2_e2_wf_s" text="Bring a few logs down or they turn into a hotel for mushrooms. Or get well ahead with other work."/>
+        <text name="hw_jp_sturm2_e2_wt_t" text="Kit after the slope"/>
+        <text name="hw_jp_sturm2_e2_wt_s" text="Steep slopes eat brakes and nerves. Put your machines right and keep the troughs full."/>
+        <text name="hw_jp_sturm2_e3_wf_t" text="New trees"/>
+        <text name="hw_jp_sturm2_e3_wf_s" text="Plant young trees. I show you which end goes up, although you know that."/>
+        <text name="hw_jp_sturm2_e3_wt_t" text="Deer guard and pasture"/>
+        <text name="hw_jp_sturm2_e3_wt_s" text="Deer love young trees and animals love fences to scratch on. Keep shut what should be shut."/>
+        <text name="hw_jp_sturm2_e4_wf_t" text="Checking up"/>
+        <text name="hw_jp_sturm2_e4_wf_s" text="Leave the trees alone and mind your own business. I will check in secret."/>
+        <text name="hw_jp_sturm2_e4_wt_t" text="Quiet months"/>
+        <text name="hw_jp_sturm2_e4_wt_s" text="In the woods patience is everything. Show it to me in the stable, with quiet months."/>
+        <text name="hw_jp_sturm2_p1" text="Marked. I accidentally sprayed my own rucksack blue. It stays. The forester"/>
+        <text name="hw_jp_sturm2_p2a" text="The timber is down. No tree hit anyone. I count that as a success. The forester"/>
+        <text name="hw_jp_sturm2_p2b" text="A woodpecker hacked off one of my marks. I cautioned him. The forester"/>
+        <text name="hw_jp_sturm2_p3" text="The newcomers are standing. I named one after my wife because it takes no advice from me. The forester"/>
+        <text name="hw_jp_sturm2_q" text="Which tree shall mark your corner?"/>
+        <text name="hw_jp_sturm2_qa_eiche" text="Oak"/>
+        <text name="hw_jp_sturm2_qa_buche" text="Beech"/>
+        <text name="hw_jp_sturm2_g2" text="The forester found leftover stock. Your next bill is one tenth smaller."/>
+        <text name="hw_jp_sturm2_g4" text="The forester says a deer praised you. His translation is loose."/>
+        <text name="hw_jp_sturm2_j1" text="The forest grows. And %s? If it stays at home, tell it the trees do not miss it. The forester"/>
+        <!-- Wege -->
+        <text name="hw_jp_z_JF_ss_mast_t" text="Logs for the mast"/>
+        <text name="hw_jp_z_JF_ss_mast_s" text="Fell trees on your land and drive a few logs to the playground builders' hall. Stop there and stay in your seat."/>
+        <text name="hw_jp_z_JF_ss_polster_t" text="Padding from bales"/>
+        <text name="hw_jp_z_JF_ss_polster_s" text="Press bales and drive some hay or straw to the playground builders' hall. Stop there and stay in your seat."/>
+        <text name="hw_jp_z_JT_ss_segel_t" text="Wool for the sails"/>
+        <text name="hw_jp_z_JT_ss_segel_s" text="Drive a load of wool or cloth to the playground builders' hall. Stop there, stay in your seat, and top up your troughs too."/>
+        <text name="hw_jp_z_JF_sb_dampf_t" text="Wood for the boiler"/>
+        <text name="hw_jp_z_JF_sb_dampf_s" text="Fell trees on your land and drive a few logs to the dredger. Stop there and stay in your seat."/>
+        <text name="hw_jp_z_JF_sb_deich_t" text="Bales to the landing"/>
+        <text name="hw_jp_z_JF_sb_deich_s" text="Press bales and drive some hay or straw to the dredger. Stop there and stay in your seat."/>
+        <text name="hw_jp_z_JT_sb_proviant_t" text="Provisions aboard"/>
+        <text name="hw_jp_z_JT_sb_proviant_s" text="Drive a load of food from the farm to the dredger. Stop there, stay in your seat, and top up your troughs too."/>
+        <text name="hw_jp_z_JF_mu_balken_t" text="Freeing the beams"/>
+        <text name="hw_jp_z_JF_mu_balken_s" text="Fell a few trees on your land."/>
+        <text name="hw_jp_z_JF_mu_werk_t" text="Fixing the tools"/>
+        <text name="hw_jp_z_JF_mu_werk_s" text="Take a damaged machine to the workshop."/>
+        <text name="hw_jp_z_JF_mu_wiese_t" text="A meadow for Hinrichs"/>
+        <text name="hw_jp_z_JF_mu_wiese_s" text="Mow a patch of your meadow."/>
+        <text name="hw_jp_z_JF_mu_baum_t" text="Trees for Hinrichs"/>
+        <text name="hw_jp_z_JF_mu_baum_s" text="Plant a few young trees."/>
+        <text name="hw_jp_z_JT_mu_maeuse_t" text="Distracting the mice"/>
+        <text name="hw_jp_z_JT_mu_maeuse_s" text="Top up the troughs."/>
+        <text name="hw_jp_z_JT_mu_brot_t" text="A snack for Hinrichs"/>
+        <text name="hw_jp_z_JT_mu_brot_s" text="Deliver a product of your own."/>
+        <text name="hw_jp_z_JT_mu_back_t" text="Something home made"/>
+        <text name="hw_jp_z_JT_mu_back_s" text="Make a product in your works."/>
+        <text name="hw_jp_z_JF_mu_gebaelk_t" text="Wood for the wheel"/>
+        <text name="hw_jp_z_JF_mu_gebaelk_s" text="Fell trees on your land and drive a few logs to the mill. Stop there and stay in your seat."/>
+        <text name="hw_jp_z_JF_mu_korn_t" text="Grain to the mill"/>
+        <text name="hw_jp_z_JF_mu_korn_s" text="Drive a load of grain to the mill. Stop there and stay in your seat. Plus one job in the field."/>
+        <text name="hw_jp_z_JT_mu_saecke_t" text="Cloth for sacks"/>
+        <text name="hw_jp_z_JT_mu_saecke_s" text="Drive a load of cloth or wool to the mill. Stop there, stay in your seat, and top up your troughs too."/>
+        <text name="hw_jp_z_JF_df_baenke_t" text="Logs for the benches"/>
+        <text name="hw_jp_z_JF_df_baenke_s" text="Fell trees on your land and drive a few logs to the fire station. Stop there and stay in your seat."/>
+        <text name="hw_jp_z_JF_df_strohburg_t" text="The straw fort"/>
+        <text name="hw_jp_z_JF_df_strohburg_s" text="Press bales and drive some hay or straw to the fire station. Stop there and stay in your seat."/>
+        <text name="hw_jp_z_JF_s2_werkholz_t" text="Wood for the workshop"/>
+        <text name="hw_jp_z_JF_s2_werkholz_s" text="Fell trees on your land and drive a few logs to the wagon works. Stop there and stay in your seat."/>
+        <text name="hw_jp_z_JT_s2_polster_t" text="Cloth for the seat"/>
+        <text name="hw_jp_z_JT_s2_polster_s" text="Drive a load of cloth or wool to the wagon works. Stop there, stay in your seat, and top up your troughs too."/>
+        <text name="hw_jp_z_JT_h2_einstreu_t" text="Straw for Dr. Sommer"/>
+        <text name="hw_jp_z_JT_h2_einstreu_s" text="Press bales and drive hay or straw to the livestock dealer. Stop there, stay in your seat, and top up your troughs too."/>
+        <text name="hw_jp_z_JF_n2_hang_t" text="Timber off the slope"/>
+        <text name="hw_jp_z_JF_n2_hang_s" text="Fell trees on your land and drive a few logs to the sawmill. Stop there and stay in your seat."/>
+        <!-- Antworten auf die Fragen -->
+        <text name="hw_jp_spielschiff1_qk" text="Name the ship"/>
+        <text name="hw_jp_spielschiff1_qv" text="Flying Duck"/>
+        <text name="hw_jp_spielschiff1_qd" text="I will paint that on the bow. The twins are already arguing over who gets to paint the first letter."/>
+        <text name="hw_jp_bagger1_qk" text="Name the dinghy"/>
+        <text name="hw_jp_bagger1_qd_ente" text="Duck. Fits. It floats most of the time, too."/>
+        <text name="hw_jp_bagger1_qd_dickschiff" text="Big Bertha. The boat is two metres long, but it is allowed to dream."/>
+        <text name="hw_jp_muehle1_qk" text="Pick a flour"/>
+        <text name="hw_jp_muehle1_qd_weizen" text="Wheat. Good, that made the Sunday cake back then."/>
+        <text name="hw_jp_muehle1_qd_roggen" text="Rye. An honest flour. My mother would have nodded."/>
+        <text name="hw_jp_dorffest1_qk" text="Pick the music"/>
+        <text name="hw_jp_dorffest1_qd_blasmusik" text="Brass band. Loud, punctual, no cables. Approved. Okafor"/>
+        <text name="hw_jp_dorffest1_qd_schlager" text="Pop hits. I will not sing along. Probably not. Okafor"/>
+        <text name="hw_jp_scheune2_qk" text="Pick a present"/>
+        <text name="hw_jp_scheune2_qd_hammer" text="A hammer. She beamed. I pretended it was not mine."/>
+        <text name="hw_jp_scheune2_qd_handbuch" text="A manual. She read it. Now she corrects me as well."/>
+        <text name="hw_jp_herdbuch2_qk" text="Name the herd"/>
+        <text name="hw_jp_herdbuch2_qv" text="The Farm Gang"/>
+        <text name="hw_jp_herdbuch2_qd" text="Lovely. I will put it on the list, without a single spelling mistake. Dr. Sommer"/>
+        <text name="hw_jp_sturm2_qk" text="Pick a tree"/>
+        <text name="hw_jp_sturm2_qd_eiche" text="Oak. Slow, stubborn, long lived. Suits you. The forester"/>
+        <text name="hw_jp_sturm2_qd_buche" text="Beech. Smooth bark, lots of shade. Good choice. The forester"/>
+    </texts>
+</l10n>

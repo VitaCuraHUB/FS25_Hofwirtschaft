@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<l10n>
+    <!-- Texte ueberarbeitet am 02.01.2027; Laenge und Umbruch im Spiel UNGETESTET -->
+    <texts>
+        <text name="hw_jp_ui_fin" text="Year programme: bill"/>
+        <text name="hw_jp_ui_fin_zurueck" text="Year programme: refund"/>
+        <text name="hw_jp_ui_besonderes" text="Year programme"/>
+        <text name="hw_jp_ui_msg_angebot" text="A new project for your farm: contract book, Offers, Special."/>
+        <text name="hw_jp_ui_msg_abholen" text="You did it. Pick up the machine in the contract book under Offers, Special. It then goes to the vehicle dealer."/>
+        <text name="hw_jp_ui_msg_etappe" text="%s: stage done (%s)."/>
+        <text name="hw_jp_ui_von_person" text="From: %s"/>
+        <text name="hw_jp_ui_frage_schild" text="Put the farm sign where you are standing right now?"/>
+        <text name="hw_jp_ui_schild_fuss" text="You need to stand there on foot."/>
+        <text name="hw_jp_ui_msg_waschen" text="%s has been washed and repaired."/>
+        <text name="hw_jp_ui_msg_rabatt" text="Your next bill will be a quarter smaller."/>
+        <text name="hw_jp_ui_msg_vorbei" text="The season for this is over. You carry on without a discount."/>
+        <text name="hw_jp_ui_msg_uebergeben" text="%s"/>
+        <text name="hw_jp_ui_msg_liefern_nicht" text="The machine did not arrive and your purchase money is back. Pick it up again: contract book, Offers, Special."/>
+        <text name="hw_jp_ui_msg_erstattet" text="A delivery did not arrive. The price is back in your account."/>
+        <text name="hw_jp_ui_weg_nicht" text="That is out of date. Close the menu for a moment and look again."/>
+        <text name="hw_jp_ui_keine" text="No suitable machine is available right now. Look again next month."/>
+        <text name="hw_jp_ui_geld" text="You do not have enough money. Sell something and try again."/>
+        <text name="hw_jp_ui_recht" text="This needs the right to transfer money. Ask your farm manager."/>
+        <text name="hw_jp_ui_missing" text="The vehicle dealer cannot get the machine right now. Try again later."/>
+        <text name="hw_jp_ui_role" text="This needs the right to buy vehicles. Ask your farm manager."/>
+        <text name="hw_jp_ui_blocked" text="There is no free space at the vehicle dealer. Clear a spot and try again."/>
+        <text name="hw_jp_ui_busy" text="The delivery is already under way. Wait a moment."/>
+        <text name="hw_jp_ui_ok_ja" text="Agreed."/>
+        <text name="hw_jp_ui_ok_wahl" text="Good choice."/>
+        <text name="hw_jp_ui_ok_bezahlt" text="Paid."/>
+        <text name="hw_jp_ui_ok_abbruch" text="Stopped. You get %s back."/>
+        <text name="hw_jp_ui_ok_abbruch_leer" text="Stopped."/>
+        <text name="hw_jp_ui_ok_abholen" text="It is going to the vehicle dealer."/>
+        <text name="hw_jp_ui_ok_name" text="The name has been saved."/>
+        <text name="hw_jp_ui_etappen" text="Stages: %s"/>
+        <text name="hw_jp_ui_anteil" text="Your share: %s, split into %s bills"/>
+        <text name="hw_jp_ui_ende" text="At the end: a machine that costs about %s new. You pick it right away."/>
+        <text name="hw_jp_ui_ende_kauf" text="At the end: a machine that costs about %s new. You pick it right away."/>
+        <text name="hw_jp_ui_kauf_anteil" text="No bills. At the end you buy it used, and every stage makes it %s percent cheaper."/>
+        <text name="hw_jp_ui_sperre" text="For two years you cannot sell it at a profit."/>
+        <text name="hw_jp_ui_sperre_fest" text="In the first two years a sale brings at most %s."/>
+        <text name="hw_jp_ui_ohne_rechnung" text="There is no bill. You just lend a hand."/>
+        <text name="hw_jp_ui_btn_ja" text="Let's do it"/>
+        <text name="hw_jp_ui_frage_ja" text="Take on the project &quot;%s&quot;?"/>
+        <text name="hw_jp_ui_btn_nein" text="End project"/>
+        <text name="hw_jp_ui_frage_nein" text="Really stop? You get %s of your %s back. This project will only be offered again much later."/>
+        <text name="hw_jp_ui_frage_nein_leer" text="Really stop? This project will only be offered again much later."/>
+        <text name="hw_jp_ui_wahl_neu" text="Price new: %s"/>
+        <text name="hw_jp_ui_wahl_alt" text="%s months old, %s operating hours"/>
+        <text name="hw_jp_ui_wahl_ungebraucht" text="New and unused"/>
+        <text name="hw_jp_ui_seite_feld" text="For work in the field"/>
+        <text name="hw_jp_ui_seite_tiere" text="For work with the animals"/>
+        <text name="hw_jp_ui_seite_beide" text="For field and barn"/>
+        <text name="hw_jp_ui_wahl_preis" text="Used price today: %s. Every finished stage makes it cheaper."/>
+        <text name="hw_jp_ui_btn_wahl" text="Take this one"/>
+        <text name="hw_jp_ui_frage_wahl" text="Take %s?"/>
+        <text name="hw_jp_ui_wahl_offen" text="Pick a machine first."/>
+        <text name="hw_jp_ui_etappe" text="Stage %s of %s: %s"/>
+        <text name="hw_jp_ui_rechnung_offen" text="%s due"/>
+        <text name="hw_jp_ui_rechnung_bezahlt" text="%s paid"/>
+        <text name="hw_jp_ui_btn_zahlen" text="Pay the bill"/>
+        <text name="hw_jp_ui_frage_zahlen" text="Pay the bill of %s?"/>
+        <text name="hw_jp_ui_anzahl" text="Done: %s of %s"/>
+        <text name="hw_jp_ui_beide" text="Both have to be done:"/>
+        <text name="hw_jp_ui_eine" text="One of the two ways is enough:"/>
+        <text name="hw_jp_ui_geschafft" text="Done"/>
+        <text name="hw_jp_ui_bis" text="Until %s"/>
+        <text name="hw_jp_ui_auf_feld" text="On field %s"/>
+        <text name="hw_jp_ui_etappen_geschafft" text="Stages done: %s of %s"/>
+        <text name="hw_jp_ui_weiter_im" text="It continues in %s"/>
+        <text name="hw_jp_ui_fertig" text="All done. Once picked up, it is at the vehicle dealer."/>
+        <text name="hw_jp_ui_preis" text="Price: %s"/>
+        <text name="hw_jp_ui_frage_kauf" text="Buy %s for %s?"/>
+        <text name="hw_jp_ui_btn_abholen" text="Pick up"/>
+        <text name="hw_jp_ui_abholbereit" text="Ready for pickup"/>
+        <text name="hw_jp_ui_getauft" text="%s (%s)"/>
+        <text name="hw_jp_ui_btn_name" text="Give a name: %s"/>
+        <text name="hw_jp_ui_btn_name_kurz" text="Give a name"/>
+        <text name="hw_jp_ui_name_frage" text="What should the machine be called?"/>
+        <text name="hw_jp_ui_name_ok" text="Save"/>
+        <text name="hw_jp_ui_maschinen" text="Our machines"/>
+        <text name="hw_jp_ui_maschine_woher" text="%s, %s"/>
+        <text name="hw_jp_ui_von" text="%s of %s"/>
+        <text name="hw_jp_ui_l_vorhaben" text="Project"/>
+        <text name="hw_jp_ui_l_etappe" text="Stage"/>
+        <text name="hw_jp_ui_l_person" text="Who"/>
+        <text name="hw_jp_ui_l_rechnung" text="Bill"/>
+        <text name="hw_jp_ui_l_was" text="What"/>
+        <text name="hw_jp_ui_l_stand" text="Progress"/>
+        <text name="hw_jp_ui_mon_etappe" text="%s: stage %s begins."/>
+        <text name="hw_jp_ui_mon_abholen" text="%s: the machine is finished and ready for pickup."/>
+        <text name="hw_jp_ui_s_allg" text="%s of %s"/>
+        <text name="hw_jp_ui_s_monat_trog" text="%s of %s months with feed in every trough"/>
+        <text name="hw_jp_ui_s_monat_gesund" text="%s of %s months with healthy animals"/>
+        <text name="hw_jp_ui_s_monat_stehen" text="%s of %s months with your trees still standing"/>
+        <text name="hw_jp_ui_s_monat_vorrat" text="%s of %s months with a month of feed in storage"/>
+        <text name="hw_jp_ui_l_regel" text="What counts"/>
+        <text name="hw_jp_ui_l_frage" text="Question"/>
+        <text name="hw_jp_ui_eine_frage" text="A question for you"/>
+        <text name="hw_jp_ui_frage_offen" text="What do you think?"/>
+        <text name="hw_jp_ui_btn_antwort" text="Answer"/>
+        <text name="hw_jp_ui_frage_antwort" text="Give “%s” as your answer?"/>
+        <text name="hw_jp_ui_frage_dort" text="You can answer in the contract book under Offers, Special."/>
+        <text name="hw_jp_ui_ok_antwort" text="Thanks. Noted."/>
+        <text name="hw_jp_ui_antwort_leer" text="That was still empty. Type a word and save."/>
+    </texts>
+</l10n>

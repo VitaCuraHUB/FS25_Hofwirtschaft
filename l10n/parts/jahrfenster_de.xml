@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<l10n>
+    <texts>
+        <text name="hw_jf_art_feld" text="Für das Feld"/>
+        <text name="hw_jf_art_stall" text="Für die Tiere"/>
+        <text name="hw_jf_art_beide" text="Für beide"/>
+        <text name="hw_jf_art_gemeinsam" text="Gemeinsam"/>
+        <text name="hw_jf_zu" text="Schließen"/>
+        <text name="hw_jf_sub_person" text="%s macht eine davon wieder flott. Sucht euch eine aus."/>
+        <text name="hw_jf_sub_eine" text="%s macht diese hier wieder flott."/>
+        <text name="hw_jf_sub_frei" text="Welche soll es werden? Sucht euch eine aus."/>
+        <text name="hw_jf_sub_eine_frei" text="Diese hier könnt ihr haben."/>
+        <text name="hw_jf_neupreis" text="Neupreis"/>
+        <text name="hw_jf_euer_preis" text="Euer Preis"/>
+        <text name="hw_jf_leistung" text="Leistung"/>
+        <text name="hw_jf_braucht" text="Braucht"/>
+        <text name="hw_jf_ps" text="%s PS"/>
+        <text name="hw_jf_ab_ps" text="ab %s PS"/>
+        <text name="hw_jf_alter" text="Alter"/>
+        <text name="hw_jf_stunden" text="Betriebsstunden"/>
+        <text name="hw_jf_neu" text="neu"/>
+        <text name="hw_jf_monat" text="1 Monat"/>
+        <text name="hw_jf_monate" text="%s Monate"/>
+        <text name="hw_jf_jahre" text="%s Jahre"/>
+        <text name="hw_jf_alter_std" text="%s, %s h"/>
+        <text name="hw_jf_nehmen" text="Diese nehmen"/>
+        <text name="hw_jf_sicher" text="Ja, diese"/>
+        <text name="hw_jf_noch_einmal" text="Noch einmal drücken, dann ist es abgemacht: %s."/>
+        <text name="hw_jf_recht_wahl" text="Aussuchen darf, wer für den Hof Geld ausgeben darf."/>
+        <text name="hw_jf_recht" text="Bezahlen darf nur, wer für den Hof Geld ausgeben darf."/>
+        <text name="hw_jf_geld" text="Dafür reicht das Konto noch nicht."/>
+        <text name="hw_jf_fuss" text="Euer Anteil: %s in %s Rechnungen. Verkauft ihr sie in den ersten 2 Jahren, bekommt ihr höchstens euren Anteil zurück."/>
+        <text name="hw_jf_fuss_eine" text="Euer Anteil: %s in %s Rechnung. Verkauft ihr sie in den ersten 2 Jahren, bekommt ihr höchstens euren Anteil zurück."/>
+        <text name="hw_jf_fuss_kauf" text="Bezahlt wird erst beim Abholen. Verkauft ihr sie in den ersten 2 Jahren, bekommt ihr höchstens euren Preis zurück."/>
+        <text name="hw_jf_fuss_fest" text="Die kostet euch kein Geld."/>
+        <text name="hw_jf_etappe" text="Etappe %s von %s · %s"/>
+        <text name="hw_jf_geschafft_n" text="Etappe %s von %s geschafft"/>
+        <text name="hw_jf_kopf_fertig" text="Fertig"/>
+        <text name="hw_jf_schleife" text="Abholen"/>
+        <text name="hw_jf_zitat" text="„%s“"/>
+        <text name="hw_jf_fertig_teil" text="fertig"/>
+        <text name="hw_jf_offen" text="offen"/>
+        <text name="hw_jf_anzahl" text="%s von %s Aufgaben geschafft"/>
+        <text name="hw_jf_nur_rechnung" text="Es fehlt nur noch die Rechnung."/>
+        <text name="hw_jf_suche" text="Etwas abholen: %s"/>
+        <text name="hw_jf_suche_zwei" text="Etwas abholen: %s oder %s"/>
+        <text name="hw_jf_warten" text="Weiter geht es im %s. Jetzt am Zug: %s."/>
+        <text name="hw_jf_abholbereit" text="Sie ist fertig. Beim Abholen kommt sie zum Fahrzeughändler."/>
+        <text name="hw_jf_rechnung_offen" text="Rechnung: %s, noch offen"/>
+        <text name="hw_jf_rechnung_ok" text="Rechnung: %s, bezahlt"/>
+        <text name="hw_jf_bezahlen" text="Bezahlen: %s"/>
+        <text name="hw_jf_abholen" text="Abholen"/>
+        <text name="hw_jf_karte" text="Auf der Karte zeigen"/>
+        <text name="hw_jf_mehr" text="Mehr …"/>
+        <text name="hw_jf_weniger" text="Weniger"/>
+        <text name="hw_jf_rest" text="Mach du den Rest"/>
+        <text name="hw_jf_rest_rechnung" text="erst die Rechnung bezahlen"/>
+        <text name="hw_jf_rest_teil" text="erst wenn ein Teil fertig ist"/>
+        <text name="hw_jf_regeln_knopf" text="Regeln lesen"/>
+        <text name="hw_jf_regeln" text="Rechnung bezahlen und die Aufgabe schaffen, dann geht es weiter. Es gibt keine Frist, nichts verfällt."/>
+        <text name="hw_jf_regeln_rest" text="Rechnung und beide Teile: weiter am nächsten Monatswechsel. Ein Teil und „Mach du den Rest“: einen Monat später. Keine Frist."/>
+        <text name="hw_jf_ende" text="Vorhaben beenden"/>
+        <text name="hw_jf_ende_sicher" text="Wirklich beenden?"/>
+        <text name="hw_jf_ende_geld" text="Noch einmal drücken beendet das Vorhaben. Ihr bekommt %s von %s zurück."/>
+        <text name="hw_jf_ende_leer" text="Noch einmal drücken beendet das Vorhaben. Gezahlt ist noch nichts."/>
+        <text name="hw_jf_ansehen" text="Ansehen"/>
+        <text name="hw_jf_heute_wahl" text="Maschine aussuchen"/>
+        <text name="hw_jf_heute_wahl_lang" text="Die Auswahl steht bereit. Seht sie euch zusammen an."/>
+    </texts>
+</l10n>

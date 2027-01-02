@@ -202,6 +202,7 @@
         <text name="hw_core_mod_bank" text="Bank"/>
         <text name="hw_core_mod_btr" text="Betrieb und Versicherung"/>
         <text name="hw_core_mod_brett" text="Dorfbrett"/>
+        <text name="hw_core_mod_jahr" text="Jahresprogramm"/>
         <text name="hw_core_mod_probe" text="Test-Modul"/>
         <text name="hw_core_mod_rl_text" text="Auflagen wie Fruchtvielfalt, Winterbedeckung und Hauptuntersuchung der Maschinen."/>
         <text name="hw_core_mod_pg_text" text="Leihmaschinen, Prämien und Zuschüsse."/>
@@ -209,6 +210,7 @@
         <text name="hw_core_mod_bank_text" text="Dispo, Festgeld, Einstufung, Fahrzeugfinanzierung und Mahnungen."/>
         <text name="hw_core_mod_btr_text" text="Versicherungen, Helferlohn, Feldpacht und Preise."/>
         <text name="hw_core_mod_brett_text" text="Kleine Zettel aus dem Dorf: helfen, wenn man Lust hat, und ein Dankeschön bekommen."/>
+        <text name="hw_core_mod_jahr_text" text="Ein Vorhaben über mehrere Etappen, am Ende eine Maschine für euren Hof."/>
         <text name="hw_core_mod_probe_text" text="Nur zum Testen."/>
         <text name="hw_core_b_B1" text="Kreditrahmen der Bank"/>
         <text name="hw_core_b_B3" text="Dispo und Überzug"/>
@@ -227,6 +229,8 @@
         <text name="hw_core_b_V3" text="Feldpacht"/>
         <text name="hw_core_b_Z1" text="Dorfbrett an"/>
         <text name="hw_core_b_Z2" text="Neue Zettel (aus: das Brett läuft aus)"/>
+        <text name="hw_core_b_J1" text="Jahresprogramm an"/>
+        <text name="hw_core_b_J2" text="Neue Vorhaben (aus: Laufendes geht zu Ende)"/>
         <text name="hw_core_b_V4" text="Inflation und Leitzins"/>
         <text name="hw_core_b_V5" text="Skonto bei Jahreszahlung"/>
         <text name="hw_core_b_P1" text="Probefahrten mit Leihmaschinen"/>

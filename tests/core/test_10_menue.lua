@@ -1,20 +1,9 @@
 -- Menue: Daten, Eintraege, Anzeigezeilen, Seite im Spielmenue, Zeitraffer.
 local P
-local function ladeTexte()
-    -- die neuen Texte liegen bis zum Einbau in dist/final (kern-netz uebernimmt sie nach l10n/parts)
-    local f = io.open(MOD_ROOT .. "dist/final/texte-kern-menue.xml", "r")
-    if f == nil then return end
-    local s = f:read("*a"); f:close()
-    local de = string.match(s, '<texts lang="de">(.-)</texts>') or ""
-    for name, text in string.gmatch(de, '<text name="([^"]+)" text="([^"]*)"') do
-        g_i18n.texts["FS25_Hofwirtschaft"][name] = (text:gsub("&quot;", '"'):gsub("&#10;", "\n"):gsub("&lt;", "<"):gsub("&gt;", ">"):gsub("&amp;", "&"))
-    end
-end
 local function setup(o)
     o = o or {}
     o.afterCore = function() P = Stub.probeModule(o.extra); HW.registerModule(P) end
     reloadMod(o)
-    ladeTexte()
     Stub.start()
 end
 local function find(rows, text)

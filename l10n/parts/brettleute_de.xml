@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<l10n>
+    <texts>
+        <text name="hw_brett_p_wer_werkstatt" text="Henning"/>
+        <text name="hw_brett_p_wer_zuchtwartin" text="Dr. Sommer"/>
+        <text name="hw_brett_p_wer_foerster" text="Der Förster"/>
+        <text name="hw_brett_p_wer_brandt" text="Frau Brandt"/>
+        <text name="hw_brett_p_wer_feuerwehr" text="Kommandantin Okafor"/>
+        <text name="hw_brett_p_wer_lehrerin" text="Frau Albers"/>
+        <text name="hw_brett_p_wer_gemeinde" text="Opa Hinrichs"/>
+        <text name="hw_brett_p_wer_lueders" text="Kapitän Lüders"/>
+        <text name="hw_brett_p_wer_zwillinge" text="Der Spielplatzbauer"/>
+        <text name="hw_brett_p_msg_neu" text="%s hängt jetzt auch eigene Zettel ans Dorfbrett. Man kennt sich ja."/>
+        <text name="hw_brett_p_werkstatt_F03" text="Tank voll, Schraube fest, ab in die Halle. Wer im Frühjahr schieben will, macht es anders."/>
+        <text name="hw_brett_p_werkstatt_F04" text="Ich hab eure Maschinen gehört. Keine Sorge. Noch klingen sie nur beleidigt."/>
+        <text name="hw_brett_p_werkstatt_Z24" text="Erst die Maschinen, dann der Lack. Und füttert nebenbei. Die Tiere verstehen nichts von Lack."/>
+        <text name="hw_brett_p_werkstatt_BF3" text="Alles einmal auf die Bühne. Heute wird nichts gesucht, nur gefunden. Leider."/>
+        <text name="hw_brett_p_werkstatt_F01" text="Ich bau ein neues Regal. Das alte hat den Motor nicht ausgehalten. Bringt Holz."/>
+        <text name="hw_brett_p_zuchtwartin_T04" text="Ich war im Stall. Nichts Schlimmes, aber müde Augen. Gebt ihnen Futter und etwas Zeit."/>
+        <text name="hw_brett_p_zuchtwartin_T07" text="Die Kleinen kommen. Volle Tröge sind die beste Medizin, und die einzige, die gern genommen wird."/>
+        <text name="hw_brett_p_zuchtwartin_BT4" text="Ich habe gezählt. Mehr Tiere als Platz zum Träumen. Baut den Zaun weiter, bitte."/>
+        <text name="hw_brett_p_zuchtwartin_T03" text="Einen Monat lang kein leerer Trog. Ich schaue rein. Und ja, ich schaue wirklich."/>
+        <text name="hw_brett_p_zuchtwartin_T12" text="Die Weide ist eng geworden. Ein paar Meter Zaun, und alle haben bessere Laune."/>
+        <text name="hw_brett_p_foerster_F21" text="Ich hab einen Platz für junge Bäume im Kopf. Steht nur noch nicht in der Erde."/>
+        <text name="hw_brett_p_foerster_F21b" text="Ich war heute bei euren Bäumen. Stehen alle noch, dann setzt ein paar Geschwister dazu."/>
+        <text name="hw_brett_p_foerster_F21c" text="Herbst. Für jeden gefällten Baum kommt ein neuer in den Boden. So war das immer."/>
+        <text name="hw_brett_p_foerster_BF4" text="Ein ganzer Hang wartet. Pflanzt viel. Sitzen werden darunter erst andere, und das ist gut so."/>
+        <text name="hw_brett_p_foerster_BZ4" text="Die alten Stämme raus, doppelt so viele neue rein. Der Wald rechnet in Jahrzehnten."/>
+        <text name="hw_brett_p_brandt_Z01" text="Drei Artikel von eurem Hof, bitte. Ich habe eine Liste und einen Kugelschreiber dabei."/>
+        <text name="hw_brett_p_brandt_T06" text="Selbstgemachtes läuft bei uns gut. Besser als die Sachen, für die wir Werbung machen."/>
+        <text name="hw_brett_p_brandt_Z03" text="Das Regal braucht eine Neuheit. Überrascht mich. Ich bin gern überrascht, nach Anmeldung."/>
+        <text name="hw_brett_p_brandt_BZ1" text="Großbestellung fürs Dorffest. Zwei Anlaufstellen. Bitte nicht verwechseln, ich habe es versucht."/>
+        <text name="hw_brett_p_feuerwehr_Z12" text="Johannifeuer. Holz an die genannte Stelle. Abbrennen übernehmen wir. Das können wir."/>
+        <text name="hw_brett_p_feuerwehr_F01" text="Wir bauen ein Übungshaus. Später zünden wir es an. Erst muss es stehen. Holz, bitte."/>
+        <text name="hw_brett_p_feuerwehr_BF1" text="Neubau am Gerätehaus. Viel Holz. Je eher, desto weniger regnet rein."/>
+        <text name="hw_brett_p_feuerwehr_BZ3" text="Fest im Dorf. Wir sichern ab, ihr liefert Holz und etwas aus dem Stall. Fertig."/>
+        <text name="hw_brett_p_lehrerin_Z20" text="Wir machen ein Schulfest. Holz zum Sitzen und etwas aus dem Stall, dann bleibt Jonas brav."/>
+        <text name="hw_brett_p_lehrerin_Z21" text="Unsere Klasse baut die Krippe neu. Holz und Wolle, bitte. Esel haben wir genug im Haus."/>
+        <text name="hw_brett_p_lehrerin_Z26" text="Die Klasse will als Ritter gehen. Dafür brauchen wir Holz und etwas Weiches. Und Nerven."/>
+        <text name="hw_brett_p_lehrerin_Z03" text="Wir lernen gerade, woher Dinge kommen. Macht etwas Neues, und die Klasse darf zuschauen."/>
+        <text name="hw_brett_p_lehrerin_BF4" text="Jedes Kind bekommt einen Baum. Also bitte viele Bäume. Die Namensschilder mache ich."/>
+        <text name="hw_brett_p_gemeinde_Z11" text="Damals trugen acht Mann den Maibaum, und fünf davon haben zugeschaut. Bringt ihn einfach her."/>
+        <text name="hw_brett_p_gemeinde_Z11b" text="Der erste Christbaum, an den ich mich erinnere, stand schief. Holt uns einen. Schief darf er."/>
+        <text name="hw_brett_p_gemeinde_Z20" text="Früher saß man beim Fest auf Strohballen. Mein Hintern will lieber Holz. Und was aus dem Stall."/>
+        <text name="hw_brett_p_gemeinde_Z26" text="Neunzehnhundertund... egal. Der Wagen brach vorm Rathaus. Bringt Holz und etwas Weiches."/>
+        <text name="hw_brett_p_gemeinde_BZ1" text="So groß war das Fest seit dem Jahr mit der entlaufenen Ziege nicht. Vier Sachen, zwei Orte."/>
+        <text name="hw_brett_p_gemeinde_BZ3" text="Ich erzähle beim Feuer eine Geschichte. Holz und etwas vom Stall halten alle länger wach."/>
+        <text name="hw_brett_p_nachbar_F05" text="Seit ich Ruhe habe, sehe ich, was alles bröselt. Habt ihr kräftiges Holz für mein Dach?"/>
+        <text name="hw_brett_p_nachbar_F10" text="Ich hab auf diesen Böden jeden Stein beim Vornamen gekannt. Holt sie runter, bevor gesät wird."/>
+        <text name="hw_brett_p_nachbar_F11" text="Nehmt die Walze. Ich steh am Rand und nicke. Nicken kann ich jetzt richtig gut."/>
+        <text name="hw_brett_p_nachbar_F14" text="Die Stoppeln gehören gebrochen. Ich hab das lange vergessen und es jedes Mal bereut."/>
+        <text name="hw_brett_p_nachbar_F22" text="Mein Rücken sagt Nein, mein Ofen sagt Ja. Holt ihr mir das Holz?"/>
+        <text name="hw_brett_p_nachbar_T10" text="Das Gras steht hoch. Ich rieche es bis zum Küchenfenster. Runter damit, solange die Sonne mag."/>
+        <text name="hw_brett_p_nachbar_T13" text="Zählt euer Futter nach. Ich hab mich einmal verrechnet und im Februar sehr höflich gefragt."/>
+        <text name="hw_brett_p_nachbar_Z22" text="Erst Holz, dann Stall, dann Ofen. Ich hab die Reihenfolge einmal getauscht. Nie wieder."/>
+        <text name="hw_brett_p_nachbar_Z23" text="Einer mäht, einer füttert. Wer sich drückt, darf mir Kaffee bringen."/>
+        <text name="hw_brett_p_lueders_F01" text="Am Bagger fehlt ein Brett. Es fehlt genau da, wo man hintritt. Habt ihr Holz?"/>
+        <text name="hw_brett_p_lueders_BF1" text="Ich baue den Steg neu. Der alte gehört jetzt dem Fluss. Holz, viel Holz."/>
+        <text name="hw_brett_p_lueders_Z02" text="Die Mannschaft hat Hunger. Zwei Mann, aber sie essen wie zwölf. Vom Feld und vom Hof."/>
+        <text name="hw_brett_p_lueders_BT3" text="Der Fluss gibt heute Ruhe, wir feiern. Bringt reichlich aus eurem Stall an Bord."/>
+        <text name="hw_brett_p_lueders_BZ2" text="Ein Essen für die ganze Mannschaft und jeden, der am Ufer winkt. Also für alle."/>
+        <text name="hw_brett_p_zwillinge_F01" text="Die Zwillinge wollen jetzt eine Kanone am Schiff. Aus Holz. Darauf habe ich bestanden."/>
+        <text name="hw_brett_p_zwillinge_BF1" text="Das Schiff ist fertig. Jetzt wollen die Zwillinge einen Hafen. Bringt viel Holz."/>
+        <text name="hw_brett_p_zwillinge_Z20" text="Fest am Spielschiff. Die Zwillinge wollen Bänke, ich will etwas aus eurem Stall."/>
+        <text name="hw_brett_p_zwillinge_Z21" text="Die Zwillinge sind dieses Jahr Hirten. Für die Krippe brauchen sie Holz und Wolle."/>
+        <text name="hw_brett_p_zwillinge_Z26" text="Die Zwillinge sind Piraten. Beide Kapitän. Bringt Holz, und etwas Weiches zum Friedensschluss."/>
+    </texts>
+</l10n>

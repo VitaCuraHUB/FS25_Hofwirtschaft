@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!-- Jahresprogramm: Spuren auf der Karte und Besuche bei den Leuten -->
+<l10n>
+    <!-- Texte ueberarbeitet am 02.01.2027; Laenge und Umbruch im Spiel UNGETESTET -->
+    <texts>
+        <text name="hw_jp_spur_ansehen" text="Take a look"/>
+        <text name="hw_jp_spur_schild" text="Put up their old farm sign here"/>
+        <text name="hw_jp_spur_schild_ok" text="The sign is up. You can move it any time: contract book, Offers, Special."/>
+        <text name="hw_jp_spur_allg" text="Something here remembers %s. Year %s, and the village has not forgotten."/>
+        <text name="hw_jp_spur_scheune1" text="A brass plate: %s. Rebuilt in year %s, in this workshop."/>
+        <text name="hw_jp_spur_scheune1_a" text="Brass plate: %s. Rebuilt in year %s. Dedicated to: %s."/>
+        <text name="hw_jp_spur_scheune2" text="%s, year %s. In small letters: Mara did the work, Henning watched."/>
+        <text name="hw_jp_spur_scheune2_hammer" text="%s, year %s. Repaired with feeling and a hammer."/>
+        <text name="hw_jp_spur_scheune2_handbuch" text="%s, year %s. Repaired strictly by the manual. Henning is still shaken."/>
+        <text name="hw_jp_spur_herdbuch1" text="Registered herd since the days of %s. Year %s."/>
+        <text name="hw_jp_spur_herdbuch1_a" text="Registered herd. Celebrated with %s in year %s. Herd: %s."/>
+        <text name="hw_jp_spur_herdbuch2" text="State show with %s, year %s, and a very clean herd."/>
+        <text name="hw_jp_spur_herdbuch2_a" text="State show. With %s, year %s. Presented: %s."/>
+        <text name="hw_jp_spur_sturm1" text="A stone with a bench. Planted after the storm, with %s, year %s."/>
+        <text name="hw_jp_spur_sturm1_a" text="After the storm, with %s, year %s. Carved in the stone: %s."/>
+        <text name="hw_jp_spur_sturm2" text="The new forest. %s was there, year %s. Come back in thirty years."/>
+        <text name="hw_jp_spur_sturm2_eiche" text="The new forest, with %s, year %s. An oak stands in front. It has time."/>
+        <text name="hw_jp_spur_sturm2_buche" text="The new forest, with %s, year %s. A beech stands in front. It grows faster than expected."/>
+        <text name="hw_jp_spur_regal1" text="A stack of crates. Your shelf, plus %s, since year %s."/>
+        <text name="hw_jp_spur_regal1_a" text="Crates for the shelf, with %s, year %s. Each one says: %s."/>
+        <text name="hw_jp_spur_hochwasser1" text="A flood gauge. Since the water, %s belongs to the farm. Everyone knows the top mark, year %s."/>
+        <text name="hw_jp_spur_hochwasser1_a" text="Flood gauge. With %s, year %s: %s. The top mark remembers it."/>
+        <text name="hw_jp_spur_lehrjahr1_henning" text="A wooden bench, a bit crooked. Henning says %s stands straighter. By Jonas, year %s."/>
+        <text name="hw_jp_spur_lehrjahr1_foerster" text="A wooden bench, a bit crooked. Greetings to %s, timber from the forest. By Jonas, year %s."/>
+        <text name="hw_jp_spur_nachbar1" text="Their old farm sign, now at yours. %s came with it, in year %s."/>
+        <text name="hw_jp_spur_nachbar1_a" text="Their farm sign. %s came with it, year %s. Your card said: %s."/>
+        <text name="hw_jp_spur_fest1_hinrichs" text="The bunting from the party with %s is still up. Year %s. The speech was long."/>
+        <text name="hw_jp_spur_fest1_hof" text="The bunting from the party with %s is still up. Year %s. Your speech was pleasantly short."/>
+        <text name="hw_jp_spur_fest1_tafel" text="A plaque: there was a party here. %s was there, year %s."/>
+        <text name="hw_jp_spur_spielschiff1" text="A sheep at the bow looks ahead. %s, year %s."/>
+        <text name="hw_jp_spur_spielschiff1_a" text="A sheep at the bow. %s, year %s. The ship is called %s."/>
+        <text name="hw_jp_spur_bagger1_ente" text="Rope, bollard, anchor. %s, year %s. The barge is called Duck and behaves like one."/>
+        <text name="hw_jp_spur_bagger1_dickschiff" text="Rope, bollard, anchor. %s, year %s. The barge is called the Big One and is proud of it."/>
+        <text name="hw_jp_spur_muehle1_weizen" text="A millstone and a sack. %s, year %s. The first flour was wheat."/>
+        <text name="hw_jp_spur_muehle1_roggen" text="A millstone and a sack. %s, year %s. The first flour was rye."/>
+        <text name="hw_jp_spur_dorffest1_blasmusik" text="Bunting from the village fair. %s, year %s. The brass band is still practising."/>
+        <text name="hw_jp_spur_dorffest1_schlager" text="Bunting from the village fair. %s, year %s. Everyone sang along, even those who deny it."/>
+        <text name="hw_jp_spur_dorffest1_tafel" text="A plaque for the village fair. %s was there, year %s. Same time next year."/>
+        <text name="hw_jp_besuch_zahlen" text="Pay for parts: %s"/>
+        <text name="hw_jp_besuch_spaeter" text="Later"/>
+        <text name="hw_jp_besuch_quittung" text="The parts are paid for."/>
+        <text name="hw_jp_besuch_geld" text="The account is not there yet. Come back when it holds %s."/>
+        <text name="hw_jp_besuch_knopf_werkstatt" text="Talk to Henning"/>
+        <text name="hw_jp_besuch_kurz_werkstatt" text="Henning"/>
+        <text name="hw_jp_besuch_werkstatt_offen1" text="There she is. Touch nothing, that bit is not screwed on yet."/>
+        <text name="hw_jp_besuch_werkstatt_offen2" text="I need parts and I need you. Parts arrive faster when somebody pays for them."/>
+        <text name="hw_jp_besuch_werkstatt_halb1" text="One box is here, the rest is not. Carry on, I will talk to the engine meanwhile."/>
+        <text name="hw_jp_besuch_werkstatt_halb2" text="Half is more than nothing. I say the same about my coffee."/>
+        <text name="hw_jp_besuch_werkstatt_warten1" text="I am on it. Come back soon and I will show you something."/>
+        <text name="hw_jp_besuch_werkstatt_warten2" text="Good work takes time. So does bad work, just louder."/>
+        <text name="hw_jp_besuch_werkstatt_wahl1" text="Pick one. I will say nothing. I will just look at you like this."/>
+        <text name="hw_jp_besuch_werkstatt_fertig1" text="Done. Take her before I get attached."/>
+        <text name="hw_jp_besuch_werkstatt_danach1" text="So, how is %s? Say hello from me. The old thing knows who I am."/>
+        <text name="hw_jp_besuch_werkstatt_danach2" text="I hear %s drive past now and then. Sounds healthy. Almost suspicious."/>
+        <text name="hw_jp_besuch_werkstatt_danach3" text="If %s ever coughs, drop by. I have cough syrup and a very large wrench."/>
+        <text name="hw_jp_besuch_knopf_zuchtwartin" text="Talk to Dr. Sommer"/>
+        <text name="hw_jp_besuch_kurz_zuchtwartin" text="Dr. Sommer"/>
+        <text name="hw_jp_besuch_zuchtwartin_offen1" text="Show me the barn, not the paperwork. Paper is patient, animals are not."/>
+        <text name="hw_jp_besuch_zuchtwartin_offen2" text="I write everything down. Including how kind you are to your animals."/>
+        <text name="hw_jp_besuch_zuchtwartin_halb1" text="That looks good. Only one at the back is giving me a critical look."/>
+        <text name="hw_jp_besuch_zuchtwartin_halb2" text="Half the list is ticked. The other half waits patiently, like me."/>
+        <text name="hw_jp_besuch_zuchtwartin_warten1" text="Now we wait. Animals do not keep appointment calendars."/>
+        <text name="hw_jp_besuch_zuchtwartin_warten2" text="I will come unannounced. It is nothing personal."/>
+        <text name="hw_jp_besuch_zuchtwartin_wahl1" text="You get to choose. Take what your animals have earned."/>
+        <text name="hw_jp_besuch_zuchtwartin_fertig1" text="All passed. Go and collect what is yours."/>
+        <text name="hw_jp_besuch_zuchtwartin_danach1" text="How is %s getting on? The animals too, I hope."/>
+        <text name="hw_jp_besuch_zuchtwartin_danach2" text="I saw %s. Cleaner than some barns around here."/>
+        <text name="hw_jp_besuch_zuchtwartin_danach3" text="Give my regards to your herd. And to %s while you are at it."/>
+        <text name="hw_jp_besuch_knopf_foerster" text="Talk to the forester"/>
+        <text name="hw_jp_besuch_kurz_foerster" text="Forester"/>
+        <text name="hw_jp_besuch_foerster_offen1" text="The saw is running, so is the coffee. Lend a hand where it lies."/>
+        <text name="hw_jp_besuch_foerster_offen2" text="You do not talk much in a forest. I will make an exception: glad you are here."/>
+        <text name="hw_jp_besuch_foerster_halb1" text="Half of it is where it belongs. The rest is still somewhere."/>
+        <text name="hw_jp_besuch_foerster_halb2" text="You are faster than I thought. I had to redraw my plan twice."/>
+        <text name="hw_jp_besuch_foerster_warten1" text="Trees wait a long time. You only wait a few weeks. Seems fair to me."/>
+        <text name="hw_jp_besuch_foerster_warten2" text="Nothing is happening right now. In a forest that is normal."/>
+        <text name="hw_jp_besuch_foerster_wahl1" text="Take whatever suits your farm. The forest will not sulk."/>
+        <text name="hw_jp_besuch_foerster_fertig1" text="All done. Your machine is waiting. So am I, but not for much longer."/>
+        <text name="hw_jp_besuch_foerster_danach1" text="Is %s still in one piece? The woods have seen worse."/>
+        <text name="hw_jp_besuch_foerster_danach2" text="If %s is in good hands with you, I am content. I do not have to show it."/>
+        <text name="hw_jp_besuch_foerster_danach3" text="I heard %s up on the slope. The birds were briefly offended."/>
+        <text name="hw_jp_besuch_knopf_brandt" text="Talk to Mrs Brandt"/>
+        <text name="hw_jp_besuch_kurz_brandt" text="Mrs Brandt"/>
+        <text name="hw_jp_besuch_brandt_offen1" text="I have shelf space and no patience for excuses. In that order."/>
+        <text name="hw_jp_besuch_brandt_offen2" text="Deliver what you promised. That is the whole secret."/>
+        <text name="hw_jp_besuch_brandt_halb1" text="A good start. I have seen many good starts and fewer good endings."/>
+        <text name="hw_jp_besuch_brandt_halb2" text="The crate is half full. I will not write it down as full."/>
+        <text name="hw_jp_besuch_brandt_warten1" text="Your goods are on the shelf. Now we see how many hands reach for them."/>
+        <text name="hw_jp_besuch_brandt_warten2" text="I am doing sums. No, I will not be interrupted. Fine, briefly."/>
+        <text name="hw_jp_besuch_brandt_wahl1" text="You may choose your delivery vehicle. I might even smile while you do."/>
+        <text name="hw_jp_besuch_brandt_fertig1" text="All signed. Collect it before I find a clause."/>
+        <text name="hw_jp_besuch_brandt_danach1" text="Is %s running well? The delivery note for it was exemplary."/>
+        <text name="hw_jp_besuch_brandt_danach2" text="I saw %s outside the depot. Neatly parked. I was moved."/>
+        <text name="hw_jp_besuch_brandt_danach3" text="If you like %s, you may recommend me. Off the record."/>
+        <text name="hw_jp_besuch_knopf_feuerwehr" text="Talk to Chief Okafor"/>
+        <text name="hw_jp_besuch_kurz_feuerwehr" text="Okafor"/>
+        <text name="hw_jp_besuch_feuerwehr_offen1" text="Status: work available, hands wanted. Join in."/>
+        <text name="hw_jp_besuch_feuerwehr_offen2" text="I talk briefly. You work well. Good."/>
+        <text name="hw_jp_besuch_feuerwehr_halb1" text="Half done. Keep going."/>
+        <text name="hw_jp_besuch_feuerwehr_halb2" text="Moving. Do not slow down."/>
+        <text name="hw_jp_besuch_feuerwehr_warten1" text="Break. Even the fire brigade takes one. Rarely."/>
+        <text name="hw_jp_besuch_feuerwehr_warten2" text="We wait. I dislike it. It is part of the job."/>
+        <text name="hw_jp_besuch_feuerwehr_wahl1" text="Choose. Three minutes. Joking. Take your time."/>
+        <text name="hw_jp_besuch_feuerwehr_fertig1" text="All clear. Collect it. End of message."/>
+        <text name="hw_jp_besuch_feuerwehr_danach1" text="Is %s ready for action? Good."/>
+        <text name="hw_jp_besuch_feuerwehr_danach2" text="Saw %s. Driven well. Rare praise, remember it."/>
+        <text name="hw_jp_besuch_feuerwehr_danach3" text="If it gets wet again: %s is on my list."/>
+        <text name="hw_jp_besuch_knopf_lehrerin" text="Talk to Mrs Albers"/>
+        <text name="hw_jp_besuch_kurz_lehrerin" text="Mrs Albers"/>
+        <text name="hw_jp_besuch_lehrerin_offen1" text="Jonas is excited. He has packed his breakfast three times."/>
+        <text name="hw_jp_besuch_lehrerin_offen2" text="Show him everything. Including how to fix a mistake."/>
+        <text name="hw_jp_besuch_lehrerin_halb1" text="He talks about you in class. At length. At great length."/>
+        <text name="hw_jp_besuch_lehrerin_halb2" text="You are doing well. So is he, you can see it in his boots."/>
+        <text name="hw_jp_besuch_lehrerin_warten1" text="He is practising what you showed him. In the school yard, with a broom."/>
+        <text name="hw_jp_besuch_lehrerin_warten2" text="Learning needs breaks. So do teachers."/>
+        <text name="hw_jp_besuch_lehrerin_wahl1" text="The school is handing over a machine. You choose, Jonas watches."/>
+        <text name="hw_jp_besuch_lehrerin_fertig1" text="Passed. Fetch the machine. I will fetch a tissue."/>
+        <text name="hw_jp_besuch_lehrerin_danach1" text="Jonas keeps asking about %s. Invite him over some time."/>
+        <text name="hw_jp_besuch_lehrerin_danach2" text="Is %s still going? You showed a boy that he is good at something."/>
+        <text name="hw_jp_besuch_lehrerin_danach3" text="I tell every new class about you and %s."/>
+        <text name="hw_jp_besuch_knopf_gemeinde" text="Talk to Grandpa Hinrichs"/>
+        <text name="hw_jp_besuch_kurz_gemeinde" text="Grandpa Hinrichs"/>
+        <text name="hw_jp_besuch_gemeinde_offen1" text="Back then, youngster, we did it all on foot. You have it easier. Off you go."/>
+        <text name="hw_jp_besuch_gemeinde_offen2" text="Sit down, I have a story. No, work first. Then the whole story."/>
+        <text name="hw_jp_besuch_gemeinde_halb1" text="Half done, you say. My father would have said half started. Keep at it."/>
+        <text name="hw_jp_besuch_gemeinde_halb2" text="We got this far last time too. Last time was 1974."/>
+        <text name="hw_jp_besuch_gemeinde_warten1" text="Now we wait. I am better at that than anyone."/>
+        <text name="hw_jp_besuch_gemeinde_warten2" text="Do not wait too long, they say. I never hurried and I am still here."/>
+        <text name="hw_jp_besuch_gemeinde_wahl1" text="Choose, but choose wisely. My advice: take the one with the best tyres."/>
+        <text name="hw_jp_besuch_gemeinde_fertig1" text="All done! I shed a tear. It was the wind."/>
+        <text name="hw_jp_besuch_gemeinde_danach1" text="How is %s doing? We had nothing like that in my day."/>
+        <text name="hw_jp_besuch_gemeinde_danach2" text="I told the children at the museum about %s. They nearly listened."/>
+        <text name="hw_jp_besuch_gemeinde_danach3" text="Go easy on %s. People used to keep things."/>
+        <text name="hw_jp_besuch_knopf_nachbar" text="Talk to %s"/>
+        <text name="hw_jp_besuch_knopf_nachbar_ohne" text="Talk to your neighbour"/>
+        <text name="hw_jp_besuch_kurz_nachbar" text="Your neighbour"/>
+        <text name="hw_jp_besuch_nachbar_offen1" text="I am stopping, but not today. Until then: help me and I help you."/>
+        <text name="hw_jp_besuch_nachbar_offen2" text="After forty years here you do not leave all at once."/>
+        <text name="hw_jp_besuch_nachbar_halb1" text="I never got that far on my own. Keep going."/>
+        <text name="hw_jp_besuch_nachbar_halb2" text="You work the way I used to. Only tidier."/>
+        <text name="hw_jp_besuch_nachbar_warten1" text="The field is resting. So am I."/>
+        <text name="hw_jp_besuch_nachbar_warten2" text="Until next season I will drink coffee and watch you."/>
+        <text name="hw_jp_besuch_nachbar_wahl1" text="Pick what goes home with you. They have all earned it."/>
+        <text name="hw_jp_besuch_nachbar_fertig1" text="All ready. Take it before I change my mind."/>
+        <text name="hw_jp_besuch_nachbar_danach1" text="Is %s still running? Only asking because I miss the old thing."/>
+        <text name="hw_jp_besuch_nachbar_danach2" text="I watched %s drive past. Good to see it still working."/>
+        <text name="hw_jp_besuch_nachbar_danach3" text="Give %s a wash now and then. Good for the paint, and for me."/>
+        <text name="hw_jp_besuch_knopf_lueders" text="Talk to Captain Lueders"/>
+        <text name="hw_jp_besuch_kurz_lueders" text="Lueders"/>
+        <text name="hw_jp_besuch_lueders_offen1" text="The river waits for no one. I do not like to either. Get started."/>
+        <text name="hw_jp_besuch_lueders_offen2" text="One dredger, one captain, not enough hands. You see the problem."/>
+        <text name="hw_jp_besuch_lueders_halb1" text="Half speed is still moving. Full would be nicer."/>
+        <text name="hw_jp_besuch_lueders_halb2" text="We are making headway. The ducks have already complained."/>
+        <text name="hw_jp_besuch_lueders_warten1" text="Slack water in the schedule. Come back when it settles."/>
+        <text name="hw_jp_besuch_lueders_warten2" text="On the water you learn to wait. On land too, sadly."/>
+        <text name="hw_jp_besuch_lueders_wahl1" text="Choose your machine. It does not need to float."/>
+        <text name="hw_jp_besuch_lueders_fertig1" text="Cast off: go and collect it."/>
+        <text name="hw_jp_besuch_lueders_danach1" text="How is %s getting about? Dry, I hope."/>
+        <text name="hw_jp_besuch_lueders_danach2" text="Say ahoy to %s. And keep clear of the bank."/>
+        <text name="hw_jp_besuch_lueders_danach3" text="Saw %s from the deck. Course looks right."/>
+        <text name="hw_jp_besuch_knopf_zwillinge" text="Talk to the playground builder"/>
+        <text name="hw_jp_besuch_kurz_zwillinge" text="Playground builder"/>
+        <text name="hw_jp_besuch_zwillinge_offen1" text="The twins say a ship without a sheep is no ship. I have stopped arguing."/>
+        <text name="hw_jp_besuch_zwillinge_offen2" text="I bit off more than I can chew. You can tell by the number of drawings."/>
+        <text name="hw_jp_besuch_zwillinge_halb1" text="Half done! The twins are already boarding. Please hurry."/>
+        <text name="hw_jp_besuch_zwillinge_halb2" text="It looks more like a ship every day. Less like a woodpile."/>
+        <text name="hw_jp_besuch_zwillinge_warten1" text="The glue is drying. The twins are not, they fell in the brook."/>
+        <text name="hw_jp_besuch_zwillinge_warten2" text="Hang on. A child has hidden the hammer."/>
+        <text name="hw_jp_besuch_zwillinge_wahl1" text="Choose your machine. The twins get a vote too. It does not count."/>
+        <text name="hw_jp_besuch_zwillinge_fertig1" text="Launch day! Take what is yours and a slice of cake."/>
+        <text name="hw_jp_besuch_zwillinge_danach1" text="The twins ask about %s. Will it turn pirate yet?"/>
+        <text name="hw_jp_besuch_zwillinge_danach2" text="If %s ever needs a holiday, our ship has room."/>
+        <text name="hw_jp_besuch_zwillinge_danach3" text="I sometimes spot %s from the deck. The children wave."/>
+        <text name="hw_jp_besuch_knopf_jemand" text="Talk here"/>
+        <text name="hw_jp_besuch_kurz_jemand" text="Someone from the village"/>
+        <text name="hw_jp_besuch_jemand_offen1" text="Good of you to drop by. There is work to do."/>
+        <text name="hw_jp_besuch_jemand_halb1" text="You are getting on well."/>
+        <text name="hw_jp_besuch_jemand_warten1" text="Right now we wait."/>
+        <text name="hw_jp_besuch_jemand_wahl1" text="Take your pick."/>
+        <text name="hw_jp_besuch_jemand_fertig1" text="Everything is ready to collect."/>
+        <text name="hw_jp_besuch_jemand_danach1" text="Say hello to %s for me."/>
+        <text name="hw_jp_scheune1_b_offen" text="She sat under the tarp for years. I told her it's back to work now."/>
+        <text name="hw_jp_scheune2_b_offen" text="Mara turns the wrenches, I give advice. That is how it goes. She says I may watch."/>
+        <text name="hw_jp_herdbuch1_b_offen" text="Dr. Sommer, breeders society. Show me your animals. They already know I am coming."/>
+        <text name="hw_jp_herdbuch2_b_offen" text="The state show. Brush your animals. I am serious."/>
+        <text name="hw_jp_sturm1_b_offen" text="The storm was thorough. So are we. The paths first, everything else after."/>
+        <text name="hw_jp_sturm2_b_offen" text="The saplings from back then stand crooked and crowded. Time to make room."/>
+        <text name="hw_jp_regal1_b_offen" text="Four seasons, one shelf, your name. Do not let me down."/>
+        <text name="hw_jp_hochwasser1_b_offen" text="Water is coming. Helpers are coming. You are the helpers. Go."/>
+        <text name="hw_jp_lehrjahr1_b_offen" text="This is Jonas. He has questions. All at once."/>
+        <text name="hw_jp_nachbar1_b_offen" text="One more year, then I am done. Will you see it through with me?"/>
+        <text name="hw_jp_fest1_b_offen" text="The granary stands! Now we only need guests, benches, food and someone to carry it all."/>
+        <text name="hw_jp_spielschiff1_b_offen" text="A pirate ship for the school. I had not considered how big pirates are."/>
+        <text name="hw_jp_bagger1_b_offen" text="The river has been collecting sand. Too much. Help me get rid of it."/>
+        <text name="hw_jp_muehle1_b_offen" text="Only dust has lived in the mill for years. And a mouse with opinions."/>
+        <text name="hw_jp_dorffest1_b_offen" text="Village fair in September. Yes, I know it is soon. To me everything is soon."/>
+        <text name="hw_jp_gespraech_zahlen" text="Pay for the parts"/>
+        <text name="hw_jp_gespraech_bisbald" text="See you"/>
+        <text name="hw_jp_gespraech_weiter" text="Continue"/>
+        <text name="hw_jp_gespraech_dank" text="Good. Now I can carry on."/>
+        <text name="hw_jp_gespraech_geld" text="There is not enough money in the account yet."/>
+        <text name="hw_jp_gespraech_recht" text="You are not allowed to transfer money."/>
+    </texts>
+</l10n>

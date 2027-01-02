@@ -71,14 +71,14 @@ foreach ($f in Get-ChildItem (Join-Path $root 'scripts\core') -Filter *.lua) {
 }
 
 # 5 Texte zusammenfuegen
-$kuerzel = @{ core = 'hw_core_'; rl = 'hw_rl_'; pg = 'hw_pg_'; pgl = 'hw_pgl_'; pgs = 'hw_pgs_'; amt = 'hw_amt_'; amtf = 'hw_amtf_'; bank = 'hw_bank_'; bankv = 'hw_bankv_'; btr = 'hw_btr_'; brett = 'hw_brett_' }
+$kuerzel = @{ core = 'hw_core_'; jahrdialog = 'hw_jd_'; jahrfenster = 'hw_jf_'; jahrkarte = 'hw_jk_'; jahrtat = 'hw_jt_'; jahrreq = 'hw_jr_'; jahrbew = 'hw_jb_'; jahrmarke = 'hw_jm_'; rl = 'hw_rl_'; pg = 'hw_pg_'; pgl = 'hw_pgl_'; pgs = 'hw_pgs_'; amt = 'hw_amt_'; amtf = 'hw_amtf_'; bank = 'hw_bank_'; bankv = 'hw_bankv_'; btr = 'hw_btr_'; brett = 'hw_brett_'; brettleute = 'hw_brett_p_'; jahr = 'hw_jp_'; jahr2 = 'hw_jp_'; jahrui = 'hw_jp_ui_'; jahrspur = 'hw_jp_'; jahrfest = 'hw_jp_fest_' }
 $parts = Join-Path $root 'l10n\parts'
 $alle = @{}
 foreach ($lang in 'de', 'en') {
     $seen = @{}; $lines = @()
     foreach ($f in Get-ChildItem $parts -Filter "*_$lang.xml" | Sort-Object Name) {
         $modul = $f.BaseName.Substring(0, $f.BaseName.Length - 3)
-        if (-not $kuerzel.ContainsKey($modul)) { Fehler "unbekannte Text-Datei: l10n\parts\$($f.Name) (erlaubt: core, rl, pg, pgl, pgs, amt, amtf, bank, bankv, btr, brett)" }
+        if (-not $kuerzel.ContainsKey($modul)) { Fehler "unbekannte Text-Datei: l10n\parts\$($f.Name) (erlaubt: jahrdialog, jahrfenster, jahrkarte, jahrtat, jahrreq, jahrbew, jahrmarke, core, rl, pg, pgl, pgs, amt, amtf, bank, bankv, btr, brett, brettleute, jahr, jahr2, jahrui, jahrspur, jahrfest)" }
         try { $xml = [xml][IO.File]::ReadAllText($f.FullName, [Text.Encoding]::UTF8) } catch { Fehler "l10n\parts\$($f.Name) ist kein gueltiges XML: $($_.Exception.Message)" }
         $lines += "        <!-- $modul -->"
         foreach ($t in $xml.l10n.texts.text) {
@@ -119,6 +119,7 @@ $files = @('modDesc.xml', 'icon_hofwirtschaft.dds')
 $files += $luaFiles | Sort-Object FullName | ForEach-Object { $_.FullName.Substring($root.Length + 1) -replace '\\', '/' }
 $files += 'l10n/translation_de.xml', 'l10n/translation_en.xml'
 if (Test-Path (Join-Path $root 'gui')) { $files += Get-ChildItem (Join-Path $root 'gui') -File | Sort-Object Name | ForEach-Object { 'gui/' + $_.Name } }
+if (Test-Path (Join-Path $root 'modelle')) { $files += Get-ChildItem (Join-Path $root 'modelle') -File | Sort-Object Name | ForEach-Object { 'modelle/' + $_.Name } }
 if (Test-Path (Join-Path $root 'images')) { $files += Get-ChildItem (Join-Path $root 'images') -File | Sort-Object Name | ForEach-Object { 'images/' + $_.Name } }
 $fs = [IO.File]::Open($zipPath, [IO.FileMode]::CreateNew)
 $zip = New-Object IO.Compression.ZipArchive($fs, [IO.Compression.ZipArchiveMode]::Create)

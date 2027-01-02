@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <modDesc descVersion="114">
     <author>FS25_Hofwirtschaft contributors</author>
-    <version>1.9.0.0</version>
+    <version>1.12.0.0</version>
     <title>
         <en>Farm Economy Pack</en>
         <de>Hofwirtschaft</de>
@@ -13,6 +13,7 @@
 - Office and taxes: building grants, tax advance payments, tax advisor.
 - Policies and programmes: environment and machine rules with fines, funding schemes and loan machines.
 - Operations: wages, insurance against damage and real storms, leases, price index.
+- A project for the year: earn a big machine together.
 
 Requires the mods Red Tape and Bank Credit. Without them the parts that need them are paused and the menu says why.
 Open it in the in-game menu (page Office). Single player, multiplayer and dedicated server.]]></en>
@@ -22,6 +23,7 @@ Open it in the in-game menu (page Office). Single player, multiplayer and dedica
 - Amt und Steuern: Bau-Zuschüsse, Steuer-Vorauszahlungen, Steuerberater.
 - Richtlinien und Programme: Umwelt- und Maschinenregeln mit Bußgeld, Förderprogramme und Leihmaschinen.
 - Betrieb: Löhne, Versicherung gegen Schäden und echte Unwetter, Pacht, Preisniveau.
+- Vorhaben fürs Jahr: eine große Maschine gemeinsam erarbeiten.
 
 Braucht die Mods Red Tape und Bank Credit. Fehlt eine, ruht der Teil und das Menü sagt warum.
 Zu finden im Spielmenü auf der Seite Büro. Einzelspieler, Mehrspieler und Dedicated Server.]]></de>
@@ -58,6 +60,11 @@ Zu finden im Spielmenü auf der Seite Büro. Einzelspieler, Mehrspieler und Dedi
         <sourceFile filename="scripts/bank/HWBank.lua"/>
         <sourceFile filename="scripts/betrieb/HWBetrieb.lua"/>
         <sourceFile filename="scripts/brett/HWBrett.lua"/>
+        <sourceFile filename="scripts/jahr/HWJahr.lua"/>
+        <sourceFile filename="scripts/jahr/JPSpuren.lua"/>
+        <sourceFile filename="scripts/jahr/JPBesuch.lua"/>
+        <sourceFile filename="scripts/jahr/JPMarken.lua"/>
+        <sourceFile filename="scripts/jahr/JPRequisiten.lua"/>
         <!-- KERN: Probe-Modul (meldet sich nur in Testversionen 0.x.9y an), dann der Ablauf, immer zuletzt -->
         <sourceFile filename="scripts/core/HWProbeModul.lua"/>
         <sourceFile filename="scripts/core/HWMain.lua"/>

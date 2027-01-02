@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<GUIProfiles>
+    <!-- ERZEUGT von tools/make-gespraech-gui.py. Masse fuer 1920 x 1080, Vorsilbe jpg. -->
+    <Profile name="jpgFenster" extends="baseReference">
+        <size value="900px 470px" />
+        <anchors value="0.5 0.5 0 0" />
+        <pivot value="0.5 0" />
+    </Profile>
+    <Profile name="jpgUnten" extends="baseReference">
+        <anchors value="0 0 0 0" />
+        <pivot value="0 0" />
+    </Profile>
+    <Profile name="jpgFlaeche" extends="jpgUnten">
+        <size value="900px 300px" />
+        <color value="0.012 0.012 0.015 0.90" />
+        <cornerSize value="1" />
+    </Profile>
+    <Profile name="jpgTafel" extends="jpgUnten">
+        <size value="868px 54px" />
+        <color value="0.055 0.055 0.062 0.80" />
+        <cornerSize value="0.6" />
+    </Profile>
+    <Profile name="jpgHell" extends="jpgUnten">
+        <size value="868px 54px" />
+        <color value="0.17 0.17 0.19 0.95" />
+        <cornerSize value="0.6" />
+    </Profile>
+    <Profile name="jpgName" extends="jpgUnten">
+        <size value="844px 26px" />
+        <textMaxWidth value="844px" />
+        <textSize value="18px" />
+        <textBold value="true" />
+        <textColor value="0.66 0.82 0.28 1" />
+        <textAlignment value="left" />
+        <textVerticalAlignment value="middle" />
+        <textMaxNumLines value="1" />
+        <textLayoutMode value="resize" />
+        <textMinSize value="15px" />
+    </Profile>
+    <Profile name="jpgSatz" extends="jpgUnten">
+        <size value="844px 122px" />
+        <textMaxWidth value="844px" />
+        <textSize value="24px" />
+        <textBold value="false" />
+        <textColor value="0.93 0.93 0.94 1" />
+        <textAlignment value="left" />
+        <textVerticalAlignment value="top" />
+        <textMaxNumLines value="4" />
+    </Profile>
+    <Profile name="jpgSatzKurz" extends="jpgUnten">
+        <size value="844px 62px" />
+        <textMaxWidth value="844px" />
+        <textSize value="24px" />
+        <textBold value="false" />
+        <textColor value="0.93 0.93 0.94 1" />
+        <textAlignment value="left" />
+        <textVerticalAlignment value="top" />
+        <textMaxNumLines value="2" />
+    </Profile>
+    <Profile name="jpgLabel" extends="jpgUnten">
+        <size value="600px 54px" />
+        <textMaxWidth value="600px" />
+        <textSize value="21px" />
+        <textBold value="false" />
+        <textColor value="0.88 0.88 0.90 1" />
+        <textAlignment value="left" />
+        <textVerticalAlignment value="middle" />
+        <textMaxNumLines value="1" />
+        <textLayoutMode value="resize" />
+        <textMinSize value="15px" />
+    </Profile>
+    <Profile name="jpgLabelAus" extends="jpgUnten">
+        <size value="600px 54px" />
+        <textMaxWidth value="600px" />
+        <textSize value="21px" />
+        <textBold value="false" />
+        <textColor value="0.22 0.22 0.24 1" />
+        <textAlignment value="left" />
+        <textVerticalAlignment value="middle" />
+        <textMaxNumLines value="1" />
+        <textLayoutMode value="resize" />
+        <textMinSize value="15px" />
+    </Profile>
+    <Profile name="jpgLabelHoch" extends="jpgUnten">
+        <size value="600px 27px" />
+        <textMaxWidth value="600px" />
+        <textSize value="21px" />
+        <textBold value="false" />
+        <textColor value="0.22 0.22 0.24 1" />
+        <textAlignment value="left" />
+        <textVerticalAlignment value="middle" />
+        <textMaxNumLines value="1" />
+        <textLayoutMode value="resize" />
+        <textMinSize value="15px" />
+    </Profile>
+    <Profile name="jpgGrund" extends="jpgUnten">
+        <size value="600px 19px" />
+        <textMaxWidth value="600px" />
+        <textSize value="15px" />
+        <textBold value="false" />
+        <textColor value="0.33 0.30 0.26 1" />
+        <textAlignment value="left" />
+        <textVerticalAlignment value="middle" />
+        <textMaxNumLines value="1" />
+        <textLayoutMode value="resize" />
+        <textMinSize value="15px" />
+    </Profile>
+    <Profile name="jpgPreis" extends="jpgUnten">
+        <size value="200px 54px" />
+        <textMaxWidth value="200px" />
+        <textSize value="21px" />
+        <textBold value="false" />
+        <textColor value="0.88 0.88 0.90 1" />
+        <textAlignment value="right" />
+        <textVerticalAlignment value="middle" />
+        <textMaxNumLines value="1" />
+        <textLayoutMode value="resize" />
+        <textMinSize value="15px" />
+    </Profile>
+    <Profile name="jpgKnopf" extends="jpgUnten">
+        <imageColor value="0 0 0 0" />
+        <imageFocusedColor value="0 0 0 0" />
+        <imageHighlightedColor value="0 0 0 0" />
+        <imageSelectedColor value="0 0 0 0" />
+        <imagePressedColor value="0 0 0 0" />
+        <imageDisabledColor value="0 0 0 0" />
+        <size value="868px 54px" />
+    </Profile>
+</GUIProfiles>

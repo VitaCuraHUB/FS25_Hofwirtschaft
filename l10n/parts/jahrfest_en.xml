@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<l10n>
+    <!-- Texte ueberarbeitet am 02.01.2027; Laenge und Umbruch im Spiel UNGETESTET -->
+    <texts>
+        <text name="hw_jp_fest_msg_da" text="Your new machine is wearing a red bow. Whoever climbs in first gets to name it."/>
+        <text name="hw_jp_fest_msg_getauft" text="Named: %s. The bow can come off now."/>
+        <text name="hw_jp_fest_frage" text="The bow is still on. What should %s be called?"/>
+        <text name="hw_jp_fest_taufen" text="Name it"/>
+        <text name="hw_jp_fest_ein_1" text="There you are, %s."/>
+        <text name="hw_jp_fest_ein_2" text="%s has been waiting for you."/>
+        <text name="hw_jp_fest_ein_3" text="Off we go, %s."/>
+        <text name="hw_jp_fest_ein_4" text="%s acts as if nothing happened."/>
+        <text name="hw_jp_fest_maschinen_jahre" text="Our machines and years"/>
+        <text name="hw_jp_fest_karte_jahrbuch" text="You can read the yearbook under Farm, Today."/>
+        <text name="hw_jp_fest_und" text="and"/>
+        <text name="hw_jp_fest_msg_jahrbuch" text="Your yearbook has arrived. Take a quiet moment for it under Farm, Today."/>
+        <text name="hw_jp_fest_jb_zeile" text="Yearbook"/>
+        <text name="hw_jp_fest_jb_jahr" text="Year %s"/>
+        <text name="hw_jp_fest_jb_lesen" text="Read"/>
+        <text name="hw_jp_fest_jb_kopf" text="Your yearbook, year %s"/>
+        <text name="hw_jp_fest_jb_auftakt_1" text="A year has gone by. We did a quick count."/>
+        <text name="hw_jp_fest_jb_auftakt_2" text="Sit down for a moment, the coffee is still warm. This was your year."/>
+        <text name="hw_jp_fest_jb_auftakt_3" text="The old year is done. This is what stays of it."/>
+        <text name="hw_jp_fest_jb_schluss_1" text="Right, enough looking back. The work is already waiting."/>
+        <text name="hw_jp_fest_jb_schluss_2" text="All the best for the new year. Sadly the alarm clock stays where it is."/>
+        <text name="hw_jp_fest_jb_schluss_3" text="The new year starts now. First, go and find your boots."/>
+        <text name="hw_jp_fest_jb_still_1" text="Some things are in no book and were good all the same."/>
+        <text name="hw_jp_fest_jb_still_2" text="A quiet year still counts. The farm is still standing."/>
+        <text name="hw_jp_fest_jb_vorhaben" text="You finished %s. Quick to say, not a small thing to do."/>
+        <text name="hw_jp_fest_jb_vorhaben_taufe" text="You finished %s, and since then the new machine goes by %s."/>
+        <text name="hw_jp_fest_zitat" text="“%s”"/>
+        <text name="hw_jp_fest_jb_namenlos" text="The %s is still in the shed without a name. That is nearly rude."/>
+        <text name="hw_jp_fest_jb_mehrere" text="You finished %s. You were busy."/>
+        <text name="hw_jp_fest_jb_getauft" text="New names in the shed: %s."/>
+        <text name="hw_jp_fest_jb_zettel1" text="You cleared one note from the village board. Someone was very glad."/>
+        <text name="hw_jp_fest_jb_zettel" text="You cleared %s notes from the village board. The village kept count."/>
+        <text name="hw_jp_fest_jb_monat" text="%s was your best month, with %s coming in."/>
+        <text name="hw_jp_fest_jb_schaf1" text="One lamb was born. It had everyone wrapped around its hoof at once."/>
+        <text name="hw_jp_fest_jb_schaf" text="%s lambs were born. Some of them were even quiet."/>
+        <text name="hw_jp_fest_jb_ziege1" text="One kid was born and found the highest spot in the barn straight away."/>
+        <text name="hw_jp_fest_jb_ziege" text="%s kids were born. No fence has been safe since."/>
+        <text name="hw_jp_fest_jb_rind1" text="One calf was born and stared at everything for a very long time."/>
+        <text name="hw_jp_fest_jb_rind" text="%s calves were born. All have big eyes and big plans."/>
+        <text name="hw_jp_fest_jb_schwein1" text="One piglet was born. It thinks it is the main character."/>
+        <text name="hw_jp_fest_jb_schwein" text="%s piglets were born. The barn was rarely quiet."/>
+        <text name="hw_jp_fest_jb_huhn1" text="One chick hatched and now struts about importantly."/>
+        <text name="hw_jp_fest_jb_huhn" text="%s chicks hatched. Counting them was not easy."/>
+        <text name="hw_jp_fest_jb_pferd1" text="One foal was born. The legs are still a bit too long."/>
+        <text name="hw_jp_fest_jb_pferd" text="%s foals were born. The paddock got livelier."/>
+        <text name="hw_jp_fest_jb_tier1" text="There was one new arrival in the barn. Welcome."/>
+        <text name="hw_jp_fest_jb_tier" text="There were %s new arrivals in the barn. Welcome, everyone."/>
+        <text name="hw_jp_fest_jb_katze" text="%s lives with you and graciously accepts being fed."/>
+        <text name="hw_jp_fest_jb_katzen" text="%s now live on the farm. Who keeps whom is still open."/>
+        <text name="hw_jp_fest_jb_laeuft" text="%s is not finished yet. That is fine."/>
+    </texts>
+</l10n>

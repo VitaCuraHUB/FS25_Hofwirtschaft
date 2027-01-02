@@ -206,7 +206,7 @@ U.text = T
 
 function U.geld(v)
     local text = tostring(v)
-    pcall(function() text = g_i18n:formatMoney(v, 0, true, true) end)
+    pcall(function() text = g_i18n:formatMoney(v, 0, true, false) end)
     return text
 end
 
@@ -580,7 +580,7 @@ end
 -- ------------------------------------------------------------------ Module, die nicht laufen
 
 local MODUL_NAME = { rl = "hw_core_mod_rl", pg = "hw_core_mod_pg", amt = "hw_core_mod_amt", bank = "hw_core_mod_bank",
-    btr = "hw_core_mod_btr", brett = "hw_core_mod_brett", probe = "hw_core_mod_probe" }
+    btr = "hw_core_mod_btr", brett = "hw_core_mod_brett", jahr = "hw_core_mod_jahr", probe = "hw_core_mod_probe" }
 U.MODUL_NAME = MODUL_NAME
 local function modulName(id) return T(MODUL_NAME[id] or "hw_core_mod_probe") end
 

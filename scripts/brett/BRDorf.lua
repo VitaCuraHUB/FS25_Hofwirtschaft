@@ -155,6 +155,9 @@ local function allen(key, eintrag, ...)
     end
 end
 
+-- andere Module: Funktionen fn(projektId), gerufen, wenn ein Dorfprojekt fertig wird
+BR.dorfFertig = {}
+
 -- S: Zustandswechsel melden (auch nach Neustart: der zuletzt gemeldete Stand liegt im Spielstand)
 function BR.dorfTick()
     if not BR.laeuft() then return end
@@ -167,6 +170,10 @@ function BR.dorfTick()
                 if fertig then
                     d.id, d.phase = nil, nil
                     allen("hw_brett_dorf_msg_fertig", { dorf = pr.id, fertig = true }, name(pr.id))
+                    for _, fn in ipairs(BR.dorfFertig) do
+                        local ok, err = pcall(fn, pr.id)
+                        if not ok then HW.warnOnce("brett:dorfFertig", "Dorfprojekt fertig: " .. tostring(err)) end
+                    end
                 elseif phase > (d.phase or phase) then
                     d.phase = phase
                     allen("hw_brett_dorf_msg_phase", { dorf = pr.id, phase = phase, phasen = anzahl }, name(pr.id), phase,

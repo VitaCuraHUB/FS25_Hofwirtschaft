@@ -151,8 +151,21 @@ local function pruefe(n)
     for _, a in ipairs(anders) do
         local erlaubt = string.find(a, "^hofwirtschaft#modVersion") or string.find(a, "^hofwirtschaft.bank.hof#bon ")
             or string.find(a, "^hofwirtschaft.pg#daten ") or string.find(a, "#leerSeit ")
+            or string.find(a, "^hofwirtschaft.core.einfuehrung%.")     -- Liste nach Namen sortiert, unten als Ganzes
         if not erlaubt then T.ok(false, "Spielstand " .. n .. ": beim Speichern geaendert: " .. a) end
     end
+
+    -- Einfuehrungsmonate je Baustein: neue Bausteine verschieben die Plaetze, die Werte selbst bleiben
+    local function einfuehrung(t)
+        local out = {}
+        for key, v in pairs(t) do
+            local el = string.match(key, "^(hofwirtschaft%.core%.einfuehrung%.e.*)#k$")
+            if el ~= nil then out[v] = tonumber(t[el .. "#v"]) end
+        end
+        return out
+    end
+    local jetzt = einfuehrung(neu)
+    for id, m in pairs(einfuehrung(alt)) do T.eq(jetzt[id], m, "Spielstand " .. n .. ": Einfuehrungsmonat " .. id) end
 
     -- neu laden und zwei Monate spielen
     VFS[save] = neu

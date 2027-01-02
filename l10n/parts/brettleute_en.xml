@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<l10n>
+    <texts>
+        <text name="hw_brett_p_wer_werkstatt" text="Henning"/>
+        <text name="hw_brett_p_wer_zuchtwartin" text="Dr. Sommer"/>
+        <text name="hw_brett_p_wer_foerster" text="The forester"/>
+        <text name="hw_brett_p_wer_brandt" text="Mrs Brandt"/>
+        <text name="hw_brett_p_wer_feuerwehr" text="Commander Okafor"/>
+        <text name="hw_brett_p_wer_lehrerin" text="Ms Albers"/>
+        <text name="hw_brett_p_wer_gemeinde" text="Grandpa Hinrichs"/>
+        <text name="hw_brett_p_wer_lueders" text="Captain Lüders"/>
+        <text name="hw_brett_p_wer_zwillinge" text="The playground builder"/>
+        <text name="hw_brett_p_msg_neu" text="%s now pins their own notes to the village board. You are old friends by now."/>
+        <text name="hw_brett_p_werkstatt_F03" text="Full tank, tight bolts, into the shed. Anyone who enjoys pushing in spring can do it differently."/>
+        <text name="hw_brett_p_werkstatt_F04" text="I've heard your machines. Don't worry. So far they only sound offended."/>
+        <text name="hw_brett_p_werkstatt_Z24" text="Machines first, paint second. Feed the animals in between. They know nothing about paint."/>
+        <text name="hw_brett_p_werkstatt_BF3" text="Everything goes up on the lift. Today we don't search for faults, we find them. Sadly."/>
+        <text name="hw_brett_p_werkstatt_F01" text="I'm building a new shelf. The old one couldn't take the engine. Bring wood."/>
+        <text name="hw_brett_p_zuchtwartin_T04" text="I had a look in the barn. Nothing bad, just tired eyes. Give them food and a little time."/>
+        <text name="hw_brett_p_zuchtwartin_T07" text="The little ones are coming. Full troughs are the best medicine, and the only one taken gladly."/>
+        <text name="hw_brett_p_zuchtwartin_BT4" text="I counted. More animals than room to daydream. Please keep building that fence."/>
+        <text name="hw_brett_p_zuchtwartin_T03" text="A whole month without an empty trough. I will look. And yes, I really do look."/>
+        <text name="hw_brett_p_zuchtwartin_T12" text="The pasture is getting tight. A few more metres of fence and everyone cheers up."/>
+        <text name="hw_brett_p_foerster_F21" text="I have a spot for young trees in my head. It just isn't in the ground yet."/>
+        <text name="hw_brett_p_foerster_F21b" text="I visited your trees today. If they're all still standing, plant them a few siblings."/>
+        <text name="hw_brett_p_foerster_F21c" text="Autumn. For every tree we fell, a new one goes in the ground. Always has."/>
+        <text name="hw_brett_p_foerster_BF4" text="A whole slope is waiting. Plant plenty. Others will sit in its shade, and that's fine."/>
+        <text name="hw_brett_p_foerster_BZ4" text="Old trunks out, twice as many new ones in. A forest does its sums in decades."/>
+        <text name="hw_brett_p_brandt_Z01" text="Three items from your farm, please. I have brought a list and a ballpoint pen."/>
+        <text name="hw_brett_p_brandt_T06" text="Home-made goods sell well here. Better than the things we actually advertise."/>
+        <text name="hw_brett_p_brandt_Z03" text="The shelf needs something new. Surprise me. I love surprises, by appointment."/>
+        <text name="hw_brett_p_brandt_BZ1" text="Big order for the village fête. Two drop-off points. Please don't mix them up; I've tried it."/>
+        <text name="hw_brett_p_feuerwehr_Z12" text="Midsummer fire. Wood to the named spot. We do the burning. That part we're good at."/>
+        <text name="hw_brett_p_feuerwehr_F01" text="We're building a training house. Later we set it alight. First it has to stand. Wood, please."/>
+        <text name="hw_brett_p_feuerwehr_BF1" text="Extension at the station. Lots of wood. The sooner, the less rain gets in."/>
+        <text name="hw_brett_p_feuerwehr_BZ3" text="Village party. We handle safety, you bring wood and something from the barn. Done."/>
+        <text name="hw_brett_p_lehrerin_Z20" text="We're holding a school party. Wood to sit on and something from the barn, and Jonas behaves."/>
+        <text name="hw_brett_p_lehrerin_Z21" text="My class is rebuilding the nativity. Wood and wool, please. We have donkeys enough in school."/>
+        <text name="hw_brett_p_lehrerin_Z26" text="The class wants to be knights. We need wood, something soft, and nerves of steel."/>
+        <text name="hw_brett_p_lehrerin_Z03" text="We're learning where things come from. Make something new and the class can watch."/>
+        <text name="hw_brett_p_lehrerin_BF4" text="Every child gets a tree. So lots of trees, please. I'll do the name tags."/>
+        <text name="hw_brett_p_gemeinde_Z11" text="In my day eight men carried the maypole, and five of them only watched. Just bring it over."/>
+        <text name="hw_brett_p_gemeinde_Z11b" text="The first Christmas tree I remember stood crooked. Fetch us one. Crooked is allowed."/>
+        <text name="hw_brett_p_gemeinde_Z20" text="We used to sit on straw bales at parties. My backside votes for wood. And something from the barn."/>
+        <text name="hw_brett_p_gemeinde_Z26" text="Nineteen hundred and... never mind. The float broke at the town hall. Bring wood and something soft."/>
+        <text name="hw_brett_p_gemeinde_BZ1" text="The fête hasn't been this big since the year the goat got loose. Four things, two places."/>
+        <text name="hw_brett_p_gemeinde_BZ3" text="I'll tell a story by the fire. Wood and something from the barn will keep them all awake."/>
+        <text name="hw_brett_p_nachbar_F05" text="Now that I have time, I see everything that's crumbling. Any sturdy wood for my roof?"/>
+        <text name="hw_brett_p_nachbar_F10" text="I knew every stone on this soil by first name. Get them off before you sow."/>
+        <text name="hw_brett_p_nachbar_F11" text="Take the roller. I'll stand at the edge and nod. I've become very good at nodding."/>
+        <text name="hw_brett_p_nachbar_F14" text="Stubble wants breaking up. I forgot for years and regretted it every single time."/>
+        <text name="hw_brett_p_nachbar_F22" text="My back says no, my stove says yes. Would you fetch the wood for me?"/>
+        <text name="hw_brett_p_nachbar_T10" text="The grass is tall. I can smell it from the kitchen window. Get it down while the sun agrees."/>
+        <text name="hw_brett_p_nachbar_T13" text="Count your feed. I once got it wrong and spent February asking very politely."/>
+        <text name="hw_brett_p_nachbar_Z22" text="Wood first, then the barn, then the stove. I swapped the order once. Never again."/>
+        <text name="hw_brett_p_nachbar_Z23" text="One mows, one feeds. Whoever skips out gets to bring me coffee."/>
+        <text name="hw_brett_p_lueders_F01" text="The dredger is short one plank. It's missing exactly where you step. Got any wood?"/>
+        <text name="hw_brett_p_lueders_BF1" text="I'm rebuilding the jetty. The old one belongs to the river now. Wood, lots of wood."/>
+        <text name="hw_brett_p_lueders_Z02" text="The crew is hungry. Two men, but they eat like twelve. From the field and the farm."/>
+        <text name="hw_brett_p_lueders_BT3" text="The river's behaving, so we're celebrating. Bring plenty from your barn aboard."/>
+        <text name="hw_brett_p_lueders_BZ2" text="A meal for the whole crew and anyone waving from the bank. So: everybody."/>
+        <text name="hw_brett_p_zwillinge_F01" text="Now the twins want a cannon on the ship. A wooden one. I insisted on that."/>
+        <text name="hw_brett_p_zwillinge_BF1" text="The ship is finished. Now the twins want a harbour. Bring lots of wood."/>
+        <text name="hw_brett_p_zwillinge_Z20" text="A party at the play ship. The twins want benches, I want something from your barn."/>
+        <text name="hw_brett_p_zwillinge_Z21" text="The twins are shepherds this year. For the nativity they need wood and wool."/>
+        <text name="hw_brett_p_zwillinge_Z26" text="The twins are pirates. Both captain. Bring wood, and something soft to make peace."/>
+    </texts>
+</l10n>

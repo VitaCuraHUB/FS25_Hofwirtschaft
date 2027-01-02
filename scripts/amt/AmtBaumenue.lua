@@ -11,7 +11,7 @@ local G = A.grants
 
 local function geldText(v)
     local text = nil
-    pcall(function() text = g_i18n:formatMoney(v, 0, true, true) end)
+    pcall(function() text = g_i18n:formatMoney(v, 0, true, false) end)
     return text or A.money(v)
 end
 

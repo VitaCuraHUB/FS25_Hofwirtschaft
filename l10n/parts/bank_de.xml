@@ -518,6 +518,12 @@
         <text name="hw_bank_gr_z_tempo" text="Bei eurem Tempo am Stichtag"/>
         <text name="hw_bank_gr_etwa" text="etwa %s"/>
         <text name="hw_bank_gr_z_heute" text="Wäre heute Stichtag"/>
+        <text name="hw_bank_gr_z_jetzt" text="Heute habt ihr"/>
+        <text name="hw_bank_gr_z_zujung" text="Dazu noch zu jung"/>
+        <text name="hw_bank_gr_z_dreimonate" text="Gewertet wird der kleinste Stand aus heute und den letzten %d gespielten Monatsenden. Kurz vorher Gekauftes zählt noch nicht."/>
+        <text name="hw_bank_gr_z_fensterstand" text="Die 12 Monate, die zählen"/>
+        <text name="hw_bank_gr_fenstermonat" text="ihr seid in Monat %d von 12"/>
+        <text name="hw_bank_gr_z_laufend" text="Dieser Monat bisher"/>
         <text name="hw_bank_gr_strafe_heute" text="%s Strafe nach heutigem Stand (nie weniger als %s)"/>
         <text name="hw_bank_gr_strafe_genau" text="%s Strafe"/>
         <text name="hw_bank_gr_ende_befreit" text="Insolvenz abgeschlossen, schuldenfrei."/>
@@ -760,7 +766,7 @@
         <text name="hw_bank_weg_laufend_ja" text="ja"/>
         <text name="hw_bank_weg_laufend_nein" text="zuletzt zu wenig"/>
         <text name="hw_bank_weg_laufend_hilfe" text="Die Bank stuft erst höher ein, wenn in den letzten gespielten Monaten Geld aus dem Betrieb kam. Wintermonate und Monate ohne euch zählen nicht dagegen."/>
-        <text name="hw_bank_row_top_fehlt" text="Für „ausgezeichnet“ will die Bank sehen, dass ihr eine Finanzierung ganz abbezahlt habt (mit mindestens %d Raten)."/>
+        <text name="hw_bank_row_top_fehlt" text="Für „ausgezeichnet“ will die Bank sehen, dass ihr eine Finanzierung ganz abbezahlt habt. Vorzeitig abbezahlen zählt genauso, sobald %d Raten gelaufen sind."/>
         <text name="hw_bank_wunsch_stand_anfang" text="am Anfang"/>
         <text name="hw_bank_wunsch_stand_weg" text="auf dem Weg"/>
         <text name="hw_bank_wunsch_stand_halb" text="auf halbem Weg"/>

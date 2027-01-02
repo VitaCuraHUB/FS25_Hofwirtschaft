@@ -485,8 +485,7 @@ local function heuteStartpaket(farmId, st, rows)
             rest = math.min(rest or r, r)
             if e.s == "nachfrist" then rueck = true end
             for _, k in ipairs(e.k) do
-                local ist, soll = D.kritStand(farmId, st, d, e, k)
-                local wort = D.wortSeite(d, e, k, ist, soll)
+                local ist, soll, wort = D.anzeigeStand(farmId, st, d, e, k)      -- dieselbe Rechnung wie die Seite
                 if wort == "hw_bank_gr_w_knapp" or wort == "hw_bank_gr_w_gefahr" then rueck = true end
                 -- jedes offene Ziel mit seinen Zahlen: die Zeile sagt, was fehlt
                 blatt[#blatt + 1] = { "hw_bank_gr_k_" .. D.kritName(k), { key = "hw_bank_gr_von", D.zahl(k, ist), D.zahl(k, soll), wort } }

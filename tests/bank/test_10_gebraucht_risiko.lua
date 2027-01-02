@@ -86,7 +86,7 @@ setup()
 c = Stub.newConnection(1, false)
 T.ok(aktion(1, "fz_antrag", { xml = "$moddir$FS25_Geraet/geraet.xml", anzahlung = 30, monate = 24 }, c), "F3: Mod-Fahrzeug in der Netz-Schreibweise: gefunden")
 T.eq(st.fz[1].xml, MOD, "gespeichert wird der Pfad des Servers")
-T.ok(aktion(1, "fz_antrag", { xml = "C:/Users/Alex/Documents/My Games/FarmingSimulator2025/mods/FS25_Geraet/geraet.xml", anzahlung = 50, monate = 24 }, c),
+T.ok(aktion(1, "fz_antrag", { xml = "C:/Users/x/Documents/My Games/FarmingSimulator2025/mods/FS25_Geraet/geraet.xml", anzahlung = 50, monate = 24 }, c),
     "F3: Mod-Fahrzeug mit dem Ordner des Spieler-PCs: ueber Mod-Ordner und Datei gefunden")
 T.eq(HW.vehicles.netFilename("C:/x/mods/FS25_Geraet/geraet.xml"), "$moddir$FS25_Geraet/geraet.xml", "der Spieler-PC schickt die Netz-Schreibweise")
 T.ok(not aktion(1, "fz_antrag", { xml = "$moddir$FS25_Fehlt/x.xml", anzahlung = 30, monate = 24 }, c), "F3: Fahrzeug, das der Server nicht hat: abgelehnt")

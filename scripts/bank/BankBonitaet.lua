@@ -25,6 +25,7 @@ Q.P = {
     topBraucht = 1,                         -- "ausgezeichnet" braucht so viele sauber beendete Finanzierungen
     seriePlus = 0.5, serieMax = 10,
     tilgMinRaten = 12, tilgJe = 8000, tilgVoll = 24, tilgMax = 8, tilgSummeMax = 16,
+    tilgFrueh = 3,          -- vorzeitig abbezahlt zaehlt wie durchgelaufen, sobald so viele Raten gezahlt sind
     gefangenPlus = 6,
     alterPlus = 0.25, alterMax = 6,
     umsatzBasis = 60000, umsatzMin = 72000, umsatzHub = 20, umsatzPlus = 6, umsatzMinus = 26,
@@ -270,6 +271,15 @@ local function tausender(x) return math.floor(math.max(0, x) / 1000) * 1000 end
 
 -- ------------------------------------------------------------------ Punkte und Note
 
+-- So viele Raten zaehlt ein sauber beendeter Vertrag { raten = gezahlt, monate = vereinbart }. Wer vorzeitig abbezahlt, steht
+-- nicht schlechter da als jemand, der alle Raten laufen laesst. Nur sofort wieder abloesen (unter p.tilgFrueh Raten) bringt
+-- weiter nichts. Alte Eintraege kennen ihre Laufzeit nicht: dann gilt die kuerzeste, die es gibt (tilgMinRaten).
+function Q.tilgRaten(e, p)
+    local raten = e.raten or 0
+    if raten < p.tilgFrueh then return raten end
+    return math.max(raten, e.monate or p.tilgMinRaten)
+end
+
 -- akte = {
 --   alter            aktive Monate als Kunde
 --   alterPunkte      davon die, die Punkte bringen (nil = alle): ein Hof ohne jede Einnahme waechst nicht weiter
@@ -311,8 +321,9 @@ function Q.punkte(akte, p)
     -- 3 sauber beendete Finanzierungen
     local t = akte.gutschrift or 0
     for _, b in ipairs(akte.beendet or {}) do
-        if (b.raten or 0) >= p.tilgMinRaten then
-            t = t + clamp((b.betrag or 0) / p.tilgJe * math.min(1, b.raten / p.tilgVoll), 0, p.tilgMax)      -- keine Untergrenze (Durchsicht M8)
+        local raten = Q.tilgRaten(b, p)
+        if raten >= p.tilgMinRaten then
+            t = t + clamp((b.betrag or 0) / p.tilgJe * math.min(1, raten / p.tilgVoll), 0, p.tilgMax)        -- keine Untergrenze (Durchsicht M8)
         end
     end
     f.beendet = math.min(p.tilgSummeMax, t)

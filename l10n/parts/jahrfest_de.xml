@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<l10n>
+    <!-- Texte ueberarbeitet am 02.01.2027; Laenge und Umbruch im Spiel UNGETESTET -->
+    <texts>
+        <text name="hw_jp_fest_msg_da" text="Eure neue Maschine trägt eine rote Schleife. Wer zuerst einsteigt, darf sie taufen."/>
+        <text name="hw_jp_fest_msg_getauft" text="Getauft: %s. Die Schleife darf jetzt ab."/>
+        <text name="hw_jp_fest_frage" text="Die Schleife ist noch dran. Wie soll %s heißen?"/>
+        <text name="hw_jp_fest_taufen" text="Taufen"/>
+        <text name="hw_jp_fest_ein_1" text="Da ist ja %s."/>
+        <text name="hw_jp_fest_ein_2" text="%s hat schon auf euch gewartet."/>
+        <text name="hw_jp_fest_ein_3" text="Auf geht's, %s."/>
+        <text name="hw_jp_fest_ein_4" text="%s tut, als wäre nichts gewesen."/>
+        <text name="hw_jp_fest_maschinen_jahre" text="Unsere Maschinen und Jahre"/>
+        <text name="hw_jp_fest_karte_jahrbuch" text="Das Jahrbuch lest ihr unter Hof, Heute."/>
+        <text name="hw_jp_fest_und" text="und"/>
+        <text name="hw_jp_fest_msg_jahrbuch" text="Euer Jahrbuch ist da. Lest es in Ruhe nach: Hof, Heute."/>
+        <text name="hw_jp_fest_jb_zeile" text="Jahrbuch"/>
+        <text name="hw_jp_fest_jb_jahr" text="Jahr %s"/>
+        <text name="hw_jp_fest_jb_lesen" text="Lesen"/>
+        <text name="hw_jp_fest_jb_kopf" text="Euer Jahrbuch, Jahr %s"/>
+        <text name="hw_jp_fest_jb_auftakt_1" text="Ein Jahr ist um. Wir haben kurz nachgezählt."/>
+        <text name="hw_jp_fest_jb_auftakt_2" text="Setzt euch kurz hin, der Kaffee ist noch warm. So war euer Jahr."/>
+        <text name="hw_jp_fest_jb_auftakt_3" text="Das alte Jahr ist durch. Das hier bleibt davon."/>
+        <text name="hw_jp_fest_jb_schluss_1" text="So, genug zurückgeschaut. Die Arbeit wartet schon."/>
+        <text name="hw_jp_fest_jb_schluss_2" text="Alles Gute fürs neue Jahr. Der Wecker bleibt leider, wo er ist."/>
+        <text name="hw_jp_fest_jb_schluss_3" text="Das neue Jahr fängt an. Sucht erst mal eure Stiefel."/>
+        <text name="hw_jp_fest_jb_still_1" text="Manches steht in keinem Buch und war trotzdem gut."/>
+        <text name="hw_jp_fest_jb_still_2" text="Ein ruhiges Jahr ist auch eins. Der Hof steht noch."/>
+        <text name="hw_jp_fest_jb_vorhaben" text="Ihr habt %s zu Ende gebracht. Das sagt sich schnell und war nicht wenig."/>
+        <text name="hw_jp_fest_jb_vorhaben_taufe" text="Ihr habt %s geschafft, und die neue Maschine heißt seitdem %s."/>
+        <text name="hw_jp_fest_zitat" text="„%s“"/>
+        <text name="hw_jp_fest_jb_namenlos" text="%s steht noch ohne Namen im Schuppen. Das ist fast unhöflich."/>
+        <text name="hw_jp_fest_jb_mehrere" text="Fertig geworden sind: %s. Ihr wart fleißig."/>
+        <text name="hw_jp_fest_jb_getauft" text="Neu mit Namen im Schuppen: %s."/>
+        <text name="hw_jp_fest_jb_zettel1" text="Einen Zettel vom Dorfbrett habt ihr abgearbeitet. Jemand war sehr froh."/>
+        <text name="hw_jp_fest_jb_zettel" text="%s Zettel vom Dorfbrett habt ihr abgearbeitet. Das Dorf hat mitgezählt."/>
+        <text name="hw_jp_fest_jb_monat" text="Am besten lief es im %s: %s kamen herein."/>
+        <text name="hw_jp_fest_jb_schaf1" text="Ein Lamm kam zur Welt. Es hat sofort alle um den Finger gewickelt."/>
+        <text name="hw_jp_fest_jb_schaf" text="%s Lämmer kamen zur Welt. Einige davon waren auch leise."/>
+        <text name="hw_jp_fest_jb_ziege1" text="Ein Zicklein kam zur Welt und fand sofort den höchsten Punkt im Stall."/>
+        <text name="hw_jp_fest_jb_ziege" text="%s Zicklein kamen zur Welt. Kein Zaun ist seitdem sicher."/>
+        <text name="hw_jp_fest_jb_rind1" text="Ein Kalb kam zur Welt und schaute erst mal sehr lange."/>
+        <text name="hw_jp_fest_jb_rind" text="%s Kälber kamen zur Welt. Alle haben große Augen und große Pläne."/>
+        <text name="hw_jp_fest_jb_schwein1" text="Ein Ferkel kam zur Welt. Es hält sich für die Hauptperson."/>
+        <text name="hw_jp_fest_jb_schwein" text="%s Ferkel kamen zur Welt. Im Stall war selten Ruhe."/>
+        <text name="hw_jp_fest_jb_huhn1" text="Ein Küken ist geschlüpft und läuft jetzt wichtig herum."/>
+        <text name="hw_jp_fest_jb_huhn" text="%s Küken sind geschlüpft. Zählen war nicht einfach."/>
+        <text name="hw_jp_fest_jb_pferd1" text="Ein Fohlen kam zur Welt. Die Beine sind noch etwas zu lang."/>
+        <text name="hw_jp_fest_jb_pferd" text="%s Fohlen kamen zur Welt. Die Koppel ist jetzt lebhafter."/>
+        <text name="hw_jp_fest_jb_tier1" text="Im Stall gab es einmal Nachwuchs. Willkommen."/>
+        <text name="hw_jp_fest_jb_tier" text="Im Stall gab es %s mal Nachwuchs. Willkommen allerseits."/>
+        <text name="hw_jp_fest_jb_katze" text="%s wohnt bei euch und lässt sich das Füttern gefallen."/>
+        <text name="hw_jp_fest_jb_katzen" text="Auf dem Hof wohnen jetzt %s. Wer hier wen hält, ist offen."/>
+        <text name="hw_jp_fest_jb_laeuft" text="%s ist noch nicht fertig. Das darf so."/>
+    </texts>
+</l10n>

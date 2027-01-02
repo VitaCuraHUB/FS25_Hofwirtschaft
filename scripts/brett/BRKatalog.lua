@@ -797,6 +797,13 @@ BR.KATALOG = {
       end },
 }
 
+-- die Bausteine der Voraussetzungen, auch fuer Zettel anderer Module (Teile wie im Katalog)
+BR.bau = { liefer = lieferTeil, einLiefern = einLiefern, korb = korb, platz = platz, ortTeil = ortTeil,
+    fuhreNachWert = fuhreNachWert, feldArbeit = feldArbeit, felderHa = felderHa, futterTeil = futterTeil,
+    tierStaelle = tierStaelle, eigeneWaren = eigeneWaren, vorraetig = vorraetig, werkstubenWare = werkstubenWare,
+    hergestellteWare = hergestellteWare, fahrzeuge = fahrzeuge, baeume = baeume, hat = hat, erzeugt = erzeugt,
+    runde = runde, trogZiel = trogZiel, menge = menge }
+
 BR.byKid = {}
 for _, k in ipairs(BR.KATALOG) do BR.byKid[k.kid] = k end
 

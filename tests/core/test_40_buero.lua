@@ -94,7 +94,7 @@ T.eq(#Stub.shown, 1, "die fremde kommt wie bisher selbst, die eigene holt der Wi
 -- ------------------------------------------------------------------ Woerterliste 2.4
 local function texte(lang)
     local out = {}
-    for _, teil in ipairs({ "amt", "amtf", "bank", "bankv", "brett", "btr", "core", "pg", "pgl", "pgs", "rl" }) do
+    for _, teil in ipairs({ "amt", "amtf", "bank", "bankv", "brett", "btr", "core", "jahr", "jahrui", "pg", "pgl", "pgs", "rl" }) do
         local f = io.open(MOD_ROOT .. "l10n/parts/" .. teil .. "_" .. lang .. ".xml", "rb")
         if f ~= nil then
             for name, text in string.gmatch(f:read("*a"), '<text name="([^"]+)" text="([^"]*)"') do out[name] = text end

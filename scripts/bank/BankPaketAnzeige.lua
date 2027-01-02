@@ -297,6 +297,40 @@ function D.wortSeite(d, e, k, ist, soll)
     return wort
 end
 
+-- Laeuft beim Einnahmenziel schon das Jahr, das am Stichtag zaehlt? Liefert die davon abgeschlossenen Monate (0 bis 12),
+-- sonst nil. Nur Anzeige.
+function D.fensterMonate(d, e, k)
+    if k.id ~= "einnahmen" or e.id ~= "stichtag" or e.s ~= "offen" then return nil end
+    local nach = e.nach or 0
+    if nach <= 12 or d.aktiv < nach - 12 then return nil end
+    -- zu selten gespielt: vor der Hoechstdauer nicht mehr zu erreichen. Dann wird nach Stand abgerechnet, also ueber die
+    -- letzten 12 gespielten Monate wie ueberall sonst (D.monat).
+    if nach * B.GRUENDER_REGELN.hoechstFaktor - (HW.month() - (d.start or HW.month())) < nach - d.aktiv then return nil end
+    return math.min(12, d.aktiv - (nach - 12))
+end
+
+-- Wort fuer dieses Jahr: Stand aus n Monaten, hochgerechnet auf 12
+function D.wortFenster(n, stand, soll)
+    if stand >= soll then return "hw_bank_gr_w_geschafft" end
+    if n < 3 then return "hw_bank_gr_w_frueh" end
+    local x = stand / n * 12 / math.max(1, soll)
+    if x >= 1 then return "hw_bank_gr_w_kurs" end
+    if x >= 0.8 then return "hw_bank_gr_w_knapp" end
+    return "hw_bank_gr_w_gefahr"
+end
+
+-- Stand, Ziel und Wort eines Versprechens, wie "Heute" und die Seite es zeigen (gewertet wird weiter mit D.kritStand).
+-- Vierter Wert: abgeschlossene Monate des Wertungsjahrs, nil ausserhalb davon.
+function D.anzeigeStand(farmId, st, d, e, k)
+    local n = D.fensterMonate(d, e, k)
+    if n ~= nil then
+        local stand, soll = D.einnahmenLetzte(d, k.quelle, n), D.soll(d, k)
+        return stand, soll, D.wortFenster(n, stand, soll), n
+    end
+    local ist, soll = D.kritStand(farmId, st, d, e, k)
+    return ist, soll, D.wortSeite(d, e, k, ist, soll)
+end
+
 local function etappeZeilen(zeilen, farmId, st, d, e)
     local rest = math.max(0, D.frist(e) - d.aktiv)
     local kopf = e.s == "nachfrist" and "hw_bank_gr_z_nachfrist"
@@ -305,23 +339,45 @@ local function etappeZeilen(zeilen, farmId, st, d, e)
         kopf = #e.k == 2 and "hw_bank_gr_z_noch_beide" or "hw_bank_gr_z_noch_alle"
     end
     zeilen[#zeilen + 1] = { text = { key = kopf, rest }, kopf = true }
-    local alle = true
+    local alle, besitz, fenster = true, false, false
     for _, k in ipairs(e.k) do
-        local ist, soll, ok = D.kritStand(farmId, st, d, e, k)
+        local ist, _, ok = D.kritStand(farmId, st, d, e, k)
         alle = alle and ok
+        local zeigIst, soll, wort, n = D.anzeigeStand(farmId, st, d, e, k)
         local text = "hw_bank_gr_k_" .. D.kritName(k)
         if e.s == "nachfrist" and k.rest ~= nil then text = { key = "hw_bank_gr_k_neu", "hw_bank_gr_k_" .. D.kritName(k) } end
-        zeilen[#zeilen + 1] = { text = text, w = { key = "hw_bank_gr_von", zahl(k, ist), zahl(k, soll), D.wortSeite(d, e, k, ist, soll) } }
+        zeilen[#zeilen + 1] = { text = text, w = { key = "hw_bank_gr_von", zahl(k, zeigIst), zahl(k, soll), wort } }
+        -- Besitz: oben steht der gewertete Stand, darunter was der Hof heute wirklich hat
+        if D.KRITERIEN[k.id] ~= nil and D.KRITERIEN[k.id].besitz then
+            besitz = true
+            local heute = D.kritStand(farmId, st, d, e, k, true)
+            zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_jetzt", w = zahl(k, heute) }
+            local jung = D.zuJung(farmId, k)
+            if jung > 0 then zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_zujung", w = jung } end
+        end
         zeilen[#zeilen + 1] = D.zaehlRegel(k)
         if e.id == "stichtag" and e.s ~= "nachfrist" then zeilen[#zeilen + 1] = D.fensterZeile(k, e.nach) end
-        if k.id == "einnahmen" and e.s ~= "nachfrist" and d.aktiv < 12 then
-            zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_bisher", w = { key = "hw_bank_gr_bisher", zahl(k, ist), d.aktiv } }
+        if n ~= nil then
+            fenster = true
+            zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_fensterstand", w = { key = "hw_bank_gr_fenstermonat", math.min(12, n + 1) } }
+            if n >= 3 then
+                zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_tempo", w = { key = "hw_bank_gr_etwa", zahl(k, round(zeigIst / n * 12)) } }
+            end
+            zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_laufend", w = zahl(k, D.einnahmenLaufend(d, k.quelle)) }
+        else
+            if k.id == "einnahmen" and e.s ~= "nachfrist" and d.aktiv < 12 then
+                zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_bisher", w = { key = "hw_bank_gr_bisher", zahl(k, ist), d.aktiv } }
+            end
+            -- aus ein, zwei Monaten sagt die Hochrechnung noch nichts
+            local hoch = d.aktiv >= 3 and hochrechnung(d, e, k, ist) or nil
+            if hoch ~= nil then zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_tempo", w = { key = "hw_bank_gr_etwa", zahl(k, hoch) } } end
         end
-        -- aus ein, zwei Monaten sagt die Hochrechnung noch nichts
-        local hoch = d.aktiv >= 3 and hochrechnung(d, e, k, ist) or nil
-        if hoch ~= nil then zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_tempo", w = { key = "hw_bank_gr_etwa", zahl(k, hoch) } } end
     end
-    if e.id == "stichtag" and e.s ~= "nachfrist" and d.aktiv >= math.floor(e.nach / 2) then
+    if besitz then
+        zeilen[#zeilen + 1] = { text = { key = "hw_bank_gr_z_dreimonate", B.GRUENDER_REGELN.messMonate } }
+    end
+    -- laeuft das Wertungsjahr, widerspraeche "heute Stichtag" (mit Monaten aus dem Aufbaujahr) dem Stand darueber
+    if not fenster and e.id == "stichtag" and e.s ~= "nachfrist" and d.aktiv >= math.floor(e.nach / 2) then
         zeilen[#zeilen + 1] = { text = "hw_bank_gr_z_heute", w = alle and "hw_bank_gr_w_geschafft" or "hw_bank_gr_w_nicht" }
     end
     if e.id == "stichtag" then

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!-- Year programme: lending a hand and the parts crate -->
+<l10n>
+    <texts>
+        <text name="hw_jr_griff" text="Lend a hand"/>
+        <text name="hw_jr_kiste" text="Take the crate"/>
+        <text name="hw_jr_ok_plane" text="Tarp is off. Enough dust for three."/>
+        <text name="hw_jr_ok_haube" text="Hood is open. Nobody lives in there any more."/>
+        <text name="hw_jr_ok_wanne" text="Pan is in place. The oil may come."/>
+        <text name="hw_jr_ok_rad" text="Wheel is on. Almost by itself."/>
+        <text name="hw_jr_ok_band" text="Tape is off. The edge is clean."/>
+        <text name="hw_jr_ok_allg" text="You lent a hand."/>
+        <text name="hw_jr_ok_fund" text="Crate loaded. Henning will be pleased and will not show it."/>
+    </texts>
+</l10n>

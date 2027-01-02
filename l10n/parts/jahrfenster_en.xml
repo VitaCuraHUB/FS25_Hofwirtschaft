@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<l10n>
+    <texts>
+        <text name="hw_jf_art_feld" text="For the fields"/>
+        <text name="hw_jf_art_stall" text="For the animals"/>
+        <text name="hw_jf_art_beide" text="For both"/>
+        <text name="hw_jf_art_gemeinsam" text="Together"/>
+        <text name="hw_jf_zu" text="Close"/>
+        <text name="hw_jf_sub_person" text="%s will get one of these running again. Take your pick."/>
+        <text name="hw_jf_sub_eine" text="%s will get this one running again."/>
+        <text name="hw_jf_sub_frei" text="Which one will it be? Take your pick."/>
+        <text name="hw_jf_sub_eine_frei" text="This one can be yours."/>
+        <text name="hw_jf_neupreis" text="Price new"/>
+        <text name="hw_jf_euer_preis" text="Your price"/>
+        <text name="hw_jf_leistung" text="Power"/>
+        <text name="hw_jf_braucht" text="Needs"/>
+        <text name="hw_jf_ps" text="%s hp"/>
+        <text name="hw_jf_ab_ps" text="%s hp or more"/>
+        <text name="hw_jf_alter" text="Age"/>
+        <text name="hw_jf_stunden" text="Hours"/>
+        <text name="hw_jf_neu" text="new"/>
+        <text name="hw_jf_monat" text="1 month"/>
+        <text name="hw_jf_monate" text="%s months"/>
+        <text name="hw_jf_jahre" text="%s years"/>
+        <text name="hw_jf_alter_std" text="%s, %s h"/>
+        <text name="hw_jf_nehmen" text="Take this one"/>
+        <text name="hw_jf_sicher" text="Yes, this one"/>
+        <text name="hw_jf_noch_einmal" text="Press again and it is settled: %s."/>
+        <text name="hw_jf_recht_wahl" text="Only someone allowed to spend the farm's money can choose."/>
+        <text name="hw_jf_recht" text="Only someone allowed to spend the farm's money can pay."/>
+        <text name="hw_jf_geld" text="The account can't cover that yet."/>
+        <text name="hw_jf_fuss" text="Your share: %s in %s bills. If you sell it within the first 2 years, you get back your share at most."/>
+        <text name="hw_jf_fuss_eine" text="Your share: %s in %s bill. If you sell it within the first 2 years, you get back your share at most."/>
+        <text name="hw_jf_fuss_kauf" text="You pay when you collect it. If you sell it within the first 2 years, you get back your price at most."/>
+        <text name="hw_jf_fuss_fest" text="This one costs you no money."/>
+        <text name="hw_jf_etappe" text="Stage %s of %s · %s"/>
+        <text name="hw_jf_geschafft_n" text="Stage %s of %s done"/>
+        <text name="hw_jf_kopf_fertig" text="Ready"/>
+        <text name="hw_jf_schleife" text="Collect"/>
+        <text name="hw_jf_zitat" text="“%s”"/>
+        <text name="hw_jf_fertig_teil" text="done"/>
+        <text name="hw_jf_offen" text="open"/>
+        <text name="hw_jf_anzahl" text="%s of %s tasks done"/>
+        <text name="hw_jf_nur_rechnung" text="Only the bill is left."/>
+        <text name="hw_jf_suche" text="Pick something up: %s"/>
+        <text name="hw_jf_suche_zwei" text="Pick something up: %s or %s"/>
+        <text name="hw_jf_warten" text="Next step in %s. Working on it now: %s."/>
+        <text name="hw_jf_abholbereit" text="It is ready. When you collect it, it goes to the vehicle dealer."/>
+        <text name="hw_jf_rechnung_offen" text="Bill: %s, still open"/>
+        <text name="hw_jf_rechnung_ok" text="Bill: %s, paid"/>
+        <text name="hw_jf_bezahlen" text="Pay %s"/>
+        <text name="hw_jf_abholen" text="Collect"/>
+        <text name="hw_jf_karte" text="Show on map"/>
+        <text name="hw_jf_mehr" text="More …"/>
+        <text name="hw_jf_weniger" text="Less"/>
+        <text name="hw_jf_rest" text="You do the rest"/>
+        <text name="hw_jf_rest_rechnung" text="pay the bill first"/>
+        <text name="hw_jf_rest_teil" text="once one part is done"/>
+        <text name="hw_jf_regeln_knopf" text="Read the rules"/>
+        <text name="hw_jf_regeln" text="Pay the bill and finish the task to move on. There is no deadline, nothing expires."/>
+        <text name="hw_jf_regeln_rest" text="Bill and both parts: on at the next month change. One part plus “You do the rest”: one month later. No deadline."/>
+        <text name="hw_jf_ende" text="End this project"/>
+        <text name="hw_jf_ende_sicher" text="Really end it?"/>
+        <text name="hw_jf_ende_geld" text="Press again to end the project. You get %s of %s back."/>
+        <text name="hw_jf_ende_leer" text="Press again to end the project. Nothing has been paid yet."/>
+        <text name="hw_jf_ansehen" text="View"/>
+        <text name="hw_jf_heute_wahl" text="Choose a machine"/>
+        <text name="hw_jf_heute_wahl_lang" text="The choice is ready. Have a look together."/>
+    </texts>
+</l10n>

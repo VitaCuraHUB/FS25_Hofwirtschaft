@@ -23,7 +23,7 @@
 --   zutrauen, zutrauenAlt, sprossen   so weit geht die Bank bei einem Neugeraet mit; zuletzt gemeldet; monat je Sprosse
 --   nReihe             monat -> Punkte (fuer die Tendenz)
 --   tendenz            "steigt" | "haelt" | "faellt"
---   beendet            Liste { betrag, raten, monat } sauber beendeter Finanzierungen
+--   beendet            Liste { betrag, raten (gezahlt), monat, monate (vereinbart, neu ab 1.10.0) } sauber beendeter Finanzierungen
 --   gutschrift         Punkte aus dem alten Punktwert (Uebernahme)
 --   eintraege          Liste { art = "k" | "r" | "p" | "z" (Zweckbindung), gewicht, frist, t (nil = offen), gefangen }
 --   vertraege, ausweg  Listen der Monate neuer Vertraege / kleiner Geschaefte
@@ -444,7 +444,7 @@ end
 local function beendetZahl(b, p)
     local n = 0
     for _, e in ipairs(b.beendet) do
-        if (e.raten or 0) >= p.tilgMinRaten then n = n + 1 end
+        if Q.tilgRaten(e, p) >= p.tilgMinRaten then n = n + 1 end
     end
     return n
 end
@@ -802,9 +802,10 @@ end
 function A.beendet(farmId, st, f)
     local b = A.von(farmId, st)
     local p = A.p()
-    b.beendet[#b.beendet + 1] = { betrag = f.betrag or 0, raten = f.gezahlt or 0, monat = HW.month() }
+    local e = { betrag = f.betrag or 0, raten = f.gezahlt or 0, monat = HW.month(), monate = f.monate }
+    b.beendet[#b.beendet + 1] = e
     while #b.beendet > 30 do table.remove(b.beendet, 1) end
-    if (f.gezahlt or 0) >= p.tilgMinRaten then
+    if Q.tilgRaten(e, p) >= p.tilgMinRaten then
         for _, e in ipairs(b.eintraege) do
             if e.t ~= nil and not e.gefangen then
                 e.gefangen = true
@@ -1036,7 +1037,7 @@ function A.zeilen(farmId)
     if b.stufe == 3 then
         local p = A.p()
         if beendetZahl(b, p) < p.topBraucht then
-            zeilen[#zeilen + 1] = { text = { key = "hw_bank_row_top_fehlt", p.tilgMinRaten } }
+            zeilen[#zeilen + 1] = { text = { key = "hw_bank_row_top_fehlt", p.tilgFrueh } }
         end
     end
     zeilen[#zeilen + 1] = { text = "hw_bank_row_tendenz", w = "hw_bank_tendenz_" .. tendenz, stil = TENDENZ_STIL[tendenz] }

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<l10n>
+    <texts>
+        <text name="hw_jt_beide" text="Field and animals, each does their part:"/>
+        <text name="hw_jt_btn_rest" text="You do the rest"/>
+        <text name="hw_jt_frage_rest" text="Hand over the open part? The stage counts, but it continues one month later."/>
+        <text name="hw_jt_ok_rest" text="Deal. The open part is handed over."/>
+        <text name="hw_jt_rest" text="The village takes care of the rest. It takes one month longer."/>
+        <text name="hw_jt_rest_werkstatt" text="Henning: I will do the rest. Takes longer, I only have two hands and one holds the coffee."/>
+        <text name="hw_jt_rest_zuchtwartin" text="Dr. Sommer: I will take the rest. Thoroughly, so not quickly."/>
+        <text name="hw_jt_beide_namen" text="Field done by %s. Animals done by %s."/>
+        <text name="hw_jt_beide_namen_werkstatt" text="Henning: %s outside, %s in the barn. I was never that fast."/>
+        <text name="hw_jt_beide_namen_zuchtwartin" text="Dr. Sommer: %s outside, %s in the barn. I noted both."/>
+        <text name="hw_jt_abschied_jemand" text="From the village: we will do “%s” another time."/>
+        <text name="hw_jt_abschied_werkstatt" text="Henning: “%s” another time, then. Sheet metal can wait."/>
+        <text name="hw_jt_abschied_zuchtwartin" text="Dr. Sommer: “%s” another time, then. I am not going anywhere."/>
+        <text name="hw_jt_bewaehrt" text="From the village: I hear the %s is running. Come by with it."/>
+        <text name="hw_jt_bewaehrt_werkstatt" text="Henning: I hear the %s is running. Bring it over. I want to hear it."/>
+        <text name="hw_jt_bewaehrt_zuchtwartin" text="Dr. Sommer: The %s is at work, very good. Bring it over to me."/>
+    </texts>
+</l10n>

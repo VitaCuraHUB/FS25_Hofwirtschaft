@@ -6,7 +6,7 @@
 # Geladen werden der Kern und das Modul des Testordners (tests\core: nur der Kern); mehr mit mit = "rl,bank" oder alle = true.
 # Module: eigene Attrappen in tests\<modul>\stubs.lua (werden nach tests\core\stubs.lua geladen).
 import os, re, sys, glob
-import lupa.lua51 as lupa
+import importlib; lupa = importlib.import_module('lupa.' + os.environ.get('LUA', 'luajit21'))   # LUA=lua51: die langsame, strenge Maschine
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 verbose = "-v" in sys.argv
@@ -63,7 +63,7 @@ sources = re.findall(r'<sourceFile filename="([^"]+)"', mod_desc)
 MOD_PARTS = re.search(r"<version>([0-9.]+)</version>", mod_desc).group(1).split(".")
 g.MOD_VERSION = re.search(r"<version>([0-9.]+)</version>", mod_desc).group(1)
 
-MODUL_ORDNER = {"richtlinien": "rl", "programme": "pg", "amt": "amt", "bank": "bank", "betrieb": "btr", "brett": "brett"}
+MODUL_ORDNER = {"richtlinien": "rl", "programme": "pg", "amt": "amt", "bank": "bank", "betrieb": "btr", "brett": "brett", "jahr": "jahr"}
 current_dir = ["core"]
 
 def reload_mod(opts=None):
@@ -127,6 +127,10 @@ files = []
 for d in sorted(glob.glob(os.path.join(root, "tests", "*"))):
     if os.path.isdir(d) and (not only or os.path.basename(d) in only):
         files += sorted(glob.glob(os.path.join(d, "test_*.lua")))
+# -nur=95,96: nur Testdateien, deren Name das enthaelt (so lassen sich die Dateien nebeneinander starten)
+nur = [x for a in sys.argv[1:] if a.startswith("-nur=") for x in a[5:].split(",") if x]
+if nur:
+    files = [f for f in files if any(x in os.path.basename(f) for x in nur)]
 for f in files:
     current_dir[0] = os.path.basename(os.path.dirname(f))
     g.T.file(os.path.relpath(f, root).replace(os.sep, "/"))

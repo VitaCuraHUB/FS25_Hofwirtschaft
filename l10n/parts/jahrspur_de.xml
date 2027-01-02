@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!-- Jahresprogramm: Spuren auf der Karte und Besuche bei den Leuten -->
+<l10n>
+    <!-- Texte ueberarbeitet am 02.01.2027; Laenge und Umbruch im Spiel UNGETESTET -->
+    <texts>
+        <text name="hw_jp_spur_ansehen" text="Ansehen"/>
+        <text name="hw_jp_spur_schild" text="Sein Hofschild hier aufstellen"/>
+        <text name="hw_jp_spur_schild_ok" text="Das Schild steht. Umstellen geht jederzeit: Auftragsbuch, Angebote, Besonderes."/>
+        <text name="hw_jp_spur_allg" text="Hier erinnert etwas an %s. Jahr %s, und das Dorf weiß es noch."/>
+        <text name="hw_jp_spur_scheune1" text="Ein Messingschild: %s. Überholt im Jahr %s, in dieser Werkstatt."/>
+        <text name="hw_jp_spur_scheune1_a" text="Messingschild: %s. Überholt im Jahr %s. Gewidmet: %s."/>
+        <text name="hw_jp_spur_scheune2" text="%s, Jahr %s. Darunter steht klein: Mara hat es gemacht, Henning hat zugeschaut."/>
+        <text name="hw_jp_spur_scheune2_hammer" text="%s, Jahr %s. Repariert mit Gefühl und einem Hammer."/>
+        <text name="hw_jp_spur_scheune2_handbuch" text="%s, Jahr %s. Repariert genau nach Handbuch. Henning ist noch erschüttert."/>
+        <text name="hw_jp_spur_herdbuch1" text="Herdbuchbetrieb seit der Zeit von %s. Jahr %s."/>
+        <text name="hw_jp_spur_herdbuch1_a" text="Herdbuchbetrieb. Gefeiert mit %s im Jahr %s. Herde: %s."/>
+        <text name="hw_jp_spur_herdbuch2" text="Landesschau mit %s, Jahr %s, und eine sehr saubere Herde."/>
+        <text name="hw_jp_spur_herdbuch2_a" text="Landesschau. Mit %s, Jahr %s. Vorgestellt: %s."/>
+        <text name="hw_jp_spur_sturm1" text="Ein Stein mit einer Bank. Gepflanzt nach dem Sturm, mit %s, Jahr %s."/>
+        <text name="hw_jp_spur_sturm1_a" text="Nach dem Sturm, mit %s, Jahr %s. Im Stein steht: %s."/>
+        <text name="hw_jp_spur_sturm2" text="Der neue Wald. %s war dabei, Jahr %s. Kommt in dreißig Jahren wieder."/>
+        <text name="hw_jp_spur_sturm2_eiche" text="Der neue Wald, mit %s, Jahr %s. Vorn steht eine Eiche. Sie hat Zeit."/>
+        <text name="hw_jp_spur_sturm2_buche" text="Der neue Wald, mit %s, Jahr %s. Vorn steht eine Buche. Sie wächst schneller als gedacht."/>
+        <text name="hw_jp_spur_regal1" text="Ein Stapel Kisten. Euer Regal, dazu %s, seit Jahr %s."/>
+        <text name="hw_jp_spur_regal1_a" text="Kisten für das Regal, mit %s, Jahr %s. Auf jeder steht: %s."/>
+        <text name="hw_jp_spur_hochwasser1" text="Eine Pegellatte. Seit dem Wasser gehört %s zum Hof. Den obersten Strich kennt jeder, Jahr %s."/>
+        <text name="hw_jp_spur_hochwasser1_a" text="Pegellatte. Mit %s, Jahr %s: %s. Der oberste Strich erinnert daran."/>
+        <text name="hw_jp_spur_lehrjahr1_henning" text="Eine Holzbank, ein bisschen schief. Henning sagt, %s steht gerader. Von Jonas, Jahr %s."/>
+        <text name="hw_jp_spur_lehrjahr1_foerster" text="Eine Holzbank, ein bisschen schief. Gruß an %s, Holz aus dem Wald. Von Jonas, Jahr %s."/>
+        <text name="hw_jp_spur_nachbar1" text="Sein altes Hofschild, jetzt bei euch. %s kam auch mit, im Jahr %s."/>
+        <text name="hw_jp_spur_nachbar1_a" text="Sein Hofschild. %s kam mit, Jahr %s. Auf eurer Karte stand: %s."/>
+        <text name="hw_jp_spur_fest1_hinrichs" text="Die Wimpel vom Fest mit %s hängen noch. Jahr %s. Die Rede war lang."/>
+        <text name="hw_jp_spur_fest1_hof" text="Die Wimpel vom Fest mit %s hängen noch. Jahr %s. Eure Rede war angenehm kurz."/>
+        <text name="hw_jp_spur_fest1_tafel" text="Eine Tafel: Hier wurde gefeiert. %s war dabei, Jahr %s."/>
+        <text name="hw_jp_spur_spielschiff1" text="Ein Schaf am Bug schaut nach vorn. %s, Jahr %s."/>
+        <text name="hw_jp_spur_spielschiff1_a" text="Ein Schaf am Bug. %s, Jahr %s. Das Schiff heißt %s."/>
+        <text name="hw_jp_spur_bagger1_ente" text="Tau, Poller, Anker. %s, Jahr %s. Der Kahn heißt Ente und benimmt sich auch so."/>
+        <text name="hw_jp_spur_bagger1_dickschiff" text="Tau, Poller, Anker. %s, Jahr %s. Der Kahn heißt Dickschiff und ist stolz darauf."/>
+        <text name="hw_jp_spur_muehle1_weizen" text="Ein Mühlstein und ein Sack. %s, Jahr %s. Das erste Mehl war Weizen."/>
+        <text name="hw_jp_spur_muehle1_roggen" text="Ein Mühlstein und ein Sack. %s, Jahr %s. Das erste Mehl war Roggen."/>
+        <text name="hw_jp_spur_dorffest1_blasmusik" text="Wimpel vom Dorffest. %s, Jahr %s. Die Blaskapelle übt noch."/>
+        <text name="hw_jp_spur_dorffest1_schlager" text="Wimpel vom Dorffest. %s, Jahr %s. Alle haben mitgesungen, auch die, die es leugnen."/>
+        <text name="hw_jp_spur_dorffest1_tafel" text="Eine Tafel zum Dorffest. %s war dabei, Jahr %s. Nächstes Jahr wieder."/>
+        <text name="hw_jp_besuch_zahlen" text="Teile bezahlen: %s"/>
+        <text name="hw_jp_besuch_spaeter" text="Später"/>
+        <text name="hw_jp_besuch_quittung" text="Die Teile sind bezahlt."/>
+        <text name="hw_jp_besuch_geld" text="Dafür reicht das Konto noch nicht. Kommt wieder, wenn %s drauf sind."/>
+        <text name="hw_jp_besuch_knopf_werkstatt" text="Mit Henning reden"/>
+        <text name="hw_jp_besuch_kurz_werkstatt" text="Henning"/>
+        <text name="hw_jp_besuch_werkstatt_offen1" text="Da steht sie. Fasst nichts an, das ist noch nicht fest."/>
+        <text name="hw_jp_besuch_werkstatt_offen2" text="Ich brauche Teile und euch. Teile kommen schneller an, wenn man sie bezahlt."/>
+        <text name="hw_jp_besuch_werkstatt_halb1" text="Eine Kiste ist da, der Rest fehlt. Macht weiter, ich rede solange mit dem Motor."/>
+        <text name="hw_jp_besuch_werkstatt_halb2" text="Halb ist mehr als gar nicht. Sage ich auch über meinen Kaffee."/>
+        <text name="hw_jp_besuch_werkstatt_warten1" text="Ich bin dran. Kommt bald wieder, dann zeige ich euch was."/>
+        <text name="hw_jp_besuch_werkstatt_warten2" text="Gut Ding braucht Weile. Schlecht Ding auch, nur lauter."/>
+        <text name="hw_jp_besuch_werkstatt_wahl1" text="Sucht euch eine aus. Ich sage nichts. Ich gucke nur so."/>
+        <text name="hw_jp_besuch_werkstatt_fertig1" text="Fertig. Holt sie, bevor ich mich an sie gewöhne."/>
+        <text name="hw_jp_besuch_werkstatt_danach1" text="Na, was macht %s? Sagt einen Gruß. Das Ding weiß schon, von wem."/>
+        <text name="hw_jp_besuch_werkstatt_danach2" text="Ich höre %s manchmal vorbeifahren. Klingt gesund. Fast verdächtig."/>
+        <text name="hw_jp_besuch_werkstatt_danach3" text="Wenn %s mal hustet, kommt vorbei. Ich habe Hustensaft und einen großen Schlüssel."/>
+        <text name="hw_jp_besuch_knopf_zuchtwartin" text="Mit Dr. Sommer reden"/>
+        <text name="hw_jp_besuch_kurz_zuchtwartin" text="Dr. Sommer"/>
+        <text name="hw_jp_besuch_zuchtwartin_offen1" text="Zeigt mir den Stall, nicht die Papiere. Papier ist geduldig, Tiere nicht."/>
+        <text name="hw_jp_besuch_zuchtwartin_offen2" text="Ich schreibe alles auf. Auch, wie freundlich ihr zu den Tieren seid."/>
+        <text name="hw_jp_besuch_zuchtwartin_halb1" text="Das sieht gut aus. Nur einer da hinten schaut mich kritisch an."/>
+        <text name="hw_jp_besuch_zuchtwartin_halb2" text="Die halbe Liste ist abgehakt. Die andere Hälfte wartet geduldig, so wie ich."/>
+        <text name="hw_jp_besuch_zuchtwartin_warten1" text="Jetzt heißt es warten. Tiere haben keinen Terminkalender."/>
+        <text name="hw_jp_besuch_zuchtwartin_warten2" text="Ich komme unangemeldet. Das ist nichts Persönliches."/>
+        <text name="hw_jp_besuch_zuchtwartin_wahl1" text="Ihr dürft wählen. Nehmt, was eure Tiere verdient haben."/>
+        <text name="hw_jp_besuch_zuchtwartin_fertig1" text="Alles bestanden. Holt ab, was euch gehört."/>
+        <text name="hw_jp_besuch_zuchtwartin_danach1" text="Wie läuft es mit %s? Den Tieren hoffentlich auch gut."/>
+        <text name="hw_jp_besuch_zuchtwartin_danach2" text="Ich habe %s gesehen. Sauberer als mancher Stall in dieser Gegend."/>
+        <text name="hw_jp_besuch_zuchtwartin_danach3" text="Grüßt eure Herde. Und %s gleich mit."/>
+        <text name="hw_jp_besuch_knopf_foerster" text="Mit dem Förster reden"/>
+        <text name="hw_jp_besuch_kurz_foerster" text="Förster"/>
+        <text name="hw_jp_besuch_foerster_offen1" text="Die Säge läuft, der Kaffee auch. Packt an, wo es liegt."/>
+        <text name="hw_jp_besuch_foerster_offen2" text="Im Wald redet man wenig. Ich mache eine Ausnahme: Gut, dass ihr da seid."/>
+        <text name="hw_jp_besuch_foerster_halb1" text="Die Hälfte liegt schon da, wo sie hingehört. Der Rest liegt noch irgendwo."/>
+        <text name="hw_jp_besuch_foerster_halb2" text="Ihr seid schneller als gedacht. Ich musste meine Skizze zweimal ändern."/>
+        <text name="hw_jp_besuch_foerster_warten1" text="Bäume warten lange. Ihr nur ein paar Wochen. Ich finde, das ist fair."/>
+        <text name="hw_jp_besuch_foerster_warten2" text="Gerade passiert nichts. Im Wald ist das der Normalfall."/>
+        <text name="hw_jp_besuch_foerster_wahl1" text="Nehmt, was zu eurem Hof passt. Der Wald ist auch nicht eingeschnappt."/>
+        <text name="hw_jp_besuch_foerster_fertig1" text="Alles erledigt. Euer Gerät wartet. Ich auch, aber nur noch kurz."/>
+        <text name="hw_jp_besuch_foerster_danach1" text="Ist %s noch heil? Im Wald gab es schon Schlimmeres."/>
+        <text name="hw_jp_besuch_foerster_danach2" text="Wenn %s bei euch gut aufgehoben ist, bin ich zufrieden. Zeigen muss ich das nicht."/>
+        <text name="hw_jp_besuch_foerster_danach3" text="Ich habe %s gehört, drüben am Hang. Vögel waren kurz beleidigt."/>
+        <text name="hw_jp_besuch_knopf_brandt" text="Mit Frau Brandt reden"/>
+        <text name="hw_jp_besuch_kurz_brandt" text="Frau Brandt"/>
+        <text name="hw_jp_besuch_brandt_offen1" text="Ich habe Platz im Regal und keine Geduld für Ausreden. Beides in dieser Reihenfolge."/>
+        <text name="hw_jp_besuch_brandt_offen2" text="Liefert, was ihr versprochen habt. Das ist das ganze Geheimnis."/>
+        <text name="hw_jp_besuch_brandt_halb1" text="Ein guter Anfang. Gute Anfänge kenne ich viele, gute Enden weniger."/>
+        <text name="hw_jp_besuch_brandt_halb2" text="Die halbe Kiste ist voll. Ich schreibe das nicht als ganze auf."/>
+        <text name="hw_jp_besuch_brandt_warten1" text="Die Ware steht im Regal. Wir warten, wie viele danach greifen."/>
+        <text name="hw_jp_besuch_brandt_warten2" text="Ich rechne gerade. Nein, ich lasse mich nicht unterbrechen. Na gut, kurz."/>
+        <text name="hw_jp_besuch_brandt_wahl1" text="Das Lieferfahrzeug dürft ihr euch aussuchen. Ich lächle vielleicht dabei."/>
+        <text name="hw_jp_besuch_brandt_fertig1" text="Alles unterschrieben. Holt das Fahrzeug, bevor ich eine Klausel finde."/>
+        <text name="hw_jp_besuch_brandt_danach1" text="Läuft %s gut? Der Lieferschein dazu war vorbildlich."/>
+        <text name="hw_jp_besuch_brandt_danach2" text="Ich habe %s vor dem Lager gesehen. Ordentlich geparkt. Ich war gerührt."/>
+        <text name="hw_jp_besuch_brandt_danach3" text="Wenn euch %s gefällt, dürft ihr mich weiterempfehlen. Inoffiziell."/>
+        <text name="hw_jp_besuch_knopf_feuerwehr" text="Mit Kommandantin Okafor reden"/>
+        <text name="hw_jp_besuch_kurz_feuerwehr" text="Okafor"/>
+        <text name="hw_jp_besuch_feuerwehr_offen1" text="Lage: Arbeit vorhanden, Hände gesucht. Macht mit."/>
+        <text name="hw_jp_besuch_feuerwehr_offen2" text="Ich rede kurz. Ihr arbeitet gut. Passt."/>
+        <text name="hw_jp_besuch_feuerwehr_halb1" text="Halb erledigt. Weiter."/>
+        <text name="hw_jp_besuch_feuerwehr_halb2" text="Läuft. Nicht nachlassen."/>
+        <text name="hw_jp_besuch_feuerwehr_warten1" text="Pause. Auch die Feuerwehr macht welche. Selten."/>
+        <text name="hw_jp_besuch_feuerwehr_warten2" text="Wir warten. Ich mag das nicht, aber es gehört dazu."/>
+        <text name="hw_jp_besuch_feuerwehr_wahl1" text="Wählt. Drei Minuten. War ein Scherz. Nehmt euch Zeit."/>
+        <text name="hw_jp_besuch_feuerwehr_fertig1" text="Alles klar. Abholen. Ende der Durchsage."/>
+        <text name="hw_jp_besuch_feuerwehr_danach1" text="%s einsatzbereit? Gut."/>
+        <text name="hw_jp_besuch_feuerwehr_danach2" text="Habe %s gesehen. Sauber gefahren. Seltenes Lob, merkt es euch."/>
+        <text name="hw_jp_besuch_feuerwehr_danach3" text="Falls es mal wieder nass wird: %s ist vorgemerkt."/>
+        <text name="hw_jp_besuch_knopf_lehrerin" text="Mit Frau Albers reden"/>
+        <text name="hw_jp_besuch_kurz_lehrerin" text="Frau Albers"/>
+        <text name="hw_jp_besuch_lehrerin_offen1" text="Jonas ist aufgeregt. Er hat sein Frühstück dreimal eingepackt."/>
+        <text name="hw_jp_besuch_lehrerin_offen2" text="Zeigt ihm alles. Auch, wie man Fehler wieder gut macht."/>
+        <text name="hw_jp_besuch_lehrerin_halb1" text="Er erzählt in der Klasse von euch. Ausführlich. Sehr ausführlich."/>
+        <text name="hw_jp_besuch_lehrerin_halb2" text="Ihr seid auf gutem Weg. Er auch, man sieht es an den Stiefeln."/>
+        <text name="hw_jp_besuch_lehrerin_warten1" text="Er übt gerade, was ihr ihm gezeigt habt. Auf dem Pausenhof, mit einem Besen."/>
+        <text name="hw_jp_besuch_lehrerin_warten2" text="Lernen braucht Pausen. Lehrerinnen auch."/>
+        <text name="hw_jp_besuch_lehrerin_wahl1" text="Die Schule gibt ihre Maschine ab. Ihr dürft wählen, Jonas darf zuschauen."/>
+        <text name="hw_jp_besuch_lehrerin_fertig1" text="Bestanden. Holt die Maschine. Ich hole ein Taschentuch."/>
+        <text name="hw_jp_besuch_lehrerin_danach1" text="Jonas fragt ständig nach %s. Ladet ihn mal ein."/>
+        <text name="hw_jp_besuch_lehrerin_danach2" text="Steht %s noch? Ihr habt einem Jungen gezeigt, dass er etwas kann."/>
+        <text name="hw_jp_besuch_lehrerin_danach3" text="Ich erzähle jedem neuen Jahrgang von euch und von %s."/>
+        <text name="hw_jp_besuch_knopf_gemeinde" text="Mit Opa Hinrichs reden"/>
+        <text name="hw_jp_besuch_kurz_gemeinde" text="Opa Hinrichs"/>
+        <text name="hw_jp_besuch_gemeinde_offen1" text="Damals, junger Mensch, ging das alles zu Fuß. Ihr habt es leichter. Also los."/>
+        <text name="hw_jp_besuch_gemeinde_offen2" text="Setzt euch, ich erzähle euch was. Nein, erst die Arbeit. Dann aber richtig."/>
+        <text name="hw_jp_besuch_gemeinde_halb1" text="Halb fertig, sagt ihr. Mein Vater hätte gesagt: halb angefangen. Macht weiter."/>
+        <text name="hw_jp_besuch_gemeinde_halb2" text="So weit war es beim letzten Mal auch. Beim letzten Mal war 1974."/>
+        <text name="hw_jp_besuch_gemeinde_warten1" text="Jetzt warten wir. Ich kann das besser als alle anderen."/>
+        <text name="hw_jp_besuch_gemeinde_warten2" text="Wartet nicht zu lange, sagt man. Ich habe es nie eilig gehabt und bin trotzdem hier."/>
+        <text name="hw_jp_besuch_gemeinde_wahl1" text="Sucht aus, aber sucht klug. Mein Rat: nehmt die mit den besten Reifen."/>
+        <text name="hw_jp_besuch_gemeinde_fertig1" text="Alles fertig! Ich habe geweint. Das war der Wind."/>
+        <text name="hw_jp_besuch_gemeinde_danach1" text="Na, wie geht es %s? So etwas hätte es zu meiner Zeit nicht gegeben."/>
+        <text name="hw_jp_besuch_gemeinde_danach2" text="Ich habe den Kindern im Museum von %s erzählt. Sie haben fast zugehört."/>
+        <text name="hw_jp_besuch_gemeinde_danach3" text="Fahrt vorsichtig mit %s. Früher hat man Dinge behalten."/>
+        <text name="hw_jp_besuch_knopf_nachbar" text="Mit %s reden"/>
+        <text name="hw_jp_besuch_knopf_nachbar_ohne" text="Mit eurem Nachbarn reden"/>
+        <text name="hw_jp_besuch_kurz_nachbar" text="Euer Nachbar"/>
+        <text name="hw_jp_besuch_nachbar_offen1" text="Ich hör auf, aber nicht sofort. Bis dahin: helft mir, dann helf ich euch."/>
+        <text name="hw_jp_besuch_nachbar_offen2" text="Wenn man vierzig Jahre hier war, geht man nicht auf einmal."/>
+        <text name="hw_jp_besuch_nachbar_halb1" text="So weit kam ich allein nie. Macht weiter."/>
+        <text name="hw_jp_besuch_nachbar_halb2" text="Ihr packt an, wie ich es früher gemacht habe. Nur ordentlicher."/>
+        <text name="hw_jp_besuch_nachbar_warten1" text="Jetzt ruht der Acker. Ich auch."/>
+        <text name="hw_jp_besuch_nachbar_warten2" text="Bis zur nächsten Jahreszeit trinke ich Kaffee und gucke euch zu."/>
+        <text name="hw_jp_besuch_nachbar_wahl1" text="Sucht euch aus, was mit euch soll. Sie haben es alle verdient."/>
+        <text name="hw_jp_besuch_nachbar_fertig1" text="Alles bereit. Holt sie ab, bevor ich es mir anders überlege."/>
+        <text name="hw_jp_besuch_nachbar_danach1" text="Läuft %s noch? Ich frage nur, weil ich das Ding vermisse."/>
+        <text name="hw_jp_besuch_nachbar_danach2" text="Ich habe %s vorbeifahren sehen. Gut, dass da noch gearbeitet wird."/>
+        <text name="hw_jp_besuch_nachbar_danach3" text="Putzt %s manchmal. Das tut dem Lack gut, und mir auch."/>
+        <text name="hw_jp_besuch_knopf_lueders" text="Mit Kapitän Lüders reden"/>
+        <text name="hw_jp_besuch_kurz_lueders" text="Lüders"/>
+        <text name="hw_jp_besuch_lueders_offen1" text="Der Fluss wartet nicht. Ich auch ungern. Fangt an."/>
+        <text name="hw_jp_besuch_lueders_offen2" text="Ein Bagger, ein Kapitän, zu wenig Leute. Ihr seht das Problem."/>
+        <text name="hw_jp_besuch_lueders_halb1" text="Halbe Fahrt ist auch Fahrt. Volle wäre schöner."/>
+        <text name="hw_jp_besuch_lueders_halb2" text="Wir kommen voran. Die Enten haben sich schon beschwert."/>
+        <text name="hw_jp_besuch_lueders_warten1" text="Ebbe in den Terminen. Kommt wieder, wenn das Wasser ruhig ist."/>
+        <text name="hw_jp_besuch_lueders_warten2" text="Auf dem Wasser lernt man Warten. An Land leider auch."/>
+        <text name="hw_jp_besuch_lueders_wahl1" text="Wählt eure Maschine. Schwimmen muss sie nicht."/>
+        <text name="hw_jp_besuch_lueders_fertig1" text="Leinen los: Holt sie ab."/>
+        <text name="hw_jp_besuch_lueders_danach1" text="Wie treibt sich %s herum? Trocken, hoffe ich."/>
+        <text name="hw_jp_besuch_lueders_danach2" text="Grüßt %s. Und haltet Abstand vom Ufer."/>
+        <text name="hw_jp_besuch_lueders_danach3" text="Ich habe %s vom Deck aus gesehen. Kurs stimmt."/>
+        <text name="hw_jp_besuch_knopf_zwillinge" text="Mit dem Spielplatzbauer reden"/>
+        <text name="hw_jp_besuch_kurz_zwillinge" text="Spielplatzbauer"/>
+        <text name="hw_jp_besuch_zwillinge_offen1" text="Die Zwillinge sagen, ein Schiff ohne Schaf ist kein Schiff. Ich widerspreche nicht mehr."/>
+        <text name="hw_jp_besuch_zwillinge_offen2" text="Ich habe mich übernommen. Das merkt man an den Zeichnungen: es sind sehr viele."/>
+        <text name="hw_jp_besuch_zwillinge_halb1" text="Halb fertig! Die Zwillinge entern schon. Bitte beeilt euch."/>
+        <text name="hw_jp_besuch_zwillinge_halb2" text="Es sieht immer mehr nach Schiff aus. Und immer weniger nach Holzstapel."/>
+        <text name="hw_jp_besuch_zwillinge_warten1" text="Der Leim trocknet. Die Zwillinge nicht, die waren im Bach."/>
+        <text name="hw_jp_besuch_zwillinge_warten2" text="Wartet kurz. Ein Kind hat den Hammer versteckt."/>
+        <text name="hw_jp_besuch_zwillinge_wahl1" text="Sucht euch eure Maschine aus. Die Zwillinge stimmen auch ab, zählt aber nicht."/>
+        <text name="hw_jp_besuch_zwillinge_fertig1" text="Stapellauf! Holt, was euch zusteht, und nehmt ein Stück Kuchen."/>
+        <text name="hw_jp_besuch_zwillinge_danach1" text="Die Zwillinge fragen nach %s. Wird daraus noch ein Pirat?"/>
+        <text name="hw_jp_besuch_zwillinge_danach2" text="Wenn %s mal Urlaub braucht: Unser Schiff hat Platz."/>
+        <text name="hw_jp_besuch_zwillinge_danach3" text="Ich sehe %s manchmal vom Deck aus. Die Kinder winken."/>
+        <text name="hw_jp_besuch_knopf_jemand" text="Hier reden"/>
+        <text name="hw_jp_besuch_kurz_jemand" text="Jemand aus dem Dorf"/>
+        <text name="hw_jp_besuch_jemand_offen1" text="Schön, dass ihr vorbeischaut. Es gibt zu tun."/>
+        <text name="hw_jp_besuch_jemand_halb1" text="Ihr kommt gut voran."/>
+        <text name="hw_jp_besuch_jemand_warten1" text="Gerade heißt es warten."/>
+        <text name="hw_jp_besuch_jemand_wahl1" text="Sucht euch etwas aus."/>
+        <text name="hw_jp_besuch_jemand_fertig1" text="Alles ist bereit zum Abholen."/>
+        <text name="hw_jp_besuch_jemand_danach1" text="Grüßt %s von mir."/>
+        <text name="hw_jp_scheune1_b_offen" text="Sie stand jahrelang unter der Plane. Ich habe ihr gesagt, jetzt wird wieder gearbeitet."/>
+        <text name="hw_jp_scheune2_b_offen" text="Mara schraubt, ich rede rein. So ist das jetzt. Sie sagt, ich darf zuschauen."/>
+        <text name="hw_jp_herdbuch1_b_offen" text="Dr. Sommer, Zuchtverband. Zeigt mir eure Tiere. Sie wissen schon, dass ich komme."/>
+        <text name="hw_jp_herdbuch2_b_offen" text="Die Landesschau. Kämmt eure Tiere. Im Ernst."/>
+        <text name="hw_jp_sturm1_b_offen" text="Der Sturm war gründlich. Wir sind es auch. Erst die Wege, dann alles andere."/>
+        <text name="hw_jp_sturm2_b_offen" text="Die Setzlinge von damals stehen schief und dicht. Jetzt wird Platz gemacht."/>
+        <text name="hw_jp_regal1_b_offen" text="Vier Jahreszeiten, ein Regal, euer Name. Enttäuscht mich nicht."/>
+        <text name="hw_jp_hochwasser1_b_offen" text="Wasser kommt. Helfer kommen. Ihr seid die Helfer. Los."/>
+        <text name="hw_jp_lehrjahr1_b_offen" text="Das ist Jonas. Er hat Fragen. Alle gleichzeitig."/>
+        <text name="hw_jp_nachbar1_b_offen" text="Ein Jahr noch, dann ist Schluss. Wollt ihr es mit mir zu Ende bringen?"/>
+        <text name="hw_jp_fest1_b_offen" text="Der Speicher steht! Jetzt fehlen nur Gäste, Bänke, Essen und jemand, der alles trägt."/>
+        <text name="hw_jp_spielschiff1_b_offen" text="Ein Piratenschiff für die Schule. Ich hatte nicht bedacht, wie groß Piraten sind."/>
+        <text name="hw_jp_bagger1_b_offen" text="Der Fluss hat Sand gesammelt. Zu viel. Helft mir, ihn loszuwerden."/>
+        <text name="hw_jp_muehle1_b_offen" text="In der Mühle wohnt seit Jahren nur der Staub. Und eine Maus mit Anspruch."/>
+        <text name="hw_jp_dorffest1_b_offen" text="Dorffest im September. Ja, ich weiß, das ist bald. Für mich ist alles bald."/>
+        <text name="hw_jp_gespraech_zahlen" text="Teile bezahlen"/>
+        <text name="hw_jp_gespraech_bisbald" text="Bis bald"/>
+        <text name="hw_jp_gespraech_weiter" text="Weiter"/>
+        <text name="hw_jp_gespraech_dank" text="Gut. Dann kann ich weitermachen."/>
+        <text name="hw_jp_gespraech_geld" text="Dafür reicht das Konto noch nicht."/>
+        <text name="hw_jp_gespraech_recht" text="Dafür fehlt dir die Freigabe zum Überweisen."/>
+    </texts>
+</l10n>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!-- Year programme: show on map -->
+<l10n>
+    <texts>
+        <text name="hw_jm_knopf" text="Show on map"/>
+        <text name="hw_jm_kein" text="This place does not exist on this map."/>
+    </texts>
+</l10n>

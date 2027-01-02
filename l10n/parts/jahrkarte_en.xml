@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<l10n>
+    <texts>
+        <text name="hw_jk_warten1" text="%s is waiting for you"/>
+        <text name="hw_jk_warten2" text="Two people are waiting for you"/>
+        <text name="hw_jk_warten_viele" text="%s people are waiting for you"/>
+        <text name="hw_jk_leute" text="%s people"/>
+        <text name="hw_jk_warten_wo" text="Drive over and talk. You can also accept in the contract book, Offers, Special."/>
+        <text name="hw_jk_warten_buch" text="You can accept in the contract book, Offers, Special."/>
+        <text name="hw_jk_sprechen1" text="%s would like a word with you."/>
+        <text name="hw_jk_sprechen2" text="%s and %s would like a word with you."/>
+        <text name="hw_jk_bei_werkstatt" text="Henning at the wheelwright’s"/>
+        <text name="hw_jk_bei_zuchtwartin" text="Dr. Sommer at the livestock dealer"/>
+        <text name="hw_jk_bei_gemeinde" text="Grandpa Hinrichs at the museum"/>
+        <text name="hw_jk_bei_brandt" text="Mrs Brandt at the depot"/>
+        <text name="hw_jk_bei_foerster" text="the forester at the sawmill"/>
+        <text name="hw_jk_bei_feuerwehr" text="Commander Okafor at the fire station"/>
+        <text name="hw_jk_bei_lehrerin" text="Mrs Albers at the college"/>
+        <text name="hw_jk_bei_lueders" text="Captain Lüders at the dredger"/>
+        <text name="hw_jk_bei_zwillinge" text="the playground builder at his hall"/>
+        <text name="hw_jk_bei_nachbar" text="your neighbour"/>
+        <text name="hw_jk_dort" text="Go there: %s"/>
+        <text name="hw_jk_karte" text="Show on map"/>
+        <text name="hw_jk_ansehen" text="View"/>
+        <text name="hw_jk_feld" text="Fields"/>
+        <text name="hw_jk_tiere" text="Animals"/>
+        <text name="hw_jk_beide" text="Together"/>
+        <text name="hw_jk_gemeinsam" text="Both"/>
+        <text name="hw_jk_rechnung" text="Bill"/>
+        <text name="hw_jk_geschafft" text="Done"/>
+        <text name="hw_jk_fertig" text="done"/>
+        <text name="hw_jk_offen" text="open"/>
+        <text name="hw_jk_bezahlt" text="paid"/>
+        <text name="hw_jk_q1" text="%s/%s"/>
+        <text name="hw_jk_q2" text="%s/%s, %s/%s"/>
+        <text name="hw_jk_von" text="%s of %s"/>
+        <text name="hw_jk_etappe" text="Stage %s of %s"/>
+        <text name="hw_jk_kopf" text="Stage %s of %s: %s"/>
+        <text name="hw_jk_mit" text="%s (%s)"/>
+        <text name="hw_jk_suche1" text="Pick something up: %s"/>
+        <text name="hw_jk_suche2" text="Pick something up: %s or %s"/>
+        <text name="hw_jk_rest" text="The open part gets done by them."/>
+        <text name="hw_jk_mehr" text="What exactly to do is listed under Farm, Today."/>
+        <text name="hw_jk_bisher" text="So far"/>
+        <text name="hw_jk_wo" text="Where"/>
+        <text name="hw_jk_waehlen" text="Pick your machine"/>
+        <text name="hw_jk_weiter" text="Continues in %s"/>
+        <text name="hw_jk_abholbereit" text="Ready to collect"/>
+        <text name="hw_jk_wartet" text="All done. It is ready."/>
+        <text name="hw_jk_danach" text="Afterwards"/>
+        <text name="hw_jk_haendler" text="It is waiting at the vehicle dealer."/>
+        <text name="hw_jk_steht" text="%s is waiting at the vehicle dealer."/>
+        <text name="hw_jk_preis" text="Price"/>
+        <text name="hw_jk_dauer" text="Length"/>
+        <text name="hw_jk_etappen" text="%s stages"/>
+        <text name="hw_jk_anteil" text="Your share"/>
+        <text name="hw_jk_raten" text="%s bills"/>
+        <text name="hw_jk_ende" text="You get"/>
+        <text name="hw_jk_ende_geschenk" text="a machine, about %s new"/>
+        <text name="hw_jk_kauf" text="no bills, each stage takes %s percent off"/>
+        <text name="hw_jk_sperre" text="If you sell it within the first 2 years, you get back your share at most."/>
+        <text name="hw_jk_besprechen" text="Best talk it over there: %s."/>
+        <text name="hw_jk_etappe1" text="1 stage"/>
+        <text name="hw_jk_besprechen_nachbar" text="Best talk it over with %s."/>
+        <text name="hw_jk_besprechen_nachbar_ohne" text="Best talk it over with your neighbour."/>
+        <text name="hw_jk_warten1_foerster" text="The forester is waiting for you"/>
+        <text name="hw_jk_warten1_zwillinge" text="The playground builder is waiting for you"/>
+    </texts>
+</l10n>

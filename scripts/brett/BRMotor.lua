@@ -8,6 +8,16 @@ local W = BR.WERTE
 local REVIERE = { "feld", "tiere", "beide" }
 BR.REVIERE = REVIERE
 
+-- Zettel anderer Module (z. B. das Jahresprogramm). Anbieter unter BR.fremd.<name>:
+--   liste(farmId) -> { z, ... }   immer dieselben Tabellen, der Motor schreibt die Staende hinein
+--   fertig(farmId, z)             alle Teile voll (z.fertig ist schon gesetzt)
+--   geaendert(farmId, z)          ein Stand hat sich geaendert
+-- z = { id, fremd = <name>, an = true, sofort = true, teile = {...} }. Speichern macht der Anbieter.
+-- Fremde Zettel zaehlen hinter den Dorfzetteln mit; Dank, Deckel, Plaetze und Chronik beruehren sie nicht.
+BR.fremd = {}
+-- zuletzt gemeldete Staende je fremdem Zettel (nur zur Laufzeit)
+local gemeldet = setmetatable({}, { __mode = "k" })
+
 -- ------------------------------------------------------------------ Zustand
 
 function BR.hof(farmId)
@@ -145,6 +155,7 @@ end
 -- Absender als Zelle: Name eines Nachbarn oder Dorfrolle (uebersetzt am Spieler-PC)
 function BR.absender(z)
     if z.name ~= nil then return z.name end
+    if z.person ~= nil then return "hw_brett_p_wer_" .. z.person end
     return "hw_brett_wer_" .. z.wer
 end
 
@@ -223,10 +234,12 @@ function BR.haengen(farmId)
     end
     ctx.gemaeht = st.gemaeht
     local wahl = BR.dreiZettel(ctx, belege)
+    local schon = {}        -- bekannte Gesichter: jede Person hoechstens ein Gast-Zettel je Monat
     for _, revier in ipairs(REVIERE) do
         local w = wahl[revier]
         if w ~= nil then
             st.zettel[#st.zettel + 1] = neuerZettel(farmId, w.kat, w.teile, monat, f, namen)
+            BR.gesichtAn(farmId, st.zettel[#st.zettel], schon)
             BR.merkeAushang(st, w.kat.kid, monat)
             klassen[revier] = w.kat.klasse
         end
@@ -241,6 +254,7 @@ function BR.haengen(farmId)
         local k, teile = BR.waehle(ctx, nil)
         if k ~= nil then
             st.zettel[#st.zettel + 1] = neuerZettel(farmId, k, teile, monat, f, namen)
+            BR.gesichtAn(farmId, st.zettel[#st.zettel], schon)
             BR.merkeAushang(st, k.kid, monat)
             st.letzterBes = monat
         end
@@ -268,6 +282,7 @@ end
 
 -- Zettel, deren Ergebnis erst am Monatswechsel feststeht
 function BR.amMonatsende(z)
+    if z.sofort then return false end
     for _, t in ipairs(z.teile) do
         if t.art == "trog" and not t.darfLeer and z.kid ~= "T07" and not z.bes then return true end
         if t.art == "gesund" or t.art == "zaun" or t.art == "stehen" or t.steht then return true end
@@ -275,9 +290,31 @@ function BR.amMonatsende(z)
     return false
 end
 
+local function rufe(farmId, z, was)
+    local a = BR.fremd[z.fremd]
+    if a == nil or type(a[was]) ~= "function" then return end
+    local ok, err = pcall(a[was], farmId, z)
+    if not ok then HW.warnOnce("brett:fremd:" .. tostring(z.fremd) .. ":" .. was, "Zettel " .. tostring(z.fremd) .. ", " .. was
+        .. ": " .. tostring(err)) end
+end
+
+-- fremde Zettel: keine Post, keine Gutschrift, keine Halbzeit; nur der Anbieter erfaehrt davon
+local function geprueftFremd(farmId, z)
+    local stand, null = {}, {}
+    for i, t in ipairs(z.teile) do stand[i], null[i] = tostring(t.stand or 0), "0" end
+    local jetzt = table.concat(stand, "|")
+    local war = gemeldet[z] or table.concat(null, "|")
+    gemeldet[z] = jetzt
+    local voll = #z.teile > 0 and alleDa(z) and not BR.amMonatsende(z)
+    if voll then z.fertig = true end
+    if jetzt ~= war then rufe(farmId, z, "geaendert") end
+    if voll then rufe(farmId, z, "fertig") end
+end
+
 -- nach jeder Aenderung eines Stands
 local function geprueft(farmId, z)
     if not z.an or z.fertig or z.gescheitert then return end
+    if z.fremd ~= nil then return geprueftFremd(farmId, z) end
     BR.schmutzig[farmId] = true
     if not BR.amMonatsende(z) and alleDa(z) then
         z.fertig = true
@@ -301,13 +338,42 @@ local function plus(t, menge)
     t.stand = math.min(t.ziel, (t.stand or 0) + menge)
 end
 
--- laufende (angenommene, nicht fertige) Zettel eines Hofs
+local function laeuftNoch(z)
+    return type(z) == "table" and type(z.teile) == "table" and z.an and not z.fertig and not z.gescheitert
+end
+
+-- die laufenden Zettel aller Anbieter, in fester Reihenfolge der Namen
+local function fremde(farmId)
+    local namen, out = {}, {}
+    for name in pairs(BR.fremd) do namen[#namen + 1] = name end
+    table.sort(namen)
+    for _, name in ipairs(namen) do
+        local a = BR.fremd[name]
+        if type(a) == "table" and type(a.liste) == "function" then
+            local ok, liste = pcall(a.liste, farmId)
+            if ok then
+                for _, z in ipairs(liste or {}) do
+                    if laeuftNoch(z) then
+                        z.fremd = z.fremd or name
+                        out[#out + 1] = z
+                    end
+                end
+            else
+                HW.warnOnce("brett:fremd:" .. name, "Zettel " .. name .. ", liste: " .. tostring(liste))
+            end
+        end
+    end
+    return out
+end
+
+-- laufende (angenommene, nicht fertige) Zettel eines Hofs: erst das Dorf, dann die anderen Anbieter
 local function laufende(farmId)
     local st = BR.s.farms[farmId]
     local out = {}
     for _, z in ipairs(st ~= nil and st.zettel or {}) do
         if z.an and not z.fertig and not z.gescheitert then out[#out + 1] = z end
     end
+    for _, z in ipairs(fremde(farmId)) do out[#out + 1] = z end
     return out
 end
 BR.laufende = laufende
@@ -365,7 +431,10 @@ function BR.tierGeld(farmId, betrag)
     local st = BR.hof(farmId)
     local monat = HW.month()
     st.tiere[monat] = (st.tiere[monat] or 0) + betrag
-    for _, z in ipairs(st.zettel) do
+    local alle = {}
+    for _, z in ipairs(st.zettel) do alle[#alle + 1] = z end
+    for _, z in ipairs(fremde(farmId)) do alle[#alle + 1] = z end
+    for _, z in ipairs(alle) do
         if z.an and not z.gescheitert then
             for _, t in ipairs(z.teile) do
                 if t.art == "kauf" and not z.fertig then
@@ -521,15 +590,17 @@ function BR.messenHof(farmId)
             elseif t.art == "lack" then plus(t, lack)
             elseif t.art == "trog" then
                 plus(t, dazu)
-                if leer and not t.darfLeer then
+                if leer and not t.darfLeer and z.fremd == nil then
                     z.gescheitert = true
                     BR.schmutzig[farmId] = true
                     post(farmId, "info", "hw_brett_msg_leer", BR.titel(z))
                 end
             elseif t.art == "zaun" then
                 if zaun == nil then zaun = BR.zaunHof(farmId) or 0 end
-                -- Monatsbedingung: hier darf der Stand auch wieder fallen
-                t.stand = math.max(0, math.min(t.ziel, math.floor(zaun - (t.start or 0))))
+                -- Monatsbedingung: hier darf der Stand auch wieder fallen. Fremde Zettel zaehlen nur aufwaerts
+                local neu = math.max(0, math.min(t.ziel, math.floor(zaun - (t.start or 0))))
+                if z.fremd ~= nil then neu = math.max(t.stand or 0, neu) end
+                t.stand = neu
             elseif t.art == "bestand" then
                 local jetzt, ballen = BR.vorrat(farmId, t.waren)
                 local mehr = jetzt - (t.start or 0)
@@ -594,6 +665,7 @@ local function startwerte(farmId, z)
         if t.art == "zaun" then t.start = BR.zaunStart(farmId) end
         if t.art == "bestand" then t.start, t.startBallen = BR.vorrat(farmId, t.waren) end
         if t.art == "ort" and t.was == "stamm" then t.lag = BR.liegendeStaemme(t.x, t.z, W.ortRadius) end
+        if t.art == "ort" and t.was == "ballen" then t.lag = BR.liegendeBallen(t.x, t.z, W.ortRadius) end
         if t.art == "herstellen" then t.start = BR.hofbild(farmId, nil, nil).bestand[t.ware] or 0 end
     end
     -- Ausgangsstand fuer Tank, Schaeden und Troege sofort festhalten
@@ -606,6 +678,19 @@ local function startwerte(farmId, z)
             end
         end
     end
+end
+
+-- S: Messung eines fremden Zettels beginnen (auch fuer die naechste Etappe). Alle Staende werden 0.
+-- Ob der Anbieter z schon in seiner Liste hat oder erst danach aufnimmt, ist gleich. false = Brett ruht
+function BR.starten(farmId, z)
+    if not BR.laeuft() or type(z) ~= "table" or type(z.teile) ~= "table" then return false end
+    z.an = false            -- noch nicht mitzaehlen, waehrend der alte Stand abgerechnet wird
+    BR.messenHof(farmId)
+    startwerte(farmId, z)
+    z.an, z.fertig, z.gescheitert = true, nil, nil
+    gemeldet[z] = nil
+    HW.flaeche.scan()
+    return true
 end
 
 -- Liefert true oder false und den Grund
@@ -757,7 +842,8 @@ local function abschliessen(farmId, st, z, monat)
     else
         post(farmId, artDank(), "hw_brett_msg_chronik", BR.absender(z))
     end
-    table.insert(st.chronik, 1, { monat = monat, kid = BR.textKid(z), wert = euro, wer = z.wer, name = z.name })
+    table.insert(st.chronik, 1, { monat = monat, kid = BR.textKid(z), wert = euro, wer = z.wer, name = z.name,
+        person = z.person })
     while #st.chronik > W.chronikHoechstens do table.remove(st.chronik) end
     local ok, err = pcall(BR.dorfGutschrift, z)
     if not ok then HW.warnOnce("brett:dorf", "Dorfprojekt: " .. tostring(err)) end

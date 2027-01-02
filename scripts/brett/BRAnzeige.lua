@@ -7,23 +7,27 @@ local W = BR.WERTE
 
 -- ------------------------------------------------------------------ Server: Sicht und Abgleich
 
+-- ein Teil, wie er zum Spieler-PC geht (auch fuer Zettel anderer Module)
+function BR.teilSicht(t)
+    -- Hektar mit Nachkommastellen, alles andere in ganzen Zahlen
+    local ha = t.art == "flaeche"
+    return { art = t.art, ware = t.ware,
+        ziel = ha and math.floor(t.ziel * 10 + 0.5) / 10 or math.floor(t.ziel + 0.5),
+        stand = ha and math.floor((t.stand or 0) * 100 + 0.001) / 100 or math.floor((t.stand or 0) + 0.001),
+        sname = t.sname, nid = t.station ~= nil and BR.netzId(t.station) or nil, x = t.x, z = t.z,
+        darfLeer = t.darfLeer, arbeit = t.arbeit, land = t.land, was = t.was,
+        waren = t.waren ~= nil and table.concat(t.waren, " ") or nil }
+end
+
 function BR.sicht(farmId)
     local st = BR.hof(farmId)
     local monat = HW.month()
     local zettel = {}
     for i, z in ipairs(st.zettel) do
         local teile = {}
-        for k, t in ipairs(z.teile) do
-            -- Hektar mit Nachkommastellen, alles andere in ganzen Zahlen
-            local ha = t.art == "flaeche"
-            teile[k] = { art = t.art, ware = t.ware,
-                ziel = ha and math.floor(t.ziel * 10 + 0.5) / 10 or math.floor(t.ziel + 0.5),
-                stand = ha and math.floor((t.stand or 0) * 100 + 0.001) / 100 or math.floor((t.stand or 0) + 0.001),
-                sname = t.sname, nid = t.station ~= nil and BR.netzId(t.station) or nil, x = t.x, z = t.z,
-                darfLeer = t.darfLeer, arbeit = t.arbeit, land = t.land, was = t.was,
-                waren = t.waren ~= nil and table.concat(t.waren, " ") or nil }
-        end
-        zettel[i] = { id = z.id, kid = z.kid, satz = z.satz, revier = z.revier, wer = z.wer, name = z.name, teile = teile, wert = z.wert,
+        for k, t in ipairs(z.teile) do teile[k] = BR.teilSicht(t) end
+        zettel[i] = { id = z.id, kid = z.kid, satz = z.satz, revier = z.revier, wer = z.wer, name = z.name,
+            person = z.person, teile = teile, wert = z.wert,
             bes = z.bes, zuschuss = z.zuschuss, an = z.an, fertig = z.fertig, gescheitert = z.gescheitert,
             monat = z.monat, bis = z.bis, macher = z.macher, ende = BR.amMonatsende(z) or nil,
             ohneGeld = z.an and z.ohneGeld or (not z.an and BR.kasseLeer(farmId)) or nil,
@@ -64,7 +68,11 @@ local function zahl(n) return HW.menu.cell(n) end
 local function geld(n) return HW.menu.cell({ geld = n }) end
 local function ware(w) return HW.menu.cell("fillType_" .. tostring(w)) end
 
-function BR.wer(z) return z.name or T("hw_brett_wer_" .. z.wer) end
+function BR.wer(z)
+    if z.name ~= nil then return z.name end
+    if z.person ~= nil then return T("hw_brett_p_wer_" .. z.person) end
+    return T("hw_brett_wer_" .. z.wer)
+end
 
 function BR.titelText(z)
     local t = T(BR.titel(z))
@@ -85,15 +93,31 @@ function BR.standZelle(z, t)
     elseif t.art == "gesund" then
         return { key = "hw_brett_s_gesund", W.gesundZiel }
     elseif t.art == "flaeche" then
-        local was = { key = "hw_brett_s_flaeche", stand, t.ziel, "hw_brett_a_" .. t.arbeit }
+        local was = { key = "hw_brett_s_flaeche", stand, t.ziel, "hw_brett_a_" .. (t.arbeit == "*" and "alles" or t.arbeit) }
         if t.land ~= nil then return { key = "hw_brett_s_aufFeld", was, t.land } end
         return was
     elseif t.art == "stehen" then
         return { key = "hw_brett_s_stehen", t.ziel }
     elseif t.art == "ort" then
         local name = BR.stellenName(t) or "?"
+        if t.was == "ballen" then
+            return { key = "hw_brett_s_ortBallen", stand, t.ziel, name }
+        end
+        if t.was == "stamm" and t.ziel > 1 then
+            return { key = "hw_brett_s_staemme", stand, t.ziel, name }
+        end
         if t.was == "stamm" then
             return { key = z.fertig and "hw_brett_s_stammDa" or "hw_brett_s_stamm", name }
+        end
+        -- genau eine Ware zaehlt: sie steht in der Zeile (am Spieler-PC ist t.waren ein Text mit Leerzeichen)
+        local waren = t.waren
+        if type(waren) == "string" then
+            local liste = {}
+            for w in string.gmatch(waren, "%S+") do liste[#liste + 1] = w end
+            waren = liste
+        end
+        if waren ~= nil and #waren == 1 then
+            return { key = "hw_brett_s_ladungWare", stand, t.ziel, "fillType_" .. waren[1], name }
         end
         return { key = "hw_brett_s_ladung", stand, t.ziel, name }
     end
@@ -199,7 +223,7 @@ local function zeile(z, frei, dorf)
         if t.x ~= nil then r.x, r.z = t.x, t.z break end
     end
     r.blatt = {
-        { T("hw_brett_l_was"), T("hw_brett_was", BR.wer(z), T("hw_brett_" .. BR.textKid(z) .. "_s")) },
+        { T("hw_brett_l_was"), T("hw_brett_was", BR.wer(z), T(BR.satzSchluessel(z))) },
         { T("hw_brett_l_stand"), BR.standText(z) },
         { T("hw_brett_l_bis"), T("hw_brett_bis", HW.menu.monthText(BR.bisMonat(z))) },
         { T("hw_brett_l_dank"), dank(z) },

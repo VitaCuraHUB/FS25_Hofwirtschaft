@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<!-- ERZEUGT von tools/make-gespraech-gui.py - nicht von Hand aendern. Inhalt: scripts/jahr/JPGespraech.lua. -->
+<GUI onOpen="jpgOnOpen" onClose="jpgOnClose">
+    <GuiElement profile="newLayer"/>
+
+    <GuiElement profile="jpgFenster" id="dialogElement" position="0px 48px">
+        <RoundCorner profile="jpgFlaeche" id="jpgFlaeche_1k" position="0px 0px" size="900px 204px"/>
+        <Text profile="jpgName" id="jpgName_1k" position="28px 158px" text=""/>
+        <Text profile="jpgSatzKurz" id="jpgText_1k" position="28px 90px" text=""/>
+        <RoundCorner profile="jpgFlaeche" id="jpgFlaeche_1l" position="0px 0px" size="900px 264px"/>
+        <Text profile="jpgName" id="jpgName_1l" position="28px 218px" text=""/>
+        <Text profile="jpgSatz" id="jpgText_1l" position="28px 90px" text=""/>
+        <RoundCorner profile="jpgFlaeche" id="jpgFlaeche_2k" position="0px 0px" size="900px 266px"/>
+        <Text profile="jpgName" id="jpgName_2k" position="28px 220px" text=""/>
+        <Text profile="jpgSatzKurz" id="jpgText_2k" position="28px 152px" text=""/>
+        <RoundCorner profile="jpgFlaeche" id="jpgFlaeche_2l" position="0px 0px" size="900px 326px"/>
+        <Text profile="jpgName" id="jpgName_2l" position="28px 280px" text=""/>
+        <Text profile="jpgSatz" id="jpgText_2l" position="28px 152px" text=""/>
+        <RoundCorner profile="jpgFlaeche" id="jpgFlaeche_3k" position="0px 0px" size="900px 328px"/>
+        <Text profile="jpgName" id="jpgName_3k" position="28px 282px" text=""/>
+        <Text profile="jpgSatzKurz" id="jpgText_3k" position="28px 214px" text=""/>
+        <RoundCorner profile="jpgFlaeche" id="jpgFlaeche_3l" position="0px 0px" size="900px 388px"/>
+        <Text profile="jpgName" id="jpgName_3l" position="28px 342px" text=""/>
+        <Text profile="jpgSatz" id="jpgText_3l" position="28px 214px" text=""/>
+        <RoundCorner profile="jpgFlaeche" id="jpgFlaeche_4k" position="0px 0px" size="900px 390px"/>
+        <Text profile="jpgName" id="jpgName_4k" position="28px 344px" text=""/>
+        <Text profile="jpgSatzKurz" id="jpgText_4k" position="28px 276px" text=""/>
+        <RoundCorner profile="jpgFlaeche" id="jpgFlaeche_4l" position="0px 0px" size="900px 450px"/>
+        <Text profile="jpgName" id="jpgName_4l" position="28px 404px" text=""/>
+        <Text profile="jpgSatz" id="jpgText_4l" position="28px 276px" text=""/>
+
+        <RoundCorner profile="jpgTafel" id="jpgTafel1" position="16px 20px"/>
+        <RoundCorner profile="jpgHell" id="jpgHell1" position="16px 20px"/>
+        <Text profile="jpgLabel" id="jpgLabel1" position="34px 20px" text=""/>
+        <Text profile="jpgLabelAus" id="jpgLabelAus1" position="34px 20px" text=""/>
+        <Text profile="jpgLabelHoch" id="jpgLabelHoch1" position="34px 43px" text=""/>
+        <Text profile="jpgGrund" id="jpgGrund1" position="34px 25px" text=""/>
+        <Text profile="jpgPreis" id="jpgPreis1" position="666px 20px" text=""/>
+        <Button profile="jpgKnopf" id="jpgKnopf1" position="16px 20px" text="" onClick="onClickJpg1"/>
+
+        <RoundCorner profile="jpgTafel" id="jpgTafel2" position="16px 82px"/>
+        <RoundCorner profile="jpgHell" id="jpgHell2" position="16px 82px"/>
+        <Text profile="jpgLabel" id="jpgLabel2" position="34px 82px" text=""/>
+        <Text profile="jpgLabelAus" id="jpgLabelAus2" position="34px 82px" text=""/>
+        <Text profile="jpgLabelHoch" id="jpgLabelHoch2" position="34px 105px" text=""/>
+        <Text profile="jpgGrund" id="jpgGrund2" position="34px 87px" text=""/>
+        <Text profile="jpgPreis" id="jpgPreis2" position="666px 82px" text=""/>
+        <Button profile="jpgKnopf" id="jpgKnopf2" position="16px 82px" text="" onClick="onClickJpg2"/>
+
+        <RoundCorner profile="jpgTafel" id="jpgTafel3" position="16px 144px"/>
+        <RoundCorner profile="jpgHell" id="jpgHell3" position="16px 144px"/>
+        <Text profile="jpgLabel" id="jpgLabel3" position="34px 144px" text=""/>
+        <Text profile="jpgLabelAus" id="jpgLabelAus3" position="34px 144px" text=""/>
+        <Text profile="jpgLabelHoch" id="jpgLabelHoch3" position="34px 167px" text=""/>
+        <Text profile="jpgGrund" id="jpgGrund3" position="34px 149px" text=""/>
+        <Text profile="jpgPreis" id="jpgPreis3" position="666px 144px" text=""/>
+        <Button profile="jpgKnopf" id="jpgKnopf3" position="16px 144px" text="" onClick="onClickJpg3"/>
+
+        <RoundCorner profile="jpgTafel" id="jpgTafel4" position="16px 206px"/>
+        <RoundCorner profile="jpgHell" id="jpgHell4" position="16px 206px"/>
+        <Text profile="jpgLabel" id="jpgLabel4" position="34px 206px" text=""/>
+        <Text profile="jpgLabelAus" id="jpgLabelAus4" position="34px 206px" text=""/>
+        <Text profile="jpgLabelHoch" id="jpgLabelHoch4" position="34px 229px" text=""/>
+        <Text profile="jpgGrund" id="jpgGrund4" position="34px 211px" text=""/>
+        <Text profile="jpgPreis" id="jpgPreis4" position="666px 206px" text=""/>
+        <Button profile="jpgKnopf" id="jpgKnopf4" position="16px 206px" text="" onClick="onClickJpg4"/>
+    </GuiElement>
+</GUI>

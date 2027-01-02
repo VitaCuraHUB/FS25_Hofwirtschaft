@@ -267,3 +267,19 @@ BR.s.dorf.guthaben = 1
 takt()
 T.eq(liegt(p, "PLANKS"), 0, "Dorfbrett aus: kein Material")
 T.eq(BR.dorfSicht(), nil, "Dorfbrett aus: keine Anzeige")
+
+-- ------------------------------------------------------------------ Haken "Dorfprojekt fertig" fuer andere Module
+do
+    local p = setup()
+    local rufe = {}
+    BR.dorfFertig[#BR.dorfFertig + 1] = function() error("peng") end
+    BR.dorfFertig[#BR.dorfFertig + 1] = function(id) rufe[#rufe + 1] = id end
+    takt()
+    for _ = 1, 10 do
+        geschafft(1, true)
+        monat()
+        if p.spec_constructible.stateMachine[p.spec_constructible.stateIndex] ~= nil then baut(p) end
+        takt()
+    end
+    T.eq(table.concat(rufe, ","), "speicher", "einmal gerufen, mit dem Projekt")
+end

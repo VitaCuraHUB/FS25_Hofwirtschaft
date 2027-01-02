@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!-- Jahresprogramm: die Gespraeche mit den Leuten (JPGespraechDaten.lua). -->
+<l10n>
+    <texts>
+        <!-- Allgemein: Knoepfe und Gruende -->
+        <text name="hw_jd_weiter" text="Go on"/>
+        <text name="hw_jd_bisbald" text="See you"/>
+        <text name="hw_jd_spaeter" text="Later."/>
+        <text name="hw_jd_geld" text="The account can't cover that yet."/>
+        <text name="hw_jd_recht" text="Only someone allowed to spend the farm's money can pay."/>
+        <text name="hw_jd_alle_ja" text="Let's do it."/>
+        <text name="hw_jd_alle_ueberlegen" text="We'll think about it."/>
+        <text name="hw_jd_alle_andermal" text="Another time."/>
+        <text name="hw_jd_alle_fehlt" text="What's still missing?"/>
+        <text name="hw_jd_alle_klar" text="All right."/>
+        <text name="hw_jd_alle_bezahlen" text="Pay for the parts"/>
+        <text name="hw_jd_alle_rest" text="You finish the rest."/>
+        <text name="hw_jd_alle_rest_ja" text="Fine, go ahead."/>
+        <text name="hw_jd_alle_rest_nein" text="No, we've got this."/>
+        <text name="hw_jd_alle_zeigen" text="Show us."/>
+        <text name="hw_jd_alle_nochmal" text="Have another look."/>
+        <text name="hw_jd_alle_abholen" text="Collect it."/>
+        <text name="hw_jd_alle_gleich" text="In a minute."/>
+        <text name="hw_jd_alle_hinfahren" text="We're on our way."/>
+        <text name="hw_jd_alle_danke" text="Thanks."/>
+        <!-- Allgemein: Stand und Zeilen -->
+        <text name="hw_jd_alle_draussen" text="Field: {x}"/>
+        <text name="hw_jd_alle_vieh" text="Animals: {x}"/>
+        <text name="hw_jd_alle_gemeinsam" text="Together: {x} is still missing."/>
+        <text name="hw_jd_alle_fertig_wer" text="done, that was {wer}."/>
+        <text name="hw_jd_alle_fertig_wer_ohne" text="done."/>
+        <text name="hw_jd_alle_offen" text="still open"/>
+        <text name="hw_jd_alle_anzahl" text="{n} of {g} jobs are done."/>
+        <text name="hw_jd_alle_rechnung" text="The bill is still open."/>
+        <text name="hw_jd_alle_du" text="you"/>
+        <text name="hw_jd_alle_du_gross" text="You"/>
+        <text name="hw_jd_alle_fertig_du" text="done, that was you."/>
+        <text name="hw_jd_alle_schon_bezahlt" text="That one is paid already, someone beat you to it."/>
+        <text name="hw_jd_alle_ueberholt" text="Someone got there first. Just talk to me again."/>
+        <!-- Allgemein: alle Personen ohne eigene Saetze -->
+        <text name="hw_jd_alle_angebot" text="I've got a project for you. Have you got a minute?"/>
+        <text name="hw_jd_alle_angebot_kurz" text="So, curious after all?"/>
+        <text name="hw_jd_alle_worum" text="What's it about?"/>
+        <text name="hw_jd_alle_dabei" text="We're in."/>
+        <text name="hw_jd_alle_abschied" text="No problem. I'm not going anywhere."/>
+        <text name="hw_jd_alle_zusage" text="If you say yes, you first pick what's in it for you. Then we start."/>
+        <text name="hw_jd_alle_zusage_ja" text="Let's do it."/>
+        <text name="hw_jd_alle_auswahl" text="Pick one. I won't meddle."/>
+        <text name="hw_jd_alle_ansehen" text="Show us."/>
+        <text name="hw_jd_alle_keine" text="Nothing picked yet. Take your time."/>
+        <text name="hw_jd_alle_buch" text="The selection is in the order book. Look under Offers, Special."/>
+        <text name="hw_jd_alle_gewaehlt" text="{m}, good choice. Then let's get going."/>
+        <text name="hw_jd_alle_gewaehlt_ohne" text="Good choice. Then let's get going."/>
+        <text name="hw_jd_alle_los" text="Here we go. The first bill is already waiting."/>
+        <text name="hw_jd_alle_los_frei" text="Here we go. Farm, Today shows what needs doing."/>
+        <text name="hw_jd_alle_dank" text="Thanks. Then we can carry on."/>
+        <text name="hw_jd_alle_und" text="And now?"/>
+        <text name="hw_jd_alle_rest_laeuft" text="I'm still on your part."/>
+        <text name="hw_jd_alle_kurz" text="You again. Good."/>
+        <text name="hw_jd_alle_rest_frage" text="Fine, I'll take care of the rest. It just takes a month longer."/>
+        <text name="hw_jd_alle_rest_ok" text="Deal."/>
+        <text name="hw_jd_alle_rest_doch" text="Even better. Off you go."/>
+        <text name="hw_jd_alle_uebergabe" text="Everything is ready. Want to collect it now?"/>
+        <text name="hw_jd_alle_geliefert" text="It's at the vehicle dealer now. Enjoy."/>
+        <text name="hw_jd_alle_name" text="Give it a name. You'll be asked when you first get in."/>
+        <text name="hw_jd_alle_kauf" text="All set. You'll find the price and pickup in the order book under Offers, Special."/>
+        <text name="hw_jd_alle_wart" text="One moment."/>
+        <text name="hw_jd_alle_lieferwart" text="Hang on, I'm calling the driver."/>
+        <text name="hw_jd_alle_fehler" text="That didn't work. Try again in a moment."/>
+        <text name="hw_jd_alle_zeig_karte" text="Show {x} on the map."/>
+        <!-- Henning -->
+        <text name="hw_jd_werkstatt_angebot" text="Something has sat under a tarp in that barn for years. If you like, we'll get her running again."/>
+        <text name="hw_jd_werkstatt_angebot_kurz" text="Well? Tarp off, or more time to think?"/>
+        <text name="hw_jd_werkstatt_brauchst" text="What do you need from us?"/>
+        <text name="hw_jd_werkstatt_plan" text="I wrench, you pay the parts: {a}, in small bites. And at every step one of you helps outside, one with the animals."/>
+        <text name="hw_jd_werkstatt_plan_ohne" text="I wrench, you pay the parts, in small bites. And at every step one of you helps outside, one with the animals."/>
+        <text name="hw_jd_werkstatt_unsre" text="And in the end she's ours?"/>
+        <text name="hw_jd_werkstatt_papiere" text="Papers and all. Just no selling at a profit for two years, I don't wrench for dealers."/>
+        <text name="hw_jd_werkstatt_abschied" text="She won't run off. Never could."/>
+        <text name="hw_jd_werkstatt_zusage" text="There are a few more under the tarps back there. Pick one, then I start wrenching."/>
+        <text name="hw_jd_werkstatt_zusage_ja" text="Let's do it. Show us."/>
+        <text name="hw_jd_werkstatt_zusage_nein" text="Let us think about it."/>
+        <text name="hw_jd_werkstatt_ueberlegt" text="Think away. I'll have a coffee meanwhile."/>
+        <text name="hw_jd_werkstatt_auswahl" text="Pick one. I won't say a word, I'll just look."/>
+        <text name="hw_jd_werkstatt_keine" text="None taken. That's a decision too, just not a good one."/>
+        <text name="hw_jd_werkstatt_gewaehlt" text="The {m}. Good choice, says everyone who hasn't seen her from underneath."/>
+        <text name="hw_jd_werkstatt_gewaehlt_ohne" text="Good choice, says everyone who hasn't seen her from underneath."/>
+        <text name="hw_jd_werkstatt_und" text="And now?"/>
+        <text name="hw_jd_werkstatt_los" text="Deal. Parts first, then I get my fingers dirty."/>
+        <text name="hw_jd_werkstatt_los_frei" text="Deal. Farm, Today shows where you can lend a hand."/>
+        <text name="hw_jd_werkstatt_dank" text="Good. Take a look while she still looks like this, it'll make a nice story later."/>
+        <text name="hw_jd_werkstatt_quittung" text="No receipt. I'll remember it."/>
+        <text name="hw_jd_werkstatt_kurz" text="Still here? So am I."/>
+        <text name="hw_jd_werkstatt_rest_frage" text="Will do. I've only got two hands and one holds the coffee, so it takes a month longer."/>
+        <text name="hw_jd_werkstatt_rest_ok" text="Deal. Leave it all lying, I'll trip over it."/>
+        <text name="hw_jd_werkstatt_rest_doch" text="Good. I'd only have cursed the whole way."/>
+        <text name="hw_jd_werkstatt_rest_laeuft" text="I'm still doing your bit. Don't ask how far."/>
+        <text name="hw_jd_werkstatt_fertig1" text="{wf} outside, {wt} in the barn. I was never that quick myself."/>
+        <text name="hw_jd_werkstatt_fertig1_ohne" text="Done outside, done in the barn. I was never that quick myself."/>
+        <text name="hw_jd_werkstatt_fertig2" text="You're done and I'm not. That's new for me."/>
+        <text name="hw_jd_werkstatt_fertig3" text="We carry on tomorrow. Today I’m celebrating with a coffee. One."/>
+        <text name="hw_jd_werkstatt_warten1" text="There's paint under the dirt. I'll tell you which colour once I'm through."/>
+        <text name="hw_jd_werkstatt_warten2" text="The engine's on the bench. I know where nearly all the pieces go."/>
+        <text name="hw_jd_werkstatt_warten3" text="There was a mouse nest in the gearbox. The mice moved out, the gearbox stays."/>
+        <text name="hw_jd_werkstatt_warten4" text="The brakes brake. I tried them at the workshop door, the door's still standing."/>
+        <text name="hw_jd_werkstatt_warten5" text="The paint is drying. No touching, and that includes you."/>
+        <text name="hw_jd_werkstatt_schrauben" text="Tomorrow. Today I'm sorting screws, by feel."/>
+        <text name="hw_jd_werkstatt_wart" text="Hang on, writing it on a beer mat."/>
+        <text name="hw_jd_werkstatt_uebergabe" text="She's done. I'll have her taken to the vehicle dealer for you."/>
+        <text name="hw_jd_werkstatt_geliefert" text="She's at the vehicle dealer now. I tied the ribbon myself, you can tell."/>
+        <text name="hw_jd_werkstatt_name" text="She still needs a name. Hard to swear at something without one."/>
+        <text name="hw_jd_werkstatt_taufe" text="{t}, hm, suits her. Run her in and then drop by with her."/>
+        <text name="hw_jd_werkstatt_taufe_ohne" text="No name yet? Hop in and christen her, then drop by."/>
+        <text name="hw_jd_werkstatt_holt" text="Where is she? Bring her along, I want to hear her run."/>
+        <text name="hw_jd_werkstatt_ausfahrt" text="There she is, let her run. Yes, that's what finished sounds like."/>
+        <text name="hw_jd_werkstatt_laeuft" text="She runs well."/>
+        <text name="hw_jd_werkstatt_qualmt" text="She smokes a little."/>
+        <text name="hw_jd_werkstatt_wand" text="Of course she runs well. I'll hang something on the wall for you, just so you know."/>
+        <text name="hw_jd_werkstatt_charakter" text="She always did. That isn't smoke, that's character."/>
+        <!-- Henning: Anlasser -->
+        <text name="hw_jd_werkstatt_anlasser_frage" text="Does she run yet?"/>
+        <text name="hw_jd_werkstatt_anlasser" text="Engine's in, gearbox too, she just hasn't run yet. One of you turns the key, I'll cover my ears."/>
+        <text name="hw_jd_werkstatt_anlassen" text="Start her up!"/>
+        <text name="hw_jd_werkstatt_holen" text="Hang on, we'll get {er}."/>
+        <text name="hw_jd_werkstatt_husten" text="That was a cough. Again."/>
+        <text name="hw_jd_werkstatt_startnochmal" text="Again!"/>
+        <text name="hw_jd_werkstatt_laeuft_beide" text="Silent for so long, and now listen to that! Remember this day, {du} and {er}."/>
+        <text name="hw_jd_werkstatt_laeuft_beide_ohne" text="Silent for so long, and now listen to that! You'll remember this day."/>
+        <text name="hw_jd_werkstatt_laeuft_allein" text="Silent for so long, and now listen to that! Tell {er} about it."/>
+        <text name="hw_jd_werkstatt_laeuft_allein_ohne" text="Silent for so long, and now listen to that! Spread the word."/>
+        <text name="hw_jd_werkstatt_wielange" text="How much longer?"/>
+        <text name="hw_jd_werkstatt_schoene" text="Tyres, brakes, paint. The pretty bit comes last, the expensive bit before it."/>
+        <!-- Henning: Schlepper abhoeren -->
+        <text name="hw_jd_werkstatt_hoer" text="Have a listen to our tractor."/>
+        <text name="hw_jd_werkstatt_hoer_gut" text="Purrs. I don't even want to know who's been spoiling him."/>
+        <text name="hw_jd_werkstatt_hoer_mittel" text="He runs, but he complains. You hear that clatter too, right?"/>
+        <text name="hw_jd_werkstatt_hoer_schlecht" text="Coughs like me in winter. Into the workshop before he has second thoughts."/>
+        <!-- Henning: Lack -->
+        <text name="hw_jd_werkstatt_lack_frage" text="About the paint..."/>
+        <text name="hw_jd_werkstatt_regen" text="In this weather I won't paint till tomorrow. You can still choose today."/>
+        <text name="hw_jd_werkstatt_lack" text="Last question: how should she look?"/>
+        <text name="hw_jd_werkstatt_lack_alt_wahl" text="Like before. Every scratch."/>
+        <text name="hw_jd_werkstatt_lack_neu_wahl" text="Like new. Make her shine."/>
+        <text name="hw_jd_werkstatt_lack_rat_wahl" text="What would you do?"/>
+        <text name="hw_jd_werkstatt_lack_alt" text="Then just a clear coat. Every scratch stays put, and you save {s}."/>
+        <text name="hw_jd_werkstatt_lack_alt_ohne" text="Then just a clear coat. Every scratch stays put, and it comes cheaper."/>
+        <text name="hw_jd_werkstatt_lack_neu" text="Then we sand. Her old owner won't know her afterwards, full price."/>
+        <text name="hw_jd_werkstatt_lack_rat" text="I never advise. Scratches tell stories, shine does too, only shorter ones."/>
+        <text name="hw_jd_werkstatt_lack_so" text="That's the one."/>
+        <text name="hw_jd_werkstatt_lack_doch_neu" text="Make it new after all."/>
+        <text name="hw_jd_werkstatt_lack_doch_alt" text="Like before after all."/>
+        <text name="hw_jd_werkstatt_lack_na" text="Fair enough."/>
+        <text name="hw_jd_werkstatt_lack_ok" text="Noted. Just the bill now, then the brush gets going."/>
+        <!-- Henning: Vergaser -->
+        <text name="hw_jd_werkstatt_suche_frage" text="Where's the carburettor?"/>
+        <text name="hw_jd_werkstatt_suche" text="Grandpa Hinrichs has one at the granary museum. Or it’s still in the shed at the station, he’s no longer sure himself."/>
+        <text name="hw_jd_werkstatt_erst_herde" text="Livestock first. Metal can wait, it has had plenty of practice."/>
+        <text name="hw_jd_werkstatt_trotzdem" text="Tell us anyway."/>
+        <text name="hw_jd_werkstatt_bisdann" text="See you then."/>
+        <!-- Dr. Sommer -->
+        <text name="hw_jd_zuchtwartin_angebot" text="The breeders' association wants new herd book farms. I gave them your name, without asking, I know."/>
+        <text name="hw_jd_zuchtwartin_angebot_kurz" text="I still have the form. It would look nicer filled in."/>
+        <text name="hw_jd_zuchtwartin_was" text="What's a herd book?"/>
+        <text name="hw_jd_zuchtwartin_bekommen" text="What's in it for us?"/>
+        <text name="hw_jd_zuchtwartin_herdbuch" text="Five checks over the year: I look in troughs, count young, weigh wool. Plus fees, {a} in five parts."/>
+        <text name="hw_jd_zuchtwartin_herdbuch_ohne" text="Five checks over the year: I look in troughs, count young, weigh wool. There are fees, too."/>
+        <text name="hw_jd_zuchtwartin_siegel" text="The seal, an enamel sign and a piece of barn equipment from the association. You choose it."/>
+        <text name="hw_jd_zuchtwartin_zeigen" text="Show us the equipment."/>
+        <text name="hw_jd_zuchtwartin_abschied" text="I'm not going anywhere. Neither is your herd, I hope."/>
+        <text name="hw_jd_zuchtwartin_zusage" text="Once you're on my list, you get checked. First pick your equipment, then I begin."/>
+        <text name="hw_jd_zuchtwartin_ueberlegt" text="Of course. I'll keep the line free, in pencil."/>
+        <text name="hw_jd_zuchtwartin_auswahl" text="You may choose. Take what your animals have earned."/>
+        <text name="hw_jd_zuchtwartin_keine" text="Nothing yet? I can wait, I'm used to animals that chew things over."/>
+        <text name="hw_jd_zuchtwartin_gewaehlt" text="{m}. Sensible, I'll write that down."/>
+        <text name="hw_jd_zuchtwartin_gewaehlt_ohne" text="Sensible. I'll write it down, I write everything down."/>
+        <text name="hw_jd_zuchtwartin_und" text="What happens next?"/>
+        <text name="hw_jd_zuchtwartin_los" text="Then I'll be watching closely this month. I start with the troughs."/>
+        <text name="hw_jd_zuchtwartin_los_frei" text="Then I'll be watching closely this month. I start with the troughs."/>
+        <text name="hw_jd_zuchtwartin_bezahlen" text="Pay the fee"/>
+        <text name="hw_jd_zuchtwartin_dank" text="Thank you. The fee is recorded, with date and time."/>
+        <text name="hw_jd_zuchtwartin_quittung" text="Recorded. Very tidy."/>
+        <text name="hw_jd_zuchtwartin_kurz" text="Yes? I'm writing, do go on."/>
+        <text name="hw_jd_zuchtwartin_rest_frage" text="I'll take that on. It takes a month longer, I'm thorough."/>
+        <text name="hw_jd_zuchtwartin_rest_ok" text="Noted. You'll hear from me."/>
+        <text name="hw_jd_zuchtwartin_rest_doch" text="Lovely. That pleases me and my notebook."/>
+        <text name="hw_jd_zuchtwartin_rest_laeuft" text="I'm still on your part. The animals aren't helping, sadly."/>
+        <text name="hw_jd_zuchtwartin_fertig1" text="{wf} outside, {wt} in the barn. I've noted both names."/>
+        <text name="hw_jd_zuchtwartin_fertig1_ohne" text="Done outside, done in the barn. I've noted it."/>
+        <text name="hw_jd_zuchtwartin_fertig2" text="Complete and on time. I'm almost moved."/>
+        <text name="hw_jd_zuchtwartin_fertig3" text="Very tidy. That earns a tick with a flourish in my book."/>
+        <text name="hw_jd_zuchtwartin_warten1" text="I've made three pages of notes, all friendly."/>
+        <text name="hw_jd_zuchtwartin_warten2" text="Young stock is like bread dough. Keep peeking and you only get in the way."/>
+        <text name="hw_jd_zuchtwartin_warten3" text="The figures are in the book. They're good, which is as far as I ever go."/>
+        <text name="hw_jd_zuchtwartin_warten4" text="I was there and you didn't see me. Just as it should be."/>
+        <text name="hw_jd_zuchtwartin_warten5" text="The association is drinking coffee over my notes. A good sign."/>
+        <text name="hw_jd_zuchtwartin_schrauben" text="See you next month. Animals keep no diary, I do."/>
+        <text name="hw_jd_zuchtwartin_wart" text="One moment, I'm entering that."/>
+        <text name="hw_jd_zuchtwartin_uebergabe" text="All passed. I'll have the equipment sent to the vehicle dealer."/>
+        <text name="hw_jd_zuchtwartin_geliefert" text="It's at the vehicle dealer. The sign will follow, with a flourish."/>
+        <text name="hw_jd_zuchtwartin_name" text="Give it a name. Your animals have them, after all."/>
+        <text name="hw_jd_zuchtwartin_taufe" text="{t}, a good name, noted. Use it for a while and then bring it round."/>
+        <text name="hw_jd_zuchtwartin_taufe_ohne" text="Still nameless? Hop in, use it, then bring it round."/>
+        <text name="hw_jd_zuchtwartin_holt" text="Without the equipment? Bring it, I want to see it at work."/>
+        <text name="hw_jd_zuchtwartin_ausfahrt" text="There it is. Clean and in use, just how I like it."/>
+        <text name="hw_jd_zuchtwartin_laeuft" text="Works a treat."/>
+        <text name="hw_jd_zuchtwartin_qualmt" text="It's not quite clean any more."/>
+        <text name="hw_jd_zuchtwartin_wand" text="Good to hear. I'll put something up for you, free of charge."/>
+        <text name="hw_jd_zuchtwartin_charakter" text="That's work, not dirt. I'm noting: in use."/>
+        <text name="hw_jd_zuchtwartin_erst_blech" text="I hear you're tinkering with Henning. Do that first, I'm not going anywhere."/>
+        <text name="hw_jd_zuchtwartin_trotzdem" text="Tell us anyway."/>
+        <text name="hw_jd_zuchtwartin_bisdann" text="See you then."/>
+        <!-- Dr. Sommer: Stallpruefung und Wollprobe -->
+        <text name="hw_jd_zuchtwartin_pruef_frage" text="How does the barn look?"/>
+        <text name="hw_jd_zuchtwartin_pruef" text="I was at your place early today, unannounced, as promised. Want to hear it?"/>
+        <text name="hw_jd_zuchtwartin_pruef_ja" text="Please."/>
+        <text name="hw_jd_zuchtwartin_pruef_nein" text="Not today."/>
+        <text name="hw_jd_zuchtwartin_pruef_morgen" text="Tomorrow then. Healthy animals look the same every day."/>
+        <text name="hw_jd_zuchtwartin_pruef_ok" text="{n} animals, health {g} out of 100, feed in every trough. No coughing in the barn except mine."/>
+        <text name="hw_jd_zuchtwartin_pruef_ok_ohne" text="Healthy animals, feed in every trough. No coughing in the barn except mine."/>
+        <text name="hw_jd_zuchtwartin_pruef_krank" text="Health {g} out of 100. Not bad, just not finished, from 80 it goes in the book."/>
+        <text name="hw_jd_zuchtwartin_pruef_krank_ohne" text="Not quite there. No harm done, I'll come again."/>
+        <text name="hw_jd_zuchtwartin_pruef_leer" text="One trough is empty, the animals told me already. Top it up, I'll wait."/>
+        <text name="hw_jd_zuchtwartin_pruef_nicht" text="Not quite yet. Check the troughs and their health, I'll come again."/>
+        <text name="hw_jd_zuchtwartin_suche_frage" text="Where's the wool sample?"/>
+        <text name="hw_jd_zuchtwartin_suche" text="I'm missing the wool sample. Ms Brandt at the logistics depot has one, or it's still at the spinning mill."/>
+        <!-- Opa Hinrichs -->
+        <text name="hw_jd_gemeinde_da" text="You're here about the carburettor. Henning phoned, three times."/>
+        <text name="hw_jd_gemeinde_habt" text="Have you got it?"/>
+        <text name="hw_jd_gemeinde_kennt" text="Do you know the machine?"/>
+        <text name="hw_jd_gemeinde_hier" text="It was under the case with the butter churns, don't ask. Take it with you."/>
+        <text name="hw_jd_gemeinde_mitnehmen" text="Take it."/>
+        <text name="hw_jd_gemeinde_pagel" text="She was old Pagel's, he drove her to church on Sundays. Walking was quicker, but not half as proud."/>
+        <text name="hw_jd_gemeinde_gruss" text="And say hello to Henning. He still owes me a pair of pliers, since 1998."/>
+        <text name="hw_jd_gemeinde_bahnhof" text="I sent that carburettor to the station when the roof leaked. Nice to have a visitor, though."/>
+        <text name="hw_jd_gemeinde_weg" text="The carburettor's gone, excellent. Now there's room for a third butter churn."/>
+        <text name="hw_jd_gemeinde_angebot" text="The granary's up, so we celebrate. Without you it's just coffee and cake."/>
+        <!-- Frau Brandt -->
+        <text name="hw_jd_brandt_angebot" text="I have an empty shelf and your address. That's either a great match or none at all."/>
+        <text name="hw_jd_brandt_da" text="The wool sample is by the till, I've weighed it twice. Take it."/>
+        <text name="hw_jd_brandt_mitnehmen" text="Take it."/>
+        <text name="hw_jd_brandt_nicht" text="The sample's still at the spinning mill. All I've got is the invoice."/>
+        <text name="hw_jd_brandt_gruss" text="Tell Dr Sommer: good wool. I don't say that often."/>
+        <!-- Die anderen: das Angebot in einem Satz -->
+        <text name="hw_jd_foerster_angebot" text="The storm buried half my tracks. Help me out and there's something in it for you."/>
+        <text name="hw_jd_feuerwehr_angebot" text="Situation: water's gone, work stayed. Are you in?"/>
+        <text name="hw_jd_lehrerin_angebot" text="I've an apprentice with nothing but tractors in his head. Will you train him?"/>
+        <text name="hw_jd_nachbar_angebot" text="I'm packing it in soon. Help me for a year and you get my machine cheaper."/>
+        <text name="hw_jd_lueders_angebot" text="My dredger has work and I'm short of people. Are you people?"/>
+        <text name="hw_jd_zwillinge_angebot" text="Two children want a pirate ship, and I said yes. Save me."/>
+        <text name="hw_jd_werkstatt_teil" text="carburettor"/>
+        <text name="hw_jd_zuchtwartin_teil" text="wool sample"/>
+        <text name="hw_jd_alle_teil" text="a part"/>
+        <!-- Kiste ohne Person (falls keine Requisiten) -->
+        <text name="hw_jd_kiste_knopf" text="Take the crate"/>
+        <text name="hw_jd_kiste_name" text="A crate"/>
+        <text name="hw_jd_kiste_hier" text="A wooden crate with your name in chalk. Just what was missing."/>
+        <text name="hw_jd_kiste_nichts" text="Nothing but dust here. It must be at the other place."/>
+        <text name="hw_jd_kiste_genommen" text="Packed. Off we go."/>
+        <!-- Weitere Vorhaben: erster Satz und Geschichte in eigenen Worten -->
+        <text name="hw_jd_alle_zusage_fest" text="Lovely. Then pitch in, we celebrate as soon as everything's standing."/>
+        <text name="hw_jd_werkstatt_lack_zu_spaet" text="That bill's already paid, nothing left to save. So I'll make her proper pretty."/>
+        <text name="hw_jd_werkstatt_angebot_scheune2" text="Mara runs the workshop now and she has an idea. I'm allowed to watch. You're allowed to do more."/>
+        <text name="hw_jd_werkstatt_angebot_scheune2_kurz" text="Well? Mara's waiting. She's only pretending she isn't."/>
+        <text name="hw_jd_werkstatt_geschichte_scheune2_1" text="Mara has taken over the workshop. I sit next to her and know better, that's my job now."/>
+        <text name="hw_jd_werkstatt_geschichte_scheune2_2" text="She wants to show she can do it too and needs a farm that trusts her. I thought of you."/>
+        <text name="hw_jd_zuchtwartin_angebot_herdbuch2" text="I've entered your herd in the state show. Without asking, you know me."/>
+        <text name="hw_jd_zuchtwartin_geschichte_herdbuch2_1" text="The state show is the biggest thing my notebook has to offer. Your animals belong there."/>
+        <text name="hw_jd_zuchtwartin_geschichte_herdbuch2_2" text="I'd say you're ready. Now you only have to actually be."/>
+        <text name="hw_jd_gemeinde_angebot_muehle1" text="The old mill stands still and my ears still work. Those two don't go together."/>
+        <text name="hw_jd_gemeinde_geschichte_muehle1_1" text="As a boy I hauled sacks in that mill. I want to hear it turn once more."/>
+        <text name="hw_jd_gemeinde_geschichte_muehle1_2" text="Clear it out, then wheel, stones and first flour. The parish gives a machine from its depot for it."/>
+        <text name="hw_jd_gemeinde_geschichte_fest1_1" text="The old granary is standing again. I played in front of it as a boy, I tell everyone."/>
+        <text name="hw_jd_gemeinde_geschichte_fest1_2" text="Sunday is the opening, the whole village is coming. Will you pitch in?"/>
+        <text name="hw_jd_feuerwehr_angebot_dorffest1" text="Situation: village fair in late summer, plan ready, people missing. Are you in?"/>
+        <text name="hw_jd_feuerwehr_geschichte_dorffest1_1" text="The village celebrates in late summer and I'm planning it. That means a list, a ruler and little patience."/>
+        <text name="hw_jd_feuerwehr_geschichte_dorffest1_2" text="Whoever lasts until the big day gets a nearly new machine out of the raffle money."/>
+        <text name="hw_jd_feuerwehr_geschichte_hochwasser1_1" text="The river's over its banks, I need hands. Whoever helps gets the neighbour's best old machine from the insurance."/>
+        <text name="hw_jd_feuerwehr_geschichte_hochwasser1_2" text="You pay for the overhaul. Wet socks are free."/>
+        <text name="hw_jd_foerster_angebot_sturm2" text="Remember the saplings? They have plans of their own by now."/>
+        <text name="hw_jd_foerster_geschichte_sturm2_1" text="Those saplings are over your knees and in each other's way. We need to thin and replant."/>
+        <text name="hw_jd_foerster_geschichte_sturm2_2" text="Whoever helps gets kit you needn't swear at. I still will."/>
+        <text name="hw_jd_foerster_geschichte_sturm1_1" text="The storm flattened the parish forest like matchsticks. The old kit goes to the farm that pitches in most."/>
+        <text name="hw_jd_foerster_geschichte_sturm1_2" text="You pay parts and overhaul. The wood's already down, you only have to pick it up."/>
+        <text name="hw_jd_brandt_geschichte_regal1_1" text="I buy for a chain of shops. I want one shelf with nothing but your goods, something new every time."/>
+        <text name="hw_jd_brandt_geschichte_regal1_2" text="You pay crates, labels and cooling. Stick with it and the delivery vehicle is yours."/>
+        <text name="hw_jd_lehrerin_geschichte_lehrjahr1_1" text="I need a farm for Jonas's practical year. He should see a bit of everything, not just tractors."/>
+        <text name="hw_jd_lehrerin_geschichte_lehrjahr1_2" text="In return the college hands over its training machine. It has seen worse."/>
+        <text name="hw_jd_nachbar_geschichte_nachbar1_1" text="Next year I'm packing it in. Help me for a year and you can buy one of my machines at the end."/>
+        <text name="hw_jd_nachbar_geschichte_nachbar1_2" text="Every wish you grant takes 15 percent off. I have a few wishes."/>
+        <text name="hw_jd_zwillinge_geschichte_spielschiff1_1" text="I'm building the school a pirate ship and I misjudged it, mainly the ship."/>
+        <text name="hw_jd_zwillinge_geschichte_spielschiff1_2" text="You help and pay nails and paint. As thanks you get something useful out of my shed."/>
+        <text name="hw_jd_lueders_geschichte_bagger1_1" text="The river is silting up and I'm meant to dredge. I'm short of people, steam and peace on the bank."/>
+        <text name="hw_jd_lueders_geschichte_bagger1_2" text="Lend a hand and you get what the water board no longer needs. That's more than they admit."/>
+    </texts>
+</l10n>

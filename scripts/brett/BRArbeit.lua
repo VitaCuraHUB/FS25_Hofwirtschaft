@@ -281,18 +281,30 @@ local function flaechenTeile(farmId)
     return out
 end
 
+-- t.je: ha je Land, bei arbeit "*" je Land und Arbeit ("3|walze"): jedes davon hoechstens einmal die Feldgroesse
 function BR.flaecheStand(t)
     local n = 0
-    for land, ha in pairs(t.je or {}) do
+    for schluessel, ha in pairs(t.je or {}) do
+        local land = string.match(tostring(schluessel), "^([^|]*)")
         local cap = BR.capVon(tonumber(land) or land)
         n = n + (cap ~= nil and math.min(ha, cap) or ha)
     end
     return math.min(t.ziel, n)
 end
 
+-- Arbeit fuer "*" (jede Feldarbeit ausser Pressen): dazu Ernte und Pflanzenschutz, die sonst keinen Namen haben
+local OHNE_NAMEN = { processCutterArea = "ernte", processPickupCutterArea = "ernte", processSprayerArea = "spritzen" }
+
+local function jedeArbeit(workArea, arbeit)
+    if arbeit == "ballen" then return nil end
+    return arbeit or OHNE_NAMEN[workArea ~= nil and workArea.functionName or ""]
+end
+
 -- eine Arbeit auf dem Feld: nur eigenes Land, je Feld hoechstens einmal die Feldgroesse
 function BR.gearbeitet(vehicle, workArea, arbeit, ha, ort)
-    if not BR.gestartet or not BR.laeuft() or ort == nil or arbeit == nil then return end
+    if not BR.gestartet or not BR.laeuft() or ort == nil then return end
+    local werk = jedeArbeit(workArea, arbeit)
+    if arbeit == nil and werk == nil then return end
     local farmId = nil
     if vehicle.getOwnerFarmId ~= nil then farmId = vehicle:getOwnerFarmId() else farmId = vehicle.ownerFarmId end
     -- besitzer nil (Spiel kann es nicht sagen): hier nie zaehlen
@@ -304,6 +316,12 @@ function BR.gearbeitet(vehicle, workArea, arbeit, ha, ort)
             t.mahd = (t.mahd or 0) + ha
         elseif t.art == "bestand" and arbeit == "ballen" then
             t.gepresst = true
+        elseif t.art == "flaeche" and t.arbeit == "*" and werk ~= nil and (t.land == nil or t.land == ort.land) then
+            local feld = tostring(ort.land) .. "|" .. werk
+            t.je = t.je or {}
+            t.je[feld] = (t.je[feld] or 0) + ha
+            t.stand = math.max(t.stand or 0, BR.flaecheStand(t))
+            BR.geprueft(farmId, e.z)
         elseif t.art == "flaeche" and t.arbeit == arbeit and (t.land == nil or t.land == ort.land) then
             local passt = true
             if t.zwischen then
@@ -376,9 +394,13 @@ function BR.gepflanzt(x, z)
     local land = fm:getFarmlandIdAtWorldPosition(x, z)
     local farmId = land ~= nil and fm:getFarmlandOwner(land) or 0
     if not HW.vehicles.isRealFarm(farmId) then return end
+    -- je Baum zaehlt ein Zettel, das Dorf zuerst. Ist sein Teil schon voll, darf noch ein fremder zaehlen
+    local dorfSatt = false
     for _, zettel in ipairs(BR.laufende(farmId)) do
         for _, t in ipairs(zettel.teile) do
-            if t.art == "pflanz" then
+            local darf = zettel.fremd == nil and not dorfSatt or zettel.fremd ~= nil and (t.stand or 0) < t.ziel
+            if t.art == "pflanz" and darf then
+                local voll = (t.stand or 0) >= t.ziel
                 t.orte = t.orte or {}
                 local doppelt = false
                 for _, p in ipairs(t.orte) do
@@ -393,7 +415,8 @@ function BR.gepflanzt(x, z)
                     end
                     BR.geprueft(farmId, zettel)
                 end
-                return
+                if not voll then return end
+                dorfSatt = true
             end
         end
     end
@@ -407,13 +430,18 @@ function BR.gefaellt(shape, x, z)
     local land = fm:getFarmlandIdAtWorldPosition(x, z)
     local farmId = land ~= nil and fm:getFarmlandOwner(land) or 0
     if not HW.vehicles.isRealFarm(farmId) then return end
+    local dorfSatt = false
     for _, zettel in ipairs(BR.laufende(farmId)) do
         for _, t in ipairs(zettel.teile) do
-            if t.art == "faellen" then
-                t.stand = math.min(t.ziel, (t.stand or 0) + 1)
+            local darf = zettel.fremd == nil and not dorfSatt or zettel.fremd ~= nil and (t.stand or 0) < t.ziel
+            if t.art == "faellen" and darf then
                 BR.gefallen[shape] = true
-                BR.geprueft(farmId, zettel)
-                return
+                if (t.stand or 0) < t.ziel then
+                    t.stand = math.min(t.ziel, (t.stand or 0) + 1)
+                    BR.geprueft(farmId, zettel)
+                    return
+                end
+                dorfSatt = true
             end
         end
     end
@@ -514,33 +542,180 @@ local function mitgebracht(node, lag, fahrzeuge)
     return false
 end
 
--- der mitgebrachte Stamm wird angenommen und ist dann weg
+-- die mitgebrachten Staemme werden angenommen und sind dann weg, je Stamm +1
 local function stamm(t, x, z, radius, fahrzeuge)
-    local fund = nil
-    local ziel = { onFund = function(_, node)
-        if fund == nil and liegt(node) and mitgebracht(node, t.lag, fahrzeuge) then fund = node end
-        return fund == nil
-    end }
-    if not kreis(x, z, radius, ziel, false, true) or fund == nil then return false end
-    if g_currentMission.removeKnownSplitShape ~= nil then g_currentMission:removeKnownSplitShape(fund) end
-    delete(fund)
-    t.stand = t.ziel
+    local weg, genommen = {}, false
+    while (t.stand or 0) < t.ziel do
+        local fund = nil
+        local ziel = { onFund = function(_, node)
+            if fund == nil and not weg[node] and liegt(node) and mitgebracht(node, t.lag, fahrzeuge) then fund = node end
+            return fund == nil
+        end }
+        if not kreis(x, z, radius, ziel, false, true) or fund == nil then break end
+        weg[fund] = true
+        if g_currentMission.removeKnownSplitShape ~= nil then g_currentMission:removeKnownSplitShape(fund) end
+        delete(fund)
+        t.stand, genommen = (t.stand or 0) + 1, true
+    end
+    return genommen
+end
+
+-- ------------------------------------------------------------------ Ballen an einem Ort
+
+-- alle Ballen der Karte im Umkreis: { { ballen, x, z, kennung } }
+local function ballenBei(x, z, radius)
+    local out = {}
+    local system = g_currentMission ~= nil and g_currentMission.itemSystem or nil
+    for _, o in pairs(system ~= nil and system.itemsToSave or {}) do
+        local b = o.item or o
+        if type(b) == "table" and b.fillType ~= nil and b.nodeId ~= nil and b.nodeId ~= 0 and (b.fillLevel or 0) > 0
+            and (entityExists == nil or entityExists(b.nodeId)) then
+            local bx, _, bz = getWorldTranslation(b.nodeId)
+            if (bx - x) ^ 2 + (bz - z) ^ 2 <= radius * radius then
+                local id = b.uniqueId
+                out[#out + 1] = { ballen = b, x = bx, z = bz, kennung = id ~= nil and id ~= "" and tostring(id) or nil }
+            end
+        end
+    end
+    -- feste Reihenfolge: die naechsten zuerst
+    table.sort(out, function(a, b)
+        local da, db = (a.x - x) ^ 2 + (a.z - z) ^ 2, (b.x - x) ^ 2 + (b.z - z) ^ 2
+        if da ~= db then return da < db end
+        return tostring(a.kennung) < tostring(b.kennung)
+    end)
+    return out
+end
+
+-- was beim Start schon dort liegt: Kennung des Ballens, ohne Kennung die Stelle
+function BR.liegendeBallen(x, z, radius)
+    local out = {}
+    lies("ballenlag", function()
+        for _, e in ipairs(ballenBei(x, z, radius)) do
+            out[#out + 1] = e.kennung or { math.floor(e.x * 10 + 0.5) / 10, math.floor(e.z * 10 + 0.5) / 10 }
+        end
+    end)
+    return out
+end
+
+local function lagSchon(lag, e)
+    for _, p in ipairs(lag or {}) do
+        if type(p) == "string" then
+            if p == e.kennung then return true end
+        elseif e.kennung == nil and (p[1] - e.x) ^ 2 + (p[2] - e.z) ^ 2 <= 1 then
+            return true
+        end
+    end
+    return false
+end
+
+-- steht das Fahrzeug? (ohne Angabe des Spiels: ja)
+local function steht(v)
+    if v == nil or v.getLastSpeed == nil then return true end
+    local ok, speed = pcall(v.getLastSpeed, v)
+    return ok and math.abs(tonumber(speed) or 0) < 1
+end
+
+-- darf dieser Ballen jetzt genommen werden? Nicht aus einer Presse, einem Wickler oder einem Ballenladewagen (die
+-- fuehren ueber ihre Ballen Buch), und nie von einem fahrenden Fahrzeug
+local function ballenFrei(b)
+    for _, traeger in ipairs({ b.mountObject or false, b.dynamicMountObject or false }) do
+        if traeger then
+            if traeger.spec_baleLoader ~= nil or traeger.spec_baler ~= nil or traeger.spec_baleWrapper ~= nil
+                or traeger.spec_inlineWrapper ~= nil then return false end
+            if not steht(traeger) then return false end
+        end
+    end
     return true
+end
+
+-- vom Anhaenger loesen (Spanngurte, Halterungen), dann erst loeschen
+local function ballenWeg(b)
+    local traeger = b.mountObject
+    if traeger ~= nil then
+        if traeger.spec_tensionBelts ~= nil and traeger.setTensionBeltsActive ~= nil then
+            pcall(traeger.setTensionBeltsActive, traeger, false)
+        end
+        if b.mountObject ~= nil and b.unmountKinematic ~= nil then pcall(b.unmountKinematic, b) end
+        if b.mountObject ~= nil and b.unmount ~= nil then pcall(b.unmount, b) end
+    end
+    local halter = b.dynamicMountObject
+    if halter ~= nil then
+        if halter.removeDynamicMountedObject ~= nil then pcall(halter.removeDynamicMountedObject, halter, b, true) end
+        if b.unmountDynamic ~= nil then pcall(b.unmountDynamic, b) end
+    end
+    b:delete()
+end
+
+-- eigene, mitgebrachte Ballen annehmen und entfernen, je Ballen +1
+local function ballenOrt(farmId, t, radius)
+    local waren = {}
+    for _, w in ipairs(t.waren or {}) do waren[w] = true end
+    local da, liter = {}, {}
+    for _, e in ipairs(ballenBei(t.x, t.z, radius)) do
+        local b = e.ballen
+        local owner = b.getOwnerFarmId ~= nil and b:getOwnerFarmId() or b.ownerFarmId
+        local name = BR.warenName(b.fillType)
+        if owner == farmId and not b.isMissionBale and b.delete ~= nil and name ~= nil and waren[name]
+            and not lagSchon(t.lag, e) and ballenFrei(b) then
+            da[#da + 1] = { b = b, ware = name, l = b.fillLevel }
+            liter[name] = (liter[name] or 0) + b.fillLevel
+        end
+    end
+    -- selbst zugekaufte Ware zaehlt nicht (und wird dann auch nicht genommen)
+    local st = BR.hof(farmId)
+    for w, summe in pairs(liter) do
+        local k = st.gekauft[w]
+        liter[w] = k ~= nil and HW.month() - k.monat <= 3 and math.max(0, summe - k.l) or nil
+    end
+    local genommen = false
+    for _, e in ipairs(da) do
+        local frei = liter[e.ware]
+        if (t.stand or 0) < t.ziel and (frei == nil or e.l <= frei + 0.5) then
+            ballenWeg(e.b)
+            if frei ~= nil then liter[e.ware] = frei - e.l end
+            t.stand, genommen = (t.stand or 0) + 1, true
+        end
+    end
+    return genommen
+end
+
+-- ein fremder Zettel kann im selben Takt erledigt oder ersetzt worden sein (der Anbieter erfaehrt von einem anderen
+-- Zettel): dann darf er nichts mehr wegnehmen
+local function gilt(farmId, z, teile)
+    if z.fremd == nil then return true end
+    if z.teile ~= teile then return false end
+    for _, y in ipairs(BR.laufende(farmId)) do
+        if y == z then return true end
+    end
+    return false
 end
 
 -- Takt: nur bei laufendem Ort-Zettel
 function BR.orte(farmId, zettel)
     for _, z in ipairs(zettel) do
-        for _, t in ipairs(z.teile) do
-            if t.art == "ort" and (t.stand or 0) < t.ziel then
+        local teile = z.teile
+        for _, t in ipairs(teile) do
+            if t.art == "ort" and (t.stand or 0) < t.ziel and gilt(farmId, z, teile) then
                 local faellenOffen = false
                 for _, o in ipairs(z.teile) do
                     if o.art == "faellen" and (o.stand or 0) < o.ziel then faellenOffen = true end
                 end
                 local fahrzeuge, spieler = fahrzeugeBei(farmId, t.x, t.z, W.ortRadius)
+                -- fremde Zettel: nur, was bei einem stehenden Fahrzeug mit Spieler ist (nichts verschwindet im Vorbeifahren)
+                if z.fremd ~= nil then
+                    local alle = fahrzeuge
+                    fahrzeuge, spieler = {}, false
+                    for _, v in ipairs(alle) do
+                        if steht(v) then
+                            fahrzeuge[#fahrzeuge + 1] = v
+                            if v.getIsControlled ~= nil and v:getIsControlled() then spieler = true end
+                        end
+                    end
+                end
                 if spieler and not (t.was == "stamm" and faellenOffen) then
                     local ok, neu = pcall(function()
                         if t.was == "stamm" then return stamm(t, t.x, t.z, W.ortRadius, fahrzeuge) end
+                        if t.was == "ballen" then return ballenOrt(farmId, t, W.ortRadius) end
                         return ladung(farmId, t, fahrzeuge)
                     end)
                     if not ok then HW.warnOnce("brett:ort", "Dorfbrett, Ort: " .. tostring(neu))

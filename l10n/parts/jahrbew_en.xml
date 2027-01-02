@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<l10n>
+    <texts>
+        <text name="hw_jb_anlasser" text="In %s it started for the first time."/>
+        <text name="hw_jb_vergaser_museum" text="The carburettor came from the museum."/>
+        <text name="hw_jb_vergaser_bahnhof" text="The carburettor came from the station."/>
+        <text name="hw_jb_lack_alt" text="Paint: like it used to be. Every scratch is still there."/>
+        <text name="hw_jb_lack_neu" text="Paint: like new. You can see yourself in it."/>
+    </texts>
+</l10n>

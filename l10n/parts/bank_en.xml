@@ -518,6 +518,12 @@
         <text name="hw_bank_gr_z_tempo" text="At your pace by the deadline"/>
         <text name="hw_bank_gr_etwa" text="about %s"/>
         <text name="hw_bank_gr_z_heute" text="If today were the deadline"/>
+        <text name="hw_bank_gr_z_jetzt" text="Today you have"/>
+        <text name="hw_bank_gr_z_zujung" text="Plus still too young"/>
+        <text name="hw_bank_gr_z_dreimonate" text="What counts is the lowest value of today and the last %d played month ends. Things bought shortly before do not count yet."/>
+        <text name="hw_bank_gr_z_fensterstand" text="The 12 months that count"/>
+        <text name="hw_bank_gr_fenstermonat" text="you are in month %d of 12"/>
+        <text name="hw_bank_gr_z_laufend" text="This month so far"/>
         <text name="hw_bank_gr_strafe_heute" text="%s penalty as things stand today (never less than %s)"/>
         <text name="hw_bank_gr_strafe_genau" text="%s penalty"/>
         <text name="hw_bank_gr_ende_befreit" text="Insolvency finished, free of debt."/>
@@ -760,7 +766,7 @@
         <text name="hw_bank_weg_laufend_ja" text="yes"/>
         <text name="hw_bank_weg_laufend_nein" text="too little lately"/>
         <text name="hw_bank_weg_laufend_hilfe" text="The bank only moves you up once money has come in from the farm in the last months you played. Winter months and months without you do not count against you."/>
-        <text name="hw_bank_row_top_fehlt" text="For “excellent” the bank wants to see that you have fully paid off one vehicle loan (with at least %d instalments)."/>
+        <text name="hw_bank_row_top_fehlt" text="For “excellent” the bank wants to see that you have fully paid off one vehicle loan. Paying it off early counts just the same once %d instalments have been paid."/>
         <text name="hw_bank_wunsch_stand_anfang" text="just started"/>
         <text name="hw_bank_wunsch_stand_weg" text="on the way"/>
         <text name="hw_bank_wunsch_stand_halb" text="halfway"/>

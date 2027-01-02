@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!-- Jahresprogramm: die Gespraeche mit den Leuten (JPGespraechDaten.lua). -->
+<l10n>
+    <texts>
+        <!-- Allgemein: Knoepfe und Gruende -->
+        <text name="hw_jd_weiter" text="Weiter"/>
+        <text name="hw_jd_bisbald" text="Bis bald"/>
+        <text name="hw_jd_spaeter" text="Später."/>
+        <text name="hw_jd_geld" text="Dafür reicht das Konto noch nicht."/>
+        <text name="hw_jd_recht" text="Bezahlen darf nur, wer für den Hof Geld ausgeben darf."/>
+        <text name="hw_jd_alle_ja" text="Machen wir."/>
+        <text name="hw_jd_alle_ueberlegen" text="Wir überlegen noch."/>
+        <text name="hw_jd_alle_andermal" text="Ein andermal."/>
+        <text name="hw_jd_alle_fehlt" text="Was fehlt noch?"/>
+        <text name="hw_jd_alle_klar" text="Alles klar."/>
+        <text name="hw_jd_alle_bezahlen" text="Teile bezahlen"/>
+        <text name="hw_jd_alle_rest" text="Mach du den Rest."/>
+        <text name="hw_jd_alle_rest_ja" text="Gut, mach."/>
+        <text name="hw_jd_alle_rest_nein" text="Nein, das schaffen wir."/>
+        <text name="hw_jd_alle_zeigen" text="Zeig sie uns."/>
+        <text name="hw_jd_alle_nochmal" text="Noch mal ansehen."/>
+        <text name="hw_jd_alle_abholen" text="Abholen."/>
+        <text name="hw_jd_alle_gleich" text="Gleich."/>
+        <text name="hw_jd_alle_hinfahren" text="Wir fahren hin."/>
+        <text name="hw_jd_alle_danke" text="Danke."/>
+        <!-- Allgemein: Stand und Zeilen -->
+        <text name="hw_jd_alle_draussen" text="Feld: {x}"/>
+        <text name="hw_jd_alle_vieh" text="Tiere: {x}"/>
+        <text name="hw_jd_alle_gemeinsam" text="Gemeinsam: {x} fehlt noch."/>
+        <text name="hw_jd_alle_fertig_wer" text="fertig, das war {wer}."/>
+        <text name="hw_jd_alle_fertig_wer_ohne" text="fertig."/>
+        <text name="hw_jd_alle_offen" text="noch offen"/>
+        <text name="hw_jd_alle_anzahl" text="{n} von {g} Aufgaben sind geschafft."/>
+        <text name="hw_jd_alle_rechnung" text="Die Rechnung ist noch offen."/>
+        <text name="hw_jd_alle_du" text="du"/>
+        <text name="hw_jd_alle_du_gross" text="Du"/>
+        <text name="hw_jd_alle_fertig_du" text="fertig, das warst du."/>
+        <text name="hw_jd_alle_schon_bezahlt" text="Die ist schon bezahlt, jemand war schneller."/>
+        <text name="hw_jd_alle_ueberholt" text="Da war jemand schneller. Sprecht mich einfach noch einmal an."/>
+        <!-- Allgemein: alle Personen ohne eigene Saetze -->
+        <text name="hw_jd_alle_angebot" text="Ich hätte da ein Vorhaben für euch. Habt ihr kurz Zeit?"/>
+        <text name="hw_jd_alle_angebot_kurz" text="Na, doch neugierig geworden?"/>
+        <text name="hw_jd_alle_worum" text="Worum geht es?"/>
+        <text name="hw_jd_alle_dabei" text="Wir sind dabei."/>
+        <text name="hw_jd_alle_abschied" text="Kein Problem. Ich bin ja hier."/>
+        <text name="hw_jd_alle_zusage" text="Sagt ihr zu, sucht ihr zuerst aus, was dabei für euch drin ist. Dann geht es los."/>
+        <text name="hw_jd_alle_zusage_ja" text="Machen wir."/>
+        <text name="hw_jd_alle_auswahl" text="Sucht euch eins aus. Ich rede euch nicht rein."/>
+        <text name="hw_jd_alle_ansehen" text="Zeigen Sie mal."/>
+        <text name="hw_jd_alle_keine" text="Noch nichts genommen. Lasst euch ruhig Zeit."/>
+        <text name="hw_jd_alle_buch" text="Die Auswahl liegt im Auftragsbuch. Schaut unter Angebote, Besonderes."/>
+        <text name="hw_jd_alle_gewaehlt" text="{m}, gute Wahl. Dann kann es losgehen."/>
+        <text name="hw_jd_alle_gewaehlt_ohne" text="Gute Wahl. Dann kann es losgehen."/>
+        <text name="hw_jd_alle_los" text="Dann geht es los. Die erste Rechnung liegt schon bereit."/>
+        <text name="hw_jd_alle_los_frei" text="Dann geht es los. Unter Hof, Heute steht, was zu tun ist."/>
+        <text name="hw_jd_alle_dank" text="Danke. Dann kann es weitergehen."/>
+        <text name="hw_jd_alle_und" text="Und jetzt?"/>
+        <text name="hw_jd_alle_rest_laeuft" text="Ich bin noch an eurem Teil."/>
+        <text name="hw_jd_alle_kurz" text="Ihr schon wieder. Gut so."/>
+        <text name="hw_jd_alle_rest_frage" text="Gut, den Rest übernehme ich. Dafür geht es einen Monat später weiter."/>
+        <text name="hw_jd_alle_rest_ok" text="Abgemacht."/>
+        <text name="hw_jd_alle_rest_doch" text="Auch gut. Dann macht mal."/>
+        <text name="hw_jd_alle_uebergabe" text="Es ist alles fertig. Wollt ihr es gleich abholen?"/>
+        <text name="hw_jd_alle_geliefert" text="Es steht jetzt beim Fahrzeughändler. Viel Freude damit."/>
+        <text name="hw_jd_alle_name" text="Gebt ihm einen Namen. Beim ersten Einsteigen werdet ihr danach gefragt."/>
+        <text name="hw_jd_alle_kauf" text="Alles steht bereit. Preis und Abholen findet ihr im Auftragsbuch unter Angebote, Besonderes."/>
+        <text name="hw_jd_alle_wart" text="Einen Moment."/>
+        <text name="hw_jd_alle_lieferwart" text="Moment, ich rufe den Fahrer."/>
+        <text name="hw_jd_alle_fehler" text="Das hat nicht geklappt. Versucht es gleich noch einmal."/>
+        <text name="hw_jd_alle_zeig_karte" text="{x} auf der Karte zeigen."/>
+        <!-- Henning -->
+        <text name="hw_jd_werkstatt_angebot" text="In der Scheune steht seit Jahren was unter der Plane. Wenn ihr wollt, machen wir sie wieder flott."/>
+        <text name="hw_jd_werkstatt_angebot_kurz" text="Und? Plane hoch oder noch eine Runde Bedenkzeit?"/>
+        <text name="hw_jd_werkstatt_brauchst" text="Was brauchst du von uns?"/>
+        <text name="hw_jd_werkstatt_plan" text="Ich schraube, ihr zahlt die Teile: {a}, schön in Häppchen. Und bei jedem Schritt packt einer draußen an und einer beim Vieh."/>
+        <text name="hw_jd_werkstatt_plan_ohne" text="Ich schraube, ihr zahlt die Teile, schön in Häppchen. Und bei jedem Schritt packt einer draußen an und einer beim Vieh."/>
+        <text name="hw_jd_werkstatt_unsre" text="Und am Ende gehört sie uns?"/>
+        <text name="hw_jd_werkstatt_papiere" text="Mit Papieren. Nur zwei Jahre lang dürft ihr sie nicht mit Gewinn verkaufen, ich schraube nicht für Händler."/>
+        <text name="hw_jd_werkstatt_abschied" text="Sie läuft nicht weg. Konnte sie noch nie."/>
+        <text name="hw_jd_werkstatt_zusage" text="Unter den Planen da hinten stehen noch ein paar. Sucht euch eine aus, dann schraube ich."/>
+        <text name="hw_jd_werkstatt_zusage_ja" text="Machen wir. Zeig sie uns."/>
+        <text name="hw_jd_werkstatt_zusage_nein" text="Lass uns noch überlegen."/>
+        <text name="hw_jd_werkstatt_ueberlegt" text="Überlegt. Ich trinke solange Kaffee."/>
+        <text name="hw_jd_werkstatt_auswahl" text="Sucht euch eine aus. Ich sage nichts, ich gucke nur so."/>
+        <text name="hw_jd_werkstatt_keine" text="Keine genommen. Auch eine Entscheidung, nur keine gute."/>
+        <text name="hw_jd_werkstatt_gewaehlt" text="Die {m}. Gute Wahl, sagt jeder, der sie noch nicht von unten gesehen hat."/>
+        <text name="hw_jd_werkstatt_gewaehlt_ohne" text="Gute Wahl, sagt jeder, der sie noch nicht von unten gesehen hat."/>
+        <text name="hw_jd_werkstatt_und" text="Und jetzt?"/>
+        <text name="hw_jd_werkstatt_los" text="Abgemacht. Erst die Teile, dann mache ich mir die Finger schmutzig."/>
+        <text name="hw_jd_werkstatt_los_frei" text="Abgemacht. Unter Hof, Heute steht, wo ihr anpacken könnt."/>
+        <text name="hw_jd_werkstatt_dank" text="Gut. Seht sie euch an, solange sie noch so aussieht, das gibt später eine schöne Geschichte."/>
+        <text name="hw_jd_werkstatt_quittung" text="Quittung gibt es keine. Ich merke mir das."/>
+        <text name="hw_jd_werkstatt_kurz" text="Noch da? Ich auch."/>
+        <text name="hw_jd_werkstatt_rest_frage" text="Mach ich. Ich habe nur zwei Hände und eine hält den Kaffee, darum geht es einen Monat später weiter."/>
+        <text name="hw_jd_werkstatt_rest_ok" text="Abgemacht. Lasst alles liegen, ich stolpere schon drüber."/>
+        <text name="hw_jd_werkstatt_rest_doch" text="Gut so. Ich hätte dabei eh nur geflucht."/>
+        <text name="hw_jd_werkstatt_rest_laeuft" text="Ich sitze noch an eurem Teil. Fragt nicht, wie weit."/>
+        <text name="hw_jd_werkstatt_fertig1" text="{wf} draußen, {wt} im Stall. So schnell war ich selbst nie."/>
+        <text name="hw_jd_werkstatt_fertig1_ohne" text="Draußen fertig, im Stall fertig. So schnell war ich selbst nie."/>
+        <text name="hw_jd_werkstatt_fertig2" text="Ihr seid fertig, ich nicht. Das ist neu für mich."/>
+        <text name="hw_jd_werkstatt_fertig3" text="Morgen geht es weiter. Heute feiere ich das mit einem Kaffee. Einem."/>
+        <text name="hw_jd_werkstatt_warten1" text="Unter dem Dreck ist Farbe. Welche, sage ich euch, wenn ich durch bin."/>
+        <text name="hw_jd_werkstatt_warten2" text="Der Motor liegt auf der Werkbank. Bei fast allen Teilen weiß ich, wohin sie gehören."/>
+        <text name="hw_jd_werkstatt_warten3" text="Im Getriebe war ein Mäusenest. Die Mäuse sind umgezogen, das Getriebe bleibt."/>
+        <text name="hw_jd_werkstatt_warten4" text="Die Bremsen bremsen. Ich habe es am Werkstatttor probiert, das Tor steht noch."/>
+        <text name="hw_jd_werkstatt_warten5" text="Die Farbe trocknet. Nicht anfassen, das gilt auch für euch."/>
+        <text name="hw_jd_werkstatt_schrauben" text="Morgen. Heute sortiere ich Schrauben, nach Gefühl."/>
+        <text name="hw_jd_werkstatt_wart" text="Moment, ich schreibe das auf den Bierdeckel."/>
+        <text name="hw_jd_werkstatt_uebergabe" text="Sie ist fertig. Ich lasse sie euch zum Fahrzeughändler bringen."/>
+        <text name="hw_jd_werkstatt_geliefert" text="Sie steht jetzt beim Fahrzeughändler. Die Schleife habe ich selbst gebunden, sieht man."/>
+        <text name="hw_jd_werkstatt_name" text="Sie braucht noch einen Namen. Ohne Namen schimpft es sich so schlecht."/>
+        <text name="hw_jd_werkstatt_taufe" text="{t}, hm, passt. Fahrt sie ein und kommt dann mal damit vorbei."/>
+        <text name="hw_jd_werkstatt_taufe_ohne" text="Noch keinen Namen? Steigt ein und tauft sie, dann kommt damit vorbei."/>
+        <text name="hw_jd_werkstatt_holt" text="Wo ist sie denn? Bringt sie mit, ich will sie laufen hören."/>
+        <text name="hw_jd_werkstatt_ausfahrt" text="Da kommt sie ja, lass laufen. Ja, so hört sich fertig an."/>
+        <text name="hw_jd_werkstatt_laeuft" text="Sie läuft gut."/>
+        <text name="hw_jd_werkstatt_qualmt" text="Sie qualmt ein bisschen."/>
+        <text name="hw_jd_werkstatt_wand" text="Natürlich läuft sie gut. Ich hänge euch was an die Wand, nur damit ihr es wisst."/>
+        <text name="hw_jd_werkstatt_charakter" text="Das tat sie schon immer. Das ist kein Qualm, das ist Charakter."/>
+        <!-- Henning: Anlasser -->
+        <text name="hw_jd_werkstatt_anlasser_frage" text="Läuft sie schon?"/>
+        <text name="hw_jd_werkstatt_anlasser" text="Motor ist drin, Getriebe auch, gelaufen ist sie noch nicht. Einer dreht den Schlüssel, ich halte mir die Ohren zu."/>
+        <text name="hw_jd_werkstatt_anlassen" text="Anlassen!"/>
+        <text name="hw_jd_werkstatt_holen" text="Gleich, wir holen {er}."/>
+        <text name="hw_jd_werkstatt_husten" text="Das war ein Husten. Nochmal."/>
+        <text name="hw_jd_werkstatt_startnochmal" text="Nochmal!"/>
+        <text name="hw_jd_werkstatt_laeuft_beide" text="So lange still, und jetzt hört euch das an! Merkt euch den Tag, {du} und {er}."/>
+        <text name="hw_jd_werkstatt_laeuft_beide_ohne" text="So lange still, und jetzt hört euch das an! Den Tag merkt ihr euch."/>
+        <text name="hw_jd_werkstatt_laeuft_allein" text="So lange still, und jetzt hör dir das an! Erzähl es {er}."/>
+        <text name="hw_jd_werkstatt_laeuft_allein_ohne" text="So lange still, und jetzt hör dir das an! Erzähl es weiter."/>
+        <text name="hw_jd_werkstatt_wielange" text="Wie lange noch?"/>
+        <text name="hw_jd_werkstatt_schoene" text="Reifen, Bremsen, Lack. Das Schöne kommt zum Schluss, das Teure vorher."/>
+        <!-- Henning: Schlepper abhoeren -->
+        <text name="hw_jd_werkstatt_hoer" text="Hör mal in unseren Schlepper."/>
+        <text name="hw_jd_werkstatt_hoer_gut" text="Der schnurrt. Wer den so gepflegt hat, will ich gar nicht wissen."/>
+        <text name="hw_jd_werkstatt_hoer_mittel" text="Er läuft, beschwert sich aber dabei. Das Klackern hört ihr doch auch?"/>
+        <text name="hw_jd_werkstatt_hoer_schlecht" text="Der hustet wie ich im Winter. Ab in die Werkstatt, bevor er es sich überlegt."/>
+        <!-- Henning: Lack -->
+        <text name="hw_jd_werkstatt_lack_frage" text="Was ist mit dem Lack?"/>
+        <text name="hw_jd_werkstatt_regen" text="Bei dem Wetter lackiere ich erst morgen. Aussuchen könnt ihr heute."/>
+        <text name="hw_jd_werkstatt_lack" text="Letzte Frage: Wie soll sie aussehen?"/>
+        <text name="hw_jd_werkstatt_lack_alt_wahl" text="Wie früher. Mit allen Kratzern."/>
+        <text name="hw_jd_werkstatt_lack_neu_wahl" text="Wie neu. Sie soll glänzen."/>
+        <text name="hw_jd_werkstatt_lack_rat_wahl" text="Was rätst du?"/>
+        <text name="hw_jd_werkstatt_lack_alt" text="Dann nur Klarlack drüber. Jeder Kratzer bleibt, wo er war, und ihr spart {s}."/>
+        <text name="hw_jd_werkstatt_lack_alt_ohne" text="Dann nur Klarlack drüber. Jeder Kratzer bleibt, wo er war, und das wird billiger."/>
+        <text name="hw_jd_werkstatt_lack_neu" text="Dann wird geschliffen. Danach erkennt sie der alte Besitzer nicht mehr, volle Rechnung."/>
+        <text name="hw_jd_werkstatt_lack_rat" text="Ich rate nie. Kratzer erzählen was, Glanz auch, nur kürzer."/>
+        <text name="hw_jd_werkstatt_lack_so" text="So machen wir es."/>
+        <text name="hw_jd_werkstatt_lack_doch_neu" text="Doch lieber neu."/>
+        <text name="hw_jd_werkstatt_lack_doch_alt" text="Doch lieber wie früher."/>
+        <text name="hw_jd_werkstatt_lack_na" text="Na gut."/>
+        <text name="hw_jd_werkstatt_lack_ok" text="Notiert. Jetzt noch die Rechnung, dann geht der Pinsel los."/>
+        <!-- Henning: Vergaser -->
+        <text name="hw_jd_werkstatt_suche_frage" text="Wo ist der Vergaser?"/>
+        <text name="hw_jd_werkstatt_suche" text="Opa Hinrichs hat einen im Speichermuseum. Oder der liegt noch am Bahnhof im Schuppen, das weiß er selbst nicht mehr."/>
+        <text name="hw_jd_werkstatt_erst_herde" text="Erst das Vieh. Blech kann warten, das hat es lange genug geübt."/>
+        <text name="hw_jd_werkstatt_trotzdem" text="Erzähl trotzdem."/>
+        <text name="hw_jd_werkstatt_bisdann" text="Bis dann."/>
+        <!-- Dr. Sommer -->
+        <text name="hw_jd_zuchtwartin_angebot" text="Der Zuchtverband sucht neue Herdbuchbetriebe. Ich habe euren Hof genannt, ungefragt, ich weiß."/>
+        <text name="hw_jd_zuchtwartin_angebot_kurz" text="Ich habe das Formular noch. Ausgefüllt wäre es schöner."/>
+        <text name="hw_jd_zuchtwartin_was" text="Was heißt Herdbuch?"/>
+        <text name="hw_jd_zuchtwartin_bekommen" text="Was bekommen wir dafür?"/>
+        <text name="hw_jd_zuchtwartin_herdbuch" text="Fünf Prüfungen übers Jahr: Ich schaue in Tröge, zähle Junge, wiege Wolle. Dazu Gebühren, {a} in fünf Teilen."/>
+        <text name="hw_jd_zuchtwartin_herdbuch_ohne" text="Fünf Prüfungen übers Jahr: Ich schaue in Tröge, zähle Junge, wiege Wolle. Dazu kommen Gebühren."/>
+        <text name="hw_jd_zuchtwartin_siegel" text="Das Siegel als Schild aus Emaille, dazu vom Verband ein Gerät für den Stall. Das sucht ihr euch aus."/>
+        <text name="hw_jd_zuchtwartin_zeigen" text="Zeigen Sie uns die Geräte."/>
+        <text name="hw_jd_zuchtwartin_abschied" text="Ich laufe nicht weg. Die Herde hoffentlich auch nicht."/>
+        <text name="hw_jd_zuchtwartin_zusage" text="Wenn ich euch eintrage, wird geprüft. Erst sucht ihr das Gerät aus, dann fange ich an."/>
+        <text name="hw_jd_zuchtwartin_ueberlegt" text="Natürlich. Ich halte die Zeile frei, mit Bleistift."/>
+        <text name="hw_jd_zuchtwartin_auswahl" text="Ihr dürft wählen. Nehmt, was eure Tiere verdient haben."/>
+        <text name="hw_jd_zuchtwartin_keine" text="Noch nichts? Ich warte, ich habe Übung mit Wiederkäuern."/>
+        <text name="hw_jd_zuchtwartin_gewaehlt" text="{m}. Vernünftig, ich schreibe es auf."/>
+        <text name="hw_jd_zuchtwartin_gewaehlt_ohne" text="Vernünftig. Ich schreibe es auf, ich schreibe alles auf."/>
+        <text name="hw_jd_zuchtwartin_und" text="Wie geht es weiter?"/>
+        <text name="hw_jd_zuchtwartin_los" text="Dann schaue ich diesen Monat genau hin. Ich fange bei den Trögen an."/>
+        <text name="hw_jd_zuchtwartin_los_frei" text="Dann schaue ich diesen Monat genau hin. Ich fange bei den Trögen an."/>
+        <text name="hw_jd_zuchtwartin_bezahlen" text="Gebühr bezahlen"/>
+        <text name="hw_jd_zuchtwartin_dank" text="Danke. Die Gebühr ist vermerkt, mit Datum und Uhrzeit."/>
+        <text name="hw_jd_zuchtwartin_quittung" text="Vermerkt. Sehr ordentlich."/>
+        <text name="hw_jd_zuchtwartin_kurz" text="Ja? Ich schreibe gerade, sprecht ruhig."/>
+        <text name="hw_jd_zuchtwartin_rest_frage" text="Das übernehme ich. Es dauert einen Monat länger, ich bin gründlich."/>
+        <text name="hw_jd_zuchtwartin_rest_ok" text="Notiert. Ihr hört von mir."/>
+        <text name="hw_jd_zuchtwartin_rest_doch" text="Sehr schön. Das freut mich und mein Notizbuch."/>
+        <text name="hw_jd_zuchtwartin_rest_laeuft" text="Ich bin noch an eurem Teil. Die Tiere helfen leider nicht mit."/>
+        <text name="hw_jd_zuchtwartin_fertig1" text="{wf} draußen, {wt} im Stall. Ich habe beide Namen notiert."/>
+        <text name="hw_jd_zuchtwartin_fertig1_ohne" text="Draußen fertig, im Stall fertig. Ich habe es notiert."/>
+        <text name="hw_jd_zuchtwartin_fertig2" text="Vollständig und pünktlich. Ich bin beinahe gerührt."/>
+        <text name="hw_jd_zuchtwartin_fertig3" text="Sehr ordentlich. Dafür gibt es in meinem Buch ein Häkchen mit Schwung."/>
+        <text name="hw_jd_zuchtwartin_warten1" text="Ich habe mir drei Seiten Notizen gemacht, alle freundlich."/>
+        <text name="hw_jd_zuchtwartin_warten2" text="Nachwuchs ist wie Brotteig. Wer ständig nachschaut, stört nur."/>
+        <text name="hw_jd_zuchtwartin_warten3" text="Die Zahlen stehen im Buch. Sie sind gut, mehr schreibe ich nie."/>
+        <text name="hw_jd_zuchtwartin_warten4" text="Ich war da, ihr habt mich nicht gesehen. So soll es sein."/>
+        <text name="hw_jd_zuchtwartin_warten5" text="Der Verband trinkt Kaffee und blättert in meinen Notizen. Ein gutes Zeichen."/>
+        <text name="hw_jd_zuchtwartin_schrauben" text="Bis nächsten Monat. Tiere haben keinen Terminkalender, ich schon."/>
+        <text name="hw_jd_zuchtwartin_wart" text="Einen Moment, ich trage das ein."/>
+        <text name="hw_jd_zuchtwartin_uebergabe" text="Alles bestanden. Ich lasse das Gerät zum Fahrzeughändler bringen."/>
+        <text name="hw_jd_zuchtwartin_geliefert" text="Es steht beim Fahrzeughändler. Das Schild kommt nach, mit Schwung."/>
+        <text name="hw_jd_zuchtwartin_name" text="Gebt ihm einen Namen. Eure Tiere haben schließlich auch welche."/>
+        <text name="hw_jd_zuchtwartin_taufe" text="{t}, ein guter Name, notiert. Benutzt es erst einmal und kommt dann damit vorbei."/>
+        <text name="hw_jd_zuchtwartin_taufe_ohne" text="Noch ohne Namen? Steigt ein, benutzt es, dann kommt damit vorbei."/>
+        <text name="hw_jd_zuchtwartin_holt" text="Ohne das Gerät? Bringt es mit, ich will es arbeiten sehen."/>
+        <text name="hw_jd_zuchtwartin_ausfahrt" text="Da ist es ja. Sauber und in Betrieb, wie ich es mag."/>
+        <text name="hw_jd_zuchtwartin_laeuft" text="Läuft prima."/>
+        <text name="hw_jd_zuchtwartin_qualmt" text="Es ist nicht mehr ganz sauber."/>
+        <text name="hw_jd_zuchtwartin_wand" text="Das höre ich gern. Ich hänge euch etwas auf, ganz ohne Gebühr."/>
+        <text name="hw_jd_zuchtwartin_charakter" text="Das ist Arbeit, kein Schmutz. Ich notiere: in Gebrauch."/>
+        <text name="hw_jd_zuchtwartin_erst_blech" text="Ihr schraubt mit Henning, habe ich gehört. Erst das, ich laufe nicht weg."/>
+        <text name="hw_jd_zuchtwartin_trotzdem" text="Erzählen Sie trotzdem."/>
+        <text name="hw_jd_zuchtwartin_bisdann" text="Bis dann."/>
+        <!-- Dr. Sommer: Stallpruefung und Wollprobe -->
+        <text name="hw_jd_zuchtwartin_pruef_frage" text="Wie sieht der Stall aus?"/>
+        <text name="hw_jd_zuchtwartin_pruef" text="Ich war heute früh bei euch, unangemeldet, wie versprochen. Wollt ihr es hören?"/>
+        <text name="hw_jd_zuchtwartin_pruef_ja" text="Bitte."/>
+        <text name="hw_jd_zuchtwartin_pruef_nein" text="Heute lieber nicht."/>
+        <text name="hw_jd_zuchtwartin_pruef_morgen" text="Dann morgen. Gesunde Tiere sehen an jedem Tag gleich aus."/>
+        <text name="hw_jd_zuchtwartin_pruef_ok" text="{n} Tiere, Gesundheit {g} von 100, Futter in jedem Trog. Kein Husten im Stall, nur meiner."/>
+        <text name="hw_jd_zuchtwartin_pruef_ok_ohne" text="Gesunde Tiere, Futter in jedem Trog. Kein Husten im Stall, nur meiner."/>
+        <text name="hw_jd_zuchtwartin_pruef_krank" text="Gesundheit {g} von 100. Das ist nicht schlimm, nur noch nicht fertig, ab 80 schreibe ich es ins Buch."/>
+        <text name="hw_jd_zuchtwartin_pruef_krank_ohne" text="Noch nicht ganz. Das ist nicht schlimm, ich komme wieder."/>
+        <text name="hw_jd_zuchtwartin_pruef_leer" text="Ein Trog ist leer, die Tiere haben es mir schon gesagt. Füllt nach, ich warte."/>
+        <text name="hw_jd_zuchtwartin_pruef_nicht" text="Noch nicht ganz. Schaut nach Trögen und Gesundheit, ich komme wieder."/>
+        <text name="hw_jd_zuchtwartin_suche_frage" text="Wo ist die Wollprobe?"/>
+        <text name="hw_jd_zuchtwartin_suche" text="Mir fehlt die Wollprobe. Frau Brandt im Logistiklager hat eine, oder sie liegt noch in der Spinnerei."/>
+        <!-- Opa Hinrichs -->
+        <text name="hw_jd_gemeinde_da" text="Ihr kommt wegen dem Vergaser. Henning hat angerufen, dreimal."/>
+        <text name="hw_jd_gemeinde_habt" text="Haben Sie ihn?"/>
+        <text name="hw_jd_gemeinde_kennt" text="Kennen Sie die Maschine?"/>
+        <text name="hw_jd_gemeinde_hier" text="Er lag unter der Vitrine mit den Butterfässern, fragt nicht. Nehmt ihn mit."/>
+        <text name="hw_jd_gemeinde_mitnehmen" text="Mitnehmen."/>
+        <text name="hw_jd_gemeinde_pagel" text="Die hat dem alten Pagel gehört, der ist damit sonntags zur Kirche gefahren. Zu Fuß war er schneller, aber nicht so stolz."/>
+        <text name="hw_jd_gemeinde_gruss" text="Und grüßt Henning. Er schuldet mir noch eine Zange, seit 1998."/>
+        <text name="hw_jd_gemeinde_bahnhof" text="Den Vergaser habe ich an den Bahnhof gegeben, als das Dach hier undicht war. Aber schön, dass mal jemand kommt."/>
+        <text name="hw_jd_gemeinde_weg" text="Der Vergaser ist weg, sehr gut. Jetzt habe ich Platz für ein drittes Butterfass."/>
+        <text name="hw_jd_gemeinde_angebot" text="Der Speicher steht, also wird gefeiert. Ohne euch wird das nur ein Kaffeetrinken."/>
+        <!-- Frau Brandt -->
+        <text name="hw_jd_brandt_angebot" text="Ich habe ein leeres Regal und eure Adresse. Das passt entweder sehr gut oder gar nicht."/>
+        <text name="hw_jd_brandt_da" text="Die Wollprobe liegt neben der Kasse, ich habe sie zweimal gewogen. Nehmt sie mit."/>
+        <text name="hw_jd_brandt_mitnehmen" text="Mitnehmen."/>
+        <text name="hw_jd_brandt_nicht" text="Die Probe ist noch in der Spinnerei. Ich habe nur die Rechnung dafür."/>
+        <text name="hw_jd_brandt_gruss" text="Richtet Dr. Sommer aus: Gute Wolle. Das sage ich nicht oft."/>
+        <!-- Die anderen: das Angebot in einem Satz -->
+        <text name="hw_jd_foerster_angebot" text="Der Sturm hat die Hälfte meiner Wege zugelegt. Helft mir, und es springt etwas für euch raus."/>
+        <text name="hw_jd_feuerwehr_angebot" text="Lage: Wasser war da, Arbeit ist geblieben. Packt ihr mit an?"/>
+        <text name="hw_jd_lehrerin_angebot" text="Ich habe einen Lehrling, der nur Trecker im Kopf hat. Wollt ihr ihn ausbilden?"/>
+        <text name="hw_jd_nachbar_angebot" text="Ich höre bald auf. Helft mir ein Jahr, dann bekommt ihr meine Maschine günstiger."/>
+        <text name="hw_jd_lueders_angebot" text="Mein Bagger hat Arbeit und ich zu wenig Leute. Seid ihr Leute?"/>
+        <text name="hw_jd_zwillinge_angebot" text="Zwei Kinder wollen ein Piratenschiff, und ich habe zugesagt. Rettet mich."/>
+        <text name="hw_jd_werkstatt_teil" text="Vergaser"/>
+        <text name="hw_jd_zuchtwartin_teil" text="Wollprobe"/>
+        <text name="hw_jd_alle_teil" text="ein Teil"/>
+        <!-- Kiste ohne Person (falls keine Requisiten) -->
+        <text name="hw_jd_kiste_knopf" text="Kiste mitnehmen"/>
+        <text name="hw_jd_kiste_name" text="Eine Kiste"/>
+        <text name="hw_jd_kiste_hier" text="Eine Holzkiste mit eurem Namen in Kreide. Genau das, was fehlt."/>
+        <text name="hw_jd_kiste_nichts" text="Hier liegt nur Staub. Dann steckt es am anderen Ort."/>
+        <text name="hw_jd_kiste_genommen" text="Eingepackt. Weiter geht's."/>
+        <!-- Weitere Vorhaben: erster Satz und Geschichte in eigenen Worten -->
+        <text name="hw_jd_alle_zusage_fest" text="Schön. Dann packt mit an, gefeiert wird, sobald alles steht."/>
+        <text name="hw_jd_werkstatt_lack_zu_spaet" text="Die Rechnung ist schon bezahlt, da gibt es nichts mehr zu sparen. Dann mache ich sie richtig schön."/>
+        <text name="hw_jd_werkstatt_angebot_scheune2" text="Mara hat jetzt die Werkstatt und eine Idee. Ich darf zuschauen. Ihr dürft mehr."/>
+        <text name="hw_jd_werkstatt_angebot_scheune2_kurz" text="Und? Mara wartet. Sie tut nur so, als ob nicht."/>
+        <text name="hw_jd_werkstatt_geschichte_scheune2_1" text="Mara hat die Werkstatt übernommen. Ich sitze daneben und weiß alles besser, das ist jetzt mein Beruf."/>
+        <text name="hw_jd_werkstatt_geschichte_scheune2_2" text="Sie will zeigen, dass sie es auch kann, und sucht einen Hof, der ihr was zutraut. Da habe ich an euch gedacht."/>
+        <text name="hw_jd_zuchtwartin_angebot_herdbuch2" text="Ich habe eure Herde für die Landesschau angemeldet. Ungefragt, ihr kennt mich ja."/>
+        <text name="hw_jd_zuchtwartin_geschichte_herdbuch2_1" text="Die Landesschau ist das Größte, was mein Notizbuch zu bieten hat. Eure Tiere gehören dorthin."/>
+        <text name="hw_jd_zuchtwartin_geschichte_herdbuch2_2" text="Ihr seid so weit, finde ich. Jetzt müsst ihr es nur noch wirklich werden."/>
+        <text name="hw_jd_gemeinde_angebot_muehle1" text="Die alte Mühle steht still, und ich habe gute Ohren. Das passt nicht zusammen."/>
+        <text name="hw_jd_gemeinde_geschichte_muehle1_1" text="In der Mühle habe ich als Junge Säcke geschleppt. Ich will sie noch einmal drehen hören."/>
+        <text name="hw_jd_gemeinde_geschichte_muehle1_2" text="Erst aufräumen, dann Rad, Steine und das erste Mehl. Die Gemeinde gibt dafür ein Gerät aus ihrem Depot."/>
+        <text name="hw_jd_gemeinde_geschichte_fest1_1" text="Der alte Speicher steht wieder. Ich habe schon als Junge davor gespielt, das erzähle ich jedem."/>
+        <text name="hw_jd_gemeinde_geschichte_fest1_2" text="Sonntag wird eingeweiht, das ganze Dorf kommt. Packt ihr mit an?"/>
+        <text name="hw_jd_feuerwehr_angebot_dorffest1" text="Lage: Dorffest im Spätsommer, Plan steht, Leute fehlen. Packt ihr mit an?"/>
+        <text name="hw_jd_feuerwehr_geschichte_dorffest1_1" text="Im Spätsommer feiert das Dorf, und ich plane. Das heißt: eine Liste, ein Lineal und wenig Geduld."/>
+        <text name="hw_jd_feuerwehr_geschichte_dorffest1_2" text="Wer bis zum Festtag durchhält, bekommt ein fast neues Gerät aus der Tombolakasse."/>
+        <text name="hw_jd_feuerwehr_geschichte_hochwasser1_1" text="Der Fluss ist über die Ufer, ich brauche Hände. Wer hilft, bekommt von der Versicherung die beste alte Maschine des Nachbarn."/>
+        <text name="hw_jd_feuerwehr_geschichte_hochwasser1_2" text="Die Überholung zahlt ihr. Nasse Socken gibt es gratis."/>
+        <text name="hw_jd_foerster_angebot_sturm2" text="Erinnert ihr euch an die Setzlinge? Die haben inzwischen eigene Pläne."/>
+        <text name="hw_jd_foerster_geschichte_sturm2_1" text="Die Setzlinge von damals gehen euch übers Knie und stehen sich im Weg. Wir müssen lichten und nachpflanzen."/>
+        <text name="hw_jd_foerster_geschichte_sturm2_2" text="Wer hilft, bekommt Gerät, mit dem man nicht mehr fluchen muss. Ich fluche trotzdem."/>
+        <text name="hw_jd_foerster_geschichte_sturm1_1" text="Der Sturm hat den Gemeindewald umgelegt wie Streichhölzer. Das alte Gerät geht an den Hof, der am meisten anpackt."/>
+        <text name="hw_jd_foerster_geschichte_sturm1_2" text="Teile und Überholung zahlt ihr. Das Holz liegt schon, ihr müsst es nur noch aufheben."/>
+        <text name="hw_jd_brandt_geschichte_regal1_1" text="Ich kaufe für eine Ladenkette ein. Ich will ein Regal nur mit eurer Ware, und jedes Mal etwas Neues."/>
+        <text name="hw_jd_brandt_geschichte_regal1_2" text="Kisten, Etiketten und Kühlung zahlt ihr. Wer durchhält, bekommt das Lieferfahrzeug dazu."/>
+        <text name="hw_jd_lehrerin_geschichte_lehrjahr1_1" text="Ich suche einen Hof für das Praxisjahr von Jonas. Er soll von allem etwas sehen, nicht nur Trecker."/>
+        <text name="hw_jd_lehrerin_geschichte_lehrjahr1_2" text="Dafür gibt die Berufsschule ihre Schulmaschine ab. Sie hat schon Schlimmeres erlebt."/>
+        <text name="hw_jd_nachbar_geschichte_nachbar1_1" text="Nächstes Jahr ist bei mir Schluss. Helft mir ein Jahr lang, dann könnt ihr am Ende eine meiner Maschinen kaufen."/>
+        <text name="hw_jd_nachbar_geschichte_nachbar1_2" text="Jeder erfüllte Wunsch macht sie 15 Prozent billiger. Ich habe ein paar Wünsche."/>
+        <text name="hw_jd_zwillinge_geschichte_spielschiff1_1" text="Ich baue der Schule ein Piratenschiff und habe mich verschätzt, vor allem beim Schiff."/>
+        <text name="hw_jd_zwillinge_geschichte_spielschiff1_2" text="Ihr helft und zahlt Nägel und Farbe. Zum Dank stelle ich euch was Brauchbares aus meinem Schuppen hin."/>
+        <text name="hw_jd_lueders_geschichte_bagger1_1" text="Der Fluss versandet, und ich soll baggern. Mir fehlen Leute, Dampf und Ruhe am Ufer."/>
+        <text name="hw_jd_lueders_geschichte_bagger1_2" text="Wer mit anpackt, bekommt, was die Wasserbehörde nicht mehr braucht. Das ist mehr, als sie zugibt."/>
+    </texts>
+</l10n>

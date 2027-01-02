@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<l10n>
+    <texts>
+        <text name="hw_jk_warten1" text="%s wartet auf euch"/>
+        <text name="hw_jk_warten2" text="Zwei Leute warten auf euch"/>
+        <text name="hw_jk_warten_viele" text="%s Leute warten auf euch"/>
+        <text name="hw_jk_leute" text="%s Leute"/>
+        <text name="hw_jk_warten_wo" text="Fahrt hin und redet. Annehmen geht auch im Auftragsbuch, Angebote, Besonderes."/>
+        <text name="hw_jk_warten_buch" text="Annehmen geht im Auftragsbuch, Angebote, Besonderes."/>
+        <text name="hw_jk_sprechen1" text="%s möchte euch sprechen."/>
+        <text name="hw_jk_sprechen2" text="%s und %s möchten euch sprechen."/>
+        <text name="hw_jk_bei_werkstatt" text="Henning an der Wagnerei"/>
+        <text name="hw_jk_bei_zuchtwartin" text="Dr. Sommer am Viehhandel"/>
+        <text name="hw_jk_bei_gemeinde" text="Opa Hinrichs am Museum"/>
+        <text name="hw_jk_bei_brandt" text="Frau Brandt am Logistiklager"/>
+        <text name="hw_jk_bei_foerster" text="der Förster am Sägewerk"/>
+        <text name="hw_jk_bei_feuerwehr" text="Kommandantin Okafor an der Feuerwache"/>
+        <text name="hw_jk_bei_lehrerin" text="Frau Albers an der Berufsschule"/>
+        <text name="hw_jk_bei_lueders" text="Kapitän Lüders am Bagger"/>
+        <text name="hw_jk_bei_zwillinge" text="der Spielplatzbauer an seiner Halle"/>
+        <text name="hw_jk_bei_nachbar" text="euer Nachbar"/>
+        <text name="hw_jk_dort" text="Dorthin: %s"/>
+        <text name="hw_jk_karte" text="Auf der Karte zeigen"/>
+        <text name="hw_jk_ansehen" text="Ansehen"/>
+        <text name="hw_jk_feld" text="Feld"/>
+        <text name="hw_jk_tiere" text="Tiere"/>
+        <text name="hw_jk_beide" text="Zusammen"/>
+        <text name="hw_jk_gemeinsam" text="Gemeinsam"/>
+        <text name="hw_jk_rechnung" text="Rechnung"/>
+        <text name="hw_jk_geschafft" text="Geschafft"/>
+        <text name="hw_jk_fertig" text="fertig"/>
+        <text name="hw_jk_offen" text="offen"/>
+        <text name="hw_jk_bezahlt" text="bezahlt"/>
+        <text name="hw_jk_q1" text="%s/%s"/>
+        <text name="hw_jk_q2" text="%s/%s, %s/%s"/>
+        <text name="hw_jk_von" text="%s von %s"/>
+        <text name="hw_jk_etappe" text="Etappe %s von %s"/>
+        <text name="hw_jk_kopf" text="Etappe %s von %s: %s"/>
+        <text name="hw_jk_mit" text="%s (%s)"/>
+        <text name="hw_jk_suche1" text="Etwas abholen: %s"/>
+        <text name="hw_jk_suche2" text="Etwas abholen: %s oder %s"/>
+        <text name="hw_jk_rest" text="Den offenen Teil übernimmt die Person selbst."/>
+        <text name="hw_jk_mehr" text="Was genau zu tun ist, steht unter Hof, Heute."/>
+        <text name="hw_jk_bisher" text="Bisher"/>
+        <text name="hw_jk_wo" text="Wo"/>
+        <text name="hw_jk_waehlen" text="Maschine aussuchen"/>
+        <text name="hw_jk_weiter" text="Weiter im %s"/>
+        <text name="hw_jk_abholbereit" text="Zum Abholen"/>
+        <text name="hw_jk_wartet" text="Alles geschafft. Sie ist fertig."/>
+        <text name="hw_jk_danach" text="Danach"/>
+        <text name="hw_jk_haendler" text="Sie steht beim Fahrzeughändler."/>
+        <text name="hw_jk_steht" text="%s steht beim Fahrzeughändler."/>
+        <text name="hw_jk_preis" text="Kaufpreis"/>
+        <text name="hw_jk_dauer" text="Dauer"/>
+        <text name="hw_jk_etappen" text="%s Etappen"/>
+        <text name="hw_jk_anteil" text="Euer Anteil"/>
+        <text name="hw_jk_raten" text="%s Rechnungen"/>
+        <text name="hw_jk_ende" text="Ihr bekommt"/>
+        <text name="hw_jk_ende_geschenk" text="eine Maschine, neu etwa %s"/>
+        <text name="hw_jk_kauf" text="keine Rechnung, jede Etappe %s Prozent Nachlass"/>
+        <text name="hw_jk_sperre" text="Verkauft ihr sie in den ersten 2 Jahren, bekommt ihr höchstens euren Anteil zurück."/>
+        <text name="hw_jk_besprechen" text="Am besten redet ihr dort darüber: %s."/>
+        <text name="hw_jk_etappe1" text="1 Etappe"/>
+        <text name="hw_jk_besprechen_nachbar" text="Am besten redet ihr mit %s darüber."/>
+        <text name="hw_jk_besprechen_nachbar_ohne" text="Am besten redet ihr mit eurem Nachbarn darüber."/>
+        <text name="hw_jk_warten1_foerster" text="Der Förster wartet auf euch"/>
+        <text name="hw_jk_warten1_zwillinge" text="Der Spielplatzbauer wartet auf euch"/>
+    </texts>
+</l10n>

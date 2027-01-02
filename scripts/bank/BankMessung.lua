@@ -150,6 +150,16 @@ local function summeArten(zahlen, arten)
     return s
 end
 
+-- nur Anzeige: Tiere der Zielarten, die nur noch zu jung sind (die ausgenommene Rasse zaehlt nie)
+function D.zuJung(farmId, k)
+    if k.id ~= "tiere" or k.alter == nil then return 0 end
+    local ok, n = pcall(function()
+        local alle = summeArten((tiere(farmId, { ohne = k.ohne })), k.tier)
+        return math.max(0, alle - summeArten((tiere(farmId, k)), k.tier))
+    end)
+    return ok and n or 0
+end
+
 local function fabriken(farmId)
     local alle = 0
     D.gebaeude(farmId, function(o)
@@ -352,6 +362,24 @@ function D.einnahmen(d, quelle)
         s = s + math.max(0, reihe(d, "tiere") - reihe(d, "tierkauf")) - reihe(d, "zukauf")
     end
     return math.max(0, round(s))
+end
+
+-- nur Anzeige: dieselbe Rechnung ueber die letzten n abgeschlossenen Monate (die Reihen enden beim neuesten Monat)
+function D.einnahmenLetzte(d, quelle, n)
+    local q = {}
+    for name, r in pairs(d.q or {}) do
+        local t = {}
+        for i = math.max(1, #r - n + 1), #r do t[#t + 1] = r[i] end
+        q[name] = t
+    end
+    return D.einnahmen({ q = q }, quelle)
+end
+
+-- nur Anzeige: was im laufenden Monat schon dazugekommen ist
+function D.einnahmenLaufend(d, quelle)
+    local q = {}
+    for name, v in pairs(d.pm or {}) do q[name] = { v } end
+    return D.einnahmen({ q = q }, quelle)
 end
 
 function D.auftraege(d) return reihe(d, "auftragszahl") end
